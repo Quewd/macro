@@ -11,18 +11,48 @@ const ENCRYPTION_VERSION: i16 = 1;
 const AES_256_KEY_LENGTH: usize = 32;
 const AES_GCM_NONCE_LENGTH: usize = 12;
 const AES_GCM_TAG_LENGTH: usize = 16;
-const ENCRYPTION_PURPOSE: &str = "microsoft-refresh-token";
+
+/// What an envelope protects. Both are bound into the AES-GCM associated data
+/// and the KMS encryption context, so one purpose's ciphertext never decrypts
+/// as another's.
+#[derive(Clone, Copy, Debug)]
+pub struct EnvelopePurpose {
+    name: &'static str,
+    mailbox_context_key: &'static str,
+}
+
+/// Microsoft refresh tokens. These values are fixed by every stored envelope.
+pub const MICROSOFT_REFRESH_TOKEN: EnvelopePurpose = EnvelopePurpose {
+    name: "microsoft-refresh-token",
+    mailbox_context_key: "macro:microsoft-mailbox",
+};
+
+/// iCloud Mail app-specific passwords.
+pub const ICLOUD_APP_PASSWORD: EnvelopePurpose = EnvelopePurpose {
+    name: "icloud-app-password",
+    mailbox_context_key: "macro:icloud-mailbox",
+};
 
 pub use crate::domain::microsoft::token::*;
 
 /// AES-256-GCM envelope cipher backed by an external data-key provider.
 pub struct EnvelopeMicrosoftTokenCipher<P> {
     data_key_provider: P,
+    purpose: EnvelopePurpose,
 }
 
 impl<P> EnvelopeMicrosoftTokenCipher<P> {
+    /// The Microsoft refresh-token cipher.
     pub fn new(data_key_provider: P) -> Self {
-        Self { data_key_provider }
+        Self::for_purpose(data_key_provider, MICROSOFT_REFRESH_TOKEN)
+    }
+
+    /// The same envelope scheme for another mailbox secret.
+    pub fn for_purpose(data_key_provider: P, purpose: EnvelopePurpose) -> Self {
+        Self {
+            data_key_provider,
+            purpose,
+        }
     }
 }
 
@@ -37,7 +67,7 @@ where
         email_address: &str,
         refresh_token: MicrosoftRefreshToken,
     ) -> Result<EncryptedMicrosoftToken, MicrosoftTokenCipherError> {
-        let identity = EncryptionIdentity::new(fusionauth_user_id, email_address)?;
+        let identity = EncryptionIdentity::new(fusionauth_user_id, email_address, self.purpose)?;
         let data_key = self
             .data_key_provider
             .generate_data_key(identity.kms_encryption_context())
@@ -73,7 +103,7 @@ where
         envelope: &EncryptedMicrosoftToken,
     ) -> Result<MicrosoftRefreshToken, MicrosoftTokenCipherError> {
         validate_envelope(envelope)?;
-        let identity = EncryptionIdentity::new(fusionauth_user_id, email_address)?;
+        let identity = EncryptionIdentity::new(fusionauth_user_id, email_address, self.purpose)?;
         let plaintext_data_key = self
             .data_key_provider
             .decrypt_data_key(
@@ -210,12 +240,14 @@ impl DataKeyProvider for KmsDataKeyProvider {
 struct EncryptionIdentity {
     fusionauth_user_id: String,
     email_address: String,
+    purpose: EnvelopePurpose,
 }
 
 impl EncryptionIdentity {
     fn new(
         fusionauth_user_id: &str,
         email_address: &str,
+        purpose: EnvelopePurpose,
     ) -> Result<Self, MicrosoftTokenCipherError> {
         let fusionauth_user_id = fusionauth_user_id.trim().to_ascii_lowercase();
         let email_address = email_validator::normalize_email(email_address)
@@ -228,11 +260,12 @@ impl EncryptionIdentity {
         Ok(Self {
             fusionauth_user_id,
             email_address,
+            purpose,
         })
     }
 
     fn aad(&self) -> Vec<u8> {
-        let mut aad = ENCRYPTION_PURPOSE.as_bytes().to_vec();
+        let mut aad = self.purpose.name.as_bytes().to_vec();
         append_length_prefixed(&mut aad, &ENCRYPTION_VERSION.to_be_bytes());
         append_length_prefixed(&mut aad, self.fusionauth_user_id.as_bytes());
         append_length_prefixed(&mut aad, self.email_address.as_bytes());
@@ -241,7 +274,7 @@ impl EncryptionIdentity {
 
     fn kms_encryption_context(&self) -> HashMap<String, String> {
         HashMap::from([
-            ("macro:purpose".to_owned(), ENCRYPTION_PURPOSE.to_owned()),
+            ("macro:purpose".to_owned(), self.purpose.name.to_owned()),
             (
                 "macro:encryption-version".to_owned(),
                 ENCRYPTION_VERSION.to_string(),
@@ -251,7 +284,7 @@ impl EncryptionIdentity {
                 self.fusionauth_user_id.clone(),
             ),
             (
-                "macro:microsoft-mailbox".to_owned(),
+                self.purpose.mailbox_context_key.to_owned(),
                 self.email_address.clone(),
             ),
         ])

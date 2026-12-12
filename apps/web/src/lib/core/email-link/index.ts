@@ -38,6 +38,7 @@ import { err, okAsync, ResultAsync } from 'neverthrow';
 import { createMemo, createSignal, getOwner } from 'solid-js';
 import { inboxAuthorizationUrl } from './consent';
 import { DESKTOP_INBOX_LINK_RETURN_PATH } from './desktop-return-page';
+import { connectIcloud } from './IcloudConnectDialog';
 import {
   announceAlreadyConnected,
   announceConsentCancelled,
@@ -46,7 +47,11 @@ import {
   INBOX_IDENTITY_CONFLICT_MESSAGE,
   type InboxAddition,
 } from './link-outcome';
-import { type ConnectPurpose, selectEmailProvider } from './ProviderDialog';
+import {
+  type ConnectPurpose,
+  type EmailProvider,
+  selectEmailProvider,
+} from './ProviderDialog';
 import { rememberInboxLinkReturn } from './return-layout';
 import { requestShareInboxConfirmation } from './share-conflict';
 
@@ -269,7 +274,7 @@ function tryAgainAt(retryAt: Date): string {
 
 type AddInboxOptions = {
   scopes?: ConsentScopes;
-  provider?: 'GMAIL' | 'OUTLOOK';
+  provider?: EmailProvider;
   reconnectLinkId?: string;
   emailAddress?: string;
   /** Calendar entry points pass `calendar` so the account chooser says so. */
@@ -410,7 +415,7 @@ export function useAddInboxFlow() {
   // Reconnects, account hints, and calendar consent may target an existing
   // inbox on purpose, so only a plain add compares against connected ones.
   const plainAddition = async (
-    provider: 'GMAIL' | 'OUTLOOK',
+    provider: InboxAddition['provider'],
     scopes: ConsentScopes,
     options: AddInboxOptions | undefined
   ): Promise<InboxAddition | undefined> => {
@@ -435,6 +440,26 @@ export function useAddInboxFlow() {
     const provider =
       options?.provider ?? (await selectEmailProvider(owner, options?.purpose));
     if (!provider) return;
+    // iCloud has no consent screen: an app-specific password is checked in
+    // the dialog, and the attempt it returns is connected here.
+    if (provider === 'ICLOUD') {
+      const outcome = await connectIcloud(owner);
+      if (!outcome) return;
+      if (outcome.kind === 'payment-required') {
+        showPaywall(PaywallKey.MULTI_INBOX);
+        return;
+      }
+      if (outcome.kind === 'too-many-pending') {
+        announceTooManyPendingLinks(outcome.retryAt);
+        return;
+      }
+      await completeNativeLink(
+        outcome.linkId,
+        false,
+        await plainAddition(provider, scopes, options)
+      );
+      return;
+    }
     const addition = await plainAddition(provider, scopes, options);
     if (isNativeMobilePlatform()) {
       await startNativeFlow(

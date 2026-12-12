@@ -16,9 +16,9 @@ use gtm_invite::inbound::axum_router::dto::{
     GtmInviteOffer, GtmInviteOfferStatus, PublicGtmInviteLink, RedeemGtmInviteLinkRequest,
 };
 use model::authentication::login::request::{AppleLoginRequest, PasswordRequest};
-use system_status::domain::models::{CurrentSystemStatus, StatusUpdate, SystemStatus};
 use staff_admin::domain::models::{AdminPaypalSubscription, AdminUser, AiUsageSummary};
 use staff_admin::inbound::axum_router::{AdminAiUsage, AdminPaypalSubscriptions, AdminUsers};
+use system_status::domain::models::{CurrentSystemStatus, StatusUpdate, SystemStatus};
 use system_status::inbound::axum_router::SystemStatusHistory;
 use teams::domain::model::{
     PatchTeamCrmSettingsRequest, PatchTeamCrmSettingsResponse, PatchTeamMemberPlanRequest,
@@ -111,6 +111,7 @@ use model::user::{
                 link::gmail::check_gmail_link_status_handler,
                 link::outlook::init_outlook_link_handler,
                 link::outlook::email_connection_providers,
+                link::icloud::connect_icloud_handler,
 
                 // Cursor API key (settings -> Connections). Fully qualified:
                 // the `cursor_api_key` crate shadows the module of the same
@@ -314,6 +315,8 @@ use model::user::{
                         InitGmailLinkResponse,
                         GmailLinkStatusResponse,
                         InitOutlookLinkResponse,
+                        crate::api::link::icloud::ConnectIcloudRequest,
+                        crate::api::link::icloud::ConnectIcloudResponse,
                         CursorApiKeyStatus,
                         PutCursorApiKeyRequest,
                         AgentApiKey,

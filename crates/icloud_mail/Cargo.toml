@@ -1,0 +1,26 @@
+[package]
+edition = "2024"
+name = "icloud_mail"
+publish = false
+version = "0.1.0"
+
+[dependencies]
+async-imap = { version = "0.12", default-features = false, features = ["runtime-tokio"] }
+chrono = { workspace = true }
+futures = { workspace = true }
+lettre = { version = "0.11", default-features = false, features = [
+  "builder",
+  "smtp-transport",
+  "tokio1-rustls-tls",
+] }
+rustls = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["net", "io-util", "time"] }
+tokio-rustls = { workspace = true }
+tracing = { workspace = true }
+webpki-roots = { workspace = true }
+workspace-hack = { version = "0.1", path = "../workspace-hack" }
+zeroize = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

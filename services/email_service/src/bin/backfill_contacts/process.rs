@@ -39,10 +39,12 @@ pub async fn process_macro_id(
         .enqueue_contact_connections(connections)
         .await
         .map_err(|e| anyhow::anyhow!("{e:?}"))?;
-    contacts_ingress
-        .record_inbox_contacts(inbox_source(&link), contacts)
-        .await
-        .map_err(|e| anyhow::anyhow!("{e:?}"))?;
+    if let Some(source) = inbox_source(&link) {
+        contacts_ingress
+            .record_inbox_contacts(source, contacts)
+            .await
+            .map_err(|e| anyhow::anyhow!("{e:?}"))?;
+    }
 
     Ok(())
 }

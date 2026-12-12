@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { splitShowsBackdrop } from './split-backdrop';
 
 describe('the cell field behind a split', () => {
-  it('shows on every page but Explore', () => {
+  it('shows on every page, Explore included', () => {
     for (const id of [
       'home',
       'agents',
@@ -18,7 +18,7 @@ describe('the cell field behind a split', () => {
     );
     expect(
       splitShowsBackdrop({ type: 'component', id: 'explore' }, false)
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it('stays off a spotlight floating over a page', () => {

@@ -15,3 +15,33 @@ it('serves the legal and help pages at their quewd.com addresses', () => {
     )
   ).toEqual(['privacy', 'terms', 'delete-account', 'support']);
 });
+
+// The rest of quewd.com's public pages (v2-pages, 12-12); the edge sends
+// /portfolio, /@<handle>, /services/... and the old auth email links here.
+it('serves portfolio, creator, listing and old auth-link addresses', async () => {
+  const routes = await import('./routes');
+  expect(
+    [
+      routes.portfolioRoute,
+      routes.profileRoute,
+      routes.listingRoute,
+      routes.authVerifyRoute,
+      routes.authResetPasswordRoute,
+    ].map((route) => route.path)
+  ).toEqual([
+    'portfolio',
+    'p/:handle',
+    'services/:store/:listing',
+    'auth/verify',
+    'auth/reset-password',
+  ]);
+});
+
+// Old quewd.com review links (v2-pages, 12-12): /share/<token> and the named
+// form, which carries the token last.
+it('serves old review links at their quewd.com addresses', async () => {
+  const routes = await import('./routes');
+  expect(
+    [routes.shareRoute, routes.shareNamedRoute].map((route) => route.path)
+  ).toEqual(['share/:token', 'share/:token/:title/:shareId']);
+});

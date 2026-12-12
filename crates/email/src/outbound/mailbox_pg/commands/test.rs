@@ -721,3 +721,155 @@ async fn a_mailbox_action_gives_up_behind_a_population(db: PgPool) {
         .unwrap();
     assert_eq!(commands().await, 1);
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn icloud_takes_flags_and_moves_but_no_categories_and_only_its_own_engine_runs_them(
+    db: PgPool,
+) {
+    let (sync, repo, work, thread) = setup(&db).await;
+    let link = work.mailbox.link_id;
+    sqlx::query!(
+        "UPDATE email_links SET provider = 'ICLOUD'::email_user_provider_enum WHERE id = $1",
+        link
+    )
+    .execute(&db)
+    .await
+    .unwrap();
+    let messages = repo.mailbox_action_messages(link, thread).await.unwrap();
+    let category = MailboxAction::Category {
+        name: "Red".into(),
+        present: true,
+    };
+    assert!(
+        repo.enqueue_mailbox_action(link, owner(), &category, &category.targets(&messages))
+            .await
+            .is_err(),
+        "iCloud Mail has no categories"
+    );
+    let archive = MailboxAction::Archived(true);
+    let queued = repo
+        .enqueue_mailbox_action(link, owner(), &archive, &archive.targets(&messages))
+        .await
+        .unwrap();
+    assert!(
+        sync.claim_command(quewd_uuid::generate_uuid_v7())
+            .await
+            .unwrap()
+            .is_none(),
+        "the Outlook engine must not run iCloud commands"
+    );
+    let icloud = sync
+        .clone()
+        .for_provider(crate::domain::models::UserProvider::Icloud);
+    let lease = icloud
+        .claim_command(quewd_uuid::generate_uuid_v7())
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(lease.id, queued);
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_message_renamed_by_a_move_is_followed_to_its_new_id(db: PgPool) {
+    let (sync, repo, work, thread) = setup(&db).await;
+    let link = work.mailbox.link_id;
+    sqlx::query!(
+        "UPDATE email_links SET provider = 'ICLOUD'::email_user_provider_enum WHERE id = $1",
+        link
+    )
+    .execute(&db)
+    .await
+    .unwrap();
+    let messages = repo.mailbox_action_messages(link, thread).await.unwrap();
+    // The fixture's message is not in the inbox, so trash rather than archive.
+    let trash = MailboxAction::Trashed(true);
+    repo.enqueue_mailbox_action(link, owner(), &trash, &trash.targets(&messages))
+        .await
+        .unwrap();
+    let icloud = sync
+        .clone()
+        .for_provider(crate::domain::models::UserProvider::Icloud);
+    let lease = icloud
+        .claim_command(quewd_uuid::generate_uuid_v7())
+        .await
+        .unwrap()
+        .unwrap();
+    let context = icloud.command_context(&lease).await.unwrap();
+    let target = context.target.unwrap();
+    let old = target.provider_id.clone().unwrap();
+    let renamed = ProviderId::new("[\"Deleted Messages\",7,1]".to_owned()).unwrap();
+    icloud.rebind_target(&lease, &target, &renamed).await.unwrap();
+
+    let stored = sqlx::query_scalar!(
+        "SELECT provider_id FROM email_messages WHERE id = $1",
+        target.message_id
+    )
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(stored.as_deref(), Some(renamed.as_str()));
+    let next = icloud.command_context(&lease).await.unwrap().target.unwrap();
+    assert_eq!(next.message_id, target.message_id);
+    assert_eq!(next.provider_id, Some(renamed.clone()));
+    let queued_old = sqlx::query_scalar!(
+        r#"SELECT count(*) AS "count!" FROM email_message_reconciliation WHERE link_id = $1 AND provider_id = $2"#,
+        link,
+        old.as_str()
+    )
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(queued_old, 1, "the old id is read back and found gone");
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_move_the_sync_already_saw_leaves_the_new_row_alone(db: PgPool) {
+    let (sync, repo, work, thread) = setup(&db).await;
+    let link = work.mailbox.link_id;
+    sqlx::query!(
+        "UPDATE email_links SET provider = 'ICLOUD'::email_user_provider_enum WHERE id = $1",
+        link
+    )
+    .execute(&db)
+    .await
+    .unwrap();
+    let messages = repo.mailbox_action_messages(link, thread).await.unwrap();
+    let trash = MailboxAction::Trashed(true);
+    repo.enqueue_mailbox_action(link, owner(), &trash, &trash.targets(&messages))
+        .await
+        .unwrap();
+    let icloud = sync
+        .clone()
+        .for_provider(crate::domain::models::UserProvider::Icloud);
+    let lease = icloud
+        .claim_command(quewd_uuid::generate_uuid_v7())
+        .await
+        .unwrap()
+        .unwrap();
+    let target = icloud.command_context(&lease).await.unwrap().target.unwrap();
+    let old = target.provider_id.clone().unwrap();
+    // The sync ingested the moved copy before the command could follow it.
+    let renamed = ProviderId::new("[\"Deleted Messages\",7,1]".to_owned()).unwrap();
+    sqlx::query!(
+        r#"INSERT INTO email_messages (id,link_id,thread_id,provider_id)
+           SELECT $1,link_id,thread_id,$2 FROM email_messages WHERE id = $3"#,
+        quewd_uuid::generate_uuid_v7(),
+        renamed.as_str(),
+        target.message_id
+    )
+    .execute(&db)
+    .await
+    .unwrap();
+    icloud.rebind_target(&lease, &target, &renamed).await.unwrap();
+
+    let stored = sqlx::query_scalar!(
+        "SELECT provider_id FROM email_messages WHERE id = $1",
+        target.message_id
+    )
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(stored.as_deref(), Some(old.as_str()), "no duplicate id");
+    let next = icloud.command_context(&lease).await.unwrap().target.unwrap();
+    assert_eq!(next.provider_id, Some(renamed));
+}

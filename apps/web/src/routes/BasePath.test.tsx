@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   fetchUserInfo: vi.fn(),
   hasLoginCookie: true,
   nativeMobile: false,
+  desktop: false,
   navigate: vi.fn(),
   reloadApp: vi.fn(),
   tauri: false,
@@ -38,6 +39,11 @@ vi.mock('@app/observability/reload', () => ({
 vi.mock('@core/util/platform', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@core/util/platform')>()),
   isTauri: () => mocks.tauri,
+  isDesktopPlatform: () => mocks.desktop,
+}));
+
+vi.mock('@app/features/explore/views/public-explore', () => ({
+  PublicExplorePage: () => <div data-testid="public-explore" />,
 }));
 
 vi.mock('@core/mobile/isNativeMobilePlatform', () => ({
@@ -168,6 +174,7 @@ function flush() {
 beforeEach(() => {
   mocks.hasLoginCookie = true;
   mocks.nativeMobile = false;
+  mocks.desktop = false;
   mocks.tauri = false;
   mocks.reloadApp.mockReset();
   mocks.setRouterSearch('');
@@ -380,20 +387,116 @@ describe('BasePathComponent', () => {
     });
   });
 
-  it('redirects a session without a login cookie to welcome', async () => {
+  it('shows a signed-out web visitor the public Explore landing', async () => {
     mocks.hasLoginCookie = false;
     mocks.fetchUserInfo.mockResolvedValue({ authenticated: false });
 
-    renderRoute();
+    const container = renderRoute();
+
+    await vi.waitFor(() => {
+      expect(
+        container.querySelector('[data-testid="public-explore"]')
+      ).not.toBeNull();
+    });
+    await flush();
+    expect(mocks.navigate).not.toHaveBeenCalled();
+    expect(mocks.confirmSessionExpired).not.toHaveBeenCalled();
+  });
+
+  it('sends a signed-out web visitor with a referral link to welcome', async () => {
+    mocks.hasLoginCookie = false;
+    window.history.replaceState({}, '', '/app/?referral_code=x');
+    mocks.fetchUserInfo.mockResolvedValue({ authenticated: false });
+
+    const container = renderRoute();
+
+    await vi.waitFor(() => {
+      expect(mocks.navigate).toHaveBeenCalledWith('/welcome?referral_code=x', {
+        replace: true,
+      });
+    });
+    expect(
+      container.querySelector('[data-testid="public-explore"]')
+    ).toBeNull();
+  });
+
+  it('keeps a signed-out web visitor from an ad on the public landing', async () => {
+    mocks.hasLoginCookie = false;
+    window.history.replaceState({}, '', '/app/?utm_source=x');
+    mocks.fetchUserInfo.mockResolvedValue({ authenticated: false });
+
+    const container = renderRoute();
+
+    await vi.waitFor(() => {
+      expect(
+        container.querySelector('[data-testid="public-explore"]')
+      ).not.toBeNull();
+    });
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
+  it('waits for a just-signed-in session instead of flashing the landing', async () => {
+    // The signed-out answer from before sign-in is still cached while the
+    // refetch that sees the new session is in flight.
+    queryClient.setQueryData(['auth', 'userInfo'], { authenticated: false });
+    mocks.fetchUserInfo.mockReturnValue(new Promise(() => {}));
+
+    const container = renderRoute();
+    await flush();
+
+    expect(
+      container.querySelector('[data-testid="public-explore"]')
+    ).toBeNull();
+  });
+
+  it('keeps a signed-in user out of the public landing', async () => {
+    mocks.fetchUserInfo.mockResolvedValue({
+      authenticated: true,
+      userId: 'user-1',
+    });
+
+    const container = renderRoute();
+
+    await vi.waitFor(() => {
+      expect(mocks.navigate).toHaveBeenCalled();
+    });
+    expect(
+      container.querySelector('[data-testid="public-explore"]')
+    ).toBeNull();
+    expect(mocks.navigate.mock.calls[0][0]).not.toContain('/welcome');
+  });
+
+  it('keeps a cookie-backed session off the public landing while it is unknown', async () => {
+    mocks.fetchUserInfo.mockRejectedValue(SERVER_ERROR());
+
+    const container = renderRoute();
+    await flush();
+    await flush();
+
+    expect(
+      container.querySelector('[data-testid="public-explore"]')
+    ).toBeNull();
+  });
+
+  it.each([
+    ['the desktop app', () => (mocks.desktop = true)],
+    ['the phone app', () => (mocks.nativeMobile = true)],
+  ])('sends a signed-out visitor in %s to welcome', async (_name, setup) => {
+    setup();
+    mocks.hasLoginCookie = false;
+    mocks.fetchUserInfo.mockResolvedValue({ authenticated: false });
+
+    const container = renderRoute();
 
     await vi.waitFor(() => {
       expect(mocks.navigate).toHaveBeenCalledWith('/welcome', {
         replace: true,
       });
     });
-    expect(mocks.confirmSessionExpired).not.toHaveBeenCalled();
+    expect(
+      container.querySelector('[data-testid="public-explore"]')
+    ).toBeNull();
   });
-
   it('clears the session and loads welcome as a new page on a confirmed expiry', async () => {
     const replace = vi.fn();
     vi.stubGlobal(

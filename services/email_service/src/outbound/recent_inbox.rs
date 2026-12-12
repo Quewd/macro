@@ -116,6 +116,7 @@ where
                 .into_iter()
                 .map(|message| message.content.message)
                 .collect(),
+            UserProvider::Icloud => Vec::new(),
         };
 
         // Each message is dated the way its provider's list was filtered:

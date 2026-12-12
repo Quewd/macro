@@ -35,6 +35,8 @@ pub enum InitializationError {
 
 #[derive(Debug, Clone)]
 pub struct VerifiedMailboxGrant {
+    /// Outlook or iCloud: the folder-mailbox providers this adopts.
+    pub provider: crate::domain::models::UserProvider,
     pub scopes: Vec<String>,
     pub calendar_requested: bool,
     pub id: Uuid,
@@ -139,7 +141,9 @@ impl<R, G> MailboxInitializationService<R, G> {
             connections_enabled: true,
         }
     }
-    /// Disable adoption of new mailboxes while keeping verified reconnects available.
+    /// Disable adoption of new Outlook mailboxes while keeping verified
+    /// reconnects available. iCloud's switch is the authentication service's,
+    /// which refuses to start a new iCloud attempt while it is off.
     pub fn with_connections_enabled(mut self, enabled: bool) -> Self {
         self.connections_enabled = enabled;
         self
@@ -170,13 +174,17 @@ impl<R: MailboxInitializationRepository, G: CompletedMailboxGrantSource>
             || grant.generation < 1
             || grant.tenant_id.is_empty()
             || grant.mailbox_id.is_empty()
+            || !grant.provider.is_folder_mailbox()
             || quewd_user_id::email::EmailStr::try_from(grant.email.clone()).is_err()
         {
             return Err(InitializationError::InvalidAttempt);
         }
         for _ in 0..3 {
             let snapshot = self.repo.inspect(&request, &grant).await?;
-            if !self.connections_enabled && !snapshot.entitlement.reconnecting {
+            if grant.provider == crate::domain::models::UserProvider::Outlook
+                && !self.connections_enabled
+                && !snapshot.entitlement.reconnecting
+            {
                 return Err(InitializationError::Unavailable);
             }
             let decision = decide(&request, &grant, &snapshot)?;

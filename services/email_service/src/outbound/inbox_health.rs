@@ -37,6 +37,7 @@ impl InboxHealthRepository for PgInboxHealth {
             provider: match row.provider.as_str() {
                 "GMAIL" => UserProvider::Gmail,
                 "OUTLOOK" => UserProvider::Outlook,
+                "ICLOUD" => UserProvider::Icloud,
                 _ => return Err(MailboxError::Persistence),
             },
             is_sync_active: row.is_sync_active,
@@ -117,6 +118,9 @@ impl<T: MailboxTokenSource, B: MacroEventBroker, C: ContactsIngress + ContactLis
                         message: "Microsoft token health is temporarily unavailable".into(),
                     },
                 }),
+            UserProvider::Icloud => Err(EmailApiError::Permanent {
+                message: "iCloud mailboxes are not served yet".into(),
+            }),
         }
     }
     async fn renew_gmail_watch(

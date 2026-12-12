@@ -105,7 +105,8 @@ impl LibraryFile {
             kind: kind_of(s(v, &["mime", "mimeType"]).as_deref()),
             mime: s(v, &["mime", "mimeType"]),
             size: v.get("size").and_then(Value::as_u64).unwrap_or(0),
-            folder_id: s(v, &["folderId"]),
+            // The Library folder it sits in (`libraryParent`), else the legacy `folderId`; none = Library root.
+            folder_id: v["libraryParent"]["id"].as_str().map(str::to_owned).or_else(|| s(v, &["folderId"])),
         })
     }
 }

@@ -15,4 +15,6 @@ pub struct ApiContext {
     pub http_client: reqwest::Client,
     /// Verifies the signed scope of an agent run's credential.
     pub jwt_validation_args: JwtValidationArgs,
+    /// Signs Explore's public media; unset answers 503.
+    pub explore_media: Option<crate::api::public_media::ExploreMediaSigner>,
 }

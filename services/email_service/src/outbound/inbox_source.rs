@@ -8,20 +8,23 @@ pub(crate) mod recording;
 #[cfg(test)]
 mod test;
 
-/// The contacts list an inbox of this provider fills.
-pub fn inbox_provider(provider: UserProvider) -> InboxProvider {
+/// The contacts list an inbox of this provider fills. iCloud inboxes have no
+/// list of their own yet, so their correspondents join none.
+pub fn inbox_provider(provider: UserProvider) -> Option<InboxProvider> {
     match provider {
-        UserProvider::Gmail => InboxProvider::Gmail,
-        UserProvider::Outlook => InboxProvider::Outlook,
+        UserProvider::Gmail => Some(InboxProvider::Gmail),
+        UserProvider::Outlook => Some(InboxProvider::Outlook),
+        UserProvider::Icloud => None,
     }
 }
 
 /// The source of contacts read from `link`: its owner's directory, under this
-/// inbox, so the rows go when the inbox is disconnected.
-pub fn inbox_source(link: &Link) -> InboxSource {
-    InboxSource {
+/// inbox, so the rows go when the inbox is disconnected. `None` for a provider
+/// whose inboxes have no contacts list.
+pub fn inbox_source(link: &Link) -> Option<InboxSource> {
+    Some(InboxSource {
         owner: link.macro_id.clone(),
         link_id: link.id,
-        provider: inbox_provider(link.provider),
-    }
+        provider: inbox_provider(link.provider)?,
+    })
 }

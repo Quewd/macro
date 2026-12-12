@@ -15,6 +15,7 @@ fn fixtures() -> (
             force_share: false,
         },
         VerifiedMailboxGrant {
+            provider: crate::domain::models::UserProvider::Outlook,
             scopes: vec![
                 "User.Read".into(),
                 "Mail.ReadWrite".into(),

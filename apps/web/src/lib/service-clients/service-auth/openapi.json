@@ -10,6 +10,212 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/admin/ai-usage": {
+      "get": {
+        "tags": ["staff_admin"],
+        "summary": "AI usage and cost per person. Admin only.",
+        "operationId": "admin_ai_usage",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "description": "Window in days (1-365, default 30).",
+            "required": false,
+            "schema": {
+              "type": ["integer", "null"],
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Most rows (1-200, default 50).",
+            "required": false,
+            "schema": {
+              "type": ["integer", "null"],
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAiUsage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/paypal-subscriptions": {
+      "get": {
+        "tags": ["staff_admin"],
+        "summary": "PayPal subscriptions. Admin only.",
+        "operationId": "admin_paypal_subscriptions",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Most rows (1-200, default 50).",
+            "required": false,
+            "schema": {
+              "type": ["integer", "null"],
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPaypalSubscriptions"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": ["staff_admin"],
+        "summary": "People with roles, team, quota and last sign-in. Admin only.",
+        "operationId": "admin_list_users",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Part of an email or name.",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Most rows (1-200, default 50).",
+            "required": false,
+            "schema": {
+              "type": ["integer", "null"],
+              "format": "int32",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUsers"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/agents/{agent_id}/api-key": {
       "get": {
         "tags": ["crate::api::agent_api_keys"],
@@ -2383,7 +2589,7 @@
     },
     "/jwt/macro_api_token": {
       "get": {
-        "tags": ["jwt::macro_api_token"],
+        "tags": ["jwt::quewd_api_token"],
         "summary": "Generates a macro-api-token using the user's macro-access-token\nYou can either have your access token in the cookies or in the request\nheaders\nAuthorization: Bearer <access_token>\nThis returns a new macro-api-token",
         "operationId": "macro_api_token",
         "parameters": [
@@ -2985,6 +3191,105 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/link/icloud": {
+      "post": {
+        "tags": ["link::icloud"],
+        "summary": "Checks the address and app-specific password with iCloud, stores the\npassword encrypted, and starts an inbox connect attempt.",
+        "operationId": "connect_icloud",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectIcloudRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectIcloudResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManyPendingLinksResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpstreamErrorResponse"
                 }
               }
             }
@@ -8754,6 +9059,212 @@
         "description": "Whether an account is active or deactivated.",
         "enum": ["active", "deactivated"]
       },
+      "AdminAiUsage": {
+        "type": "object",
+        "description": "AI usage per person.",
+        "required": ["days", "usage", "people", "costUsd", "unpriced"],
+        "properties": {
+          "costUsd": {
+            "type": "number",
+            "format": "double",
+            "description": "Cost of every priced completion in the window, in US dollars."
+          },
+          "days": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Window in days the totals cover.",
+            "minimum": 0
+          },
+          "people": {
+            "type": "integer",
+            "format": "int64",
+            "description": "People with any usage in the window."
+          },
+          "unpriced": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Completions in the window with no recorded price, left out of the cost."
+          },
+          "usage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiUsageSummary"
+            },
+            "description": "The costliest people, one row each, up to the limit."
+          }
+        }
+      },
+      "AdminPaypalSubscription": {
+        "type": "object",
+        "description": "One PayPal subscription.",
+        "required": [
+          "id",
+          "userId",
+          "planId",
+          "status",
+          "quantity",
+          "forTeam",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "accessUntil": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "Access end for a cancelled subscription."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Created."
+          },
+          "email": {
+            "type": ["string", "null"],
+            "description": "Subscriber's email."
+          },
+          "forTeam": {
+            "type": "boolean",
+            "description": "Whether it pays for a team."
+          },
+          "id": {
+            "type": "string",
+            "description": "PayPal subscription id (`I-...`)."
+          },
+          "nextBillingTime": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "Next charge."
+          },
+          "planId": {
+            "type": "string",
+            "description": "PayPal plan id (`P-...`)."
+          },
+          "planName": {
+            "type": ["string", "null"],
+            "description": "The plan's name from the billing config; `None` for an unknown id."
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Seats."
+          },
+          "status": {
+            "type": "string",
+            "description": "PayPal status, e.g. `ACTIVE`."
+          },
+          "team": {
+            "type": ["string", "null"],
+            "description": "Team it pays for."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last changed."
+          },
+          "userId": {
+            "type": "string",
+            "description": "Subscriber's user id."
+          }
+        }
+      },
+      "AdminPaypalSubscriptions": {
+        "type": "object",
+        "description": "PayPal subscriptions.",
+        "required": ["subscriptions", "total"],
+        "properties": {
+          "subscriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPaypalSubscription"
+            },
+            "description": "The subscriptions on this page."
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Subscriptions across every page."
+          }
+        }
+      },
+      "AdminUser": {
+        "type": "object",
+        "description": "One person, as the admin users list shows them.",
+        "required": ["id", "email", "roles"],
+        "properties": {
+          "createdAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the account was created."
+          },
+          "deactivatedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the account was deactivated, if it was."
+          },
+          "email": {
+            "type": "string",
+            "description": "Sign-in email."
+          },
+          "id": {
+            "type": "string",
+            "description": "User id, e.g. `macro|ada@example.com`."
+          },
+          "lastSeenAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When a signed-in client was last connected."
+          },
+          "name": {
+            "type": ["string", "null"],
+            "description": "Display name, when set."
+          },
+          "quota": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UserQuota",
+                "description": "Free-plan quota usage; `None` when the quota is lifted (professional)."
+              }
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Role ids held."
+          },
+          "team": {
+            "type": ["string", "null"],
+            "description": "Team name, when on a team."
+          },
+          "teamRole": {
+            "type": ["string", "null"],
+            "description": "Role on that team."
+          }
+        }
+      },
+      "AdminUsers": {
+        "type": "object",
+        "description": "People.",
+        "required": ["users", "total"],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "People matching the search across every page."
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUser"
+            },
+            "description": "The people on this page."
+          }
+        }
+      },
       "AgentApiKey": {
         "type": "object",
         "description": "An agent's API key, and whether its turns can run on it.",
@@ -8831,6 +9342,59 @@
           "error": {
             "type": "string",
             "description": "Human-readable error description."
+          }
+        }
+      },
+      "AiUsageSummary": {
+        "type": "object",
+        "description": "AI usage and cost for one person over a window.",
+        "required": [
+          "userId",
+          "completions",
+          "inputTokens",
+          "outputTokens",
+          "costUsd",
+          "unpriced",
+          "lastUsedAt"
+        ],
+        "properties": {
+          "completions": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Completions recorded."
+          },
+          "costUsd": {
+            "type": "number",
+            "format": "double",
+            "description": "Cost in US dollars of the priced completions."
+          },
+          "email": {
+            "type": ["string", "null"],
+            "description": "Sign-in email, when the user still exists."
+          },
+          "inputTokens": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Input tokens, including cache reads and writes."
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Most recent completion."
+          },
+          "outputTokens": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Output tokens."
+          },
+          "unpriced": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Completions with no recorded price, left out of `cost_usd`."
+          },
+          "userId": {
+            "type": "string",
+            "description": "User id."
           }
         }
       },
@@ -9341,6 +9905,33 @@
           }
         }
       },
+      "ConnectIcloudRequest": {
+        "type": "object",
+        "description": "The iCloud Mail address and its app-specific password.",
+        "required": ["email", "app_password"],
+        "properties": {
+          "app_password": {
+            "type": "string",
+            "description": "An app-specific password made at account.apple.com."
+          },
+          "email": {
+            "type": "string",
+            "description": "The iCloud Mail address."
+          }
+        }
+      },
+      "ConnectIcloudResponse": {
+        "type": "object",
+        "description": "The attempt to pass to the email service's inbox connection.",
+        "required": ["link_id"],
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The connect attempt; the email service turns it into an inbox."
+          }
+        }
+      },
       "CostCurrency": {
         "type": "string",
         "description": "The currency of every amount.",
@@ -9730,10 +10321,14 @@
       "EmailConnectionProviders": {
         "type": "object",
         "description": "What the provider selector offers the requesting user.",
-        "required": ["gmail", "outlook"],
+        "required": ["gmail", "outlook", "icloud"],
         "properties": {
           "gmail": {
             "type": "boolean"
+          },
+          "icloud": {
+            "type": "boolean",
+            "description": "Whether this deployment offers new iCloud Mail connections."
           },
           "outlook": {
             "type": "boolean",

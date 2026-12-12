@@ -2180,6 +2180,85 @@ input[type="number"] {
   box-shadow: var(--quewd-glass-blue-shadow-pressed);
 }
 
+/* The key: Eric's Explore design (artifact "Quewd · desktop explore",
+   2026-12-11). A 40px graphite key with a 13px corner and a lip; pressed, it
+   sinks (the app-wide press dip) and its rim lights cyan. `quewd-key-brand` is the same key in the
+   four-stop blue glass (the design's Generate). Button's `key` and
+   `key-brand` finishes wear these; nothing else sets them by hand. */
+.quewd-key {
+  height: 40px;
+  min-height: 40px;
+  padding-inline: 16px;
+  gap: 8px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-shadow: 0 -1.5px 0 rgb(0 0 0 / 0.95), 0 1px 0 rgb(255 255 255 / 0.22);
+  transition: transform 0.1s cubic-bezier(0.3, 0.7, 0.4, 1), box-shadow 0.12s, height 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.quewd-key svg {
+  width: 18px;
+  height: 18px;
+}
+.quewd-glass-blue.quewd-key:not([data-disabled]):not(:disabled):active {
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 0.5), 0 0 0 #050506, 0 0 0 1.5px rgb(25 194 255 / 0.95),
+    0 0 14px 2px rgb(25 194 255 / 0.55), 0 8px 20px -2px rgb(25 194 255 / 0.45);
+}
+.quewd-glass-blue.quewd-send-blue.quewd-key-brand {
+  height: 44px;
+  min-height: 44px;
+  padding-inline: 16px 20px;
+  gap: 9px;
+  border-radius: 15px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-shadow: 0 1px 1px rgb(2 40 90 / 0.45);
+  background-image: linear-gradient(45deg, var(--quewd-brand-deep) 0%, var(--quewd-brand-azure) 36%, var(--quewd-brand-cyan) 69%, var(--quewd-brand-light) 100%);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -2px 1px rgb(7 104 217 / 0.53), 0 5px 8px rgb(2 69 129 / 0.2);
+}
+.quewd-glass-blue.quewd-send-blue.quewd-key-brand::before,
+.quewd-glass-blue.quewd-send-blue.quewd-key-brand::after {
+  content: none;
+}
+.quewd-glass-blue.quewd-send-blue.quewd-key-brand:not([data-disabled]):not(:disabled):hover {
+  box-shadow: inset 0 1px 1px #fff, inset 0 -2px 1px rgb(7 104 217 / 0.53), 0 6px 12px rgb(2 69 129 / 0.3);
+}
+.quewd-glass-blue.quewd-send-blue.quewd-key-brand:not([data-disabled]):not(:disabled):active {
+  box-shadow:
+    inset 0 1px 3px rgb(0 30 70 / 0.45), 0 0 0 1.5px rgb(160 230 255 / 0.95),
+    0 0 16px 3px rgb(25 194 255 / 0.65), 0 8px 22px -2px rgb(25 194 255 / 0.55);
+}
+
+/* The key's sizes (Button `keySize`): `round` a 40px circle, `icon` a 36px
+   square, `sm` a 36px label key, `xs` the 32px tag key on a card, `lg` the
+   48px call to action of a band. In a collapsed header (`[data-mini]`) round
+   and label keys drop to 36px. `quewd-key-white` is the white key beside a
+   blue one (the design's "Explore use cases"). */
+.quewd-key.quewd-key-round { width: 40px; padding: 0; border-radius: 50%; }
+.quewd-key.quewd-key-icon { width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 11px; }
+.quewd-key.quewd-key-sm { height: 36px; min-height: 36px; padding: 0 12px 0 6px; border-radius: 11px; }
+.quewd-key.quewd-key-sm img { width: 24px; height: 24px; border-radius: 7px; }
+.quewd-glass-blue.quewd-send-blue.quewd-key-brand.quewd-key-xs {
+  height: 32px; min-height: 32px; padding: 0 12px 0 8px; gap: 6px; border-radius: 10px; font-size: 12.5px;
+}
+.quewd-key.quewd-key-lg,
+.quewd-glass-blue.quewd-send-blue.quewd-key-brand.quewd-key-lg {
+  height: 48px; min-height: 48px; padding: 0 24px; border-radius: 17px; font-size: 14px; font-weight: 600;
+}
+.quewd-key.quewd-key-white {
+  background: linear-gradient(180deg, #fff, #e9ecf0);
+  color: #10171d;
+  text-shadow: none;
+  box-shadow: inset 0 -2px 1px rgb(0 0 0 / 0.12), 0 5px 10px rgb(0 0 0 / 0.3);
+}
+[data-mini] .quewd-key { height: 36px; min-height: 36px; }
+[data-mini] .quewd-key.quewd-key-round { width: 36px; }
+.quewd-key .key-swirl { width: 20px; height: 21px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)); }
+.quewd-key.quewd-key-xs .key-swirl { width: 15px; height: 16px; }
+
 /* The chat composer, in the material of Eric's composer (artifact "Quewd ·
    desktop explore", 2026-12-11): a matte graphite box (fine grain, a soft
    light from the top left, a lit top edge and a faint rim) and the Generate
@@ -2254,7 +2333,6 @@ html:not([data-theme-light='true']):not([data-modality='mouse']):not([data-modal
     0 7px 12px rgb(2 69 129 / 0.3);
 }
 [data-agent-composer='chat'] .quewd-glass-blue.quewd-send-blue:not([data-disabled]):not(:disabled):active {
-  transform: translateY(2px);
   box-shadow:
     inset 0 1px 3px rgb(0 30 70 / 0.45), 0 0 0 1.5px rgb(160 230 255 / 0.95),
     0 0 16px 3px rgb(25 194 255 / 0.65), 0 8px 22px -2px rgb(25 194 255 / 0.55);

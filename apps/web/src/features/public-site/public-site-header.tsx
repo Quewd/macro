@@ -1,62 +1,96 @@
-import { QuewdMarkIcon } from '@app/features/onboarding/components/quewd-mark-icon';
+import { heroAsset } from '@app/features/explore/components/explore-hero';
 import { t } from '@app/lib/i18n';
 import { useIsAuthenticated } from '@core/auth';
+import QuewdSearchGlyph from '@icon/system/regular/magnifying-glass.svg';
 import { A } from '@solidjs/router';
-import { buttonClasses } from '@ui';
-import { Show } from 'solid-js';
+import { Button, buttonClasses } from '@ui';
+import { createSignal, onCleanup, onMount, Show } from 'solid-js';
+import '@app/features/explore/explore.css';
+
+/** Past this much scroll the header tightens (Eric's design: `.nav.mini`). */
+const MINI_AFTER_PX = 40;
 
 /**
- * quewd.com's top bar on every public page: the Quewd mark on the left;
- * Log in and blue-glass Sign up on the right (docs/BRAND.md 8b). A signed-in
- * visitor gets one button back into the app instead.
+ * The public site's header (Eric's design, artifact "Quewd · desktop
+ * explore"): fixed over the page, the Quewd glass badge on the left; Search,
+ * Log in and Sign up keys on the right (a signed-in visitor gets one key back
+ * into the app instead). It tightens once the page scrolls. Every public page
+ * (Explore, legal, profiles) wears this one header; Search shows where the
+ * page has something to search.
  */
-export function PublicSiteHeader() {
+export function PublicSiteHeader(props: { onSearch?: () => void }) {
   const isAuthenticated = useIsAuthenticated();
+  const [mini, setMini] = createSignal(false);
+  onMount(() => {
+    const onScroll = (e: Event) => {
+      const el = e.target;
+      const top = el instanceof Element ? el.scrollTop : (window.scrollY ?? 0);
+      setMini(top > MINI_AFTER_PX);
+    };
+    window.addEventListener('scroll', onScroll, {
+      capture: true,
+      passive: true,
+    });
+    onCleanup(() =>
+      window.removeEventListener('scroll', onScroll, { capture: true })
+    );
+  });
   return (
     <header
-      class="flex h-16 shrink-0 items-center justify-between gap-3 px-4 touch:px-(--mobile-chrome-gutter)"
-      data-ui="public-site-header"
+      class="site-nav"
+      data-mini={mini() || undefined}
+      data-testid="public-site-header"
     >
       <A
         href="/"
-        aria-label={t('publicSite.home')}
-        class="flex size-9 items-center justify-center rounded-[9px] text-[white]"
-        style={{
-          background: 'var(--quewd-glass-blue-face)',
-          'box-shadow': 'var(--quewd-glass-blue-shadow)',
-        }}
+        class="site-brand"
+        aria-label={t('explore.public_home')}
+        data-testid="public-home"
       >
-        <QuewdMarkIcon class="size-5" />
+        <img src={heroAsset('quewd-badge.webp')} alt="" />
       </A>
-      <nav class="flex items-center gap-2">
+      <nav class="site-actions">
+        <Show when={props.onSearch}>
+          {(onSearch) => (
+            <Button
+              variant="accent"
+              finish="key"
+              keySize="round"
+              aria-label={t('explore.public_search')}
+              onClick={() => onSearch()()}
+              data-testid="public-search"
+            >
+              <QuewdSearchGlyph />
+            </Button>
+          )}
+        </Show>
         <Show
           when={isAuthenticated() === true}
           fallback={
             <>
               <A
                 href="/login"
-                class={buttonClasses({ variant: 'secondary', size: 'md' })}
+                class={buttonClasses({ variant: 'accent', finish: 'key' })}
                 data-testid="public-log-in"
               >
-                {t('publicSite.logIn')}
+                {t('explore.public_logIn')}
               </A>
               <A
                 href="/signup"
                 class={buttonClasses({
                   variant: 'accent',
-                  size: 'md',
-                  class: 'quewd-send-blue',
+                  finish: 'key-brand',
                 })}
                 data-testid="public-sign-up"
               >
-                {t('publicSite.signUp')}
+                {t('explore.public_signUp')}
               </A>
             </>
           }
         >
           <A
             href="/"
-            class={buttonClasses({ variant: 'secondary', size: 'md' })}
+            class={buttonClasses({ variant: 'accent', finish: 'key' })}
             data-testid="public-open-app"
           >
             {t('publicSite.openApp')}

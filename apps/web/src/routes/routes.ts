@@ -144,6 +144,59 @@ export const supportRoute = defineRoute({
   externalSearch: '*',
 });
 
+/** quewd.com/portfolio: `?group=shorts|content`, `?video=<slug>` opens the viewer. */
+export const portfolioRoute = defineRoute({
+  id: 'public-portfolio',
+  path: 'portfolio',
+  externalSearch: '*',
+});
+
+/** A creator's page; quewd.com's `/@<handle>` is sent here by the edge. */
+export const profileRoute = defineRoute({
+  id: 'public-profile',
+  path: 'p/:handle',
+  externalSearch: '*',
+});
+
+/** A marketplace listing at its quewd.com address. */
+export const listingRoute = defineRoute({
+  id: 'public-listing',
+  path: 'services/:store/:listing',
+  externalSearch: '*',
+});
+
+/**
+ * Old quewd.com email links (verify email, reset password). V2 accounts sign
+ * in with their own email code, so both open V2's sign-in.
+ */
+export const authVerifyRoute = defineRoute({
+  id: 'public-auth-verify',
+  path: 'auth/verify',
+  externalSearch: '*',
+});
+
+export const authResetPasswordRoute = defineRoute({
+  id: 'public-auth-reset-password',
+  path: 'auth/reset-password',
+  externalSearch: '*',
+});
+
+/**
+ * Old quewd.com review links (`/share/<token>` and the named form
+ * `/share/<token>/<title>/<shareId>`, whose last part is the token).
+ */
+export const shareRoute = defineRoute({
+  id: 'public-share',
+  path: 'share/:token',
+  externalSearch: '*',
+});
+
+export const shareNamedRoute = defineRoute({
+  id: 'public-share-named',
+  path: 'share/:token/:title/:shareId',
+  externalSearch: '*',
+});
+
 export const meetRoute = defineRoute({
   id: 'meet',
   path: 'meet/*path',

@@ -91,12 +91,18 @@ import {
   EmailCallback,
   EmailLinkCallback,
   GithubConnectRoutePage,
+  ListingRoutePage,
   LoginPage,
   LoginPopupSuccess,
   MobileEmailSignupRedirect,
+  OldAuthLinkRedirect,
   OnboardingPage,
+  PortfolioRoutePage,
   PrivacyRoutePage,
+  ProfileRoutePage,
   PublicBookingRoutePage,
+  ShareNamedRoutePage,
+  ShareRoutePage,
   SignupPage,
   SupportRoutePage,
   TaskSlugPage,
@@ -116,7 +122,9 @@ import {
   agentsRoute,
   agentsViewRoute,
   appRoute,
+  authResetPasswordRoute,
   authRoute,
+  authVerifyRoute,
   baseRoute,
   bookingLinksRoute,
   bookingReceiptRoute,
@@ -174,6 +182,7 @@ import {
   internalSystemStatusRoute,
   inviteRoute,
   legacyContentRoute,
+  listingRoute,
   loginPopupSuccessRoute,
   loginRoute,
   meetRoute,
@@ -183,8 +192,10 @@ import {
   notificationsRoute,
   onboardingRoute,
   passwordsRoute,
+  portfolioRoute,
   prDetailRoute,
   privacyRoute,
+  profileRoute,
   projectDetailRoute,
   projectTaskRoute,
   publicBookingRoute,
@@ -198,6 +209,8 @@ import {
   routinesRoute,
   searchRoute,
   settingsRoute,
+  shareNamedRoute,
+  shareRoute,
   signupRoute,
   supportRoute,
   taskDetailRoute,
@@ -280,6 +293,16 @@ export function appRouteElements(): JSX.Element {
           component={DeleteAccountRoutePage}
         />
         <Route definition={supportRoute} component={SupportRoutePage} />
+        <Route definition={portfolioRoute} component={PortfolioRoutePage} />
+        <Route definition={profileRoute} component={ProfileRoutePage} />
+        <Route definition={listingRoute} component={ListingRoutePage} />
+        <Route definition={shareRoute} component={ShareRoutePage} />
+        <Route definition={shareNamedRoute} component={ShareNamedRoutePage} />
+        <Route definition={authVerifyRoute} component={OldAuthLinkRedirect} />
+        <Route
+          definition={authResetPasswordRoute}
+          component={OldAuthLinkRedirect}
+        />
       </Route>
       <Route
         definition={formRespondRoute}

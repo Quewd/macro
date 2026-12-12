@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE email_links SET provider = 'ICLOUD'::email_user_provider_enum,macro_id = 'macro|self@example.com',fusionauth_user_id = $3,grant_id = $2 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1c454b087d6274fd64ce33604d3be562439d32a1b90a1d245290c9d292b4678f"
+}

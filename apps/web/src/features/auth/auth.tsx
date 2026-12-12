@@ -28,6 +28,7 @@ import {
 } from './core/sign-in-providers';
 import { ssoFallbackNotice } from './core/sso-fallback';
 import { createAppAuthContext } from './create-app-auth-context';
+import { signInHref } from './sign-in-href';
 import { AuthView } from './views/auth-view';
 
 /**
@@ -82,7 +83,7 @@ export function Login(props: { signupMode?: boolean }) {
         signupJourney={
           webSignup() ? (slots) => <OnboardingSignup {...slots} /> : undefined
         }
-        onSignIn={() => navigate('/login')}
+        onSignIn={() => navigate(signInHref(window.location.search))}
         onAgentSignup={() => navigate('/signup/agent')}
         // Sign-in's surface holds while the session resolves, so signing in
         // never shows the app's bare background before the page it opens.

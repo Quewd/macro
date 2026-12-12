@@ -680,6 +680,7 @@ fn mutation_error(error: &EmailErr) -> async_graphql::Error {
             "thread has no received messages and cannot be unarchived"
         }
         EmailErr::Unauthorized => "not authorized to update email thread",
+        EmailErr::UnsupportedByProvider => "iCloud Mail has no categories",
         EmailErr::TooManyThreads(_) => "too many email threads in one request",
         _ => "email thread mutation failed",
     };

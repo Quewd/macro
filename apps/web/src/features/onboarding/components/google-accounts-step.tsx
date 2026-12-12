@@ -1,4 +1,5 @@
 import MicrosoftIcon from '@icon/microsoft-color.svg';
+import AppleIcon from '@icon/quewd-apple.svg';
 import GoogleIcon from '@icon/quewd-google.svg';
 import CheckIcon from '@icon/system/regular/check.svg';
 import HandIcon from '@icon/system/regular/hand-palm.svg';
@@ -26,6 +27,10 @@ export interface GoogleAccountsStepProps {
   onConnectPersonal: () => void;
   /** Sign-up offers Microsoft beside Google; the signed-in flow does not. */
   onConnectMicrosoft?: () => void;
+  /** The pending connection is the iCloud one. */
+  appleConnecting?: boolean;
+  /** Offered when the server connects iCloud Mail. */
+  onConnectApple?: () => void;
   onContinue?: () => void;
   onSkip?: () => void;
 }
@@ -44,12 +49,15 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
   const blocked = () =>
     !!props.disabled || !!props.loading || !!props.connecting;
   const withMicrosoft = () => !personal() && !!props.onConnectMicrosoft;
+  const withApple = () => !personal() && !!props.onConnectApple;
+  // With more than one provider the page names none of them.
+  const manyProviders = () => withMicrosoft() || withApple();
   const googleConnecting = () =>
-    !!props.connecting && !props.microsoftConnecting;
+    !!props.connecting && !props.microsoftConnecting && !props.appleConnecting;
   const googleLabel = () => {
     if (props.loading) return 'Checking connection…';
     if (googleConnecting()) return 'Opening Google…';
-    if (withMicrosoft()) return 'Continue with Google';
+    if (manyProviders()) return 'Continue with Google';
     if (personal()) return 'Connect personal email';
     if (props.workNeedsReconnect) return 'Reconnect work email';
     return 'Connect work email';
@@ -64,7 +72,7 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
           tabindex="-1"
           class="font-[Roboto_Slab_Variable] text-[clamp(22px,6.6vw,30px)] font-[315] leading-[1.2] tracking-[-.025em] [text-wrap:balance] sm:text-[36px]"
         >
-          {withMicrosoft() ? (
+          {manyProviders() ? (
             <>
               Continue with your work <br />
               email and calendar.
@@ -82,7 +90,7 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
               'Connect through Google to read, send, and organize email and manage your calendars in Quewd. Agents ask for your approval before sending email. Your password stays with Google, and you can disconnect anytime.'
             }
           >
-            <Match when={withMicrosoft()}>
+            <Match when={manyProviders()}>
               {/* Fixed breaks: line 2 is 60–80% of line 1, and line 1 is no
                   wider than the heading's last line. Phones only fit the
                   short version. */}
@@ -185,6 +193,30 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
             {props.microsoftConnecting
               ? 'Opening Microsoft…'
               : 'Continue with Microsoft'}
+          </button>
+        </Show>
+        <Show when={!connected() && withApple()}>
+          <button
+            type="button"
+            disabled={blocked()}
+            onClick={() => props.onConnectApple?.()}
+            class="flex min-h-14 w-full items-center justify-center gap-3 rounded-full border border-edge bg-surface px-6 py-4 text-base font-medium text-ink transition-colors hover:bg-ink/5 dark-mode:border-transparent dark-mode:bg-composer dark-mode:glass-input focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-40"
+          >
+            <Show
+              when={props.appleConnecting}
+              fallback={
+                <AppleIcon
+                  viewBox="0 0 24 24"
+                  class="size-5 shrink-0"
+                  aria-hidden="true"
+                />
+              }
+            >
+              <SpinnerIcon class="size-5 animate-spin" />
+            </Show>
+            {props.appleConnecting
+              ? 'Connecting iCloud…'
+              : 'Continue with Apple'}
           </button>
         </Show>
         <Show when={!connected() && props.onSkip}>

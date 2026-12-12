@@ -927,3 +927,22 @@ async fn a_newer_providers_link_does_not_hide_or_fail_the_users_other_inboxes(
     );
     Ok(())
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn an_icloud_inbox_reads_back_as_icloud(pool: Pool<Postgres>) {
+    insert_user(&pool, PRIMARY, "primary@corp.test").await;
+    let (icloud, _, _) =
+        insert_inbox_with_thread_and_message(&pool, PRIMARY, "someone@example.com").await;
+    sqlx::query("UPDATE email_links SET provider = 'ICLOUD' WHERE id = $1")
+        .bind(icloud)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let inboxes = fetch_readable_owned_inboxes(&pool, &macro_id(PRIMARY))
+        .await
+        .unwrap();
+
+    assert_eq!(inboxes.len(), 1);
+    assert_eq!(inboxes[0].provider, UserProvider::Icloud);
+}

@@ -24,6 +24,9 @@ pub fn context(
     macro_event_broker: PubSubEventBroker,
     read_receipts: crate::composition::ReadReceipts,
     scheduled_queue: sqs_client::SQS,
+    icloud: crate::outbound::icloud_send::IcloudSender<
+        crate::outbound::icloud_mailbox::IcloudLoginClient,
+    >,
 ) -> ScheduledContext {
     let adapter = crate::outbound::scheduled_delivery::ScheduledDeliveryAdapter {
         db: db.clone(),
@@ -38,6 +41,7 @@ pub fn context(
         macro_event_broker,
         read_receipts,
         scheduled_queue,
+        icloud,
     };
     ScheduledContext {
         sqs_worker: worker,

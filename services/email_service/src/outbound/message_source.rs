@@ -16,6 +16,7 @@ use models_email::service::link::UserProvider;
 pub struct ProviderMessageSource<R, T, L> {
     pub gmail: GmailApi,
     pub outlook: MailboxApiService<R, T, L>,
+    pub icloud: super::icloud_mailbox::IcloudMailboxes,
 }
 impl<R, T, L> MessageSourceBytes for ProviderMessageSource<R, T, L>
 where
@@ -44,6 +45,15 @@ where
                     )
                     .await
                     .map_err(provider_error)
+            }
+            UserProvider::Icloud => {
+                let message = ProviderId::new(record.message_provider_id.clone())
+                    .map_err(|_| AttachmentError::NotFound)?;
+                self.icloud
+                    .source(record.mailbox, &message)
+                    .await
+                    .map_err(provider_error)?
+                    .ok_or(AttachmentError::NotFound)
             }
         }
     }

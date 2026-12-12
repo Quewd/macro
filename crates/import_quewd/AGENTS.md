@@ -17,3 +17,18 @@ files stay in quewd.com's R2 and play from a signed URL fetched on open.
 ## Checks
 
 - `cargo test -p import_quewd`
+
+## Old review links (`/share/<token>`)
+
+`GET /quewd/share/{token}` is public (anyone holding an old link, as on
+quewd.com). It finds the link by the token's SHA-256 in `quewd_share_link`
+(raw tokens are never stored) and signs each file through the person who
+imported it. Unknown, expired or not-imported links answer 404 and the web
+page says the link has moved. Load the table with `scripts/share-snapshot.sql`
+(read-only, against the saved dump) then `scripts/load_shares.py | psql`.
+
+## Bulk import from a manifest snapshot
+
+`scripts/load_manifest.py MANIFEST OWNER ORG | psql` links every project, folder and file of one org from a
+read-only snapshot of quewd.com's database (stored in R2 `quewd-backups/quewd-app/manifest-*.jsonl.gz`).
+Same row ids and upsert as the sync; never deletes. Proof: `08_DOCS/proof/quewd-v2/cutover-import/`.

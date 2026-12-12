@@ -188,15 +188,17 @@ where
                 .enqueue_contact_connections(connections)
                 .await
                 .map_err(failed)?;
-            let inbox = InboxSource {
-                owner: correspondence.owner.clone(),
-                link_id: correspondence.link_id,
-                provider: inbox_provider(correspondence.provider),
-            };
-            self.contacts
-                .record_inbox_contacts(inbox, correspondence.connections)
-                .await
-                .map_err(failed)?;
+            if let Some(provider) = inbox_provider(correspondence.provider) {
+                let inbox = InboxSource {
+                    owner: correspondence.owner.clone(),
+                    link_id: correspondence.link_id,
+                    provider,
+                };
+                self.contacts
+                    .record_inbox_contacts(inbox, correspondence.connections)
+                    .await
+                    .map_err(failed)?;
+            }
         }
         for contact in correspondence.contacts {
             self.queue

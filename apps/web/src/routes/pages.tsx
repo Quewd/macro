@@ -13,7 +13,7 @@ import { publishLoginSuccess } from '@core/auth/login-events';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { lazy } from '@core/util/lazy';
 import LogoIcon from '@icon/quewd-logo.svg';
-import { useNavigate } from '@solidjs/router';
+import { Navigate, useNavigate } from '@solidjs/router';
 import { Button } from '@ui';
 import { onCleanup, onMount } from 'solid-js';
 import {
@@ -21,7 +21,11 @@ import {
   EMAIL_SIGNUP_CALLBACK_PATH,
   formRespondRoute,
   INBOX_LINK_CALLBACK_PATH,
+  listingRoute,
+  profileRoute,
   publicBookingRoute,
+  shareNamedRoute,
+  shareRoute,
   taskSlugRoute,
 } from './routes';
 import { TaskRoute } from './TaskRoute';
@@ -154,3 +158,49 @@ export const DeleteAccountRoutePage = () => (
   <LegalRoutePage slug="delete-account" />
 );
 export const SupportRoutePage = () => <LegalRoutePage slug="support" />;
+
+const PortfolioPage = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/portfolio-page'))
+    .PortfolioRoutePage,
+}));
+const ProfilePage = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/profile-page'))
+    .ProfileRoutePage,
+}));
+const ListingPage = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/listing-page'))
+    .ListingRoutePage,
+}));
+
+export const PortfolioRoutePage = () => <PortfolioPage />;
+
+export function ProfileRoutePage() {
+  const params = useRouteParams(profileRoute);
+  return <ProfilePage handle={params.handle} />;
+}
+
+export function ListingRoutePage() {
+  const params = useRouteParams(listingRoute);
+  return <ListingPage store={params.store} listing={params.listing} />;
+}
+
+const SharePage = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/share-page'))
+    .SharePage,
+}));
+
+export function ShareRoutePage() {
+  const params = useRouteParams(shareRoute);
+  return <SharePage token={params.token} />;
+}
+
+/** The named form `/share/<token>/<title>/<shareId>` carries the token last. */
+export function ShareNamedRoutePage() {
+  const params = useRouteParams(shareNamedRoute);
+  return <SharePage token={params.shareId} />;
+}
+
+/** An old quewd.com verify or reset-password email link: V2's sign-in. */
+export function OldAuthLinkRedirect() {
+  return <Navigate href="/login" />;
+}

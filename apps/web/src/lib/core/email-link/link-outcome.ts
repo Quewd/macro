@@ -8,7 +8,7 @@ import { toast } from '@core/component/Toast/Toast';
  * snapshot tells that apart from a new connection.
  */
 export type InboxAddition = {
-  provider: 'GMAIL' | 'OUTLOOK';
+  provider: 'GMAIL' | 'OUTLOOK' | 'ICLOUD';
   connectedInboxes: { id: string; emailAddress: string }[];
 };
 
@@ -17,6 +17,8 @@ function chooseAnotherAccountHint(provider?: InboxAddition['provider']) {
     return 'To add another inbox, choose a different account in Google’s account chooser.';
   if (provider === 'OUTLOOK')
     return 'To add another inbox, sign in with a different Microsoft account.';
+  if (provider === 'ICLOUD')
+    return 'To add another inbox, enter a different iCloud Mail address.';
   return 'To add another inbox, choose a different account when you sign in.';
 }
 

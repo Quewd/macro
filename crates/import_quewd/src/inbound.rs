@@ -9,7 +9,7 @@ use crate::reader::QuewdReader;
 use crate::source::SourceError;
 use crate::sync::{sync_once, SyncError};
 use axum::{
-    extract::{FromRef, Query, State},
+    extract::{FromRef, Path, Query, State},
     http::StatusCode,
     response::{IntoResponse, Response},
     routing::{get, post},
@@ -20,6 +20,8 @@ use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use serde::{Deserialize, Serialize};
+use quewd_user_id::cowlike::CowLike as _;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
 use sqlx::{PgPool, Row};
 use std::sync::Arc;
@@ -58,6 +60,7 @@ where
         .route("/quewd/sync", post(sync_handler::<S, Auth>))
         .route("/quewd/items", get(items_handler::<S, Auth>))
         .route("/quewd/file-url", get(file_url_handler::<S, Auth>))
+        .route("/quewd/share/{token}", get(share_handler::<S, Auth>))
         .with_state(state)
 }
 
@@ -208,4 +211,94 @@ async fn file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationServ
         Err(SourceError::RateLimited) => Err(Error::Busy),
         Err(_) => Err(Error::Failed),
     }
+}
+
+/// Most files one share answers with; a bigger folder shows its first ones.
+const SHARE_FILE_LIMIT: usize = 50;
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SharedFile {
+    pub name: String,
+    pub mime: Option<String>,
+    /// Short-lived signed URL; fetched on open, never stored.
+    pub url: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShareResponse {
+    pub title: String,
+    pub scope: String,
+    pub files: Vec<SharedFile>,
+}
+
+/// An old quewd.com review link (`/share/<token>`), opened by anyone holding
+/// it: no sign-in, as on quewd.com. The token is looked up by its SHA-256
+/// (`quewd_share_link`); each file plays through the person who imported it,
+/// with their own Quewd connection. Unknown, expired or not-imported links
+/// are a 404: the page says the link has moved.
+#[tracing::instrument(skip_all, fields(files = tracing::field::Empty))]
+async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+    State(state): State<QuewdRouterState<S, Auth>>,
+    Path(token): Path<String>,
+) -> Response {
+    use sha2::{Digest, Sha256};
+    let digest = Sha256::digest(token.as_bytes()).to_vec();
+    let link: Option<(String, String, Vec<String>)> = match sqlx::query_as(
+        "SELECT scope, title, file_ids FROM quewd_share_link WHERE token_sha256 = $1 AND (expires_at IS NULL OR expires_at > now())",
+    )
+    .bind(&digest)
+    .fetch_optional(&state.db)
+    .await
+    {
+        Ok(link) => link,
+        Err(error) => {
+            tracing::error!(error = ?error, "share lookup failed");
+            return Error::Failed.into_response();
+        }
+    };
+    let Some((scope, title, file_ids)) = link else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let mut files = Vec::new();
+    let mut failed = false;
+    for file_id in file_ids.iter().take(SHARE_FILE_LIMIT) {
+        let owner: Option<(String, Value)> = match sqlx::query_as(
+            "SELECT stored_for_id, metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND foreign_entity_id = $2 ORDER BY id LIMIT 1",
+        )
+        .bind(SOURCE)
+        .bind(crate::ids::foreign_id("file", file_id))
+        .fetch_optional(&state.db)
+        .await
+        {
+            Ok(owner) => owner,
+            Err(error) => {
+                tracing::error!(error = ?error, "share file lookup failed");
+                failed = true;
+                continue;
+            }
+        };
+        let Some((owner, metadata)) = owner else { continue };
+        let Ok(user) = MacroUserIdStr::parse_from_str(&owner) else { continue };
+        let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user.into_owned()));
+        match reader.signed_url(file_id).await {
+            Ok(url) => files.push(SharedFile {
+                name: metadata["name"].as_str().unwrap_or_default().to_owned(),
+                mime: metadata["mime"].as_str().map(str::to_owned),
+                url,
+            }),
+            Err(SourceError::NotConnected) => {}
+            Err(_) => failed = true,
+        }
+    }
+    tracing::Span::current().record("files", files.len());
+    if files.is_empty() {
+        return if failed { Error::Failed.into_response() } else { StatusCode::NOT_FOUND.into_response() };
+    }
+    (
+        [("cache-control", "no-store")],
+        Json(ShareResponse { title, scope, files }),
+    )
+        .into_response()
 }

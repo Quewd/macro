@@ -14,8 +14,10 @@ connectors = { path = "../connectors", optional = true }
 quewd_user_id = { path = "../quewd_user_id", optional = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
+sha2 = { workspace = true, optional = true }
 sqlx = { workspace = true, features = ["json"], optional = true }
 thiserror = { workspace = true }
+tokio = { workspace = true, features = ["time"] }
 uuid = { workspace = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
@@ -23,9 +25,10 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 pg = ["dep:sqlx"]
 mcp = ["dep:connectors", "dep:ai_toolset", "dep:quewd_user_id"]
 mcp-test = ["mcp", "connectors/test-fakes"]
-axum = ["mcp", "pg", "dep:axum", "dep:quewd_authorization", "dep:tracing"]
+axum = ["mcp", "pg", "dep:axum", "dep:quewd_authorization", "dep:tracing", "dep:sha2"]
 
 [dev-dependencies]
+sha2 = { workspace = true }
 http = { workspace = true }
 model_user = { path = "../model_user" }
 rootcause = { workspace = true }

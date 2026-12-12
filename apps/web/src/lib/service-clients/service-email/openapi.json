@@ -9169,7 +9169,7 @@
       },
       "UserProvider": {
         "type": "string",
-        "enum": ["GMAIL", "OUTLOOK"]
+        "enum": ["GMAIL", "OUTLOOK", "ICLOUD"]
       },
       "Value": {},
       "VendorMode": {

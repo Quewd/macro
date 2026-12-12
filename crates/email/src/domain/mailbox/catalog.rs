@@ -81,6 +81,8 @@ impl<R: InboxCatalogRepository> InboxCatalogService<R> {
                             .next()
                             .is_some_and(|scope| scope.eq_ignore_ascii_case("Calendars.ReadWrite"))
                     }),
+                    // iCloud calendars connect separately over CalDAV.
+                    UserProvider::Icloud => false,
                 };
                 let access = if is_own_inbox(&facts.link.macro_id, actor.as_ref()) {
                     InboxAccess::Own

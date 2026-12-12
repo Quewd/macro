@@ -10,35 +10,35 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('shows the live sections in the live order', async ({ page }) => {
+test('shows the sections in the design order', async ({ page }) => {
   const order = await page.evaluate(() =>
     [...document.querySelectorAll('[data-testid^="explore-"]')]
       .map((el) => el.getAttribute('data-testid'))
       .filter((id) =>
         [
           'explore-top-row',
-          'explore-services',
           'explore-ask-band',
           'explore-portfolio-shorts',
           'explore-talent-band',
+          'explore-reviews',
           'explore-offers',
-          'explore-portfolio-content',
+          'explore-logos',
+          'explore-funnel',
           'explore-custom',
         ].includes(id ?? '')
       )
   );
   expect(order).toEqual([
     'explore-top-row',
-    'explore-services',
     'explore-ask-band',
     'explore-portfolio-shorts',
     'explore-talent-band',
+    'explore-reviews',
     'explore-offers',
-    'explore-portfolio-content',
+    'explore-logos',
+    'explore-funnel',
     'explore-custom',
   ]);
-  await expect(page.getByTestId('explore-top-card')).toHaveCount(6);
-  await expect(page.getByTestId('explore-service-card')).toHaveCount(6);
   await expect(page.getByTestId('explore-offer-poster')).toHaveCount(12);
 });
 
@@ -94,15 +94,17 @@ test('loops are muted, play on screen, and wait off screen', async ({
   expect(state.some((v) => v.below)).toBe(true);
 });
 
-test('Ask prompts open Quewd MCP and Message us opens Messages', async ({
+test('the Claude band opens Quewd MCP and Message us opens Messages', async ({
   page,
 }) => {
-  const prompts = page.getByTestId('explore-ask-prompt');
-  await expect(prompts).toHaveCount(8);
-  for (const href of await prompts.evaluateAll((links) =>
-    links.map((link) => link.getAttribute('href'))
-  ))
-    expect(href).toBe('https://quewd.com/connect#presets');
+  await expect(page.getByTestId('explore-ask-connect')).toHaveAttribute(
+    'href',
+    'https://quewd.com/connect'
+  );
+  await expect(page.getByTestId('explore-ask-prompt')).toHaveAttribute(
+    'href',
+    'https://quewd.com/connect#presets'
+  );
   await expect(page.getByTestId('explore-custom-action')).toHaveAttribute(
     'href',
     'https://quewd.com/messages'
