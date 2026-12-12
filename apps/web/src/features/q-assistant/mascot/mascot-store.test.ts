@@ -148,4 +148,23 @@ describe('iQ across devices', () => {
     expect(server.save).not.toHaveBeenCalled();
     dispose();
   });
+
+  it('keeps a pick made while the server was still answering', async () => {
+    let answer: (saved: unknown) => void = () => {};
+    const server = {
+      read: vi.fn(() => new Promise<unknown>((resolve) => (answer = resolve))),
+      save: vi.fn(async () => {}),
+    };
+    const { choice, dispose } = createRoot((dispose) => ({
+      dispose,
+      choice: createMascotChoice(() => 'ivy', server),
+    }));
+    await vi.waitFor(() => expect(server.read).toHaveBeenCalled());
+    choice.update({ character: 'K' });
+    answer(robot);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(choice.mascot().character).toBe('K');
+    dispose();
+  });
 });

@@ -56,6 +56,9 @@ const server: MascotServer = {
 
 const syncs = new Map<string, Promise<void>>();
 
+/** Picks made on this page, per person, so a late server answer can't undo one. */
+const picks = new Map<string, number>();
+
 /**
  * Read the person's iQ from the server once per page. A pick made on another
  * device replaces this browser's; a pick only this browser has goes up so the
@@ -64,11 +67,13 @@ const syncs = new Map<string, Promise<void>>();
 function syncMascot(userId: string, store: MascotServer): Promise<void> {
   const known = syncs.get(userId);
   if (known) return known;
+  const picksBefore = picks.get(userId) ?? 0;
   const sync = store
     .read()
     .catch(() => undefined)
     .then((saved) => {
       if (saved === undefined) return;
+      if ((picks.get(userId) ?? 0) !== picksBefore) return;
       if (saved === null) {
         const local = stored(userId);
         if (local !== undefined) {
@@ -86,6 +91,7 @@ function syncMascot(userId: string, store: MascotServer): Promise<void> {
 /** Forget the server reads, so the next choice asks again. For tests. */
 export function resetMascotSync() {
   syncs.clear();
+  picks.clear();
 }
 
 /** The signed-in person's iQ: what they picked, on every device. */
@@ -106,6 +112,7 @@ export function createMascotChoice(
     const next = parseMascot({ ...mascot(), ...change });
     if (id) {
       keep(id, next);
+      picks.set(id, (picks.get(id) ?? 0) + 1);
       void store.save(next).catch(() => undefined);
     }
     setVersion((n) => n + 1);
