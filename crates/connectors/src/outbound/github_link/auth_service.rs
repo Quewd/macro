@@ -3,11 +3,12 @@
 
 use super::{GithubAccountLink, LinkToken};
 use crate::domain::models::Availability;
-use crate::domain::ports::AvailabilityReader;
+use crate::domain::ports::{AvailabilityReader, DirectApps};
 use crate::outbound::native::models::MacroUserIdStr;
 use authentication_service_client::AuthServiceClient;
 use authentication_service_client::github_access_token::GithubLink;
 use rootcause::Report;
+use std::sync::Arc;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -49,21 +50,32 @@ impl GithubAccountLink for AuthServiceGithubLink {
 const GITHUB_ANSWER_TTL: Duration = Duration::from_secs(60);
 
 /// What this deployment can connect: catalog apps as composed, GitHub as the
-/// authentication service, which holds the GitHub OAuth app, says.
+/// authentication service, which holds the GitHub OAuth app, says, and the
+/// apps that connect to their vendor directly as `direct` lists them.
 pub(crate) struct DeploymentAvailability {
     apps: bool,
     client: AuthServiceClient,
+    direct: Arc<dyn DirectApps>,
     github: Mutex<Option<(Instant, bool)>>,
 }
 
 impl DeploymentAvailability {
-    /// Catalog apps as `apps`; GitHub asked of `client`.
-    pub(crate) fn new(apps: bool, client: AuthServiceClient) -> Self {
+    /// Catalog apps as `apps`; GitHub asked of `client`; direct apps from
+    /// `direct`.
+    pub(crate) fn new(apps: bool, client: AuthServiceClient, direct: Arc<dyn DirectApps>) -> Self {
         Self {
             apps,
             client,
+            direct,
             github: Mutex::new(None),
         }
+    }
+
+    async fn direct_apps(&self) -> Vec<crate::domain::models::ConnectorId> {
+        self.direct.direct_apps().await.unwrap_or_else(|error| {
+            tracing::warn!(error = ?error, "could not read the apps that connect directly; offering none");
+            Vec::new()
+        })
     }
 
     fn kept_github(&self) -> Option<bool> {
@@ -94,9 +106,11 @@ impl DeploymentAvailability {
 #[async_trait::async_trait]
 impl AvailabilityReader for DeploymentAvailability {
     async fn availability(&self) -> Availability {
+        let (github, direct_apps) = futures::join!(self.github(), self.direct_apps());
         Availability {
             apps: self.apps,
-            github: self.github().await,
+            github,
+            direct_apps,
         }
     }
 }

@@ -26,9 +26,10 @@ describe('readyIntegrations', () => {
   });
 });
 
-const NOTHING = { apps: false, github: false };
-const APPS = { apps: true, github: false };
-const GITHUB = { apps: false, github: true };
+const NOTHING = { apps: false, github: false, directApps: [] };
+const APPS = { apps: true, github: false, directApps: [] };
+const GITHUB = { apps: false, github: true, directApps: [] };
+const DIRECT = { apps: false, github: false, directApps: ['linear', 'stripe'] };
 
 describe('isIntegrationReady', () => {
   it('holds back every row that needs a Quewd app until it is set up', () => {
@@ -44,6 +45,16 @@ describe('isIntegrationReady', () => {
     expect(isIntegrationReady('catalog', undefined, APPS)).toBe(true);
     expect(isIntegrationReady('github', undefined, APPS)).toBe(false);
     expect(isIntegrationReady('github', undefined, GITHUB)).toBe(true);
+  });
+
+  it('offers apps that connect directly to their vendor without Pipedream', () => {
+    expect(isIntegrationReady('linear', undefined, DIRECT)).toBe(true);
+    expect(isIntegrationReady('notion', undefined, DIRECT)).toBe(false);
+    expect(isIntegrationReady('slack', undefined, DIRECT)).toBe(false);
+    // The catalog lists the direct apps.
+    expect(isIntegrationReady('catalog', undefined, DIRECT)).toBe(true);
+    expect(canConnectApp('stripe', undefined, DIRECT)).toBe(true);
+    expect(canConnectApp('airtable_oauth', undefined, DIRECT)).toBe(false);
   });
 
   it('keeps the build switch for the inboxes', () => {

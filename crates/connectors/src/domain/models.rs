@@ -928,10 +928,13 @@ impl<Context: Send + Sync + 'static> ToolSet<Context> for UserMcpTools {
 
 /// What users can connect on this process, whatever they hold: an app or
 /// GitHub this process has no working client for is not offered.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Availability {
-    /// Catalog apps: Pipedream or Quewd Connect is configured.
+    /// Every catalog app: Pipedream is configured.
     pub apps: bool,
     /// GitHub, through the account link.
     pub github: bool,
+    /// Apps that connect to their vendor's own MCP server, with or without
+    /// Pipedream.
+    pub direct_apps: Vec<ConnectorId>,
 }

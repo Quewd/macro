@@ -11,7 +11,7 @@ use crate::domain::discovery::{AppDirectory, Catalog};
 use crate::domain::policy::CachedMacroConnectEnabledFlag;
 use crate::domain::ports::{OverlayCatalog, ServerDirectory, Source};
 use crate::domain::service::Connectors;
-use crate::outbound::app_directory::{HostedAppDirectory, NoAppDirectory};
+use crate::outbound::app_directory::HostedAppDirectory;
 use crate::outbound::github_link::GithubLinkSource;
 use crate::outbound::github_link::auth_service::{AuthServiceGithubLink, DeploymentAvailability};
 use crate::outbound::guarded_http::{AddressPolicy, McpHttp};
@@ -22,7 +22,7 @@ use crate::outbound::native::pg_server_repo::PgServerRepo;
 use crate::outbound::native::redis_state_store::RedisOAuthStateStore;
 use crate::outbound::native::sign_in::OAuthSignIn;
 use crate::outbound::native::source::NativeSource;
-use crate::outbound::overlays::PgOverlayCatalog;
+use crate::outbound::overlays::{DirectAppDirectory, PgOverlayCatalog, Pipedream};
 use crate::outbound::pipedream::api::PipedreamClient;
 use crate::outbound::pipedream::source::PipedreamSource;
 use authentication_service_client::AuthServiceClient;
@@ -150,10 +150,8 @@ pub fn compose(
     redis: Arc<redis::Client>,
     auth_service: AuthServiceClient,
 ) -> Result<Composed, Report> {
-    let availability: Arc<dyn AvailabilityReader> = Arc::new(DeploymentAvailability::new(
-        catalog_apps_available(&config),
-        auth_service.clone(),
-    ));
+    let pipedream_apps = catalog_apps_available(&config);
+    let availability_client = auth_service.clone();
     let http =
         McpHttp::new(AddressPolicy::for_environment(config.environment)).map_err(Report::new)?;
 
@@ -234,12 +232,28 @@ pub fn compose(
         })
         .transpose()?;
 
+    // Without Pipedream every overlay applies, and the catalog is the apps
+    // verified to connect to their vendor's MCP server directly.
+    let table = Arc::new(PgOverlayCatalog::new(
+        pool,
+        if pipedream_apps {
+            Pipedream::Configured
+        } else {
+            Pipedream::Unset
+        },
+    ));
+    let direct = Arc::new(DirectAppDirectory::new(Arc::clone(&table)));
     let directory: Arc<dyn AppDirectory> = match &pipedream {
         Some(client) => Arc::new(HostedAppDirectory::new(client.clone())),
-        None => Arc::new(NoAppDirectory),
+        None => direct.clone(),
     };
+    let availability: Arc<dyn AvailabilityReader> = Arc::new(DeploymentAvailability::new(
+        pipedream_apps,
+        availability_client,
+        direct,
+    ));
 
-    let overlays = SharedOverlays(Arc::new(PgOverlayCatalog::new(pool)));
+    let overlays = SharedOverlays(table);
     let connectors = Connectors::new(
         sources,
         Some(native as Arc<dyn ServerDirectory>),

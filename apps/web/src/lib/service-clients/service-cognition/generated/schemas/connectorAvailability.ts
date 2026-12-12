@@ -13,6 +13,9 @@ offered and failing.
 export interface ConnectorAvailability {
   /** Catalog apps can be connected. */
   apps: boolean;
+  /** Apps that connect to their vendor's own MCP server, by slug: offered
+without Pipedream. */
+  directApps?: string[];
   /** GitHub can be connected. */
   github: boolean;
 }

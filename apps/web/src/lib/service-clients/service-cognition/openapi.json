@@ -4398,6 +4398,13 @@
           "github": {
             "type": "boolean",
             "description": "GitHub can be connected."
+          },
+          "directApps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Apps that connect to their vendor's own MCP server, by slug: offered\nwithout Pipedream."
           }
         }
       },

@@ -33,15 +33,23 @@ export function readyIntegrations(
   return new Set(ids);
 }
 
-/** What the server can connect, from `GET /connectors/availability`. */
-export type ServerAvailability = { apps: boolean; github: boolean };
+/**
+ * What the server can connect, from `GET /connectors/availability`: every
+ * catalog app (`apps`, through Pipedream), GitHub, and the apps that connect
+ * to their vendor's own MCP server without Pipedream (`directApps`).
+ */
+export type ServerAvailability = {
+  apps: boolean;
+  github: boolean;
+  directApps: readonly string[];
+};
 
 /**
  * Integrations the server answers for: GitHub through its account link,
  * the rest through Pipedream. A build switch cannot turn these on, because
  * a Connect the server has no credentials for only fails.
  */
-const SERVER_GATED: Partial<Record<string, keyof ServerAvailability>> = {
+const SERVER_GATED: Partial<Record<string, 'apps' | 'github'>> = {
   github: 'github',
   slack: 'apps',
   linear: 'apps',
@@ -61,8 +69,16 @@ export function isIntegrationReady(
   server?: ServerAvailability
 ): boolean {
   if (!(id in NEEDS_QUEWD_APP)) return true;
+  if (!server)
+    return id in SERVER_GATED ? false : readyIntegrations(raw).has(id);
   const gate = SERVER_GATED[id];
-  if (gate) return server?.[gate] ?? false;
+  if (gate === 'github') return server.github;
+  if (gate === 'apps') {
+    if (server.apps) return true;
+    return id === 'catalog'
+      ? server.directApps.length > 0
+      : server.directApps.includes(id);
+  }
   return readyIntegrations(raw).has(id);
 }
 
@@ -75,6 +91,7 @@ export function canConnectApp(
   raw: string | undefined = import.meta.env.VITE_QUEWD_INTEGRATIONS_READY,
   server?: ServerAvailability
 ): boolean {
-  const id = slug in NEEDS_QUEWD_APP ? slug : 'catalog';
-  return isIntegrationReady(id, raw, server);
+  if (slug in NEEDS_QUEWD_APP) return isIntegrationReady(slug, raw, server);
+  if (!server) return false;
+  return server.apps || server.directApps.includes(slug);
 }

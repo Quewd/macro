@@ -426,14 +426,17 @@ impl From<CatalogApp> for CatalogAppResponse {
 /// What the user can connect here at all. An app or GitHub this
 /// deployment has no working client for is not offered, rather than
 /// offered and failing.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, ToSchema)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 #[schema(as = ConnectorAvailability)]
 pub struct ConnectorAvailabilityResponse {
-    /// Catalog apps can be connected.
+    /// Every catalog app can be connected.
     pub apps: bool,
     /// GitHub can be connected.
     pub github: bool,
+    /// Apps that connect to their vendor's own MCP server, by slug: offered
+    /// without Pipedream.
+    pub direct_apps: Vec<String>,
 }
 
 impl From<Availability> for ConnectorAvailabilityResponse {
@@ -441,6 +444,11 @@ impl From<Availability> for ConnectorAvailabilityResponse {
         Self {
             apps: availability.apps,
             github: availability.github,
+            direct_apps: availability
+                .direct_apps
+                .into_iter()
+                .map(|app| app.as_str().to_owned())
+                .collect(),
         }
     }
 }

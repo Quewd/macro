@@ -258,19 +258,48 @@ where
         // reads as dead (needs sign-in) until the callback stores a token,
         // and stays so if the user abandons it. A server with no
         // authorization at all takes anonymous requests and is left as is.
-        if let Some(record) = held.filter(|record| record.credentials.is_none()) {
-            let client_id = match &started {
-                Ok(page) => Some(client_id_of(page)),
-                Err(error) if offers_no_sign_in(error) => None,
-                Err(_) => Some(String::new()),
-            };
-            if let Some(client_id) = client_id {
+        // An earlier attempt that never got a token is cleared when the
+        // server turns out to need no sign-in.
+        let unfinished = |record: &McpServerRecord| {
+            record
+                .credentials
+                .as_ref()
+                .is_some_and(|credentials| credentials.token_response.is_none())
+        };
+        match (&started, held) {
+            (Err(error), Some(record)) if offers_no_sign_in(error) && unfinished(&record) => {
+                // Saving no credentials keeps the stored ones, so the row is
+                // written afresh.
+                self.store
+                    .delete(user, &record.url)
+                    .await
+                    .map_err(|error| anyhow::Error::from(error).into_rootcause())?;
                 self.save(&McpServerRecord {
-                    credentials: Some(StoredCredentials::new(client_id, None, Vec::new(), None)),
+                    credentials: None,
                     ..record
                 })
                 .await?;
             }
+            (_, Some(record)) if record.credentials.is_none() => {
+                let client_id = match &started {
+                    Ok(page) => Some(client_id_of(page)),
+                    Err(error) if offers_no_sign_in(error) => None,
+                    Err(_) => Some(String::new()),
+                };
+                if let Some(client_id) = client_id {
+                    self.save(&McpServerRecord {
+                        credentials: Some(StoredCredentials::new(
+                            client_id,
+                            None,
+                            Vec::new(),
+                            None,
+                        )),
+                        ..record
+                    })
+                    .await?;
+                }
+            }
+            _ => {}
         }
 
         let authorization_url = started.into_rootcause()?;

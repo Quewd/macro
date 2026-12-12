@@ -51,7 +51,7 @@ export type FakeOnboardingWorld = {
   /** Reading the connector list fails. */
   connectorsFail: boolean;
   /** What the deployment can connect at all. */
-  toolAvailability: { apps: boolean; github: boolean };
+  toolAvailability: { apps: boolean; github: boolean; directApps?: string[] };
   /** A connect opens its sign-in and never reports back. */
   connectNeverReturns: boolean;
   /** Finishing onboarding never answers, like a request that hangs. */
@@ -287,7 +287,10 @@ export function createFakeOnboarding(
     },
     createOutlookAvailability: () => () => world.outlookAvailable,
     createToolAvailability: () => () =>
-      loadable('toolAvailability', () => world.toolAvailability),
+      loadable('toolAvailability', () => ({
+        directApps: [],
+        ...world.toolAvailability,
+      })),
     createToolCatalog: () => {
       const [search, setSearch] = createSignal('');
       return {

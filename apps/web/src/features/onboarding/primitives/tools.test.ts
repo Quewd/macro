@@ -66,8 +66,8 @@ describe('onboarding tool ordering', () => {
 });
 
 describe('onboarding tool offer', () => {
-  const ready = (apps: boolean, github: boolean) =>
-    ({ t: 'ready', value: { apps, github } }) as const;
+  const ready = (apps: boolean, github: boolean, directApps: string[] = []) =>
+    ({ t: 'ready', value: { apps, github, directApps } }) as const;
 
   it('offers GitHub on the account link and other tools on the catalog', () => {
     expect(onboardingToolOffer('github', ready(false, true))).toBe('offered');
@@ -78,6 +78,14 @@ describe('onboarding tool offer', () => {
       'comingSoon'
     );
     expect(onboardingToolOffer('linear', ready(true, false))).toBe('offered');
+  });
+
+  it('offers apps that connect directly to their vendor without Pipedream', () => {
+    const direct = ready(false, false, ['linear', 'notion']);
+    expect(onboardingToolOffer('linear', direct)).toBe('offered');
+    expect(onboardingToolOffer('notion', direct)).toBe('offered');
+    expect(onboardingToolOffer('slack', direct)).toBe('comingSoon');
+    expect(onboardingToolOffer('github', direct)).toBe('comingSoon');
   });
 
   it('never offers a tool it cannot confirm', () => {
