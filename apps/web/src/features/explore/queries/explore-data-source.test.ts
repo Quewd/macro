@@ -39,11 +39,24 @@ describe('Explore data source', () => {
     }
   });
 
-  it('fails (and the query retries) when V2 cannot sign', async () => {
+  it('plays the bundled signed media when V2 answers 503', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
-      .mockRejectedValue(new Error('network is off'));
-    expect((await readExplore()).isErr()).toBe(true);
+      .mockResolvedValue(new Response('', { status: 503 }));
+    const content = (await readExplore())._unsafeUnwrap();
     for (const url of askedUrls(fetchSpy)) expect(url).toBe(MEDIA_TOKENS_URL);
+    expect(content.shorts.length).toBeGreaterThan(5);
+    for (const tile of [...content.top, ...content.shorts]) {
+      expect(tile.media.src).toMatch(/[?&]t=\d+\.guest\.[\w-]+/);
+    }
+  });
+
+  it('plays the bundled signed media when the network is off', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(
+      new Error('network is off')
+    );
+    const content = (await readExplore())._unsafeUnwrap();
+    expect(content.top.length).toBeGreaterThan(0);
+    expect(content.top[0]?.media.src).toMatch(/[?&]t=\d+\.guest\./);
   });
 });

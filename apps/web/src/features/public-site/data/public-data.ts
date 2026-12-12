@@ -1,3 +1,4 @@
+import type { MediaTokens } from '../core/media-tokens';
 /**
  * quewd.com's public catalog and portfolio, as V2's own data
  * (scripts/quewd-public-data.ts keeps them fresh). Explore, /portfolio,
@@ -64,6 +65,16 @@ export interface PublicCatalogProduct {
   packageCount?: number | null;
   startingIncludedWords?: number | null;
   bestSeller?: boolean | null;
+}
+
+/**
+ * The media signatures that shipped with the bundle (the old CDN's guest
+ * tokens, good until 2027-01-31). Used only when V2's image proxy service
+ * cannot sign (`/public-media/explore` not 200), so videos still play.
+ */
+export async function loadFallbackTokens(): Promise<MediaTokens> {
+  const data = await import('./media-fallback.json');
+  return data.default as MediaTokens;
 }
 
 export async function loadPublicPortfolio(): Promise<PublicPortfolioItem[]> {
