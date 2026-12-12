@@ -60,6 +60,7 @@ where
         .route("/quewd/sync", post(sync_handler::<S, Auth>))
         .route("/quewd/items", get(items_handler::<S, Auth>))
         .route("/quewd/file-url", get(file_url_handler::<S, Auth>))
+        .route("/quewd/order-file-url", get(order_file_url_handler::<S, Auth>))
         .route("/quewd/share/{token}", get(share_handler::<S, Auth>))
         .with_state(state)
 }
@@ -210,6 +211,72 @@ async fn file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationServ
         Err(SourceError::NotConnected) => Err(Error::NotConnected),
         Err(SourceError::RateLimited) => Err(Error::Busy),
         Err(_) => Err(Error::Failed),
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OrderFileUrlQuery {
+    pub order_id: uuid::Uuid,
+    pub file_id: String,
+}
+
+/// A fresh signed URL for a file delivered in a marketplace order, for either
+/// party of that order: an imported file is linked by the seller, so it is
+/// signed through the seller's (the importer's) connection. Anyone else, or a
+/// file that order never delivered, is a 404.
+#[tracing::instrument(skip_all, fields(order_id = %q.order_id))]
+async fn order_file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+    State(state): State<QuewdRouterState<S, Auth>>,
+    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    Query(q): Query<OrderFileUrlQuery>,
+) -> Response {
+    let caller = user_key(&authorization);
+    let delivered: Option<i64> = match sqlx::query_scalar(
+        "SELECT 1::bigint FROM marketplace_order o
+         JOIN marketplace_order_delivery d ON d.order_id = o.id
+         WHERE o.id = $1 AND (o.buyer_user_id = $2 OR o.seller_user_id = $2)
+           AND d.files @> jsonb_build_array(jsonb_build_object('kind', 'quewd_file', 'refId', $3::text))
+         LIMIT 1",
+    )
+    .bind(q.order_id)
+    .bind(&caller)
+    .bind(&q.file_id)
+    .fetch_optional(&state.db)
+    .await
+    {
+        Ok(found) => found,
+        Err(error) => {
+            tracing::error!(error = ?error, "order file lookup failed");
+            return Error::Failed.into_response();
+        }
+    };
+    if delivered.is_none() {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    let owner: Option<String> = match sqlx::query_scalar(
+        "SELECT stored_for_id FROM foreign_entity WHERE foreign_entity_source = $1 AND foreign_entity_id = $2 ORDER BY id LIMIT 1",
+    )
+    .bind(SOURCE)
+    .bind(crate::ids::foreign_id("file", &q.file_id))
+    .fetch_optional(&state.db)
+    .await
+    {
+        Ok(owner) => owner,
+        Err(error) => {
+            tracing::error!(error = ?error, "order file link lookup failed");
+            return Error::Failed.into_response();
+        }
+    };
+    let Some(user) = owner.and_then(|owner| MacroUserIdStr::parse_from_str(&owner).ok().map(|user| user.into_owned())) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user));
+    match reader.signed_url(&q.file_id).await {
+        Ok(url) => Json(FileUrlResponse { url }).into_response(),
+        Err(SourceError::NotConnected) => Error::NotConnected.into_response(),
+        Err(SourceError::RateLimited) => Error::Busy.into_response(),
+        Err(_) => Error::Failed.into_response(),
     }
 }
 

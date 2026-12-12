@@ -22,6 +22,17 @@ export function syncQuewd() {
   }>(`${host}/quewd/sync`, { method: 'POST' });
 }
 
+/**
+ * A fresh signed URL for an old-site file delivered in a marketplace order,
+ * for either party of that order (signed through the seller's link).
+ */
+export function quewdOrderFileUrl(orderId: string, fileId: string) {
+  return fetchWithToken<{ url: string }>(
+    `${host}/quewd/order-file-url?orderId=${encodeURIComponent(orderId)}&fileId=${encodeURIComponent(fileId)}`,
+    { method: 'GET' }
+  );
+}
+
 /** A fresh signed URL for a linked file, fetched when it is opened. */
 export function quewdFileUrl(fileId: string) {
   return fetchWithToken<{ url: string }>(

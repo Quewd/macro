@@ -8,6 +8,7 @@ import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { useHasPaidAccess } from '@core/auth';
 import { useLogout } from '@core/auth/logout';
 import { UserIcon } from '@core/component/UserIcon';
+import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useEmail, useUserId } from '@core/context/user';
 import { TOKENS } from '@core/hotkey/tokens';
@@ -18,6 +19,7 @@ import GearIcon from '@icon/system/regular/gear.svg';
 import QuestionIcon from '@icon/system/regular/question.svg';
 import SignOutIcon from '@icon/system/regular/sign-out.svg';
 import SparkleIcon from '@icon/system/regular/sparkle.svg';
+import TagIcon from '@icon/system/regular/tag.svg';
 import UserCircleIcon from '@icon/system/regular/user-circle.svg';
 import { useAiBillingSummaryQuery } from '@queries/auth';
 import { isRealNamePart, useOwnUserName } from '@queries/auth/user-name-self';
@@ -127,7 +129,12 @@ function useProfileActions() {
   const analytics = useAnalytics();
   const { openSettings } = useSettingsState();
   const logout = useLogout();
+  const layout = useSplitLayout();
   return {
+    orders: () => {
+      analytics.track('sidebar_click', { view: 'orders' });
+      layout.openWithSplit({ type: 'component', id: 'orders' });
+    },
     billing: () => {
       analytics.track('sidebar_click', { view: 'billing' });
       openSettings('Billing');
@@ -216,6 +223,14 @@ export function ProfileMenuButton() {
               <span class="flex-1">{t('settingsNav.upgradePlan')}</span>
             </Dropdown.Item>
           </Show>
+          <Dropdown.Item
+            class="gap-2"
+            onSelect={actions.orders}
+            data-profile-orders=""
+          >
+            <TagIcon class="size-4 shrink-0 text-ink-muted" />
+            <span class="flex-1">{t('orders.title')}</span>
+          </Dropdown.Item>
           <Dropdown.Item class="gap-2" onSelect={actions.settings}>
             <GearIcon class="size-4 shrink-0 text-ink-muted" />
             <span class="flex-1">{t('nav.settings')}</span>
@@ -312,6 +327,11 @@ export function ProfileSheet(props: {
                 icon={UserCircleIcon}
                 label={t('nav.profile')}
                 onSelect={actions.profile}
+              />
+              <SheetAction
+                icon={TagIcon}
+                label={t('orders.title')}
+                onSelect={actions.orders}
               />
               <SheetAction
                 icon={GearIcon}

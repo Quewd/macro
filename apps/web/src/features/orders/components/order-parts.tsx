@@ -11,7 +11,7 @@ const statusVariant = (status: OrderStatus) =>
   match(status)
     .with('complete', 'in_progress', () => 'success' as const)
     .with('delivered', 'in_revision', () => 'accent' as const)
-    .with('awaiting_payment', 'canceled', () => 'outline' as const)
+    .with('awaiting_payment', 'canceled', 'refunded', () => 'outline' as const)
     .exhaustive(() => 'outline' as const);
 
 export const statusLabel = (status: OrderStatus) =>
@@ -22,6 +22,7 @@ export const statusLabel = (status: OrderStatus) =>
     .with('in_revision', () => t('orders.status_inRevision'))
     .with('complete', () => t('orders.status_complete'))
     .with('canceled', () => t('orders.status_canceled'))
+    .with('refunded', () => t('orders.status_refunded'))
     .exhaustive(() => status);
 
 export function OrderStatusBadge(props: { status: OrderStatus }) {

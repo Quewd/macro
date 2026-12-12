@@ -13,6 +13,7 @@ export default {
   status_inRevision: 'In revision',
   status_complete: 'Complete',
   status_canceled: 'Canceled',
+  status_refunded: 'Refunded',
   due: 'Due {{date}}',
   words: {
     one: '{{count}} word',
@@ -33,6 +34,7 @@ export default {
   checkout_paying: 'Opening PayPal…',
   checkout_failed: 'Checkout didn’t start. Nothing was charged.',
   checkout_notFound: 'This package is not available.',
+  checkout_priceUnavailable: 'Price unavailable',
   checkout_note:
     'You pay on PayPal. Your order starts once the payment goes through.',
   pay_confirming: 'Confirming your payment…',
@@ -58,8 +60,12 @@ export default {
   revisionNote: 'What should change?',
   accept: 'Accept delivery',
   cancel: 'Cancel order',
-  payNow: 'Pay with PayPal',
+  payNow: 'Resume payment',
   actionFailed: 'That didn’t go through. Try again.',
+  error_changed: 'This order changed meanwhile. Reload it and try again.',
+  error_notFound: 'This order or package isn’t available.',
+  error_invalid: 'That request wasn’t accepted. Check it and try again.',
+  error_paypal: 'PayPal didn’t respond. Try again in a minute.',
   fileUnavailable: 'File not available',
   you: 'You',
 };

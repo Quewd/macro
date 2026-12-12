@@ -11,6 +11,8 @@ use crate::domain::marketplace_orders::{CaptureFacts, WordPricing};
 const BUYER: &str = "macro|buyer@example.com";
 const SELLER: &str = "macro|seller@example.com";
 const STRANGER: &str = "macro|stranger@example.com";
+/// An account whose email is not proven.
+const UNVERIFIED: &str = "macro|unverified@example.com";
 const ORIGIN: &str = "https://app.example.com";
 
 #[derive(Debug, thiserror::Error)]
@@ -140,10 +142,28 @@ impl OrderStore for std::sync::Arc<FakeStore> {
         Ok((store == "reelroom" && slug == "spokesperson").then(listing))
     }
 
-    async fn person(&self, user_id: &str) -> Result<Option<(String, String)>, FakeError> {
-        Ok(user_id
-            .strip_prefix("macro|")
-            .map(|email| (email.to_owned(), email.to_owned())))
+    async fn person(&self, user_id: &str) -> Result<Option<Person>, FakeError> {
+        Ok(user_id.strip_prefix("macro|").map(|email| Person {
+            email: email.to_owned(),
+            name: email.to_owned(),
+            email_verified: user_id != UNVERIFIED,
+        }))
+    }
+
+    async fn claim(&self, user_id: &str, email: &str) -> Result<u64, FakeError> {
+        let mut claimed = 0;
+        for order in self.orders.lock().unwrap().values_mut() {
+            if order.buyer_user_id.is_none()
+                && order
+                    .buyer_email
+                    .as_deref()
+                    .is_some_and(|mine| mine.eq_ignore_ascii_case(email))
+            {
+                order.buyer_user_id = Some(user_id.to_owned());
+                claimed += 1;
+            }
+        }
+        Ok(claimed)
     }
 
     async fn insert(&self, order: &Order) -> Result<(), FakeError> {
@@ -151,10 +171,32 @@ impl OrderStore for std::sync::Arc<FakeStore> {
         Ok(())
     }
 
-    async fn set_paypal_order(&self, id: Uuid, paypal: &str) -> Result<(), FakeError> {
+    async fn set_paypal_order(&self, id: Uuid, paypal: &str, url: &str) -> Result<(), FakeError> {
         let mut orders = self.orders.lock().unwrap();
-        orders.get_mut(&id).ok_or(FakeError)?.paypal_order_id = Some(paypal.into());
+        let order = orders.get_mut(&id).ok_or(FakeError)?;
+        order.paypal_order_id = Some(paypal.into());
+        order.paypal_approve_url = Some(url.into());
         Ok(())
+    }
+
+    async fn by_capture(&self, capture: &str) -> Result<Option<Order>, FakeError> {
+        Ok(self
+            .orders
+            .lock()
+            .unwrap()
+            .values()
+            .find(|order| order.paypal_capture_id.as_deref() == Some(capture))
+            .cloned())
+    }
+
+    async fn mark_refunded(&self, id: Uuid, _: DateTime<Utc>) -> Result<bool, FakeError> {
+        let mut orders = self.orders.lock().unwrap();
+        let order = orders.get_mut(&id).ok_or(FakeError)?;
+        if order.paypal_capture_id.is_none() || order.status == OrderStatus::Refunded {
+            return Ok(false);
+        }
+        order.status = OrderStatus::Refunded;
+        Ok(true)
     }
 
     async fn order(&self, id: Uuid) -> Result<Option<Order>, FakeError> {
@@ -181,17 +223,18 @@ impl OrderStore for std::sync::Arc<FakeStore> {
         }
         order.status = OrderStatus::InProgress;
         order.paid_at = Some(now);
+        order.paypal_capture_id = Some(capture.into());
         self.paid.lock().unwrap().push((id, capture.into()));
         Ok(true)
     }
 
-    async fn for_person(&self, user: &str, email: Option<&str>) -> Result<Vec<Order>, FakeError> {
+    async fn for_person(&self, user: &str) -> Result<Vec<Order>, FakeError> {
         Ok(self
             .orders
             .lock()
             .unwrap()
             .values()
-            .filter(|order| order.role(user, email).is_some())
+            .filter(|order| order.role(user).is_some())
             .cloned()
             .collect())
     }
@@ -222,12 +265,16 @@ impl OrderStore for std::sync::Arc<FakeStore> {
         id: Uuid,
         from: OrderStatus,
         _: &str,
+        _: &str,
         delivery: &Delivery,
-    ) -> Result<bool, FakeError> {
+    ) -> Result<Delivered, FakeError> {
         let mut orders = self.orders.lock().unwrap();
         let order = orders.get_mut(&id).ok_or(FakeError)?;
         if order.status != from {
-            return Ok(false);
+            return Ok(Delivered::StatusChanged);
+        }
+        if delivery.files.iter().any(|file| file.ref_id.starts_with("not-mine")) {
+            return Ok(Delivered::NotSellersFiles);
         }
         order.status = OrderStatus::Delivered;
         self.threads
@@ -237,7 +284,7 @@ impl OrderStore for std::sync::Arc<FakeStore> {
             .or_default()
             .deliveries
             .push(delivery.clone());
-        Ok(true)
+        Ok(Delivered::Done)
     }
 
     async fn request_revision(&self, id: Uuid, _: &str, revision: &Revision) -> Result<bool, FakeError> {
@@ -267,7 +314,10 @@ impl OrderStore for std::sync::Arc<FakeStore> {
     ) -> Result<bool, FakeError> {
         let mut orders = self.orders.lock().unwrap();
         let order = orders.get_mut(&id).ok_or(FakeError)?;
-        if order.status != from {
+        // As the store: a captured order is never cancelled.
+        if order.status != from
+            || (to == OrderStatus::Canceled && order.paypal_capture_id.is_some())
+        {
             return Ok(false);
         }
         order.status = to;
@@ -588,43 +638,141 @@ async fn deliver_revise_and_accept_follow_the_parties() {
     assert_eq!(detail.view.order.status, OrderStatus::Complete);
 
     let detail = orders.message(BUYER, id, "Thanks!", now()).await.unwrap();
-    assert_eq!(detail.messages[0].author_role, Role::Buyer);
+    assert_eq!(detail.messages[0].author_role, Author::Buyer);
     assert_eq!(orders.list(SELLER).await.unwrap()[0].role, Role::Seller);
     assert_eq!(orders.list(BUYER).await.unwrap()[0].role, Role::Buyer);
     assert!(orders.list(STRANGER).await.unwrap().is_empty());
 }
 
-#[test]
-fn an_imported_order_is_the_buyers_by_email_until_they_have_an_account() {
-    let order = Order {
-        id: Uuid::nil(),
-        store_slug: String::new(),
-        listing_slug: String::new(),
-        title: String::new(),
-        package_key: String::new(),
-        package_title: String::new(),
+fn imported(email: &str) -> Order {
+    Order {
+        id: Uuid::now_v7(),
+        store_slug: "reelroom".into(),
+        listing_slug: "spokesperson".into(),
+        title: "Spokesperson video".into(),
+        package_key: "tier-1".into(),
+        package_title: "Basic".into(),
         words: None,
-        amount_cents: 1,
+        amount_cents: 15_000,
         currency: "USD".into(),
         buyer_user_id: None,
-        buyer_email: Some("Buyer@Example.com".into()),
-        buyer_name: String::new(),
+        buyer_email: Some(email.into()),
+        buyer_name: "Buyer".into(),
         seller_user_id: Some(SELLER.into()),
-        seller_name: String::new(),
+        seller_name: "Seller".into(),
         brief: String::new(),
         status: OrderStatus::Complete,
         delivery_days: 0,
         revisions_allowed: 0,
         revisions_used: 0,
         paypal_order_id: None,
+        paypal_approve_url: None,
+        paypal_capture_id: None,
         due_at: None,
         paid_at: None,
         created_at: now(),
-    };
+    }
+}
+
+/// An imported order goes to the account with its email only once that
+/// account proved the email; an unproven sign-in with the same address sees
+/// nothing.
+#[tokio::test]
+async fn an_imported_order_is_claimed_only_by_a_verified_email() {
+    let (orders, _, store) = service();
+    let unproven = imported("Unverified@Example.com");
+    let proven = imported("Buyer@Example.com");
+    for order in [&unproven, &proven] {
+        store.orders.lock().unwrap().insert(order.id, order.clone());
+    }
+    assert!(orders.list(UNVERIFIED).await.unwrap().is_empty());
+    assert!(matches!(
+        orders.get(UNVERIFIED, unproven.id).await,
+        Err(OrderError::NotFound)
+    ));
+    assert_eq!(store.orders.lock().unwrap()[&unproven.id].buyer_user_id, None);
+
+    let mine = orders.list(BUYER).await.unwrap();
+    assert_eq!(mine.len(), 1);
+    assert_eq!(mine[0].order.id, proven.id);
+    assert_eq!(mine[0].role, Role::Buyer);
     assert_eq!(
-        order.role(BUYER, Some("buyer@example.com")),
-        Some(Role::Buyer)
+        store.orders.lock().unwrap()[&proven.id].buyer_user_id.as_deref(),
+        Some(BUYER)
     );
-    assert_eq!(order.role(STRANGER, Some("stranger@example.com")), None);
-    assert_eq!(order.role(SELLER, None), Some(Role::Seller));
+    assert!(matches!(orders.get(STRANGER, proven.id).await, Err(OrderError::NotFound)));
+}
+
+/// PayPal's refund (or reversal) of the paying capture closes the order as
+/// refunded; a partial refund leaves it as it is.
+#[tokio::test]
+async fn a_full_refund_marks_the_order_refunded_and_a_partial_one_does_not() {
+    let (orders, api, store) = service();
+    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    api.approve("PP1");
+    orders.returned(BUYER, started.order_id, now()).await.unwrap();
+    let refund = r#"{"event_type":"PAYMENT.CAPTURE.REFUNDED","resource":{"id":"REF-1","links":[{"rel":"up","href":"https://api.sandbox.paypal.com/v2/payments/captures/CAP-PP1"}]}}"#;
+    assert!(is_order_event(refund));
+
+    api.orders.lock().unwrap().get_mut("PP1").unwrap().captures[0].status = "PARTIALLY_REFUNDED".into();
+    orders.webhook(&WebhookSignature::default(), refund, now()).await.unwrap();
+    assert_eq!(store.orders.lock().unwrap()[&started.order_id].status, OrderStatus::InProgress);
+
+    api.orders.lock().unwrap().get_mut("PP1").unwrap().captures[0].status = "REFUNDED".into();
+    orders.webhook(&WebhookSignature::default(), refund, now()).await.unwrap();
+    let order = store.orders.lock().unwrap()[&started.order_id].clone();
+    assert_eq!(order.status, OrderStatus::Refunded);
+    assert!(orders.get(BUYER, order.id).await.unwrap().view.actions.is_empty());
+}
+
+/// The approval page is stored: the buyer can resume paying even when
+/// PayPal's order no longer lists it.
+#[tokio::test]
+async fn resume_uses_the_stored_approval_page() {
+    let (orders, api, store) = service();
+    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    assert_eq!(
+        store.orders.lock().unwrap()[&started.order_id].paypal_approve_url.as_deref(),
+        Some(started.approve_url.as_str())
+    );
+    api.orders.lock().unwrap().get_mut("PP1").unwrap().approve_url = None;
+    assert_eq!(
+        orders.resume(BUYER, started.order_id, now()).await.unwrap(),
+        started.approve_url
+    );
+}
+
+/// A seller can deliver only documents they own; nothing is written otherwise.
+#[tokio::test]
+async fn a_delivery_of_someone_elses_document_is_refused() {
+    let (orders, api, store) = service();
+    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    api.approve("PP1");
+    orders.returned(BUYER, started.order_id, now()).await.unwrap();
+    let file = DeliveryFile {
+        kind: FileKind::Document,
+        ref_id: "not-mine-1".into(),
+        name: "cut.mp4".into(),
+        linked: false,
+    };
+    assert!(matches!(
+        orders.deliver(SELLER, started.order_id, "", vec![file], now()).await,
+        Err(OrderError::Invalid(_))
+    ));
+    assert_eq!(store.orders.lock().unwrap()[&started.order_id].status, OrderStatus::InProgress);
+}
+
+/// The page shows the server's price, the same one checkout charges.
+#[tokio::test]
+async fn the_quote_is_the_price_checkout_charges() {
+    let (orders, api, _) = service();
+    let quote = orders.quote(&request(400)).await.unwrap();
+    assert_eq!(quote.amount_cents, 40_000);
+    assert_eq!(quote.currency, "USD");
+    assert_eq!(quote.revisions, 1);
+    orders.checkout(BUYER, &request(400), ORIGIN, now()).await.unwrap();
+    assert_eq!(api.created.lock().unwrap()[0].amount_cents, quote.amount_cents);
+    let mut unknown = request(0);
+    unknown.package_key = "tier-9".into();
+    assert!(matches!(orders.quote(&unknown).await, Err(OrderError::NotFound)));
 }
