@@ -7,6 +7,8 @@ import {
 import { useBlockEntityCommands } from '@app/features/next-soup/actions';
 import { QHero } from '@app/features/q-assistant/components/QHero';
 import { QNeedsYou } from '@app/features/q-assistant/components/QNeedsYou';
+import { setPickerOpen } from '@app/features/q-assistant/mascot/composer-draft';
+import { IQMascotDock } from '@app/features/q-assistant/mascot/IQMascotDock';
 import { qModelToApply } from '@app/features/q-assistant/primitives/q-model';
 import { isQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
@@ -44,6 +46,7 @@ import { buildSimpleEntityUrl } from '@core/util/url';
 import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import GearSixIcon from '@icon/system/regular/gear-six.svg';
 import PauseIcon from '@icon/system/regular/pause.svg';
+import SmileyIcon from '@icon/system/regular/smiley.svg';
 import type { NotificationSource } from '@notifications/notification-source';
 import type { AgentSessionResponse } from '@service-agent-harness/generated/schemas';
 import { isSessionArchived } from '@service-agent-harness/session-archive';
@@ -117,6 +120,11 @@ function useQThreadActions(): { settings: BlockTool; menu: BlockTool[] } {
       action: () => openSettings('Agents'),
     },
     menu: [
+      {
+        label: () => t('qAssistant.customize'),
+        icon: SmileyIcon,
+        action: () => setPickerOpen(true),
+      },
       {
         label: () => t('qAssistant.openInNewWindow'),
         icon: ArrowSquareOutIcon,
@@ -417,6 +425,9 @@ function AgentBlockContent(props: {
                       <StaleRuntimeCredentialNotice
                         stale={session()?.runtimeCredentialStale ?? false}
                       />
+                      <Show when={qThread()}>
+                        <IQMascotDock />
+                      </Show>
                       <AgentComposer
                         placeholder={
                           qThread() ? t('qAssistant.messageQ') : undefined
