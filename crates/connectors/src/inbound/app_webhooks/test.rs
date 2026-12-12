@@ -6,9 +6,12 @@ use tower::ServiceExt;
 
 use super::*;
 
+/// One delivery as the route passed it on: endpoint, signature, body.
+type Seen = (Uuid, Option<String>, Vec<u8>);
+
 #[derive(Default)]
 struct Receiver {
-    seen: Mutex<Vec<(Uuid, Option<String>, Vec<u8>)>>,
+    seen: Mutex<Vec<Seen>>,
 }
 
 impl DeliveryReceiver for Receiver {
