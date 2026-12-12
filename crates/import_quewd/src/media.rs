@@ -27,15 +27,16 @@ impl MediaSigner {
         Self { client: aws_sdk_s3::Client::from_conf(config), bucket: bucket.to_owned() }
     }
 
-    /// Reads `QUEWD_R2_ENDPOINT`, `QUEWD_R2_ACCESS_KEY_ID`,
-    /// `QUEWD_R2_SECRET_ACCESS_KEY` and `QUEWD_R2_MEDIA_BUCKET`; `None` when any is unset.
+    /// The same read-only R2 settings the image proxy uses for Explore media:
+    /// `EXPLORE_MEDIA_S3_ENDPOINT`, `_ACCESS_KEY_ID`, `_SECRET_ACCESS_KEY` and
+    /// `_BUCKET` (default `media`). `None` when any required one is unset.
     pub fn from_env() -> Option<Self> {
         let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
         Some(Self::new(
-            &var("QUEWD_R2_ENDPOINT")?,
-            &var("QUEWD_R2_ACCESS_KEY_ID")?,
-            &var("QUEWD_R2_SECRET_ACCESS_KEY")?,
-            &var("QUEWD_R2_MEDIA_BUCKET")?,
+            &var("EXPLORE_MEDIA_S3_ENDPOINT")?,
+            &var("EXPLORE_MEDIA_S3_ACCESS_KEY_ID")?,
+            &var("EXPLORE_MEDIA_S3_SECRET_ACCESS_KEY")?,
+            &var("EXPLORE_MEDIA_S3_BUCKET").unwrap_or_else(|| "media".to_owned()),
         ))
     }
 
