@@ -6,6 +6,7 @@
 #   ./quewd-desktop-link.sh stop     stop both (their machines show Offline)
 #   ./quewd-desktop-link.sh status   running or not, paired or not
 #   ./quewd-desktop-link.sh log [claude|chatgpt] [lines]
+#   ./quewd-desktop-link.sh pair     print each unpaired helper's current Approve link (codes renew every ~15 min)
 #   ./quewd-desktop-link.sh install  copy a fresh build from the worktree into ~/.quewd-desktop/bin
 #   QUEWD_LINK=cloud ./quewd-desktop-link.sh start|stop|status|log
 #                                    the same two helpers paired with the V2 cloud (v2-api.quewd.com) instead,
@@ -99,10 +100,20 @@ do_status() {
   running "$1" && echo "$1: running" || echo "$1: not running"
   [ -f "$HOMEDIR/profiles/$2.toml" ] && env -i HOME="$HOME" PATH="$PATHS" "$APP" inspect --profile "$2" 2>/dev/null | hide; echo
 }
+do_pair() {
+  # The helper renews its code before it lapses; print the newest still unapproved.
+  out="$HOMEDIR/$2/service.out"
+  [ -f "$out" ] || { echo "$1: not started"; return; }
+  if env -i HOME="$HOME" PATH="$PATHS" "$APP" inspect --profile "$2" 2>/dev/null | grep -q '"paired":true'; then
+    echo "$1: paired"; return
+  fi
+  grep '"event":"pairing"' "$out" | tail -1 | sed -E 's/.*"url":"([^"]*)".*"expires_at":"([^".]*)[^"]*".*/'"$1"': \1  (until \2 UTC)/'
+}
 case "$1" in
   start)  each do_start ;;
   stop)   each do_stop ;;
   status) each do_status ;;
+  pair)   each do_pair ;;
   log)
     profile=$(echo "$LINKS" | awk -v n="${2:-claude}" '$1==n{print $2}')
     [ -n "$profile" ] || { echo "log: claude or chatgpt"; exit 2; }
@@ -111,5 +122,5 @@ case "$1" in
     running claude || running chatgpt && { echo "stop it first"; exit 1; }
     [ -x "$BUILT" ] || { echo "no build at $BUILT"; exit 1; }
     mkdir -p "$HOMEDIR/bin" && cp "$BUILT" "$APP.new" && mv -f "$APP.new" "$APP" && echo "installed $("$APP" --version)" ;;
-  *) echo "usage: $0 start|stop|status|log [claude|chatgpt] [lines]|install"; exit 2 ;;
+  *) echo "usage: $0 start|stop|status|pair|log [claude|chatgpt] [lines]|install"; exit 2 ;;
 esac
