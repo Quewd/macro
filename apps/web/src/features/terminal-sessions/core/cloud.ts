@@ -1,4 +1,9 @@
-import type { StartedIn, TerminalSession, TerminalSource } from './bridge';
+import {
+  IMPORTED_SOURCES,
+  type StartedIn,
+  type TerminalSession,
+  type TerminalSource,
+} from './bridge';
 
 /** A session as the cloud keeps it: the listing only, never a transcript. */
 export type CloudSession = {
@@ -26,15 +31,17 @@ type Store = Pick<Storage, 'getItem' | 'setItem'>;
 export function toCloud(
   sessions: TerminalSession[]
 ): Omit<CloudSession, 'computer'>[] {
-  return sessions.map((s) => ({
-    source: s.source,
-    id: s.id,
-    title: s.title,
-    project: s.project,
-    cwd: s.cwd,
-    startedIn: s.startedIn,
-    lastActivityAt: new Date(s.lastActivityMs).toISOString(),
-  }));
+  return sessions
+    .filter((s) => !IMPORTED_SOURCES.includes(s.source))
+    .map((s) => ({
+      source: s.source,
+      id: s.id,
+      title: s.title,
+      project: s.project,
+      cwd: s.cwd,
+      startedIn: s.startedIn,
+      lastActivityAt: new Date(s.lastActivityMs).toISOString(),
+    }));
 }
 
 export function fromCloud(rows: CloudSession[]): TerminalSession[] {

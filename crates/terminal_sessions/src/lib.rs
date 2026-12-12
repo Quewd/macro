@@ -25,6 +25,7 @@ pub mod computer;
 pub mod grok;
 pub mod hermes;
 pub mod http;
+pub mod imports;
 pub mod sends;
 use serde_json::Value;
 
@@ -52,6 +53,12 @@ pub enum Source {
     Codex,
     /// Grok's desktop agent.
     Grok,
+    /// ChatGPT (and its Atlas assistant), from a data export.
+    ChatGpt,
+    /// claude.ai, from a data export.
+    ClaudeAi,
+    /// grok.com chats, from a data export.
+    GrokChat,
 }
 
 impl Source {
@@ -61,6 +68,9 @@ impl Source {
             "claude-code" => Some(Self::ClaudeCode),
             "codex" => Some(Self::Codex),
             "grok" => Some(Self::Grok),
+            "chatgpt" => Some(Self::ChatGpt),
+            "claude-ai" => Some(Self::ClaudeAi),
+            "grok-chat" => Some(Self::GrokChat),
             _ => None,
         }
     }
@@ -162,6 +172,7 @@ pub fn discover(home: &Path, now: SystemTime) -> Vec<SessionSummary> {
         }
     }
     sessions.extend(grok::sessions(home, now));
+    sessions.extend(imports::sessions(home, now));
     let listed: HashSet<&Path> = sessions.iter().map(|s| s.path.as_path()).collect();
     if let Ok(mut cache) = SUMMARIES.lock() {
         cache.retain(|path, _| listed.contains(path.as_path()));
@@ -193,6 +204,11 @@ pub fn find(home: &Path, source: Source, id: &str, now: SystemTime) -> Option<Se
                 .into_iter()
                 .find(|session| session.id == id);
         }
+        Source::ChatGpt | Source::ClaudeAi | Source::GrokChat => {
+            return imports::sessions(home, now)
+                .into_iter()
+                .find(|session| session.source == source && session.id == id);
+        }
     };
     files
         .into_iter()
@@ -202,8 +218,12 @@ pub fn find(home: &Path, source: Source, id: &str, now: SystemTime) -> Option<Se
 
 /// Reads the transcript from `offset`, up to its last complete line.
 pub fn read_page(session: &SessionSummary, offset: u64) -> Result<Page, ReadError> {
-    if session.source == Source::Grok {
-        return grok::read_page(session, offset);
+    match session.source {
+        Source::Grok => return grok::read_page(session, offset),
+        Source::ChatGpt | Source::ClaudeAi | Source::GrokChat => {
+            return imports::read_page(session, offset);
+        }
+        Source::ClaudeCode | Source::Codex => {}
     }
     let mut file = File::open(&session.path).map_err(|error| match error.kind() {
         std::io::ErrorKind::NotFound => ReadError::NotFound,
@@ -223,7 +243,7 @@ pub fn read_page(session: &SessionSummary, offset: u64) -> Result<Page, ReadErro
     let items = match session.source {
         Source::ClaudeCode => claude_items(&text),
         Source::Codex => codex_items(&text),
-        Source::Grok => Vec::new(),
+        Source::Grok | Source::ChatGpt | Source::ClaudeAi | Source::GrokChat => Vec::new(),
     };
     Ok(Page {
         items,
@@ -337,7 +357,7 @@ fn file_id(source: Source, path: &Path) -> Option<String> {
     let stem = path.file_stem()?.to_str()?;
     match source {
         Source::ClaudeCode => Some(stem.to_owned()),
-        Source::Grok => None,
+        Source::Grok | Source::ChatGpt | Source::ClaudeAi | Source::GrokChat => None,
         Source::Codex => {
             // A uuid is the last five dash-separated groups.
             let parts: Vec<&str> = stem.rsplitn(6, '-').collect();
@@ -387,7 +407,7 @@ fn read_summary(
     let info = match source {
         Source::ClaudeCode => claude_info(&head, &tail),
         Source::Codex => codex_info(&head, &tail),
-        Source::Grok => None,
+        Source::Grok | Source::ChatGpt | Source::ClaudeAi | Source::GrokChat => None,
     }?;
     let project = Path::new(&info.cwd)
         .file_name()
