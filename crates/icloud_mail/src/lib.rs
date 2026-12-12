@@ -11,6 +11,7 @@ use tokio::{
 use zeroize::Zeroizing;
 
 pub mod mailbox;
+pub mod smtp;
 #[cfg(test)]
 mod test;
 

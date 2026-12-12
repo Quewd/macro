@@ -75,7 +75,7 @@ impl IcloudLogins for IcloudLoginClient {
 /// One logged-in session per mailbox, reused across calls; a session that
 /// failed a command is dropped and the next call logs in again.
 pub struct IcloudMailboxGateway<L> {
-    logins: Arc<L>,
+    pub(crate) logins: Arc<L>,
     endpoint: ImapEndpoint,
     sessions: Arc<Mutex<HashMap<Uuid, Pooled>>>,
 }
@@ -90,10 +90,10 @@ impl<L> Clone for IcloudMailboxGateway<L> {
     }
 }
 
-struct Pooled {
+pub(crate) struct Pooled {
     grant_generation: i64,
     address: String,
-    session: ImapSession,
+    pub(crate) session: ImapSession,
 }
 
 impl<L: IcloudLogins> IcloudMailboxGateway<L> {
@@ -111,7 +111,7 @@ impl<L: IcloudLogins> IcloudMailboxGateway<L> {
         }
     }
 
-    async fn checkout(&self, mailbox: MailboxKey) -> Result<Pooled, EmailApiError> {
+    pub(crate) async fn checkout(&self, mailbox: MailboxKey) -> Result<Pooled, EmailApiError> {
         let pooled = self.sessions.lock().await.remove(&mailbox.link_id);
         if let Some(pooled) = pooled
             && pooled.grant_generation == mailbox.grant_generation
@@ -135,7 +135,7 @@ impl<L: IcloudLogins> IcloudMailboxGateway<L> {
 
     /// Keeps the session only when its work succeeded: a failed command can
     /// leave a session mid-response.
-    async fn finish<T>(
+    pub(crate) async fn finish<T>(
         &self,
         mailbox: MailboxKey,
         pooled: Pooled,

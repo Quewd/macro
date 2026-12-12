@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT sync_generation, grant_generation AS \"grant_generation!\" FROM email_links\n               WHERE id = $1 AND provider = 'ICLOUD' AND is_sync_active AND grant_generation IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sync_generation",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "grant_generation!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "d0452858be81113c354b473a38e55fb5a87290cebac86fc3a0b81846e7374b93"
+}

@@ -173,3 +173,35 @@ pub async fn fetch(
         source: source.to_vec(),
     }))
 }
+
+/// The UID of the examined folder's message with this `Message-ID` (without
+/// angle brackets), the highest when several match.
+pub async fn find_by_message_id(
+    session: &mut ImapSession,
+    message_id: &str,
+) -> Result<Option<u32>, ImapError> {
+    if message_id.is_empty()
+        || message_id
+            .chars()
+            .any(|c| c.is_control() || c == '"' || c == '\\' || c.is_whitespace())
+    {
+        return Ok(None);
+    }
+    let found: HashSet<u32> = session
+        .uid_search(format!("HEADER Message-ID \"<{message_id}>\""))
+        .await
+        .map_err(unavailable)?;
+    Ok(found.into_iter().max())
+}
+
+/// Stores a read copy of `source` in `folder`.
+pub async fn append_seen(
+    session: &mut ImapSession,
+    folder: &str,
+    source: &[u8],
+) -> Result<(), ImapError> {
+    session
+        .append(folder, Some("(\\Seen)"), None, source)
+        .await
+        .map_err(unavailable)
+}

@@ -24,10 +24,10 @@ use email::domain::scheduled_delivery::{
 };
 use email::domain::send_attempt::{PreparedSendContentUnavailable, SendSnapshot};
 use email_api_client::domain::models::{EmailApiError, PreparedSendMessage, SendRequest, SentIds};
+use models_email::service::{attachment::AttachmentDraft, link::Link, message::MessageToSend};
 use quewd_event_broker::{KafkaEventPublisher, MacroEventBroker, MacroEventBrokerService};
 use quewd_user_id::cowlike::CowLike as _;
 use quewd_user_id::user_id::MacroUserIdStr;
-use models_email::service::{attachment::AttachmentDraft, link::Link, message::MessageToSend};
 use std::time::Instant;
 use tokio_util::task::TaskTracker;
 use uuid::Uuid;
@@ -53,6 +53,10 @@ pub struct ScheduledDeliveryAdapter {
     >,
     /// Wakes a reply again once it has waited for the message it answers.
     pub scheduled_queue: sqs_client::SQS,
+    /// Sends from iCloud inboxes.
+    pub icloud: crate::outbound::icloud_send::IcloudSender<
+        crate::outbound::icloud_mailbox::IcloudLoginClient,
+    >,
 }
 
 /// Context obtained only by winning an atomic database claim.
@@ -108,6 +112,7 @@ impl ScheduledDeliveryRepo for ScheduledDeliveryAdapter {
         if !matches!(
             link.provider,
             models_email::service::link::UserProvider::Gmail
+                | models_email::service::link::UserProvider::Icloud
         ) {
             return Ok(None);
         }
@@ -314,8 +319,15 @@ impl ScheduledDeliveryRepo for ScheduledDeliveryAdapter {
 
 /// Fully prepared MIME and persistence data; contains no provider side effects.
 pub struct PreparedDelivery {
-    provider: PreparedSendMessage,
+    provider: ProviderSend,
     delivery: SentDelivery,
+}
+
+/// What the provider call sends: Gmail's prepared request, or the message an
+/// iCloud inbox submits over SMTP.
+enum ProviderSend {
+    Gmail(PreparedSendMessage),
+    Icloud(Box<SendRequest>),
 }
 
 /// What preparation found: a message ready to send, or a reply that waits for
@@ -348,14 +360,14 @@ impl ScheduledMessageSender<ScheduledClaim, SentDelivery> for ScheduledDeliveryA
 
     async fn send_prepared(
         &self,
-        _: &ScheduledClaim,
+        claim: &ScheduledClaim,
         mut prepared: PreparedDelivery,
     ) -> Result<SentDelivery, SubmissionError> {
-        let ids = self
-            .email_api
-            .send_prepared(prepared.provider)
-            .await
-            .map_err(classify_submission_error)?;
+        let ids = match prepared.provider {
+            ProviderSend::Gmail(provider) => self.email_api.send_prepared(provider).await,
+            ProviderSend::Icloud(request) => self.icloud.send(claim.link.id, &request).await,
+        }
+        .map_err(classify_submission_error)?;
         apply_sent_ids(&mut prepared.delivery.message, ids);
         Ok(prepared.delivery)
     }
@@ -380,11 +392,22 @@ impl ScheduledMessageSender<ScheduledClaim, SentDelivery> for ScheduledDeliveryA
                 let Some(header) = claim.delivery.message_id_header.as_deref() else {
                     return Ok(None);
                 };
-                let Some(ids) = self
-                    .email_api
-                    .find_sent_message(claim.link.id, header)
-                    .await?
-                else {
+                let found = if is_icloud(&claim.link) {
+                    let thread = claim
+                        .delivery
+                        .accepted
+                        .as_ref()
+                        .and_then(|accepted| accepted.provider_thread_id.clone())
+                        .unwrap_or_else(|| header.to_owned());
+                    self.icloud
+                        .find_sent(claim.link.id, header, &thread)
+                        .await?
+                } else {
+                    self.email_api
+                        .find_sent_message(claim.link.id, header)
+                        .await?
+                };
+                let Some(ids) = found else {
                     return Ok(None);
                 };
                 ids
@@ -487,10 +510,15 @@ impl ScheduledDeliveryAdapter {
             references,
             message_id: claim.delivery.message_id_header.clone(),
         };
-        let provider = self
-            .email_api
-            .prepare_send(claim.link.id, &request, provider_thread_id.as_deref())
-            .await?;
+        let provider = if is_icloud(&claim.link) {
+            ProviderSend::Icloud(Box::new(request))
+        } else {
+            ProviderSend::Gmail(
+                self.email_api
+                    .prepare_send(claim.link.id, &request, provider_thread_id.as_deref())
+                    .await?,
+            )
+        };
         tracing::info!(
             event = "email_send.mime_prepared",
             duration_ms = started.elapsed().as_millis() as u64,
@@ -558,7 +586,10 @@ impl ScheduledDeliveryAdapter {
                 provider_thread_id,
             }));
         }
-        let Some(parent_provider_id) = parent_provider_id else {
+        // Only Gmail rewrites a sent message's Message-ID; an iCloud parent's
+        // is already stored.
+        let Some(parent_provider_id) = parent_provider_id.filter(|_| !is_icloud(&claim.link))
+        else {
             return Ok(Some(ReplyThreading {
                 parent_message_id,
                 references,
@@ -604,6 +635,10 @@ impl ScheduledDeliveryAdapter {
             provider_thread_id,
         }))
     }
+}
+
+fn is_icloud(link: &Link) -> bool {
+    link.provider == models_email::service::link::UserProvider::Icloud
 }
 
 fn classify_preparation_error(error: anyhow::Error) -> PreparationError {

@@ -381,13 +381,15 @@ async fn main() -> anyhow::Result<()> {
         ));
     }
     // iCloud has no push: its folders are polled. With no iCloud mailbox
-    // connected the engine finds nothing to claim.
+    // connected the engine finds nothing to claim. Sync and sends share the
+    // mailbox sessions.
+    let icloud_gateway = email_service::outbound::icloud_mailbox::IcloudMailboxGateway::new(
+        email_service::outbound::icloud_mailbox::IcloudLoginClient(auth_service_client.clone()),
+    );
     {
         let icloud_repository = email::outbound::mailbox_pg::PgMailboxSync::new(db.clone())
             .for_provider(email::domain::models::UserProvider::Icloud);
-        let icloud_gateway = email_service::outbound::icloud_mailbox::IcloudMailboxGateway::new(
-            email_service::outbound::icloud_mailbox::IcloudLoginClient(auth_service_client.clone()),
-        );
+        let icloud_gateway = icloud_gateway.clone();
         worker_tracker.spawn(email_service::mailbox_sync_worker::run(
             email::domain::mailbox::MailboxSyncService::new(
                 icloud_repository.clone(),
@@ -833,6 +835,11 @@ async fn main() -> anyhow::Result<()> {
     let macro_event_broker_scheduled = macro_event_broker.clone();
     let sqs_client_scheduled = sqs_client.clone();
     let cancellation_token = worker_cancellation_token.clone();
+    let icloud_sender = email_service::outbound::icloud_send::IcloudSender::new(
+        icloud_gateway,
+        icloud_mail::smtp::SmtpEndpoint::icloud(),
+        db.clone(),
+    );
     // send scheduled emails
     worker_tracker.spawn(async move {
         email_service::pubsub::scheduled::worker::run_worker_with_cancellation(
@@ -846,6 +853,7 @@ async fn main() -> anyhow::Result<()> {
                 macro_event_broker_scheduled,
                 read_receipts,
                 sqs_client_scheduled,
+                icloud_sender,
             ),
             cancellation_token,
         )
