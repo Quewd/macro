@@ -367,7 +367,7 @@ END:VEVENT
 }
 
 #[test]
-fn a_moved_occurrence_quewd_cannot_place_makes_the_series_unreadable() {
+fn a_moved_occurrence_quewd_cannot_place_is_left_out_alone() {
     let text = ics("BEGIN:VEVENT
 UID:move@example.com
 DTSTART;TZID=Europe/Berlin:20260302T090000
@@ -381,8 +381,77 @@ DTSTART;TZID=Europe/Berlin:20260309T110000
 DTEND;TZID=Europe/Berlin:20260309T120000
 END:VEVENT
 ");
+    let projection = project(&target(), None, RESOURCE, None, &text).expect("the series still reads");
+    assert_eq!(projection.skipped.len(), 1);
+    assert_eq!(starts(&projection).len(), 3, "the series keeps its occurrences");
+}
+
+#[test]
+fn a_windows_zone_name_is_placed() {
+    let text = ics("BEGIN:VEVENT
+UID:outlook@example.com
+DTSTART;TZID=W. Europe Standard Time:20260310T093000
+DTEND;TZID=W. Europe Standard Time:20260310T101500
+END:VEVENT
+");
+    let projection = project(&target(), None, RESOURCE, None, &text).expect("windows zone");
+    assert_eq!(starts(&projection)[0].1, at("2026-03-10T08:30:00Z"));
+}
+
+#[test]
+fn an_invitation_to_one_occurrence_shows_as_that_occurrence() {
+    let text = ics("BEGIN:VEVENT
+UID:their-series@example.com
+RECURRENCE-ID;TZID=Europe/Berlin:20260309T090000
+DTSTAMP:20260301T080000Z
+DTSTART;TZID=Europe/Berlin:20260309T110000
+DTEND;TZID=Europe/Berlin:20260309T120000
+SUMMARY:Planning
+END:VEVENT
+");
+    let projection = project(&target(), None, RESOURCE, None, &text).expect("override only");
+    assert_eq!(projection.upsert.event.title, "Planning");
     assert_eq!(
-        project(&target(), None, RESOURCE, None, &text),
-        Err(unreadable("RECURRENCE-ID"))
+        starts(&projection).into_iter().map(|(_, s, e)| (s, e)).collect::<Vec<_>>(),
+        vec![(at("2026-03-09T10:00:00Z"), at("2026-03-09T11:00:00Z"))]
     );
+}
+
+#[test]
+fn a_time_daylight_saving_skips_moves_past_the_jump() {
+    // New York skips 02:00-03:00 on 2026-03-08.
+    let text = ics("BEGIN:VEVENT
+UID:gap@example.com
+DTSTART;TZID=America/New_York:20260308T023000
+DTEND;TZID=America/New_York:20260308T033000
+END:VEVENT
+");
+    let projection = project(&target(), None, RESOURCE, None, &text).expect("gap time");
+    assert_eq!(starts(&projection)[0].1, at("2026-03-08T07:30:00Z"));
+}
+
+#[test]
+fn a_utc_series_with_a_local_until_keeps_its_last_occurrence() {
+    let text = ics("BEGIN:VEVENT
+UID:utc@example.com
+DTSTART:20260302T090000Z
+DTEND:20260302T091500Z
+RRULE:FREQ=WEEKLY;UNTIL=20260316T090000
+END:VEVENT
+");
+    let projection = project(&target(), None, RESOURCE, None, &text).expect("utc series");
+    assert_eq!(starts(&projection).len(), 3);
+}
+
+#[test]
+fn an_event_without_any_stamp_reads_the_same_every_time() {
+    let text = ics("BEGIN:VEVENT
+UID:nostamp@example.com
+DTSTART:20260310T090000Z
+DTEND:20260310T100000Z
+END:VEVENT
+");
+    let first = project(&target(), None, RESOURCE, None, &text).expect("event");
+    let again = project(&target(), None, RESOURCE, None, &text).expect("event");
+    assert_eq!(first.upsert.event.updated_at, again.upsert.event.updated_at);
 }

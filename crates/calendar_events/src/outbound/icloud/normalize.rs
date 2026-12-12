@@ -38,14 +38,23 @@ pub struct Unreadable {
     pub field: String,
 }
 
-/// The IANA zone a `TZID` names, also behind a Mozilla-style
+/// The IANA zone a `TZID` names: an IANA name, a Windows name as Outlook
+/// writes it, or an IANA name behind a Mozilla-style
 /// `/mozilla.org/20050126_1/Europe/Berlin` prefix.
 fn iana(tzid: &str) -> Option<Tz> {
     let tzid = tzid.trim();
-    tzid.trim_start_matches('/').parse().ok().or_else(|| {
-        tzid.match_indices('/')
-            .find_map(|(at, _)| tzid.get(at + 1..)?.parse().ok())
-    })
+    tzid.trim_start_matches('/')
+        .parse()
+        .ok()
+        .or_else(|| {
+            let zones = super::windows_zones::WINDOWS_ZONES;
+            let index = zones.binary_search_by(|(windows, _)| (*windows).cmp(tzid)).ok()?;
+            zones[index].1.parse().ok()
+        })
+        .or_else(|| {
+            tzid.match_indices('/')
+                .find_map(|(at, _)| tzid.get(at + 1..)?.parse().ok())
+        })
 }
 
 fn unreadable(field: &str) -> Unreadable {
@@ -85,10 +94,16 @@ pub fn project(
         .events
         .into_iter()
         .partition(|event| property(&event.properties, "RECURRENCE-ID").is_none());
-    let master = masters
-        .into_iter()
-        .next()
-        .ok_or_else(|| unreadable("VEVENT"))?;
+    // An invitation to one occurrence of someone else's series carries only
+    // that occurrence: it shows as a single event at its own time.
+    let (master, moved) = match masters.into_iter().next() {
+        Some(master) => (master, moved),
+        None => {
+            let mut moved = moved.into_iter();
+            let only = moved.next().ok_or_else(|| unreadable("VEVENT"))?;
+            (only, Vec::new())
+        }
+    };
     let props = &master.properties;
     let zone = Zones {
         calendar: calendar_zone,
@@ -102,9 +117,11 @@ pub fn project(
         .filter(|p| ["RRULE", "RDATE", "EXDATE"].iter().any(|n| p.name.eq_ignore_ascii_case(n)))
         .map(raw_property)
         .collect();
+    // A fixed fallback, never the clock: the same text always reads the same.
     let updated = stamp(props, "LAST-MODIFIED")
         .or_else(|| stamp(props, "DTSTAMP"))
-        .unwrap_or_else(Utc::now);
+        .or_else(|| stamp(props, "CREATED"))
+        .unwrap_or(DateTime::UNIX_EPOCH);
     let created = stamp(props, "CREATED").unwrap_or(updated);
     let event_id = Uuid::now_v7();
     let organizer = property(props, "ORGANIZER").and_then(mailto);
@@ -182,13 +199,16 @@ pub fn project(
     for instance in moved {
         let props = &instance.properties;
         let raw_id = property(props, "RECURRENCE-ID").map(raw_property).unwrap_or_default();
-        // Which occurrence moved must be known: otherwise the series would
-        // still show it at its old time.
-        let original = property(props, "RECURRENCE-ID")
+        // A moved occurrence Quewd cannot place is left out on its own; the
+        // rest of the series still shows.
+        let Ok(original) = property(props, "RECURRENCE-ID")
             .ok_or_else(|| unreadable("RECURRENCE-ID"))
             .and_then(|p| zone.start(p))
             .map(|start| start.event_start())
-            .map_err(|_| unreadable("RECURRENCE-ID"))?;
+        else {
+            skipped.push(raw_id);
+            continue;
+        };
         let key = original.occurrence_key();
         occurrences.remove(&key);
         if status(props) == Some(EventStatus::Cancelled) {
@@ -291,9 +311,11 @@ impl Zones {
             Some(tzid) => iana(tzid).ok_or_else(field)?,
             None => self.calendar.ok_or_else(field)?,
         };
-        // RFC 5545 3.3.5: a time daylight saving repeats is its first instance.
+        // RFC 5545 3.3.5: a time daylight saving repeats is its first
+        // instance, and one it skips is read as that long after the jump.
         zone.from_local_datetime(&local)
             .earliest()
+            .or_else(|| zone.from_local_datetime(&(local + Duration::hours(1))).earliest())
             .map(|instant| Start::Instant(instant.with_timezone(&Utc), Some(zone)))
             .ok_or_else(field)
     }
@@ -360,11 +382,13 @@ impl Zones {
             ),
             Start::Instant(instant, None) => format!("DTSTART:{}", instant.format("%Y%m%dT%H%M%SZ")),
         };
-        let zone = match &first {
-            Start::Instant(_, zone) => *zone,
-            Start::Date(_) => None,
+        let lines: Vec<String> = match &first {
+            Start::Instant(_, zone) => lines
+                .iter()
+                .map(|line| utc_until(line, zone.unwrap_or(Tz::UTC)))
+                .collect(),
+            Start::Date(_) => lines.to_vec(),
         };
-        let lines: Vec<String> = lines.iter().map(|line| utc_until(line, zone)).collect();
         let mut rules: RRuleSet = format!("{start_line}\n{}", lines.join("\n"))
             .parse()
             .map_err(|_| unreadable("RRULE"))?;
@@ -394,11 +418,9 @@ impl Zones {
 }
 
 /// A rule whose `UNTIL` some clients write in local time, given in UTC as
-/// RFC 5545 asks of a zoned series: a local date ends at its last second.
-fn utc_until(line: &str, zone: Option<Tz>) -> String {
-    let Some(zone) = zone else {
-        return line.to_owned();
-    };
+/// RFC 5545 asks of a timed series (`zone` is the series' zone, UTC for a
+/// UTC series): a local date ends at its last second.
+fn utc_until(line: &str, zone: Tz) -> String {
     let Some(rule) = line.strip_prefix("RRULE:") else {
         return line.to_owned();
     };

@@ -124,6 +124,24 @@ pub enum Fetched {
         /// Its URL, absolute.
         url: String,
     },
+    /// The server answered for it without its text: refused (`403`),
+    /// failed (`5xx`) or left the data out. Neither found nor gone.
+    Failed {
+        /// Its URL, absolute.
+        url: String,
+        /// The status it gave, when it gave one.
+        status: Option<u16>,
+    },
+}
+
+/// A calendar home's listing.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Listing {
+    /// The event calendars.
+    pub calendars: Vec<Calendar>,
+    /// Collections the server listed but could not describe: perhaps
+    /// calendars, so nothing at these URLs may be called gone.
+    pub undescribed: Vec<String>,
 }
 
 /// The form two hrefs of one resource share however each was encoded: the
@@ -131,6 +149,19 @@ pub enum Fetched {
 pub fn resource_key(url: &str) -> Option<String> {
     let url = Url::parse(url).ok()?;
     urlencoding::decode(url.path()).ok().map(|path| path.into_owned())
+}
+
+/// One spelling of a resource's URL whichever way the server encoded its
+/// href, so the same event is never listed twice.
+pub fn canonical(mut url: Url) -> String {
+    let path = url.path().to_owned();
+    // An encoded slash would become a path separator: keep that one as sent.
+    if !path.to_ascii_lowercase().contains("%2f")
+        && let Ok(decoded) = urlencoding::decode(&path)
+    {
+        url.set_path(&decoded);
+    }
+    url.to_string()
 }
 
 /// A CalDAV client. Cheap to clone; one per process.
@@ -162,7 +193,7 @@ impl CaldavClient {
     }
 
     /// Every calendar of the account that holds events.
-    pub async fn calendars(&self, login: &IcloudLogin) -> Result<Vec<Calendar>, CaldavError> {
+    pub async fn calendars(&self, login: &IcloudLogin) -> Result<Listing, CaldavError> {
         let root = self.endpoint.0.clone();
         let found = self.propfind(login, &root, "0", PRINCIPAL).await?;
         let principal = href_in(&found, "current-user-principal")?;
@@ -303,8 +334,9 @@ fn ok_status(propstat: &xml::Element) -> bool {
 }
 
 /// The event calendars a depth-1 listing of the calendar home names.
-pub fn calendars_in(home: &Url, listing: &xml::Element) -> Result<Vec<Calendar>, CaldavError> {
+pub fn calendars_in(home: &Url, listing: &xml::Element) -> Result<Listing, CaldavError> {
     let mut calendars = Vec::new();
+    let mut undescribed = Vec::new();
     for response in listing.all("response") {
         let Some(href) = response.child_text("href") else {
             continue;
@@ -316,9 +348,8 @@ pub fn calendars_in(home: &Url, listing: &xml::Element) -> Result<Vec<Calendar>,
         else {
             // A collection the server could not describe may be a calendar:
             // calling it gone would delete its events.
-            return Err(CaldavError::Unavailable(
-                "a calendar listing entry has no readable properties".into(),
-            ));
+            undescribed.push(join(home, href)?.to_string());
+            continue;
         };
         let is_calendar = props
             .child("resourcetype")
@@ -354,7 +385,10 @@ pub fn calendars_in(home: &Url, listing: &xml::Element) -> Result<Vec<Calendar>,
                 .and_then(|order| order.parse().ok()),
         });
     }
-    Ok(calendars)
+    Ok(Listing {
+        calendars,
+        undescribed,
+    })
 }
 
 /// Whether a `supported-calendar-component-set` names `VEVENT`; an empty
@@ -409,7 +443,7 @@ pub fn sync_page_in(calendar: &Url, document: &str) -> Result<SyncPage, CaldavEr
             .child_text("status")
             .is_some_and(|status| status.split_whitespace().nth(1) == Some("404"));
         if gone {
-            removed.push(url.to_string());
+            removed.push(canonical(url));
             continue;
         }
         let etag = response
@@ -418,7 +452,7 @@ pub fn sync_page_in(calendar: &Url, document: &str) -> Result<SyncPage, CaldavEr
             .find_map(|propstat| propstat.child("prop")?.child_text("getetag"))
             .map(str::to_owned);
         changed.push(Member {
-            url: url.to_string(),
+            url: canonical(url),
             etag,
         });
     }
@@ -439,7 +473,7 @@ pub fn resources_in(calendar: &Url, document: &str) -> Result<Vec<Fetched>, Cald
         let Some(href) = response.child_text("href") else {
             continue;
         };
-        let url = join(calendar, href)?.to_string();
+        let url = canonical(join(calendar, href)?);
         // A gone event is a 404 on the response or on its only propstat.
         let gone = response
             .child_text("status")
@@ -451,14 +485,18 @@ pub fn resources_in(calendar: &Url, document: &str) -> Result<Vec<Fetched>, Cald
             fetched.push(Fetched::Gone { url });
             continue;
         }
-        let Some(props) = response
+        let text = response
             .all("propstat")
             .filter(|propstat| ok_status(propstat))
-            .find_map(|propstat| propstat.child("prop"))
-        else {
-            continue;
-        };
-        let Some(ics) = props.child("calendar-data").map(|data| data.text.clone()) else {
+            .filter_map(|propstat| propstat.child("prop"))
+            .find_map(|props| Some((props, props.child("calendar-data")?.text.clone())));
+        let Some((props, ics)) = text else {
+            let status = response
+                .child_text("status")
+                .into_iter()
+                .chain(response.all("propstat").filter_map(|p| p.child_text("status")))
+                .find_map(|status| status.split_whitespace().nth(1)?.parse().ok());
+            fetched.push(Fetched::Failed { url, status });
             continue;
         };
         fetched.push(Fetched::Found(EventResource {

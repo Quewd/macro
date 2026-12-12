@@ -1,6 +1,9 @@
 //! CalDAV reads behind the domain's [`IcloudCalendarReader`] port.
 
-use crate::domain::icloud::{IcloudCalendarInfo, IcloudCalendarReader, IcloudChanges, IcloudEventRead};
+use crate::domain::icloud::{
+    IMPORT_BATCH, IcloudCalendarInfo, IcloudCalendarReader, IcloudChanges, IcloudDiscovery, IcloudEventRead,
+    merge_changes,
+};
 use crate::domain::models::{CalendarGrantBinding, ProviderCalendarTarget};
 use crate::domain::ports::{CalendarProviderError, CalendarProviderErrorKind};
 use icloud_calendar::{CaldavClient, CaldavError, Fetched, resource_key};
@@ -9,25 +12,8 @@ use icloud_mail::IcloudLogin;
 #[cfg(test)]
 mod test;
 
-/// Adds one page of a change listing to what earlier pages said: a later
-/// page's word on a resource wins.
-pub fn merge_page(
-    changed: &mut std::collections::BTreeSet<String>,
-    removed: &mut std::collections::BTreeSet<String>,
-    page: &icloud_calendar::SyncPage,
-) {
-    for url in &page.removed {
-        changed.remove(url);
-        removed.insert(url.clone());
-    }
-    for member in &page.changed {
-        removed.remove(&member.url);
-        changed.insert(member.url.clone());
-    }
-}
-
-/// Most change listings one round asks for before giving up.
-const MAX_SYNC_PAGES: usize = 200;
+// One import batch is one multiget.
+const _: () = assert!(IMPORT_BATCH <= icloud_calendar::MULTIGET_LIMIT);
 
 /// The app-specific password of an iCloud link, read for each call and never
 /// kept.
@@ -87,19 +73,24 @@ impl<L: IcloudLogins> IcloudCalendarReader for CaldavCalendarReader<L> {
     async fn calendars(
         &self,
         binding: CalendarGrantBinding,
-    ) -> Result<Vec<IcloudCalendarInfo>, CalendarProviderError> {
+    ) -> Result<IcloudDiscovery, CalendarProviderError> {
         let login = self.logins.login(binding).await?;
-        let calendars = self.client.calendars(&login).await.map_err(provider_error)?;
-        Ok(calendars
-            .into_iter()
-            .map(|calendar| IcloudCalendarInfo {
-                color: color(calendar.color.as_deref()),
-                time_zone: known_zone(calendar.time_zone.as_deref()).map(|tz| tz.name().to_owned()),
-                url: calendar.url,
-                name: calendar.name,
-                order: calendar.order,
-            })
-            .collect())
+        let listing = self.client.calendars(&login).await.map_err(provider_error)?;
+        Ok(IcloudDiscovery {
+            calendars: listing
+                .calendars
+                .into_iter()
+                .map(|calendar| IcloudCalendarInfo {
+                    color: color(calendar.color.as_deref()),
+                    time_zone: known_zone(calendar.time_zone.as_deref())
+                        .map(|tz| tz.name().to_owned()),
+                    url: calendar.url,
+                    name: calendar.name,
+                    order: calendar.order,
+                })
+                .collect(),
+            undescribed: listing.undescribed,
+        })
     }
 
     async fn changes(
@@ -109,32 +100,28 @@ impl<L: IcloudLogins> IcloudCalendarReader for CaldavCalendarReader<L> {
         token: Option<&str>,
     ) -> Result<IcloudChanges, CalendarProviderError> {
         let login = self.logins.login(binding).await?;
-        // A server that lists only part of the changes (507) is asked again
-        // from its interim token until it lists the rest: a full listing
-        // that stopped early would retire every event past the first part.
-        let mut changed = std::collections::BTreeSet::new();
-        let mut removed = std::collections::BTreeSet::new();
-        let mut token = token.map(str::to_owned);
-        for _ in 0..MAX_SYNC_PAGES {
-            let page = self
-                .client
-                .sync(&login, calendar, token.as_deref())
-                .await
-                .map_err(provider_error)?;
-            merge_page(&mut changed, &mut removed, &page);
-            token = Some(page.token);
-            if !page.truncated {
-                return Ok(IcloudChanges {
-                    changed: changed.into_iter().collect(),
-                    removed: removed.into_iter().collect(),
-                    token: token.unwrap_or_default(),
-                });
-            }
-        }
-        Err(CalendarProviderError::new(
-            CalendarProviderErrorKind::Transient,
-            "iCloud kept truncating the calendar's change listing",
-        ))
+        let page = self
+            .client
+            .sync(&login, calendar, token)
+            .await
+            .map_err(provider_error)?;
+        let mut changes = IcloudChanges {
+            changed: vec![],
+            removed: vec![],
+            token: String::new(),
+            truncated: false,
+        };
+        // The client spells each URL one way, so merging drops repeats.
+        merge_changes(
+            &mut changes,
+            IcloudChanges {
+                changed: page.changed.into_iter().map(|member| member.url).collect(),
+                removed: page.removed,
+                token: page.token,
+                truncated: page.truncated,
+            },
+        );
+        Ok(changes)
     }
 
     async fn events(
@@ -150,25 +137,25 @@ impl<L: IcloudLogins> IcloudCalendarReader for CaldavCalendarReader<L> {
             .multiget(&login, &target.provider_calendar_id, urls)
             .await
             .map_err(provider_error)?;
-        reads(target, known_zone(calendar_zone), urls, fetched)
+        Ok(reads(target, known_zone(calendar_zone), urls, fetched))
     }
 }
 
 /// One read per requested URL, in order, matched by [`icloud_calendar::resource_key`]
 /// so either encoding of an href finds its event. Only the server's own 404
-/// makes an event gone: one it left out fails the batch, to be read again.
+/// makes an event gone; one it left out or refused is omitted.
 pub fn reads(
     target: &ProviderCalendarTarget,
     zone: Option<chrono_tz::Tz>,
     urls: &[String],
     fetched: Vec<Fetched>,
-) -> Result<Vec<(String, IcloudEventRead)>, CalendarProviderError> {
+) -> Vec<(String, IcloudEventRead)> {
     let mut by_key: std::collections::HashMap<String, Fetched> = fetched
         .into_iter()
         .filter_map(|f| {
             let url = match &f {
                 Fetched::Found(resource) => &resource.url,
-                Fetched::Gone { url } => url,
+                Fetched::Gone { url } | Fetched::Failed { url, .. } => url,
             };
             resource_key(url).map(|key| (key, f))
         })
@@ -177,12 +164,7 @@ pub fn reads(
         .map(|url| {
             let fetched = resource_key(url).and_then(|key| by_key.remove(&key));
             let read = match fetched {
-                None => {
-                    return Err(CalendarProviderError::new(
-                        CalendarProviderErrorKind::Transient,
-                        "iCloud left a requested event out of its answer",
-                    ));
-                }
+                None | Some(Fetched::Failed { .. }) => IcloudEventRead::Omitted,
                 Some(Fetched::Gone { .. }) => IcloudEventRead::Gone,
                 // The listing's URL stays the event's id, so a later removal
                 // in the listing finds it.
@@ -199,7 +181,7 @@ pub fn reads(
                     },
                 },
             };
-            Ok((url.clone(), read))
+            (url.clone(), read)
         })
         .collect()
 }

@@ -2939,7 +2939,9 @@ impl CalendarRepository for PgCalendarRepository {
                 ) AS "writable_calendar_ids!"
             FROM email_links link
             -- Only providers this binary knows; a newer binary can store others.
-            WHERE link.macro_id = $1 AND link.provider IN ('GMAIL', 'OUTLOOK')
+            -- iCloud counts so its attendee row is the owner's own (is_self);
+            -- its calendars are read-only, so it has no writable calendar.
+            WHERE link.macro_id = $1 AND link.provider IN ('GMAIL', 'OUTLOOK', 'ICLOUD')
             "#,
             requester_id,
         )

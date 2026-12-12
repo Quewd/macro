@@ -64,34 +64,24 @@ fn only_the_servers_own_404_makes_an_event_gone() {
             url: "https://caldav.example.com/1/home/gone.ics".into(),
         },
     ];
-    let read = reads(&target(), None, &urls, fetched.clone()).expect("both answered");
+    let read = reads(&target(), None, &urls, fetched.clone());
     assert_eq!(read[0].0, urls[0], "the listing's URL stays the id");
     assert!(matches!(read[0].1, IcloudEventRead::Read(_)), "found under its other encoding");
     assert!(matches!(read[1].1, IcloudEventRead::Gone));
 
     let silent = reads(&target(), None, &urls, fetched[..1].to_vec());
-    assert_eq!(
-        silent.map(|_| ()).map_err(|e| e.kind()),
-        Err(CalendarProviderErrorKind::Transient),
-        "an event the server left out is read again, never deleted"
+    assert!(
+        matches!(silent[1].1, IcloudEventRead::Omitted),
+        "an event the server left out is omitted, never gone"
     );
-}
-
-#[test]
-fn pages_of_a_truncated_listing_add_up_and_the_last_word_wins() {
-    use std::collections::BTreeSet;
-    let page = |changed: &[&str], removed: &[&str]| icloud_calendar::SyncPage {
-        changed: changed
-            .iter()
-            .map(|u| icloud_calendar::Member { url: (*u).into(), etag: None })
-            .collect(),
-        removed: removed.iter().map(|u| (*u).to_string()).collect(),
-        token: "t".into(),
-        truncated: true,
-    };
-    let (mut changed, mut removed) = (BTreeSet::new(), BTreeSet::new());
-    merge_page(&mut changed, &mut removed, &page(&["a", "b"], &["c"]));
-    merge_page(&mut changed, &mut removed, &page(&["c"], &["a"]));
-    assert_eq!(changed, BTreeSet::from(["b".to_owned(), "c".to_owned()]));
-    assert_eq!(removed, BTreeSet::from(["a".to_owned()]));
+    let refused = reads(
+        &target(),
+        None,
+        &urls[1..],
+        vec![Fetched::Failed {
+            url: urls[1].clone(),
+            status: Some(403),
+        }],
+    );
+    assert!(matches!(refused[0].1, IcloudEventRead::Omitted));
 }

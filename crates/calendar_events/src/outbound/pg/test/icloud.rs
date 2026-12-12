@@ -22,6 +22,14 @@ struct Icloud {
     version: u32,
     expire_tokens: bool,
     refuse_password: bool,
+    /// Calls that fail as a passing fault before any other answer.
+    transient_failures: u32,
+    /// Collections listed but not described.
+    undescribed: Vec<String>,
+    /// A full listing comes this many resources per page.
+    page_size: Option<usize>,
+    /// Resources a multiget leaves out of its answer.
+    omit: Vec<String>,
 }
 
 #[derive(Clone, Default)]
@@ -48,6 +56,14 @@ impl FakeCaldav {
     fn lose(&self, url: &str) {
         self.0.lock().unwrap().events.remove(url);
     }
+    /// The fault configured for the next call, if any.
+    fn fault(state: &mut Icloud) -> Option<CalendarProviderError> {
+        if state.transient_failures > 0 {
+            state.transient_failures -= 1;
+            return Some(CalendarProviderError::new(CalendarProviderErrorKind::Transient, "busy"));
+        }
+        state.refuse_password.then(Self::refused)
+    }
     fn refused() -> CalendarProviderError {
         CalendarProviderError::new(CalendarProviderErrorKind::ReauthRequired, "refused")
     }
@@ -57,12 +73,15 @@ impl IcloudCalendarReader for FakeCaldav {
     async fn calendars(
         &self,
         _: CalendarGrantBinding,
-    ) -> Result<Vec<IcloudCalendarInfo>, CalendarProviderError> {
-        let state = self.0.lock().unwrap();
-        if state.refuse_password {
-            return Err(Self::refused());
+    ) -> Result<IcloudDiscovery, CalendarProviderError> {
+        let mut state = self.0.lock().unwrap();
+        if let Some(fault) = Self::fault(&mut state) {
+            return Err(fault);
         }
-        Ok(state.calendars.clone())
+        Ok(IcloudDiscovery {
+            calendars: state.calendars.clone(),
+            undescribed: state.undescribed.clone(),
+        })
     }
     async fn changes(
         &self,
@@ -70,16 +89,30 @@ impl IcloudCalendarReader for FakeCaldav {
         calendar: &str,
         token: Option<&str>,
     ) -> Result<IcloudChanges, CalendarProviderError> {
-        let state = self.0.lock().unwrap();
-        if state.refuse_password {
-            return Err(Self::refused());
+        let mut state = self.0.lock().unwrap();
+        if let Some(fault) = Self::fault(&mut state) {
+            return Err(fault);
         }
         let in_calendar = |url: &String| url.starts_with(calendar);
+        // A paged full listing: "page:<offset>" asks for the rest.
+        let offset = match token {
+            None => Some(0),
+            Some(token) => token.strip_prefix("page:").map(|n| n.parse::<usize>().unwrap()),
+        };
+        if let Some(offset) = offset {
+            let all: Vec<String> = state.events.keys().filter(|u| in_calendar(u)).cloned().collect();
+            let size = state.page_size.unwrap_or(usize::MAX);
+            let end = offset.saturating_add(size).min(all.len());
+            let truncated = end < all.len();
+            return Ok(IcloudChanges {
+                changed: all[offset..end].to_vec(),
+                removed: vec![],
+                token: if truncated { format!("page:{end}") } else { state.version.to_string() },
+                truncated,
+            });
+        }
         let (changed, removed) = match token {
-            None => (
-                state.events.keys().filter(|u| in_calendar(u)).cloned().collect(),
-                vec![],
-            ),
+            None => unreachable!("a full listing is paged above"),
             Some(_) if state.expire_tokens => {
                 return Err(CalendarProviderError::new(
                     CalendarProviderErrorKind::SyncTokenExpired,
@@ -103,6 +136,7 @@ impl IcloudCalendarReader for FakeCaldav {
             changed,
             removed,
             token: state.version.to_string(),
+            truncated: false,
         })
     }
     async fn events(
@@ -115,6 +149,7 @@ impl IcloudCalendarReader for FakeCaldav {
         let resources = {
             let state = self.0.lock().unwrap();
             urls.iter()
+                .filter(|url| !state.omit.contains(url))
                 .map(|url| match state.events.get(url) {
                     Some((_, ics)) => icloud_calendar::Fetched::Found(icloud_calendar::EventResource {
                         // The server may encode an href another way.
@@ -127,7 +162,7 @@ impl IcloudCalendarReader for FakeCaldav {
                 .collect()
         };
         let zone = calendar_zone.and_then(|z| z.parse().ok());
-        reads(target, zone, urls, resources)
+        Ok(reads(target, zone, urls, resources))
     }
 }
 
@@ -370,6 +405,7 @@ async fn a_lease_from_an_old_password_cannot_write(pool: PgPool) {
         changed: vec![],
         removed: vec![],
         token: "1".into(),
+        truncated: false,
     });
     assert!(f.repo.checkpoint_icloud_calendar(&lease, listed).await.is_err());
 }
@@ -395,4 +431,139 @@ async fn an_empty_calendar_listing_keeps_the_calendars(pool: PgPool) {
     f.all_due().await;
     f.settle().await;
     assert_eq!(f.events().await.len(), 1, "an empty listing is a fault, not a deletion");
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_listing_in_pages_keeps_every_event_through_a_full_relist(pool: PgPool) {
+    let f = fixture(pool).await;
+    f.caldav.0.lock().unwrap().page_size = Some(2);
+    for n in 0..5 {
+        f.caldav.put(HOME, &format!("p{n}"), zoned_event(&format!("p{n}@example.com"), &format!("Paged {n}"), 9));
+    }
+    f.settle().await;
+    assert_eq!(f.events().await.len(), 5, "every page is imported");
+    // An expired token lists everything again, in pages: a full scan must
+    // not retire what only a later page names.
+    f.caldav.0.lock().unwrap().expire_tokens = true;
+    f.due_again().await;
+    f.settle().await;
+    f.caldav.0.lock().unwrap().expire_tokens = false;
+    assert_eq!(f.events().await.len(), 5, "a paged full listing retires nothing it lists");
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn an_event_icloud_keeps_leaving_out_is_passed_over_and_kept(pool: PgPool) {
+    let f = fixture(pool).await;
+    let stuck = f.caldav.put(HOME, "stuck", zoned_event("stuck@example.com", "Stuck", 9));
+    f.caldav.put(HOME, "fine", zoned_event("fine@example.com", "Fine", 10));
+    f.settle().await;
+    assert_eq!(f.events().await.len(), 2);
+
+    // Both change; iCloud answers for one only, every time.
+    f.caldav.put(HOME, "stuck", zoned_event("stuck@example.com", "Stuck again", 9));
+    f.caldav.put(HOME, "fine", zoned_event("fine@example.com", "Fine again", 10));
+    f.caldav.0.lock().unwrap().omit = vec![stuck];
+    for _ in 0..(OMITTED_RETRIES + 1) {
+        f.all_due().await;
+        f.settle().await;
+    }
+    let titles: Vec<String> = f.events().await.into_iter().map(|(_, title, _)| title).collect();
+    assert_eq!(titles, vec!["Fine again".to_owned(), "Stuck".to_owned()], "passed over, kept as stored");
+    let open = sqlx::query_scalar!(
+        r#"SELECT count(*) AS "n!" FROM calendar_icloud_work WHERE calendar_id IS NOT NULL AND (listed OR cardinality(pending_urls)>0)"#
+    )
+    .fetch_one(&f.pool)
+    .await
+    .unwrap();
+    assert_eq!(open, 0, "the round finished and its token advanced");
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn an_event_quewd_can_no_longer_read_keeps_its_stored_copy(pool: PgPool) {
+    let f = fixture(pool).await;
+    f.caldav.put(HOME, "dentist", zoned_event("dentist@example.com", "Dentist", 9));
+    f.settle().await;
+    let unreadable = zoned_event("dentist@example.com", "Dentist", 9).replace("America/New_York", "Nowhere/Land");
+    f.caldav.put(HOME, "dentist", unreadable);
+    f.due_again().await;
+    f.settle().await;
+    assert_eq!(f.events().await.len(), 1, "an unreadable change never deletes the event");
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_calendar_icloud_lists_without_describing_is_kept(pool: PgPool) {
+    let f = fixture(pool).await;
+    f.caldav.put(WORK, "review", zoned_event("review@example.com", "Review", 9));
+    f.settle().await;
+    {
+        let mut state = f.caldav.0.lock().unwrap();
+        state.calendars.retain(|c| c.url == HOME);
+        state.undescribed = vec![WORK.to_owned()];
+    }
+    f.all_due().await;
+    f.settle().await;
+    assert_eq!(f.events().await.len(), 1, "the undescribed calendar keeps its events");
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn passing_faults_then_one_refusal_do_not_ask_for_a_reconnect(pool: PgPool) {
+    let f = fixture(pool).await;
+    f.settle().await;
+    f.caldav.0.lock().unwrap().transient_failures = 2;
+    f.all_due().await;
+    f.settle().await;
+    f.caldav.0.lock().unwrap().refuse_password = true;
+    f.all_due().await;
+    // One claim: one refusal.
+    assert!(f.sync.run_once().await.unwrap());
+    assert_eq!(f.account_status().await, "ready", "faults and one refusal are not a revoked password");
+    // An answer in between starts the count again.
+    f.caldav.0.lock().unwrap().refuse_password = false;
+    f.all_due().await;
+    f.settle().await;
+    f.caldav.0.lock().unwrap().refuse_password = true;
+    for _ in 0..2 {
+        f.all_due().await;
+        assert!(f.sync.run_once().await.unwrap());
+    }
+    assert_eq!(f.account_status().await, "ready", "two refusals after an answer are not three in a row");
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_deleted_calendar_fences_its_lease(pool: PgPool) {
+    let f = fixture(pool).await;
+    f.settle().await;
+    f.due_again().await;
+    let lease = f
+        .repo
+        .claim_icloud_calendar(Uuid::now_v7(), OccurrenceRange::maintenance_horizon(Utc::now()))
+        .await
+        .unwrap()
+        .expect("a calendar round is due");
+    let calendar = lease.target.as_ref().expect("a calendar lease").calendar_id;
+    sqlx::query!("UPDATE calendars SET is_deleted=true WHERE id=$1", calendar)
+        .execute(&f.pool).await.unwrap();
+    assert!(f.repo.renew_icloud_calendar(&lease).await.is_err());
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn one_account_is_never_leased_twice(pool: PgPool) {
+    let f = fixture(pool).await;
+    f.settle().await;
+    f.all_due().await;
+    let horizon = OccurrenceRange::maintenance_horizon(Utc::now());
+    let (a, b) = tokio::join!(
+        f.repo.claim_icloud_calendar(Uuid::now_v7(), horizon.clone()),
+        f.repo.claim_icloud_calendar(Uuid::now_v7(), horizon.clone()),
+    );
+    let leased = [a.unwrap(), b.unwrap()].into_iter().flatten().count();
+    assert_eq!(leased, 1, "two workers racing get one lease between them");
+    // The database itself refuses a second live lease on the account.
+    let second = sqlx::query!(
+        "UPDATE calendar_icloud_work SET lease_id=$1,lease_until=now()+interval '1 minute' WHERE lease_id IS NULL",
+        Uuid::now_v7()
+    )
+    .execute(&f.pool)
+    .await;
+    assert!(second.unwrap_err().as_database_error().unwrap().is_unique_violation());
 }

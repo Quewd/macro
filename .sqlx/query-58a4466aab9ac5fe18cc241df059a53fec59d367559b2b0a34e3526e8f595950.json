@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE calendar_icloud_work SET lease_id=NULL,lease_until=NULL WHERE lease_id IS NOT NULL AND lease_until<now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "58a4466aab9ac5fe18cc241df059a53fec59d367559b2b0a34e3526e8f595950"
+}

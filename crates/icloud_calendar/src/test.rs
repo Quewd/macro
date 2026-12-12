@@ -44,7 +44,9 @@ END:VCALENDAR</C:calendar-timezone>
 #[test]
 fn the_listing_keeps_only_event_calendars_with_their_name_colour_and_zone() {
     let listing = xml::parse(LISTING).expect("xml");
-    let calendars = calendars_in(&home(), &listing).expect("calendars");
+    let listing = calendars_in(&home(), &listing).expect("calendars");
+    assert!(listing.undescribed.is_empty());
+    let calendars = listing.calendars;
     assert_eq!(
         calendars,
         vec![
@@ -133,23 +135,34 @@ END:VCALENDAR
  <response><href>/123/calendars/home/b.ics</href><status>HTTP/1.1 404 Not Found</status></response>
  <response><href>/123/calendars/home/c.ics</href>
   <propstat><prop><C:calendar-data/></prop><status>HTTP/1.1 500 Internal Server Error</status></propstat></response>
+ <response><href>/123/calendars/home/d.ics</href><status>HTTP/1.1 403 Forbidden</status></response>
 </multistatus>"#;
 
 #[test]
-fn a_multiget_returns_each_event_text_names_gone_ones_and_skips_failed_ones() {
+fn a_multiget_returns_each_event_text_names_gone_ones_and_reports_failed_ones() {
     let calendar = home().join("home/").expect("url");
     let fetched = resources_in(&calendar, MULTIGET).expect("resources");
-    assert_eq!(fetched.len(), 2, "the failed one is neither found nor gone");
+    assert_eq!(fetched.len(), 4, "{fetched:?}");
     let Fetched::Found(found) = &fetched[0] else {
         panic!("first is found: {fetched:?}");
     };
     assert_eq!(found.url, "https://p01-caldav.icloud.com/123/calendars/home/a.ics");
     assert_eq!(found.etag.as_deref(), Some("\"e1\""));
     assert!(found.ics.contains("SUMMARY:Tea & cake"));
+    let url = |name: &str| format!("https://p01-caldav.icloud.com/123/calendars/home/{name}");
+    assert_eq!(fetched[1], Fetched::Gone { url: url("b.ics") });
     assert_eq!(
-        fetched[1],
-        Fetched::Gone {
-            url: "https://p01-caldav.icloud.com/123/calendars/home/b.ics".into()
+        fetched[2],
+        Fetched::Failed {
+            url: url("c.ics"),
+            status: Some(500)
+        }
+    );
+    assert_eq!(
+        fetched[3],
+        Fetched::Failed {
+            url: url("d.ics"),
+            status: Some(403)
         }
     );
 }
@@ -167,16 +180,36 @@ fn one_resource_has_one_key_however_its_href_is_encoded() {
 }
 
 #[test]
-fn a_listing_entry_without_readable_properties_fails_the_discovery() {
+fn a_listing_entry_without_readable_properties_is_kept_aside_not_dropped() {
     let listing = xml::parse(
         r#"<multistatus xmlns="DAV:"><response><href>/123/calendars/home/</href>
         <propstat><prop><displayname/></prop><status>HTTP/1.1 500 Internal Server Error</status></propstat></response></multistatus>"#,
     )
     .expect("xml");
-    assert!(matches!(
-        calendars_in(&home(), &listing),
-        Err(CaldavError::Unavailable(_))
-    ));
+    let listing = calendars_in(&home(), &listing).expect("listing");
+    assert!(listing.calendars.is_empty());
+    assert_eq!(
+        listing.undescribed,
+        vec!["https://p01-caldav.icloud.com/123/calendars/home/".to_owned()]
+    );
+}
+
+#[test]
+fn an_href_has_one_spelling_however_the_server_encoded_it() {
+    let at = |u: &str| canonical(Url::parse(u).expect("url"));
+    assert_eq!(
+        at("https://p01-caldav.icloud.com/1/home/a%40example.com/1.ics"),
+        at("https://p01-caldav.icloud.com/1/home/a@example.com/1.ics"),
+    );
+    assert_eq!(
+        at("https://p01-caldav.icloud.com/1/home/gone%20one.ics"),
+        "https://p01-caldav.icloud.com/1/home/gone%20one.ics"
+    );
+    assert_eq!(
+        at("https://p01-caldav.icloud.com/1/home/a%2Fb.ics"),
+        "https://p01-caldav.icloud.com/1/home/a%2Fb.ics",
+        "an encoded slash stays encoded"
+    );
 }
 
 #[test]
@@ -237,7 +270,7 @@ async fn a_live_server_lists_reads_and_follows_changes() {
     let c = put("c.ics").await;
 
     let client = CaldavClient::new(CaldavEndpoint::at(root.clone())).expect("client");
-    let calendars = client.calendars(&login).await.expect("discovery");
+    let calendars = client.calendars(&login).await.expect("discovery").calendars;
     let found = calendars
         .iter()
         .find(|cal| resource_key(&cal.url) == resource_key(calendar.as_str()))
@@ -260,7 +293,7 @@ async fn a_live_server_lists_reads_and_follows_changes() {
         .iter()
         .filter_map(|f| match f {
             Fetched::Gone { url } => resource_key(url),
-            Fetched::Found(_) => None,
+            Fetched::Found(_) | Fetched::Failed { .. } => None,
         })
         .collect();
     assert_eq!(gone, vec![resource_key(&missing).expect("key")], "only the missing one is gone");
