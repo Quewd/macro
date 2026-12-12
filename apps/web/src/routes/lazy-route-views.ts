@@ -180,6 +180,8 @@ export const NotFound = lazy(
  * idle keeps the first navigation as fast as it was with one big bundle.
  */
 export const LIKELY_NEXT_VIEWS = [
+  // First: the first search after a load waited ~1.5 s for this code.
+  SearchRouteView,
   HomeEntityDetailRouteView,
   ChannelsRouteView,
   ChannelDetailRouteView,
@@ -200,7 +202,6 @@ export const LIKELY_NEXT_VIEWS = [
 export const OTHER_APP_VIEWS = [
   AgentScreenRouteView,
   ForYouRouteView,
-  SearchRouteView,
   NotificationsRouteView,
   NotificationsCalendarRouteView,
   RecentRouteView,

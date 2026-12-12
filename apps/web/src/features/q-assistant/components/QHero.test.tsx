@@ -54,3 +54,12 @@ it('holds the swirl still under reduced motion', async () => {
   await new Promise((resolve) => setTimeout(resolve, 120));
   expect(spin?.style.transform ?? '').toBe('');
 });
+
+it('puts iQ itself where the swirl and word were, keeping the wash', () => {
+  motion(false);
+  const view = render(() => <QHero mark={<span data-mark>iQ</span>} />);
+  expect(view.container.querySelector('[data-q-swirl]')).toBeNull();
+  expect(view.container.querySelector('[data-quewd-wordmark]')).toBeNull();
+  expect(view.container.querySelector('[data-mark]')).not.toBeNull();
+  expect(view.container.querySelector('[data-q-wash]')).not.toBeNull();
+});

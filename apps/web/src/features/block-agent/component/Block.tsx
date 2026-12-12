@@ -8,7 +8,7 @@ import { useBlockEntityCommands } from '@app/features/next-soup/actions';
 import { QHero } from '@app/features/q-assistant/components/QHero';
 import { QNeedsYou } from '@app/features/q-assistant/components/QNeedsYou';
 import { setPickerOpen } from '@app/features/q-assistant/mascot/composer-draft';
-import { IQMascotDock } from '@app/features/q-assistant/mascot/IQMascotDock';
+import { IQMascotTop } from '@app/features/q-assistant/mascot/IQMascotTop';
 import { qModelToApply } from '@app/features/q-assistant/primitives/q-model';
 import { isQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
@@ -383,7 +383,8 @@ function AgentBlockContent(props: {
             <ChangesSplit>
               {/* Q's own thread opens with what needs the person. */}
               <Show when={qThread()}>
-                <QHero />
+                {/* iQ itself at the top center, where the swirl was. */}
+                <QHero mark={<IQMascotTop />} />
                 <QNeedsYou notificationSource={props.notificationSource} />
               </Show>
               <AgentPanelClearance
@@ -425,9 +426,6 @@ function AgentBlockContent(props: {
                       <StaleRuntimeCredentialNotice
                         stale={session()?.runtimeCredentialStale ?? false}
                       />
-                      <Show when={qThread()}>
-                        <IQMascotDock />
-                      </Show>
                       <AgentComposer
                         placeholder={
                           qThread() ? t('qAssistant.messageQ') : undefined

@@ -4,6 +4,7 @@ import {
   FACE_NAMES,
   faceIndex,
   mascotRefs,
+  nextForm,
   parseMascot,
   reactTo,
 } from './mascot';
@@ -12,10 +13,10 @@ import {
 // accories, etc ... i want him to be reactive to things that hes sayingf or
 // your saying, he has personality".
 describe("iQ's parts, as Eric's file wires them", () => {
-  it('starts as Q white, full body, first face, no gear, no animal', () => {
+  it('starts as Q white, just the head, first face, no gear, no animal', () => {
     expect(DEFAULT_MASCOT).toEqual({
       character: 'W',
-      form: 'full',
+      form: 'head',
       face: 0,
       gear: [],
       animal: 'none',
@@ -112,4 +113,13 @@ describe('reactTo: the face iQ pulls at what is said', () => {
     expect(faceIndex('Loading')).toBe(29);
     expect(FACE_NAMES[faceIndex('Side-eye')]).toBe('Side-eye');
   });
+});
+
+// Eric 12-11: "as just the head but i can click him once he gets legs and arms
+// and I can click him again and hes got a full body".
+it('grows on each click: head, arms and legs, full body, then head again', () => {
+  expect(nextForm('head')).toBe('tuck');
+  expect(nextForm('tuck')).toBe('full');
+  expect(nextForm('full')).toBe('head');
+  expect(nextForm('float')).toBe('head');
 });
