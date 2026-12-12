@@ -1,19 +1,13 @@
 import { QuewdMarkIcon } from '@app/features/onboarding/components/quewd-mark-icon';
 import { t } from '@app/lib/i18n';
-import { setPostLoginRedirect } from '@core/util/postLoginRedirect';
 import { A, useNavigate } from '@solidjs/router';
 import { buttonClasses } from '@ui';
 import { parkExploreReturn } from '../core/explore-access';
 import { ExploreAccessProvider } from '../explore-access-context';
 import { ExploreView } from './explore-home';
 
-/** Where a visitor returns after signing up from an Explore item. */
-function exploreReturnUrl(): string {
-  return new URL(
-    `${import.meta.env.BASE_URL}explore`,
-    window.location.origin
-  ).toString();
-}
+/** Sign up, then back to Explore: the auth page honors `next`, onboarding too. */
+const SIGNUP_THEN_EXPLORE = `/signup?next=${encodeURIComponent('/explore')}`;
 
 /**
  * quewd.com's front door for a signed-out visitor: Explore full width, no
@@ -24,8 +18,7 @@ export function PublicExplorePage() {
   const navigate = useNavigate();
   const requireAccount = (href: string) => {
     parkExploreReturn(href);
-    setPostLoginRedirect(exploreReturnUrl());
-    navigate('/signup');
+    navigate(SIGNUP_THEN_EXPLORE);
   };
   return (
     <div
