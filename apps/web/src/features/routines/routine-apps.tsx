@@ -1,10 +1,14 @@
 import { createConnectAction } from '@core/connectors/connect-action';
-import { COMING_SOON, canConnectApp } from '@core/connectors/quewd-apps';
+import { COMING_SOON } from '@core/connectors/quewd-apps';
 import { fireAndForget } from '@core/util/fireAndForget';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import { Popover } from '@kobalte/core/popover';
 import PlugsIcon from '@phosphor/plugs.svg';
-import { appConnectorKey, useConnectors } from '@queries/connectors';
+import {
+  appConnectorKey,
+  useConnectors,
+  useIntegrationGate,
+} from '@queries/connectors';
 import { Button, badgeTriggerClasses } from '@ui';
 import { type Accessor, Show } from 'solid-js';
 import { ConnectorAppPicker } from '../settings/ConnectorAppPicker';
@@ -120,6 +124,7 @@ export function RoutineApps(props: {
  * row shows it connected once it is.
  */
 export function RoutineConnectApp(props: { app: RoutineApp }) {
+  const gate = useIntegrationGate();
   let anchor: HTMLSpanElement | undefined;
   // Mount Connect inside the enclosing dialog so its focus trap allows it.
   const dialog = () =>
@@ -132,7 +137,7 @@ export function RoutineConnectApp(props: { app: RoutineApp }) {
   return (
     <span ref={anchor} class="contents">
       <Show
-        when={canConnectApp(props.app.app_slug)}
+        when={gate.canConnect(props.app.app_slug)}
         fallback={<span class="text-xs text-ink-muted">{COMING_SOON}</span>}
       >
         <ConnectAction

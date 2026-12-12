@@ -2,9 +2,20 @@ import { Topbar } from '@app/features/agents-view/components/Topbar';
 import { relativeAge } from '@app/features/agents-view/core/format-age';
 import { WorkingDots } from '@app/features/block-agent/ui/WorkingDots';
 import { t } from '@app/lib/i18n';
-import { createEffect, For, type JSX, Match, on, Show, Switch } from 'solid-js';
+import { fireAndForget } from '@core/util/fireAndForget';
+import {
+  createEffect,
+  createSignal,
+  For,
+  type JSX,
+  Match,
+  on,
+  Show,
+  Switch,
+} from 'solid-js';
 import {
   resultFor,
+  resumeCommand,
   startedInLabel,
   type TerminalItem,
   type TerminalSession,
@@ -45,6 +56,9 @@ export function TerminalSessionPane(props: {
       data-terminal-mirror={session().id}
     >
       <Topbar title={session().title} onBack={props.onBack}>
+        <Show when={resumeCommand(session())}>
+          {(command) => <CopyResumeButton command={command()} />}
+        </Show>
         {props.continueAction?.(session())}
       </Topbar>
       <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-edge-muted px-4 py-2 text-xs text-ink-muted">
@@ -114,6 +128,27 @@ export function TerminalSessionPane(props: {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Copies the Terminal command that reopens the session where it ran. */
+function CopyResumeButton(props: { command: string }) {
+  const [copied, setCopied] = createSignal(false);
+  const copy = async () => {
+    await navigator.clipboard.writeText(props.command);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <button
+      type="button"
+      class="shrink-0 rounded-md px-2 py-1 text-xs text-ink-muted hover:bg-hover hover:text-ink"
+      title={props.command}
+      data-terminal-resume
+      onClick={() => fireAndForget(copy(), 'terminal-sessions.resume')}
+    >
+      {copied() ? t('agentWork.resumeCopied') : t('agentWork.resumeInTerminal')}
+    </button>
   );
 }
 

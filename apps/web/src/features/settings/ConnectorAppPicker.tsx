@@ -1,7 +1,7 @@
 import { ConnectedAppIcon } from '@core/connectors/ConnectedAppIcon';
 import { ConnectorIcon } from '@core/connectors/ConnectorIcon';
 import { createConnectAction } from '@core/connectors/connect-action';
-import { COMING_SOON, canConnectApp } from '@core/connectors/quewd-apps';
+import { COMING_SOON } from '@core/connectors/quewd-apps';
 import { fireAndForget } from '@core/util/fireAndForget';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg';
 import XIcon from '@icon/system/regular/x.svg';
@@ -9,6 +9,7 @@ import {
   appConnectorKey,
   type CatalogApp,
   createConnectorCatalogSearch,
+  useIntegrationGate,
 } from '@queries/connectors';
 import type { AgentMcpServer } from '@service-storage/generated/schemas/agentMcpServer';
 import { Button } from '@ui';
@@ -207,6 +208,7 @@ function SelectedAppRow(props: {
   connectContainer: Accessor<HTMLElement | undefined>;
   onRemove: () => void;
 }) {
+  const gate = useIntegrationGate();
   const state = () =>
     mcpServerConnectionState(props.server, props.connectedSlugs());
   const { connect, busy } = createConnectAction({
@@ -235,7 +237,7 @@ function SelectedAppRow(props: {
     >
       <Show when={props.connectionsReady() && state() === 'disconnected'}>
         <Show
-          when={canConnectApp(props.server.app_slug)}
+          when={gate.canConnect(props.server.app_slug)}
           fallback={<span class="text-xs text-ink-muted">{COMING_SOON}</span>}
         >
           <ConnectAction

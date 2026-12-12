@@ -286,3 +286,20 @@ pub(crate) trait ServerDirectory: Send + Sync {
         added_by: AddedBy,
     ) -> Result<SourceConnection, rootcause::Report>;
 }
+
+/// What this deployment lets users connect, read when the page asks.
+///
+/// Object-safe (`async_trait`) so the router holds it as `Arc<dyn _>`.
+#[async_trait::async_trait]
+pub trait AvailabilityReader: Send + Sync {
+    /// Whether catalog apps and GitHub can be connected right now.
+    async fn availability(&self) -> crate::domain::models::Availability;
+}
+
+/// A fixed answer, for hosts and tests that know it up front.
+#[async_trait::async_trait]
+impl AvailabilityReader for crate::domain::models::Availability {
+    async fn availability(&self) -> crate::domain::models::Availability {
+        *self
+    }
+}

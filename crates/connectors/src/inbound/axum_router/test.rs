@@ -580,10 +580,10 @@ async fn availability_offers_only_what_this_deployment_can_connect() {
     let (connectors, catalog) = services(&fake);
     let router = connectors_router(
         ConnectorsRouterState::<_, _, NameIsToken>::new(connectors, catalog, authorization())
-            .with_availability(Availability {
+            .with_availability(Arc::new(Availability {
                 apps: false,
                 github: true,
-            }),
+            })),
     );
     let harness = Harness {
         router,

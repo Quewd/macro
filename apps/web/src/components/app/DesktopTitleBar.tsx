@@ -117,22 +117,36 @@ export function DesktopTitleBar(props: {
     );
   const controlsStart = () => titleBarControlsStart(lightsShown());
 
+  // New shows only while the side panel is closed (Eric: "SHOW ONLY WHEN
+  // THE SIDE PANEL IS CLOSED"); a page with no panel keeps it.
+  const newShown = () => {
+    const aside = firstAside();
+    return !aside?.canCollapse() || aside.isCollapsed();
+  };
+
   // Back, Forward and New end at the open navigation's edge line and slide
   // back beside the toggle as it closes, frame by frame with the panel.
   let controls: HTMLDivElement | undefined;
   let history: HTMLDivElement | undefined;
   const [historyOffset, setHistoryOffset] = createSignal(0);
   createEffect(
-    on([navEdge, controlsStart, () => firstAside()?.canCollapse()], () => {
-      const group = history;
-      if (!group) return;
-      const start =
-        group.getBoundingClientRect().left -
-        (Number.parseFloat(group.style.marginLeft) || 0);
-      setHistoryOffset(
-        navControlsOffset({ start, width: group.offsetWidth, edge: navEdge() })
-      );
-    })
+    on(
+      [navEdge, controlsStart, () => firstAside()?.canCollapse(), newShown],
+      () => {
+        const group = history;
+        if (!group) return;
+        const start =
+          group.getBoundingClientRect().left -
+          (Number.parseFloat(group.style.marginLeft) || 0);
+        setHistoryOffset(
+          navControlsOffset({
+            start,
+            width: group.offsetWidth,
+            edge: navEdge(),
+          })
+        );
+      }
+    )
   );
 
   // Pages read where the controls end so their title starts past them.
@@ -198,8 +212,8 @@ export function DesktopTitleBar(props: {
             );
           }}
         </Show>
-        {/* Back, Forward and New: at the navigation's edge line while it is
-            open, beside the toggle once it closes, and always shown. */}
+        {/* Back and Forward: at the navigation's edge line while it is
+            open, beside the toggle once it closes; New joins them closed. */}
         <div
           ref={history}
           data-tauri-drag-region
@@ -233,17 +247,20 @@ export function DesktopTitleBar(props: {
           >
             <QuewdForwardIcon class="size-[18px]" />
           </Button>
-          {/* New starts a new chat, as the navigation's and phone menu's New. */}
-          <Button
-            aria-label={t('nav.newChat')}
-            tooltip={{ content: t('nav.newChat') }}
-            variant="ghost"
-            size="icon-sm"
-            data-title-bar-new=""
-            onClick={newChat}
-          >
-            <NotePencilIcon class="size-[18px]" />
-          </Button>
+          {/* New starts a new chat, as the navigation's and phone menu's New;
+              only while the side panel is closed. */}
+          <Show when={newShown()}>
+            <Button
+              aria-label={t('nav.newChat')}
+              tooltip={{ content: t('nav.newChat') }}
+              variant="ghost"
+              size="icon-sm"
+              data-title-bar-new=""
+              onClick={newChat}
+            >
+              <NotePencilIcon class="size-[18px]" />
+            </Button>
+          </Show>
         </div>
       </div>
     </div>

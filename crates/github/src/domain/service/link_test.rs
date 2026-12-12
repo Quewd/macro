@@ -2270,3 +2270,25 @@ async fn native_stack_automatic_merge_requires_scope_and_enqueues_without_a_meth
     assert_eq!(state.async_calls.len(), 1);
     assert!(state.async_calls[0].1.merge_method.is_none());
 }
+
+#[test]
+fn only_real_credentials_make_the_link_available() {
+    let config = |client_id: &str, client_secret: &str| GithubLinkConfig {
+        client_id: client_id.to_string(),
+        client_secret: client_secret.to_string(),
+        idp_id: "github-idp".to_string(),
+    };
+    assert!(super::link::link_credentials_configured(&config(
+        "Iv1.real",
+        "real-secret"
+    )));
+    assert!(!super::link::link_credentials_configured(&config(
+        "local-github-client",
+        "real-secret"
+    )));
+    assert!(!super::link::link_credentials_configured(&config(
+        "Iv1.real",
+        "local-github-secret"
+    )));
+    assert!(!super::link::link_credentials_configured(&config("", " ")));
+}

@@ -10,6 +10,7 @@ import { projectRouteId } from '@app/features/projects/core/route';
 import { t } from '@app/lib/i18n';
 import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
+import { useTitleRowPadding } from '@components/app/use-title-row-padding';
 import { type BlockName, NonDocumentBlockTypes } from '@core/block';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import { TOKENS } from '@core/hotkey/tokens';
@@ -25,6 +26,7 @@ import { createDroppable, useDragDropContext } from '@thisbeyond/solid-dnd';
 import { Button, ButtonGroup, cn } from '@ui';
 import {
   createMemo,
+  createSignal,
   onCleanup,
   type ParentProps,
   type Setter,
@@ -316,6 +318,9 @@ export function ListNavigationButtons(props: {
   );
 }
 
+/** The split header's own room before its title: its 4px plus the title's 8px. */
+const SPLIT_HEADER_PADDING = 12;
+
 export function SplitHeader(props: {
   ref: Setter<HTMLDivElement | null>;
   collapseController: PriorityCollapseController;
@@ -338,6 +343,12 @@ export function SplitHeader(props: {
           content.id === 'passwords'))
     );
   };
+
+  // On the window's top row, the title and the search start past the
+  // window's controls (traffic lights, toggle, Back, Forward, New) instead of
+  // under them.
+  const [row, setRow] = createSignal<HTMLDivElement>();
+  const besideWindowControls = useTitleRowPadding(row, SPLIT_HEADER_PADDING);
 
   const droppableId = `split-header-${panel.handle.id}`;
   const droppable = createDroppable(droppableId, {
@@ -414,7 +425,17 @@ export function SplitHeader(props: {
         </Show>
         <div
           class="absolute inset-0 flex justify-start items-center not-touch:pl-1 touch:px-(--mobile-chrome-gutter) touch:gap-2 touch:top-2"
-          ref={props.collapseController.setRow}
+          style={
+            besideWindowControls() !== undefined
+              ? {
+                  'padding-left': `${besideWindowControls()! - SPLIT_HEADER_PADDING + 4}px`,
+                }
+              : undefined
+          }
+          ref={(element) => {
+            setRow(element);
+            props.collapseController.setRow(element);
+          }}
         >
           <Show
             when={isTouchDevice()}

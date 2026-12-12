@@ -33,23 +33,48 @@ export function readyIntegrations(
   return new Set(ids);
 }
 
-/** Whether `id` can connect here; ids that need no Quewd app always can. */
+/** What the server can connect, from `GET /connectors/availability`. */
+export type ServerAvailability = { apps: boolean; github: boolean };
+
+/**
+ * Integrations the server answers for: GitHub through its account link,
+ * the rest through Pipedream. A build switch cannot turn these on, because
+ * a Connect the server has no credentials for only fails.
+ */
+const SERVER_GATED: Partial<Record<string, keyof ServerAvailability>> = {
+  github: 'github',
+  slack: 'apps',
+  linear: 'apps',
+  notion: 'apps',
+  granola: 'apps',
+  catalog: 'apps',
+};
+
+/**
+ * Whether `id` can connect here. Ids that need no Quewd app always can;
+ * Pipedream apps and GitHub when `server` says so (unknown reads as no);
+ * the inboxes by the build switch.
+ */
 export function isIntegrationReady(
   id: string,
-  raw: string | undefined = import.meta.env.VITE_QUEWD_INTEGRATIONS_READY
+  raw: string | undefined = import.meta.env.VITE_QUEWD_INTEGRATIONS_READY,
+  server?: ServerAvailability
 ): boolean {
   if (!(id in NEEDS_QUEWD_APP)) return true;
+  const gate = SERVER_GATED[id];
+  if (gate) return server?.[gate] ?? false;
   return readyIntegrations(raw).has(id);
 }
 
 /**
  * Whether a catalog app (by slug) can be connected: a gated app by its own
- * switch, any other by Pipedream's, which connects it.
+ * gate, any other by Pipedream's, which connects it.
  */
 export function canConnectApp(
   slug: string,
-  raw: string | undefined = import.meta.env.VITE_QUEWD_INTEGRATIONS_READY
+  raw: string | undefined = import.meta.env.VITE_QUEWD_INTEGRATIONS_READY,
+  server?: ServerAvailability
 ): boolean {
   const id = slug in NEEDS_QUEWD_APP ? slug : 'catalog';
-  return isIntegrationReady(id, raw);
+  return isIntegrationReady(id, raw, server);
 }

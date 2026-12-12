@@ -1,4 +1,8 @@
 export {
+  useConnectorAvailability,
+  useIntegrationGate,
+} from './availability';
+export {
   type ConnectorCatalogSearch,
   createConnectorCatalogSearch,
   useConnectorCatalogIconsQuery,

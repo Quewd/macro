@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  agentName,
   appendPage,
   createBridgeClient,
   EMPTY_MIRROR,
   hermesTitle,
+  resumeCommand,
+  sourceSegment,
   type TerminalPage,
   type TerminalSession,
   visibleSessions,
@@ -166,10 +169,44 @@ describe('mirror', () => {
   });
 
   it('lists the most recent sessions first', () => {
-    const older = { ...session, id: 'old', lastActivityMs: 1 };
+    const older = {
+      ...session,
+      id: 'old',
+      lastActivityMs: 1,
+      alive: false,
+      working: false,
+    };
     expect(visibleSessions([older, session], 1).map((s) => s.id)).toEqual([
       'abc',
     ]);
+  });
+
+  it('never hides a session still open or working, past the limit', () => {
+    const closed = (id: string, at: number) => ({
+      ...session,
+      id,
+      lastActivityMs: at,
+      working: false,
+      alive: false,
+    });
+    const openInTerminal = { ...closed('open', 1), alive: true };
+    const working = { ...closed('busy', 2), working: true };
+    const shown = visibleSessions(
+      [closed('a', 50), closed('b', 40), openInTerminal, working],
+      1
+    );
+    expect(shown.map((s) => s.id)).toEqual(['a', 'busy', 'open']);
+  });
+
+  it('shows every session when the limit is lifted', () => {
+    const many = Array.from({ length: 30 }, (_, i) => ({
+      ...session,
+      id: `s${i}`,
+      lastActivityMs: i,
+      alive: false,
+      working: false,
+    }));
+    expect(visibleSessions(many, Number.POSITIVE_INFINITY)).toHaveLength(30);
   });
 });
 
@@ -181,5 +218,42 @@ describe('hermesTitle', () => {
     expect(hermesTitle({ key: 'k', platform: 'photon', name: '+1555' })).toBe(
       '+1555'
     );
+  });
+});
+
+describe('resumeCommand', () => {
+  it('reopens a Claude Code session in its own folder', () => {
+    expect(resumeCommand(session)).toBe(
+      "cd '/Users/me/app' && claude --resume abc"
+    );
+  });
+
+  it('reopens a Codex session with codex resume', () => {
+    expect(resumeCommand({ ...session, source: 'codex' })).toBe(
+      "cd '/Users/me/app' && codex resume abc"
+    );
+  });
+
+  it('quotes a folder that holds a quote or spaces', () => {
+    expect(resumeCommand({ ...session, cwd: "/Users/me/Eric's App" })).toBe(
+      "cd '/Users/me/Eric'\\''s App' && claude --resume abc"
+    );
+  });
+});
+
+describe('grok sessions', () => {
+  const grok: TerminalSession = {
+    ...session,
+    source: 'grok',
+    startedIn: 'grok-app',
+  };
+
+  it('reads from the grok route and is named Grok', () => {
+    expect(sourceSegment('grok')).toBe('grok');
+    expect(agentName(grok)).toBe('Grok');
+  });
+
+  it('has no Terminal command, since Grok resumes only in its own app', () => {
+    expect(resumeCommand(grok)).toBeUndefined();
   });
 });

@@ -26,25 +26,42 @@ describe('readyIntegrations', () => {
   });
 });
 
+const NOTHING = { apps: false, github: false };
+const APPS = { apps: true, github: false };
+const GITHUB = { apps: false, github: true };
+
 describe('isIntegrationReady', () => {
-  it('holds back every row that needs a Quewd app until switched on', () => {
+  it('holds back every row that needs a Quewd app until it is set up', () => {
     for (const id of Object.keys(NEEDS_QUEWD_APP))
-      expect(isIntegrationReady(id, undefined)).toBe(false);
-    expect(isIntegrationReady('slack', 'slack')).toBe(true);
-    expect(isIntegrationReady('linear', 'slack')).toBe(false);
+      expect(isIntegrationReady(id, undefined, NOTHING)).toBe(false);
+  });
+
+  it('takes Pipedream apps and GitHub from what the server can connect', () => {
+    // A build switch cannot turn on what the server has no credentials for.
+    expect(isIntegrationReady('slack', 'all', NOTHING)).toBe(false);
+    expect(isIntegrationReady('catalog', 'all', undefined)).toBe(false);
+    expect(isIntegrationReady('slack', undefined, APPS)).toBe(true);
+    expect(isIntegrationReady('catalog', undefined, APPS)).toBe(true);
+    expect(isIntegrationReady('github', undefined, APPS)).toBe(false);
+    expect(isIntegrationReady('github', undefined, GITHUB)).toBe(true);
+  });
+
+  it('keeps the build switch for the inboxes', () => {
+    expect(isIntegrationReady('gmail', 'gmail', NOTHING)).toBe(true);
+    expect(isIntegrationReady('outlook', 'gmail', APPS)).toBe(false);
   });
 
   it('never holds back rows that need no Quewd app', () => {
-    expect(isIntegrationReady('local-agents', undefined)).toBe(true);
-    expect(isIntegrationReady('macro-mcp', undefined)).toBe(true);
+    expect(isIntegrationReady('local-agents', undefined, NOTHING)).toBe(true);
+    expect(isIntegrationReady('macro-mcp', undefined, undefined)).toBe(true);
   });
 });
 
 describe('canConnectApp', () => {
-  it('gates a gated app by its own switch and any other app by Pipedream', () => {
-    expect(canConnectApp('slack', 'slack')).toBe(true);
-    expect(canConnectApp('airtable_oauth', 'slack')).toBe(false);
-    expect(canConnectApp('airtable_oauth', 'catalog')).toBe(true);
-    expect(canConnectApp('slack', 'catalog')).toBe(false);
+  it('connects catalog apps only when the server has Pipedream', () => {
+    expect(canConnectApp('slack', undefined, APPS)).toBe(true);
+    expect(canConnectApp('airtable_oauth', undefined, APPS)).toBe(true);
+    expect(canConnectApp('airtable_oauth', 'all', NOTHING)).toBe(false);
+    expect(canConnectApp('github', undefined, GITHUB)).toBe(true);
   });
 });

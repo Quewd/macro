@@ -9,11 +9,7 @@ import { RightPanelToggle, rightPanel } from '@components/app/right-panel';
 import { SplitHeaderContextMenu } from '@components/app/split-layout/components/SplitHeaderContextMenu';
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { useListReturn } from '@components/app/split-layout/list-return';
-import {
-  TITLE_BAR_HEIGHT,
-  titleBarControlsEnd,
-  titleRowPadding,
-} from '@components/app/title-bar-layout';
+import { useTitleRowPadding } from '@components/app/use-title-row-padding';
 import { Resize } from '@core/component/Resize';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
@@ -934,45 +930,8 @@ function TopBar(
   const ws = useContext(ViewShellContext);
   const pane = useContext(ViewShellPaneContext);
   const split = useContext(SplitPanelContext);
-  // With no title bar, the window's controls float at the top left: a title
-  // row that starts under them (its split's navigation hidden, or a view
-  // with none) starts its content past them. Desktop app only.
-  const [rowPlace, setRowPlace] = createSignal({ left: 0, top: 0 });
-  createEffect(
-    // A row also moves without resizing (splits swapped, the controls
-    // moved for full screen): measure again when either changes.
-    on([bar, titleBarControlsEnd, () => split?.handle.isFirst?.()], ([row]) => {
-      if (!row || !hasOverlayTitleBar() || split?.isInlinePreview) return;
-      const measure = () => {
-        const { left, top } = row.getBoundingClientRect();
-        const place = rowPlace();
-        if (place.left !== left || place.top !== top)
-          setRowPlace({ left, top });
-      };
-      const resize = new ResizeObserver(measure);
-      resize.observe(row);
-      window.addEventListener('resize', measure);
-      measure();
-      // The layout settles a frame after the change that moved the row.
-      const frame = requestAnimationFrame(measure);
-      onCleanup(() => {
-        cancelAnimationFrame(frame);
-        resize.disconnect();
-        window.removeEventListener('resize', measure);
-      });
-    })
-  );
-  // Only rows on the window's top row (not one lower down, in a dialog).
-  const besideWindowControls = () =>
-    hasOverlayTitleBar() &&
-    !split?.isInlinePreview &&
-    rowPlace().top < TITLE_BAR_HEIGHT
-      ? titleRowPadding({
-          rowLeft: rowPlace().left,
-          controlsEnd: titleBarControlsEnd(),
-          ownPadding: TITLE_ROW_PADDING,
-        })
-      : undefined;
+  // A title row under the window's controls starts its content past them.
+  const besideWindowControls = useTitleRowPadding(bar, TITLE_ROW_PADDING);
   // The far top-right opens and closes the window's third panel, from the
   // title row of the split nearest it.
   const showsRightPanelToggle = () =>

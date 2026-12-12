@@ -280,6 +280,9 @@ pub trait Auth: Send + Sync + 'static {
 ///
 /// Handles OAuth URL construction and user account linking.
 pub trait GithubLinkService: Send + Sync + 'static {
+    /// Whether this deployment has a real GitHub OAuth app to link with.
+    fn link_configured(&self) -> bool;
+
     /// Constructs the oauth url to authenticate with github.
     ///
     /// `state` is the opaque, already-encoded value the callback expects
