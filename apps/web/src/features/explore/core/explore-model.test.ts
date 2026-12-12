@@ -5,6 +5,7 @@ import {
   exploreContent,
   formatUsd,
   groupOf,
+  isFourK,
   loopOf,
   type PortfolioItem,
   portfolioGroupTiles,
@@ -14,6 +15,7 @@ import {
   topRowTiles,
   type VideoTile,
 } from './explore-model';
+import { HERO_CATEGORIES } from './hero-catalog';
 
 /** quewd.com's public catalog and portfolio (scope=all) as read on 2026-12-11 (signatures removed). */
 const PORTFOLIO = sample.portfolio as PortfolioItem[];
@@ -91,19 +93,62 @@ describe('top row', () => {
 
   it('falls back to the first video of the service kind and never leaves a hole', () => {
     const tiles = topRowTiles([
-      item({ slug: 'shipforce-ugc-ad-pool', id: 'a' }),
+      item({ slug: 'cherish-ugc-ad-purse', id: 'a' }),
       item({ slug: 'no-video', id: 'b', loopUrl: null }),
     ]);
     expect(tiles.map((t) => t.service)).toEqual(['ugc']);
   });
 
-  it('plays a 1080p-or-better file in its big cards', () => {
-    const big = item({
-      loopUrl: 'https://cdn.example/720.mp4',
-      loopFhdUrl: 'https://cdn.example/1080.mp4',
+  it('plays the 4K loop first, then 1080p, then the small one', () => {
+    const small = { loopUrl: 'https://cdn.example/720.mp4' };
+    const fhd = { ...small, loopFhdUrl: 'https://cdn.example/1080.mp4' };
+    const uhd = {
+      ...fhd,
+      media4k: { loopH264Url: 'https://cdn.example/2160.mp4' },
+    };
+    expect(loopOf(item(uhd))).toBe('https://cdn.example/2160.mp4');
+    expect(loopOf(item(fhd))).toBe('https://cdn.example/1080.mp4');
+    expect(loopOf(item(small))).toBe('https://cdn.example/720.mp4');
+  });
+});
+
+describe('4K and variety (must not break)', () => {
+  const content = exploreContent(PORTFOLIO, CATALOG);
+  const bySrc = new Map(PORTFOLIO.map((p) => [loopOf(p), p]));
+  const itemOf = (src: string) => bySrc.get(src)!;
+
+  it('plays a 4K loop in every big tile', () => {
+    for (const { media } of [
+      ...content.top,
+      ...content.shorts,
+      ...content.asks,
+    ])
+      expect(isFourK(itemOf(media.src)), media.src).toBe(true);
+    expect(content.funnel.vsl?.src).toMatch(/h264\.mp4$/);
+    expect(content.funnel.thanks?.src).toMatch(/h264\.mp4$/);
+  });
+
+  it('fills the studio grid from fifteen different clients', () => {
+    const clients = content.shorts.map((tile) => {
+      const found = itemOf(tile.media.src);
+      return found.client || found.slug;
     });
-    expect(loopOf(big, { large: true })).toBe('https://cdn.example/1080.mp4');
-    expect(loopOf(big)).toBe('https://cdn.example/720.mp4');
+    expect(new Set(clients).size).toBe(15);
+  });
+
+  it('gives the funnel twelve different videos and the band eight', () => {
+    const { ads, vsl, thanks } = content.funnel;
+    expect(new Set([...ads, vsl, thanks].map((m) => m?.src)).size).toBe(12);
+    expect(content.asks).toHaveLength(8);
+  });
+
+  it('finds every named hero clip in the portfolio, in 4K', () => {
+    for (const { clips } of HERO_CATEGORIES)
+      for (const clip of clips)
+        if ('slug' in clip) {
+          const found = PORTFOLIO.find((p) => p.slug === clip.slug);
+          expect(found && isFourK(found), clip.slug).toBe(true);
+        }
   });
 });
 

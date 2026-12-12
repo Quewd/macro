@@ -77,46 +77,79 @@ export function liveHref(path: string): string {
 const kindOf = (item: Pick<PortfolioItem, 'slug'>) =>
   (kinds as Record<string, string>)[item.slug] ?? '';
 
-/** The item's poster: the small one first (tiles are small), never a made-up image. */
+/** The item's poster: the 1080p one first (it stands in for a 4K loop), never a made-up image. */
 export function posterOf(item: PortfolioItem): string | null {
   return (
-    item.media4k?.posterSmallUrl ||
-    item.posterHdUrl ||
-    item.posterUrl ||
     item.media4k?.posterWebpUrl ||
+    item.posterHdUrl ||
+    item.media4k?.posterSmallUrl ||
+    item.posterUrl ||
     null
   );
 }
 
 /**
- * The loop a tile plays: the 720p loop, else 480p, else the item's other
- * loops; the 4K delivery file only when nothing smaller exists. `large` asks
- * for the 1080p-or-better file (the big top-row cards).
+ * The loop a tile plays: the 4K delivery file everywhere on Explore, else the
+ * 1080p loop, else the sharpest of what the item has.
  */
-export function loopOf(
-  item: PortfolioItem,
-  { large = false }: { large?: boolean } = {}
-): string | null {
+export function loopOf(item: PortfolioItem): string | null {
   const m = item.media4k;
-  const small = [m?.loopHdUrl, item.loopUrl, m?.loopSdUrl, item.loopSdUrl];
-  const big = [item.loopFhdUrl, m?.loopH264Url];
-  const order = large ? [...big, ...small] : [...small, ...big];
   return (
-    order.find((src): src is string => Boolean(src)) ||
-    item.tileUrl ||
-    item.videoUrl ||
-    null
+    [
+      m?.loopH264Url,
+      item.loopFhdUrl,
+      m?.loopHdUrl,
+      item.loopUrl,
+      item.tileUrl,
+      item.videoUrl,
+      m?.loopSdUrl,
+      item.loopSdUrl,
+    ].find((src): src is string => Boolean(src)) ?? null
   );
 }
 
+/** Whether the item plays in 4K: a 4K delivery loop made from a 4K master. */
+export function isFourK(item: PortfolioItem): boolean {
+  return (
+    Boolean(item.media4k?.loopH264Url) &&
+    Math.min(item.width, item.height) >= FOUR_K_SHORT_SIDE
+  );
+}
+
+/** A 4K frame's short side, in either direction. */
+const FOUR_K_SHORT_SIDE = 2160;
+
 /** A tile's media, or null when the item has no loop or no poster (never shown then). */
-export function tileMedia(
-  item: PortfolioItem,
-  options?: { large?: boolean }
-): TileMedia | null {
-  const src = loopOf(item, options);
+export function tileMedia(item: PortfolioItem): TileMedia | null {
+  const src = loopOf(item);
   const poster = posterOf(item);
   return src && poster ? { src, poster } : null;
+}
+
+/** Who a video was made for: its client, else the video itself. */
+const projectOf = (item: PortfolioItem) => item.client || item.slug;
+
+/**
+ * The items with 4K ones first, then one per client in turn, so a grid never
+ * shows a run of one client's work. Feed order breaks ties.
+ */
+export function spreadByClient(
+  items: readonly PortfolioItem[]
+): PortfolioItem[] {
+  const turns = new Map<string, number>();
+  return items
+    .map((item, index) => {
+      const turn = turns.get(projectOf(item)) ?? 0;
+      turns.set(projectOf(item), turn + 1);
+      return { item, index, turn };
+    })
+    .sort(
+      (a, b) =>
+        Number(isFourK(b.item)) - Number(isFourK(a.item)) ||
+        a.turn - b.turn ||
+        a.index - b.index
+    )
+    .map(({ item }) => item);
 }
 
 /**
@@ -169,7 +202,7 @@ export const TOP_ROW_SERVICES: readonly TopRowService[] = [
   },
   {
     service: 'ugc',
-    slug: 'shipforce-ugc-ad-pool',
+    slug: 'cherish-ugc-ad-purse',
     kinds: ['ugc'],
   },
   {
@@ -184,8 +217,8 @@ export const TOP_ROW_SERVICES: readonly TopRowService[] = [
   },
   {
     service: 'organic',
-    slug: 'airback-airback-brief-3-street-interviews-vertical-1080p',
-    kinds: ['organic'],
+    slug: 'apw-services-apw-services-apw-testimonial-vertical',
+    kinds: ['testimonial', 'organic'],
   },
 ];
 
@@ -204,9 +237,7 @@ export function topRowTiles(portfolio: readonly PortfolioItem[]): TopRowTile[] {
   const used = new Set<string>();
   const tiles: TopRowTile[] = [];
   const usable = portfolio.filter(
-    (item) =>
-      !TOP_ROW_EXCLUDED_SLUGS.includes(item.slug) &&
-      tileMedia(item, { large: true })
+    (item) => !TOP_ROW_EXCLUDED_SLUGS.includes(item.slug) && tileMedia(item)
   );
   for (const service of TOP_ROW_SERVICES) {
     const item =
@@ -221,7 +252,7 @@ export function topRowTiles(portfolio: readonly PortfolioItem[]): TopRowTile[] {
       slug: item.slug,
       service: service.service,
       client: item.client || item.title,
-      media: tileMedia(item, { large: true })!,
+      media: tileMedia(item)!,
       href: portfolioViewerHref(item.slug, groupOf(item) ?? 'shorts'),
     });
   }
@@ -384,13 +415,17 @@ export interface PortfolioTile extends WorkTile {
   kind: string;
 }
 
-/** A group's tiles, in feed order; each opens Recreate for that video. */
+/** A group's tiles, 4K first and spread across clients; `without` leaves videos out. */
 export function portfolioGroupTiles(
   portfolio: readonly PortfolioItem[],
-  group: PortfolioGroup
+  group: PortfolioGroup,
+  without: readonly string[] = []
 ): PortfolioTile[] {
-  return portfolio
-    .filter((item) => groupOf(item) === group)
+  return spreadByClient(
+    portfolio.filter(
+      (item) => groupOf(item) === group && !without.includes(item.slug)
+    )
+  )
     .flatMap((item) => {
       const media = tileMedia(item);
       return media
@@ -539,22 +574,128 @@ export type AskTag =
   | 'generate'
   | 'spending';
 
-/** One prompt card; its title and the words sent to Q are messages under the key. */
+/** One use case; its title is a message under the key, its loop a wide video of ours. */
 export interface AskPrompt {
   key: AskKey;
   tags: readonly AskTag[];
+  slug: string;
 }
 
 export const ASK_PROMPTS: readonly AskPrompt[] = [
-  { key: 'orderSpokesperson', tags: ['order', 'spokesperson'] },
-  { key: 'scriptToOrder', tags: ['script', 'order'] },
-  { key: 'checkQuew', tags: ['quew'] },
-  { key: 'schedulePlan', tags: ['schedule', 'quew'] },
-  { key: 'monthOfContent', tags: ['bulk', 'order'] },
-  { key: 'editInStudio', tags: ['studio', 'edit'] },
-  { key: 'clipUnderLimit', tags: ['studio', 'generate'] },
-  { key: 'spendThisMonth', tags: ['spending', 'quew'] },
+  {
+    key: 'orderSpokesperson',
+    tags: ['order', 'spokesperson'],
+    slug: 'business-merit-board-business-merit-board-recognition-clean-horizontal',
+  },
+  {
+    key: 'scriptToOrder',
+    tags: ['script', 'order'],
+    slug: 'trusted-leader-360-trusted-leader-360-rater-introduction-horizontal',
+  },
+  {
+    key: 'checkQuew',
+    tags: ['quew'],
+    slug: 'copyxgold-copyxgold-overview-horizontal',
+  },
+  {
+    key: 'schedulePlan',
+    tags: ['schedule', 'quew'],
+    slug: 'presidio-presidio-apple-three-questions-horizontal',
+  },
+  {
+    key: 'monthOfContent',
+    tags: ['bulk', 'order'],
+    slug: 'apt-apt-testimonial-b-roll-revision-horizontal',
+  },
+  {
+    key: 'editInStudio',
+    tags: ['studio', 'edit'],
+    slug: 'portfolio-apex-social-website-to-hyperframes-horizontal',
+  },
+  {
+    key: 'clipUnderLimit',
+    tags: ['studio', 'generate'],
+    slug: 'portfolio-empowerled-led-lighting-rebates-horizontal-4k-final',
+  },
+  {
+    key: 'spendThisMonth',
+    tags: ['spending', 'quew'],
+    slug: 'cinelot-cinelot-03-film-protection-horizontal-4k',
+  },
 ];
+
+export interface AskTile extends AskPrompt {
+  media: TileMedia;
+}
+
+/** The Claude band's use cases, each with its loop; one with no video in the feed is left out. */
+export function askTiles(portfolio: readonly PortfolioItem[]): AskTile[] {
+  return ASK_PROMPTS.flatMap((prompt) => {
+    const item = portfolio.find((c) => c.slug === prompt.slug);
+    const media = item && tileMedia(item);
+    return media ? [{ ...prompt, media }] : [];
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Full Funnel: ten ads, a sales letter and a thank-you video.
+
+export const FUNNEL_AD_SLUGS: readonly string[] = [
+  'sitetobuy-sitetobuy-ad-10-vertical',
+  'shipforce-shipforce-script-2-hook-1-savings-walkthrough-vertical-4k',
+  'enhancv-enhancv-ten-minute-resume-vertical-4k',
+  'portfolio-vocuno-hook-1-all-engines-vertical',
+  'dct-distro-dct-distro-music-distribution-promo-vertical-4k',
+  'betterbuzz-betterbuzz-pouches-vertical',
+  'cottonking-cottonking-oxford-shirt-vertical',
+  'barfit-barfit-law-license-vertical',
+  'portfolio-kira-live-demo-vertical-4k-final',
+  'mod-mod-shift-work-vertical',
+];
+const FUNNEL_VSL_SLUG = 'portfolio-voltana-charging-precall-horizontal';
+const FUNNEL_THANKS_SLUG = 'allo-finance-allo-finance-app-launch-vertical-4k';
+
+export interface FunnelMedia {
+  ads: TileMedia[];
+  vsl: TileMedia | null;
+  thanks: TileMedia | null;
+}
+
+/**
+ * An ad in the funnel's cluster is under 100px wide: its 720p loop already has
+ * more pixels than the screen shows, and ten 4K decodes at once would stutter.
+ */
+const thumbMedia = (item: PortfolioItem): TileMedia | null => {
+  const media = tileMedia(item);
+  return media && { ...media, src: item.media4k?.loopHdUrl ?? media.src };
+};
+
+/** The band's twelve loops; a named video missing from the feed gives way to the next of its shape. */
+export function funnelMedia(portfolio: readonly PortfolioItem[]): FunnelMedia {
+  const used = new Set<string>();
+  const take = (
+    slug: string,
+    group: PortfolioGroup,
+    mediaOf = tileMedia
+  ): TileMedia | null => {
+    const fits = (item: PortfolioItem) =>
+      !used.has(item.slug) && groupOf(item) === group && tileMedia(item);
+    const item =
+      portfolio.find((c) => c.slug === slug && fits(c)) ??
+      spreadByClient(portfolio.filter(fits)).find(
+        (c) => !FUNNEL_AD_SLUGS.includes(c.slug)
+      );
+    if (!item) return null;
+    used.add(item.slug);
+    return mediaOf(item);
+  };
+  const thanks = take(FUNNEL_THANKS_SLUG, 'shorts');
+  const vsl = take(FUNNEL_VSL_SLUG, 'content');
+  const ads = FUNNEL_AD_SLUGS.flatMap(
+    (slug) => take(slug, 'shorts', thumbMedia) ?? []
+  );
+  return { ads, vsl, thanks };
+}
 
 /** The whole page's content from the two public reads. */
 export interface ExploreContent {
@@ -562,6 +703,8 @@ export interface ExploreContent {
   services: ServiceTile[];
   shorts: PortfolioTile[];
   content: PortfolioTile[];
+  asks: AskTile[];
+  funnel: FunnelMedia;
   offers: OfferPoster[];
 }
 
@@ -569,11 +712,17 @@ export function exploreContent(
   portfolio: readonly PortfolioItem[],
   catalog: readonly CatalogProduct[]
 ): ExploreContent {
+  const top = topRowTiles(portfolio);
   return {
-    top: topRowTiles(portfolio),
+    top,
     services: serviceTiles(portfolio, catalog),
     shorts: portfolioGroupTiles(portfolio, 'shorts'),
-    content: portfolioGroupTiles(portfolio, 'content'),
+    content: portfolioGroupTiles(portfolio, 'content', [
+      ...top.map((tile) => tile.slug),
+      ...TOP_ROW_EXCLUDED_SLUGS,
+    ]),
+    asks: askTiles(portfolio),
+    funnel: funnelMedia(portfolio),
     offers: offerPosters(catalog),
   };
 }

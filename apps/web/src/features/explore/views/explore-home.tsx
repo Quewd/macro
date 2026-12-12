@@ -26,19 +26,19 @@ import {
   Suspense,
   Switch,
 } from 'solid-js';
+import { ExploreFableBand } from '../components/claude-band';
 import { ExploreHero, heroAsset } from '../components/explore-hero';
 import {
   ExploreCustom,
-  ExploreFableBand,
   ExploreFormatRow,
   ExploreFunnel,
   ExploreLogos,
   ExploreMore,
-  ExploreOffers,
   ExploreReviews,
   ExploreStudio,
-  ExploreTalentBand,
 } from '../components/explore-sections';
+import { ExploreOffers } from '../components/offer-posters';
+import { ExploreTalentBand } from '../components/talent-band';
 import {
   exploreItemKey,
   needsAccount,
@@ -57,8 +57,10 @@ import {
   isSitePath,
   liveHref,
   STUDIO_HREF,
+  type TileMedia,
+  tileMedia,
 } from '../core/explore-model';
-import type { HeroClip } from '../core/hero-catalog';
+import { clipKey, type HeroClip } from '../core/hero-catalog';
 import { exploreQueryOptions } from '../queries/explore-query';
 
 /** The composer's item key: after Sign up, Explore returns to the composer. */
@@ -85,18 +87,18 @@ function portfolioVideo(item: PublicPortfolioItem): OpenVideo {
   };
 }
 
-/** A hero card's clip, ready to play: every card is vertical. */
-function heroVideo(clip: HeroClip): OpenVideo {
+/** One of the hero's own files (not a portfolio video), ready to play; every one is vertical. */
+function heroVideo(clip: HeroClip, media: TileMedia): OpenVideo {
   return {
     item: {
-      id: clip.video,
-      slug: clip.video,
+      id: clipKey(clip),
+      slug: clipKey(clip),
       title: clip.title,
       width: 9,
       height: 16,
     },
-    src: heroAsset(clip.video),
-    poster: clip.poster ? heroAsset(clip.poster) : null,
+    src: media.src,
+    poster: media.poster,
     creatorHref: null,
     shareHref: null,
   };
@@ -114,8 +116,22 @@ export function ExploreView() {
   let page!: HTMLDivElement;
   const navigate = useNavigate();
   const [video, setVideo] = createSignal<OpenVideo | null>(null);
+  /** The loaded portfolio; reading a pending query here would suspend the page. */
+  const portfolio = () =>
+    query.isPending ? [] : (query.data?.portfolio ?? []);
+  const heroMedia = (clip: HeroClip): TileMedia | null => {
+    if ('video' in clip)
+      return { src: heroAsset(clip.video), poster: heroAsset(clip.poster) };
+    const item = findItem(portfolio(), clip.slug);
+    return item && tileMedia(item);
+  };
+  const openClip = (clip: HeroClip) => {
+    const media = heroMedia(clip);
+    if ('slug' in clip) openVideo(clip.slug);
+    else if (media) setVideo(heroVideo(clip, media));
+  };
   const openVideo = (slug: string) => {
-    const item = findItem(query.data?.portfolio ?? [], slug);
+    const item = findItem(portfolio(), slug);
     if (item) setVideo(portfolioVideo(item));
     return item !== null;
   };
@@ -155,7 +171,8 @@ export function ExploreView() {
         <ExploreHero
           onGenerate={generate}
           onRecreate={() => openLive(STUDIO_HREF)}
-          onOpen={(clip) => setVideo(heroVideo(clip))}
+          onOpen={openClip}
+          mediaOf={heroMedia}
           onMore={() =>
             page
               .querySelector('[data-testid="explore-portfolio-shorts"]')
@@ -296,6 +313,7 @@ function ExploreHome(props: {
       <h1 class="sr-only">{t('nav.explore')}</h1>
       <ExploreFormatRow top={props.content.top} more={props.content.content} />
       <ExploreFableBand
+        tiles={props.content.asks}
         connectHref={liveHref('/connect')}
         presetsHref={liveHref('/connect#presets')}
       />
@@ -311,9 +329,7 @@ function ExploreHome(props: {
       />
       <ExploreLogos />
       <ExploreFunnel
-        ads={props.content.shorts.slice(0, 10)}
-        vsl={props.content.content[0]}
-        thanks={props.content.shorts[10]}
+        media={props.content.funnel}
         href="/services/reelroom/funnel-package"
       />
       <ExploreCustom messageHref={liveHref('/messages')} />
@@ -326,17 +342,17 @@ function ExploreHome(props: {
 function ExploreSkeleton() {
   return (
     <div class="explore-home" aria-busy="true">
-      <div class="flex gap-3.5 overflow-hidden px-5">
+      <div class="flex gap-5 overflow-hidden">
         <For each={[0, 1, 2, 3]}>
           {() => (
-            <div class="skeleton-shimmer aspect-video w-[min(432px,82%)] shrink-0 rounded-2xl bg-skeleton" />
+            <div class="skeleton-shimmer aspect-video w-[min(512px,82%)] shrink-0 rounded-2xl bg-skeleton" />
           )}
         </For>
       </div>
-      <div class="grid grid-cols-2 gap-3.5 px-5 @3xl:grid-cols-5">
+      <div class="grid grid-cols-2 gap-2 @3xl:grid-cols-5">
         <For each={[0, 1, 2, 3, 4]}>
           {() => (
-            <div class="skeleton-shimmer aspect-[9/16] rounded-2xl bg-skeleton" />
+            <div class="skeleton-shimmer aspect-[9/16] rounded-xl bg-skeleton" />
           )}
         </For>
       </div>

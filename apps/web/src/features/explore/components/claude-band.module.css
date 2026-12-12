@@ -1,0 +1,473 @@
+/* The Claude band: quewd.com's assistant band (a near-black band lit from the top, a
+   brushed-metal headline, one and a quarter rows of video tiles), with the blue glow
+   of Eric's Explore design at its top and bottom. */
+.band {
+	--ab-ground: #08090b;
+	--ab-cyan: var(--quewd-brand-cyan, #19c2ff);
+	--ab-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	position: relative;
+	padding-inline: 16px;
+	overflow: hidden;
+	border-radius: 24px;
+	background:
+		radial-gradient(
+			ellipse 70% 60% at 50% -14%,
+			rgb(255 255 255 / 0.2) 0%,
+			rgb(255 255 255 / 0.07) 40%,
+			transparent 76%
+		),
+		linear-gradient(
+			180deg,
+			color-mix(in srgb, var(--quewd-brand-deep) 62%, transparent) 0,
+			transparent 300px,
+			transparent calc(100% - 300px),
+			color-mix(in srgb, var(--quewd-brand-deep) 58%, transparent) 100%
+		),
+		var(--ab-ground);
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+	color: #fff;
+	container: assistant-band / inline-size;
+	isolation: isolate;
+}
+
+/* The top space. Explore's sections rule (.exploreSections > section, which
+   sets padding-block: 0) outranks a single class, so this selector is
+   stronger: (0,2,1) against its (0,1,1). */
+section.band.band {
+	padding-block: 40px 0;
+}
+
+.head {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+
+/* Beats Explore's shared section h2 (cyan, 28px) on specificity. */
+.band .head h2.headline {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	column-gap: 0.22em;
+	row-gap: 0.04em;
+	margin: 0;
+	font-family: var(--quewd-title-font, inherit);
+	font-size: clamp(40px, 9.2cqi, 124px);
+	font-weight: 900;
+	line-height: 0.95;
+	letter-spacing: -0.035em;
+	text-transform: uppercase;
+	color: #d7dadf;
+}
+
+.headlineGroup {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.16em;
+	white-space: nowrap;
+}
+
+/* Brushed metal: bright top, a darker horizon, a lit lower edge, plus fine
+   vertical grain; clipped to the letters. */
+.metal {
+	padding-block: 0.04em;
+	background:
+		repeating-linear-gradient(
+			90deg,
+			rgb(255 255 255 / 0.07) 0 1px,
+			transparent 1px 3px,
+			rgb(0 0 0 / 0.05) 3px 4px
+		),
+		linear-gradient(
+			180deg,
+			#fbfcfd 0%,
+			#e3e6ea 30%,
+			#a9aeb6 54%,
+			#8a8f97 62%,
+			#c4c8ce 84%,
+			#e9ebee 100%
+		);
+	background-clip: text;
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.55)) drop-shadow(0 10px 24px rgb(0 0 0 / 0.5));
+}
+
+.spark {
+	flex: none;
+	width: 0.78em;
+	height: 0.78em;
+	filter: drop-shadow(0 6px 18px rgb(217 119 87 / 0.35));
+}
+
+.band .head p.kicker {
+	margin: 14px 0 0;
+	font-family: var(--quewd-title-font, inherit);
+	font-size: clamp(15px, 2.3cqi, 30px);
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: #c3c7cd;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 12px;
+	margin-top: 28px;
+}
+
+/* The two actions are the shared Button (primary, secondary): no button CSS here. */
+
+.tileLink:focus-visible,
+.seeAll:focus-visible {
+	outline: 2px solid var(--ab-cyan);
+	outline-offset: 3px;
+}
+
+/* ---------- Tiles ---------- */
+.tiles {
+	position: relative;
+	margin-top: 40px;
+	container: assistant-tiles / inline-size;
+}
+
+/* The grid's columns and the tile height, read by the clip (and its row) and
+   the fade: one tile is (100cqi - (cols - 1) * gap) / cols wide, 257/324 of
+   that tall (the reference's 324 x 257 cards at 1440). Declared here, inside the tiles container, so cqi is the tiles' width. */
+.clip,
+.fade {
+	--ab-cols: 1;
+	--ab-gap: 12px;
+	--ab-tile-h: calc((100cqi - (var(--ab-cols) - 1) * var(--ab-gap)) / var(--ab-cols) * 257 / 324);
+}
+
+@container assistant-tiles (min-width: 524px) {
+	.clip,
+	.fade {
+		--ab-cols: 2;
+	}
+}
+
+@container assistant-tiles (min-width: 796px) {
+	.clip,
+	.fade {
+		--ab-cols: 3;
+		--ab-gap: 14px;
+	}
+}
+
+/* Reference at 1440 (measured, round 4): four 325 x 258 cards 20px apart. Four start at
+   1084px (4 x 256 + 3 x 20), so no tile is under 256px wide. */
+@container assistant-tiles (min-width: 1084px) {
+	.clip,
+	.fade {
+		--ab-cols: 4;
+		--ab-gap: 20px;
+	}
+}
+
+.clip {
+	height: calc(var(--ab-tile-h) * 1.25 + var(--ab-gap));
+	overflow: hidden;
+	/* The cut row fades into the band's own light, not into a flat colour. */
+	mask-image: linear-gradient(
+		to top,
+		transparent calc(var(--ab-tile-h) * 0.06),
+		black calc(var(--ab-tile-h) * 0.25 + var(--ab-gap))
+	);
+}
+
+.row {
+	display: grid;
+	grid-template-columns: repeat(var(--ab-cols), minmax(0, 1fr));
+	gap: var(--ab-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.tile {
+	position: relative;
+	min-width: 0;
+}
+
+.tileLink {
+	position: relative;
+	display: block;
+	aspect-ratio: 324 / 257;
+	overflow: hidden;
+	border-radius: 12px;
+	background: #111318;
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+	color: #fff;
+	isolation: isolate;
+}
+
+.media {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	display: block;
+	transition: transform 500ms var(--ab-ease);
+}
+
+.media img,
+.media video {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.shade {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	/* Reference: the picture reads in full colour; only the band under the
+	   caption is shaded. Clear over the top 40%, dark (>= 0.72) from 55% down,
+	   and the caption never rises above 55% (.caption's max-height), so a
+	   source clip's burned-in text never sits behind the title. */
+	background: linear-gradient(
+		180deg,
+		transparent 40%,
+		rgb(0 0 0 / 0.42) 48%,
+		rgb(0 0 0 / 0.72) 55%,
+		rgb(0 0 0 / 0.84) 100%
+	);
+	pointer-events: none;
+}
+
+.caption {
+	position: absolute;
+	right: 14px;
+	bottom: 22px;
+	left: 14px;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	/* Inside the dark lower 45%: its top never above 55% of the tile. */
+	max-height: calc(45% - 22px);
+	overflow: hidden;
+}
+
+.band .tile h3.tileTitle {
+	display: -webkit-box;
+	margin: 0;
+	overflow: hidden;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	color: #fff;
+	text-shadow: 0 1px 12px rgb(0 0 0 / 0.5);
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	/* One line of chips: a second never pushes the title up. */
+	max-height: 22px;
+	overflow: hidden;
+}
+
+.chip {
+	display: inline-flex;
+	align-items: center;
+	height: 22px;
+	padding: 0 9px;
+	border-radius: 999px;
+	background: rgb(255 255 255 / 0.14);
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: #fff;
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.tileLink:hover .media {
+		transform: scale(1.04);
+	}
+	.tileLink:hover {
+		box-shadow:
+			inset 0 0 0 1px rgb(255 255 255 / 0.22),
+			0 18px 40px -20px rgb(0 0 0 / 0.9);
+	}
+}
+
+/* Over the cut row only: the gap above it and its visible quarter (never the
+   first row). It darkens toward the band's bottom edge, and "See all" is
+   centred in the quarter (>= 40px tall, the pill is 36px). */
+.fade {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 3;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	height: calc(var(--ab-tile-h) * 0.25 + var(--ab-gap));
+	padding-top: var(--ab-gap);
+	/* Strong enough that the cut row's content never shows around the pill. */
+	pointer-events: none;
+}
+
+/* A solid pill: never reads as part of the tile content under it. */
+.seeAll {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	min-height: 36px;
+	padding: 0 16px;
+	border: 1px solid rgb(255 255 255 / 0.14);
+	border-radius: 999px;
+	background: var(--ab-ground);
+	font-size: 15px;
+	font-weight: 650;
+	color: #fff;
+	text-shadow: 0 1px 10px rgb(0 0 0 / 0.8);
+	pointer-events: auto;
+	transition:
+		background-color 200ms var(--ab-ease),
+		color 200ms var(--ab-ease);
+}
+
+.seeAllIcon {
+	width: 18px;
+	height: 18px;
+	transition: transform 200ms var(--ab-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.seeAll:hover {
+		background: #1a1c20;
+	}
+	.seeAll:hover .seeAllIcon {
+		transform: translateX(2px);
+	}
+}
+
+/* Phones: the same 1.25-row grid, with the head a step tighter (the band's
+   neighbours use 12/20px under the headline) and the two actions stacked at
+   one width instead of two different widths wrapping. */
+@container explore (max-width: 639px) {
+	.band .head p.kicker {
+		margin-top: 12px;
+		font-size: 14px;
+	}
+
+	/* The two buttons stacked at one width, centred. */
+	.actions {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 10px;
+		width: min(100%, 280px);
+		margin-top: 20px;
+	}
+
+	.actions > * {
+		width: 100%;
+		justify-content: center;
+	}
+
+	/* The band's cards are 308 wide
+	   (25px band insets), ALL of them stacked 20px apart, with "See all" as a
+	   plain pill under the last one: no cut row and no fade on a phone. */
+	.band {
+		padding-inline: 25px;
+	}
+
+	.tiles {
+		margin-top: 28px;
+	}
+
+	.clip,
+	.fade {
+		--ab-gap: 20px;
+	}
+
+	.clip {
+		height: auto;
+		overflow: visible;
+		mask-image: none;
+	}
+
+	/* The reference's phone cards are 308 x 258. */
+	.tileLink {
+		aspect-ratio: 308 / 258;
+	}
+
+	.fade {
+		position: static;
+		height: auto;
+		padding-block: 32px 25px;
+		background: none;
+	}
+
+	/* A 44px touch target. */
+	.seeAll {
+		min-height: 44px;
+	}
+}
+
+@container explore (min-width: 640px) {
+	.band {
+		padding-inline: 28px;
+	}
+
+	section.band.band {
+		padding-block: 56px 0;
+	}
+
+	.tiles {
+		margin-top: 44px;
+	}
+}
+
+/* Reference at 1440: the cards start 25px inside the band (x41 in a band at x16). */
+@container explore (min-width: 1024px) {
+	.band {
+		padding-inline: 25px;
+	}
+
+	section.band.band {
+		padding-block: 68px 0;
+	}
+
+	.tiles {
+		margin-top: 52px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.media,
+	.seeAllIcon {
+		transition: none;
+	}
+	.tileLink:hover .media {
+		transform: none;
+	}
+}
+
+/* Phone: type floor 12px (phone audit). */
+@container explore (max-width: 767px) {
+	.chip {
+		font-size: 12px;
+	}
+}

@@ -8,7 +8,9 @@ import {
   on,
   onCleanup,
   onMount,
+  Show,
 } from 'solid-js';
+import type { TileMedia } from '../core/explore-model';
 import {
   cardPose,
   HERO_CATEGORIES,
@@ -18,7 +20,7 @@ import {
 } from '../core/hero-catalog';
 import { useExploreVideo } from '../explore-video-context';
 
-/** The design's own clips, served from `public/explore/hero/`. */
+/** The hero's own files, served from `public/explore/hero/`. */
 export function heroAsset(file: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   return `${base}explore/hero/${file}`;
@@ -60,6 +62,8 @@ export function ExploreHero(props: {
   /** A click on the front card: the clip opens over the page. */
   onOpen: (clip: HeroClip) => void;
   onMore: () => void;
+  /** A clip's file and poster; null while the portfolio loads. */
+  mediaOf: (clip: HeroClip) => TileMedia | null;
 }) {
   const [picked, setPicked] = createSignal(0);
   const [prompt, setPrompt] = createSignal('');
@@ -168,6 +172,7 @@ export function ExploreHero(props: {
 
         <HeroStage
           picked={picked()}
+          mediaOf={props.mediaOf}
           onRecreate={props.onRecreate}
           onOpen={props.onOpen}
         />
@@ -188,6 +193,7 @@ const SHUFFLE_RESUME_MS = 2500;
  */
 function HeroStage(props: {
   picked: number;
+  mediaOf: (clip: HeroClip) => TileMedia | null;
   onRecreate: (clip: HeroClip) => void;
   onOpen: (clip: HeroClip) => void;
 }) {
@@ -268,7 +274,12 @@ function HeroStage(props: {
     const clip = clips()[index];
     if (isFront && clip) props.onOpen(clip);
   };
-  createEffect(on(isOpen, syncVideos, { defer: true }));
+  /** The front card's file: it changes with the category, and once the portfolio loads. */
+  const frontSrc = () => {
+    const clip = clips()[front()];
+    return clip && props.mediaOf(clip)?.src;
+  };
+  createEffect(on([isOpen, frontSrc], syncVideos, { defer: true }));
 
   onMount(() => {
     syncVideos();
@@ -318,6 +329,7 @@ function HeroStage(props: {
             const pose = () =>
               cardPose(ringOffset(index, front(), clips().length), spinning());
             const isFront = () => index === front() && !spinning();
+            const media = () => props.mediaOf(clip());
             return (
               <div
                 role="button"
@@ -343,9 +355,11 @@ function HeroStage(props: {
                   }
                 }}
               >
-                {clip().poster && (
-                  <img alt="" src={heroAsset(clip().poster ?? '')} />
-                )}
+                <Show when={media()}>
+                  {(shown) => (
+                    <img alt="" decoding="async" src={shown().poster} />
+                  )}
+                </Show>
                 <video
                   ref={(el) => {
                     videos[index] = el;
@@ -354,7 +368,7 @@ function HeroStage(props: {
                   loop
                   playsinline
                   preload="none"
-                  src={heroAsset(clip().video)}
+                  src={media()?.src}
                 />
                 <Button
                   variant="accent"

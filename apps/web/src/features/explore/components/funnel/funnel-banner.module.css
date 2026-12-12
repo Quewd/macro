@@ -1,0 +1,902 @@
+/* Full Funnel: the whole journey at once, floating on brand-blue water
+   : the brand blue (deep to azure to cyan, the Studio band's family) with
+   slow swells of light (CSS) and drifting caustics (funnel-water.tsx, WebGL, CSS
+   fallback), a brushed-metal display headline, the brand cyan and white as the
+   accents; the stages are glass-edged tiles that bob a few px.
+   Desktop (band 1024px+): the headline block centred on top, then one centred
+   flow on one line, left to right: the ten ads in a small cluster (2 rows of 5)
+   inside a ring of light and a sphere of glow, the sales letter (VSL), Book A
+   Call, the thank-you video, with light ripples spreading from each across the
+   water; sized from the band's width or the window's height (whichever is
+   smaller, so the whole band fits one screen); the funnel and the revenue
+   chart in the band's bottom zone (funnel-fx).
+   Narrower bands: the ads cluster on its own row above the other stages.
+   Phones: headline, line, button, then the flow stacked: the ads cluster, a
+   connector, the sales letter, Book A Call, a connector, the thank-you video. */
+.banner {
+	--fb-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	/* The palette. Ink: the same family as the assistant band (#08090b). */
+	--fb-ink: #0b0d10;
+	--fb-ink-deep: #08090b;
+	--fb-ink-raise: #0f1114;
+	/* Accent: Quewd cyan (design tokens), the only colour in the band. */
+	--fb-cyan: var(--quewd-brand-cyan, #19c2ff);
+	--fb-ice: color-mix(in oklab, var(--fb-cyan) 42%, white);
+	--fb-deep: color-mix(in oklab, var(--quewd-brand-deep) 62%, var(--fb-ink-deep));
+	/* The water: the brand blue, deep to cyan, with its dark end (white lettering
+	   sits on the deep end: AA). */
+	--fb-water: var(--quewd-brand-deep);
+	--fb-water-dark: color-mix(in oklab, var(--fb-water) 64%, var(--quewd-ink-on-accent));
+	--fb-water-light: var(--quewd-brand-azure);
+	/* Text: white on the water, a dark blue edge under it. */
+	--fb-text: #fff;
+	--fb-text-soft: rgb(255 255 255 / 0.92);
+	--fb-text-dim: rgb(255 255 255 / 0.8);
+	--fb-edge: color-mix(in srgb, var(--quewd-ink-on-accent) 62%, transparent);
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 0;
+	padding: 52px clamp(16px, 1.5cqi, 32px) 184px;
+	overflow: hidden;
+	border-radius: 24px;
+	background:
+		radial-gradient(
+			ellipse 58% 70% at 50% -16%,
+			color-mix(in srgb, var(--fb-water-light) 70%, transparent) 0%,
+			color-mix(in srgb, var(--fb-water-light) 24%, transparent) 46%,
+			transparent 74%
+		),
+		radial-gradient(
+			ellipse 46% 52% at 100% 100%,
+			color-mix(in srgb, var(--fb-cyan) 26%, transparent),
+			transparent 70%
+		),
+		linear-gradient(180deg, var(--fb-water) 0%, var(--fb-water-dark) 100%);
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+	color: var(--fb-text);
+	container: funnel-banner / inline-size;
+	isolation: isolate;
+}
+
+/* ---------- The room: grid, cyan edge bloom, the top light ---------- */
+.room {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+}
+.grid {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0.07;
+	stroke: var(--fb-ice);
+	stroke-width: 1;
+	vector-effect: non-scaling-stroke;
+}
+.grid line,
+.grid rect {
+	vector-effect: non-scaling-stroke;
+}
+/* A thin cyan bloom on the edges, fading to ink in the centre. */
+.bloom,
+.bloomBreath,
+.light {
+	position: absolute;
+	inset: 0;
+	display: block;
+	border-radius: inherit;
+}
+.bloom {
+	box-shadow:
+		inset 0 0 0 1px color-mix(in srgb, var(--fb-cyan) 22%, transparent),
+		inset 0 0 18px 2px color-mix(in srgb, var(--fb-cyan) 18%, transparent),
+		inset 0 0 90px 10px color-mix(in srgb, var(--fb-cyan) 12%, transparent);
+}
+.bloomBreath {
+	opacity: 0.5;
+	box-shadow:
+		inset 0 0 160px 40px color-mix(in srgb, var(--fb-cyan) 12%, transparent),
+		inset 0 0 40px 6px color-mix(in srgb, var(--fb-cyan) 12%, transparent);
+}
+/* The top-centre light (as on the assistant band), with a faint cyan core. */
+.light {
+	background: radial-gradient(
+		ellipse 34% 46% at 50% -6%,
+		color-mix(in srgb, var(--fb-cyan) 16%, transparent) 0%,
+		transparent 70%
+	);
+}
+
+/* ---------- The water: slow swells of light (CSS), caustics on top (funnel-water) ---------- */
+.water {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	border-radius: inherit;
+	pointer-events: none;
+}
+.swell {
+	position: absolute;
+	display: block;
+	width: 62%;
+	height: 96%;
+	border-radius: 50%;
+	background: radial-gradient(
+		closest-side,
+		color-mix(in srgb, var(--fb-ice) 30%, transparent),
+		color-mix(in srgb, var(--fb-cyan) 10%, transparent) 55%,
+		transparent
+	);
+}
+.swell[data-swell="1"] {
+	top: -34%;
+	left: -14%;
+}
+.swell[data-swell="2"] {
+	top: 4%;
+	right: -20%;
+	width: 54%;
+	opacity: 0.8;
+}
+.swell[data-swell="3"] {
+	bottom: -48%;
+	left: 22%;
+	width: 70%;
+	opacity: 0.7;
+}
+
+/* ---------- The headline block (house style) ---------- */
+.copy {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	max-width: 100%;
+	text-align: center;
+}
+/* Beats Explore's shared section h2 rules on specificity. */
+.banner .copy h2.title {
+	position: relative;
+	display: inline-block;
+	margin: 0;
+		/* "FULL FUNNEL" is about 7.4em wide: one line on every band from 640px. */
+	font-size: clamp(40px, 6.6cqi, 112px);
+	font-weight: 900;
+	line-height: 0.95;
+	letter-spacing: -0.035em;
+	text-transform: uppercase;
+	color: #d7dadf;
+}
+/* Brushed metal (the assistant band's): bright top, a darker horizon, a lit
+   lower edge, fine vertical grain; clipped to the letters. */
+.titleText {
+	display: block;
+	padding-block: 0.04em;
+	background:
+		repeating-linear-gradient(
+			90deg,
+			rgb(255 255 255 / 0.07) 0 1px,
+			transparent 1px 3px,
+			rgb(0 0 0 / 0.05) 3px 4px
+		),
+		linear-gradient(
+			180deg,
+			#fbfcfd 0%,
+			#e3e6ea 30%,
+			#a9aeb6 54%,
+			#8a8f97 62%,
+			#c4c8ce 84%,
+			#e9ebee 100%
+		);
+	background-clip: text;
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	filter: drop-shadow(0 2px 0 var(--fb-edge)) drop-shadow(0 10px 24px var(--fb-edge));
+}
+/* The sweep: a soft-edged window (30% of the word) crossing the headline. The
+   cyan copy inside it is as wide as the headline and moves the other way, so
+   it stays on the letters underneath. */
+.sweep {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: 30%;
+	overflow: hidden;
+	pointer-events: none;
+	opacity: 0;
+	-webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%, #000 58%, transparent 100%);
+	mask-image: linear-gradient(90deg, transparent 0%, #000 42%, #000 58%, transparent 100%);
+}
+.sweepText {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: block;
+	width: calc(100% / 0.3);
+	padding-block: 0.04em;
+	white-space: nowrap;
+	background: linear-gradient(
+		180deg,
+		#ffffff 0%,
+		var(--fb-ice) 38%,
+		var(--fb-cyan) 70%,
+		#ffffff 100%
+	);
+	background-clip: text;
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+	filter: drop-shadow(0 0 14px color-mix(in srgb, var(--fb-ice) 80%, transparent));
+}
+/* The sub line: the assistant band's small caps in light grey. */
+.banner .copy p.line {
+	max-width: 36em;
+	margin: 16px 0 0;
+		font-size: clamp(13px, 1.25cqi, 18px);
+	font-weight: 700;
+	line-height: 1.35;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	text-wrap: balance;
+	color: var(--fb-text-soft);
+	text-shadow: 0 1px 10px var(--fb-edge);
+}
+/* The shared Button (primary, lg) sets the look; this only places it. */
+.cta {
+	margin-top: 26px;
+}
+
+/* ---------- The four stages ----------
+   Narrow bands (under 1024px): the ads on their own row (at most 640px, so an
+   ad is never larger here than on the next, wider layout), then the sales
+   letter, Book A Call and the thank-you video. */
+.panels {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 30fr) auto minmax(0, 14fr);
+	align-items: center;
+	gap: 28px clamp(12px, 1.4cqi, 28px);
+	width: 100%;
+	max-width: 640px;
+	min-width: 0;
+	margin-top: clamp(28px, 3.6cqi, 52px);
+	pointer-events: none;
+}
+.panel[data-kind="ads"] {
+	grid-column: 1 / -1;
+	/* The cluster leaves room for its ring (a ring is wider than its ads). */
+	width: min(100%, 460px);
+	justify-self: center;
+}
+.panel {
+	position: relative;
+	width: 100%;
+	min-width: 0;
+	margin: 0;
+	/* The pond sits behind the stage inside its own stacking context. */
+	isolation: isolate;
+}
+/* The parallax moves the panels only while the banner is on screen. */
+.banner:not([data-paused]) .panel {
+	will-change: transform;
+}
+/* The ten ads: a small cluster, two rows of five, all in view. */
+.adGrid {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: clamp(5px, 0.4cqi, 8px);
+}
+.adGrid .frame {
+	border-radius: 8px;
+}
+.booking {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	/* The stages' labels take 28px under their videos: the chip sits on the
+	   same line as the videos' centres. */
+	padding-bottom: 28px;
+}
+/* A phone's connectors only (the journey arc draws them on wider bands). */
+.link {
+	display: none;
+}
+
+/* ---------- The pond: a sphere of light, the ring, the ripples ----------
+   Behind one stage, over the water: it covers the stage's videos (not its
+   label) and is centred on them. The ads get the ring and the strongest
+   ripples (dropped into the water); the sales letter and the thank-you video
+   a fainter set. Only transform and opacity move. */
+.pond {
+	position: absolute;
+	inset: 0 0 28px;
+	z-index: -1;
+	pointer-events: none;
+	--pond-w: 124%;
+	--pond-h: 150%;
+}
+.panel[data-kind="ads"] .pond {
+	/* Wider than the cluster by a tenth each side, taller by a fifth: its
+	   corner tiles overlap the rim, like a ring they float in. */
+	--pond-w: 124%;
+	--pond-h: 150%;
+}
+.sphere,
+.ring,
+.ripple {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: block;
+	width: var(--pond-w);
+	height: var(--pond-h);
+	border-radius: 50%;
+	translate: -50% -50%;
+}
+/* A glowing sphere under the stage: bright at its heart, gone at its edge. */
+.sphere {
+	width: calc(var(--pond-w) * 1.22);
+	height: calc(var(--pond-h) * 1.22);
+	background: radial-gradient(
+		closest-side,
+		color-mix(in srgb, white 52%, transparent) 0%,
+		color-mix(in srgb, var(--fb-ice) 38%, transparent) 38%,
+		color-mix(in srgb, var(--fb-cyan) 14%, transparent) 72%,
+		transparent 100%
+	);
+	opacity: 0.55;
+}
+.panel[data-kind="ads"] .sphere {
+	opacity: 1;
+}
+/* The ring: a circle of light, a lit rim with a glow inside and out. */
+.ring {
+	border: 2px solid color-mix(in srgb, white 82%, var(--fb-ice));
+	box-shadow:
+		0 0 22px 2px color-mix(in srgb, var(--fb-ice) 70%, transparent),
+		0 0 64px 8px color-mix(in srgb, var(--fb-cyan) 40%, transparent),
+		inset 0 0 36px 4px color-mix(in srgb, var(--fb-ice) 50%, transparent);
+}
+/* A ripple: the same circle, spreading outward and fading (at rest, with
+   reduced motion, a still set of concentric rings). */
+.ripple {
+	border: 1.5px solid color-mix(in srgb, white 70%, var(--fb-ice));
+	box-shadow:
+		0 0 12px 0 color-mix(in srgb, var(--fb-ice) 40%, transparent),
+		inset 0 0 12px 0 color-mix(in srgb, var(--fb-ice) 24%, transparent);
+	scale: calc(1.12 + var(--n) * 0.3);
+	opacity: calc(0.4 - var(--n) * 0.1);
+}
+.panel[data-kind="vsl"] .ripple,
+.panel[data-kind="thanks"] .ripple {
+	opacity: calc(0.28 - var(--n) * 0.08);
+}
+/* A step in the journey (not a control): small, so the videos lead. */
+.bookButton {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	min-height: 36px;
+	padding-inline: 10px;
+	border-radius: 12.6px;
+	background: linear-gradient(
+		45deg,
+		var(--quewd-brand-deep) 0%,
+		var(--quewd-brand-azure) 36%,
+		var(--quewd-brand-cyan) 69%,
+		var(--quewd-brand-light) 100%
+	);
+	box-shadow: var(--quewd-glass-blue-shadow);
+	color: var(--quewd-ink-on-accent);
+	font-size: 12px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+.fly {
+	transition:
+		transform 1000ms var(--fb-ease) calc(var(--i) * 120ms),
+		opacity 700ms var(--fb-ease) calc(var(--i) * 120ms);
+}
+.frame {
+	position: relative;
+	aspect-ratio: 9 / 16;
+	overflow: hidden;
+	border: 1px solid rgb(255 255 255 / 0.34);
+	border-radius: 12px;
+	background: var(--fb-water-dark);
+	box-shadow:
+		0 16px 30px -14px color-mix(in srgb, var(--quewd-ink-on-accent) 85%, transparent),
+		0 0 18px -4px color-mix(in srgb, var(--fb-ice) 55%, transparent);
+}
+.panel[data-kind="vsl"] .frame {
+	aspect-ratio: 16 / 9;
+}
+.stageLabel {
+	margin-top: 12px;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	line-height: 16px;
+	text-align: center;
+	text-transform: uppercase;
+	color: var(--fb-text);
+	text-shadow: 0 1px 8px var(--fb-edge);
+}
+.framePoster {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+/* Bands 1024px and wider: one centred flow on one line, left to right: the ten
+   ads (a cluster of two rows of five), the sales letter, Book A Call, the
+   thank-you video. The stages' centres are on one line and the sales letter is
+   in the middle of the band: what sits left of it (the ads and their
+   connector) is exactly as wide as what sits right of it (a connector, Book A
+   Call, a connector, the thank-you video).
+   One unit sets every size: the ad width (--fb-u), the smaller of
+   - the width it can have: the band's content width, less the room the ring
+     needs at the sides, twice the left side (the ads, their gaps and
+     connector), over 13.6 (twice the ads' 5u, the sales letter 3.6u), and
+   - the height it can have: the whole band within max(820px, 90% of the
+     window), less its fixed parts (padding, headline block, label, the chart
+     zone: about 354px + 13.8cqi, 64px of it given back to the cluster), over
+     two rows of 16/9.
+   A wider window never makes it smaller; the flow stays centred. The row is
+   never shorter than the one the band had with five big ads (--fb-old-row), so
+   the band keeps its size. */
+@container funnel-banner (min-width: 1024px) {
+	.panels {
+		--fb-ad-gap: clamp(4px, 0.35cqi, 8px);
+		--fb-connect: clamp(36px, 4.2cqi, 64px);
+		--fb-book: 88px;
+		--fb-side: clamp(28px, 4cqi, 64px);
+		--fb-u: min(
+			(100cqi - 2 * var(--fb-side) - 2 * (4 * var(--fb-ad-gap) + var(--fb-connect))) / 13.6,
+			(max(820px, 90dvh) - 290px - 13.8cqi - var(--fb-ad-gap)) * 9 / 32
+		);
+		/* What is left of the sales letter, and the gap either side of Book A Call
+		   that makes what is right of it as wide. */
+		--fb-left: calc(5 * var(--fb-u) + 4 * var(--fb-ad-gap) + var(--fb-connect));
+		--fb-gap: calc((var(--fb-left) - var(--fb-book) - 2 * var(--fb-u)) / 2);
+		--fb-old-gap: clamp(6px, 0.45cqi, 10px);
+		--fb-old-row: calc(
+			min(
+					(100cqi - 4 * var(--fb-old-gap) - 3 * clamp(16px, 1.2cqi, 28px) - var(--fb-book)) / 7.8 *
+						16 / 9,
+					max(820px, 90dvh) - 354px - 13.8cqi
+				) +
+				28px
+		);
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 0;
+		min-height: var(--fb-old-row);
+		max-width: none;
+	}
+	.panel[data-kind="ads"] {
+		flex: none;
+		width: calc(5 * var(--fb-u) + 4 * var(--fb-ad-gap));
+		margin-inline-end: var(--fb-connect);
+	}
+	.panel[data-kind="vsl"] {
+		flex: none;
+		width: calc(3.6 * var(--fb-u));
+	}
+	.booking {
+		flex: none;
+		width: var(--fb-book);
+		margin-inline-start: var(--fb-gap);
+	}
+	.panel[data-kind="thanks"] {
+		flex: none;
+		width: calc(2 * var(--fb-u));
+		margin-inline-start: var(--fb-gap);
+	}
+	.adGrid .frame {
+		border-radius: 8px;
+	}
+}
+@container explore (min-width: 640px) {
+	.banner .copy h2.title {
+		white-space: nowrap;
+	}
+}
+@container explore (max-width: 1023.98px) {
+	.banner {
+		padding: 72px clamp(16px, 4cqi, 44px) 124px;
+	}
+}
+
+/* Phones: one column, top to bottom, the journey in order: headline, line,
+   button; the ads as a small cluster (two rows of five, all in view, each
+   plays when on screen) in their ring of light; a connector; the sales letter
+   at full width; Book A Call; a connector; the thank-you video centred at half
+   width; all on the same water. The platform icons and the revenue chart
+   (funnel-fx) are left out: there is no clean place for them at this
+   width. Nothing floats or tilts as a whole, so every video sits square (the
+   ads' tiles still bob a few px). */
+@container explore (max-width: 639px) {
+	.banner {
+		padding: 40px 0 32px;
+	}
+	.copy {
+		padding-inline: 16px;
+	}
+	.banner .copy h2.title {
+		/* "FULL FUNNEL" (about 7.4em) on one line from 360px: 40px at 390. */
+		font-size: clamp(32px, 11.4cqi, 44px);
+		white-space: nowrap;
+	}
+	.banner .copy p.line {
+		margin-top: 12px;
+		font-size: 12px;
+		letter-spacing: 0.12em;
+	}
+	.cta {
+		margin-top: 20px;
+	}
+	.panels {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 22px;
+		max-width: none;
+		margin-top: 40px;
+		padding-inline: 16px;
+	}
+	.panel[data-kind="ads"] {
+		/* Narrower than the band so the ring around it fits. */
+		width: min(76%, 300px);
+		margin-block: 18px;
+	}
+	.panel[data-kind="vsl"] {
+		width: 100%;
+	}
+	.panel[data-kind="thanks"] {
+		width: min(52%, 200px);
+	}
+	.float {
+		animation-name: none !important;
+		transform: none !important;
+	}
+	.adGrid {
+		gap: 5px;
+	}
+	.adGrid .frame {
+		border-radius: 8px;
+	}
+	.stageLabel {
+		margin-top: 10px;
+		font-size: 11px;
+	}
+	.panel[data-kind="ads"] .pond {
+		--pond-w: 128%;
+		--pond-h: 150%;
+	}
+	.pond {
+		inset: 0 0 21px;
+	}
+	.booking {
+		padding-bottom: 0;
+	}
+	/* The connector: a lit line with a light running down it, between stages. */
+	.link {
+		position: relative;
+		display: block;
+		flex: none;
+		width: 2px;
+		height: 40px;
+		margin-block: -6px;
+		border-radius: 2px;
+		background: linear-gradient(
+			180deg,
+			color-mix(in srgb, var(--fb-ice) 10%, transparent),
+			var(--fb-ice),
+			color-mix(in srgb, var(--fb-ice) 10%, transparent)
+		);
+		box-shadow: 0 0 12px 2px color-mix(in srgb, var(--fb-ice) 55%, transparent);
+	}
+	.linkDot {
+		position: absolute;
+		top: 0;
+		left: -3px;
+		width: 8px;
+		height: 8px;
+		border-radius: 999px;
+		background: white;
+		box-shadow:
+			0 0 10px 2px color-mix(in srgb, var(--fb-ice) 90%, transparent),
+			0 0 22px 6px color-mix(in srgb, var(--fb-cyan) 55%, transparent);
+	}
+}
+
+/* ---------- Motion (never with reduced motion) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+	.bloomBreath {
+		animation: breathe 6s ease-in-out infinite alternate;
+	}
+	/* The water: the swells drift slowly across the band (the caustics are
+	   funnel-water's). */
+	.swell[data-swell="1"] {
+		animation: swell-a 23s ease-in-out infinite alternate;
+	}
+	.swell[data-swell="2"] {
+		animation: swell-b 29s ease-in-out infinite alternate;
+	}
+	.swell[data-swell="3"] {
+		animation: swell-c 19s ease-in-out infinite alternate;
+	}
+	/* Floating: each of the ten ads bobs a few px on its own slow beat (the
+	   cluster itself stays put inside its ring); the sales letter and the
+	   thank-you video bob as one. */
+	.adGrid .frame {
+		animation: tile-bob calc(5.6s + var(--j) * 0.37s) ease-in-out calc(var(--j) * -0.83s) infinite
+			alternate;
+	}
+	.float {
+		animation: float-a 8s ease-in-out infinite alternate;
+	}
+	.panel[data-kind="ads"] .float {
+		animation: none;
+	}
+	/* The sphere breathes; the ripples spread from each stage across the water
+	   (staggered so one is always on its way out). */
+	.sphere {
+		animation: sphere-breathe 6.5s ease-in-out infinite alternate;
+	}
+	.ripple {
+		scale: 1;
+		animation: ripple-out 7.2s cubic-bezier(0.2, 0.55, 0.3, 1) calc(var(--n) * -2.4s) infinite;
+	}
+	.panel[data-kind="vsl"] .ripple {
+		animation-delay: calc(var(--n) * -3.6s - 1.2s);
+	}
+	.panel[data-kind="thanks"] .ripple {
+		animation-delay: calc(var(--n) * -3.6s - 2.4s);
+	}
+	.ring {
+		animation: ring-glow 5s ease-in-out infinite alternate;
+	}
+	.linkDot {
+		animation: link-run 2.4s linear infinite;
+	}
+	.panel[data-kind="vsl"] .float {
+		animation-name: float-b;
+		animation-duration: 9.5s;
+		animation-delay: -3s;
+	}
+	.panel[data-kind="thanks"] .float {
+		animation-name: float-c;
+		animation-duration: 6.8s;
+		animation-delay: -1.4s;
+	}
+	/* The headline's light sweep: about 1.7s across, every 6.5s. */
+	.sweep {
+		animation: sweep-window 6.5s cubic-bezier(0.45, 0, 0.25, 1) 1.2s infinite;
+	}
+	.sweepText {
+		animation: sweep-copy 6.5s cubic-bezier(0.45, 0, 0.25, 1) 1.2s infinite;
+	}
+	/* Entrance: only when the banner starts off screen. */
+	.banner[data-armed]:not([data-entered]) .fly {
+		opacity: 0;
+		transform: translate3d(0, 30px, 0) scale(0.7);
+	}
+	.banner[data-armed] .copy > * {
+		transition:
+			transform 700ms var(--fb-ease),
+			opacity 700ms var(--fb-ease);
+	}
+	.banner[data-armed] .title {
+		transition-delay: 120ms;
+	}
+	.banner[data-armed] .line {
+		transition-delay: 200ms;
+	}
+	.banner[data-armed] .cta {
+		transition-delay: 280ms;
+	}
+	.banner[data-armed]:not([data-entered]) .copy > * {
+		opacity: 0;
+		transform: translateY(22px);
+	}
+
+	/* Off screen or tab hidden: everything holds. */
+	.banner[data-paused] * {
+		animation-play-state: paused !important;
+	}
+}
+/* Reduced motion: no sweep at all (the metal headline stands as it is). */
+@media (prefers-reduced-motion: reduce) {
+	.sweep {
+		display: none;
+	}
+}
+@keyframes breathe {
+	from {
+		opacity: 0.35;
+	}
+	to {
+		opacity: 0.85;
+	}
+}
+@keyframes float-a {
+	from {
+		transform: translate3d(0, -4px, 0) rotate(-0.4deg);
+	}
+	to {
+		transform: translate3d(3px, 4px, 0) rotate(0.3deg);
+	}
+}
+@keyframes float-b {
+	from {
+		transform: translate3d(0, 3px, 0) rotate(0.35deg);
+	}
+	to {
+		transform: translate3d(-4px, -4px, 0) rotate(-0.3deg);
+	}
+}
+@keyframes float-c {
+	from {
+		transform: translate3d(-2px, -3px, 0) rotate(-0.5deg);
+	}
+	to {
+		transform: translate3d(2px, 4px, 0) rotate(0.3deg);
+	}
+}
+@keyframes tile-bob {
+	from {
+		transform: translate3d(0, -3px, 0);
+	}
+	to {
+		transform: translate3d(0, 3px, 0);
+	}
+}
+@keyframes swell-a {
+	from {
+		transform: translate3d(-4%, 0, 0) scale(1);
+	}
+	to {
+		transform: translate3d(16%, 9%, 0) scale(1.12);
+	}
+}
+@keyframes swell-b {
+	from {
+		transform: translate3d(0, 0, 0) scale(1.06);
+	}
+	to {
+		transform: translate3d(-20%, 12%, 0) scale(0.94);
+	}
+}
+@keyframes swell-c {
+	from {
+		transform: translate3d(-12%, 0, 0) scale(0.96);
+	}
+	to {
+		transform: translate3d(18%, -8%, 0) scale(1.1);
+	}
+}
+@keyframes sphere-breathe {
+	from {
+		transform: scale(0.97);
+		opacity: 0.8;
+	}
+	to {
+		transform: scale(1.03);
+		opacity: 1;
+	}
+}
+@keyframes ring-glow {
+	from {
+		opacity: 0.72;
+	}
+	to {
+		opacity: 1;
+	}
+}
+/* A ripple leaves the ring, widens and fades (scale is the individual
+   property, so the centring translate stays). */
+@keyframes ripple-out {
+	0% {
+		transform: scale(0.96);
+		opacity: 0;
+	}
+	10% {
+		opacity: 0.62;
+	}
+	100% {
+		transform: scale(1.95);
+		opacity: 0;
+	}
+}
+@keyframes link-run {
+	from {
+		transform: translate3d(0, 0, 0);
+		opacity: 0;
+	}
+	15%,
+	85% {
+		opacity: 1;
+	}
+	to {
+		transform: translate3d(0, 34px, 0);
+		opacity: 0;
+	}
+}
+/* The window crosses from just left of the word to just right of it (its own
+   width is 30% of the word: 100% / 0.3 = 333.33%); the copy inside moves the
+   same distance the other way (in its own width, 0.3 of that). */
+@keyframes sweep-window {
+	0% {
+		opacity: 1;
+		transform: translate3d(-100%, 0, 0);
+	}
+	26% {
+		opacity: 1;
+		transform: translate3d(333.333%, 0, 0);
+	}
+	27%,
+	100% {
+		opacity: 0;
+		transform: translate3d(333.333%, 0, 0);
+	}
+}
+@keyframes sweep-copy {
+	0% {
+		transform: translate3d(30%, 0, 0);
+	}
+	26%,
+	100% {
+		transform: translate3d(-100%, 0, 0);
+	}
+}
+
+/* ---------- Scroll-driven camera (the page's one scroll effect) ----------
+ * While the band crosses the viewport the room's grid dollies in toward its
+ * back wall, so scrolling feels like walking into the funnel. Pure CSS on the
+ * compositor: the scroll position is the timeline (Lenis writes the real
+ * scroll position, so it follows the smooth scroll too), no script, no scroll
+ * listener. Only `transform` on an aria-hidden background layer inside the
+ * band's `overflow: hidden` box: nothing moves in the layout, no text or video
+ * is hidden or delayed. Without scroll-driven animation support, or with
+ * reduced motion, the grid simply sits at its resting size. */
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.grid {
+			transform-origin: 50% 50%;
+			animation: funnel-room-dolly linear both;
+			animation-timeline: view();
+			animation-range: entry 0% exit 100%;
+		}
+		/* The scroll is its clock: "paused" (off screen) would freeze it a few
+		 * frames behind the scroll position when the band comes back. */
+		.banner[data-paused] .grid {
+			animation-play-state: running !important;
+		}
+	}
+}
+@keyframes funnel-room-dolly {
+	from {
+		transform: scale(1.18);
+	}
+	to {
+		transform: scale(1);
+	}
+}
+
+/* The caustic light (funnel-water.tsx), over the CSS water. */
+.canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}

@@ -1,0 +1,1006 @@
+/* Ambient effects around the Full Funnel video sequence. Colours come from
+   the band's tokens (funnel-banner.module.css: --fb-cyan, --fb-ice,
+   --fb-deep, --fb-ink*, --fb-text*); only the platform icons keep their own
+   brand colours. */
+.fx {
+	--ads-left: 40px;
+	--edge: 340px;
+	/* Where the readable part of the chart starts: clear of the funnel + its pills. */
+	--plot-x: calc(var(--ads-left) + 344px);
+	--spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+	--mint: #5ee6a0;
+	--activity-width: min(250px, 22cqw);
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+	/* The live counters and toasts change text several times a second: keep
+	   their layout and style work inside the band instead of the whole page. */
+	contain: layout style;
+	font-family: inherit;
+}
+@container explore (min-width: 1501px) {
+	.fx {
+		--ads-left: 96px;
+		--edge: 472px;
+	}
+}
+@container explore (max-width: 1180px) {
+	.fx {
+		--ads-left: 24px;
+		--edge: 274px;
+	}
+}
+
+/* ---------- Shared pop-in (overshoot) ---------- */
+.pop {
+	display: block;
+}
+
+/* ---------- Journey arc ---------- */
+.flow {
+	position: absolute;
+	inset: 0;
+}
+.flowSvg {
+	position: absolute;
+	inset: 0;
+	overflow: visible;
+}
+.flowSegment {
+	opacity: 0.58;
+}
+:global([data-flow-step="1"]) .flowSegment[data-part="1"],
+:global([data-flow-step="2"]) .flowSegment[data-part="2"],
+:global([data-flow-step="3"]) .flowSegment[data-part="3"] {
+	opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+	.flowSegment {
+		transition: opacity 400ms var(--ease-out);
+	}
+}
+.flowGlow,
+.flowLine,
+.flowDash {
+	fill: none;
+	stroke-linecap: round;
+}
+.flowGlow {
+	stroke: var(--fb-ice);
+	stroke-width: 8;
+	stroke-opacity: 0.26;
+}
+.flowLine {
+	stroke-width: 2;
+}
+.flowDash {
+	stroke: white;
+	stroke-width: 1.2;
+	stroke-opacity: 0.6;
+	stroke-dasharray: 2 9;
+}
+.flowLead {
+	position: absolute;
+	top: -4px;
+	left: -4px;
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	background: radial-gradient(
+		circle at 40% 35%,
+		#fff 0 30%,
+		var(--fb-ice) 55%,
+		color-mix(in srgb, var(--fb-cyan) 0%, transparent) 72%
+	);
+	box-shadow:
+		0 0 10px 2px color-mix(in srgb, var(--fb-ice) 85%, transparent),
+		0 0 22px 6px color-mix(in srgb, var(--fb-cyan) 50%, transparent);
+	opacity: 0;
+	/* No will-change: its running transform/opacity animation composites it
+	   only while it runs (a permanent hint kept a layer for every lead). */
+}
+
+/* ---------- Platform icons ---------- */
+.logos {
+	position: absolute;
+	inset: 0;
+}
+/* Beside the centred headline block, never over it. */
+.logoSlot {
+	position: absolute;
+	top: var(--top);
+	left: calc(50% + var(--k) * clamp(360px, 40cqw, 640px) - var(--s) / 2);
+	width: var(--s);
+	height: var(--s);
+}
+.bob {
+	display: block;
+}
+.icon {
+	position: relative;
+	display: grid;
+	place-items: center;
+	width: var(--s);
+	height: var(--s);
+	overflow: hidden;
+	border-radius: 27%;
+	background: var(--bg);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.6),
+		inset 0 -4px 10px rgb(0 0 0 / 0.22),
+		0 14px 24px -10px color-mix(in srgb, var(--quewd-ink-on-accent) 75%, transparent),
+		0 0 26px -6px var(--glow);
+}
+.icon::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border: 1px solid rgb(255 255 255 / 0.22);
+	border-radius: inherit;
+}
+.sheen {
+	position: absolute;
+	inset: 0 0 48% 0;
+	border-radius: 27% 27% 50% 50% / 27% 27% 20% 20%;
+	background: linear-gradient(180deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.04));
+}
+.mark {
+	position: relative;
+	width: 56%;
+	height: 56%;
+	fill: var(--fg);
+	filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.22));
+}
+.floor {
+	position: absolute;
+	left: 14%;
+	right: 14%;
+	bottom: -12px;
+	height: 6px;
+	border-radius: 50%;
+	background: radial-gradient(
+		closest-side,
+		color-mix(in srgb, var(--quewd-ink-on-accent) 55%, transparent),
+		transparent
+	);
+}
+.icon[data-brand="meta"] {
+	--bg: linear-gradient(160deg, #2c8dff 0%, #0866ff 45%, #0047c9 100%);
+	--glow: #0866ff;
+	--fg: #fff;
+}
+.icon[data-brand="meta"] .mark {
+	width: 64%;
+}
+.icon[data-brand="instagram"] {
+	--bg: radial-gradient(
+		circle at 30% 107%,
+		#fdf497 0%,
+		#fdf497 5%,
+		#fd5949 45%,
+		var(--quewd-brand-azure) 60%,
+		#285aeb 90%
+	);
+	--glow: var(--quewd-brand-azure);
+	--fg: #fff;
+}
+.icon[data-brand="facebook"] {
+	--bg: linear-gradient(180deg, #ffffff 0%, #eef2f8 100%);
+	--glow: #0866ff;
+	--fg: #0866ff;
+}
+.icon[data-brand="facebook"] .mark {
+	width: 62%;
+	height: 62%;
+}
+.icon[data-brand="tiktok"] {
+	--bg: linear-gradient(180deg, #2a2a2e 0%, #050505 60%);
+	--glow: #fe2c55;
+	--fg: #fff;
+}
+.icon[data-brand="tiktok"] .mark {
+	filter: drop-shadow(-1.4px -1.2px 0 #25f4ee) drop-shadow(1.4px 1.2px 0 #fe2c55);
+}
+.icon[data-brand="youtube"] {
+	--bg: linear-gradient(180deg, #ffffff 0%, #eef0f4 100%);
+	--glow: #ff0000;
+	--fg: #ff0000;
+}
+.icon[data-brand="youtube"] .mark {
+	width: 64%;
+	height: 64%;
+}
+
+/* ---------- Metric chips ---------- */
+.chip {
+	position: absolute;
+}
+.chipCtr {
+	top: 16px;
+	left: var(--ads-left);
+}
+.chipCpa {
+	top: 32px;
+	right: 28px;
+}
+.chipBody,
+.stageBody,
+.roasBody {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 26px;
+	padding: 0 10px;
+	border: 1px solid rgb(255 255 255 / 0.36);
+	border-radius: 999px;
+	background: linear-gradient(
+		180deg,
+		color-mix(in srgb, var(--fb-water-dark) 62%, transparent),
+		color-mix(in srgb, var(--fb-water-dark) 42%, transparent)
+	);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.18),
+		0 10px 22px -12px color-mix(in srgb, var(--quewd-ink-on-accent) 70%, transparent);
+	white-space: nowrap;
+}
+.chipLabel {
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--fb-text-dim);
+}
+.chipValue {
+	font-size: 12px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: #fff;
+}
+.arrow {
+	width: 11px;
+	height: 11px;
+	fill: var(--mint);
+	filter: drop-shadow(0 0 4px rgb(94 230 160 / 0.6));
+}
+
+/* ---------- Funnel ---------- */
+/* In the band's bottom zone, under the ads. */
+.funnel {
+	position: absolute;
+	z-index: 2;
+	bottom: 16px;
+	left: calc(var(--ads-left) + 4px);
+	width: 200px;
+	height: 150px;
+}
+.stage {
+	position: absolute;
+	inset: 0;
+	z-index: calc(3 - var(--i));
+}
+.stage > .pop {
+	position: absolute;
+	inset: 0;
+}
+.stageSvg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	filter: drop-shadow(
+		0 12px 16px color-mix(in srgb, var(--quewd-ink-on-accent) 50%, transparent)
+	);
+}
+.rim {
+	position: absolute;
+	top: var(--ry-top);
+	left: 50%;
+	width: var(--rx);
+	height: var(--ry);
+	border-radius: 50%;
+	box-shadow:
+		0 0 12px 1px color-mix(in srgb, var(--fb-ice) 75%, transparent),
+		inset 0 0 8px color-mix(in srgb, var(--fb-ice) 50%, transparent);
+	opacity: 0.25;
+	transform: translate(-50%, -50%);
+}
+.stagePill {
+	position: absolute;
+	top: var(--y);
+	left: calc(100% + 10px);
+	transform: translateY(-50%);
+}
+.stagePill > .pop {
+	position: relative;
+}
+.stageTick {
+	position: absolute;
+	top: 50%;
+	right: 100%;
+	width: var(--tick);
+	height: 1px;
+	background: linear-gradient(
+		90deg,
+		color-mix(in srgb, var(--fb-ice) 0%, transparent),
+		color-mix(in srgb, var(--fb-ice) 55%, transparent)
+	);
+}
+.stageBody {
+	height: 24px;
+	padding: 0 9px;
+}
+.leads {
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+}
+.lead {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	width: 6px;
+	height: 6px;
+	margin: -3px 0 0 -3px;
+	border-radius: 999px;
+	background: #fff;
+	box-shadow:
+		0 0 8px 2px color-mix(in srgb, var(--fb-ice) 90%, transparent),
+		0 0 16px 4px color-mix(in srgb, var(--fb-cyan) 55%, transparent);
+	opacity: 0;
+	transform: translate3d(var(--x0), -14px, 0);
+}
+
+/* ---------- Revenue chart ---------- */
+.chart {
+	position: absolute;
+	inset: 0 0 18px;
+	z-index: 1;
+}
+.tracker {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	z-index: 2;
+	transform: translate3d(98%, 8%, 0);
+}
+.counter {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 4px 9px 5px;
+	border: 1px solid rgb(255 255 255 / 0.34);
+	border-radius: 12px;
+	background: linear-gradient(
+		180deg,
+		color-mix(in srgb, var(--fb-water-dark) 62%, transparent),
+		color-mix(in srgb, var(--fb-water-dark) 42%, transparent)
+	);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	box-shadow: 0 12px 26px -14px
+		color-mix(in srgb, var(--quewd-ink-on-accent) 70%, transparent);
+	transform: translate(-98%, 12px);
+}
+.counterLabel {
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--fb-text-dim);
+}
+.counterValue {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 24px;
+	font-weight: 800;
+	line-height: 28px;
+	letter-spacing: -0.5px;
+	font-variant-numeric: tabular-nums;
+	color: #fff;
+	text-shadow: 0 0 18px color-mix(in srgb, var(--fb-cyan) 65%, transparent);
+}
+.counterDelta {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0;
+	color: var(--mint);
+	text-shadow: none;
+}
+.wipe {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+.wipeInner {
+	position: absolute;
+	inset: 0;
+	/* Edge to edge: present from x=0 at reduced strength behind the funnel and
+	   chips, full strength once the plot clears the SALES chip. */
+	--fade: linear-gradient(
+		90deg,
+		rgb(0 0 0 / 0.42) 0,
+		rgb(0 0 0 / 0.42) calc(var(--plot-x) - 100px),
+		#000 calc(var(--plot-x) + 40px)
+	);
+	-webkit-mask-image: var(--fade);
+	mask-image: var(--fade);
+}
+
+/* ---------- Live numbers (funnel-rolling-number.ts) ---------- */
+.num {
+	position: relative;
+	display: inline-flex;
+	height: 1.2em;
+	line-height: 1.2em;
+	overflow: visible;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.slot {
+	display: inline-block;
+	height: 1.2em;
+	overflow: hidden;
+}
+.strip {
+	display: block;
+	transition-property: transform;
+	transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+.strip > span {
+	display: block;
+	height: 1.2em;
+	text-align: center;
+}
+.sep {
+	display: inline-block;
+}
+.flash {
+	position: absolute;
+	inset: -3px -6px;
+	border-radius: 6px;
+	background: rgb(94 230 160 / 0.22);
+	box-shadow: 0 0 16px 2px rgb(94 230 160 / 0.5);
+	opacity: 0;
+	pointer-events: none;
+}
+
+/* Order activity sits beside the funnel, clear of the video stages. */
+.toasts {
+	position: absolute;
+	bottom: 64px;
+	left: var(--plot-x);
+	z-index: 3;
+	width: var(--activity-width);
+	height: 56px;
+}
+.toast {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 0 12px 0 9px;
+	border: 1px solid rgb(255 255 255 / 0.14);
+	border-radius: 12px;
+	background: linear-gradient(
+		180deg,
+		color-mix(in srgb, var(--fb-water-dark) 62%, transparent),
+		color-mix(in srgb, var(--fb-water-dark) 42%, transparent)
+	);
+	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(14px);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.22),
+		0 18px 36px -16px color-mix(in srgb, var(--quewd-ink-on-accent) 70%, transparent),
+		0 0 28px -10px color-mix(in srgb, var(--fb-cyan) 70%, transparent);
+	opacity: 0;
+	transform: translate3d(-36px, 10px, 0) scale(0.9);
+	transform-origin: 50% 0;
+	transition:
+		transform 640ms var(--spring),
+		opacity 360ms var(--ease-out);
+}
+.toast[data-state="reset"] {
+	transition: none;
+}
+.toast[data-state="in"] {
+	z-index: 3;
+	opacity: 1;
+	transform: none;
+}
+.toast[data-state="back"] {
+	z-index: 2;
+	opacity: 0.4;
+	transform: translate3d(0, -12px, 0) scale(0.93);
+	transition-timing-function: var(--ease-out);
+}
+/* Stacked layers show only the card edge, never their text (no bleed above the front card). */
+.toast[data-state="back"] > *,
+.toast[data-state="out"] > * {
+	opacity: 0;
+	transition: opacity 150ms var(--ease-out);
+}
+.toast[data-state="out"] {
+	z-index: 1;
+	opacity: 0;
+	transform: translate3d(0, -22px, 0) scale(0.86);
+	transition-timing-function: var(--ease-out);
+}
+.toastAvatar {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 999px;
+	background: var(--tone);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.45),
+		inset 0 -3px 6px rgb(0 0 0 / 0.25);
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: #fff;
+}
+/* One icon per event kind; the tile takes the kind's tone. */
+.toastAvatar svg {
+	display: none;
+	width: 15px;
+	height: 15px;
+}
+.toast[data-kind="sale"] .toastAvatar svg[data-icon="sale"],
+.toast[data-kind="call"] .toastAvatar svg[data-icon="call"],
+.toast[data-kind="lead"] .toastAvatar svg[data-icon="lead"],
+.toast[data-kind="payment"] .toastAvatar svg[data-icon="payment"],
+.toast[data-kind="checkout"] .toastAvatar svg[data-icon="checkout"],
+.toast[data-kind="demo"] .toastAvatar svg[data-icon="demo"] {
+	display: block;
+}
+.toast[data-kind="call"],
+.toast[data-kind="demo"] {
+	--tone: linear-gradient(160deg, var(--fb-ice), var(--fb-deep));
+}
+.toast[data-kind="sale"],
+.toast[data-kind="checkout"] {
+	--tone: linear-gradient(160deg, #6ff0c6, #17907a);
+}
+.toast[data-kind="lead"] {
+	--tone: linear-gradient(160deg, var(--fb-cyan), var(--fb-ink-raise));
+}
+.toast[data-kind="payment"] {
+	--tone: linear-gradient(160deg, #ffffff, var(--fb-cyan));
+}
+.toastText {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 15px;
+}
+.toastTitle {
+	overflow: hidden;
+	font-size: 12px;
+	font-weight: 600;
+	color: #fff;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.toastSub {
+	overflow: hidden;
+	font-size: 11px;
+	color: var(--fb-text-dim);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.toastPrice {
+	flex: none;
+	font-size: 13px;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	color: var(--mint);
+	text-shadow: 0 0 12px rgb(94 230 160 / 0.45);
+}
+/* Keep order activity out of the ads and videos on narrower bands. */
+@container explore (max-width: 1339px) {
+	.toastAvatar,
+	.toastSub {
+		display: none;
+	}
+}
+@container explore (min-width: 1181px) and (max-width: 1219px) {
+	.toasts {
+		display: none;
+	}
+}
+@container explore (max-width: 1099px) {
+	.toasts {
+		display: none;
+	}
+}
+.chartSvg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.gridLine {
+	stroke: white;
+	stroke-opacity: 0.22;
+	stroke-dasharray: 2 6;
+	vector-effect: non-scaling-stroke;
+}
+.line,
+.lineGlow {
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	vector-effect: non-scaling-stroke;
+}
+.line {
+	stroke-width: 2.5;
+}
+.lineGlow {
+	stroke: white;
+	stroke-width: 9;
+	stroke-opacity: 0.22;
+}
+.bars {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	height: min(100%, 122px);
+	padding: 0 1%;
+}
+.bar {
+	display: block;
+	width: 3.2%;
+	height: var(--h);
+	border-radius: 3px 3px 0 0;
+	background: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.04));
+	transform-origin: bottom;
+}
+.endDot {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 12px;
+	height: 12px;
+	margin: -6px 0 0 -6px;
+	border-radius: 999px;
+	background: radial-gradient(
+		circle at 40% 35%,
+		#fff 0 35%,
+		var(--fb-ice) 60%,
+		var(--fb-cyan) 100%
+	);
+	box-shadow:
+		0 0 12px 3px color-mix(in srgb, var(--fb-ice) 85%, transparent),
+		0 0 30px 8px color-mix(in srgb, var(--fb-cyan) 55%, transparent);
+}
+.endPulse {
+	position: absolute;
+	inset: -1px;
+	border: 1.5px solid var(--fb-ice);
+	border-radius: 999px;
+	opacity: 0;
+}
+.ghost {
+	position: absolute;
+	bottom: 14px;
+	left: 50%;
+	font-size: 12px;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--mint);
+	white-space: nowrap;
+	opacity: 0;
+	transform: translate3d(-50%, 0, 0);
+	text-shadow: 0 0 10px rgb(94 230 160 / 0.5);
+}
+.roas {
+	position: absolute;
+	right: 8%;
+	bottom: 38px;
+}
+.roasBody {
+	height: 30px;
+	padding: 0 12px;
+	border-color: color-mix(in srgb, var(--fb-ice) 40%, transparent);
+	background: linear-gradient(
+		180deg,
+		color-mix(in srgb, var(--fb-water) 92%, white),
+		color-mix(in srgb, var(--fb-water-dark) 92%, transparent)
+	);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.35),
+		0 10px 24px -10px color-mix(in srgb, var(--fb-cyan) 90%, transparent);
+}
+.roasBody .chipLabel {
+	color: rgb(255 255 255 / 0.75);
+}
+.roasValue {
+	font-size: 14px;
+	font-weight: 800;
+	font-variant-numeric: tabular-nums;
+	color: #fff;
+}
+
+/* ---------- Narrow desktop / tablet: drop what no longer fits ---------- */
+@container explore (max-width: 980px) {
+	.stagePill {
+		display: none;
+	}
+	.fx {
+		--plot-x: calc(var(--ads-left) + 224px);
+	}
+}
+
+/* ---------- Phones: the stages alone ----------
+   The band is one column of videos here (funnel-banner.module.css):
+   the platform icons crowded the headline and the chart strip sat under the
+   last video and the floating chat button, so neither is drawn. */
+@container explore (max-width: 639px) {
+	.flow,
+	.logos,
+	.chart {
+		display: none;
+	}
+}
+/* The ads on their own row: no arc between rows. */
+@container explore (max-width: 999px) {
+	.flow {
+		display: none;
+	}
+}
+@container explore (max-width: 1099px) {
+	.funnel,
+	.chip,
+	.roas,
+	.toasts {
+		display: none;
+	}
+	.fx {
+		--plot-x: 0px;
+	}
+	.wipeInner {
+		--fade: linear-gradient(90deg, transparent 0, #000 56px);
+	}
+	.logoSlot {
+		--s: 30px !important;
+		top: 28px;
+		left: calc(50% + var(--k) * min(31cqw, 116px) - var(--s) / 2);
+	}
+	.chart {
+		top: auto;
+		bottom: 12px;
+		left: 20px;
+		height: 82px;
+	}
+	.counterValue {
+		font-size: 18px;
+		line-height: 22px;
+	}
+}
+@container explore (max-width: 335px) {
+	.logos {
+		display: none;
+	}
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+	.fx:not([data-live]) .pop,
+	.fx:not([data-live]) .flow {
+		opacity: 0;
+	}
+	.fx:not([data-live]) .pop {
+		transform: translate3d(0, 14px, 0) scale(0.4);
+	}
+	.fx:not([data-live]) .wipe {
+		opacity: 0;
+	}
+	.fx:not([data-live]) .bar {
+		transform: scaleY(0);
+	}
+	.fx:not([data-live]) .tracker {
+		opacity: 0;
+	}
+	.fx:not([data-live]) .leads {
+		opacity: 0;
+	}
+	.fx[data-live] .leads {
+		animation: fade 600ms var(--ease-out) 900ms both;
+	}
+
+	.fx[data-live] .pop {
+		animation: pop 760ms var(--spring) var(--d, 0ms) both;
+	}
+	.fx[data-live] .stage > .pop {
+		animation-name: drop;
+	}
+	.fx[data-live] .flow {
+		animation: fade 900ms var(--ease-out) 400ms both;
+	}
+	.fx[data-live] .wipe {
+		animation: fade 900ms var(--ease-out) 400ms both;
+	}
+	.fx[data-live] .bar {
+		animation: grow 700ms var(--spring) var(--bd) both;
+	}
+
+	/* Idle: continuous, subtle, staggered. */
+	.bob {
+		animation: bob var(--bob) ease-in-out var(--bob-delay) infinite alternate;
+	}
+	.floor {
+		animation: floor var(--bob) ease-in-out var(--bob-delay) infinite alternate;
+	}
+	.chipBody,
+	.roasBody {
+		animation: hover 5.4s ease-in-out infinite alternate;
+	}
+	.chipCpa .chipBody {
+		animation-delay: -2.1s;
+	}
+	.roasBody {
+		animation-duration: 4.6s;
+	}
+	.funnel {
+		animation: hover 6.2s ease-in-out -1s infinite alternate;
+	}
+	.rim {
+		animation: rim 2.6s ease-in-out calc(var(--i) * 0.42s) infinite;
+	}
+	.lead {
+		animation: fall 2.6s cubic-bezier(0.45, 0, 0.55, 1) var(--ld) infinite;
+	}
+	.endPulse {
+		animation: ping 2.2s var(--ease-out) 2s infinite;
+	}
+}
+
+/* Reduced motion: the composed final frame, no leads in transit, one order shown. */
+@media (prefers-reduced-motion: reduce) {
+	.lead,
+	.flowLead,
+	.ghost {
+		display: none;
+	}
+	.toast[data-fx-toast="0"] {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes pop {
+	from {
+		opacity: 0;
+		transform: translate3d(0, 14px, 0) scale(0.4);
+	}
+	55% {
+		opacity: 1;
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes drop {
+	from {
+		opacity: 0;
+		transform: translate3d(0, -26px, 0) scale(0.92);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+@keyframes fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+@keyframes wipe-in {
+	from {
+		transform: translate3d(100%, 0, 0);
+	}
+	to {
+		transform: none;
+	}
+}
+@keyframes grow {
+	from {
+		transform: scaleY(0);
+	}
+	to {
+		transform: none;
+	}
+}
+@keyframes bob {
+	from {
+		transform: translate3d(0, -5px, 0) rotate(-4deg);
+	}
+	to {
+		transform: translate3d(0, 5px, 0) rotate(3deg);
+	}
+}
+@keyframes floor {
+	from {
+		opacity: 0.45;
+		transform: scaleX(0.8);
+	}
+	to {
+		opacity: 0.9;
+		transform: scaleX(1.05);
+	}
+}
+@keyframes hover {
+	from {
+		transform: translate3d(0, -3px, 0);
+	}
+	to {
+		transform: translate3d(0, 3px, 0);
+	}
+}
+@keyframes rim {
+	0%,
+	100% {
+		opacity: 0.2;
+	}
+	35% {
+		opacity: 1;
+	}
+}
+@keyframes fall {
+	0% {
+		opacity: 0;
+		transform: translate3d(var(--x0), -14px, 0) scale(1);
+	}
+	14% {
+		opacity: 1;
+	}
+	45% {
+		transform: translate3d(calc(var(--x0) * 0.55), 52px, 0) scale(0.95);
+	}
+	75% {
+		opacity: 1;
+		transform: translate3d(calc(var(--x0) * 0.18), 104px, 0) scale(0.8);
+	}
+	100% {
+		opacity: 0;
+		transform: translate3d(0, 150px, 0) scale(0.5);
+	}
+}
+@keyframes ping {
+	0% {
+		opacity: 0.8;
+		transform: scale(1);
+	}
+	70%,
+	100% {
+		opacity: 0;
+		transform: scale(2.8);
+	}
+}

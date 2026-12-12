@@ -687,6 +687,9 @@ export const createAppViteConfig = (): UserConfigFn => {
         transformer: 'lightningcss',
         lightningcss: {
           include: Features.VendorPrefixes,
+          // Container names stay as written: a module's `@container explore`
+          // asks the page's container, which is named outside the module.
+          cssModules: { container: false },
         },
       },
       plugins: [

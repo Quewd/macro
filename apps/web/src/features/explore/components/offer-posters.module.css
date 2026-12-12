@@ -1,0 +1,373 @@
+/* "Quewd offers": quewd.com's service posters. On hover the art zooms to 1.05 inside the
+   card; the resting sheen, glow and gradient edge fade out and the top shade, the light
+   ring and "View gig" fade in. */
+.section {
+	--poster-rows: 6;
+	--poster-gap: 8px;
+	--poster-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* 4 across down to 1024px, then 3 (never straight to 2: the cards would
+   nearly double in size as the window narrows). Same 20px gap throughout. */
+@container explore (min-width: 640px) {
+	.section {
+		--poster-rows: 4;
+		--poster-gap: 20px;
+	}
+}
+@container explore (min-width: 1024px) {
+	.section {
+		--poster-rows: 3;
+	}
+}
+.stage {
+	position: relative;
+}
+.grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--poster-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+@container explore (min-width: 640px) {
+	.grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+@container explore (min-width: 1024px) {
+	.grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+.tile {
+	position: relative;
+	isolation: isolate;
+	container: poster / inline-size;
+	min-width: 0;
+	aspect-ratio: 16 / 9;
+	border-radius: 12px;
+	color: #f7f7f8;
+	-webkit-touch-callout: none;
+	user-select: none;
+	-webkit-user-drag: none;
+}
+.media {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	border-radius: 12px;
+	background: #1c1e21;
+}
+.art {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	pointer-events: none;
+	-webkit-user-drag: none;
+	scale: 1;
+	transition: scale 0.26s var(--poster-ease);
+}
+/* Resting light: a diagonal sheen and a soft hard-light glow from the top-left. */
+.sheen,
+.glow,
+.shade {
+	position: absolute;
+	inset: 0;
+	z-index: 10;
+	border-radius: 12px;
+	pointer-events: none;
+	transition: opacity 0.1s ease-out;
+}
+.sheen {
+	background: linear-gradient(
+		130.58deg,
+		rgb(255 255 255 / 0.2) 11.39%,
+		rgb(255 255 255 / 0) 46.63%
+	);
+}
+.glow {
+	background: radial-gradient(
+		120% 90% at 0% 0%,
+		rgb(255 255 255 / 0.18) 0%,
+		rgb(255 255 255 / 0) 55%
+	);
+	mix-blend-mode: hard-light;
+}
+.shade {
+	background: linear-gradient(rgb(0 0 0 / 0.52), rgb(0 0 0 / 0.31) 50%, rgb(0 0 0 / 0));
+	opacity: 0;
+}
+/* The whole card is the link (under the overlays, which take no pointer). */
+.trigger {
+	position: absolute;
+	inset: 0;
+	z-index: 20;
+	border-radius: inherit;
+	-webkit-user-drag: none;
+}
+.trigger:focus-visible {
+	outline: 2px solid var(--quewd-brand-azure);
+	outline-offset: 3px;
+}
+.top {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	z-index: 30;
+	display: flex;
+	gap: 16px;
+	align-items: flex-start;
+	height: 40px;
+	padding: 0 12px 0 8px;
+	pointer-events: none;
+}
+/* The bookmark ribbon, in Quewd blue. */
+.ribbon {
+	position: relative;
+	flex: none;
+	width: 32px;
+	height: 40px;
+	margin-left: auto;
+	background: var(--quewd-brand-azure);
+	box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.15);
+	clip-path: polygon(0 0, 100% 0, 100% 98.75%, 50% 86.25%, 0 98.75%);
+}
+.ribbonIcon {
+	position: absolute;
+	top: 9px;
+	left: 8px;
+	width: 16px;
+	height: 16px;
+	color: #fff;
+}
+.info {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 30;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 21px;
+	padding: 8px;
+	pointer-events: none;
+}
+/* Creator chip: a 28px glass circle holding the avatar (no name text over the art). */
+.chip {
+	display: flex;
+	min-width: 0;
+	align-items: center;
+	overflow: clip;
+	padding: 2px;
+	border-radius: 999px;
+	background: rgb(0 0 0 / 0.3);
+	backdrop-filter: blur(12px);
+}
+.avatar {
+	position: relative;
+	display: block;
+	flex: none;
+	width: 24px;
+	height: 24px;
+	overflow: clip;
+	border-radius: 999px;
+	background: #383e46;
+}
+.avatar img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	-webkit-user-drag: none;
+}
+.avatarRing {
+	position: absolute;
+	inset: 0;
+	padding: 0.5px;
+	border-radius: 999px;
+	background: linear-gradient(
+		135deg,
+		rgb(255 255 255 / 0.25) 15%,
+		rgb(255 255 255 / 0.05) 40%,
+		rgb(255 255 255 / 0.05) 65%,
+		rgb(255 255 255 / 0.25) 86%
+	);
+	mix-blend-mode: overlay;
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+}
+/* The gig's quiet price line beside the avatar: always shown, never on hover
+   only, never cut off. It wraps instead of truncating: the two halves ("from
+   $150" / "up to 150 words") are flex items that drop to a second line when
+   the card is too narrow, each with a "·" before it that sits in the clipped
+   negative margin whenever that half starts a line. 12px minimum. */
+.price {
+	flex: 0 1 auto;
+	min-width: 0;
+	margin-right: auto;
+	margin-left: -13px;
+	padding: 3px 9px;
+	border-radius: 12px;
+	background: rgb(0 0 0 / 0.55);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 16px;
+}
+.priceClip {
+	display: block;
+	overflow: hidden;
+}
+.priceRow {
+	display: flex;
+	flex-wrap: wrap;
+	margin-left: -0.9em;
+}
+.pricePart {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.pricePart::before {
+	content: "·";
+	display: inline-block;
+	width: 0.9em;
+	text-align: center;
+}
+.pricePart:first-child::first-letter {
+	text-transform: uppercase;
+}
+/* A card too narrow for the avatar and the price side by side (under about
+   240px) drops the avatar (the link's label still names the star): the price
+   keeps the room. Cards are that narrow in every column under 1024px (2 and 3
+   across), so the shared breakpoint stands in for the card's own width; from
+   1024px (4 across, 241px and up) the avatar shows, as before. */
+@container explore (max-width: 1023.98px) {
+	.chip {
+		display: none;
+	}
+	.price {
+		margin-left: 0;
+	}
+}
+/* "View gig": a glass pill, top-left on hover/focus, so the bottom
+   row never shares its width with it. */
+.gig {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	height: 28px;
+	margin-top: 8px;
+	padding: 6px 8px;
+	border-radius: 999px;
+	background: rgb(0 0 0 / 0.3);
+	backdrop-filter: blur(40px);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 16px;
+	opacity: 0;
+	transition: opacity 0.1s ease-out;
+}
+.gigIcon {
+	width: 14px;
+	height: 14px;
+}
+/* Edge: a soft gradient hairline at rest, a 2px half-white ring on hover. */
+.border {
+	position: absolute;
+	inset: 0;
+	z-index: 30;
+	border-radius: 12px;
+	pointer-events: none;
+}
+.border::before,
+.border::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	transition: opacity 0.1s ease-out;
+}
+.border::before {
+	padding: 2px;
+	background: linear-gradient(
+		130.4deg,
+		rgb(255 255 255 / 0.2) 11.2%,
+		rgb(255 255 255 / 0.05) 50%,
+		rgb(255 255 255 / 0.15) 88.7%
+	);
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+}
+.border::after {
+	box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+	opacity: 0;
+	transition:
+		opacity 0.1s ease-out,
+		box-shadow 0.1s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+	.tile:hover .art {
+		scale: 1.05;
+		transition-duration: 0.7s;
+	}
+	.tile:hover .sheen,
+	.tile:hover .glow,
+	.tile:hover .border::before {
+		opacity: 0;
+	}
+	.tile:hover .shade,
+	.tile:hover .gig,
+	.tile:hover .border::after {
+		opacity: 1;
+	}
+}
+/* Keyboard: the same reveal while the card link has focus (no zoom). */
+.tile:has(:focus-visible) .shade,
+.tile:has(:focus-visible) .gig {
+	opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+	.art {
+		transition: none;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.tile:hover .art {
+			scale: 1;
+		}
+	}
+}
+/* The last row fades out over its bottom half, the pill on top. It is a mask: the cell
+   field shows through. */
+.stage > .grid {
+	mask-image: linear-gradient(
+		to top,
+		transparent 0,
+		black calc((100% - (var(--poster-rows) - 1) * var(--poster-gap)) / var(--poster-rows) * 0.55)
+	);
+}
+.pillRow {
+	position: absolute;
+	right: 0;
+	bottom: 24px;
+	left: 0;
+	z-index: 41;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}
+.pillRow > * {
+	pointer-events: auto;
+}

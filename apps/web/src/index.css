@@ -2215,25 +2215,35 @@ input[type="number"] {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0;
-  text-shadow: 0 1px 1px rgb(2 40 90 / 0.45);
+  color: var(--quewd-ink-on-accent);
+  text-shadow: 0 -1px 0 rgb(255 255 255 / 0.5), 0 1px 0 rgb(0 21 45 / 0.32);
   background-image: linear-gradient(45deg, var(--quewd-brand-deep) 0%, var(--quewd-brand-azure) 36%, var(--quewd-brand-cyan) 69%, var(--quewd-brand-light) 100%);
-  box-shadow: inset 0 1px 1px #fff, inset 0 -2px 1px rgb(7 104 217 / 0.53), 0 5px 8px rgb(2 69 129 / 0.2);
 }
-.quewd-glass-blue.quewd-send-blue.quewd-key-brand::before,
+/* quewd.com's glass: a lit reflection over the top half and a bright rim. The
+   reflection brightens under the mouse and dims as the key goes down. */
+.quewd-glass-blue.quewd-send-blue.quewd-key-brand::before {
+  inset: 2px 4px auto;
+  height: 46%;
+  min-width: 0;
+  min-height: 0;
+  translate: none;
+  opacity: 0.92;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 17% 0%, #fff 0%, rgb(212 252 255 / 0.76) 23%, rgb(239 253 255 / 0.26) 54%, transparent 79%),
+    radial-gradient(ellipse at 75% 0%, rgb(255 255 255 / 0.36), transparent 75%);
+  transition: opacity 0.12s;
+}
 .quewd-glass-blue.quewd-send-blue.quewd-key-brand::after {
-  content: none;
+  inset: 1px;
+  border: 1px solid rgb(255 255 255 / 0.38);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 0 rgb(202 246 255 / 0.56);
 }
-.quewd-glass-blue.quewd-send-blue.quewd-key-brand:not([data-disabled]):not(:disabled):hover {
-  box-shadow: inset 0 1px 1px #fff, inset 0 -2px 1px rgb(7 104 217 / 0.53), 0 6px 12px rgb(2 69 129 / 0.3);
-}
-.quewd-glass-blue.quewd-send-blue.quewd-key-brand:not([data-disabled]):not(:disabled):active {
-  box-shadow:
-    inset 0 1px 3px rgb(0 30 70 / 0.45), 0 0 0 1.5px rgb(160 230 255 / 0.95),
-    0 0 16px 3px rgb(25 194 255 / 0.65), 0 8px 22px -2px rgb(25 194 255 / 0.55);
-}
+.quewd-glass-blue.quewd-send-blue.quewd-key-brand:not([data-disabled]):not(:disabled):hover::before { opacity: 1; }
+.quewd-glass-blue.quewd-send-blue.quewd-key-brand:not([data-disabled]):not(:disabled):active::before { opacity: 0.6; }
 
 /* The key's sizes (Button `keySize`): `round` a 40px circle, `icon` a 36px
-   square, `sm` a 36px label key, `xs` the 32px tag key on a card, `lg` the
+   square, `sm` a 36px label key, `xs` the 28px tag key on a card, `lg` the
    48px call to action of a band. In a collapsed header (`[data-mini]`) round
    and label keys drop to 36px. `quewd-key-white` is the white key beside a
    blue one (the design's "Explore use cases"). */
@@ -2242,17 +2252,23 @@ input[type="number"] {
 .quewd-key.quewd-key-sm { height: 36px; min-height: 36px; padding: 0 12px 0 6px; border-radius: 11px; }
 .quewd-key.quewd-key-sm img { width: 24px; height: 24px; border-radius: 7px; }
 .quewd-glass-blue.quewd-send-blue.quewd-key-brand.quewd-key-xs {
-  height: 32px; min-height: 32px; padding: 0 12px 0 8px; gap: 6px; border-radius: 10px; font-size: 12.5px;
+  height: 28px; min-height: 28px; padding: 0 12px; gap: 6px; border-radius: 10px; font-size: 12px; font-weight: 600;
 }
 .quewd-key.quewd-key-lg,
 .quewd-glass-blue.quewd-send-blue.quewd-key-brand.quewd-key-lg {
-  height: 48px; min-height: 48px; padding: 0 24px; border-radius: 17px; font-size: 14px; font-weight: 600;
+  height: 48px; min-height: 48px; padding: 0 24px; border-radius: 17px; font-size: 16px; font-weight: 600;
 }
 .quewd-key.quewd-key-white {
-  background: linear-gradient(180deg, #fff, #e9ecf0);
+  isolation: isolate;
+  background: linear-gradient(180deg, #fff 0%, #fff 35%, #fafbfc 64%, #f0f2f5 100%);
   color: #10171d;
-  text-shadow: none;
-  box-shadow: inset 0 -2px 1px rgb(0 0 0 / 0.12), 0 5px 10px rgb(0 0 0 / 0.3);
+  text-shadow: 0 -1px 0 rgb(255 255 255 / 0.9), 0 1px 0 rgb(0 21 45 / 0.18);
+  box-shadow:
+    inset 0 0 0 1px #d7dfe5, inset 0 1px 1px #fff, inset 2px 1px 4px rgb(255 255 255 / 0.9),
+    inset -1px -3px 5px rgb(99 117 134 / 0.22), 0 2px 1px rgb(113 132 152 / 0.2), 0 5px 11px rgb(38 65 93 / 0.12);
+}
+.quewd-key.quewd-key-white:not([data-disabled]):not(:disabled):hover {
+  background: #fff;
 }
 [data-mini] .quewd-key { height: 36px; min-height: 36px; }
 [data-mini] .quewd-key.quewd-key-round { width: 36px; }

@@ -1,8 +1,9 @@
 /*
  * Explore, as Eric's design draws it (artifact "Quewd · desktop explore",
  * 2026-12-11): the public header, the hero (pill, headline, composer, category
- * chips, the 3D card stage) and the sections below, edge to edge. Keys are
- * Button's `key` / `key-brand` finishes (index.css); this file only lays out.
+ * chips, the 3D card stage) and the sections below, edge to edge, wearing
+ * quewd.com's own tiles and bands (the bands' styles sit beside their
+ * components). Keys are Button's finishes (index.css).
  * Every rule hangs off `.explore-page`.
  */
 
@@ -10,9 +11,13 @@
 	.explore-page {
 		--ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
 		--ink-muted: rgb(255 255 255 / 0.62);
+		container-name: explore;
 		position: relative;
 		isolation: isolate;
 		color: var(--color-ink);
+		/* The page fades out as it scrolls up under the title bar. A mask, since
+		   the cell field behind the page has no one colour to fade into. */
+		mask-image: linear-gradient(180deg, transparent 0, rgb(0 0 0 / 0.35) 28px, black 88px);
 	}
 
 	/* ---------- public header ---------- */
@@ -371,21 +376,15 @@
 	.explore-home {
 		display: flex;
 		flex-direction: column;
-		gap: 28px;
+		gap: 64px;
 		width: 100%;
-		max-width: 1600px;
-		margin: 0 auto;
-		padding: 0 0 64px;
-	}
-	.explore-home > :not(.home-format-row) {
-		margin-inline: 20px;
+		padding: 0 16px 64px;
 	}
 	.explore-home .home-heading {
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
 		margin-bottom: 18px;
-		padding: 0 16px;
 	}
 	.explore-home .home-heading h2,
 	.explore-home .home-logos h2 {
@@ -413,17 +412,38 @@
 	/* the format row */
 	.explore-home .home-format-row {
 		position: relative;
+		/* Edge to edge: the row runs past the page's gutters. */
+		margin-inline: -16px;
+	}
+	.explore-home .home-format-row ul {
+		padding-inline: 16px;
+		scroll-padding-inline: 16px;
+	}
+	.explore-home .home-format-row video {
+		transition: scale 0.26s var(--ease-glide);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.explore-home .home-format-row li:hover video {
+			scale: 1.04;
+		}
+		.explore-home .row-arrow {
+			opacity: 0;
+			transition: opacity 0.16s ease;
+		}
+		.explore-home .home-format-row:hover .row-arrow,
+		.explore-home .row-arrow:focus-visible {
+			opacity: 1;
+		}
 	}
 	.explore-home .home-format-row ul {
 		display: flex;
-		gap: 14px;
-		padding: 0 20px;
+		gap: 20px;
 		overflow-x: auto;
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
 	}
 	.explore-home .home-format-row li {
-		flex: 0 0 432px;
+		flex: 0 0 512px;
 		aspect-ratio: 16 / 9;
 		border-radius: 16px;
 		overflow: hidden;
@@ -431,8 +451,7 @@
 		scroll-snap-align: start;
 	}
 	.explore-home .video-tile,
-	.explore-home .video-tile > a,
-	.explore-home .home-offers li > a {
+	.explore-home .video-tile > a {
 		position: relative;
 		display: block;
 		width: 100%;
@@ -474,7 +493,7 @@
 	.explore-home .tile-recreate {
 		position: absolute;
 		right: 8px;
-		bottom: 10px;
+		bottom: 8px;
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.explore-home .video-tile:hover .tile-hover {
@@ -489,9 +508,7 @@
 		}
 	}
 	.explore-home .row-arrow {
-		top: calc(50% - 23px);
-		width: 46px;
-		height: 46px;
+		top: calc(50% - 20px);
 		z-index: 2;
 	}
 	.explore-home .row-arrow[data-side="previous"] {
@@ -501,144 +518,50 @@
 		right: 28px;
 	}
 
-	/* the Claude band */
-	.explore-home .home-fable {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 14px;
-		padding: 64px 24px 56px;
-		border-radius: 28px;
-		border: 1px solid rgb(255 255 255 / 0.06);
-		background: linear-gradient(180deg, rgb(7 104 217 / 0.55), rgb(4 6 10) 48%, rgb(7 104 217 / 0.45));
-		text-align: center;
-	}
-	.explore-home .home-fable h2 {
-		display: flex;
-		align-items: center;
-		gap: 20px;
-		font-size: clamp(44px, 8.6vw, 124px);
-		font-weight: 900;
-		letter-spacing: -0.035em;
-		line-height: 1;
-		background: repeating-linear-gradient(180deg, rgb(255 255 255) 0 2px, rgb(196 202 210) 2px 4px);
-		-webkit-background-clip: text;
-		background-clip: text;
-		color: transparent;
-		filter: drop-shadow(0 0 18px rgb(25 194 255 / 0.45));
-	}
-	.explore-home .fable-spark {
-		width: 0.78em;
-		height: 0.78em;
-		fill: rgb(217 119 87);
-		flex: none;
-	}
-	.explore-home .home-fable > p {
-		font-size: clamp(16px, 2.1vw, 30px);
-		font-weight: 800;
-		letter-spacing: 0.16em;
-		color: rgb(195 199 205);
-		margin-bottom: 14px;
-	}
-
-	/* Quewd Studio and the offers: grids that fade into their View all */
-	.explore-home .home-fade {
-		position: relative;
-		overflow: hidden;
+	/* Quewd Studio: two rows and part of a third, fading into View all */
+	.explore-home .home-studio {
+		--studio-cols: 5;
+		--studio-gap: 8px;
+		container: studio / inline-size;
 	}
 	.explore-home .home-studio .home-fade {
-		max-height: 1230px;
-	}
-	.explore-home .home-offers .home-fade {
-		max-height: 600px;
-	}
-	.explore-home .home-fade {
-		mask-image: linear-gradient(180deg, black calc(100% - 260px), transparent calc(100% - 10px));
+		--studio-tile-h: calc((100cqi - (var(--studio-cols) - 1) * var(--studio-gap)) / var(--studio-cols) * 16 / 9);
+		height: calc(var(--studio-tile-h) * 2.45 + var(--studio-gap) * 2);
+		overflow: hidden;
+		mask-image: linear-gradient(180deg, black calc(100% - 208px), transparent calc(100% - 4px));
 	}
 	.explore-home .home-fade-action {
 		position: relative;
 		display: flex;
 		justify-content: center;
-		margin-top: -84px;
+		margin-top: -76px;
 		z-index: 1;
 	}
 	.explore-home .home-studio ul {
 		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: 14px;
+		grid-template-columns: repeat(var(--studio-cols), minmax(0, 1fr));
+		gap: var(--studio-gap);
 	}
 	.explore-home .home-studio li {
 		aspect-ratio: 9 / 16;
-		border-radius: 16px;
+		border-radius: 12px;
 		overflow: hidden;
 		background: rgb(11 12 14);
 	}
 	.explore-home .home-tag {
 		position: absolute;
-		top: 12px;
-		left: 12px;
-		height: 24px;
-		padding: 0 9px;
+		top: 8px;
+		left: 8px;
+		height: 22px;
+		padding: 0 8px;
 		display: inline-flex;
 		align-items: center;
 		border-radius: 99px;
-		background: rgb(0 0 0 / 0.55);
-		backdrop-filter: blur(8px);
-		font-size: 12px;
+		background: rgb(0 0 0 / 0.6);
+		font-size: 11px;
 		font-weight: 600;
 		color: rgb(255 255 255);
 	}
-	.explore-home .home-offers ul {
-		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		gap: 20px;
-	}
-	.explore-home .home-offers li {
-		aspect-ratio: 16 / 9;
-		border-radius: 12px;
-		overflow: hidden;
-		background: rgb(11 12 14);
-	}
-	.explore-home .home-offers img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		transition: scale 0.3s var(--ease-glide);
-	}
-	.explore-home .home-offers li > a:hover img {
-		scale: 1.03;
-	}
-
-	/* talent signup */
-	.explore-home .home-talent {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 14px;
-		padding: 84px 24px 80px;
-		border-radius: 4px;
-		border: 1px solid rgb(25 194 255 / 0.35);
-		background: linear-gradient(180deg, rgb(0 0 0) 30%, rgb(7 104 217 / 0.75));
-		text-align: center;
-	}
-	.explore-home .home-talent-mark {
-		font-size: 34px;
-	}
-	.explore-home .home-talent h2 {
-		font-size: clamp(44px, 5.9vw, 84px);
-		font-weight: 900;
-		letter-spacing: -0.035em;
-		line-height: 0.95;
-		text-transform: uppercase;
-		color: rgb(255 255 255);
-	}
-	.explore-home .home-talent p {
-		max-width: 460px;
-		font-size: 15px;
-		font-weight: 500;
-		margin-bottom: 8px;
-	}
-
 	/* reviews and logos: endless strips */
 	.explore-home .home-marquee {
 		overflow: hidden;
@@ -740,106 +663,6 @@
 		opacity: 0.9;
 	}
 
-	/* full funnel */
-	.explore-home .home-funnel {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 14px;
-		margin-inline: 40px;
-		padding: 52px 24px 64px;
-		border-radius: 28px;
-		overflow: hidden;
-		background:
-			radial-gradient(60% 50% at 50% 0%, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0)),
-			linear-gradient(160deg, var(--quewd-brand-azure), var(--quewd-brand-deep) 70%);
-		color: rgb(255 255 255);
-		text-align: center;
-	}
-	.explore-home .home-funnel h2 {
-		font-size: clamp(44px, 6vw, 87px);
-		font-weight: 900;
-		letter-spacing: -0.035em;
-		line-height: 1;
-		text-transform: uppercase;
-		background: repeating-linear-gradient(180deg, rgb(255 255 255) 0 2px, rgb(206 212 220) 2px 4px);
-		-webkit-background-clip: text;
-		background-clip: text;
-		color: transparent;
-		filter: drop-shadow(0 4px 14px rgb(2 40 90 / 0.5));
-	}
-	.explore-home .home-funnel > p {
-		max-width: 600px;
-		font-size: 16px;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		margin-bottom: 8px;
-	}
-	.explore-home .funnel-flow {
-		display: grid;
-		grid-template-columns: auto auto auto auto;
-		align-items: center;
-		justify-content: space-between;
-		gap: 36px;
-		width: 100%;
-		margin-top: 44px;
-	}
-	.explore-home .funnel-flow figure {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 12px;
-	}
-	.explore-home .funnel-flow figcaption {
-		font-size: 12px;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-	.explore-home .funnel-ads {
-		padding: 44px 40px 28px;
-		border-radius: 50%;
-		border: 1.5px solid rgb(255 255 255 / 0.35);
-		box-shadow: 0 0 40px rgb(255 255 255 / 0.12) inset;
-	}
-	.explore-home .funnel-ads ul {
-		display: grid;
-		grid-template-columns: repeat(5, 76px);
-		gap: 7px;
-	}
-	.explore-home .funnel-ads li,
-	.explore-home .funnel-frame {
-		display: block;
-		overflow: hidden;
-		border-radius: 8px;
-		border: 1px solid rgb(255 255 255 / 0.45);
-		box-shadow: 0 10px 24px rgb(2 40 90 / 0.4);
-	}
-	.explore-home .funnel-ads li {
-		aspect-ratio: 9 / 16;
-	}
-	.explore-home .funnel-vsl .funnel-frame {
-		width: 280px;
-		aspect-ratio: 16 / 9;
-	}
-	.explore-home .funnel-thanks .funnel-frame {
-		width: 156px;
-		aspect-ratio: 9 / 16;
-	}
-	.explore-home .funnel-call {
-		height: 36px;
-		padding: 0 12px;
-		display: inline-flex;
-		align-items: center;
-		border-radius: 13px;
-		background: linear-gradient(45deg, var(--quewd-brand-deep), var(--quewd-brand-cyan));
-		box-shadow: inset 0 1px 1px rgb(255 255 255);
-		font-size: 12px;
-		font-weight: 700;
-	}
-
 	/* custom work and the FAQ */
 	.explore-home .home-custom {
 		display: grid;
@@ -915,40 +738,28 @@
 		min-width: 360px;
 	}
 
-	/* phone width */
-	@container (max-width: 767px) {
+	/* narrower pages */
+	@container explore (max-width: 1023.98px) {
+		.explore-home .home-studio {
+			--studio-cols: 4;
+		}
 		.explore-home .home-format-row li {
-			flex-basis: 82%;
+			flex-basis: 400px;
 		}
-		.explore-home .home-studio ul,
-		.explore-home .home-offers ul {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 10px;
+	}
+	/* phone width */
+	@container explore (max-width: 767px) {
+		.explore-home {
+			gap: 48px;
 		}
-		.explore-home .home-studio .home-fade {
-			max-height: 1100px;
+		.explore-home .home-format-row ul {
+			gap: 12px;
 		}
-		.explore-home .home-offers .home-fade {
-			max-height: 520px;
+		.explore-home .home-format-row li {
+			flex-basis: 312px;
 		}
-		.explore-home .home-fable h2 {
-			gap: 10px;
-		}
-		.explore-home .home-funnel {
-			margin-inline: 12px;
-			padding: 40px 16px 48px;
-		}
-		.explore-home .funnel-flow {
-			grid-template-columns: 1fr;
-			justify-items: center;
-			gap: 22px;
-		}
-		.explore-home .funnel-ads {
-			padding: 28px 20px 20px;
-			border-radius: 40px;
-		}
-		.explore-home .funnel-ads ul {
-			grid-template-columns: repeat(5, 52px);
+		.explore-home .home-studio {
+			--studio-cols: 2;
 		}
 		.explore-home .home-custom {
 			grid-template-columns: 1fr;
