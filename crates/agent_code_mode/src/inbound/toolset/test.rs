@@ -267,12 +267,12 @@ fn session_execute_code_takes_a_source_or_a_revision() {
 fn both_execute_code_descriptions_share_one_runtime_contract() {
     let session = toolset().tools["ExecuteCode"].description.clone();
     let user = user_toolset().tools["ExecuteCode"].description.clone();
+    assert!(session.contains(include_str!("shared/runtime.md").trim()));
     for shared in [
         include_str!("shared/never_guess.md"),
         include_str!("shared/program.md"),
         include_str!("shared/runtime.md"),
     ] {
-        assert!(session.contains(shared.trim()));
         assert!(user.contains(shared.trim()));
     }
     assert!(session.contains("execution.reviews.create"));
@@ -475,5 +475,40 @@ async fn execute_code_leaves_the_view_format_to_the_views_guide() {
         )
         .await
         .is_err()
+    );
+}
+
+/// ExecuteCode is declared on every turn. The code-mode prompt already says
+/// how to read the SDK and how to check back later, and how to write a
+/// program comes with the SDK documentation of a turn that writes one, so
+/// the session's ExecuteCode keeps only what it alone says.
+#[tokio::test]
+async fn execute_code_leaves_program_guidance_to_the_documentation() {
+    let session = toolset().tools["ExecuteCode"].description.clone();
+    let program = include_str!("shared/program.md").trim();
+    assert!(!session.contains(program));
+    assert!(!session.contains(include_str!("shared/never_guess.md").trim()));
+    assert!(!session.contains(include_str!("session/check_back.md").trim()));
+    assert!(session.contains(include_str!("shared/runtime.md").trim()));
+    assert!(session.contains("execution.reviews.create"));
+    assert!(session.len() < 6_000, "{} bytes", session.len());
+
+    // Where it went: every prompt without routed entities, every
+    // DescribeCodeTools answer, and a session nobody watches.
+    assert!(crate::domain::inline_guides(crate::domain::GuideHost::Code).contains(program));
+    let response = describe(
+        DescribeCodeTools {
+            task: None,
+            names: vec![],
+            topics: vec![],
+        },
+        CodeHost::Session,
+    )
+    .await
+    .unwrap();
+    assert!(response.instructions.contains(program));
+    assert!(unseen_execute_code_description().contains(program));
+    assert!(
+        unseen_execute_code_description().contains(include_str!("shared/never_guess.md").trim())
     );
 }

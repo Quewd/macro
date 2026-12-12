@@ -564,12 +564,31 @@ async fn select_auto_model(
         .find(|message| message.role == agent::types::Role::User)
         .and_then(|message| message.content.user_message_text())
         .unwrap_or_default();
+    let first_turn = request
+        .messages
+        .iter()
+        .filter(|message| message.role == agent::types::Role::User)
+        .count()
+        == 1;
     tokio::select! {
         biased;
         _ = request.cancel.cancelled() => None,
-        model = selector.select(owner, &prompt) => Some(model.to_owned()),
+        model = selector.select(owner, &prompt) => Some(
+            crate::domain::auto_model::first_turn_model(
+                model,
+                first_turn,
+                FIRST_TURN_MODEL.as_deref(),
+            )
+            .to_owned(),
+        ),
     }
 }
+
+/// The model this deployment runs Auto's first turns on, read once; see
+/// [`crate::domain::auto_model::first_turn_model`].
+static FIRST_TURN_MODEL: std::sync::LazyLock<Option<String>> = std::sync::LazyLock::new(|| {
+    std::env::var(crate::domain::auto_model::FIRST_TURN_MODEL_ENV).ok()
+});
 
 // Only conversation turns load skills; summaries read no instructions.
 async fn routes_skills(policy: &dyn SkillRoutingPolicy, request: &TurnRequest) -> bool {

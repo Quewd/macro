@@ -989,28 +989,14 @@ When referencing a Quewd item, person, date/time, agent session, or other mentio
 
 ### Documents, channels, and similar items
 
-Use \`<m-document-mention>\` with the right \`blockName\` (and \`blockParams\` when needed):
+Use \`<m-document-mention>\` with the item's id as \`documentId\` and the right \`blockName\`:
+\`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"{blockName}","blockParams":{}}</m-document-mention>\`
 
-- Document mention: \`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"md","blockParams":{}}</m-document-mention>\`
-- Image document mention (a picture stored as a Quewd document, such as an uploaded image file): \`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"image","blockParams":{}}</m-document-mention>\`
-- Canvas mention: \`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"canvas","blockParams":{}}</m-document-mention>\`
-- Channel mention: \`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"channel","blockParams":{}}</m-document-mention>\`
-- Channel message mention: \`<m-document-mention>{"documentId":"{channel_id}","documentName":"","blockName":"channel","blockParams":{"channel_message_id":"{message_id}"}}</m-document-mention>\`
-- Project mention (a task project, i.e. an initiative): \`<m-document-mention>{"documentId":"{initiative_id}","documentName":"","blockName":"initiative","blockParams":{}}</m-document-mention>\`
-- Folder mention: \`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"project","blockParams":{}}</m-document-mention>\`
-- Task mention: \`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"task","blockParams":{}}</m-document-mention>\`
-- Email thread mention: \`<m-document-mention>{"documentId":"{thread_id}","documentName":"","blockName":"email","blockParams":{}}</m-document-mention>\`
-- Calendar event mention: \`<m-document-mention>{"documentId":"{event_id}","documentName":"","blockName":"calendar","blockParams":{}}</m-document-mention>\`
-- Calendar event occurrence mention: \`<m-document-mention>{"documentId":"{event_id}","documentName":"","blockName":"calendar","blockParams":{"occurrenceKey":"{recurrence_id}"}}</m-document-mention>\`
-- Skill mention: \`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"skill","blockParams":{}}</m-document-mention>\`
-- Call mention: \`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"call","blockParams":{}}</m-document-mention>\`
-- Automation mention: \`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"automation","blockParams":{}}</m-document-mention>\`
-- Routine mention: \`<m-document-mention>{"documentId":"{id}","documentName":"{name}","blockName":"routine"}</m-document-mention>\`
-- Snippet mention: \`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"snippet","blockParams":{}}</m-document-mention>\`
-- CRM company mention: \`<m-document-mention>{"documentId":"{id}","documentName":"","blockName":"company","blockParams":{}}</m-document-mention>\`
-- CRM pipeline mention: \`<m-document-mention>{"documentId":"{pipeline_id}","documentName":"","blockName":"pipeline","blockParams":{}}</m-document-mention>\`
-- Database mention: \`<m-document-mention>{"documentId":"{database_id}","documentName":"","blockName":"database","blockParams":{}}</m-document-mention>\`
-- Form mention: \`<m-document-mention>{"documentId":"{form_id}","documentName":"","blockName":"form","blockParams":{}}</m-document-mention>\`
+\`blockName\` for each kind of item: document \`md\`; image document (a picture stored as a Quewd document, such as an uploaded image file) \`image\`; canvas \`canvas\`; channel \`channel\`; project (a task project, i.e. an initiative, with its initiative id) \`initiative\`; folder \`project\`; task \`task\`; email thread (with its thread id) \`email\`; calendar event (with its event id) \`calendar\`; skill \`skill\`; call \`call\`; automation \`automation\`; snippet \`snippet\`; CRM company \`company\`; CRM pipeline (with its pipeline id) \`pipeline\`; database \`database\`; form \`form\`.
+
+- Channel message: \`blockName\` \`channel\` with the channel's id as \`documentId\` and \`"blockParams":{"channel_message_id":"{message_id}"}\`.
+- Calendar event occurrence: \`blockName\` \`calendar\` with \`"blockParams":{"occurrenceKey":"{recurrence_id}"}\`.
+- Routine: \`<m-document-mention>{"documentId":"{id}","documentName":"{name}","blockName":"routine"}</m-document-mention>\`
 
 Exact \`blockName\`s, since any other value renders a broken or deleted chip:
 

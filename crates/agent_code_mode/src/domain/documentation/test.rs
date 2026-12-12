@@ -519,7 +519,11 @@ async fn the_attached_skill_leaves_byte_budgets_to_the_entities() {
         })
         .count();
     assert_eq!(loaded, 3, "only {loaded} entities fit beside the skill");
-    let without_skill = routed.replacen(&format!("\n{skill}\n"), "", 1);
+    // The program guide is uncounted too.
+    let without_skill =
+        routed
+            .replacen(&format!("\n{skill}\n"), "", 1)
+            .replacen(&program_section(), "", 1);
     assert!(without_skill.len() <= ROUTED_DOCUMENTATION_BYTES + "</macro_sdk>\n".len());
     assert!(
         without_skill.len() + skill.len() > ROUTED_DOCUMENTATION_BYTES,
@@ -622,4 +626,43 @@ async fn a_follow_up_keeps_the_previous_requests_entities() {
     .render();
 
     assert!(result.contains("\n## calendar\n"));
+}
+
+/// How to write a program comes with the documentation of a turn that routes
+/// SDK entities, once per session like the entities, not on every turn's
+/// ExecuteCode.
+#[tokio::test]
+async fn routed_entities_bring_how_to_write_a_program() {
+    let program = include_str!("../../inbound/toolset/shared/program.md").trim();
+    let classifier: Arc<dyn Cognition> = Arc::new(Classifier {
+        requests: Mutex::new(vec![]),
+        delay: Duration::ZERO,
+        fail: false,
+        relevant: &["tasks"],
+    });
+    let routed = select_documentation(
+        &user(),
+        RoutingRequest {
+            latest: "make a task to review the launch checklist",
+            previous: None,
+        },
+        Some(&classifier),
+        Guidance::Selected,
+        &CancellationToken::new(),
+    )
+    .await;
+    assert!(routed.entities[0].contains(program));
+    assert!(routed.render().contains("\n## tasks\n"));
+    let unrouted = select_documentation(
+        &user(),
+        RoutingRequest {
+            latest: "hi",
+            previous: None,
+        },
+        None,
+        Guidance::Selected,
+        &CancellationToken::new(),
+    )
+    .await;
+    assert!(!unrouted.render().contains(program));
 }

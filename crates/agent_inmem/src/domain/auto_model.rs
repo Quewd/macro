@@ -139,3 +139,27 @@ impl AutoModelSelector for JevAutoModel {
         })
     }
 }
+
+/// The environment variable naming a model a deployment runs first turns on,
+/// to measure a faster tier. Unset by default: every turn runs as Auto picks.
+pub const FIRST_TURN_MODEL_ENV: &str = "AGENT_FIRST_TURN_MODEL";
+
+/// The model a turn runs on once a deployment's first-turn model applies:
+/// only a conversation's first turn, and only one Auto kept on its default
+/// model; a turn Jev sends to a stronger model stays there.
+pub fn first_turn_model<'a>(
+    selected: &'a str,
+    first_turn: bool,
+    first_turn_model: Option<&'a str>,
+) -> &'a str {
+    match first_turn_model.map(str::trim) {
+        Some(model)
+            if first_turn
+                && !model.is_empty()
+                && selected == resolve(super::models::AUTO_MODEL) =>
+        {
+            model
+        }
+        _ => selected,
+    }
+}
