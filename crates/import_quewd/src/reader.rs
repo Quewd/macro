@@ -60,7 +60,7 @@ impl<S: QuewdSource> QuewdReader<S> {
                 Some(id) => json!({ "parent_id": id }),
             };
             let v = self.src.call("list_library_folders", args).await?;
-            if parent.is_some() && v.get("parentPath").map_or(true, Value::is_null) {
+            if parent.is_some() && v.get("parentPath").is_none_or(Value::is_null) {
                 return Err(SourceError::Incomplete);
             }
             for f in parse_list(&v, Some("folders"), Folder::parse)? {
