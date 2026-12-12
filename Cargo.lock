@@ -22314,6 +22314,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "terminal_session_mirror"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "model_user",
+ "quewd_authorization",
+ "quewd_db_migrator",
+ "quewd_user_id",
+ "rootcause",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "strum 0.27.2",
+ "thiserror 2.0.18",
+ "tokio",
+ "tower 0.5.3",
+ "tracing",
+ "utoipa",
+ "uuid",
+ "workspace-hack",
+]
+
+[[package]]
 name = "terminal_sessions"
 version = "0.1.0"
 dependencies = [

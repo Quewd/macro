@@ -2545,6 +2545,16 @@ pub async fn run() -> anyhow::Result<()> {
             MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
+    let conversations = conversations.merge(
+        terminal_session_mirror::inbound::terminal_session_mirror_router(
+            terminal_session_mirror::inbound::MirrorRouterState::new(
+                Arc::new(terminal_session_mirror::domain::service::MirrorService::new(
+                    terminal_session_mirror::outbound::PgMirrorRepo::new(pool.clone()),
+                )),
+                MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            ),
+        ),
+    );
     let tool_approval_answers = tool_approvals_router(ToolApprovalsRouterState::new(
         tool_approvals,
         entity_access.clone(),

@@ -122,6 +122,7 @@ harness_id = { path = "../../crates/harness_id" }
 import_quewd = { path = "../../crates/import_quewd", features = ["axum"] }
 harnessd_protocol = { workspace = true }
 harnesses = { path = "../../crates/harnesses", default-features = false, features = ["inbound", "outbound", "ports"] }
+terminal_session_mirror = { path = "../../crates/terminal_session_mirror" }
 user_api_key = { path = "../../crates/user_api_key", features = ["postgres"] }
 agent_credentials = { path = "../../crates/agent_credentials", features = ["postgres"] }
 computer_wake_client = { path = "../../crates/computer_wake_client" }
