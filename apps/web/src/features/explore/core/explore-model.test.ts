@@ -60,9 +60,9 @@ describe('Explore: every tile plays a real video and goes somewhere (must not br
     }
   });
 
-  it('gives every offer poster live art, a price and its live gig', () => {
+  it('gives every offer poster its art, a price and its live gig', () => {
     for (const poster of content.offers) {
-      expect(isLiveUrl(poster.art)).toBe(true);
+      expect(poster.art).toMatch(/\.webp$/); // V2's own copy, not quewd.com
       expect(isLiveUrl(poster.href)).toBe(true);
       expect(poster.href).toContain('/services/reelroom/');
       expect(poster.priceCents).toBe(15000);

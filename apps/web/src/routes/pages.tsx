@@ -141,3 +141,16 @@ export function BookingReceiptRoutePage() {
   const params = useRouteParams(bookingReceiptRoute);
   return <BookingReceiptPage id={params.id} />;
 }
+
+/** quewd.com's legal and help pages; their code loads only when opened. */
+const LegalRoutePage = lazy(async () => ({
+  default: (await import('@app/features/public-site/legal/legal-page'))
+    .LegalRoutePage,
+}));
+
+export const PrivacyRoutePage = () => <LegalRoutePage slug="privacy" />;
+export const TermsRoutePage = () => <LegalRoutePage slug="terms" />;
+export const DeleteAccountRoutePage = () => (
+  <LegalRoutePage slug="delete-account" />
+);
+export const SupportRoutePage = () => <LegalRoutePage slug="support" />;

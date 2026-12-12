@@ -1,0 +1,16 @@
+export default {
+  home: 'Quewd home',
+  logIn: 'Log in',
+  signUp: 'Sign up',
+  openApp: 'Open Quewd',
+  footer_label: 'Quewd',
+  footer_explore: 'Explore',
+  footer_terms: 'Terms',
+  footer_privacy: 'Privacy',
+  footer_support: 'Support',
+  footer_deleteAccount: 'Delete your account',
+  footer_company: 'Quewd LLC, Florida, United States',
+  notFound_title: 'This page is not here',
+  notFound_body: 'The link may be old, or the page was taken down.',
+  notFound_action: 'Go to Explore',
+} as const;
