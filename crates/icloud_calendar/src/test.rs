@@ -309,3 +309,42 @@ async fn a_live_server_lists_reads_and_follows_changes() {
     assert!(next.changed.is_empty(), "{next:?}");
     println!("live CalDAV ok: {} calendars, token {} -> {}", calendars.len(), first.token, next.token);
 }
+
+/// Serves one request with `body`, and hands back the request's head.
+async fn serve_once(body: &'static str) -> (Url, tokio::task::JoinHandle<String>) {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.expect("bind");
+    let root = Url::parse(&format!("http://{}/", listener.local_addr().expect("addr"))).expect("url");
+    let served = tokio::spawn(async move {
+        let (mut socket, _) = listener.accept().await.expect("accept");
+        let mut request = Vec::new();
+        let mut chunk = [0u8; 4096];
+        while !String::from_utf8_lossy(&request).contains("</d:sync-collection>") {
+            let read = socket.read(&mut chunk).await.expect("read");
+            if read == 0 {
+                break;
+            }
+            request.extend_from_slice(&chunk[..read]);
+        }
+        let response = format!(
+            "HTTP/1.1 207 Multi-Status\r\nContent-Type: application/xml\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
+        socket.write_all(response.as_bytes()).await.expect("write");
+        String::from_utf8_lossy(&request).to_ascii_lowercase()
+    });
+    (root, served)
+}
+
+#[tokio::test]
+async fn a_sync_report_asks_at_depth_zero() {
+    let (root, served) = serve_once(SYNC).await;
+    let client = CaldavClient::new(CaldavEndpoint::at(root.clone())).expect("client");
+    let login = icloud_mail::IcloudLogin::new("someone@example.com", "abcd-efgh-ijkl-mnop").expect("login");
+    let calendar = root.join("123/calendars/home/").expect("calendar");
+    let page = client.sync(&login, calendar.as_str(), None).await.expect("page");
+    assert_eq!(page.changed.len(), 1);
+    let head = served.await.expect("served");
+    assert!(head.starts_with("report "), "{head}");
+    assert!(head.contains("\r\ndepth: 0\r\n"), "RFC 6578 asks depth 0: {head}");
+}
