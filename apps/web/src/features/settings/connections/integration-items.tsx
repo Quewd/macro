@@ -2,6 +2,7 @@ import { SlackImport } from '@app/features/slack-import/slack-import';
 import { toast } from '@core/component/Toast/Toast';
 import { ConnectorIcon } from '@core/connectors/ConnectorIcon';
 import { createConnectAction } from '@core/connectors/connect-action';
+import { importsReachable } from '@core/connectors/quewd-apps';
 import { ENABLE_EMAIL } from '@core/constant/featureFlags';
 import { useEmailLinks } from '@core/email-link';
 import { OutlookBetaBadge } from '@core/email-link/OutlookBetaBadge';
@@ -17,6 +18,7 @@ import {
   useConnectors,
   useRemoveConnectorMutation,
 } from '@queries/connectors';
+import { useConnectorAvailability } from '@queries/connectors/availability';
 import { useHarnessesQuery } from '@queries/harnesses/harnesses';
 import { useUserTeamsQuery } from '@queries/team/teams';
 import type { Team as TeamSummary } from '@service-auth/generated/schemas/team';
@@ -361,11 +363,15 @@ export function useAgentProviderItem(
   const view = useConnectionsView();
   const name = CURATED_AI[provider].title;
   const status = () => agentToolStatus(model, provider);
+  const availability = useConnectorAvailability();
+  const importAvailable = () =>
+    capabilityFor(model(), provider)?.importAvailable ?? false;
   // Before connecting, Import connects first; after, the connection must
-  // provide what the import reads.
+  // provide what the import reads. Without Pipedream the app connects for
+  // its tools only, so there is no import to offer.
   const importOffered = () =>
-    status() === 'available' ||
-    (capabilityFor(model(), provider)?.importAvailable ?? false);
+    (status() === 'available' && importsReachable(availability())) ||
+    importAvailable();
 
   function Actions() {
     return (
@@ -399,6 +405,14 @@ export function useAgentProviderItem(
     categories: AGENT_PROVIDER_CATEGORIES[provider],
     get status() {
       return status();
+    },
+    get statusLabel() {
+      return status() === 'connected' &&
+        provider !== 'slack' &&
+        !importAvailable() &&
+        !importsReachable(availability())
+        ? 'Connected · Tools only, no import'
+        : undefined;
     },
     Actions,
   };

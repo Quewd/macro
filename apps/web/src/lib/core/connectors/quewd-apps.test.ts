@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   canConnectApp,
+  importsReachable,
   isIntegrationReady,
   NEEDS_QUEWD_APP,
   readyIntegrations,
@@ -74,5 +75,16 @@ describe('canConnectApp', () => {
     expect(canConnectApp('airtable_oauth', undefined, APPS)).toBe(true);
     expect(canConnectApp('airtable_oauth', 'all', NOTHING)).toBe(false);
     expect(canConnectApp('github', undefined, GITHUB)).toBe(true);
+  });
+});
+
+describe('importsReachable', () => {
+  it('reads imports as reachable only through Pipedream', () => {
+    const base = { github: false, directApps: ['linear'] };
+    expect(importsReachable({ ...base, apps: true })).toBe(true);
+    // A direct connection gives the app's tools, not the API imports read.
+    expect(importsReachable({ ...base, apps: false })).toBe(false);
+    // Not known yet: keep offering, as before.
+    expect(importsReachable(undefined)).toBe(true);
   });
 });

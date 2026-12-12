@@ -143,7 +143,8 @@ pub fn build(
 /// [`build`], with the catalog and the server sign-ins the routes need.
 ///
 /// The catalog is Pipedream's directory, whatever source a user connects an
-/// app through; without Pipedream it is empty.
+/// app through; without Pipedream it is the apps that connect to their
+/// vendor's own MCP server (named rows of `mcp_overlays`).
 pub fn compose(
     config: ConnectorsConfig,
     pool: PgPool,

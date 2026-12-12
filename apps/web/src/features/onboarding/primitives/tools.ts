@@ -27,7 +27,6 @@ export function orderOnboardingTools<T extends { slug: string }>(
 }
 
 /** What this deployment can connect at all (`GET /connectors/availability`). */
-/** What the deployment can connect: see `ServerAvailability`. */
 export type ToolAvailability = {
   apps: boolean;
   github: boolean;
