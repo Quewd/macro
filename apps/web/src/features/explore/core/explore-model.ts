@@ -361,6 +361,8 @@ export function groupOf(
 export interface PortfolioTile extends VideoTile {
   title: string;
   client: string;
+  /** The video's kind (`portfolio-kinds.json`), shown as its tag; '' when unknown. */
+  kind: string;
 }
 
 /** A group's tiles, in feed order; each opens Recreate for that video. */
@@ -378,6 +380,7 @@ export function portfolioGroupTiles(
               key: item.id,
               title: item.title,
               client: item.client ?? '',
+              kind: kindOf(item),
               media,
               href: portfolioViewerHref(item.slug),
             },

@@ -16,7 +16,8 @@ export function PublicSitePage(props: ParentProps<{ testId: string }>) {
       data-ui="public-site"
     >
       <PublicSiteHeader />
-      <div class="@container min-h-0 flex-1 overflow-y-auto">
+      {/* The header floats over the page (fixed); the page starts below it. */}
+      <div class="@container min-h-0 flex-1 overflow-y-auto pt-[68px]">
         {props.children}
         <PublicSiteFooter />
       </div>
