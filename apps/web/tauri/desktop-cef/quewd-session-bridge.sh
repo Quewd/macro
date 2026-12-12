@@ -3,7 +3,7 @@
 # shows in Quewd (Agents > On this Mac), new ones within 5 seconds.
 #
 #   ./quewd-session-bridge.sh connect   one command: point it at the Quewd the app uses, then start it
-#   ./quewd-session-bridge.sh start     start under launchd: restarts if it stops (not at login)
+#   ./quewd-session-bridge.sh start     start under launchd: at login, and again if it stops
 #   ./quewd-session-bridge.sh stop
 #   ./quewd-session-bridge.sh status    running or not, which Quewd it trusts, how many sessions it sees on disk
 #   ./quewd-session-bridge.sh install   copy a fresh build into ~/.quewd-desktop/bin
@@ -14,7 +14,8 @@
 BUILT=${QUEWD_BRIDGE_BUILD:-$HOME/QUEWD/11_IN_PROGRESS/macro-quewd-v2/target/release/quewd-session-bridge}
 HOMEDIR=$HOME/.quewd-desktop
 APP=$HOMEDIR/bin/quewd-session-bridge
-AGENTS_DIR=$HOMEDIR/launchd
+# Starts at login (Eric 2026-12-11: "setting it to start automatically" approved).
+AGENTS_DIR=$HOME/Library/LaunchAgents
 LABEL=com.quewd.session-bridge
 CONF=$HOME/.config/quewd/session-bridge.json
 LOG=$HOME/Library/Logs/quewd-session-bridge.log
@@ -66,6 +67,7 @@ start() {
   [ -x "$APP" ] || { echo "refusing: no program at $APP (run: $0 install)"; return 1; }
   [ -f "$CONF" ] || { echo "refusing: no $CONF"; return 1; }
   plist
+  rm -f "$HOMEDIR/launchd/$LABEL.plist"
   if running; then echo "bridge: already running (job file rewritten)"; return 0; fi
   local old; old=$(listener)
   if [ -n "$old" ]; then
@@ -73,7 +75,7 @@ start() {
     ps -o command= -p "$old" | grep -q quewd-session-bridge || { echo "refusing: port $PORT is held by another program"; return 1; }
     kill "$old" && sleep 1
   fi
-  launchctl bootstrap "$DOMAIN" "$AGENTS_DIR/$LABEL.plist" && sleep 1 && echo "bridge: started (restarts if it stops; not at login)"
+  launchctl bootstrap "$DOMAIN" "$AGENTS_DIR/$LABEL.plist" && sleep 1 && echo "bridge: started (at login, and again if it stops)"
 }
 
 stop() {
