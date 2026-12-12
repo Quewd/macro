@@ -52,6 +52,16 @@ function FocusedPage(props: ParentProps) {
   );
 }
 
+/** quewd.com's public pages: each draws its own top bar and footer. */
+export function PublicSiteShell(): JSX.Element {
+  return (
+    <>
+      <ImperativeDialogHost />
+      <SplitRouter.Outlet />
+    </>
+  );
+}
+
 function InterfaceLanguageSync() {
   useInterfaceLanguageSync();
   return null;

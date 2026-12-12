@@ -115,6 +115,35 @@ export const bookingReceiptRoute = defineRoute({
   externalSearch: '*',
 });
 
+/** quewd.com's public pages, remade in V2: no app chrome, signed in or out. */
+export const publicSiteRoute = defineRoute({ id: 'public-site' });
+
+export const privacyRoute = defineRoute({
+  id: 'public-privacy',
+  path: 'privacy',
+  externalSearch: '*',
+});
+
+export const termsRoute = defineRoute({
+  id: 'public-terms',
+  path: 'terms',
+  externalSearch: '*',
+});
+
+/** The App Store and Google Play account-deletion address. */
+export const deleteAccountRoute = defineRoute({
+  id: 'public-delete-account',
+  path: 'delete-account',
+  externalSearch: '*',
+});
+
+/** The App Store and Google Play support address. */
+export const supportRoute = defineRoute({
+  id: 'public-support',
+  path: 'support',
+  externalSearch: '*',
+});
+
 export const meetRoute = defineRoute({
   id: 'meet',
   path: 'meet/*path',

@@ -87,6 +87,7 @@ import {
 } from './lazy-route-views';
 import {
   BookingReceiptRoutePage,
+  DeleteAccountRoutePage,
   EmailCallback,
   EmailLinkCallback,
   GithubConnectRoutePage,
@@ -94,9 +95,12 @@ import {
   LoginPopupSuccess,
   MobileEmailSignupRedirect,
   OnboardingPage,
+  PrivacyRoutePage,
   PublicBookingRoutePage,
   SignupPage,
+  SupportRoutePage,
   TaskSlugPage,
+  TermsRoutePage,
   WelcomePage,
 } from './pages';
 import {
@@ -141,6 +145,7 @@ import {
   crmRetiredDatabaseRoute,
   crmRetiredRecordDatabasesRoute,
   debugRoutes,
+  deleteAccountRoute,
   driveCallRoute,
   driveFolderDocumentRoute,
   driveFolderRoute,
@@ -179,10 +184,12 @@ import {
   onboardingRoute,
   passwordsRoute,
   prDetailRoute,
+  privacyRoute,
   projectDetailRoute,
   projectTaskRoute,
   publicBookingRoute,
   publicRoute,
+  publicSiteRoute,
   recentRoute,
   reviewsPrRoute,
   reviewsSplitRoute,
@@ -192,6 +199,7 @@ import {
   searchRoute,
   settingsRoute,
   signupRoute,
+  supportRoute,
   taskDetailRoute,
   taskSlugRoute,
   tasksProjectsRoute,
@@ -199,12 +207,14 @@ import {
   tasksTimeRoute,
   tasksTimeTaskRoute,
   teamInviteRoute,
+  termsRoute,
   welcomeRoute,
 } from './routes';
 import {
   AppShell,
   AuthShell,
   FocusedShell,
+  PublicSiteShell,
   withFormRespondShell,
   withMeetingShell,
 } from './shells';
@@ -261,6 +271,15 @@ export function appRouteElements(): JSX.Element {
           definition={bookingReceiptRoute}
           component={BookingReceiptRoutePage}
         />
+      </Route>
+      <Route definition={publicSiteRoute} component={PublicSiteShell}>
+        <Route definition={privacyRoute} component={PrivacyRoutePage} />
+        <Route definition={termsRoute} component={TermsRoutePage} />
+        <Route
+          definition={deleteAccountRoute}
+          component={DeleteAccountRoutePage}
+        />
+        <Route definition={supportRoute} component={SupportRoutePage} />
       </Route>
       <Route
         definition={formRespondRoute}
