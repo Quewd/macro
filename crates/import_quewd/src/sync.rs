@@ -183,15 +183,12 @@ pub async fn sync_once_full<S: QuewdSource>(
     }
     for f in reader.folders().await? {
         rows.push(row(owner, "folder", &f.id, json!({ "name": f.name, "path": f.path, "fileCount": f.file_count })));
-        // Only a folder quewd.com says is empty is skipped; unknown is listed.
-        if f.file_count != Some(0) {
-            for file in reader.files_in(&f).await? {
-                rows.push(row(owner, "file", &file.id, json!({
-                    "name": file.name, "type": file.kind, "mime": file.mime,
-                    "size": file.size, "folderId": file.folder_id, "linked": true
-                })));
-            }
-        }
+    }
+    for file in reader.files().await? {
+        rows.push(row(owner, "file", &file.id, json!({
+            "name": file.name, "type": file.kind, "mime": file.mime,
+            "size": file.size, "folderId": file.folder_id, "linked": true
+        })));
     }
     for t in reader.tasks().await? {
         let company = t.brand_id.as_ref().and_then(|b| company_of.get(b)).copied();
