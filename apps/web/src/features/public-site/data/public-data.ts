@@ -1,0 +1,78 @@
+/**
+ * quewd.com's public catalog and portfolio, as V2's own data
+ * (scripts/quewd-public-data.ts keeps them fresh). Explore, /portfolio,
+ * /p/<handle> and /services read these; nothing asks the old app. The files
+ * load in their own chunk, only on the pages that show them.
+ */
+export interface PublicPortfolioMedia4k {
+  loopH264Url?: string | null;
+  loopHevcUrl?: string | null;
+  loopHevcType?: string | null;
+  loopHdUrl?: string | null;
+  loopSdUrl?: string | null;
+  loopIs4k?: boolean | null;
+  hlsUrl?: string | null;
+  hls4kUrl?: string | null;
+  posterSmallUrl?: string | null;
+  posterLargeUrl?: string | null;
+  posterWebpUrl?: string | null;
+}
+
+export interface PublicCreator {
+  name?: string | null;
+  /** A storage file name, not an address. */
+  avatarUrl?: string | null;
+  /** The creator's profile on quewd.com, e.g. `/@handle`. */
+  href?: string | null;
+  userId?: string | null;
+}
+
+/** One portfolio video (quewd.com `GET /api/commerce/portfolio?scope=all`). */
+export interface PublicPortfolioItem {
+  id: string;
+  slug: string;
+  title: string;
+  client?: string | null;
+  videoType?: string | null;
+  format?: string | null;
+  description?: string | null;
+  width: number;
+  height: number;
+  videoUrl?: string | null;
+  tileUrl?: string | null;
+  loopUrl?: string | null;
+  loopSdUrl?: string | null;
+  loopFhdUrl?: string | null;
+  posterUrl?: string | null;
+  posterHdUrl?: string | null;
+  media4k?: PublicPortfolioMedia4k | null;
+  creator?: PublicCreator | null;
+  featured?: boolean | null;
+}
+
+/** One catalog product (quewd.com `GET /api/commerce/catalog`). */
+export interface PublicCatalogProduct {
+  id: string;
+  slug: string;
+  title: string;
+  kind: string;
+  description?: string | null;
+  thumbnailUrl?: string | null;
+  startingPriceCents?: number | null;
+  currency?: string | null;
+  deliveryDays?: number | null;
+  packageCount?: number | null;
+  startingIncludedWords?: number | null;
+  bestSeller?: boolean | null;
+}
+
+export async function loadPublicPortfolio(): Promise<PublicPortfolioItem[]> {
+  const data = await import('./portfolio.json');
+  return (data.default as unknown as { items: PublicPortfolioItem[] }).items;
+}
+
+export async function loadPublicCatalog(): Promise<PublicCatalogProduct[]> {
+  const data = await import('./catalog.json');
+  return (data.default as unknown as { products: PublicCatalogProduct[] })
+    .products;
+}

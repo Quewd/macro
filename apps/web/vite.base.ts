@@ -17,7 +17,6 @@ import { devExternalSourcemaps } from './scripts/dev-sourcemaps';
 import { hostedDevProxy } from './scripts/hosted-dev-proxy';
 import { keepImportMetaDev } from './scripts/keep-import-meta-dev';
 import { localDevServer } from './scripts/local-dev-server';
-import { quewdPublicProxy } from './scripts/quewd-public-proxy';
 import { sandboxedFrameBundle } from './scripts/sandboxed-frame-bundle';
 import { reviewMiddleware } from './src/features/review-mode/review-endpoint.ts';
 
@@ -695,7 +694,6 @@ export const createAppViteConfig = (): UserConfigFn => {
         devCompression(),
         devExternalSourcemaps(),
         hostedDevProxy(),
-        quewdPublicProxy(),
         // solidDevtools({ autoname: true }),
         pureGeneratedZodSchemas(),
         solid(),
