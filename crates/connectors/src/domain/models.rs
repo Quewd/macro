@@ -898,6 +898,21 @@ impl UserMcpTools {
     pub fn catalog(&self) -> Vec<SearchableTool> {
         self.0.searchable_catalog()
     }
+
+    /// Each tool's server, its own name and its input schema.
+    pub fn tools(&self) -> Vec<(&str, &str, serde_json::Value)> {
+        self.0.tools()
+    }
+
+    /// Call one tool by its server and its own name, outside an agent turn.
+    pub async fn call(
+        &self,
+        server: &str,
+        tool: &str,
+        arguments: serde_json::Map<String, serde_json::Value>,
+    ) -> Result<rmcp::model::CallToolResult, mcp_toolset::Error> {
+        self.0.call(server, tool, arguments).await
+    }
 }
 
 impl<Context: Send + Sync + 'static> ToolSet<Context> for UserMcpTools {

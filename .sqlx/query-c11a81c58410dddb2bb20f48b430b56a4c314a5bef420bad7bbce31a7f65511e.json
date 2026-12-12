@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE app_webhook_deliveries SET admitted_at = NOW()\n            WHERE endpoint_id = $1 AND delivery_id = $2\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c11a81c58410dddb2bb20f48b430b56a4c314a5bef420bad7bbce31a7f65511e"
+}

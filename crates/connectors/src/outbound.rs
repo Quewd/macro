@@ -15,6 +15,8 @@ pub(crate) mod hosted_connections;
 pub(crate) mod quewd_connect;
 /// MCP servers users connect to directly by URL.
 pub(crate) mod native;
+/// Vendor webhook endpoints and their deliveries.
+pub(crate) mod pg_app_webhook_store;
 /// The overlay table, for the domain's catalog.
 pub(crate) mod overlays;
 /// Pipedream as a source of connections.

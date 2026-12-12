@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS app_poll_items (
 
 -- Push: webhook endpoints registered with a vendor through one owner's
 -- connection. The signing secret is AES-256-GCM encrypted with the
--- connectors' credential key.
+-- connectors' credential key; empty when the vendor's tool returned none
+-- (the endpoint exists, so it is never registered again).
 CREATE TABLE IF NOT EXISTS app_webhook_endpoints (
     id UUID PRIMARY KEY,
     owner TEXT NOT NULL,
@@ -33,10 +34,21 @@ CREATE TABLE IF NOT EXISTS app_webhook_endpoints (
     UNIQUE (owner, app)
 );
 
--- Deliveries already admitted, by the vendor's id: a retry adds no run.
+-- Verified deliveries, by the vendor's id so a retry adds nothing. Routine
+-- admission takes them from here (admitted_at set once it has).
 CREATE TABLE IF NOT EXISTS app_webhook_deliveries (
     endpoint_id UUID NOT NULL REFERENCES app_webhook_endpoints (id) ON DELETE CASCADE,
     delivery_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    item_id TEXT NOT NULL,
+    title TEXT,
+    updated_at TEXT,
+    payload JSONB,
     received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    admitted_at TIMESTAMPTZ,
     PRIMARY KEY (endpoint_id, delivery_id)
 );
+
+CREATE INDEX IF NOT EXISTS app_webhook_deliveries_pending
+    ON app_webhook_deliveries (received_at)
+    WHERE admitted_at IS NULL;

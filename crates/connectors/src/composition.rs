@@ -113,7 +113,17 @@ pub struct Composed {
     /// What users can connect on this process at all. GitHub is asked of
     /// the authentication service, which holds its OAuth app.
     pub availability: Arc<dyn AvailabilityReader>,
+    /// Vendor webhooks registered through users' connections, for routines'
+    /// `app` trigger, and their verified deliveries.
+    pub app_webhooks: Arc<AppWebhookService>,
 }
+
+/// [`Composed::app_webhooks`]: Stripe's webhooks, registered through each
+/// user's own connection, deliveries kept until routine admission takes them.
+pub type AppWebhookService = crate::domain::app_webhooks::AppWebhooks<
+    crate::outbound::pg_app_webhook_store::PgAppWebhookStore,
+    Connectors,
+>;
 
 pub use crate::domain::models::Availability;
 pub use crate::domain::ports::AvailabilityReader;
@@ -170,6 +180,16 @@ pub fn compose(
 
     // Native servers, signed in to with Quewd's own OAuth client. GitHub's
     // row only keeps the link's toggle and name; the link source owns it.
+    let webhook_store = crate::outbound::pg_app_webhook_store::PgAppWebhookStore::new(
+        pool.clone(),
+        config.mcp_credentials_key.clone(),
+    );
+    // Vendors deliver to the same public origin the OAuth callback is on.
+    let public_url = config
+        .mcp_oauth_client
+        .redirect_uri()
+        .trim_end_matches(crate::inbound::callbacks::OAUTH_CALLBACK_PATH)
+        .to_owned();
     let servers = PgServerRepo::new(pool.clone(), config.mcp_credentials_key);
     let oauth = Arc::new(OAuthService::new(
         servers.clone(),
@@ -277,6 +297,11 @@ pub fn compose(
     Ok(Composed {
         catalog: Catalog::new(directory, connectors.clone()),
         sign_ins: ServerSignIns::new(Arc::new(sign_in), overlays),
+        app_webhooks: Arc::new(AppWebhookService::new(
+            webhook_store,
+            Arc::new(connectors.clone()),
+            &public_url,
+        )),
         connectors,
         availability,
     })

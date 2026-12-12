@@ -26,6 +26,9 @@ pub use domain::models::{
 };
 /// The crate's exported service: the three traits and [`Connectors`], their
 /// one implementation. Also re-exported at the crate root.
+/// Routines' `app` trigger: listing an app's items through a user's
+/// connection, and vendor webhooks registered through it.
+pub use domain::app_webhooks;
 pub use domain::service;
 pub use domain::service::{
     ApiConnectionsService, ConnectionManagementService, Connectors, McpConnectionsService,

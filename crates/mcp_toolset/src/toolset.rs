@@ -193,6 +193,41 @@ impl RemoteMcpToolSet {
         self.0.tools.is_empty()
     }
 
+    /// Every tool as its server names it: the server it was registered
+    /// under, the tool's own name and its input schema. For callers outside
+    /// an agent turn, such as polling, that pick a tool by its own name.
+    pub fn tools(&self) -> Vec<(&str, &str, serde_json::Value)> {
+        self.0
+            .tools
+            .values()
+            .map(|entry| {
+                (
+                    &*entry.server,
+                    entry.tool.name.as_ref(),
+                    serde_json::Value::Object((*entry.tool.input_schema).clone()),
+                )
+            })
+            .collect()
+    }
+
+    /// Call `tool` on the server registered as `server`, by the tool's own
+    /// name, outside any agent turn.
+    pub async fn call(
+        &self,
+        server: &str,
+        tool: &str,
+        arguments: serde_json::Map<String, serde_json::Value>,
+    ) -> Result<CallToolResult, Error> {
+        let mangled = self
+            .0
+            .tools
+            .iter()
+            .find(|(_, entry)| &*entry.server == server && entry.tool.name == tool)
+            .map(|(mangled, _)| mangled.as_str().to_owned())
+            .ok_or_else(|| Error::UnknownTool(tool.to_owned()))?;
+        self.call_tool(&mangled, arguments).await
+    }
+
     /// How many tools were discovered across every connected server.
     pub fn len(&self) -> usize {
         self.0.tools.len()

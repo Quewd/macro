@@ -2,6 +2,8 @@
 //! authorization servers call back on, and the agent tools that discover
 //! and add connectors. They speak in apps and servers, never in sources.
 
+/// The public route vendors deliver webhook events to.
+pub mod app_webhooks;
 /// The authenticated `/connectors` routes.
 pub mod axum_router;
 /// The public routes vendors and authorization servers redirect to or post.

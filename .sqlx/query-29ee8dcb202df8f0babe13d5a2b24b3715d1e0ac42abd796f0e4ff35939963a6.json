@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO app_webhook_endpoints (id, owner, app, vendor_endpoint_id, secret)\n            VALUES ($1, $2, $3, $4, $5)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "29ee8dcb202df8f0babe13d5a2b24b3715d1e0ac42abd796f0e4ff35939963a6"
+}
