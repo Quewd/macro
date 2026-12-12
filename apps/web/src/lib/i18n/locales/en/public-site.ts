@@ -45,7 +45,7 @@ export default {
   listing_words:
     'Up to {{included}} words included. Then +{{price}} per extra {{step}} words.',
   listing_signUpToOrder: 'Sign up to order',
-  listing_orderSoon: 'Ordering on Quewd opens soon',
+  listing_continue: 'Continue',
   listing_description: 'Description',
   listing_rights: 'License rights',
   listing_reviews: 'Reviews',

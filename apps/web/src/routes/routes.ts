@@ -940,6 +940,32 @@ export const externalRoute = defineRoute({
   externalSearch: ['whatsappPairing'],
 });
 
+/** Marketplace orders the person bought or sells. */
+export const ordersRoute = defineRoute({
+  id: 'view-orders',
+  path: 'orders',
+});
+
+/** One order; PayPal returns the buyer here (`?paypal=return|cancel`). */
+export const orderDetailRoute = defineRoute({
+  id: 'view-order',
+  path: 'orders/:orderId',
+  params: z.object({ orderId: z.string().min(1) }),
+  remountKey: ({ orderId }) => orderId,
+  externalSearch: ['paypal', 'token', 'PayerID'],
+});
+
+/** Checkout for a listing's package; it starts a PayPal payment. */
+export const checkoutRoute = defineRoute({
+  id: 'view-checkout',
+  path: 'checkout/:store/:listing',
+  params: z.object({
+    store: z.string().min(1),
+    listing: z.string().min(1),
+  }),
+  externalSearch: ['package', 'words'],
+});
+
 export const bookingLinksRoute = defineRoute({
   info: OPEN_TO_AGENTS,
   id: 'view-booking-links',

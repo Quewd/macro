@@ -1,0 +1,156 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id AS \"id!\", store_slug AS \"store_slug!\", listing_slug AS \"listing_slug!\",\n                title AS \"title!\", package_key AS \"package_key!\", package_title AS \"package_title!\",\n                words, amount_cents AS \"amount_cents!\", currency AS \"currency!\", buyer_user_id,\n                buyer_email, buyer_name AS \"buyer_name!\", seller_user_id, seller_name AS \"seller_name!\",\n                brief AS \"brief!\", status AS \"status!\", delivery_days AS \"delivery_days!\",\n                revisions_allowed AS \"revisions_allowed!\", revisions_used AS \"revisions_used!\",\n                paypal_order_id, due_at, paid_at, created_at AS \"created_at!\"\n            FROM (\n                (SELECT * FROM marketplace_order WHERE buyer_user_id = $1\n                    ORDER BY created_at DESC LIMIT $3)\n                UNION\n                (SELECT * FROM marketplace_order WHERE seller_user_id = $1\n                    ORDER BY created_at DESC LIMIT $3)\n                UNION\n                (SELECT * FROM marketplace_order\n                    WHERE buyer_user_id IS NULL AND lower(buyer_email) = lower($2)\n                    ORDER BY created_at DESC LIMIT $3)\n            ) mine\n            ORDER BY created_at DESC, id DESC\n            LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "store_slug!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "listing_slug!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "title!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "package_key!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "package_title!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "words",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "amount_cents!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 8,
+        "name": "currency!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "buyer_user_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "buyer_email",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "buyer_name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "seller_user_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "seller_name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 14,
+        "name": "brief!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 15,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 16,
+        "name": "delivery_days!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 17,
+        "name": "revisions_allowed!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 18,
+        "name": "revisions_used!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 19,
+        "name": "paypal_order_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 20,
+        "name": "due_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 21,
+        "name": "paid_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 22,
+        "name": "created_at!",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "c39a707a875f9e361244874fca25d0db64aa8e0c12ad493d9663dbe8128b3d06"
+}

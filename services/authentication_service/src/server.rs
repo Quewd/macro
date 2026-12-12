@@ -1012,8 +1012,10 @@ async fn run_server() -> anyhow::Result<()> {
     let paypal = match config.paypal()? {
         Some((credentials, plans)) => {
             tracing::info!("personal plans are billed through PayPal");
+            let paypal_api = crate::outbound::paypal_api::HttpPayPalApi::new(credentials)?;
+            let paypal_orders_api = paypal_api.clone();
             let billing = Arc::new(crate::service::paypal_billing::PayPalBilling::new(
-                crate::outbound::paypal_api::HttpPayPalApi::new(credentials)?,
+                paypal_api,
                 crate::outbound::paypal_store::PgPayPalStore::new(db.clone()),
                 crate::outbound::paypal_store::PgSubscriberAccess {
                     roles: Arc::new(user_roles_and_permissions_service.clone()),
@@ -1047,6 +1049,10 @@ async fn run_server() -> anyhow::Result<()> {
                 }
             });
             Some(crate::api::context::PayPal {
+                orders: Arc::new(crate::service::marketplace_orders::MarketplaceOrders::new(
+                    paypal_orders_api,
+                    crate::outbound::marketplace_order_store::PgOrderStore::new(db.clone()),
+                )),
                 checkout: Arc::new(crate::service::subscription_checkout::CheckoutService::new(
                     billing.clone(),
                 )),

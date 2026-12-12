@@ -409,9 +409,17 @@ pub(crate) type PayPalBillingType = crate::service::paypal_billing::PayPalBillin
     >,
 >;
 
+/// Marketplace orders paid through PayPal Orders, over MacroDB.
+pub(crate) type MarketplaceOrdersType = crate::service::marketplace_orders::MarketplaceOrders<
+    crate::outbound::paypal_api::HttpPayPalApi,
+    crate::outbound::marketplace_order_store::PgOrderStore,
+>;
+
 /// PayPal billing and the checkout policy over it.
 #[derive(Clone)]
 pub(crate) struct PayPal {
+    /// One-time marketplace orders on the same PayPal app.
+    pub orders: Arc<MarketplaceOrdersType>,
     /// Sync, cancel, status, webhook.
     pub billing: Arc<PayPalBillingType>,
     /// Eligibility and checkout, with the same rules as Stripe checkout.

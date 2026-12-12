@@ -15,6 +15,7 @@ use crate::service::paypal_billing::{
     CreatedSubscription, NewSubscription, PayPalApi, WebhookSignature,
 };
 
+mod orders;
 #[cfg(test)]
 mod test;
 
