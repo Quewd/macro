@@ -2,7 +2,7 @@ import {
   QuewdSwirlIcon,
   QuewdWordmark,
 } from '@components/app/sidebar-next/quewd-icons';
-import { onCleanup, onMount } from 'solid-js';
+import { type JSX, onCleanup, onMount, Show } from 'solid-js';
 import { startTumble, stepTumble, tumbleMatrix } from '../core/tumble';
 
 /** Turns the element like a globe, until it unmounts; still under reduced motion. */
@@ -23,11 +23,11 @@ function tumble(element: HTMLElement) {
 }
 
 /**
- * The top of Q.'s own thread: the black wash the title bar fades into, the
- * swirl tumbling slowly in 3D, and Q. close under it. Its actions live in the
- * title bar.
+ * The top of iQ's own thread: the black wash the title bar fades into, the
+ * swirl tumbling slowly in 3D, and iQ close under it. Its actions live in the
+ * title bar. `mark` takes the swirl and word's place (iQ's mascot, named).
  */
-export function QHero() {
+export function QHero(props: { mark?: JSX.Element }) {
   return (
     <section
       data-q-hero=""
@@ -38,22 +38,24 @@ export function QHero() {
         aria-hidden="true"
         class="pointer-events-none absolute inset-x-0 top-0 h-40 bg-linear-to-b from-black/60 to-transparent"
       />
-      <div
-        data-q-swirl=""
-        class="relative flex size-20 items-center justify-center perspective-[400px] touch:size-16"
-      >
+      <Show when={props.mark === undefined} fallback={props.mark}>
         <div
-          ref={(element) => tumble(element)}
-          data-q-swirl-spin=""
-          class="relative transform-3d will-change-transform"
+          data-q-swirl=""
+          class="relative flex size-20 items-center justify-center perspective-[400px] touch:size-16"
         >
-          <QuewdSwirlIcon class="relative size-14 text-(--quewd-brand-cyan) touch:size-11" />
+          <div
+            ref={(element) => tumble(element)}
+            data-q-swirl-spin=""
+            class="relative transform-3d will-change-transform"
+          >
+            <QuewdSwirlIcon class="relative size-14 text-(--quewd-brand-cyan) touch:size-11" />
+          </div>
         </div>
-      </div>
-      <QuewdWordmark
-        word="iQ"
-        class="relative mt-1 text-[28px] touch:text-2xl"
-      />
+        <QuewdWordmark
+          word="iQ"
+          class="relative mt-1 text-[28px] touch:text-2xl"
+        />
+      </Show>
     </section>
   );
 }

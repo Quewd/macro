@@ -31,3 +31,14 @@ it('ignores a broken saved value', () => {
     dispose();
   });
 });
+
+it('redraws every iQ on screen when one of them saves', () => {
+  const { a, b, dispose } = createRoot((dispose) => ({
+    dispose,
+    a: createMascotChoice(() => 'dee'),
+    b: createMascotChoice(() => 'dee'),
+  }));
+  a.update({ character: 'K' });
+  expect(b.mascot().character).toBe('K');
+  dispose();
+});

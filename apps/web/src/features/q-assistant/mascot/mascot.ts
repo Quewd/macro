@@ -118,10 +118,28 @@ export function faceIndex(name: FaceName): number {
 
 export const DEFAULT_MASCOT: Mascot = {
   character: 'W',
-  form: 'full',
+  form: 'head',
   face: 0,
   gear: [],
   animal: 'none',
+};
+
+/**
+ * One click on iQ at the top of its thread grows it: the head, then arms and
+ * legs (the file's hands + feet), then the full body, then back to the head.
+ */
+export function nextForm(form: MascotForm): MascotForm {
+  if (form === 'head') return 'tuck';
+  if (form === 'tuck') return 'full';
+  return 'head';
+}
+
+/** A frame around each form, in the file's coordinates, for a tight fit. */
+export const FORM_FRAMES: Record<MascotForm, string> = {
+  head: '36 72 128 136',
+  tuck: '20 70 160 160',
+  full: '10 -40 180 280',
+  float: '-10 0 220 230',
 };
 
 /** Which head family and face material each character uses, as in the file. */

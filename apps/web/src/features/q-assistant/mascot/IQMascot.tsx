@@ -26,7 +26,7 @@ const motion = (origin: string, name: string, seconds: number, delay = 0) =>
   }) as JSX.CSSProperties;
 
 /** The head and everything worn on it, as the file stacks them. */
-function Head(props: { mascot: Mascot; face: number }) {
+function Head(props: { mascot: Mascot; face: number; alive?: boolean }) {
   const refs = () => mascotRefs(props.mascot, props.face);
   const has = (gear: Mascot['gear'][number]) =>
     props.mascot.gear.includes(gear);
@@ -41,11 +41,13 @@ function Head(props: { mascot: Mascot; face: number }) {
       </Show>
       <use href={refs().head} />
       <use href={refs().animalFront} />
-      <use
-        href={refs().face}
-        data-iq-face={props.face}
-        transform="translate(45.24 5.43) scale(1.095)"
-      />
+      <g data-iq-blink={props.alive ? '' : undefined}>
+        <use
+          href={refs().face}
+          data-iq-face={props.face}
+          transform="translate(45.24 5.43) scale(1.095)"
+        />
+      </g>
       <Show when={has('phones')}>
         <use href="#acc_phones" />
       </Show>
@@ -101,6 +103,8 @@ export function IQMascot(props: {
   class?: string;
   /** The file's preview frame; a tighter one crops to the head. */
   viewBox?: string;
+  /** Always living: blinks and looks around between reactions. */
+  alive?: boolean;
 }) {
   onMount(() => void addMascotParts());
   const face = () => props.face ?? props.mascot.face;
@@ -126,7 +130,9 @@ export function IQMascot(props: {
       <Show when={form() === 'head'}>
         <g style={motion('100px 160px', 'eHover', 2.4)}>
           <g transform="translate(0 110)">
-            <Head mascot={props.mascot} face={face()} />
+            <g data-iq-look={props.alive ? '' : undefined}>
+              <Head mascot={props.mascot} face={face()} alive={props.alive} />
+            </g>
           </g>
         </g>
       </Show>
@@ -134,7 +140,9 @@ export function IQMascot(props: {
         <use href={refs().shoe} transform="translate(82 214) scale(-1 1)" />
         <use href={refs().shoe} transform="translate(120 214)" />
         <g transform="translate(0 110)">
-          <Head mascot={props.mascot} face={face()} />
+          <g data-iq-look={props.alive ? '' : undefined}>
+            <Head mascot={props.mascot} face={face()} alive={props.alive} />
+          </g>
         </g>
         <use href="#g14fist" transform="translate(48 172) rotate(160)" />
         <use href="#g14thumb" transform="translate(152 170) rotate(-8)" />
@@ -142,7 +150,9 @@ export function IQMascot(props: {
       <Show when={form() === 'float'}>
         <g style={motion('100px 100px', 'fBob', 2.4)}>
           <g transform="translate(0 34)">
-            <Head mascot={props.mascot} face={face()} />
+            <g data-iq-look={props.alive ? '' : undefined}>
+              <Head mascot={props.mascot} face={face()} alive={props.alive} />
+            </g>
           </g>
         </g>
         <g style={motion('30px 130px', 'fBob', 2.4, -0.6)}>
@@ -182,7 +192,9 @@ export function IQMascot(props: {
             <use href="#g14thumb" transform="translate(152 80) rotate(-8)" />
           </g>
           <g style={motion('100px 94px', 'mTilt', 2.6)}>
-            <Head mascot={props.mascot} face={face()} />
+            <g data-iq-look={props.alive ? '' : undefined}>
+              <Head mascot={props.mascot} face={face()} alive={props.alive} />
+            </g>
           </g>
         </g>
       </Show>

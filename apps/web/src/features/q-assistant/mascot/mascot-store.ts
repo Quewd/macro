@@ -16,9 +16,11 @@ function read(userId: string | undefined): Mascot {
   }
 }
 
+/** Bumped on every save, so every iQ on screen redraws the new pick. */
+const [version, setVersion] = createSignal(0);
+
 /** The signed-in person's iQ: what they picked, saved under their id. */
 export function createMascotChoice(userId: Accessor<string | undefined>) {
-  const [version, setVersion] = createSignal(0);
   const mascot = createMemo(() => {
     version();
     return read(userId());

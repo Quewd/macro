@@ -35,3 +35,30 @@
 [data-iq-face-tile] {
   background: #07121c;
 }
+/* Alive at the top of iQ's thread: Eric's blink (mBlink) on the face, and a
+   slow look around with the head. */
+@keyframes iqLook {
+  0%,
+  30%,
+  100% {
+    transform: rotate(0deg) translateX(0);
+  }
+  38%,
+  52% {
+    transform: rotate(-6deg) translateX(-2px);
+  }
+  62%,
+  78% {
+    transform: rotate(6deg) translateX(2px);
+  }
+}
+[data-iq-blink] {
+  transform-box: fill-box;
+  transform-origin: 50% 40%;
+  animation: mBlink 4.2s infinite;
+}
+[data-iq-look] {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: iqLook 9s ease-in-out infinite;
+}
