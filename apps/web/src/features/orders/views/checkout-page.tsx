@@ -10,7 +10,8 @@ import { Button } from '@ui/components/Button';
 import { Tabs } from '@ui/components/Tabs';
 import { TextField } from '@ui/components/TextField';
 import { createMemo, createResource, createSignal, Show } from 'solid-js';
-import { formatMoney, priceCents } from '../core/orders-model';
+import { money } from '../components/order-parts';
+import { priceCents } from '../core/orders-model';
 import { useCheckoutMutation } from '../queries/orders';
 
 /**
@@ -140,7 +141,7 @@ export function CheckoutPage(props: {
                         {t('orders.checkout_wordsHint', {
                           included: pricing().includedWords,
                           step: pricing().wordsPerIncrement,
-                          price: formatMoney(
+                          price: money(
                             pricing().pricePerIncrementCents,
                             currency()
                           ),
@@ -168,7 +169,7 @@ export function CheckoutPage(props: {
                     class="font-semibold text-ink text-xl tabular-nums"
                     data-testid="checkout-total"
                   >
-                    {formatMoney(total(), currency())}
+                    {money(total(), currency())}
                   </span>
                 </div>
                 <Button

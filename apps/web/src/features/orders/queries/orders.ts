@@ -48,6 +48,11 @@ export const ordersApi = {
       `/user/orders/${encodeURIComponent(id)}/pay`,
       {}
     ),
+  resume: (id: string) =>
+    post<{ approveUrl: string }>(
+      `/user/orders/${encodeURIComponent(id)}/resume`,
+      {}
+    ),
   message: (id: string, body: string) =>
     post<OrderDetail>(`/user/orders/${encodeURIComponent(id)}/messages`, {
       body,
@@ -121,5 +126,12 @@ export function usePayMutation() {
         }),
         queryClient.invalidateQueries({ queryKey: orderKeys.list.queryKey }),
       ]),
+  }));
+}
+
+/** An unpaid order: PayPal's page to finish paying. */
+export function useResumeMutation() {
+  return useMutation(() => ({
+    mutationFn: (id: string) => throwOnErr(() => ordersApi.resume(id)),
   }));
 }

@@ -39,6 +39,7 @@ import {
   useOrderQuery,
   useOrderStepMutation,
   usePayMutation,
+  useResumeMutation,
 } from '../queries/orders';
 
 const can = (order: OrderDetail, action: OrderAction) =>
@@ -351,14 +352,38 @@ function Deliveries(props: { order: OrderDetail }) {
 }
 
 function PayBanner(props: { order: OrderDetail; returned: boolean }) {
+  const resume = useResumeMutation();
+  const payNow = async () => {
+    const result = await catchToResult(() =>
+      resume.mutateAsync(props.order.id)
+    );
+    if (result.isErr()) {
+      toast.alert(t('orders.pay_unavailable'));
+      return;
+    }
+    window.location.assign(result.value.approveUrl);
+  };
   return (
     <Show when={props.order.status === 'awaiting_payment'}>
-      <p
-        class="rounded-xl border border-edge-muted bg-panel px-4 py-3 text-ink-muted text-sm"
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-edge-muted bg-panel px-4 py-3"
         data-testid="order-pay-banner"
       >
-        {props.returned ? t('orders.pay_waiting') : t('orders.checkout_note')}
-      </p>
+        <p class="text-ink-muted text-sm">
+          {props.returned ? t('orders.pay_waiting') : t('orders.checkout_note')}
+        </p>
+        <Show when={props.order.role === 'buyer' && !props.returned}>
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={resume.isPending}
+            onClick={() => fireAndForget(payNow(), 'orders.pay-resume')}
+            data-testid="order-pay-now"
+          >
+            {t('orders.payNow')}
+          </Button>
+        </Show>
+      </div>
     </Show>
   );
 }

@@ -25,6 +25,10 @@ struct FakeApi {
     captures: Mutex<Vec<(String, String)>>,
     /// What a capture takes (defaults to the order's amount).
     capture_cents: Mutex<Option<i64>>,
+    /// The status a capture gets (defaults to COMPLETED).
+    capture_status: Mutex<Option<&'static str>>,
+    /// PayPal refuses to create orders.
+    create_fails: bool,
     signature_valid: bool,
 }
 
@@ -40,6 +44,9 @@ impl PayPalOrdersApi for std::sync::Arc<FakeApi> {
     type Error = FakeError;
 
     async fn create_order(&self, request: &NewPayPalOrder) -> Result<CreatedPayPalOrder, FakeError> {
+        if self.create_fails {
+            return Err(FakeError);
+        }
         let id = format!("PP{}", self.created.lock().unwrap().len() + 1);
         self.created.lock().unwrap().push(request.clone());
         self.orders.lock().unwrap().insert(
@@ -51,6 +58,7 @@ impl PayPalOrdersApi for std::sync::Arc<FakeApi> {
                 amount_cents: request.amount_cents,
                 currency: request.currency.clone(),
                 captures: Vec::new(),
+                approve_url: Some(format!("https://www.sandbox.paypal.com/checkoutnow?token={id}")),
             },
         );
         Ok(CreatedPayPalOrder {
@@ -71,10 +79,14 @@ impl PayPalOrdersApi for std::sync::Arc<FakeApi> {
         let mut orders = self.orders.lock().unwrap();
         let order = orders.get_mut(id).ok_or(FakeError)?;
         if order.status == PayPalOrderStatus::Approved {
-            order.status = PayPalOrderStatus::Completed;
+            let status = self.capture_status.lock().unwrap().unwrap_or("COMPLETED");
+            if status == "COMPLETED" {
+                order.status = PayPalOrderStatus::Completed;
+            }
+            order.approve_url = None;
             order.captures.push(CaptureFacts {
                 id: format!("CAP-{id}"),
-                status: "COMPLETED".into(),
+                status: status.into(),
                 amount_cents: self
                     .capture_cents
                     .lock()
@@ -162,7 +174,9 @@ impl OrderStore for std::sync::Arc<FakeStore> {
     async fn mark_paid(&self, id: Uuid, capture: &str, now: DateTime<Utc>) -> Result<bool, FakeError> {
         let mut orders = self.orders.lock().unwrap();
         let order = orders.get_mut(&id).ok_or(FakeError)?;
-        if order.status != OrderStatus::AwaitingPayment {
+        if !matches!(order.status, OrderStatus::AwaitingPayment | OrderStatus::Canceled)
+            || self.paid.lock().unwrap().iter().any(|(paid, _)| *paid == id)
+        {
             return Ok(false);
         }
         order.status = OrderStatus::InProgress;
@@ -449,6 +463,78 @@ async fn an_approved_order_is_never_cancelled() {
         .await
         .unwrap();
     assert_eq!(detail.view.order.status, OrderStatus::Canceled);
+}
+
+#[tokio::test]
+async fn a_pending_capture_is_never_cancelled_or_marked_paid() {
+    let (orders, api, store) = service();
+    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    api.approve("PP1");
+    *api.capture_status.lock().unwrap() = Some("PENDING");
+    assert!(matches!(
+        orders
+            .close(BUYER, started.order_id, Action::Cancel, now())
+            .await,
+        Err(OrderError::Conflict)
+    ));
+    assert!(matches!(
+        orders.resume(BUYER, started.order_id, now()).await,
+        Err(OrderError::Conflict)
+    ));
+    assert_eq!(
+        store.orders.lock().unwrap()[&started.order_id].status,
+        OrderStatus::AwaitingPayment
+    );
+    assert!(store.paid.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn a_capture_that_lands_after_a_cancel_still_pays_the_order() {
+    let (orders, api, store) = service();
+    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    api.approve("PP1");
+    let read = store.orders.lock().unwrap()[&started.order_id].clone();
+    // The cancel's write lands between this settle's read and its mark.
+    store.orders.lock().unwrap().get_mut(&started.order_id).unwrap().status = OrderStatus::Canceled;
+    let settled = orders.settle(&read, now()).await.unwrap();
+    assert_eq!(settled.status, OrderStatus::InProgress);
+    assert_eq!(store.paid.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn an_unpaid_order_resumes_at_paypal_until_it_is_paid() {
+    let (orders, api, _) = service();
+    let started = orders.checkout(BUYER, &request(0), ORIGIN, now()).await.unwrap();
+    assert_eq!(
+        orders.resume(BUYER, started.order_id, now()).await.unwrap(),
+        started.approve_url
+    );
+    assert!(matches!(
+        orders.resume(SELLER, started.order_id, now()).await,
+        Err(OrderError::Refused(StepRefused::WrongParty))
+    ));
+    api.approve("PP1");
+    assert!(matches!(
+        orders.resume(BUYER, started.order_id, now()).await,
+        Err(OrderError::Conflict)
+    ));
+}
+
+#[tokio::test]
+async fn a_checkout_paypal_refuses_leaves_no_order_waiting() {
+    let api = std::sync::Arc::new(FakeApi {
+        create_fails: true,
+        signature_valid: true,
+        ..FakeApi::default()
+    });
+    let store = std::sync::Arc::new(FakeStore::default());
+    let orders: Service = MarketplaceOrders::new(api, store.clone());
+    assert!(matches!(
+        orders.checkout(BUYER, &request(0), ORIGIN, now()).await,
+        Err(OrderError::Upstream(_))
+    ));
+    let statuses: Vec<_> = store.orders.lock().unwrap().values().map(|order| order.status).collect();
+    assert_eq!(statuses, vec![OrderStatus::Canceled]);
 }
 
 #[tokio::test]

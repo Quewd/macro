@@ -153,6 +153,7 @@ fn facts(capture_status: &str, amount: i64) -> PayPalOrderFacts {
             amount_cents: amount,
             currency: "USD".into(),
         }],
+        approve_url: None,
     }
 }
 

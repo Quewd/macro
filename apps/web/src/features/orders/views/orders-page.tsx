@@ -76,7 +76,7 @@ export function OrdersPage() {
                 </For>
               </div>
             </Match>
-            <Match when={orders.isError && sorted().length === 0}>
+            <Match when={!orders.data}>
               <p class="text-ink-muted text-sm">{t('orders.loadFailed')}</p>
             </Match>
             <Match when={sorted().length === 0}>

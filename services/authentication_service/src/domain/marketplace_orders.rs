@@ -351,6 +351,17 @@ pub struct PayPalOrderFacts {
     pub currency: String,
     /// Its captures.
     pub captures: Vec<CaptureFacts>,
+    /// Where the buyer approves it, while PayPal still offers that.
+    pub approve_url: Option<String>,
+}
+
+impl PayPalOrderFacts {
+    /// Whether PayPal holds or has taken the buyer's money for it: a
+    /// capture in any state (a PENDING one settles later), or a completed
+    /// order. Such an order is never cancelled here.
+    pub fn money_taken(&self) -> bool {
+        self.status == PayPalOrderStatus::Completed || !self.captures.is_empty()
+    }
 }
 
 /// The order a capture is checked against.

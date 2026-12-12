@@ -39,7 +39,8 @@ export default {
   pay_canceled: 'Payment canceled. Nothing was charged.',
   pay_waiting: 'Waiting for PayPal to confirm your payment.',
   pay_failed: 'We couldn’t confirm the payment yet. Refresh in a minute.',
-  pay_done: 'Paid. Your order has started.',
+  pay_unavailable:
+    'PayPal can’t take this payment anymore. Start again from the listing.',
   brief: 'Brief',
   messages: 'Messages',
   noMessages: 'No messages yet',
@@ -59,10 +60,6 @@ export default {
   cancel: 'Cancel order',
   payNow: 'Pay with PayPal',
   actionFailed: 'That didn’t go through. Try again.',
-  openFile: 'Open',
   fileUnavailable: 'File not available',
-  buyer: 'Buyer',
-  seller: 'Seller',
   you: 'You',
-  continue: 'Continue',
 };

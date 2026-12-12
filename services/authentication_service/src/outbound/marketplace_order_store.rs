@@ -252,7 +252,8 @@ impl OrderStore for PgOrderStore {
             SET status = 'in_progress', paypal_capture_id = $2, paid_at = $3::timestamptz,
                 due_at = $3::timestamptz + make_interval(days => delivery_days),
                 updated_at = $3::timestamptz
-            WHERE id = $1 AND status = 'awaiting_payment'"#,
+            WHERE id = $1 AND status IN ('awaiting_payment', 'canceled')
+                AND paypal_capture_id IS NULL"#,
             id,
             capture_id,
             now,

@@ -118,6 +118,25 @@ async fn an_order_is_marked_paid_once(pool: PgPool) {
 }
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_capture_wins_over_a_cancel_that_raced_it(pool: PgPool) {
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    let store = PgOrderStore::new(pool.clone());
+    store.insert(&order(10)).await.unwrap();
+    store.set_paypal_order(Uuid::from_u128(10), "PP1").await.unwrap();
+    assert!(
+        store
+            .set_status(Uuid::from_u128(10), OrderStatus::AwaitingPayment, OrderStatus::Canceled, now())
+            .await
+            .unwrap()
+    );
+    assert!(store.mark_paid(Uuid::from_u128(10), "CAP1", now()).await.unwrap());
+    assert!(!store.mark_paid(Uuid::from_u128(10), "CAP2", now()).await.unwrap());
+    let read = store.by_paypal_order("PP1").await.unwrap().unwrap();
+    assert_eq!(read.status, OrderStatus::InProgress);
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn the_database_refuses_a_paid_status_without_a_capture(pool: PgPool) {
     account(&pool, BUYER, 1).await;
     account(&pool, SELLER, 2).await;

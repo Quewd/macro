@@ -298,7 +298,9 @@ pub trait OrderStore: Send + Sync + 'static {
         &self,
         paypal_order_id: &str,
     ) -> impl Future<Output = Result<Option<Order>, Self::Error>> + Send;
-    /// Mark paid: only from `awaiting_payment`. `false` when it was not.
+    /// Mark paid, once: from `awaiting_payment`, or from `canceled` when a
+    /// cancel raced a capture PayPal completed (the money wins). `false`
+    /// when it was already paid.
     fn mark_paid(
         &self,
         id: Uuid,
@@ -398,6 +400,17 @@ pub struct CheckoutRequest {
     /// What the buyer wants.
     #[serde(default)]
     pub brief: String,
+}
+
+/// What settling an order with PayPal found.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Settled {
+    /// The order's status afterwards.
+    status: OrderStatus,
+    /// PayPal holds or took the buyer's money.
+    money_taken: bool,
+    /// PayPal's approval page while the order is unpaid.
+    approve_url: Option<String>,
 }
 
 /// A started checkout.
@@ -571,8 +584,19 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
                 return_url: format!("{page}?paypal=return"),
                 cancel_url: format!("{page}?paypal=cancel"),
             })
-            .await
-            .map_err(upstream)?;
+            .await;
+        let created = match created {
+            Ok(created) => created,
+            Err(error) => {
+                // No PayPal order exists: close ours so it never waits for a
+                // payment that cannot come.
+                self.store
+                    .set_status(order.id, OrderStatus::AwaitingPayment, OrderStatus::Canceled, now)
+                    .await
+                    .map_err(internal)?;
+                return Err(upstream(error));
+            }
+        };
         self.store
             .set_paypal_order(order.id, &created.id)
             .await
@@ -584,16 +608,21 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
     }
 
     /// Read the order's PayPal order, capture it when approved, and mark the
-    /// order paid when the capture proves it. Returns the order's status.
-    async fn settle(&self, order: &Order, now: DateTime<Utc>) -> Result<OrderStatus, OrderError> {
+    /// order paid when the capture proves it.
+    async fn settle(&self, order: &Order, now: DateTime<Utc>) -> Result<Settled, OrderError> {
+        let unchanged = Settled {
+            status: order.status,
+            money_taken: false,
+            approve_url: None,
+        };
         if order.status != OrderStatus::AwaitingPayment {
-            return Ok(order.status);
+            return Ok(unchanged);
         }
         let Some(paypal_order_id) = order.paypal_order_id.as_deref() else {
-            return Ok(order.status);
+            return Ok(unchanged);
         };
         let Some(mut facts) = self.api.order(paypal_order_id).await.map_err(upstream)? else {
-            return Ok(order.status);
+            return Ok(unchanged);
         };
         if facts.status == PayPalOrderStatus::Approved {
             facts = self
@@ -609,6 +638,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             amount_cents: order.amount_cents,
             currency: &order.currency,
         };
+        let money_taken = facts.money_taken();
         match marketplace_orders::paid_capture(&expected, &facts) {
             Ok(capture) => {
                 if self
@@ -619,9 +649,25 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
                 {
                     tracing::info!(order_id = %order.id, "marketplace order paid");
                 }
-                Ok(OrderStatus::InProgress)
+                // Paid now, or by a racing return or webhook: report what
+                // the order really is.
+                let status = self
+                    .store
+                    .order(order.id)
+                    .await
+                    .map_err(internal)?
+                    .map_or(OrderStatus::InProgress, |stored| stored.status);
+                Ok(Settled {
+                    status,
+                    money_taken,
+                    approve_url: None,
+                })
             }
-            Err(NotPaid::NotCaptured) => Ok(order.status),
+            Err(NotPaid::NotCaptured) => Ok(Settled {
+                status: order.status,
+                money_taken,
+                approve_url: facts.approve_url.clone(),
+            }),
             Err(refusal) => {
                 tracing::error!(order_id = %order.id, refusal = %refusal, "paypal order does not match the stored order; not marked paid");
                 Err(OrderError::Invalid("PayPal's payment does not match this order"))
@@ -646,7 +692,26 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
                 StepRefused::WrongStatus => Ok(()),
                 other => Err(other),
             })?;
-        self.settle(&order, now).await
+        Ok(self.settle(&order, now).await?.status)
+    }
+
+    /// PayPal's approval page for an unpaid order, so the buyer can finish
+    /// paying later. `Conflict` when it is paid, being paid, or PayPal no
+    /// longer offers the page (start a new checkout).
+    #[tracing::instrument(name = "orders.resume", skip_all, fields(order_id = %id), err)]
+    pub async fn resume(
+        &self,
+        caller: &str,
+        id: Uuid,
+        now: DateTime<Utc>,
+    ) -> Result<String, OrderError> {
+        let (order, role) = self.mine(caller, id).await?;
+        marketplace_orders::step(order.state(), role, Action::Pay)?;
+        let settled = self.settle(&order, now).await?;
+        if settled.status != OrderStatus::AwaitingPayment || settled.money_taken {
+            return Err(OrderError::Conflict);
+        }
+        settled.approve_url.ok_or(OrderError::Conflict)
     }
 
     /// A verified PayPal webhook about a one-time order.
@@ -897,10 +962,11 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         let to = marketplace_orders::step(order.state(), role, action)?;
         // A buyer who already approved (or paid) at PayPal is charged: settle
         // first, so a paid order is never cancelled.
-        if action == Action::Cancel
-            && self.settle(&order, now).await? != OrderStatus::AwaitingPayment
-        {
-            return Err(OrderError::Conflict);
+        if action == Action::Cancel {
+            let settled = self.settle(&order, now).await?;
+            if settled.status != OrderStatus::AwaitingPayment || settled.money_taken {
+                return Err(OrderError::Conflict);
+            }
         }
         if !self
             .store

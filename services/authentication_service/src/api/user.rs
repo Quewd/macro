@@ -92,6 +92,7 @@ fn router_with_auth(state: ApiContext) -> Router<ApiContext> {
         .route("/orders", get(orders::list).post(orders::checkout))
         .route("/orders/{id}", get(orders::get))
         .route("/orders/{id}/pay", post(orders::pay))
+        .route("/orders/{id}/resume", post(orders::resume))
         .route("/orders/{id}/messages", post(orders::message))
         .route("/orders/{id}/deliveries", post(orders::deliver))
         .route("/orders/{id}/revisions", post(orders::revision))

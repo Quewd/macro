@@ -29,8 +29,8 @@ describe('priceCents', () => {
 
 describe('formatMoney', () => {
   it('drops zero cents', () => {
-    expect(formatMoney(40_000)).toBe('$400');
-    expect(formatMoney(1_250)).toBe('$12.50');
+    expect(formatMoney(40_000, 'USD', 'en-US')).toBe('$400');
+    expect(formatMoney(1_250, 'USD', 'en-US')).toBe('$12.50');
   });
 });
 

@@ -51,6 +51,9 @@ pub(crate) async fn handler(
         {
             Ok(()) => StatusCode::OK.into_response(),
             Err(OrderError::InvalidSignature) => StatusCode::BAD_REQUEST.into_response(),
+            // A payment that does not match its order is logged where it is
+            // found; redelivering would not change it.
+            Err(OrderError::Invalid(_)) => StatusCode::OK.into_response(),
             Err(error) => {
                 tracing::error!(error = ?error, "paypal order webhook failed; paypal will redeliver");
                 StatusCode::SERVICE_UNAVAILABLE.into_response()

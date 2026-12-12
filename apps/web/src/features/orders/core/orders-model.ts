@@ -113,9 +113,13 @@ export function countWords(text: string): number {
   return trimmed ? trimmed.split(/\s+/u).length : 0;
 }
 
-/** `$1,234.50` (whole dollars without cents). */
-export function formatMoney(cents: number, currency = 'USD'): string {
-  return new Intl.NumberFormat('en-US', {
+/** `$1,234.50` in `locale` (whole amounts without cents). */
+export function formatMoney(
+  cents: number,
+  currency: string,
+  locale: string
+): string {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,

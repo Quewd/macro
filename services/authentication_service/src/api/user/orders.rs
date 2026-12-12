@@ -162,6 +162,31 @@ pub(crate) async fn pay(
     Ok(Json(PayResponse { status }))
 }
 
+/// PayPal's page for finishing an unpaid order.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResumeResponse {
+    /// PayPal's approval page.
+    pub approve_url: String,
+}
+
+/// The buyer finishes paying an unpaid order at PayPal.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn resume(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<ResumeResponse>, OrderError> {
+    let approve_url = orders(&ctx)?
+        .resume(
+            user.authorization.user.macro_user_id.as_ref(),
+            id,
+            chrono::Utc::now(),
+        )
+        .await?;
+    Ok(Json(ResumeResponse { approve_url }))
+}
+
 /// A message or note.
 #[derive(Debug, Deserialize)]
 pub struct TextBody {

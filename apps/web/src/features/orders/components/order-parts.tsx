@@ -54,5 +54,9 @@ export function counterparty(order: OrderView): string {
     : t('orders.for', { name: order.buyerName });
 }
 
+/** An amount in the reader's locale. */
+export const money = (cents: number, currency: string) =>
+  formatMoney(cents, currency, formatLocale());
+
 export const orderPrice = (order: OrderView) =>
-  formatMoney(order.amountCents, order.currency);
+  money(order.amountCents, order.currency);

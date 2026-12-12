@@ -97,6 +97,7 @@ fn facts(response: OrderResponse) -> Result<PayPalOrderFacts, PayPalApiError> {
         amount_cents,
         currency,
         captures,
+        approve_url: approve_url(&response.links).ok(),
     })
 }
 
