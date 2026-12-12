@@ -7,13 +7,15 @@ import CaretDownIcon from '@phosphor/caret-down.svg';
 import CaretLeftIcon from '@phosphor/caret-left.svg';
 import CaretRightIcon from '@phosphor/caret-right.svg';
 import StarIcon from '@phosphor-fill/star-fill.svg';
+import { A } from '@solidjs/router';
 import { Button } from '@ui/components/Button';
 import { For, type JSXElement, Show } from 'solid-js';
 import { exploreItemKey, needsAccount } from '../core/explore-access';
-import type {
-  OfferPoster,
-  PortfolioTile,
-  TopRowTile,
+import {
+  isSitePath,
+  type OfferPoster,
+  type PortfolioTile,
+  type TopRowTile,
 } from '../core/explore-model';
 import {
   CLIENT_LOGOS,
@@ -27,8 +29,10 @@ import { useExploreAccess } from '../explore-access-context';
 import { LoopVideo } from './loop-video';
 
 /**
- * Opens a live quewd.com page in a new tab, or the system browser in the app.
- * On the public landing, a page that needs an account opens Sign up instead.
+ * Opens one of V2's own public pages (portfolio, service listings) in place,
+ * or a live quewd.com page V2 does not have yet in a new tab (the system
+ * browser in the app). On the public landing, a page that needs an account
+ * opens Sign up instead.
  */
 export function LiveLink(props: {
   href: string;
@@ -51,36 +55,51 @@ export function LiveLink(props: {
     return true;
   };
   return (
-    <a
-      href={props.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      class={props.class}
-      aria-label={props.label}
-      data-testid={props.testId}
-      data-explore-href={props.href}
-      onAuxClick={(event) => {
-        // A middle click on an item that needs an account opens Sign up too.
-        if (event.button === 1 && gate(event)) event.preventDefault();
-      }}
-      onClick={(event) => {
-        if (gate(event)) {
-          event.preventDefault();
-          return;
-        }
-        if (
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.button !== 0
-        )
-          return;
-        event.preventDefault();
-        openExternalUrl(props.href);
-      }}
+    <Show
+      when={!isSitePath(props.href)}
+      fallback={
+        <A
+          href={props.href}
+          class={props.class}
+          aria-label={props.label}
+          data-testid={props.testId}
+          data-explore-href={props.href}
+        >
+          {props.children}
+        </A>
+      }
     >
-      {props.children}
-    </a>
+      <a
+        href={props.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class={props.class}
+        aria-label={props.label}
+        data-testid={props.testId}
+        data-explore-href={props.href}
+        onAuxClick={(event) => {
+          // A middle click on an item that needs an account opens Sign up too.
+          if (event.button === 1 && gate(event)) event.preventDefault();
+        }}
+        onClick={(event) => {
+          if (gate(event)) {
+            event.preventDefault();
+            return;
+          }
+          if (
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.button !== 0
+          )
+            return;
+          event.preventDefault();
+          openExternalUrl(props.href);
+        }}
+      >
+        {props.children}
+      </a>
+    </Show>
   );
 }
 

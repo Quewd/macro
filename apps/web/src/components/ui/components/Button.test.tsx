@@ -135,4 +135,12 @@ describe('brand finish', () => {
     expect(classes).toContain('quewd-send-blue');
     expect(classes).not.toContain('button-elevated');
   });
+
+  it('paints blue on any variant, not only accent and primary', () => {
+    for (const variant of ['secondary', 'ghost', 'outline'] as const) {
+      const classes = buttonClasses({ variant, finish: 'brand' }).split(' ');
+      expect(classes).toContain('quewd-glass-blue');
+      expect(classes).toContain('quewd-send-blue');
+    }
+  });
 });

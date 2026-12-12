@@ -1,7 +1,10 @@
+import { openAgentComposer } from '@app/features/agents-view/primitives/open-composer';
 import { t } from '@app/lib/i18n';
+import { globalSplitManager } from '@app/signal/splitLayout';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
 import PlanetIcon from '@phosphor/planet.svg';
+import { useNavigate } from '@solidjs/router';
 import { useQuery } from '@tanstack/solid-query';
 import { EmptyStatePanel } from '@ui';
 import { For, Match, onMount, Suspense, Switch } from 'solid-js';
@@ -24,14 +27,22 @@ import {
   parseExploreItemKey,
   takeExploreReturn,
 } from '../core/explore-access';
-import { useExploreAccess } from '../explore-access-context';
+import {
+  type ExploreAccess,
+  useExploreAccess,
+} from '../explore-access-context';
 import '../explore.css';
 import {
   type ExploreContent,
   groupViewAllHref,
+  isSitePath,
   liveHref,
+  STUDIO_HREF,
 } from '../core/explore-model';
 import { exploreQueryOptions } from '../queries/explore-query';
+
+/** The composer's item key: after Sign up, Explore returns to the composer. */
+const GENERATE_KEY = 'generate';
 
 /**
  * Explore's page: quewd.com's Explore home, video-first, from the live public
@@ -41,16 +52,32 @@ import { exploreQueryOptions } from '../queries/explore-query';
 export function ExploreView() {
   const query = useQuery(() => exploreQueryOptions());
   const access = useExploreAccess();
-  // A visitor sent to Sign up from an item comes back to that item.
-  const returnTo = takeExploreReturn();
+  const returnTo = exploreReturnFor(access);
   let page!: HTMLDivElement;
-  /** A live quewd.com page; on the public landing, Sign up first when it needs an account. */
+  const navigate = useNavigate();
+  /**
+   * One of V2's own pages opens in place; a live quewd.com page in a new tab.
+   * On the public landing, Sign up first when the page needs an account.
+   */
   const openLive = (href: string) => {
     if (access.requireAccount && needsAccount(href)) {
       access.requireAccount(exploreItemKey(href, 0));
       return;
     }
-    openExternalUrl(href);
+    if (isSitePath(href)) navigate(href);
+    else openExternalUrl(href);
+  };
+  /**
+   * The composer's Generate: signed in, the prompt opens iQ's new-chat
+   * composer (the app's own composer) as a draft; signed out, Sign up first.
+   */
+  const generate = (prompt: string) => {
+    if (access.requireAccount) {
+      access.requireAccount(exploreItemKey(GENERATE_KEY, 0));
+      return;
+    }
+    const manager = globalSplitManager();
+    if (manager) openAgentComposer(manager, false, { draft: prompt });
   };
   return (
     <div
@@ -59,10 +86,8 @@ export function ExploreView() {
       data-explore-scroll=""
     >
       <ExploreHero
-        onGenerate={(prompt) =>
-          openLive(liveHref(`/studio?prompt=${encodeURIComponent(prompt)}`))
-        }
-        onRecreate={() => openLive(liveHref('/studio'))}
+        onGenerate={generate}
+        onRecreate={() => openLive(STUDIO_HREF)}
         onMore={() =>
           page
             .querySelector('[data-testid="explore-portfolio-shorts"]')
@@ -105,6 +130,14 @@ export function ExploreView() {
       </Suspense>
     </div>
   );
+}
+
+/**
+ * The item a visitor picked before signing up, taken once signed in. The
+ * public landing never takes it: Back from Sign up must not use it up.
+ */
+export function exploreReturnFor(access: ExploreAccess): string | null {
+  return access.requireAccount ? null : takeExploreReturn();
 }
 
 /** Scrolls to and focuses the item a visitor picked before signing up. */
@@ -153,7 +186,7 @@ function ExploreHome(props: {
         ads={props.content.shorts.slice(0, 10)}
         vsl={props.content.content[0]}
         thanks={props.content.shorts[10]}
-        href={liveHref('/services/reelroom/funnel-package')}
+        href="/services/reelroom/funnel-package"
       />
       <ExploreCustom messageHref={liveHref('/messages')} />
       <ExploreMore href={liveHref('/explore/everything')} />

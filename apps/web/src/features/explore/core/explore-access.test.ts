@@ -66,3 +66,16 @@ describe('explore return', () => {
     expect(takeExploreReturn()).toBeNull();
   });
 });
+
+describe('V2 public pages', () => {
+  it.each([
+    '/portfolio?video=a&group=shorts',
+    '/p/someone',
+    '/services/reelroom/actors-offer',
+    '/services/reelroom/create-a-professional-social-media-ad-video',
+    '/auth/verify',
+    '/auth/reset-password',
+  ])('opens %s without an account', (path) => {
+    expect(needsAccount(path)).toBe(false);
+  });
+});

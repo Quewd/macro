@@ -174,7 +174,9 @@ export type ButtonClassOptions = {
 
 function buttonFinishClasses(variant: ButtonVariant, finish?: ButtonFinish) {
   if (finish === 'island') return undefined;
-  if (finish === 'brand') return 'quewd-send-blue border-0';
+  // The blue paint needs both classes (index.css .quewd-glass-blue.quewd-send-blue),
+  // whatever the variant.
+  if (finish === 'brand') return 'quewd-glass-blue quewd-send-blue border-0';
   if (finish === 'key') return 'quewd-glass-blue quewd-key border-0';
   if (finish === 'key-brand')
     return 'quewd-glass-blue quewd-send-blue quewd-key quewd-key-brand border-0';

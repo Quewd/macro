@@ -2,8 +2,8 @@
  * @vitest-environment jsdom
  */
 import { describe, expect, it, vi } from 'vitest';
-import { exploreItemKey } from '../core/explore-access';
-import { revealExploreItem } from './explore-home';
+import { exploreItemKey, parkExploreReturn } from '../core/explore-access';
+import { exploreReturnFor, revealExploreItem } from './explore-home';
 
 const STUDIO = 'https://quewd.com/studio';
 
@@ -35,5 +35,18 @@ describe('revealExploreItem', () => {
   it('does nothing when the item is gone', () => {
     const root = document.createElement('main');
     expect(revealExploreItem(root, exploreItemKey(STUDIO, 0))).toBe(false);
+  });
+});
+
+describe('exploreReturnFor', () => {
+  it('leaves the parked item for after sign-in when the public landing mounts', () => {
+    sessionStorage.clear();
+    const key = exploreItemKey(STUDIO, 0);
+    parkExploreReturn(key);
+    // Back from Sign up remounts the landing: it must not use the item up.
+    expect(exploreReturnFor({ requireAccount: () => {} })).toBeNull();
+    // Signed in, Explore takes it once.
+    expect(exploreReturnFor({})).toBe(key);
+    expect(exploreReturnFor({})).toBeNull();
   });
 });

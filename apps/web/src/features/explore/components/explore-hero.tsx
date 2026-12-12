@@ -90,6 +90,7 @@ export function ExploreHero(props: {
               }
             }}
             data-testid="explore-hero-prompt"
+            data-explore-href="generate"
           />
           <div class="composer-bar">
             <Button

@@ -12,7 +12,11 @@ const ACCOUNT_PATHS = [
   '/talent/apply',
 ];
 
-/** True when a signed-out visitor must sign up before opening this link. */
+/**
+ * True when a signed-out visitor must sign up before opening this link. V2's
+ * own public pages (an app path: /portfolio, /p/:handle, /services/..., /auth/...)
+ * are always open.
+ */
 export function needsAccount(href: string): boolean {
   let url: URL;
   try {

@@ -3,9 +3,13 @@ import { createSignal } from 'solid-js';
 
 export const tabTitleSignal = createSignal<string | undefined>();
 
-/** The public site's hosts: their tab says Quewd, whatever the build mode. */
+/**
+ * The public site's exact hosts: their tab says Quewd, whatever the build
+ * mode. Other quewd.com subdomains (staging, v2) keep their marker.
+ */
+const PUBLIC_HOSTS = new Set(['quewd.com', 'www.quewd.com', 'app.quewd.com']);
 function isPublicHost(hostname: string): boolean {
-  return hostname === 'quewd.com' || hostname.endsWith('.quewd.com');
+  return PUBLIC_HOSTS.has(hostname);
 }
 
 /** A tab-title marker for dev and local builds, never on the public site. */

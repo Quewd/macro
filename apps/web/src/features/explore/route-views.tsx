@@ -4,17 +4,19 @@ import { withAuth } from '@components/app/split-layout/split-router/app-route-sh
 import { SplitPanel } from '@components/app/split-panel';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { isDesktopPlatform } from '@core/util/platform';
-import { useNavigate } from '@solidjs/router';
+import { useLocation, useNavigate } from '@solidjs/router';
 import { onMount } from 'solid-js';
 import { ExploreView } from './views/explore-home';
 
 /**
  * Signed out on the web, Explore is quewd.com's public front door at the
- * root; the desktop and phone apps keep sign-in.
+ * root; the desktop and phone apps keep sign-in. The query goes along, so an
+ * invite or referral link still reaches welcome.
  */
-function OpenPublicExplore() {
+export function OpenPublicExplore() {
   const navigate = useNavigate();
-  onMount(() => navigate('/', { replace: true }));
+  const location = useLocation();
+  onMount(() => navigate(`/${location.search}`, { replace: true }));
   return null;
 }
 

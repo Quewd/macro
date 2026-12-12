@@ -114,9 +114,24 @@ export function tileMedia(
   return src && poster ? { src, poster } : null;
 }
 
-/** The portfolio viewer on quewd.com, opened on one video. */
-export function portfolioViewerHref(slug: string): string {
-  return liveHref(`/portfolio?video=${encodeURIComponent(slug)}&from=explore`);
+/**
+ * V2's own public pages (portfolio, service listings) are app paths, opened in
+ * place; only pages V2 does not have yet stay on {@link liveHref}.
+ */
+export function isSitePath(href: string): boolean {
+  return href.startsWith('/') && !href.startsWith('//');
+}
+
+/** Every Studio and Editing link: the editing gig, until V2 has a Studio page. */
+export const STUDIO_HREF =
+  '/services/reelroom/create-a-professional-social-media-ad-video';
+
+/** V2's portfolio viewer, opened on one video of its group. */
+export function portfolioViewerHref(
+  slug: string,
+  group: PortfolioGroup
+): string {
+  return `/portfolio?video=${encodeURIComponent(slug)}&group=${group}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -201,7 +216,7 @@ export function topRowTiles(portfolio: readonly PortfolioItem[]): TopRowTile[] {
       service: service.service,
       client: item.client || item.title,
       media: tileMedia(item, { large: true })!,
-      href: portfolioViewerHref(item.slug),
+      href: portfolioViewerHref(item.slug, groupOf(item) ?? 'shorts'),
     });
   }
   return tiles;
@@ -332,9 +347,7 @@ export function serviceTiles(
       key: spec.key,
       media: tileMedia(item)!,
       priceCents: gigPrice(catalog, spec.priceGig),
-      href: spec.offerType
-        ? liveHref(`/actors/offer?type=${spec.offerType}`)
-        : liveHref('/studio'),
+      href: spec.offerType ? '/services/reelroom/actors-offer' : STUDIO_HREF,
     });
   }
   return tiles;
@@ -382,7 +395,7 @@ export function portfolioGroupTiles(
               client: item.client ?? '',
               kind: kindOf(item),
               media,
-              href: portfolioViewerHref(item.slug),
+              href: portfolioViewerHref(item.slug, group),
             },
           ]
         : [];
@@ -391,7 +404,7 @@ export function portfolioGroupTiles(
 }
 
 export function groupViewAllHref(group: PortfolioGroup): string {
-  return liveHref(`/portfolio?group=${group}`);
+  return `/portfolio?group=${group}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -489,7 +502,7 @@ export function offerPosters(
       avatar: posterAvatar(spec.star),
       priceCents: gigPrice(catalog, spec.gigSlug),
       words: product?.startingIncludedWords || null,
-      href: liveHref(`/services/reelroom/${spec.gigSlug}`),
+      href: `/services/reelroom/${spec.gigSlug}`,
     };
   });
 }

@@ -13,12 +13,21 @@ describe('envTitlePrefix', () => {
     ).toBe('[D] ');
   });
 
-  it.each(['v2.quewd.com', 'quewd.com', 'app.quewd.com'])(
+  it.each(['quewd.com', 'www.quewd.com', 'app.quewd.com'])(
     'shows plain Quewd on the public site %s',
     (hostname) => {
       expect(
         envTitlePrefix({ local: false, dev: true, hostname, port: '' })
       ).toBe('');
+    }
+  );
+
+  it.each(['v2.quewd.com', 'staging.quewd.com'])(
+    'keeps the dev marker on the other subdomain %s',
+    (hostname) => {
+      expect(
+        envTitlePrefix({ local: false, dev: true, hostname, port: '' })
+      ).toBe('[D] ');
     }
   );
 
