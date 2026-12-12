@@ -1,13 +1,13 @@
 // update_task_status: move a task to a stage (see list_stages). An INTERNAL
-// note is refused, before anything moves, unless only the caller's team can
-// open the task. Once the move lands, a failed note is reported, not thrown.
+// note is always refused before anything moves (refuseInternal). Once the
+// move lands, a failed note is reported, not thrown.
 type Input = { taskId: string; stageId: Stage; note?: string; visibility?: 'INTERNAL' | 'CLIENT' };
 
 export async function main({ macro }: CodeContext) {
   const input = {} as Input;
   const task = macro.tasks.byId(input.taskId);
   const note = input.note?.trim() ? input.note : undefined;
-  if (note && input.visibility === 'INTERNAL') await requireTeamOnly(macro, task);
+  if (note && input.visibility === 'INTERNAL') refuseInternal();
   await task.setStatus(input.stageId);
   let warning: string | undefined;
   if (note) {

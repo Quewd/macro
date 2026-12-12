@@ -59,39 +59,36 @@ function commentWorld(sharing: Fake, grants: string[]) {
   return { macro, posted, moved };
 }
 
-Deno.test('an INTERNAL comment is never posted where someone outside the team can read it', async () => {
-  const cases: [Fake, string[], RegExp][] = [
-    [{ linkShare: 'PUBLIC' }, [], /public link/],
-    [{ channelSharePermissions: [{ channel_id: 'ch', access_level: 'view' }] }, [], /channel/],
-    [{}, [TEAMMATE, CLIENT], /outside your team/],
-    [{ owner: CLIENT }, [], /outside your team/],
+Deno.test('an INTERNAL comment is never posted, even on a team-only task', async () => {
+  const worlds: [Fake, string[]][] = [
+    [{ linkShare: 'PUBLIC' }, []],
+    [{ channelSharePermissions: [{ channel_id: 'ch', access_level: 'view' }] }, []],
+    [{}, [TEAMMATE, CLIENT]],
+    [{ linkShare: 'TEAM' }, [TEAMMATE]],
   ];
-  for (const [sharing, grants, why] of cases) {
+  for (const [sharing, grants] of worlds) {
     const world = commentWorld(sharing, grants);
-    await rejects(run('add_task_comment', { taskId: 't1', body: 'margin is 12%', visibility: 'INTERNAL' }, world.macro), why);
-    assert(world.posted.length === 0, `posted despite ${why}`);
+    await rejects(run('add_task_comment', { taskId: 't1', body: 'margin is 12%', visibility: 'INTERNAL' }, world.macro), /no internal-only comments/);
+    await rejects(run('add_task_comment', { taskId: 't1', body: 'margin is 12%' }, world.macro), /no internal-only comments/);
+    assert(world.posted.length === 0, `posted on ${JSON.stringify(sharing)}`);
   }
 });
 
-Deno.test('an INTERNAL status note on a task outsiders can open changes nothing', async () => {
-  const world = commentWorld({ linkShare: 'PUBLIC' }, [CLIENT]);
-  await rejects(
-    run('update_task_status', { taskId: 't1', stageId: 'completed', note: 'margin is 12%', visibility: 'INTERNAL' }, world.macro),
-    /no internal-only comments/,
-  );
-  assert(world.posted.length === 0 && world.moved.length === 0, `wrote ${world.posted} ${world.moved}`);
-  const team = commentWorld({}, [TEAMMATE]);
-  await run('update_task_status', { taskId: 't1', stageId: 'completed', note: 'done', visibility: 'INTERNAL' }, team.macro);
-  assert(team.posted.length === 1 && team.moved[0] === 'completed', 'team-only INTERNAL note not posted');
+Deno.test('an INTERNAL status note changes nothing, even on a team-only task', async () => {
+  for (const [sharing, grants] of [[{ linkShare: 'PUBLIC' }, [CLIENT]], [{ linkShare: 'TEAM' }, [TEAMMATE]]] as [Fake, string[]][]) {
+    const world = commentWorld(sharing, grants);
+    await rejects(
+      run('update_task_status', { taskId: 't1', stageId: 'completed', note: 'margin is 12%', visibility: 'INTERNAL' }, world.macro),
+      /no internal-only comments/,
+    );
+    assert(world.posted.length === 0 && world.moved.length === 0, `wrote ${world.posted} ${world.moved}`);
+  }
   const open = commentWorld({ linkShare: 'PUBLIC' }, []);
   await run('update_task_status', { taskId: 't1', stageId: 'in_review', note: 'v2 is up' }, open.macro);
-  assert(open.posted.length === 1, 'a note without visibility was not posted');
+  assert(open.posted.length === 1 && open.moved[0] === 'in_review', 'a note without visibility was not posted');
 });
 
-Deno.test('an INTERNAL comment on a team-only task is posted; CLIENT posts anywhere', async () => {
-  const team = commentWorld({ linkShare: 'TEAM' }, [TEAMMATE]);
-  await run('add_task_comment', { taskId: 't1', body: 'ok', visibility: 'INTERNAL' }, team.macro);
-  assert(team.posted.length === 1, 'team-only INTERNAL comment not posted');
+Deno.test('a CLIENT comment is posted', async () => {
   const open = commentWorld({ linkShare: 'PUBLIC' }, [CLIENT]);
   await run('add_task_comment', { taskId: 't1', body: 'v2 is up', visibility: 'CLIENT' }, open.macro);
   assert(open.posted.length === 1, 'CLIENT comment not posted');
