@@ -17,10 +17,14 @@ impl QuewdSource for Fx {
         Ok(match tool {
             "list_brands" => fx("list_brands"),
             "list_projects" => json!([]),
-            "list_library_folders" if a.get("parent_id").is_none() => fx("list_library_folders"),
-            "list_library_folders" => json!({"parentPath": "x", "folders": []}),
-            "list_library_files" if a["parent_id"] == "cmw5nvevi000009jq113a2iw6" => fx("list_library_files"),
-            "list_library_files" => json!({"items": [], "totalCount": 0, "offset": 0, "nextOffset": null}),
+            "list_library_folders" => {
+                let mut v = fx("list_library_folders");
+                for f in v["folders"].as_array_mut().into_iter().flatten() {
+                    f.as_object_mut().unwrap().insert("parentId".into(), Value::Null);
+                }
+                v
+            }
+            "list_library_files" => fx("list_library_files"),
             "list_tasks" => fx("list_tasks"),
             _ => return Err(SourceError::Other),
         })
