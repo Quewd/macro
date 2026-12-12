@@ -52,7 +52,12 @@ export function PublicExplorePage() {
           </A>
           <A
             href="/signup"
-            class={buttonClasses({ variant: 'accent', size: 'md' })}
+            // Quewd blue glass (docs/BRAND.md 8b), as on quewd.com's Sign up.
+            class={buttonClasses({
+              variant: 'accent',
+              size: 'md',
+              class: 'quewd-send-blue',
+            })}
             data-testid="public-sign-up"
           >
             {t('explore.public_signUp')}
