@@ -185,3 +185,94 @@ fn unbalanced_xml_is_refused() {
     assert!(xml::parse("</a>").is_err());
     assert!(xml::parse("").is_err());
 }
+
+/// Against a real CalDAV server (Radicale in CI-like runs): set
+/// `CALDAV_TEST_ROOT`, `CALDAV_TEST_USER` and `CALDAV_TEST_PASSWORD`, then
+/// run with `--ignored`. It creates a calendar named `quewd-live` and three
+/// events, lists them, reads them and follows a deletion by token.
+#[tokio::test]
+#[ignore = "needs a CalDAV server"]
+// A test server's address and password, set by hand for a manual run; no
+// app secret is involved.
+#[allow(clippy::disallowed_methods)]
+async fn a_live_server_lists_reads_and_follows_changes() {
+    let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("{name} is not set"));
+    let root = Url::parse(&var("CALDAV_TEST_ROOT")).expect("root");
+    let user = var("CALDAV_TEST_USER");
+    let password = var("CALDAV_TEST_PASSWORD");
+    let login = icloud_mail::IcloudLogin::new(&user, &password).expect("login");
+    let http = reqwest::Client::new();
+    let calendar = root.join(&format!("{user}/quewd-live/")).expect("calendar url");
+    let _ = http
+        .delete(calendar.clone())
+        .basic_auth(&user, Some(&password))
+        .send()
+        .await;
+    let made = http
+        .request(reqwest::Method::from_bytes(b"MKCALENDAR").expect("method"), calendar.clone())
+        .basic_auth(&user, Some(&password))
+        .send()
+        .await
+        .expect("mkcalendar");
+    assert!(made.status().is_success(), "MKCALENDAR: {}", made.status());
+    let put = |name: &str| {
+        let url = calendar.join(name).expect("event url");
+        let uid = name.trim_end_matches(".ics").replace("%40", "@");
+        let body = format!(
+            "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Quewd//Test//EN\r\nBEGIN:VEVENT\r\nUID:{uid}\r\nDTSTAMP:20260101T000000Z\r\nDTSTART:20260310T090000Z\r\nDTEND:20260310T100000Z\r\nSUMMARY:{uid}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+        );
+        let request = http
+            .put(url.clone())
+            .basic_auth(&user, Some(&password))
+            .header("Content-Type", "text/calendar; charset=utf-8")
+            .body(body);
+        async move {
+            let response = request.send().await.expect("put");
+            assert!(response.status().is_success(), "PUT {url}: {}", response.status());
+            url.to_string()
+        }
+    };
+    let a = put("a.ics").await;
+    let b = put("b%40example.com.ics").await;
+    let c = put("c.ics").await;
+
+    let client = CaldavClient::new(CaldavEndpoint::at(root.clone())).expect("client");
+    let calendars = client.calendars(&login).await.expect("discovery");
+    let found = calendars
+        .iter()
+        .find(|cal| resource_key(&cal.url) == resource_key(calendar.as_str()))
+        .unwrap_or_else(|| panic!("quewd-live not in {calendars:?}"));
+
+    let first = client.sync(&login, &found.url, None).await.expect("first listing at depth 0");
+    let mut listed: Vec<_> = first.changed.iter().filter_map(|m| resource_key(&m.url)).collect();
+    listed.sort();
+    let mut expected: Vec<_> = [&a, &b, &c].iter().filter_map(|u| resource_key(u)).collect();
+    expected.sort();
+    assert_eq!(listed, expected, "every event is listed once");
+    assert!(!first.truncated);
+
+    let missing = calendar.join("never.ics").expect("url").to_string();
+    let urls: Vec<String> = first.changed.iter().map(|m| m.url.clone()).chain([missing.clone()]).collect();
+    let fetched = client.multiget(&login, &found.url, &urls).await.expect("multiget");
+    let found_count = fetched.iter().filter(|f| matches!(f, Fetched::Found(r) if r.ics.contains("BEGIN:VEVENT"))).count();
+    assert_eq!(found_count, 3, "{fetched:?}");
+    let gone: Vec<_> = fetched
+        .iter()
+        .filter_map(|f| match f {
+            Fetched::Gone { url } => resource_key(url),
+            Fetched::Found(_) => None,
+        })
+        .collect();
+    assert_eq!(gone, vec![resource_key(&missing).expect("key")], "only the missing one is gone");
+
+    let deleted = http.delete(&c).basic_auth(&user, Some(&password)).send().await.expect("delete");
+    assert!(deleted.status().is_success());
+    let next = client
+        .sync(&login, &found.url, Some(&first.token))
+        .await
+        .expect("listing by token");
+    let removed: Vec<_> = next.removed.iter().filter_map(|u| resource_key(u)).collect();
+    assert_eq!(removed, vec![resource_key(&c).expect("key")]);
+    assert!(next.changed.is_empty(), "{next:?}");
+    println!("live CalDAV ok: {} calendars, token {} -> {}", calendars.len(), first.token, next.token);
+}
