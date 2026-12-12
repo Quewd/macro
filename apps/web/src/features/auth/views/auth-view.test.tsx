@@ -19,6 +19,8 @@ function setup(
     autoStart?: boolean;
     token?: string;
     ssoFallbackNotice?: string;
+    showGoogle?: boolean;
+    showMicrosoft?: boolean;
     signupJourney?: (slots: SignupJourneySlots) => ReturnType<typeof Journey>;
   } = {}
 ) {
@@ -34,6 +36,8 @@ function setup(
         autoStart={options.autoStart}
         token={options.token}
         ssoFallbackNotice={options.ssoFallbackNotice}
+        showGoogle={options.showGoogle}
+        showMicrosoft={options.showMicrosoft}
         onVerified={verified}
         onSignIn={signIn}
         signupJourney={options.signupJourney}
@@ -459,6 +463,34 @@ describe('desktop sign-up', () => {
     await vi.advanceTimersByTimeAsync(300);
     await screen.findByRole('button', { name: 'Connect work email' });
     expect(screen.queryByTestId('pending')).toBeNull();
+  });
+});
+
+describe('provider buttons', () => {
+  it('hides Google and Microsoft when neither is set up, leaving email', async () => {
+    const { fake } = setup({ showGoogle: false, showMicrosoft: false });
+    expect(
+      screen.queryByRole('button', { name: 'Continue with Google' })
+    ).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Continue with Microsoft' })
+    ).toBeNull();
+    click('Continue with email');
+    await typeEmail('ada@example.com');
+    click('Continue');
+    await waitFor(() =>
+      expect(fake.calls()).toContain('sendCode:ada@example.com')
+    );
+  });
+
+  it('shows each button once its provider is set up', () => {
+    setup({ showGoogle: true, showMicrosoft: true });
+    expect(
+      screen.getByRole('button', { name: 'Continue with Google' })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Continue with Microsoft' })
+    ).toBeTruthy();
   });
 });
 

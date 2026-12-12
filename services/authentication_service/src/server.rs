@@ -1130,6 +1130,10 @@ async fn run_server() -> anyhow::Result<()> {
             rate_limit_service: rate_limit,
             event_broker: macro_event_broker.clone(),
             calendar_scope_enabled: config.calendar_scope_enabled,
+            sign_in_providers: crate::api::context::SignInProviders::from_client_ids(
+                Some(&config.google_client_id.to_string()),
+                config.microsoft_client_id.value(),
+            ),
             google_authorization_url,
             account_link_state_key,
             jwt_args,
