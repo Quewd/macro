@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Connect, Plugin } from 'vite';
 import {
-  QUEWD_PUBLIC_PATHS,
   QUEWD_PUBLIC_PROXY_PREFIX,
+  QUEWD_PUBLIC_READS,
 } from '../src/features/explore/core/public-proxy';
 
 const UPSTREAM = 'https://quewd.com';
@@ -14,8 +14,8 @@ export type PublicProxyDecision =
 
 /**
  * What the proxy does with a request: requests outside its prefix pass on;
- * inside it only a GET (or HEAD) of an allow-listed path is forwarded, with
- * its query string; everything else is refused.
+ * inside it only a GET (or HEAD) of an allow-listed read (exact path and
+ * query) is forwarded; everything else is refused.
  */
 export function decidePublicProxy(
   url: string | undefined,
@@ -24,11 +24,43 @@ export function decidePublicProxy(
   if (!url?.startsWith(`${QUEWD_PUBLIC_PROXY_PREFIX}/`)) return { kind: 'pass' };
   const rest = url.slice(QUEWD_PUBLIC_PROXY_PREFIX.length);
   const parsed = new URL(rest, UPSTREAM);
-  if (parsed.origin !== UPSTREAM || !QUEWD_PUBLIC_PATHS.includes(parsed.pathname))
+  if (
+    parsed.origin !== UPSTREAM ||
+    !QUEWD_PUBLIC_READS.includes(`${parsed.pathname}${parsed.search}`)
+  )
     return { kind: 'refuse', status: 404 };
   if (method !== 'GET' && method !== 'HEAD')
     return { kind: 'refuse', status: 405 };
   return { kind: 'forward', upstream: `${UPSTREAM}${parsed.pathname}${parsed.search}` };
+}
+
+const CACHE_MS = 60_000;
+const cache = new Map<string, { at: number; body: Buffer }>();
+
+type Upstream = { status: number; body: Buffer } | { status: 502 };
+
+/**
+ * One upstream read: no cookies or auth cross (the public endpoints answer
+ * every viewer alike), redirects are refused so the read never leaves
+ * quewd.com, and only JSON is passed on. Good answers are kept a minute.
+ */
+async function readUpstream(upstream: string): Promise<Upstream> {
+  const hit = cache.get(upstream);
+  if (hit && Date.now() - hit.at < CACHE_MS) return { status: 200, body: hit.body };
+  try {
+    const response = await fetch(upstream, {
+      headers: { accept: 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(20_000),
+    });
+    const type = response.headers.get('content-type') ?? '';
+    if (!type.startsWith('application/json')) return { status: 502 };
+    const body = Buffer.from(await response.arrayBuffer());
+    if (response.ok) cache.set(upstream, { at: Date.now(), body });
+    return { status: response.status, body };
+  } catch {
+    return { status: 502 };
+  }
 }
 
 async function forward(
@@ -36,24 +68,19 @@ async function forward(
   req: IncomingMessage,
   res: ServerResponse
 ) {
-  try {
-    // No cookies or auth cross: the public endpoints answer every viewer alike.
-    const response = await fetch(upstream, {
-      method: req.method,
-      headers: { accept: 'application/json' },
-      signal: AbortSignal.timeout(20_000),
-    });
-    res.statusCode = response.status;
-    res.setHeader(
-      'content-type',
-      response.headers.get('content-type') ?? 'application/json'
-    );
-    res.setHeader('cache-control', 'public, max-age=60');
-    res.end(req.method === 'HEAD' ? undefined : Buffer.from(await response.arrayBuffer()));
-  } catch {
-    res.statusCode = 502;
+  const answer = await readUpstream(upstream);
+  res.statusCode = answer.status;
+  res.setHeader('content-type', 'application/json');
+  res.setHeader('x-content-type-options', 'nosniff');
+  res.setHeader(
+    'cache-control',
+    answer.status === 200 ? 'public, max-age=60' : 'no-store'
+  );
+  if (!('body' in answer) || req.method === 'HEAD') {
     res.end();
+    return;
   }
+  res.end(answer.body);
 }
 
 function middleware(): Connect.NextHandleFunction {

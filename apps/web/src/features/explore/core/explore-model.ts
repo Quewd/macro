@@ -118,11 +118,6 @@ export function portfolioViewerHref(slug: string): string {
   return liveHref(`/portfolio?video=${encodeURIComponent(slug)}&from=explore`);
 }
 
-/** "Recreate" for one portfolio video (orders the same service on quewd.com). */
-export function recreateHref(slug: string): string {
-  return liveHref(`/portfolio/${encodeURIComponent(slug)}/recreate`);
-}
-
 // ---------------------------------------------------------------------------
 // Top row: one flagship example per service (quewd.com portfolio-top-row.ts).
 
@@ -383,7 +378,7 @@ export function portfolioGroupTiles(
               title: item.title,
               client: item.client ?? '',
               media,
-              href: recreateHref(item.slug),
+              href: portfolioViewerHref(item.slug),
             },
           ]
         : [];

@@ -7,13 +7,32 @@ describe('quewd public proxy', () => {
     expect(decidePublicProxy(undefined, 'GET')).toEqual({ kind: 'pass' });
   });
 
-  it('forwards a GET of an allow-listed path with its query to quewd.com', () => {
+  it('forwards only the two exact allow-listed reads to quewd.com', () => {
     expect(
-      decidePublicProxy('/__quewd_public/api/commerce/portfolio?x=1', 'GET')
+      decidePublicProxy('/__quewd_public/api/commerce/portfolio?scope=all', 'GET')
     ).toEqual({
       kind: 'forward',
-      upstream: 'https://quewd.com/api/commerce/portfolio?x=1',
+      upstream: 'https://quewd.com/api/commerce/portfolio?scope=all',
     });
+    expect(
+      decidePublicProxy('/__quewd_public/api/commerce/catalog', 'GET')
+    ).toEqual({
+      kind: 'forward',
+      upstream: 'https://quewd.com/api/commerce/catalog',
+    });
+  });
+
+  it('refuses any other query, so callers cannot vary the upstream request', () => {
+    for (const url of [
+      '/__quewd_public/api/commerce/portfolio?x=1',
+      '/__quewd_public/api/commerce/portfolio',
+      '/__quewd_public/api/commerce/portfolio?scope=all&x=1',
+      '/__quewd_public/api/commerce/catalog?scope=all',
+    ])
+      expect(decidePublicProxy(url, 'GET'), url).toEqual({
+        kind: 'refuse',
+        status: 404,
+      });
   });
 
   it('refuses writes and every other path, including escapes to another host', () => {

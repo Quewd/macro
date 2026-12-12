@@ -141,7 +141,7 @@ describe('portfolio groups', () => {
     expect(groupOf({ width: 1080, height: 1080 })).toBeNull();
   });
 
-  it('opens Recreate for the video and skips items without a poster', () => {
+  it('opens the video in the live viewer and skips items without a poster', () => {
     const tiles = portfolioGroupTiles(
       [
         item({ slug: 'a', id: 'a' }),
@@ -150,7 +150,7 @@ describe('portfolio groups', () => {
       'content'
     );
     expect(tiles.map((t) => t.href)).toEqual([
-      `${QUEWD_ORIGIN}/portfolio/a/recreate`,
+      `${QUEWD_ORIGIN}/portfolio?video=a&from=explore`,
     ]);
   });
 });

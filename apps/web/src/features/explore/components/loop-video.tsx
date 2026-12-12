@@ -8,7 +8,7 @@ const PRELOAD_MARGIN = '400px 0px';
  * A muted, looping, autoplaying tile video. The poster shows first; the file
  * is attached only once the tile nears the viewport and pauses when it
  * leaves, so a page of loops never decodes more than the visible ones. If the
- * file fails, the poster stays.
+ * file fails, or the viewer asked for reduced motion, the poster stays.
  */
 export function LoopVideo(props: {
   src: string;
@@ -22,6 +22,7 @@ export function LoopVideo(props: {
     // Muted must be a property before play(), or autoplay is refused.
     video.muted = true;
     video.defaultMuted = true;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;

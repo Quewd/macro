@@ -10,7 +10,11 @@ import {
   type PortfolioItem,
   QUEWD_ORIGIN,
 } from '../core/explore-model';
-import { QUEWD_PUBLIC_PROXY_PREFIX } from '../core/public-proxy';
+import {
+  QUEWD_CATALOG_READ,
+  QUEWD_PORTFOLIO_READ,
+  QUEWD_PUBLIC_PROXY_PREFIX,
+} from '../core/public-proxy';
 import { exploreKeys } from './keys';
 
 /**
@@ -19,10 +23,6 @@ import { exploreKeys } from './keys';
  * forwards exactly these two GETs, scripts/quewd-public-proxy.ts) and quewd.com
  * itself only when no proxy answers (a runtime that allows the direct read).
  */
-const CATALOG_PATH = '/api/commerce/catalog';
-/** `scope=all`: the whole public portfolio, as quewd.com's Explore reads it. */
-const PORTFOLIO_PATH = '/api/commerce/portfolio?scope=all';
-
 const nullableString = z.string().nullish();
 
 const PORTFOLIO_ITEM = z.object({
@@ -65,8 +65,6 @@ const CATALOG_PRODUCT = z.object({
 });
 
 const CATALOG_RESPONSE = z.object({ products: z.array(CATALOG_PRODUCT) });
-
-export type ExploreReadError = { kind: 'unreachable' } | { kind: 'invalid' };
 
 type ReadResult<T> = Result<T, { code: string; message: string }[]>;
 
@@ -112,8 +110,8 @@ export async function readExplore(
   signal?: AbortSignal
 ): Promise<ReadResult<ExploreContent>> {
   const [portfolio, catalog] = await Promise.all([
-    readPublic(PORTFOLIO_PATH, PORTFOLIO_RESPONSE, signal),
-    readPublic(CATALOG_PATH, CATALOG_RESPONSE, signal),
+    readPublic(QUEWD_PORTFOLIO_READ, PORTFOLIO_RESPONSE, signal),
+    readPublic(QUEWD_CATALOG_READ, CATALOG_RESPONSE, signal),
   ]);
   if (portfolio.isErr()) return err(portfolio.error);
   if (catalog.isErr()) return err(catalog.error);

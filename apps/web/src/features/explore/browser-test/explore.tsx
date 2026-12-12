@@ -7,8 +7,7 @@ import { ExploreView } from '../views/explore-home';
 
 /**
  * Explore with the live public catalog and portfolio, read through the dev
- * server's quewd.com proxy. Each Ask writes its words to
- * `document.body.dataset.asked`, where the browser test reads them.
+ * server's quewd.com proxy.
  */
 document.documentElement.dataset.themeLight = 'false';
 for (const [token, value] of Object.entries(macroDarkTheme.colorTokens)) {
@@ -21,11 +20,7 @@ if (root)
   render(
     () => (
       <QueryClientProvider client={client}>
-        <ExploreView
-          onAsk={(input) => {
-            document.body.dataset.asked = input;
-          }}
-        />
+        <ExploreView />
       </QueryClientProvider>
     ),
     root

@@ -21,7 +21,6 @@ test('shows the live sections in the live order', async ({ page }) => {
           'explore-ask-band',
           'explore-portfolio-shorts',
           'explore-talent-band',
-          'explore-reviews',
           'explore-offers',
           'explore-portfolio-content',
           'explore-custom',
@@ -34,7 +33,6 @@ test('shows the live sections in the live order', async ({ page }) => {
     'explore-ask-band',
     'explore-portfolio-shorts',
     'explore-talent-band',
-    'explore-reviews',
     'explore-offers',
     'explore-portfolio-content',
     'explore-custom',
@@ -44,14 +42,31 @@ test('shows the live sections in the live order', async ({ page }) => {
   await expect(page.getByTestId('explore-offer-poster')).toHaveCount(12);
 });
 
-test('every link opens a live quewd.com page', async ({ page }) => {
-  const hrefs = await page.evaluate(() =>
-    [...document.querySelectorAll('[data-testid="explore-home"] a')].map(
-      (a) => a.getAttribute('href') ?? ''
-    )
-  );
-  expect(hrefs.length).toBeGreaterThan(50);
-  for (const href of hrefs) expect(href).toMatch(/^https:\/\/quewd\.com\/./);
+test('every link opens a live quewd.com page that answers', async ({
+  page,
+  request,
+}) => {
+  const hrefs = await page.evaluate(() => [
+    ...new Set(
+      [...document.querySelectorAll('[data-testid="explore-home"] a')].map(
+        (a) => a.getAttribute('href') ?? ''
+      )
+    ),
+  ]);
+  expect(hrefs.length).toBeGreaterThan(30);
+  for (const href of hrefs) {
+    expect(href).toMatch(/^https:\/\/quewd\.com\/./);
+    // A page that redirects must stay on quewd.com (a signed-out page may
+    // send the viewer to sign in there); a dead or off-site answer fails.
+    const response = await request.get(href, { maxRedirects: 0 });
+    const status = response.status();
+    const location = response.headers().location ?? '';
+    expect(status, href).toBeLessThan(400);
+    if (status >= 300)
+      expect(new URL(location, href).origin, `${href} -> ${location}`).toBe(
+        'https://quewd.com'
+      );
+  }
 });
 
 test('loops are muted, play on screen, and wait off screen', async ({
@@ -79,15 +94,17 @@ test('loops are muted, play on screen, and wait off screen', async ({
   expect(state.some((v) => v.below)).toBe(true);
 });
 
-test('Ask prompts and Message us send their words to Q', async ({ page }) => {
-  await page.getByTestId('explore-ask-prompt').first().click();
-  await expect(page.locator('body')).toHaveAttribute(
-    'data-asked',
-    'Order a spokesperson video from Quewd for me.'
-  );
-  await page.getByTestId('explore-custom-action').click();
-  await expect(page.locator('body')).toHaveAttribute(
-    'data-asked',
-    /custom video project/
+test('Ask prompts open Quewd MCP and Message us opens Messages', async ({
+  page,
+}) => {
+  const prompts = page.getByTestId('explore-ask-prompt');
+  await expect(prompts).toHaveCount(8);
+  for (const href of await prompts.evaluateAll((links) =>
+    links.map((link) => link.getAttribute('href'))
+  ))
+    expect(href).toBe('https://quewd.com/connect#presets');
+  await expect(page.getByTestId('explore-custom-action')).toHaveAttribute(
+    'href',
+    'https://quewd.com/messages'
   );
 });

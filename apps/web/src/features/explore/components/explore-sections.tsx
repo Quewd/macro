@@ -3,7 +3,6 @@ import { openExternalUrl } from '@core/util/url';
 import ArrowUpRightIcon from '@phosphor/arrow-up-right.svg';
 import CaretLeftIcon from '@phosphor/caret-left.svg';
 import CaretRightIcon from '@phosphor/caret-right.svg';
-import StarIcon from '@phosphor/star.svg';
 import { Button } from '@ui/components/Button';
 import { cn } from '@ui/utils/classname';
 import { For, type JSXElement, Show } from 'solid-js';
@@ -132,7 +131,7 @@ export function ExploreTopRow(props: { tiles: readonly TopRowTile[] }) {
         <Button
           variant="secondary"
           size="icon-md"
-          class="pointer-events-auto opacity-0 group-hover/row:opacity-100"
+          class="pointer-events-auto opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100"
           aria-label={t('explore.scrollRowBack')}
           onClick={() => scroll(-1)}
         >
@@ -141,7 +140,7 @@ export function ExploreTopRow(props: { tiles: readonly TopRowTile[] }) {
         <Button
           variant="secondary"
           size="icon-md"
-          class="pointer-events-auto opacity-0 group-hover/row:opacity-100"
+          class="pointer-events-auto opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100"
           aria-label={t('explore.scrollRowForward')}
           onClick={() => scroll(1)}
         >
@@ -224,7 +223,7 @@ export function ExploreServices(props: {
 const askTitle = (key: AskKey) => t(`explore.ask_${key}`);
 
 /** The live page's assistant band, answered by V2's own Q. */
-export function ExploreAskBand(props: { onAsk: (key: AskKey) => void }) {
+export function ExploreAskBand(props: { connectHref: string }) {
   return (
     <section
       class="flex flex-col gap-5 rounded-2xl border border-edge-muted bg-surface p-5 @3xl:p-6"
@@ -240,14 +239,15 @@ export function ExploreAskBand(props: { onAsk: (key: AskKey) => void }) {
       <ul class="grid grid-cols-1 gap-2 @xl:grid-cols-2 @5xl:grid-cols-4">
         <For each={ASK_PROMPTS}>
           {(prompt) => (
-            <li>
+            <li class="h-full">
               <Button
+                as={LiveLink}
+                href={props.connectHref}
                 variant="outline"
                 size="sheet"
                 fullWidth
                 class="h-full flex-col items-start justify-between gap-3 text-left"
-                data-testid="explore-ask-prompt"
-                onClick={() => props.onAsk(prompt.key)}
+                testId="explore-ask-prompt"
               >
                 <span class="font-semibold text-ink">
                   {askTitle(prompt.key)}
@@ -320,9 +320,6 @@ export function ExplorePortfolio(props: {
                       </span>
                     </Show>
                   </div>
-                  <span class="shrink-0 rounded-full bg-ink/10 px-2 py-0.5 font-medium text-ink text-xxs opacity-0 transition-opacity group-hover:opacity-100 touch:opacity-100">
-                    {t('explore.recreate')}
-                  </span>
                 </div>
               </LiveLink>
             </li>
@@ -363,11 +360,16 @@ export function ExploreBand(props: {
 }
 
 /** A live page as a band's action. */
-export function ExploreLiveAction(props: { href: string; label: string }) {
+export function ExploreLiveAction(props: {
+  href: string;
+  label: string;
+  testId?: string;
+}) {
   return (
     <Button
       as={LiveLink}
       href={props.href}
+      testId={props.testId}
       variant="primary"
       size="md"
       class="shrink-0"
@@ -376,10 +378,6 @@ export function ExploreLiveAction(props: { href: string; label: string }) {
       <ArrowUpRightIcon class="size-4" />
     </Button>
   );
-}
-
-export function ReviewStars() {
-  return <StarIcon class="size-3.5" />;
 }
 
 const offerName = (poster: OfferPoster) => t(`explore.offers_${poster.key}`);

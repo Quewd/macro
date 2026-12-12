@@ -40,6 +40,12 @@
         },
         {
           "url": "http://localhost:*"
+        },
+        {
+          "url": "https://quewd.com/api/commerce/catalog"
+        },
+        {
+          "url": "https://quewd.com/api/commerce/portfolio?scope=all"
         }
       ]
     },

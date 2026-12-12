@@ -1,11 +1,10 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
-import CompassIcon from '@phosphor/compass.svg';
+import PlanetIcon from '@phosphor/planet.svg';
 import { useQuery } from '@tanstack/solid-query';
 import { EmptyStatePanel } from '@ui';
-import { Button } from '@ui/components/Button';
-import { For, Match, Switch } from 'solid-js';
+import { For, Match, Suspense, Switch } from 'solid-js';
 import {
   ExploreAskBand,
   ExploreBand,
@@ -14,10 +13,8 @@ import {
   ExplorePortfolio,
   ExploreServices,
   ExploreTopRow,
-  ReviewStars,
 } from '../components/explore-sections';
 import {
-  type AskKey,
   type ExploreContent,
   groupViewAllHref,
   liveHref,
@@ -26,57 +23,50 @@ import { exploreQueryOptions } from '../queries/explore-query';
 
 /**
  * Explore's page: quewd.com's Explore home, video-first, from the live public
- * catalog and portfolio. `onAsk` receives the words to send to Q; everything
- * V2 has no page for opens on quewd.com. Cached content stays on screen
- * through a failed refetch (FE-48).
+ * catalog and portfolio. Every action opens its live quewd.com page. Cached
+ * content stays on screen through a failed refetch (FE-48).
  */
-export function ExploreView(props: { onAsk: (input: string) => void }) {
+export function ExploreView() {
   const query = useQuery(() => exploreQueryOptions());
   return (
     <div class="@container h-full min-h-0 overflow-y-auto bg-panel">
-      <Switch>
-        <Match when={query.data}>
-          {(content) => (
-            <ExploreHome
-              content={content()}
-              onAsk={(key) => props.onAsk(t(`explore.ask_${key}Prompt`))}
-              onCustom={() => props.onAsk(t('explore.custom_prompt'))}
+      <Suspense fallback={<ExploreSkeleton />}>
+        <Switch>
+          <Match when={query.data}>
+            {(content) => <ExploreHome content={content()} />}
+          </Match>
+          <Match when={query.isPending}>
+            <ExploreSkeleton />
+          </Match>
+          <Match when={query.isError}>
+            <EmptyStatePanel
+              centered
+              graphic={PlanetIcon}
+              graphicClass="size-14 text-ink-muted"
+              title={t('explore.errorTitle')}
+              description={t('explore.errorBody')}
+              descriptionClass="mt-1 text-balance"
+              actionsClass="mt-5 flex-row @max-sm:flex-row"
+              primaryAction={{
+                label: query.isFetching
+                  ? t('explore.retrying')
+                  : t('explore.retry'),
+                onClick: () => fireAndForget(query.refetch(), 'explore-retry'),
+              }}
+              secondaryAction={{
+                label: t('explore.openOnQuewd'),
+                onClick: () => openExternalUrl(liveHref('/explore')),
+              }}
+              class="px-4 touch:px-(--mobile-chrome-gutter) @4xl:px-4"
             />
-          )}
-        </Match>
-        <Match when={query.isPending}>
-          <ExploreSkeleton />
-        </Match>
-        <Match when={query.isError}>
-          <EmptyStatePanel
-            centered
-            graphic={CompassIcon}
-            graphicClass="size-14 text-ink-muted"
-            title={t('explore.errorTitle')}
-            description={t('explore.errorBody')}
-            descriptionClass="mt-1 text-balance"
-            actionsClass="mt-5 flex-row @max-sm:flex-row"
-            primaryAction={{
-              label: t('explore.retry'),
-              onClick: () => fireAndForget(query.refetch(), 'explore-retry'),
-            }}
-            secondaryAction={{
-              label: t('explore.openOnQuewd'),
-              onClick: () => openExternalUrl(liveHref('/explore')),
-            }}
-            class="px-4 touch:px-(--mobile-chrome-gutter) @4xl:px-4"
-          />
-        </Match>
-      </Switch>
+          </Match>
+        </Switch>
+      </Suspense>
     </div>
   );
 }
 
-function ExploreHome(props: {
-  content: ExploreContent;
-  onAsk: (key: AskKey) => void;
-  onCustom: () => void;
-}) {
+function ExploreHome(props: { content: ExploreContent }) {
   return (
     <main
       class="mx-auto flex w-full max-w-[1600px] flex-col gap-12 px-4 py-5 touch:px-(--mobile-chrome-gutter) @3xl:px-6 @3xl:py-6"
@@ -88,7 +78,7 @@ function ExploreHome(props: {
         tiles={props.content.services}
         studioHref={liveHref('/studio')}
       />
-      <ExploreAskBand onAsk={props.onAsk} />
+      <ExploreAskBand connectHref={liveHref('/connect#presets')} />
       <ExplorePortfolio
         group="shorts"
         title={t('explore.shorts_title')}
@@ -104,18 +94,6 @@ function ExploreHome(props: {
           <ExploreLiveAction
             href={liveHref('/talent/apply')}
             label={t('explore.talent_action')}
-          />
-        }
-      />
-      <ExploreBand
-        testId="explore-reviews"
-        icon={<ReviewStars />}
-        eyebrow={t('explore.reviews_title')}
-        body={t('explore.reviews_rating')}
-        action={
-          <ExploreLiveAction
-            href={liveHref('/explore')}
-            label={t('explore.reviews_action')}
           />
         }
       />
@@ -136,15 +114,11 @@ function ExploreHome(props: {
         title={t('explore.custom_title')}
         body={t('explore.custom_body')}
         action={
-          <Button
-            variant="primary"
-            size="md"
-            class="shrink-0"
-            data-testid="explore-custom-action"
-            onClick={() => props.onCustom()}
-          >
-            {t('explore.custom_action')}
-          </Button>
+          <ExploreLiveAction
+            href={liveHref('/messages')}
+            label={t('explore.custom_action')}
+            testId="explore-custom-action"
+          />
         }
       />
     </main>
