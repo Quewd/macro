@@ -550,7 +550,7 @@ describe('Input slots', () => {
     ));
     const users = editorMocks.mentionUsers?.() ?? [];
     expect(
-      users.filter((user) => user.name === 'Q.').map((user) => user.id)
+      users.filter((user) => user.name === 'iQ').map((user) => user.id)
     ).toEqual([MACRO_NEW_PRINCIPAL_ID]);
     expect(users.map((user) => user.id)).toEqual(
       expect.arrayContaining(['bot|owned', 'bot|team'])
@@ -560,12 +560,12 @@ describe('Input slots', () => {
   it('offers a single Quewd mention aimed at the agent bot', () => {
     render(() => <ChannelInput input={baseInput} />);
     expect(
-      editorMocks.mentionUsers?.().filter((user) => user.name === 'Q.')
+      editorMocks.mentionUsers?.().filter((user) => user.name === 'iQ')
     ).toEqual([
       {
         id: MACRO_NEW_PRINCIPAL_ID,
-        name: 'Q.',
-        email: 'Q.',
+        name: 'iQ',
+        email: 'iQ',
         searchAliases: ['macro', 'quewd'],
       },
     ]);

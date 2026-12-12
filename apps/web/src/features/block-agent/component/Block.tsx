@@ -15,7 +15,10 @@ import type { BlockTool } from '@components/app/block-tool';
 import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { FloatRegion } from '@components/app/mobile/float-regions/FloatRegion';
 import { SidePanel, useSidePanel } from '@components/app/side-panel';
-import { QuewdWordmark } from '@components/app/sidebar-next/quewd-icons';
+import {
+  IQOutlineIcon,
+  QuewdWordmark,
+} from '@components/app/sidebar-next/quewd-icons';
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useCanAutofocusSplitContent } from '@components/app/split-layout/layoutUtils';
@@ -156,9 +159,12 @@ function AgentBlockHeader(props: {
   });
   const mark = () =>
     props.qThread() ? (
-      <QuewdWordmark word="Q" class="text-[15px]" />
+      <span class="inline-flex items-center gap-1.5">
+        <IQOutlineIcon class="size-4 shrink-0 text-ink" />
+        <QuewdWordmark word="iQ" class="text-[15px]" />
+      </span>
     ) : undefined;
-  // Q.'s wordmark stands alone; the swirl is quewd's, the model icon is not shown.
+  // iQ's icon and wordmark stand alone; the swirl is quewd's, the model icon is not shown.
   const icon = () => (props.qThread() ? false : undefined);
   const q = useQThreadActions();
   useQDefaultModel(props.qThread);

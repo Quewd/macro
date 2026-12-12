@@ -554,9 +554,9 @@ export default {
   newChatLabel: 'New chat',
   newChatDescription: 'Start a new chat thread',
   newChatHint: 'A separate thread, listed in Recents',
-  newChatTagline: 'A fresh conversation, apart from Q.',
+  newChatTagline: 'A fresh conversation, apart from iQ.',
   newChatDetails:
-    'Starts its own thread. It shows in Recents, and Q. can still help you keep track of it.',
+    'Starts its own thread. It shows in Recents, and iQ can still help you keep track of it.',
   newChatExample1: 'Ask a quick question',
   newChatExample2: 'Draft a reply',
   newChatExample3: 'Plan a task',

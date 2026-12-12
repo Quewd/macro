@@ -6,7 +6,7 @@ export default {
   openInNewWindow: 'Open in new window',
   copy: 'Copy',
   copyLink: 'Copy link',
-  askQuewd: 'Ask Q.',
+  askQuewd: 'Ask iQ',
   renameFailed: 'Couldn’t rename',
   share: 'Share',
   shareTask: 'Share {{name}}',
