@@ -87,8 +87,10 @@ pub struct TerminalSessionsResponse {
 fn failure(error: MirrorError) -> Response {
     match error {
         MirrorError::TooMany => (StatusCode::PAYLOAD_TOO_LARGE, "too many sessions").into_response(),
-        MirrorError::Internal(report) => {
-            tracing::error!(error = ?report, "terminal session mirror failed");
+        MirrorError::TooManyComputers => (StatusCode::CONFLICT, "too many computers").into_response(),
+        MirrorError::Internal(_) => {
+            // The report can name the account (an email), so only its kind is logged.
+            tracing::error!(error_kind = "terminal_session_mirror_storage", "terminal session mirror failed");
             StatusCode::SERVICE_UNAVAILABLE.into_response()
         }
     }
@@ -123,7 +125,7 @@ pub async fn list_terminal_sessions<S: SessionMirror, A: MacroAuthorizationServi
     tag = "terminal-sessions",
     security(("bearerAuth" = [])),
     request_body = ReplaceTerminalSessionsRequest,
-    responses((status = 204), (status = 401), (status = 413), (status = 422), (status = 503))
+    responses((status = 204), (status = 401), (status = 409), (status = 413), (status = 422), (status = 503))
 )]
 pub async fn replace_terminal_sessions<S: SessionMirror, A: MacroAuthorizationService>(
     State(state): State<MirrorRouterState<S, A>>,

@@ -4,7 +4,8 @@ use chrono::{TimeZone, Utc};
 use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::*;
-use crate::domain::models::{SessionId, SessionSource};
+use crate::domain::models::{MAX_COMPUTERS, SessionId, SessionSource};
+use crate::domain::ports::{Limits, Replaced};
 
 /// Holds every list it is given, per user and computer.
 #[derive(Default)]
@@ -24,7 +25,8 @@ impl MirrorRepo for Memory {
         user_id: &MacroUserIdStr<'_>,
         computer: &ComputerName,
         sessions: &[MirroredSession],
-    ) -> Result<(), Never> {
+        _limits: Limits,
+    ) -> Result<Replaced, Never> {
         let mut rows = self.rows.lock().map_err(|_| Never)?;
         let user = user_id.to_string();
         rows.retain(|(u, row)| !(u == &user && &row.computer == computer));
@@ -37,7 +39,7 @@ impl MirrorRepo for Memory {
                 },
             )
         }));
-        Ok(())
+        Ok(Replaced::Done)
     }
 
     async fn list(
@@ -141,4 +143,50 @@ fn names_that_could_be_paths_or_markup_are_refused() {
         assert!(ComputerName::try_from(bad.to_owned()).is_err(), "{bad}");
     }
     assert!(SessionId::try_from("76370934-d6e9-4df1-b579-be673f68449f".to_owned()).is_ok());
+}
+
+#[tokio::test]
+async fn keys_in_a_title_project_or_folder_never_reach_the_cloud() {
+    let service = MirrorService::new(Memory::default());
+    let eric = user("macro|eric@quewd.local");
+    let key = concat!("ghp", "_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789");
+    let mut leaky = session("a", &format!("use {key} to push"), 1);
+    leaky.project = format!("p-{key}");
+    leaky.cwd = format!("/w/{key}");
+    service
+        .replace(&eric, computer("Mac Studio"), vec![leaky])
+        .await
+        .unwrap();
+    let stored = &service.list(&eric).await.unwrap()[0].session;
+    for text in [&stored.title, &stored.project, &stored.cwd] {
+        assert!(!text.contains(key), "{text}");
+    }
+}
+
+#[tokio::test]
+async fn too_many_computers_is_its_own_refusal() {
+    struct Full;
+    impl MirrorRepo for Full {
+        type Err = Never;
+        async fn replace(
+            &self,
+            _: &MacroUserIdStr<'_>,
+            _: &ComputerName,
+            _: &[MirroredSession],
+            limits: Limits,
+        ) -> Result<Replaced, Never> {
+            assert_eq!(limits.max_computers, MAX_COMPUTERS);
+            Ok(Replaced::TooManyComputers)
+        }
+        async fn list(&self, _: &MacroUserIdStr<'_>, _: usize) -> Result<Vec<ComputerSession>, Never> {
+            Ok(Vec::new())
+        }
+    }
+    let service = MirrorService::new(Full);
+    assert!(matches!(
+        service
+            .replace(&user("macro|eric@quewd.local"), computer("Eleventh"), Vec::new())
+            .await,
+        Err(MirrorError::TooManyComputers)
+    ));
 }

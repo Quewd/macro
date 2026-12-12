@@ -16,13 +16,13 @@ import {
 import {
   type CloudSession,
   computerName,
+  createCacheWriter,
+  createCloudSender,
   fromCloud,
   type ListSource,
   pickSessions,
-  pushDue,
   readCache,
   toCloud,
-  writeCache,
 } from './cloud';
 
 const LIST_EVERY_MS = 5000;
@@ -65,19 +65,16 @@ export function createTerminalSessionList(client = bridgeClient()) {
   const [sessions, setSessions] = createSignal<TerminalSession[]>([]);
   const [available, setAvailable] = createSignal(false);
   const [from, setFrom] = createSignal<ListSource>('mac');
-  const last = { sent: undefined as string | undefined, at: 0 };
   let stopped = false;
-  const send = async (next: TerminalSession[]) => {
-    const signature = JSON.stringify(toCloud(next));
-    if (!pushDue(last, signature, Date.now())) return;
-    const sent = await cloudSessions.replace(computerName(localStorage), next);
-    if (sent.isOk()) Object.assign(last, { sent: signature, at: Date.now() });
-  };
+  const send = createCloudSender(async (next) =>
+    (await cloudSessions.replace(computerName(localStorage), next)).isOk()
+  );
+  const save = createCacheWriter(localStorage);
   const load = async () => {
     const mac = await client.list();
     if (stopped) return;
     if (mac) {
-      writeCache(localStorage, mac);
+      save(mac);
       fireAndForget(send(mac), 'terminal-sessions.cloud-send');
     }
     const cloud = mac
