@@ -834,6 +834,7 @@ pub async fn run() -> anyhow::Result<()> {
         ),
         Arc::clone(&connectors_service),
         owner_zones,
+        Arc::clone(&connectors.app_webhooks),
     )
     .await?;
     let scheduling_router = scheduling_runtime.router.clone();

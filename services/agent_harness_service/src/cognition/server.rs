@@ -1070,6 +1070,7 @@ pub async fn build(
         },
         connectors_state,
         callbacks_state,
+        app_webhooks: Arc::clone(&composed.app_webhooks),
         connectors: composed.connectors.clone(),
         granola_sync,
         import_service,

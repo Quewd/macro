@@ -127,8 +127,8 @@ impl AppWebhookStore for PgAppWebhookStore {
         let inserted = sqlx::query!(
             r#"
             INSERT INTO app_webhook_deliveries
-                (endpoint_id, delivery_id, kind, item_id, title, updated_at, payload)
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
+                (endpoint_id, delivery_id, event_id, kind, item_id, title, updated_at, payload)
+            VALUES ($1, $2, $8, $3, $4, $5, $6, $7)
             ON CONFLICT (endpoint_id, delivery_id) DO NOTHING
             "#,
             endpoint_id,
@@ -138,6 +138,7 @@ impl AppWebhookStore for PgAppWebhookStore {
             event.title,
             event.updated_at,
             event.payload,
+            quewd_uuid::generate_uuid_v7(),
         )
         .execute(&self.pool)
         .await?
@@ -148,7 +149,7 @@ impl AppWebhookStore for PgAppWebhookStore {
     async fn pending(&self, limit: i64) -> Result<Vec<PendingDelivery>, Report> {
         let rows = sqlx::query!(
             r#"
-            SELECT d.endpoint_id, d.delivery_id, d.kind, d.item_id, d.title, d.updated_at,
+            SELECT d.endpoint_id, d.event_id, d.delivery_id, d.kind, d.item_id, d.title, d.updated_at,
                    d.payload, e.owner, e.app
             FROM app_webhook_deliveries d
             JOIN app_webhook_endpoints e ON e.id = d.endpoint_id
@@ -164,6 +165,7 @@ impl AppWebhookStore for PgAppWebhookStore {
             .map(|row| {
                 Ok(PendingDelivery {
                     endpoint_id: row.endpoint_id,
+                    event_id: row.event_id,
                     owner: owner(&row.owner)?,
                     app: row.app,
                     event: PushedEvent {

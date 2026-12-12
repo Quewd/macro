@@ -281,6 +281,8 @@ pub struct WebhookEndpoint {
 pub struct PendingDelivery {
     /// The endpoint it came to.
     pub endpoint_id: Uuid,
+    /// The routine event id it was given when it arrived (a UUIDv7).
+    pub event_id: Uuid,
     /// The endpoint's owner, the only one whose routines see it.
     pub owner: MacroUserIdStr<'static>,
     /// The app's slug.

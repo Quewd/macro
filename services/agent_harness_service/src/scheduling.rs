@@ -23,6 +23,7 @@ mod routine_analytics;
 mod routine_drafting;
 mod routine_run_notifications;
 pub mod routine_suggestions;
+mod app_triggers;
 mod task_dates;
 use config::Config;
 use scheduled_action::domain::code_upgrade;
@@ -592,6 +593,7 @@ pub async fn build<Ingress, S>(
     search: search_service_client::SearchServiceClient,
     connectors: Arc<S>,
     owner_zones: Arc<dyn crate::routine_code::OwnerTimeZones>,
+    app_webhooks: Arc<connectors::composition::AppWebhookService>,
 ) -> Result<SchedulingRuntime>
 where
     Ingress: notification::domain::service::NotificationIngress,
@@ -855,6 +857,27 @@ where
             whole_days: properties::outbound::whole_day_dates::whole_day_dates(
                 matches!(config.environment, quewd_env::Environment::Local),
                 routine_flags.clone(),
+            ),
+        },
+    );
+    start_app_triggers(
+        event_routines.is_some(),
+        &lifecycle,
+        AppTriggers {
+            db: db.clone(),
+            webhooks: app_webhooks,
+            ready: ready.clone(),
+            admission: EventAdmissionService::new(
+                Arc::clone(&event_repo),
+                Arc::clone(&event_access),
+                Arc::clone(&inbox_delegates),
+                PageSize::try_from(ADMISSION_PAGE_SIZE).expect("valid admission bound"),
+            ),
+            poll_admission: EventAdmissionService::new(
+                Arc::clone(&event_repo),
+                Arc::clone(&event_access),
+                Arc::clone(&inbox_delegates),
+                PageSize::try_from(ADMISSION_PAGE_SIZE).expect("valid admission bound"),
             ),
         },
     );
@@ -1501,6 +1524,43 @@ fn start_task_dates<A: EventIngestion>(
             result = ready.wait_for(|ready| *ready) => if result.is_err() { return; },
         }
         run_task_date_sweeper(sweep, wake, stop).await;
+    });
+}
+
+/// What routines' app trigger runs on.
+struct AppTriggers<A> {
+    db: sqlx::PgPool,
+    webhooks: Arc<connectors::composition::AppWebhookService>,
+    ready: tokio::sync::watch::Receiver<bool>,
+    admission: A,
+    poll_admission: A,
+}
+
+/// Routines' `app` trigger: pushed deliveries admitted every few seconds,
+/// watched apps polled every five minutes. On with event intake, like the
+/// task date timer, and waits for the listener.
+fn start_app_triggers<A: EventIngestion>(
+    enabled: bool,
+    lifecycle: &ServiceLifecycle,
+    triggers: AppTriggers<A>,
+) {
+    if !enabled {
+        return;
+    }
+    let poller = scheduled_action::domain::app_polling::AppPoller::new(
+        scheduled_action::outbound::pg_app_poll_store::PgAppPollStore::new(triggers.db),
+        app_triggers::WebhookLister(Arc::clone(&triggers.webhooks)),
+        triggers.poll_admission,
+    );
+    let stop = lifecycle.stop_workers.clone();
+    let mut ready = triggers.ready;
+    lifecycle.workers.spawn(async move {
+        tokio::select! {
+            biased;
+            _ = stop.cancelled() => return,
+            result = ready.wait_for(|ready| *ready) => if result.is_err() { return; },
+        }
+        app_triggers::run(poller, triggers.webhooks, triggers.admission, stop).await;
     });
 }
 

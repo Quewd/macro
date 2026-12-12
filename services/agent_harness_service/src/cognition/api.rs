@@ -219,6 +219,11 @@ fn api_router(api_context: ApiContext) -> Router {
         ))
         .merge(granola_sync::inbound::webhook_router(
             api_context.granola_sync.clone(),
+        ))
+        // Vendors deliver routines' app events here, signed with the
+        // endpoint's secret.
+        .merge(connectors::inbound::app_webhooks::app_webhooks_router(
+            std::sync::Arc::clone(&api_context.app_webhooks),
         ));
 
     match api_context.config.pipedream_webhook_secret.value() {

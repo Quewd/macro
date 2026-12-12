@@ -164,6 +164,9 @@ pub struct ApiContext {
     pub web_rate_limiter: WebRateLimiter,
     pub connectors_state: DcsConnectorsRouterState,
     pub callbacks_state: DcsCallbacksState,
+    /// Vendor webhooks for routines' `app` trigger; their deliveries come
+    /// in on a public route.
+    pub app_webhooks: Arc<connectors::composition::AppWebhookService>,
     /// The process's connections, already decided by the rules: chat loads
     /// a user's MCP tools through them.
     pub connectors: connectors::Connectors,

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT d.endpoint_id, d.delivery_id, d.kind, d.item_id, d.title, d.updated_at,\n                   d.payload, e.owner, e.app\n            FROM app_webhook_deliveries d\n            JOIN app_webhook_endpoints e ON e.id = d.endpoint_id\n            WHERE d.admitted_at IS NULL\n            ORDER BY d.received_at\n            LIMIT $1\n            ",
+  "query": "\n            SELECT d.endpoint_id, d.event_id, d.delivery_id, d.kind, d.item_id, d.title, d.updated_at,\n                   d.payload, e.owner, e.app\n            FROM app_webhook_deliveries d\n            JOIN app_webhook_endpoints e ON e.id = d.endpoint_id\n            WHERE d.admitted_at IS NULL\n            ORDER BY d.received_at\n            LIMIT $1\n            ",
   "describe": {
     "columns": [
       {
@@ -10,41 +10,46 @@
       },
       {
         "ordinal": 1,
+        "name": "event_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
         "name": "delivery_id",
         "type_info": "Text"
       },
       {
-        "ordinal": 2,
+        "ordinal": 3,
         "name": "kind",
         "type_info": "Text"
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "item_id",
         "type_info": "Text"
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "title",
         "type_info": "Text"
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "updated_at",
         "type_info": "Text"
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "payload",
         "type_info": "Jsonb"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "owner",
         "type_info": "Text"
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "app",
         "type_info": "Text"
       }
@@ -59,6 +64,7 @@
       false,
       false,
       false,
+      false,
       true,
       true,
       true,
@@ -66,5 +72,5 @@
       false
     ]
   },
-  "hash": "ea34c6c9df537bc053c712eed8634717fadca8ed6e3f00f71027712debe879ee"
+  "hash": "c0a4e06153f48ec3913e0e3a8b820f6470779c91f8fe3c2cb0518b15284e8aff"
 }

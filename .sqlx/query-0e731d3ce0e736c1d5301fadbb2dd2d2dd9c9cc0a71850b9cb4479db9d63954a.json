@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO app_webhook_deliveries\n                (endpoint_id, delivery_id, event_id, kind, item_id, title, updated_at, payload)\n            VALUES ($1, $2, $8, $3, $4, $5, $6, $7)\n            ON CONFLICT (endpoint_id, delivery_id) DO NOTHING\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0e731d3ce0e736c1d5301fadbb2dd2d2dd9c9cc0a71850b9cb4479db9d63954a"
+}

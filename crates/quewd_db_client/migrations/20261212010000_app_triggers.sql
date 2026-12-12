@@ -41,6 +41,9 @@ CREATE TABLE IF NOT EXISTS app_webhook_endpoints (
 CREATE TABLE IF NOT EXISTS app_webhook_deliveries (
     endpoint_id UUID NOT NULL REFERENCES app_webhook_endpoints (id) ON DELETE CASCADE,
     delivery_id TEXT NOT NULL,
+    -- The routine event it becomes: fixed here, so admitting it again after
+    -- a failure, or from another replica, adds no second run.
+    event_id UUID NOT NULL,
     kind TEXT NOT NULL,
     item_id TEXT NOT NULL,
     title TEXT,

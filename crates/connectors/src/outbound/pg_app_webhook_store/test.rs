@@ -51,6 +51,7 @@ async fn secrets_are_sealed_and_deliveries_kept_once_until_admitted(pool: PgPool
     assert_eq!(pending.len(), 1);
     assert_eq!(pending[0].owner, owner);
     assert_eq!(pending[0].event, event("evt_1"));
+    assert_eq!(pending[0].event_id.get_version_num(), 7);
     store.admitted(endpoint.id, "evt_1").await.unwrap();
     assert!(store.pending(10).await.unwrap().is_empty());
 }
