@@ -249,8 +249,14 @@ async fn without_r2_file_url_falls_back_to_quewd() {
     )
     .await;
     let url = "/quewd/file-url?fileId=bobs-file";
-    assert_eq!(get(&router, url, Some("ann")).await.0, StatusCode::BAD_REQUEST);
-    assert_eq!(get(&router, url, Some("bob")).await.0, StatusCode::BAD_GATEWAY);
+    assert_eq!(
+        get(&router, url, Some("ann")).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        get(&router, url, Some("bob")).await.0,
+        StatusCode::BAD_GATEWAY
+    );
     let (router, _) = app(false, false).await;
     assert_eq!(get(&router, url, Some("bob")).await.0, StatusCode::CONFLICT);
 }

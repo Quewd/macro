@@ -19,9 +19,9 @@ use connectors::McpConnectionsService;
 use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
-use serde::{Deserialize, Serialize};
 use quewd_user_id::cowlike::CowLike as _;
 use quewd_user_id::user_id::MacroUserIdStr;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::PgPool;
 use std::sync::Arc;
