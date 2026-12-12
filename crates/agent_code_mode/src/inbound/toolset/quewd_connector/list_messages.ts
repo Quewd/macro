@@ -3,15 +3,18 @@ type Input = { channelId: string; cursor?: string; limit: number };
 
 export async function main({ macro }: CodeContext) {
   const input = {} as Input;
-  const messages = [];
-  for await (const message of macro.channels.byId(input.channelId).messages({ maxItems: input.limit })) {
-    const author = await message.author();
-    messages.push({
-      id: message.id,
-      text: await message.content(),
-      authorId: author.id,
-      createdAt: await message.createdAt(),
-    });
-  }
-  return { data: { messages, nextCursor: null } };
+  const found = await collect(macro.channels.byId(input.channelId).messages({ maxItems: input.limit }));
+  const messages = await mapLimit(found, async (message) => {
+    const [text, author, createdAt] = await Promise.all([message.content(), message.author(), message.createdAt()]);
+    return { id: message.id, text, authorId: author.id, createdAt };
+  });
+  const page = truncation(found.length, input.limit, 'messages');
+  return {
+    data: {
+      messages,
+      nextCursor: null,
+      truncated: page.truncated,
+      ...(page.truncated ? { note: `${page.note} V2 cannot page past them; ask for a larger limit (up to 100).` } : {}),
+    },
+  };
 }

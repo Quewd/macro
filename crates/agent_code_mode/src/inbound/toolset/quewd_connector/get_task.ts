@@ -1,9 +1,6 @@
-// get_task: one task in full.
+// get_task: one task in full, its stage, deadline and assignees read from
+// its own properties.
 type Input = { taskId: string };
-
-const STATUS = '00000001-0000-0000-0000-000000000002';
-const DUE = '00000001-0000-0000-0000-000000000004';
-const ASSIGNEES = '00000001-0000-0000-0000-000000000001';
 
 export async function main({ macro }: CodeContext) {
   const input = {} as Input;
@@ -15,17 +12,24 @@ export async function main({ macro }: CodeContext) {
     task.properties(),
   ]);
   const value = (id: string) => properties.find((p) => p.definition.id === id)?.value ?? null;
-  const [row] = (await macro.tasks.list({ maxItems: 500 })).filter((r) => r.task.id === task.id);
+  const status = value(STATUS_PROPERTY);
+  const selected = status?.type === 'SelectOption' ? status.value : [];
+  const stageId =
+    (Object.entries(STATUS_OPTIONS) as [Stage, string][]).find(([, option]) => selected.includes(option))?.[0] ?? null;
+  const due = value(DUE_PROPERTY);
+  const assigned = value(ASSIGNEES_PROPERTY);
   return {
     data: {
       id: task.id,
       title,
       description,
-      stageId: row?.status ?? null,
+      stageId,
       priority: priority ?? null,
-      deadline: row?.dueDate ?? null,
-      assigneeIds: row ? row.assignees.map((user) => user.id) : null,
-      properties: { status: value(STATUS), deadline: value(DUE), assignees: value(ASSIGNEES) },
+      deadline: due?.type === 'Date' ? due.value : null,
+      assigneeIds:
+        assigned?.type === 'EntityReference'
+          ? assigned.value.filter((ref) => ref.entity_type === 'USER').map((ref) => ref.entity_id)
+          : [],
       url: task.webUrl(),
     },
   };

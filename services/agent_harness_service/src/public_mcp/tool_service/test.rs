@@ -807,6 +807,28 @@ mod code_mode {
         assert!(runs.0.lock().unwrap().is_empty());
     }
 
+    #[tokio::test]
+    async fn arguments_outside_the_old_bounds_run_no_code() {
+        let runs = Arc::new(Runs::default());
+        let response = rpc_as(
+            app(runs.clone()),
+            USER,
+            mcp_client("Claude Code"),
+            "tools/call",
+            serde_json::json!({
+                "name": "list_messages",
+                "arguments": {"channelId": "c1", "limit": 0},
+            }),
+        )
+        .await;
+        assert!(
+            response["error"].is_object() || response["result"]["isError"] == true,
+            "{response}"
+        );
+        assert!(response.to_string().contains("limit"), "{response}");
+        assert!(runs.0.lock().unwrap().is_empty());
+    }
+
     fn tool_names(response: &serde_json::Value) -> Vec<String> {
         let mut names: Vec<String> = response["result"]["tools"]
             .as_array()

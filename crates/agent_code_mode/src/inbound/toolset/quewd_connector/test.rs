@@ -36,6 +36,7 @@ fn arguments_reach_the_program_as_sent() {
         "{source}"
     );
     assert!(!source.contains(INPUT_SLOT));
+    assert!(source.starts_with(PRELUDE));
 
     // Absent stays absent: a deadline left out is not cleared.
     let update: UpdateTask =
@@ -57,6 +58,141 @@ fn arguments_reach_the_program_as_sent() {
             .unwrap()
             .contains(r#"({"view":"queue","filter":"TO_DO","limit":20}) as Input"#)
     );
+}
+
+fn refused<T: serde::de::DeserializeOwned + Bounded>(arguments: serde_json::Value) -> String {
+    let tool: T = serde_json::from_value(arguments).unwrap();
+    tool.check().unwrap_err()
+}
+
+#[test]
+fn the_old_connectors_bounds_are_enforced_before_anything_runs() {
+    assert!(
+        refused::<ListMessages>(serde_json::json!({"channelId": "c", "limit": 0}))
+            .contains("limit")
+    );
+    assert!(
+        refused::<ListMessages>(serde_json::json!({"channelId": "c", "limit": 101}))
+            .contains("limit")
+    );
+    assert!(refused::<ListQuewItems>(serde_json::json!({"limit": 51})).contains("limit"));
+    assert!(
+        refused::<CreateTask>(serde_json::json!({"projectId": "p", "title": "   "}))
+            .contains("title")
+    );
+    assert!(
+        refused::<CreateTask>(serde_json::json!({"projectId": "p", "title": "x".repeat(301)}))
+            .contains("300")
+    );
+    assert!(refused::<GetTask>(serde_json::json!({"taskId": "x".repeat(129)})).contains("taskId"));
+    assert!(
+        refused::<AddTaskComment>(serde_json::json!({"taskId": "t", "body": ""})).contains("body")
+    );
+    assert!(
+        refused::<DraftEmail>(serde_json::json!({"to": [], "subject": "s", "body": "b"}))
+            .contains("to")
+    );
+    assert!(
+        refused::<DraftEmail>(
+            serde_json::json!({"to": ["not an email"], "subject": "s", "body": "b"})
+        )
+        .contains("not an email")
+    );
+    assert!(
+        refused::<CreateBookingLink>(
+            serde_json::json!({"title": "Kickoff", "slug": "k", "durationMinutes": 4})
+        )
+        .contains("durationMinutes")
+    );
+    assert!(refused::<UpdateTask>(serde_json::json!({"taskId": "t"})).contains("at least one"));
+    // A stage that is not one of list_stages' ids never reaches a program.
+    assert!(
+        serde_json::from_value::<UpdateTaskStatus>(
+            serde_json::json!({"taskId": "t", "stageId": "shipped"})
+        )
+        .is_err()
+    );
+
+    let fits: DraftEmail = serde_json::from_value(serde_json::json!({
+        "to": ["ann@example.com"], "subject": "s", "body": "x".repeat(EMAIL_BODY_MAX),
+    }))
+    .unwrap();
+    assert!(fits.check().is_ok());
+    assert!(program_source("draft_email", &fits).is_ok());
+    // Within the old bounds, but escaping doubles it past code mode's limit.
+    let escaped: DraftEmail = serde_json::from_value(serde_json::json!({
+        "to": ["ann@example.com"], "subject": "s", "body": "\"".repeat(EMAIL_BODY_MAX),
+    }))
+    .unwrap();
+    assert!(escaped.check().is_ok());
+    assert!(program_source("draft_email", &escaped).is_err());
+}
+
+/// Arguments as an agent would send them, one set per program.
+fn samples() -> Vec<(&'static str, serde_json::Value)> {
+    vec![
+        ("list_brands", serde_json::json!({"includeArchived": true})),
+        (
+            "list_projects",
+            serde_json::json!({"brandId": "b1", "includeArchived": false}),
+        ),
+        (
+            "list_tasks",
+            serde_json::json!({"projectId": "p1", "stageId": "in_review", "search": "logo", "includeArchived": true}),
+        ),
+        ("get_task", serde_json::json!({"taskId": "t1"})),
+        (
+            "list_task_comments",
+            serde_json::json!({"taskId": "t1", "filter": "open"}),
+        ),
+        (
+            "list_task_revision_notes",
+            serde_json::json!({"taskId": "t1"}),
+        ),
+        ("list_conversations", serde_json::json!({"query": "launch"})),
+        (
+            "list_messages",
+            serde_json::json!({"channelId": "c1", "cursor": "x", "limit": 50}),
+        ),
+        ("list_bookings", serde_json::json!({"scope": "cancelled"})),
+        (
+            "list_recordings",
+            serde_json::json!({"kind": "QONNECT", "search": "kickoff"}),
+        ),
+        (
+            "get_recording_transcript",
+            serde_json::json!({"recordingId": "0193a7e2-1b2c-7d3e-8f40-123456789abc"}),
+        ),
+        (
+            "create_task",
+            serde_json::json!({"projectId": "p1", "title": "Cut v2", "description": "Brief", "stageId": "in_progress", "deadline": "2026-12-20T17:00:00+01:00"}),
+        ),
+        (
+            "add_task_comment",
+            serde_json::json!({"taskId": "t1", "body": "Looks good", "visibility": "INTERNAL"}),
+        ),
+        (
+            "send_chat_message",
+            serde_json::json!({"channelId": "c1", "body": "Up now"}),
+        ),
+        (
+            "update_task_status",
+            serde_json::json!({"taskId": "t1", "stageId": "completed", "note": "Delivered"}),
+        ),
+        (
+            "draft_email",
+            serde_json::json!({"to": ["ann@example.com"], "cc": ["cy@example.com"], "subject": "Hi", "body": "Draft"}),
+        ),
+        ("get_quew", serde_json::json!({})),
+        (
+            "list_quew_items",
+            serde_json::json!({"view": "queue", "filter": "LATE", "search": "ad", "cursor": "20", "limit": 10}),
+        ),
+        (
+            "update_task",
+            serde_json::json!({"taskId": "t1", "title": "New", "description": null, "deadline": "2026-12-20T17:00:00Z", "stageId": "in_review"}),
+        ),
+    ]
 }
 
 /// Answers every run as if it succeeded, so the check is all that stands
@@ -108,8 +244,10 @@ async fn every_program_type_checks_against_the_sdk() {
         Limits::default(),
     )
     .unwrap();
-    for (name, program) in PROGRAMS {
-        let source = program.replacen(INPUT_SLOT, "({}) as Input", 1);
+    let samples = samples();
+    assert_eq!(samples.len(), PROGRAMS.len());
+    for (name, arguments) in samples {
+        let source = program_source(name, &arguments).unwrap();
         let mut handle = service
             .execute(
                 ExecuteRequest {
@@ -132,4 +270,34 @@ async fn every_program_type_checks_against_the_sdk() {
         println!("type-checked {name}");
     }
     service.shutdown().await;
+}
+
+/// The programs behave as each tool promises against a fake SDK
+/// (`fake_sdk_checks.ts`): INTERNAL comments stay inside the team, task
+/// state is read from the task, truncation is reported, created tasks are
+/// never duplicated by a retry, and per-item reads run concurrently.
+#[test]
+#[ignore = "requires pinned Deno runtime"]
+fn programs_behave_against_a_fake_sdk() {
+    let checks = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/src/inbound/toolset/quewd_connector/fake_sdk_checks.ts"
+    );
+    let output = std::process::Command::new("deno")
+        .args([
+            "test",
+            "--no-check",
+            "--allow-read",
+            "--allow-write",
+            checks,
+        ])
+        .output()
+        .unwrap();
+    let report = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    println!("{report}");
+    assert!(output.status.success(), "{report}");
 }
