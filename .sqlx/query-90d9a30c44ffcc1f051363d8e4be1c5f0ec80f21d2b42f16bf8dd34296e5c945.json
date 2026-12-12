@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM terminal_session_mirror WHERE user_id = $1 AND computer = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "90d9a30c44ffcc1f051363d8e4be1c5f0ec80f21d2b42f16bf8dd34296e5c945"
+}
