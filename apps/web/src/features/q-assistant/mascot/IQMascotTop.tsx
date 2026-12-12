@@ -3,7 +3,7 @@ import { t } from '@app/lib/i18n';
 import { useUserId } from '@core/context/user';
 import XIcon from '@icon/system/regular/x.svg';
 import { Button, cn, Dialog, Panel } from '@ui';
-import { createSignal, onCleanup } from 'solid-js';
+import { createSignal, onCleanup, type ParentProps } from 'solid-js';
 import { composerDraftFor, pickerOpen, setPickerOpen } from './composer-draft';
 import { IQMascot } from './IQMascot';
 import { IQMascotPicker } from './IQMascotPicker';
@@ -16,7 +16,7 @@ const [owners, setOwners] = createSignal<symbol[]>([]);
 
 /** On screen, per form: the head about Atlas's size, the full body bigger. */
 const FORM_HEIGHT: Record<Mascot['form'], string> = {
-  head: 'h-16',
+  head: 'h-14',
   tuck: 'h-20',
   full: 'h-40',
   float: 'h-28',
@@ -24,12 +24,12 @@ const FORM_HEIGHT: Record<Mascot['form'], string> = {
 
 /**
  * iQ at the top center of its thread, floating over the conversation like
- * ChatGPT's Atlas, its name under it. It is always alive (blinks, bobs, looks
+ * ChatGPT's Atlas, its name under it and `children` (its word bubble) beside. It is always alive (blinks, bobs, looks
  * around), reacts to what the person types and what iQ says, and each click
  * grows it: head, arms and legs, full body, then head again. "Customize iQ"
  * in iQ's menu opens Eric's panel; every choice is saved for this person.
  */
-export function IQMascotTop() {
+export function IQMascotTop(props: ParentProps) {
   const { messages, turn, sessionId } = useAgentSession();
   const userId = useUserId();
   const choice = createMascotChoice(() => userId() ?? undefined);
@@ -60,18 +60,15 @@ export function IQMascotTop() {
 
   return (
     <>
-      {/* Holds the swirl and word's place; a bigger iQ floats over the
-          conversation below, as Atlas does. */}
-      <div
-        data-iq-mascot-top
-        class="relative z-20 flex h-[114px] w-full justify-center touch:h-24"
-      >
+      {/* Only iQ and its word bubble take clicks; the rest of the strip lets
+          them through to the title bar and the messages. */}
+      <div data-iq-mascot-top class="relative flex flex-col items-center">
         <button
           type="button"
           data-iq-mascot-button
           aria-label="iQ"
           onClick={() => choice.update({ form: nextForm(form()) })}
-          class="absolute top-0 flex cursor-pointer flex-col items-center rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          class="pointer-events-auto flex cursor-pointer flex-col items-center rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <IQMascot
             mascot={choice.mascot()}
@@ -87,6 +84,7 @@ export function IQMascotTop() {
             iQ
           </span>
         </button>
+        {props.children}
       </div>
       <Dialog
         open={pickerOpen() && ownsPicker()}

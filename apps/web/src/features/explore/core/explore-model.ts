@@ -64,6 +64,11 @@ export interface VideoTile {
   href: string;
 }
 
+/** A tile of one portfolio video, which opens over the page by its slug. */
+export interface WorkTile extends VideoTile {
+  slug: string;
+}
+
 /** A live quewd.com address for a site path. */
 export function liveHref(path: string): string {
   return new URL(path, QUEWD_ORIGIN).toString();
@@ -188,7 +193,7 @@ export const TOP_ROW_EXCLUDED_SLUGS: readonly string[] = [
   'portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal',
 ];
 
-export interface TopRowTile extends VideoTile {
+export interface TopRowTile extends WorkTile {
   service: TopRowServiceKey;
   /** The client, else the video's title. */
   client: string;
@@ -213,6 +218,7 @@ export function topRowTiles(portfolio: readonly PortfolioItem[]): TopRowTile[] {
     used.add(item.slug);
     tiles.push({
       key: item.id,
+      slug: item.slug,
       service: service.service,
       client: item.client || item.title,
       media: tileMedia(item, { large: true })!,
@@ -371,7 +377,7 @@ export function groupOf(
   return item.height > item.width ? 'shorts' : 'content';
 }
 
-export interface PortfolioTile extends VideoTile {
+export interface PortfolioTile extends WorkTile {
   title: string;
   client: string;
   /** The video's kind (`portfolio-kinds.json`), shown as its tag; '' when unknown. */
@@ -391,6 +397,7 @@ export function portfolioGroupTiles(
         ? [
             {
               key: item.id,
+              slug: item.slug,
               title: item.title,
               client: item.client ?? '',
               kind: kindOf(item),

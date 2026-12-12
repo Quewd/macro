@@ -53,7 +53,6 @@ export function createDriveState(options: {
         scope: target.scope,
         facets: {},
         search: target.search,
-        rootOpen: true,
         expandedFolderIds: [...expandedFolderIds],
       });
 

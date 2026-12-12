@@ -25,6 +25,7 @@ describe('settings nav groups', () => {
       'Routines',
       'CRM',
       'Tags',
+      'Studio',
       'Connected',
     ]);
     expect(tabs('advanced')).toEqual([

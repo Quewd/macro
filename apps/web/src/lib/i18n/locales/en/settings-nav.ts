@@ -28,6 +28,10 @@ export default {
   tabAndroidApp: 'Android App',
   tabDesktopApp: 'Desktop App',
   tabTags: 'Tags',
+  tabStudio: 'Studio',
+  studioDescription:
+    'Footage and a script in, a finished edit out. Opens on quewd.com.',
+  studioOpen: 'Open Studio',
   tabIntegrations: 'Integrations',
   tabRuntimes: 'Machines',
   tabMcpServer: 'MCP server',

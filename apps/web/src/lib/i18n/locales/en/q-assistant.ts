@@ -22,13 +22,10 @@ export default {
   pause: 'Pause',
   pauseFailed: 'iQ couldn’t be paused',
   needsYou: 'Needs you',
-  needsYouClear: 'Nothing needs you right now.',
   mentions: 'Mentions',
   messages: 'Messages',
   email: 'Email',
   tasks: 'Tasks',
-  orders: 'Orders',
-  ordersUnavailable: 'Not connected in this app yet',
   more: '+{{count}} more',
   // The instructions Q's thread starts with
   instructions:

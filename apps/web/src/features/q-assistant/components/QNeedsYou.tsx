@@ -2,9 +2,11 @@ import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { fireAndForget } from '@core/util/fireAndForget';
+import ChatBubbleIcon from '@icon/system/fill/chat-fill.svg';
 import { openNotification } from '@notifications/notification-navigation';
 import type { NotificationSource } from '@notifications/notification-source';
 import type { UnifiedNotification } from '@notifications/types';
+import { Dropdown } from '@ui';
 import { createMemo, For, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import {
@@ -25,15 +27,16 @@ function kindLabel(kind: NeedsYouKind): string {
 }
 
 /**
- * Q's "needs you" summary above its thread: unread mentions, messages, email
- * and tasks from the notifications the app already has, each item opening
- * its own thread. Orders are not in this app yet, so they say so.
+ * iQ's word bubble: shown beside iQ only when something needs the person, with
+ * how many. It opens the list (unread mentions, messages, email and tasks from
+ * the notifications the app already has), each item opening its own thread.
  */
 export function QNeedsYou(props: { notificationSource: NotificationSource }) {
   const panel = useSplitPanel();
   const groups = createMemo(() =>
     buildNeedsYou(props.notificationSource.notifications())
   );
+  const total = () => groups().reduce((sum, group) => sum + group.count, 0);
 
   const open = async (notification: UnifiedNotification) => {
     const splitManager = globalSplitManager();
@@ -49,76 +52,58 @@ export function QNeedsYou(props: { notificationSource: NotificationSource }) {
   };
 
   return (
-    <section
-      data-q-needs-you=""
-      aria-label={t('qAssistant.needsYou')}
-      class="macro-message-width mx-auto mt-3 w-full shrink-0 px-4 touch:mt-0 touch:px-(--mobile-chrome-gutter) touch:pt-[calc(var(--mobile-content-inset-top,0px)+0.5rem)]"
-    >
-      <div class="rounded-xl border border-edge-muted bg-panel px-3 py-2.5">
-        <div class="mb-1.5 text-xs font-medium uppercase tracking-wide text-ink-muted">
-          {t('qAssistant.needsYou')}
-        </div>
-        <Show
-          when={groups().length > 0}
-          fallback={
-            <div class="py-1 text-sm text-ink-muted">
-              {t('qAssistant.needsYouClear')}
-            </div>
-          }
+    <Show when={total() > 0}>
+      <Dropdown>
+        <Dropdown.Trigger
+          variant="ghost"
+          size="icon-sm"
+          data-q-needs-you=""
+          aria-label={`${t('qAssistant.needsYou')}: ${total()}`}
+          class="pointer-events-auto absolute top-0 left-full rounded-full text-ink"
         >
-          <div class="flex flex-col gap-2">
-            <For each={groups()}>
-              {(group: NeedsYouGroup<UnifiedNotification>) => (
-                <div data-q-needs-you-group={group.kind}>
-                  <div class="flex items-center gap-2 text-sm text-ink">
-                    <span class="font-medium">{kindLabel(group.kind)}</span>
-                    <span class="rounded-full bg-ink/8 px-1.5 text-xs text-ink-muted tabular-nums">
-                      {group.count}
-                    </span>
+          <span class="relative inline-flex">
+            <ChatBubbleIcon class="size-6 text-accent" />
+            <span class="absolute inset-0 flex items-center justify-center pb-px text-[10px] font-semibold leading-none tabular-nums text-panel">
+              {total() > 9 ? '9+' : total()}
+            </span>
+          </span>
+        </Dropdown.Trigger>
+        <Dropdown.Content class="w-72 max-w-[calc(100vw-1rem)]">
+          <For each={groups()}>
+            {(group: NeedsYouGroup<UnifiedNotification>) => (
+              <Dropdown.Group data-q-needs-you-group={group.kind}>
+                <Dropdown.GroupLabel>
+                  {kindLabel(group.kind)} {group.count}
+                </Dropdown.GroupLabel>
+                <For each={group.items.slice(0, ITEMS_PER_GROUP)}>
+                  {(item) => (
+                    <Dropdown.Item
+                      data-q-needs-you-item=""
+                      onSelect={() =>
+                        fireAndForget(
+                          open(item.notification),
+                          'q-needs-you-open'
+                        )
+                      }
+                    >
+                      <span class="truncate">
+                        {item.label ?? kindLabel(item.kind)}
+                      </span>
+                    </Dropdown.Item>
+                  )}
+                </For>
+                <Show when={group.count > ITEMS_PER_GROUP}>
+                  <div class="px-2 py-1 text-xs text-ink-muted">
+                    {t('qAssistant.more', {
+                      count: group.count - ITEMS_PER_GROUP,
+                    })}
                   </div>
-                  <ul class="mt-0.5 flex flex-col">
-                    <For each={group.items.slice(0, ITEMS_PER_GROUP)}>
-                      {(item) => (
-                        <li>
-                          <button
-                            type="button"
-                            data-q-needs-you-item=""
-                            class="w-full truncate rounded-md px-1.5 py-0.5 text-left text-sm text-ink-muted hover:bg-ink/6 hover:text-ink"
-                            onClick={() =>
-                              fireAndForget(
-                                open(item.notification),
-                                'q-needs-you-open'
-                              )
-                            }
-                          >
-                            {item.label ?? kindLabel(item.kind)}
-                          </button>
-                        </li>
-                      )}
-                    </For>
-                  </ul>
-                  <Show when={group.count > ITEMS_PER_GROUP}>
-                    <div class="px-1.5 text-xs text-ink-muted">
-                      {t('qAssistant.more', {
-                        count: group.count - ITEMS_PER_GROUP,
-                      })}
-                    </div>
-                  </Show>
-                </div>
-              )}
-            </For>
-            <div
-              data-q-needs-you-group="orders"
-              class="flex items-center gap-2 text-sm"
-            >
-              <span class="font-medium text-ink">{t('qAssistant.orders')}</span>
-              <span class="text-xs text-ink-muted">
-                {t('qAssistant.ordersUnavailable')}
-              </span>
-            </div>
-          </div>
-        </Show>
-      </div>
-    </section>
+                </Show>
+              </Dropdown.Group>
+            )}
+          </For>
+        </Dropdown.Content>
+      </Dropdown>
+    </Show>
   );
 }

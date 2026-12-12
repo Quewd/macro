@@ -8,7 +8,11 @@ import {
 } from '../components/TutorialEntries';
 import { TutorialSupportLip } from '../components/TutorialSupportLip';
 import { TutorialVideoDialog } from '../components/TutorialVideoDialog';
-import { TUTORIAL_IDS, type TutorialId } from '../core/tutorial-id';
+import {
+  TUTORIAL_IDS,
+  type TutorialId,
+  tutorialDismissedKey,
+} from '../core/tutorial-id';
 import { createSupportLink } from '../primitives/create-support-link';
 import {
   createTutorialState,
@@ -165,6 +169,14 @@ function Entry(props: {
 function availableTutorial(id: TutorialId): Tutorial | undefined {
   if (isTouchDevice()) return undefined;
   return TUTORIALS[id];
+}
+
+/** Whether a tutorial has an entry to show here: not dismissed, not on touch. */
+export function tutorialAvailable(id: TutorialId): boolean {
+  return (
+    availableTutorial(id) !== undefined &&
+    localStorage.getItem(tutorialDismissedKey(id)) !== 'true'
+  );
 }
 
 /**

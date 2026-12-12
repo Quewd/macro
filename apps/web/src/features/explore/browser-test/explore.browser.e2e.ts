@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+const SHOTS = process.env.EXPLORE_SHOTS ?? 'test-results';
 const PAGE = '/src/features/explore/browser-test/explore.html';
 
 test.beforeEach(async ({ page }) => {
@@ -42,50 +43,138 @@ test('shows the sections in the design order', async ({ page }) => {
   await expect(page.getByTestId('explore-offer-poster')).toHaveCount(12);
 });
 
-test('every link opens a live quewd.com page that answers', async ({
+test('the cell field shows behind the whole page', async ({ page }) => {
+  // Nothing between the page and the field paints a colour.
+  const painted = await page.evaluate(() => {
+    const found: string[] = [];
+    let el = document.querySelector('[data-testid="explore-home"]');
+    while (el && el !== document.getElementById('root')) {
+      const color = getComputedStyle(el).backgroundColor;
+      if (color !== 'rgba(0, 0, 0, 0)') found.push(`${el.className} ${color}`);
+      el = el.parentElement;
+    }
+    return found;
+  });
+  expect(painted).toEqual([]);
+  await page.screenshot({ path: `${SHOTS}/explore-top-1440.png` });
+  await page.getByTestId('explore-offers').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${SHOTS}/explore-lower-1440.png` });
+});
+
+test('a video shows expand and Recreate under the mouse', async ({ page }) => {
+  const tile = page.locator('.home-studio .video-tile').first();
+  const layer = tile.locator('.tile-hover');
+  await tile.scrollIntoViewIfNeeded();
+  await page.mouse.move(2, 2);
+  await expect(layer).toHaveCSS('opacity', '0');
+  await tile.hover();
+  await expect(layer).toHaveCSS('opacity', '1');
+  await expect(tile.getByTestId('explore-tile-expand')).toBeVisible();
+  // Recreate sits in the tile's bottom right corner.
+  const box = (await tile.boundingBox())!;
+  const recreate = (await tile
+    .getByTestId('explore-tile-recreate')
+    .boundingBox())!;
+  expect(recreate.y).toBeGreaterThan(box.y + box.height - 60);
+  expect(recreate.x + recreate.width).toBeGreaterThan(box.x + box.width - 20);
+  await page.screenshot({ path: `${SHOTS}/explore-hover-1440.png` });
+});
+
+test('a click opens the video over the page, muted, and Escape returns', async ({
   page,
-  request,
 }) => {
-  const hrefs = await page.evaluate(() => [
-    ...new Set(
-      [...document.querySelectorAll('[data-testid="explore-home"] a')].map(
-        (a) => a.getAttribute('href') ?? ''
+  const tile = page.getByTestId('explore-portfolio-tile').first();
+  await tile.scrollIntoViewIfNeeded();
+  await tile.click({ position: { x: 60, y: 200 } });
+  const viewer = page.getByTestId('public-video-viewer');
+  await expect(viewer).toBeVisible();
+  const player = page.getByTestId('public-video-player');
+  await expect
+    .poll(
+      () => player.evaluate((v: HTMLVideoElement) => v.muted && !v.paused),
+      {
+        timeout: 30000,
+      }
+    )
+    .toBe(true);
+  await expect(page.getByTestId('explore-video-recreate')).toBeVisible();
+  await expect(page.getByTestId('explore-video-share')).toBeVisible();
+  // Every loop behind it rests.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          [
+            ...document.querySelectorAll<HTMLVideoElement>(
+              '.explore-page video'
+            ),
+          ].filter((v) => !v.paused).length
       )
-    ),
-  ]);
-  expect(hrefs.length).toBeGreaterThan(30);
-  for (const href of hrefs) {
-    expect(href).toMatch(/^https:\/\/quewd\.com\/./);
-    // A page that redirects must stay on quewd.com (a signed-out page may
-    // send the viewer to sign in there); a dead or off-site answer fails.
-    const response = await request.get(href, { maxRedirects: 0 });
-    const status = response.status();
-    const location = response.headers().location ?? '';
-    expect(status, href).toBeLessThan(400);
-    if (status >= 300)
-      expect(new URL(location, href).origin, `${href} -> ${location}`).toBe(
-        'https://quewd.com'
-      );
-  }
+    )
+    .toBe(0);
+  await page.screenshot({ path: `${SHOTS}/explore-viewer-1440.png` });
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+  await expect(page.getByTestId('explore-home')).toBeVisible();
+});
+
+test('a click on the front card opens that clip', async ({ page }) => {
+  const stage = page.getByTestId('explore-hero-stage');
+  await stage.scrollIntoViewIfNeeded();
+  await page.getByRole('button', { name: 'Next' }).click();
+  const front = page.locator('.stage-card[data-front]');
+  await expect(front).toHaveCount(1);
+  await page.waitForTimeout(900);
+  // A click that lands mid-shuffle only brings a card to the front.
+  await expect(async () => {
+    await front.click({ position: { x: 130, y: 300 }, timeout: 3000 });
+    await expect(page.getByTestId('public-video-viewer')).toBeVisible({
+      timeout: 2000,
+    });
+  }).toPass({ timeout: 30000 });
+});
+
+test('on a phone a tap opens the video', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  await expect(page.getByTestId('explore-home')).toBeVisible({
+    timeout: 60000,
+  });
+  await page.screenshot({ path: `${SHOTS}/explore-top-390.png` });
+  const tile = page.getByTestId('explore-portfolio-tile').first();
+  await tile.scrollIntoViewIfNeeded();
+  await tile.tap();
+  await expect(page.getByTestId('public-video-viewer')).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/explore-viewer-390.png` });
+  await context.close();
 });
 
 test('loops are muted, play on screen, and wait off screen', async ({
   page,
 }) => {
   const first = page.getByTestId('explore-top-card').first().locator('video');
+  await first.scrollIntoViewIfNeeded();
   await expect
     .poll(() => first.evaluate((v: HTMLVideoElement) => !v.paused && v.muted), {
       timeout: 30000,
     })
     .toBe(true);
   const state = await page.evaluate(() =>
-    [...document.querySelectorAll('video')].map((v) => ({
-      muted: v.muted,
-      loop: v.loop,
-      poster: Boolean(v.poster),
-      attached: Boolean(v.getAttribute('src')),
-      below: v.getBoundingClientRect().top > window.innerHeight + 400,
-    }))
+    [...document.querySelectorAll<HTMLVideoElement>('.explore-home video')].map(
+      (v) => ({
+        muted: v.muted,
+        loop: v.loop,
+        poster: Boolean(v.poster),
+        attached: Boolean(v.getAttribute('src')),
+        below: v.getBoundingClientRect().top > window.innerHeight + 400,
+      })
+    )
   );
   for (const video of state) {
     expect(video.muted && video.loop && video.poster).toBe(true);

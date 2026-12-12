@@ -57,6 +57,16 @@ describe('unsignMediaUrl', () => {
 });
 
 describe('trimPortfolioItem', () => {
+  it('takes the whole mp4 over a playlist', () => {
+    const media4k = { scrubUrl: 'whole.mp4' };
+    expect(
+      trimPortfolioItem({ videoUrl: 'hls/index.m3u8', media4k }).videoUrl
+    ).toBe('whole.mp4');
+    expect(trimPortfolioItem({ videoUrl: 'full.mp4', media4k }).videoUrl).toBe(
+      'full.mp4'
+    );
+  });
+
   it('keeps only what the pages show', () => {
     const trimmed = trimPortfolioItem({
       id: 'a',

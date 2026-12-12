@@ -62,6 +62,7 @@ export function SplitPanel(props: SplitPanelProps) {
   );
   const [panelRef, setPanelRef] = createSignal<HTMLDivElement | null>(null);
   const [contentOffsetTop, setContentOffsetTop] = createSignal(0);
+  const contentBehindHeader = createSignal(false);
   const navigationCollapsed = createSignal(false);
   const [titleFileMenuRef, setTitleFileMenuRef] =
     createSignal<HTMLDivElement>();
@@ -258,6 +259,7 @@ export function SplitPanel(props: SplitPanelProps) {
             handle: props.handle,
             setContentOffsetTop,
             contentOffsetTop,
+            contentBehindHeader,
             navigationCollapsed,
             splitHotkeyScope,
             splitRootHotkeyScope: splitHotkeyScope,
@@ -402,7 +404,13 @@ export function SplitPanel(props: SplitPanelProps) {
                   </Panel.Toolbar>
                 </Show>
                 {/* Changing chrome must preserve the mounted view and its split-owned resources. */}
-                <Panel.Body>
+                <Panel.Body
+                  class={
+                    contentBehindHeader[0]() && !isTouchDevice()
+                      ? '-mt-(--split-header-height)'
+                      : undefined
+                  }
+                >
                   <div class="@container/split size-full min-h-0 overflow-hidden relative isolate flex flex-col">
                     <div
                       class={cn(

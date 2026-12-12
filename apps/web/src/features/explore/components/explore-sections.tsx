@@ -26,6 +26,7 @@ import {
   reviewInitials,
 } from '../core/home-content';
 import { useExploreAccess } from '../explore-access-context';
+import { ExploreVideoTile } from './explore-video-tile';
 import { LoopVideo } from './loop-video';
 
 /**
@@ -166,26 +167,22 @@ export function ExploreFormatRow(props: {
         <For each={props.top}>
           {(tile) => (
             <li>
-              <LiveLink
-                href={tile.href}
+              <ExploreVideoTile
+                tile={tile}
                 label={`${topRowLabel(tile)} · ${tile.client}`}
                 testId="explore-top-card"
-              >
-                <LoopVideo src={tile.media.src} poster={tile.media.poster} />
-              </LiveLink>
+              />
             </li>
           )}
         </For>
         <For each={props.more}>
           {(tile) => (
             <li>
-              <LiveLink
-                href={tile.href}
+              <ExploreVideoTile
+                tile={tile}
                 label={tile.title}
                 testId="explore-top-card"
-              >
-                <LoopVideo src={tile.media.src} poster={tile.media.poster} />
-              </LiveLink>
+              />
             </li>
           )}
         </For>
@@ -296,16 +293,12 @@ export function ExploreStudio(props: {
           <For each={props.tiles}>
             {(tile) => (
               <li>
-                <LiveLink
-                  href={tile.href}
+                <ExploreVideoTile
+                  tile={tile}
                   label={tile.title}
                   testId="explore-portfolio-tile"
-                >
-                  <LoopVideo src={tile.media.src} poster={tile.media.poster} />
-                  <Show when={kindTag(tile.kind)}>
-                    {(tag) => <span class="home-tag">{tag()}</span>}
-                  </Show>
-                </LiveLink>
+                  tag={kindTag(tile.kind)}
+                />
               </li>
             )}
           </For>

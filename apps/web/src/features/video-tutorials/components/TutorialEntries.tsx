@@ -9,7 +9,7 @@ import { Button, cn } from '@ui';
  * The row's icon: an outline play circle on the system icon grid (24 units,
  * 2px stroke), the same size and weight as the envelope and other row icons.
  */
-function PlayCircleIcon(props: { class?: string }) {
+export function PlayCircleIcon(props: { class?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"

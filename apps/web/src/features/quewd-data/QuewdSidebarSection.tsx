@@ -1,4 +1,4 @@
-import { CollapsibleSection, ViewSidebar } from '@app/components/view-shell';
+import { ViewSidebar } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
@@ -56,10 +56,12 @@ function FolderRow(props: { node: QuewdFolderNode }) {
 
 /**
  * Quewd's Library in the Assets navigation, linked by reference: rows point at
- * quewd.com and files open from a fresh signed URL.
+ * quewd.com and files open from a fresh signed URL. A folder row like any
+ * other, closed until opened.
  */
 export function QuewdSidebarSection() {
-  const [open, setOpen] = createSignal(true);
+  const [open, setOpen] = createSignal(false);
+  const toggle = () => setOpen((value) => !value);
   const folders = useQuewdItems('folder');
   const files = useQuewdItems('file');
   const tree = () => buildFolderTree(folders.items(), files.items());
@@ -71,25 +73,30 @@ export function QuewdSidebarSection() {
   }
 
   return (
-    <CollapsibleSection.Root
-      sectionId="quewd"
-      sectionLabel={t('drive.sidebarQuewd')}
-      open={open()}
-      onOpenChange={setOpen}
-    >
-      <CollapsibleSection.Header>
-        <CollapsibleSection.Trigger class="flex-1">
-          <span class="min-w-0 truncate">{t('drive.sidebarQuewd')}</span>
-          <CollapsibleSection.Indicator />
-        </CollapsibleSection.Trigger>
-        <CollapsibleSection.Action
+    <div class="min-w-0" data-quewd-library="">
+      <div class="relative min-w-0">
+        <ViewSidebar.TreeItem
+          label={t('drive.sidebarQuewd')}
+          expanded={open()}
+          onToggle={toggle}
+          onClick={toggle}
+        >
+          <ViewSidebar.Icon>
+            <FolderIcon />
+          </ViewSidebar.Icon>
+          <span class="min-w-0 flex-1 truncate pr-6 touch:pr-9">
+            {t('drive.sidebarQuewd')}
+          </span>
+        </ViewSidebar.TreeItem>
+        <ViewSidebar.Control
+          class="absolute top-1/2 right-[calc(var(--sidebar-action-inset)+1.5rem)] -translate-y-1/2 rounded-md touch:right-[calc(var(--sidebar-action-inset)+2.25rem)]"
           aria-label={t('drive.quewdRefresh')}
           onClick={() => fireAndForget(refresh(), 'quewd-assets')}
         >
-          <ArrowsClockwiseIcon class="size-3.5" />
-        </CollapsibleSection.Action>
-      </CollapsibleSection.Header>
-      <CollapsibleSection.Content>
+          <ArrowsClockwiseIcon class="size-3 touch:size-4" />
+        </ViewSidebar.Control>
+      </div>
+      <ViewSidebar.Branch open={open()}>
         <ViewSidebar.Nav aria-label={t('drive.sidebarQuewd')}>
           <Show
             when={folders.ready()}
@@ -113,7 +120,7 @@ export function QuewdSidebarSection() {
             </Show>
           </Show>
         </ViewSidebar.Nav>
-      </CollapsibleSection.Content>
-    </CollapsibleSection.Root>
+      </ViewSidebar.Branch>
+    </div>
   );
 }

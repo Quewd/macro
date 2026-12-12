@@ -854,9 +854,11 @@ test('desktop Assets sidebar lists the quewd.com rows, with Clients and Projects
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${FIXTURE_URL}?sidebar&clients`);
   const nav = page.getByRole('navigation', { name: 'Assets views' });
-  await expect(nav.getByText('acmeads', { exact: true })).toBeVisible({
-    timeout: 15_000,
-  });
+  // Clients starts closed.
+  await nav
+    .getByRole('button', { name: 'Expand Clients', exact: true })
+    .click({ timeout: 15_000 });
+  await expect(nav.getByText('acmeads', { exact: true })).toBeVisible();
   const order = [
     'All',
     'Recent',

@@ -1,6 +1,14 @@
 import { t } from '@app/lib/i18n';
 import { Button } from '@ui';
-import { createSignal, For, Index, onCleanup, onMount } from 'solid-js';
+import {
+  createEffect,
+  createSignal,
+  For,
+  Index,
+  on,
+  onCleanup,
+  onMount,
+} from 'solid-js';
 import {
   cardPose,
   HERO_CATEGORIES,
@@ -8,6 +16,7 @@ import {
   ringOffset,
   stageClips,
 } from '../core/hero-catalog';
+import { useExploreVideo } from '../explore-video-context';
 
 /** The design's own clips, served from `public/explore/hero/`. */
 export function heroAsset(file: string): string {
@@ -48,6 +57,8 @@ export function KeySwirl() {
 export function ExploreHero(props: {
   onGenerate: (prompt: string) => void;
   onRecreate: (clip: HeroClip) => void;
+  /** A click on the front card: the clip opens over the page. */
+  onOpen: (clip: HeroClip) => void;
   onMore: () => void;
 }) {
   const [picked, setPicked] = createSignal(0);
@@ -155,7 +166,11 @@ export function ExploreHero(props: {
           </button>
         </div>
 
-        <HeroStage picked={picked()} onRecreate={props.onRecreate} />
+        <HeroStage
+          picked={picked()}
+          onRecreate={props.onRecreate}
+          onOpen={props.onOpen}
+        />
       </div>
     </section>
   );
@@ -168,12 +183,15 @@ const SHUFFLE_RESUME_MS = 2500;
 /**
  * The card ring. Every few seconds it shuffles: fast flips with a motion blur
  * that slow down and land on a random card, which grows and plays. Hovering or
- * stepping holds it; leaving lets it go again.
+ * stepping holds it; leaving lets it go again. A click brings a card to the
+ * front; a click on the front card opens it.
  */
 function HeroStage(props: {
   picked: number;
   onRecreate: (clip: HeroClip) => void;
+  onOpen: (clip: HeroClip) => void;
 }) {
+  const { isOpen } = useExploreVideo();
   const clips = () => stageClips(HERO_CATEGORIES, props.picked);
   const [front, setFront] = createSignal(0);
   const [spinning, setSpinning] = createSignal(false);
@@ -191,7 +209,9 @@ function HeroStage(props: {
     videos.forEach((video, index) => {
       if (!video) return;
       const near =
-        !spinning() && Math.abs(ringOffset(index, front(), count)) <= 1;
+        !isOpen() &&
+        !spinning() &&
+        Math.abs(ringOffset(index, front(), count)) <= 1;
       if (near) {
         video.preload = 'auto';
         video.play()?.catch(() => undefined);
@@ -211,7 +231,7 @@ function HeroStage(props: {
     timer = window.setTimeout(shuffle, ms);
   };
   function shuffle() {
-    if (hold || stage.matches(':hover') || still()) {
+    if (hold || isOpen() || stage.matches(':hover') || still()) {
       later(1500);
       return;
     }
@@ -242,6 +262,13 @@ function HeroStage(props: {
     setSpinning(false);
     show(index);
   };
+
+  const pick = (index: number, isFront: boolean) => {
+    holdAt(index);
+    const clip = clips()[index];
+    if (isFront && clip) props.onOpen(clip);
+  };
+  createEffect(on(isOpen, syncVideos, { defer: true }));
 
   onMount(() => {
     syncVideos();
@@ -308,11 +335,11 @@ function HeroStage(props: {
                   'z-index': pose().zIndex,
                   'pointer-events': pose().hidden ? 'none' : 'auto',
                 }}
-                onClick={() => holdAt(index)}
+                onClick={() => pick(index, isFront())}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    holdAt(index);
+                    pick(index, isFront());
                   }
                 }}
               >

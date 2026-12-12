@@ -481,7 +481,7 @@ function SidePanelLayoutInner(
         </MobileDrawer>
       </Show>
       <Show when={props.floating && !isTouchDevice()}>
-        <div class="absolute inset-0 z-split-panel-chrome pointer-events-none">
+        <div class="absolute inset-x-0 top-(--content-behind-header,0px) bottom-0 z-split-panel-chrome pointer-events-none">
           <Show
             when={
               showFloating() &&

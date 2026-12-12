@@ -112,6 +112,11 @@ export type SplitPanelContextType = {
   contentOffsetTop: Accessor<number>;
   setContentOffsetTop: Setter<number>;
   /**
+   * Desktop only: the view runs to the top of the split, behind the title bar,
+   * and clears `contentOffsetTop` itself. Absent where a view has no title bar.
+   */
+  contentBehindHeader?: Signal<boolean>;
+  /**
    * Whether workspace navigation is hidden in a split other than the first.
    * Owned by the split, so it carries across the views the split shows.
    */

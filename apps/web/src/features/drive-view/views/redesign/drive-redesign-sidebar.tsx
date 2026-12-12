@@ -18,7 +18,11 @@ import {
   setAssetsSideView,
 } from '@app/features/quewd-data/sounds-open';
 import { SidebarRoutineSuggestions } from '@app/features/routine-suggestions/routine-suggestions';
-import { TutorialSidebarItem } from '@app/features/video-tutorials';
+import {
+  PlayCircleIcon,
+  TutorialSidebarItem,
+  tutorialAvailable,
+} from '@app/features/video-tutorials';
 import { t } from '@app/lib/i18n';
 import { useFavoriteDisplayName } from '@app/util/favorites';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
@@ -35,7 +39,6 @@ import ImageIcon from '@icon/system/regular/image.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import RecordIcon from '@icon/system/regular/record.svg';
-import SlidersHorizontalIcon from '@icon/system/regular/sliders-horizontal.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
 import StackIcon from '@icon/system/regular/stack.svg';
 import StarIcon from '@icon/system/regular/star.svg';
@@ -348,8 +351,8 @@ export function DriveRedesignSidebarContent(props: {
   const { state, sidebar, actions } = useDriveView();
   const { inlineEdit, host } = useDriveRedesign();
   const panel = useSplitPanel();
-  // The library rows (LUTs, Overlays, Transitions) and Studio are Quewd's
-  // own: only staff see them.
+  // The library rows (LUTs, Overlays, Transitions) are Quewd's own: only staff
+  // see them. Studio lives in Settings.
   const isStaff = useIsQuewdStaff();
 
   const createDropTarget = createFolderDropTargets({
@@ -460,7 +463,8 @@ export function DriveRedesignSidebarContent(props: {
     }
   };
 
-  const [clientsOpen, setClientsOpen] = createSignal(true);
+  const [clientsOpen, setClientsOpen] = createSignal(false);
+  const favoritesOpen = () => state.value().favoritesOpen;
   const projectsOpen = () => state.value().rootOpen;
 
   const renamingSidebarId = () => {
@@ -648,8 +652,11 @@ export function DriveRedesignSidebarContent(props: {
           </ViewSidebar.Item>
         </DriveLocationMenu>
         <DriveLocationMenu location={{ kind: 'tab', tab: 'starred' }}>
-          <ViewSidebar.Item
+          <ViewSidebar.TreeItem
             active={isTabActive('starred')}
+            label={t('drive.sidebarFavorites')}
+            expanded={favoritesOpen()}
+            onToggle={() => state.setFavoritesOpen(!favoritesOpen())}
             onClick={() => navigateTab('starred')}
           >
             <RowIcon>
@@ -659,11 +666,14 @@ export function DriveRedesignSidebarContent(props: {
               {t('drive.sidebarFavorites')}
             </span>
             <RowCount count={sidebar.favorites().length} />
-          </ViewSidebar.Item>
+          </ViewSidebar.TreeItem>
         </DriveLocationMenu>
         {/* The one favorites spot: the person's favorites, Quewd's library
             and the how-to videos sit under the Favorites row. */}
-        <ViewSidebar.Branch data-drive-favorites-branch="">
+        <ViewSidebar.Branch
+          open={favoritesOpen()}
+          data-drive-favorites-branch=""
+        >
           <For each={sidebar.favorites()}>
             {(favorite) => (
               <DriveSidebarFavorite
@@ -842,21 +852,6 @@ export function DriveRedesignSidebarContent(props: {
               </ViewSidebar.Item>
             )}
           </For>
-
-          <SidebarDivider />
-
-          <ViewSidebar.Item
-            active={assetsSideView() === 'studio'}
-            onClick={() => openSideView('studio')}
-          >
-            <RowIcon>
-              <SlidersHorizontalIcon
-                class="size-4 shrink-0"
-                aria-hidden="true"
-              />
-            </RowIcon>
-            <span class="truncate">{t('drive.sidebarStudio')}</span>
-          </ViewSidebar.Item>
         </Show>
       </ViewSidebar.Nav>
       <Show when={split().shared.length > 0}>
@@ -929,19 +924,34 @@ function DriveImportPromotion() {
   );
 }
 
+/**
+ * The how-to videos, closed inside their own row so they never read as
+ * folders among the favorites.
+ */
 function DriveTutorials() {
   const { tutorials } = useDriveView();
+  const [open, setOpen] = createSignal(false);
+  const toggle = () => setOpen((value) => !value);
+  const available = () => tutorials().filter(tutorialAvailable);
   return (
-    <ViewSidebar.Nav
-      aria-label={t('tutorials.watchTutorial')}
-      class="empty:hidden"
-    >
-      <For each={tutorials()}>
-        {(id) => (
-          <TutorialSidebarItem tutorial={id} named={tutorials().length > 1} />
-        )}
-      </For>
-    </ViewSidebar.Nav>
+    <Show when={available().length > 0}>
+      <ViewSidebar.TreeItem
+        label={t('drive.howToVideos')}
+        expanded={open()}
+        onToggle={toggle}
+        onClick={toggle}
+      >
+        <ViewSidebar.Icon>
+          <PlayCircleIcon />
+        </ViewSidebar.Icon>
+        <span class="truncate">{t('drive.howToVideos')}</span>
+      </ViewSidebar.TreeItem>
+      <ViewSidebar.Branch open={open()}>
+        <For each={available()}>
+          {(id) => <TutorialSidebarItem tutorial={id} named />}
+        </For>
+      </ViewSidebar.Branch>
+    </Show>
   );
 }
 

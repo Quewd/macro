@@ -1,9 +1,9 @@
 import { expect, type Page, test } from '@playwright/test';
 
 const FIXTURE_URL =
-  '/src/features/drive-view/browser-test/drive-redesign.html?sidebar';
+  '/src/features/drive-view/browser-test/drive-redesign.html?sidebar&closed';
 
-const STAFF_ONLY = ['LUTs', 'Overlays', 'Transitions', 'Studio'];
+const STAFF_ONLY = ['LUTs', 'Overlays', 'Transitions'];
 
 async function signIn(page: Page, permissions: string[]) {
   await page.addInitScript(() => {
@@ -42,12 +42,31 @@ test('an account without staff access sees the Quewd group but none of Quewd’s
   for (const label of STAFF_ONLY) {
     await expect(aside.getByText(label, { exact: true })).toHaveCount(0);
   }
-  // The Quewd group (with its refresh) is for everyone, under Favorites.
+  // Studio lives in Settings, not here.
+  await expect(aside.getByText('Studio', { exact: true })).toHaveCount(0);
+  // Favorites, Clients and Projects all start closed.
+  for (const label of ['Favorites', 'Clients', 'Projects']) {
+    await expect(
+      aside.getByRole('button', { name: `Expand ${label}`, exact: true })
+    ).toHaveAttribute('aria-expanded', 'false');
+  }
   const branch = aside.locator('[data-drive-favorites-branch]');
+  await expect(branch.getByText('Note')).not.toBeVisible();
+  // The Quewd group (with its refresh) is for everyone, under Favorites.
+  await aside
+    .getByRole('button', { name: 'Expand Favorites', exact: true })
+    .click();
   await expect(branch.getByText('Quewd', { exact: true })).toBeVisible();
   await expect(
     branch.getByRole('button', { name: 'Refresh from Quewd' })
   ).toBeVisible();
+  // Quewd reads at the same size as every other row.
+  const size = (name: string) =>
+    aside
+      .getByText(name, { exact: true })
+      .first()
+      .evaluate((element) => getComputedStyle(element).fontSize);
+  expect(await size('Quewd')).toBe(await size('Recordings'));
   // The lower FAVORITES section is gone; favorites sit under the Favorites row.
   await expect(aside.getByText('FAVORITES', { exact: true })).toHaveCount(0);
   await expect(
@@ -67,9 +86,14 @@ test('staff see the library rows; the import card sits just above Trash', async 
       timeout: 30_000,
     });
   }
-  await expect(
-    aside.locator('[data-drive-favorites-branch]').getByText('Brand Films')
-  ).toBeVisible();
+  await aside
+    .getByRole('button', { name: 'Expand Favorites', exact: true })
+    .click();
+  const branch = aside.locator('[data-drive-favorites-branch]');
+  await branch
+    .getByRole('button', { name: 'Expand Quewd', exact: true })
+    .click();
+  await expect(branch.getByText('Brand Films')).toBeVisible();
   // A library row with no data yet opens an empty view.
   await aside.getByText('LUTs', { exact: true }).click();
   await expect(page.locator('[data-assets-empty-view="luts"]')).toBeVisible();

@@ -430,13 +430,63 @@
 		background: rgb(11 12 14);
 		scroll-snap-align: start;
 	}
-	.explore-home .home-format-row li > a,
-	.explore-home .home-studio li > a,
+	.explore-home .video-tile,
+	.explore-home .video-tile > a,
 	.explore-home .home-offers li > a {
 		position: relative;
 		display: block;
 		width: 100%;
 		height: 100%;
+	}
+	/* A video under a mouse: expand and Recreate over a fade (quewd.com's tiles).
+	   On touch the tile stays clean; a tap opens the video. */
+	.explore-home .video-tile > a:focus-visible {
+		outline: 2px solid var(--quewd-brand-cyan);
+		outline-offset: -2px;
+	}
+	.explore-home .tile-hover {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.16s ease;
+		background: linear-gradient(to bottom, rgb(0 0 0 / 0.28), transparent 28%, transparent 62%, rgb(0 0 0 / 0.45));
+	}
+	.explore-home .video-tile:has(.tile-hover :focus-visible) .tile-hover {
+		opacity: 1;
+	}
+	.explore-home .tile-expand {
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		width: 32px;
+		height: 32px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: rgb(0 0 0 / 0.6);
+		color: rgb(255 255 255);
+	}
+	.explore-home .tile-expand svg {
+		width: 16px;
+		height: 16px;
+	}
+	.explore-home .tile-recreate {
+		position: absolute;
+		right: 8px;
+		bottom: 10px;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.explore-home .video-tile:hover .tile-hover {
+			opacity: 1;
+		}
+		.explore-home .tile-expand,
+		.explore-home .tile-recreate {
+			pointer-events: auto;
+		}
+		.explore-home .tile-expand:hover {
+			background: rgb(0 0 0 / 0.75);
+		}
 	}
 	.explore-home .row-arrow {
 		top: calc(50% - 23px);

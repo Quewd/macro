@@ -1,9 +1,17 @@
 import { cleanup, render, screen } from '@solidjs/testing-library';
+import { createSignal } from 'solid-js';
 import { afterEach, expect, it, vi } from 'vitest';
+
+const split = vi.hoisted(() => ({ panel: undefined as unknown }));
+vi.mock('@components/app/split-layout/layoutUtils', () => ({
+  useSplitPanel: () => split.panel,
+}));
+
 import { QHero } from './QHero';
 
 afterEach(() => {
   cleanup();
+  split.panel = undefined;
   vi.unstubAllGlobals();
 });
 
@@ -62,4 +70,18 @@ it('puts iQ itself where the swirl and word were, keeping the wash', () => {
   expect(view.container.querySelector('[data-quewd-wordmark]')).toBeNull();
   expect(view.container.querySelector('[data-mark]')).not.toBeNull();
   expect(view.container.querySelector('[data-q-wash]')).not.toBeNull();
+});
+
+it('runs the thread behind the title bar and floats iQ over it, until it leaves', () => {
+  motion(false);
+  const root = document.createElement('div');
+  document.body.append(root);
+  const contentBehindHeader = createSignal(false);
+  split.panel = { panelRef: () => root, contentBehindHeader };
+  const view = render(() => <QHero mark={<span data-mark>iQ</span>} />);
+  expect(contentBehindHeader[0]()).toBe(true);
+  expect(root.querySelector('[data-mark]')).not.toBeNull();
+  view.unmount();
+  expect(contentBehindHeader[0]()).toBe(false);
+  root.remove();
 });

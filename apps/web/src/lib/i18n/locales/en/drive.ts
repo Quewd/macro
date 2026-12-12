@@ -17,7 +17,7 @@ export default {
   sidebarLuts: 'LUTs',
   sidebarOverlays: 'Overlays',
   sidebarTransitions: 'Transitions',
-  sidebarStudio: 'Studio',
+  howToVideos: 'How-to videos',
   sideViewEmpty: 'Nothing here yet.',
   newClientFolder: 'New client folder',
   newProjectFolder: 'New project folder',

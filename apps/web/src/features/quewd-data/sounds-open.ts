@@ -9,8 +9,7 @@ export type AssetsSideView =
   | 'recordings'
   | 'luts'
   | 'overlays'
-  | 'transitions'
-  | 'studio';
+  | 'transitions';
 
 const [assetsSideView, setAssetsSideView] = createSignal<
   AssetsSideView | undefined

@@ -8,6 +8,7 @@ import {
 import { FloatRegions } from '@components/app/mobile/float-regions/float-region-state';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import { cn } from '@ui';
 import {
   createEffect,
   createMemo,
@@ -30,7 +31,14 @@ import { WorkingLine } from '../ui/WorkingLine';
 import { Message } from './AgentMessage';
 import { ReplyToSelection } from './ReplyToSelection';
 
-export function Transcript(props: { searchTarget?: AgentMessageTarget }) {
+export function Transcript(props: {
+  searchTarget?: AgentMessageTarget;
+  /**
+   * Room for what floats over the top of the thread. Messages rest below it,
+   * scroll up behind it and fade out at the very top.
+   */
+  topClearance?: number;
+}) {
   const {
     messages,
     metadata,
@@ -156,16 +164,24 @@ export function Transcript(props: { searchTarget?: AgentMessageTarget }) {
   );
   // Insets belong in virtual measurements, not CSS padding outside the sizer.
   // ThreadList preserves the end pin across keyboard/viewport and inset resizes.
-  const insets = () =>
-    isTouchDevice()
-      ? {
-          start: (splitPanel?.contentOffsetTop() ?? 0) + 16,
-          end: FloatRegions.hostHeight(),
-        }
-      : { start: 16, end: 0 };
+  const insets = () => {
+    const header = isTouchDevice() ? (splitPanel?.contentOffsetTop() ?? 0) : 0;
+    return {
+      start: Math.max(header, props.topClearance ?? 0) + 16,
+      end: isTouchDevice() ? FloatRegions.hostHeight() : 0,
+    };
+  };
 
   return (
-    <div class="relative flex-1 min-h-0" ref={setTranscriptEl}>
+    <div
+      class={cn(
+        'relative flex-1 min-h-0',
+        props.topClearance !== undefined &&
+          '[mask-image:linear-gradient(to_bottom,transparent,black_5rem)]'
+      )}
+      data-fades-at-top={props.topClearance !== undefined ? '' : undefined}
+      ref={setTranscriptEl}
+    >
       <ThreadList
         keys={keys}
         shortListAlign="start"

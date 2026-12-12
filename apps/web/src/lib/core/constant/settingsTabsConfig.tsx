@@ -18,6 +18,7 @@ import KeyboardIcon from '@icon/system/regular/keyboard.svg';
 import PhoneIcon from '@icon/system/regular/phone.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
 import BotIcon from '@icon/system/regular/robot.svg';
+import StudioIcon from '@icon/system/regular/sliders-horizontal.svg';
 import AgentIcon from '@icon/system/regular/sparkle.svg';
 import SwatchesIcon from '@icon/system/regular/swatches.svg';
 import TagIcon from '@icon/system/regular/tag-simple.svg';
@@ -267,6 +268,11 @@ export const SETTINGS_TAB_GROUPS: SettingsTabGroup[] = [
         icon: TagIcon,
         keywords: ['label', 'category'],
       }),
+      tabItem('tabStudio', {
+        tab: 'Studio',
+        icon: StudioIcon,
+        keywords: ['video', 'edit', 'editor', 'footage', 'script'],
+      }),
       tabItem('tabIntegrations', {
         tab: 'Connected',
         icon: CpuIcon,
@@ -366,6 +372,7 @@ const SETTINGS_TAB_SLUGS: Record<SettingsTab, string> = {
   Calendar: 'calendar',
   Calls: 'calls',
   Tags: 'tags',
+  Studio: 'studio',
   CRM: 'crm',
   Connected: 'connections',
   Email: 'email',
@@ -441,6 +448,7 @@ export const useSettingsTabAvailable = () => {
       case 'Team':
       case 'Team Members':
       case 'Tags':
+      case 'Studio':
       case 'CRM':
         return true;
       case 'Connected':

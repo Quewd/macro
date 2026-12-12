@@ -1,5 +1,6 @@
 import '@fontsource-variable/inter';
 import '@app/index.css';
+import { createMemoryHistory, MemoryRouter, Route } from '@solidjs/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { For } from 'solid-js';
 import { render } from 'solid-js/web';
@@ -16,12 +17,13 @@ import {
   QuewdQuewIcon,
   QuewdQuewOutlineIcon,
 } from '../../../components/app/sidebar-next/quewd-icons';
+import { QuewdBackdrop } from '../../agents-view/components/quewd-backdrop/QuewdBackdrop';
 import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { ExploreView } from '../views/explore-home';
+import { ExplorePanel } from '../views/explore-panel';
 
 /**
- * Explore with the live public catalog and portfolio, read through the dev
- * server's quewd.com proxy. `?icons` shows the rail glyphs instead, outline
+ * Explore with V2's own copy of the public catalog and portfolio, over the
+ * split's cell field as the app draws it. `?icons` shows the rail glyphs instead, outline
  * and filled, so Explore's planet can be compared with its neighbours.
  */
 const RAIL = [
@@ -58,6 +60,21 @@ function RailIcons() {
   );
 }
 
+function ExploreInSplit() {
+  const history = createMemoryHistory();
+  history.set({ value: '/' });
+  return (
+    <div class="relative isolate h-dvh">
+      <div class="pointer-events-none absolute inset-0 -z-10">
+        <QuewdBackdrop cover="parent" />
+      </div>
+      <MemoryRouter history={history}>
+        <Route path="*" component={() => <ExplorePanel />} />
+      </MemoryRouter>
+    </div>
+  );
+}
+
 document.documentElement.dataset.themeLight = 'false';
 for (const [token, value] of Object.entries(macroDarkTheme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
@@ -72,7 +89,7 @@ if (root)
         {new URLSearchParams(location.search).has('icons') ? (
           <RailIcons />
         ) : (
-          <ExploreView />
+          <ExploreInSplit />
         )}
       </QueryClientProvider>
     ),

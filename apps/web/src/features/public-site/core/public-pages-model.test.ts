@@ -60,6 +60,13 @@ describe('/portfolio', () => {
     }
   });
 
+  it('opens the whole video as one file, never a stream the player cannot read', () => {
+    for (const item of portfolio) {
+      expect(item.videoUrl, item.slug).toMatch(/\.mp4\?/);
+      expect(viewerSource(item, NOW)).toBe(item.videoUrl);
+    }
+  });
+
   it('never plays an expired address', () => {
     const item = portfolio.find((entry) => entry.videoUrl && entry.tileUrl);
     expect(item).toBeTruthy();

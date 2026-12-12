@@ -163,11 +163,23 @@ const PACKAGE_FIELDS = [
   'wordPricing',
 ] as const;
 
+/**
+ * The whole video as one file. An HLS playlist cannot be signed as one
+ * address, so its 1080p mp4 (same length, with sound) stands in for it.
+ */
+function fullVideo(item: Record<string, unknown>) {
+  const { scrubUrl } = (item.media4k ?? {}) as { scrubUrl?: string | null };
+  return scrubUrl && String(item.videoUrl ?? '').includes('.m3u8')
+    ? { videoUrl: scrubUrl }
+    : {};
+}
+
 export function trimPortfolioItem(item: unknown) {
   const record = item as Record<string, unknown>;
   const creator = record.creator as Record<string, unknown> | null | undefined;
   return {
-    ...pick(item, PORTFOLIO_FIELDS),
+    ...(pick(item, PORTFOLIO_FIELDS) as { videoUrl?: unknown }),
+    ...fullVideo(record),
     ...(record.media4k ? { media4k: pick(record.media4k, MEDIA4K_FIELDS) } : {}),
     ...(creator ? { creator: pick(creator, ['name', 'href']) } : {}),
   };

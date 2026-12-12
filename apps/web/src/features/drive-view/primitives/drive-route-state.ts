@@ -123,15 +123,25 @@ export function createDriveViewState(
       ...route.selection(),
       search: '',
       expandedFolderIds: [],
-      favoritesOpen: true,
+      favoritesOpen: false,
       databasesOpen: true,
-      rootOpen: true,
+      rootOpen: false,
     },
   });
-  // Folders start closed on every visit: a restored entry keeps everything
-  // but which folders were open.
-  if (untrack(saved).expandedFolderIds.length)
-    setSaved((entry) => ({ ...entry, expandedFolderIds: [] }));
+  // Favorites, Projects and every folder start closed on every visit: a
+  // restored entry keeps everything but what was open.
+  const restored = untrack(saved);
+  if (
+    restored.expandedFolderIds.length ||
+    restored.favoritesOpen ||
+    restored.rootOpen
+  )
+    setSaved((entry) => ({
+      ...entry,
+      expandedFolderIds: [],
+      favoritesOpen: false,
+      rootOpen: false,
+    }));
   const value = (): DriveState => ({ ...saved(), ...route.selection() });
   const update = (next: DriveState, options: NavigationOptions = {}) => {
     const previous = value();

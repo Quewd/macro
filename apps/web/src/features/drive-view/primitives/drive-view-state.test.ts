@@ -17,7 +17,7 @@ import {
   type DriveRouteState,
 } from './drive-route-state';
 
-it('Assets folders start closed: a restored entry never reopens them', () => {
+it('Favorites, Projects and folders start closed: a restored entry never reopens them', () => {
   const location: DriveState['location'] = { kind: 'tab', tab: 'owned' };
   entry.saved = {
     location,
@@ -35,7 +35,11 @@ it('Assets folders start closed: a restored entry never reopens them', () => {
   } as unknown as DriveRouteState;
   createRoot((dispose) => {
     const state = createDriveViewState(route, () => undefined);
-    expect(state.value().expandedFolderIds).toEqual([]);
+    expect(state.value()).toMatchObject({
+      expandedFolderIds: [],
+      favoritesOpen: false,
+      rootOpen: false,
+    });
     dispose();
   });
 });

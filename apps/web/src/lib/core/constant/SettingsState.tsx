@@ -38,6 +38,7 @@ export type SettingsTab =
   | 'Team'
   | 'Team Members'
   | 'Tags'
+  | 'Studio'
   | 'CRM'
   | 'Connected'
   | 'Email'

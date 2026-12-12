@@ -562,8 +562,9 @@ function DriveRedesignFixture() {
     sort: 'updated_at',
     search: '',
     facets: {},
-    rootOpen: true,
-    favoritesOpen: true,
+    // `?closed`: as the app opens, with Favorites and Projects closed.
+    rootOpen: !new URLSearchParams(location.search).has('closed'),
+    favoritesOpen: !new URLSearchParams(location.search).has('closed'),
     databasesOpen: true,
     expandedFolderIds: [],
   });

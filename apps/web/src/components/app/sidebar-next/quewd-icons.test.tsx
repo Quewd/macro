@@ -2,18 +2,21 @@ import { render } from '@solidjs/testing-library';
 import { expect, it } from 'vitest';
 import { QuewdExploreIcon, QuewdExploreOutlineIcon } from './quewd-icons';
 
-// Eric: "a WHITE PLANET icon". White at rest and filled white when selected,
-// whatever colour the button around it takes.
-it('draws Explore as a white planet, outline at rest and filled when selected', () => {
-  for (const Icon of [QuewdExploreOutlineIcon, QuewdExploreIcon]) {
-    const { container, unmount } = render(() => (
-      <span class="text-accent">
-        <Icon class="size-5" />
-      </span>
-    ));
-    const svg = container.querySelector('svg')!;
-    expect(svg.getAttribute('class')).toContain('text-[white]');
-    expect(svg.getAttribute('class')).toContain('size-5');
-    unmount();
-  }
+const planetClass = (Icon: typeof QuewdExploreIcon) => {
+  const { container, unmount } = render(() => <Icon class="size-5" />);
+  const value = container.querySelector('svg')!.getAttribute('class');
+  unmount();
+  return value;
+};
+
+// Eric: "a WHITE PLANET icon".
+it('draws Explore as a white planet at rest', () => {
+  expect(planetClass(QuewdExploreOutlineIcon)).toContain('text-[white]');
+});
+
+// Eric: the planet must turn blue when selected, "matching the rest".
+it("takes the rail's selected colour when selected", () => {
+  const value = planetClass(QuewdExploreIcon);
+  expect(value).toContain('size-5');
+  expect(value).not.toContain('text-[white]');
 });

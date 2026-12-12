@@ -4,7 +4,7 @@ import { A } from '@solidjs/router';
 import { Button } from '@ui/components/Button';
 import { Dialog } from '@ui/components/Dialog';
 import { cn } from '@ui/utils/classname';
-import { For, Show } from 'solid-js';
+import { For, type JSX, Show } from 'solid-js';
 import type { PublicPortfolioItem } from '../data/public-data';
 
 /** One portfolio video at full size, with sound and controls, and its details. */
@@ -14,6 +14,10 @@ export function VideoViewer(props: {
   src: string | null;
   poster: string | null;
   creatorHref: string | null;
+  /** Starts silent, as quewd.com's Explore does; the controls turn sound on. */
+  muted?: boolean;
+  /** Buttons under the video (Explore's Recreate and Share). */
+  actions?: JSX.Element;
   onClose: () => void;
 }) {
   const tall = () => props.item.height > props.item.width;
@@ -93,6 +97,7 @@ export function VideoViewer(props: {
                 poster={props.poster ?? undefined}
                 controls
                 autoplay
+                muted={props.muted}
                 playsinline
                 data-testid="public-video-player"
               />
@@ -100,6 +105,9 @@ export function VideoViewer(props: {
           </Show>
         </div>
         <div class="flex flex-col gap-3 px-4 py-4 text-sm">
+          <Show when={props.actions}>
+            <div class="flex flex-wrap items-center gap-2">{props.actions}</div>
+          </Show>
           <Show when={props.item.description}>
             <p class="text-ink-muted">{props.item.description}</p>
           </Show>

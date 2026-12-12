@@ -5,7 +5,10 @@ import {
   ReviewNotesDock,
 } from '@app/features/changes/changes';
 import { useBlockEntityCommands } from '@app/features/next-soup/actions';
-import { QHero } from '@app/features/q-assistant/components/QHero';
+import {
+  Q_HERO_CLEARANCE,
+  QHero,
+} from '@app/features/q-assistant/components/QHero';
 import { QNeedsYou } from '@app/features/q-assistant/components/QNeedsYou';
 import { setPickerOpen } from '@app/features/q-assistant/mascot/composer-draft';
 import { IQMascotTop } from '@app/features/q-assistant/mascot/IQMascotTop';
@@ -345,6 +348,12 @@ function AgentBlockContent(props: {
         />
         <div
           class="relative size-full overflow-hidden flex @container/agent-session"
+          style={{
+            '--content-behind-header':
+              qThread() && !isTouchDevice()
+                ? 'var(--split-header-height, 0px)'
+                : undefined,
+          }}
           data-chat-pane
           onDragEnter={paneDrop.handlers.onDragEnter}
           onDragOver={paneDrop.handlers.onDragOver}
@@ -381,18 +390,28 @@ function AgentBlockContent(props: {
             {/* The Changes pane opens beside the transcript; closed, the
                 transcript keeps the whole width. */}
             <ChangesSplit>
-              {/* Q's own thread opens with what needs the person. */}
+              {/* iQ floats at the very top of its own thread, over the title
+                  bar; the messages scroll up behind it. */}
               <Show when={qThread()}>
-                {/* iQ itself at the top center, where the swirl was. */}
-                <QHero mark={<IQMascotTop />} />
-                <QNeedsYou notificationSource={props.notificationSource} />
+                <QHero
+                  mark={
+                    <IQMascotTop>
+                      <QNeedsYou
+                        notificationSource={props.notificationSource}
+                      />
+                    </IQMascotTop>
+                  }
+                />
               </Show>
               <AgentPanelClearance
                 enabled={persistentFloating()}
                 class="flex min-h-0 flex-1 @min-[900px]/agent-session:pr-(--details-clearance)"
               >
                 <AgentConnections>
-                  <Transcript searchTarget={searchTarget()} />
+                  <Transcript
+                    searchTarget={searchTarget()}
+                    topClearance={qThread() ? Q_HERO_CLEARANCE : undefined}
+                  />
                 </AgentConnections>
               </AgentPanelClearance>
               {/* The mobile composer owns the bottom accessory; the session

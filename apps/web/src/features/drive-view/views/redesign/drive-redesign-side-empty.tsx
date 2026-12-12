@@ -11,7 +11,6 @@ const titleFor = (view: EmptySideView) =>
     .with('luts', () => t('drive.sidebarLuts'))
     .with('overlays', () => t('drive.sidebarOverlays'))
     .with('transitions', () => t('drive.sidebarTransitions'))
-    .with('studio', () => t('drive.sidebarStudio'))
     .exhaustive();
 
 /** An Assets row with no backing data yet: says so, shows nothing made up. */

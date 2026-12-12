@@ -21,6 +21,7 @@ import { IntegrationsPage } from './IntegrationsPage';
 import { NativeApp } from './NativeApp';
 import { Notifications } from './Notifications';
 import { Shortcuts } from './Shortcuts';
+import { Studio } from './Studio';
 import { Tags } from './Tags';
 import { TeamPage } from './Team';
 import { TeamGeneral } from './TeamGeneral';
@@ -91,6 +92,9 @@ export function SettingsTabContent(props: {
       </Show>
       <Show when={isCurrentTab('Tags')}>
         <Tags />
+      </Show>
+      <Show when={isCurrentTab('Studio')}>
+        <Studio />
       </Show>
       <Show when={isCurrentTab('CRM')}>
         <Crm />

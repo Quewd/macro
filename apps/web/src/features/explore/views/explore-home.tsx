@@ -1,14 +1,32 @@
 import { openAgentComposer } from '@app/features/agents-view/primitives/open-composer';
+import { VideoViewer } from '@app/features/public-site/components/video-viewer';
+import {
+  creatorHref,
+  findItem,
+  viewerPoster,
+  viewerSource,
+} from '@app/features/public-site/core/public-pages-model';
+import type { PublicPortfolioItem } from '@app/features/public-site/data/public-data';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
+import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
 import PlanetIcon from '@phosphor/planet.svg';
 import { useNavigate } from '@solidjs/router';
 import { useQuery } from '@tanstack/solid-query';
 import { EmptyStatePanel } from '@ui';
-import { For, Match, onMount, Suspense, Switch } from 'solid-js';
-import { ExploreHero } from '../components/explore-hero';
+import { Button } from '@ui/components/Button';
+import {
+  createSignal,
+  For,
+  Match,
+  onMount,
+  Show,
+  Suspense,
+  Switch,
+} from 'solid-js';
+import { ExploreHero, heroAsset } from '../components/explore-hero';
 import {
   ExploreCustom,
   ExploreFableBand,
@@ -31,6 +49,7 @@ import {
   type ExploreAccess,
   useExploreAccess,
 } from '../explore-access-context';
+import { ExploreVideoProvider } from '../explore-video-context';
 import '../explore.css';
 import {
   type ExploreContent,
@@ -39,10 +58,49 @@ import {
   liveHref,
   STUDIO_HREF,
 } from '../core/explore-model';
+import type { HeroClip } from '../core/hero-catalog';
 import { exploreQueryOptions } from '../queries/explore-query';
 
 /** The composer's item key: after Sign up, Explore returns to the composer. */
 const GENERATE_KEY = 'generate';
+
+/** The video open over the page. */
+interface OpenVideo {
+  item: PublicPortfolioItem;
+  src: string | null;
+  poster: string | null;
+  creatorHref: string | null;
+  /** The address Share copies; null for a hero clip, which has no page. */
+  shareHref: string | null;
+}
+
+/** A portfolio video, ready to play. */
+function portfolioVideo(item: PublicPortfolioItem): OpenVideo {
+  return {
+    item,
+    src: viewerSource(item, Math.floor(Date.now() / 1000)),
+    poster: viewerPoster(item),
+    creatorHref: creatorHref(item),
+    shareHref: liveHref(`/portfolio?video=${encodeURIComponent(item.slug)}`),
+  };
+}
+
+/** A hero card's clip, ready to play: every card is vertical. */
+function heroVideo(clip: HeroClip): OpenVideo {
+  return {
+    item: {
+      id: clip.video,
+      slug: clip.video,
+      title: clip.title,
+      width: 9,
+      height: 16,
+    },
+    src: heroAsset(clip.video),
+    poster: clip.poster ? heroAsset(clip.poster) : null,
+    creatorHref: null,
+    shareHref: null,
+  };
+}
 
 /**
  * Explore's page: quewd.com's Explore home, video-first, from the live public
@@ -55,6 +113,12 @@ export function ExploreView() {
   const returnTo = exploreReturnFor(access);
   let page!: HTMLDivElement;
   const navigate = useNavigate();
+  const [video, setVideo] = createSignal<OpenVideo | null>(null);
+  const openVideo = (slug: string) => {
+    const item = findItem(query.data?.portfolio ?? [], slug);
+    if (item) setVideo(portfolioVideo(item));
+    return item !== null;
+  };
   /**
    * One of V2's own pages opens in place; a live quewd.com page in a new tab.
    * On the public landing, Sign up first when the page needs an account.
@@ -80,55 +144,119 @@ export function ExploreView() {
     if (manager) openAgentComposer(manager, false, { draft: prompt });
   };
   return (
-    <div
-      ref={page}
-      class="explore-page @container h-full min-h-0 overflow-y-auto"
-      data-explore-scroll=""
+    <ExploreVideoProvider
+      value={{ open: openVideo, isOpen: () => video() !== null }}
     >
-      <ExploreHero
-        onGenerate={generate}
-        onRecreate={() => openLive(STUDIO_HREF)}
-        onMore={() =>
-          page
-            .querySelector('[data-testid="explore-portfolio-shorts"]')
-            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
-      />
-      <Suspense fallback={<ExploreSkeleton />}>
-        <Switch>
-          <Match when={query.data}>
-            {(content) => (
-              <ExploreHome content={content()} returnTo={returnTo} />
-            )}
-          </Match>
-          <Match when={query.isPending}>
-            <ExploreSkeleton />
-          </Match>
-          <Match when={query.isError}>
-            <EmptyStatePanel
-              centered
-              graphic={PlanetIcon}
-              graphicClass="size-14 text-ink-muted"
-              title={t('explore.errorTitle')}
-              description={t('explore.errorBody')}
-              descriptionClass="mt-1 text-balance"
-              actionsClass="mt-5 flex-row @max-sm:flex-row"
-              primaryAction={{
-                label: query.isFetching
-                  ? t('explore.retrying')
-                  : t('explore.retry'),
-                onClick: () => fireAndForget(query.refetch(), 'explore-retry'),
-              }}
-              secondaryAction={{
-                label: t('explore.openOnQuewd'),
-                onClick: () => openExternalUrl(liveHref('/explore')),
-              }}
-              class="px-4 touch:px-(--mobile-chrome-gutter) @4xl:px-4"
-            />
-          </Match>
-        </Switch>
-      </Suspense>
-    </div>
+      <div
+        ref={page}
+        class="explore-page @container h-full min-h-0 overflow-y-auto"
+        data-explore-scroll=""
+      >
+        <ExploreHero
+          onGenerate={generate}
+          onRecreate={() => openLive(STUDIO_HREF)}
+          onOpen={(clip) => setVideo(heroVideo(clip))}
+          onMore={() =>
+            page
+              .querySelector('[data-testid="explore-portfolio-shorts"]')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
+        />
+        <Suspense fallback={<ExploreSkeleton />}>
+          <Switch>
+            <Match when={query.data}>
+              {(content) => (
+                <ExploreHome content={content()} returnTo={returnTo} />
+              )}
+            </Match>
+            <Match when={query.isPending}>
+              <ExploreSkeleton />
+            </Match>
+            <Match when={query.isError}>
+              <EmptyStatePanel
+                centered
+                graphic={PlanetIcon}
+                graphicClass="size-14 text-ink-muted"
+                title={t('explore.errorTitle')}
+                description={t('explore.errorBody')}
+                descriptionClass="mt-1 text-balance"
+                actionsClass="mt-5 flex-row @max-sm:flex-row"
+                primaryAction={{
+                  label: query.isFetching
+                    ? t('explore.retrying')
+                    : t('explore.retry'),
+                  onClick: () =>
+                    fireAndForget(query.refetch(), 'explore-retry'),
+                }}
+                secondaryAction={{
+                  label: t('explore.openOnQuewd'),
+                  onClick: () => openExternalUrl(liveHref('/explore')),
+                }}
+                class="px-4 touch:px-(--mobile-chrome-gutter) @4xl:px-4"
+              />
+            </Match>
+          </Switch>
+        </Suspense>
+      </div>
+      <Show when={video()}>
+        {(open) => (
+          <VideoViewer
+            item={open().item}
+            src={open().src}
+            poster={open().poster}
+            creatorHref={open().creatorHref}
+            muted
+            actions={
+              <VideoActions
+                shareHref={open().shareHref}
+                onRecreate={() => {
+                  setVideo(null);
+                  openLive(STUDIO_HREF);
+                }}
+              />
+            }
+            onClose={() => setVideo(null)}
+          />
+        )}
+      </Show>
+    </ExploreVideoProvider>
+  );
+}
+
+/** Under the open video: Recreate, and Share, which copies its link. */
+function VideoActions(props: {
+  shareHref: string | null;
+  onRecreate: () => void;
+}) {
+  const [copied, setCopied] = createSignal(false);
+  return (
+    <>
+      <Button
+        variant="accent"
+        finish="key-brand"
+        onClick={() => props.onRecreate()}
+        data-testid="explore-video-recreate"
+      >
+        {t('explore.hero_recreate')}
+      </Button>
+      <Show when={props.shareHref}>
+        {(href) => (
+          <Button
+            variant="accent"
+            finish="key"
+            onClick={() =>
+              navigator.clipboard.writeText(href()).then(
+                () => setCopied(true),
+                () => toast.failure(t('explore.video_copyFailed'))
+              )
+            }
+            data-testid="explore-video-share"
+          >
+            {copied() ? t('explore.video_copied') : t('explore.video_share')}
+          </Button>
+        )}
+      </Show>
+    </>
   );
 }
 
