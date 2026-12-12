@@ -19,6 +19,8 @@ use connectors::McpConnectionsService;
 use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
+use quewd_user_id::cowlike::CowLike as _;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::PgPool;
@@ -98,7 +100,6 @@ enum Error {
     Busy,
     Failed,
     BadKind,
-    NoStorage,
     NotStored,
 }
 
@@ -115,10 +116,6 @@ impl IntoResponse for Error {
                 "quewd could not be read; nothing was changed",
             ),
             Error::BadKind => (StatusCode::BAD_REQUEST, "unknown kind"),
-            Error::NoStorage => (
-                StatusCode::SERVICE_UNAVAILABLE,
-                "file storage is not configured",
-            ),
             Error::NotStored => (StatusCode::NOT_FOUND, "this file has no stored copy"),
         };
         (code, text).into_response()
@@ -207,8 +204,8 @@ pub struct FileUrlResponse {
 }
 
 /// A fresh signed URL for one linked file, signed by V2 from the R2 key on
-/// the person's own link row. Only the row's owner gets a URL; quewd.com is
-/// not asked.
+/// the person's own link row. Only the row's owner gets a URL. Without the R2
+/// settings, quewd.com signs it through the person's connection (the old path).
 #[tracing::instrument(skip_all)]
 async fn file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
@@ -228,13 +225,31 @@ async fn file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationServ
     let Some(metadata) = metadata else {
         return Err(Error::BadKind);
     };
-    let Some(media) = state.media.as_ref() else {
-        return Err(Error::NoStorage);
-    };
-    match media.sign_row(&metadata).await {
-        Some(url) => Ok(Json(FileUrlResponse { url })),
-        None => Err(Error::NotStored),
+    if let Some(media) = direct(&state, &metadata) {
+        return match media.sign_row(&metadata).await {
+            Some(url) => Ok(Json(FileUrlResponse { url })),
+            None => Err(Error::NotStored),
+        };
     }
+    // Fallback while R2 is not configured (or the row has no key yet):
+    // quewd.com signs it, as the person, through their Quewd connection.
+    let user = authorization.authorization.user.macro_user_id.clone();
+    let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user));
+    match reader.signed_url(&q.file_id).await {
+        Ok(url) => Ok(Json(FileUrlResponse { url })),
+        Err(SourceError::NotConnected) => Err(Error::NotConnected),
+        Err(SourceError::RateLimited) => Err(Error::Busy),
+        Err(_) => Err(Error::Failed),
+    }
+}
+
+/// The R2 signer, when it is configured and the row says where its bytes are.
+fn direct<'a, S, Auth>(
+    state: &'a QuewdRouterState<S, Auth>,
+    metadata: &Value,
+) -> Option<&'a crate::media::MediaSigner> {
+    metadata["key"].as_str()?;
+    state.media.as_ref()
 }
 
 /// Most files one share answers with; a bigger folder shows its first ones.
@@ -260,7 +275,8 @@ pub struct ShareResponse {
 /// An old quewd.com review link (`/share/<token>`), opened by anyone holding
 /// it: no sign-in, as on quewd.com. The token is looked up by its SHA-256
 /// (`quewd_share_link`); each file is signed by V2 from the R2 key on the
-/// importer's link row. Unknown, expired or not-imported links
+/// importer's link row, or, without the R2 settings, through the importer's
+/// own Quewd connection. Unknown, expired or not-imported links
 /// are a 404: the page says the link has moved.
 #[tracing::instrument(skip_all, fields(files = tracing::field::Empty))]
 async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
@@ -288,27 +304,45 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
     let mut files = Vec::new();
     let mut failed = false;
     for file_id in link.file_ids.iter().take(SHARE_FILE_LIMIT) {
-        let metadata = match sqlx::query_scalar!(
-            "SELECT metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND foreign_entity_id = $2 ORDER BY id LIMIT 1",
+        let row = match sqlx::query!(
+            "SELECT stored_for_id, metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND foreign_entity_id = $2 ORDER BY id LIMIT 1",
             SOURCE,
             crate::ids::foreign_id("file", file_id),
         )
         .fetch_optional(&state.db)
         .await
         {
-            Ok(metadata) => metadata,
+            Ok(row) => row,
             Err(error) => {
                 tracing::error!(error = ?error, "share file lookup failed");
                 failed = true;
                 continue;
             }
         };
-        let Some(metadata) = metadata else { continue };
-        let Some(media) = state.media.as_ref() else {
-            failed = true;
-            continue;
+        let Some(row) = row else { continue };
+        let metadata = row.metadata;
+        let url = if let Some(media) = direct(&state, &metadata) {
+            media.sign_row(&metadata).await
+        } else {
+            // Fallback while R2 is not configured: signed through the
+            // importer's own Quewd connection.
+            let Ok(user) = MacroUserIdStr::parse_from_str(&row.stored_for_id) else {
+                continue;
+            };
+            let reader = QuewdReader::new(McpQuewdSource::new(
+                state.connections.clone(),
+                user.into_owned(),
+            ));
+            match reader.signed_url(file_id).await {
+                Ok(url) => Some(url),
+                Err(SourceError::NotConnected) => None,
+                Err(_) => {
+                    failed = true;
+                    None
+                }
+            }
         };
-        if let Some(url) = media.sign_row(&metadata).await {
+        if let Some(url) = url {
             files.push(SharedFile {
                 name: metadata["name"].as_str().unwrap_or_default().to_owned(),
                 mime: metadata["mime"].as_str().map(str::to_owned),
