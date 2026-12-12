@@ -129,7 +129,7 @@ impl CurrentOwnerAccess for FakeAccess {
                 EventEntityType::Channel => EntityType::Channel,
                 EventEntityType::EmailThread => EntityType::EmailThread,
                 EventEntityType::Call => EntityType::Call,
-                EventEntityType::GithubInstallation => {
+                EventEntityType::GithubInstallation | EventEntityType::AppConnection => {
                     unreachable!("these routines watch Quewd events only")
                 }
             },
@@ -173,7 +173,7 @@ impl CurrentOwnerAccess for FakeAccess {
                 )
                 .unwrap(),
             ),
-            EventEntityType::GithubInstallation => {
+            EventEntityType::GithubInstallation | EventEntityType::AppConnection => {
                 unreachable!("these routines watch Quewd events only")
             }
         };
