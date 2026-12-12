@@ -12,7 +12,7 @@ it('draws Explore as a white planet, outline at rest and filled when selected', 
       </span>
     ));
     const svg = container.querySelector('svg')!;
-    expect(svg.getAttribute('class')).toContain('text-white');
+    expect(svg.getAttribute('class')).toContain('text-[white]');
     expect(svg.getAttribute('class')).toContain('size-5');
     unmount();
   }
