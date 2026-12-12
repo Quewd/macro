@@ -23,21 +23,43 @@ const OUTLOOK: ConnectProviderRow = {
   beta: true,
 };
 
-const ICLOUD: ConnectProviderRow = {
+const ICLOUD_UNAVAILABLE: ConnectProviderRow = {
   id: 'ICLOUD',
   name: 'iCloud',
   detail: 'iCloud Mail. Not available yet',
   beta: false,
 };
 
+const ICLOUD: ConnectProviderRow = {
+  id: 'ICLOUD',
+  name: 'iCloud',
+  detail: 'iCloud Mail, with an app-specific password',
+  beta: false,
+};
+
 /**
  * The providers to offer, in order. Outlook is listed only when the server
- * offers it to this user; iCloud is always listed and never starts a sign-in.
+ * offers it to this user. iCloud is always listed; it connects only when the
+ * server offers it, and otherwise explains what connecting will need.
  */
 export function connectProviderRows(options: {
   outlookAvailable: boolean;
+  icloudAvailable?: boolean;
 }): ConnectProviderRow[] {
-  return options.outlookAvailable ? [GMAIL, OUTLOOK, ICLOUD] : [GMAIL, ICLOUD];
+  const icloud = options.icloudAvailable ? ICLOUD : ICLOUD_UNAVAILABLE;
+  return options.outlookAvailable ? [GMAIL, OUTLOOK, icloud] : [GMAIL, icloud];
+}
+
+/**
+ * What picking a row does: start that provider's connection, or explain why
+ * iCloud cannot connect yet. iCloud starts only when the server offers it.
+ */
+export function rowAction(
+  row: ConnectProviderId,
+  options: { icloudAvailable?: boolean }
+): 'select' | 'explain' {
+  if (row !== 'ICLOUD') return 'select';
+  return options.icloudAvailable ? 'select' : 'explain';
 }
 
 export const APPLE_ACCOUNT_URL = 'https://account.apple.com/';

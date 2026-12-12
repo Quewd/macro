@@ -11,6 +11,8 @@ import type { EmailConnectionProvidersOutlookAdminConsentUrl } from './emailConn
  */
 export interface EmailConnectionProviders {
   gmail: boolean;
+  /** Whether this deployment offers new iCloud Mail connections. */
+  icloud: boolean;
   /** Whether this user may start a new Outlook connection: the deployment
 switch and their `enable-outlook` flag. */
   outlook: boolean;
