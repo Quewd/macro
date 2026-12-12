@@ -112,3 +112,29 @@ async fn one_replica_at_a_time_claims_an_app_and_a_claim_is_not_a_look(pool: PgP
     .unwrap();
     assert!(store.claim(&owner, "linear").await.unwrap());
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_change_keeps_its_event_id_and_old_ids_are_forgotten(pool: PgPool) {
+    let store = PgAppPollStore::new(pool.clone());
+    let owner = MacroUserIdStr::parse_from_str(USER).unwrap().into_owned();
+    let first = store.event_id(&owner, "linear", "a", "updated", "t1").await.unwrap();
+    assert_eq!(first.get_version_num(), 7);
+    assert_eq!(store.event_id(&owner, "linear", "a", "updated", "t1").await.unwrap(), first);
+    // Another time, kind or item is another change.
+    for (item, kind, version) in [("a", "updated", "t2"), ("a", "created", "t1"), ("b", "updated", "t1")] {
+        assert_ne!(store.event_id(&owner, "linear", item, kind, version).await.unwrap(), first);
+    }
+    // An id twice in one look is recorded once, as first given.
+    store
+        .record(&owner, "linear", &[item("a", Some("t1")), item("a", Some("t9"))])
+        .await
+        .unwrap();
+    let seen = store.seen(&owner, "linear").await.unwrap().unwrap();
+    assert_eq!(seen.get("a"), Some(&Some("t1".to_owned())));
+
+    sqlx::query!("UPDATE app_poll_events SET created_at = NOW() - INTERVAL '31 days' WHERE version = 't2'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert_eq!(store.purge().await.unwrap(), 1);
+}

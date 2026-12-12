@@ -47,7 +47,7 @@ pub fn stripe_signature_valid(header: &str, body: &[u8], secret: &str, now: i64)
     let Some(timestamp) = timestamp else {
         return false;
     };
-    if (now - timestamp).abs() > STRIPE_TOLERANCE_SECONDS || signatures.is_empty() {
+    if now.abs_diff(timestamp) > STRIPE_TOLERANCE_SECONDS.unsigned_abs() || signatures.is_empty() {
         return false;
     }
     let Ok(mut mac) = Hmac::<Sha256>::new_from_slice(secret.as_bytes()) else {
@@ -99,7 +99,7 @@ pub fn stripe_event(body: &[u8]) -> Option<PushedEvent> {
 /// (`stripe_api_operation_id` + `parameters`) when it names that field,
 /// else plain `parameters`.
 pub fn stripe_register_arguments(schema: &Value, url: &str) -> serde_json::Map<String, Value> {
-    let parameters = serde_json::json!({ "url": url, "enabled_events": ["*"], "description": "Quewd routines" });
+    let parameters = serde_json::json!({ "url": url, "enabled_events": STRIPE_EVENTS, "description": "Quewd routines" });
     let properties = schema.get("properties");
     let has = |field: &str| properties.and_then(|p| p.get(field)).is_some();
     let mut arguments = serde_json::Map::new();
@@ -134,6 +134,24 @@ pub fn registered_endpoint(output: &Value) -> Option<(String, String)> {
 
 /// The app whose MCP server can register a webhook for its user.
 pub const STRIPE: &str = "stripe";
+/// The Stripe events routines can watch, and the only ones its webhook asks
+/// for. `scheduled_action`'s app selector allows exactly these for Stripe.
+pub const STRIPE_EVENTS: &[&str] = &[
+    "charge.dispute.created",
+    "charge.failed",
+    "charge.refunded",
+    "charge.succeeded",
+    "checkout.session.completed",
+    "customer.created",
+    "customer.subscription.created",
+    "customer.subscription.deleted",
+    "customer.subscription.updated",
+    "invoice.paid",
+    "invoice.payment_failed",
+    "payment_intent.payment_failed",
+    "payment_intent.succeeded",
+    "payout.paid",
+];
 /// The route vendors deliver to; `{endpoint_id}` is ours.
 pub const WEBHOOK_PATH: &str = "/connectors/webhooks/{endpoint_id}";
 /// Stripe MCP's tool that calls any write endpoint of Stripe's API.
@@ -213,41 +231,102 @@ pub fn output_value(result: CallToolResult) -> Option<Value> {
     serde_json::from_str(result.text_content().trim()).ok()
 }
 
-/// The tools of `owner`'s connection to `app`; `None` when they have no
-/// working connection to it.
-async fn app_tools<C: McpConnectionsService>(
-    connectors: &C,
-    owner: &MacroUserIdStr<'static>,
-    app: &str,
-) -> Result<Option<UserMcpTools>, Report> {
-    let Ok(id) = ConnectorId::parse(app) else {
-        return Ok(None);
-    };
-    let connections = connectors
-        .connections_to(owner, Sought::App(&id))
-        .await
-        .map_err(|error| rootcause::report!("could not read the connections: {error}"))?;
-    let key = ConnectorKey::App(id);
-    let handles: Vec<_> = connections
-        .handles()
-        .filter(|handle| *handle.key() == key)
-        .cloned()
-        .collect();
-    if handles.is_empty() {
-        return Ok(None);
+/// How far `owner`'s connection to an app reaches.
+pub enum AppReach<T> {
+    /// They have no connection to it (never made, or removed).
+    NotConnected,
+    /// They have one, but its server could not be reached now.
+    Unreachable,
+    /// Its tools.
+    Tools(T),
+}
+
+/// One owner's tools for one app.
+pub trait AppToolSet: Send + Sync {
+    /// Each tool's server, its own name and its input schema.
+    fn tools(&self) -> Vec<(&str, &str, Value)>;
+
+    /// Call one tool by its server and its own name.
+    fn call(
+        &self,
+        server: &str,
+        tool: &str,
+        arguments: Map<String, Value>,
+    ) -> impl Future<Output = Result<CallToolResult, Report>> + Send;
+}
+
+impl AppToolSet for UserMcpTools {
+    fn tools(&self) -> Vec<(&str, &str, Value)> {
+        UserMcpTools::tools(self)
     }
-    let tools = connectors.toolset(&handles).await;
-    Ok((!tools.is_empty()).then_some(tools))
+
+    async fn call(
+        &self,
+        server: &str,
+        tool: &str,
+        arguments: Map<String, Value>,
+    ) -> Result<CallToolResult, Report> {
+        UserMcpTools::call(self, server, tool, arguments)
+            .await
+            .map_err(|error| rootcause::report!("{tool} failed: {error}"))
+    }
+}
+
+/// Opens an owner's tools for one app, through their own connection.
+pub trait AppToolAccess: Send + Sync + 'static {
+    /// The tools of one connection.
+    type Tools: AppToolSet;
+
+    /// `owner`'s tools for `app`.
+    fn open(
+        &self,
+        owner: &MacroUserIdStr<'static>,
+        app: &str,
+    ) -> impl Future<Output = Result<AppReach<Self::Tools>, Report>> + Send;
+}
+
+impl<C: McpConnectionsService> AppToolAccess for C {
+    type Tools = UserMcpTools;
+
+    async fn open(
+        &self,
+        owner: &MacroUserIdStr<'static>,
+        app: &str,
+    ) -> Result<AppReach<UserMcpTools>, Report> {
+        let Ok(id) = ConnectorId::parse(app) else {
+            return Ok(AppReach::NotConnected);
+        };
+        let connections = self
+            .connections_to(owner, Sought::App(&id))
+            .await
+            .map_err(|error| rootcause::report!("could not read the connections: {error}"))?;
+        let key = ConnectorKey::App(id);
+        let handles: Vec<_> = connections
+            .handles()
+            .filter(|handle| *handle.key() == key)
+            .cloned()
+            .collect();
+        if handles.is_empty() {
+            return Ok(AppReach::NotConnected);
+        }
+        let tools = self.toolset(&handles).await;
+        Ok(if tools.is_empty() {
+            AppReach::Unreachable
+        } else {
+            AppReach::Tools(tools)
+        })
+    }
 }
 
 /// `app`'s recent items, as its listing tool returns them through
-/// `owner`'s own connection. `None` without a connection or a listing tool.
-pub async fn list_items<C: McpConnectionsService>(
-    connectors: &C,
+/// `owner`'s own connection. `None` without a reachable connection or a
+/// listing tool.
+pub async fn list_items<A: AppToolAccess>(
+    apps: &A,
     owner: &MacroUserIdStr<'static>,
     app: &str,
 ) -> Result<Option<Value>, Report> {
-    let Some(tools) = app_tools(connectors, owner, app).await? else {
+    let AppReach::Tools(tools) = apps.open(owner, app).await? else {
         return Ok(None);
     };
     let catalog = tools.tools();
@@ -256,10 +335,7 @@ pub async fn list_items<C: McpConnectionsService>(
         return Ok(None);
     };
     let (server, tool) = (server.to_owned(), tool.to_owned());
-    let result = tools
-        .call(&server, &tool, arguments)
-        .await
-        .map_err(|error| rootcause::report!("the listing tool failed: {error}"))?;
+    let result = tools.call(&server, &tool, arguments).await?;
     Ok(output_value(result))
 }
 
@@ -293,19 +369,36 @@ pub struct PendingDelivery {
 
 /// Where registered endpoints and verified deliveries are kept.
 pub trait AppWebhookStore: Send + Sync + 'static {
-    /// Whether `owner`'s `app` has an endpoint already.
+    /// Whether `owner`'s `app` has an endpoint, registered or being
+    /// registered.
     fn registered(
         &self,
         owner: &MacroUserIdStr<'static>,
         app: &str,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 
-    /// Keep a new endpoint and the vendor's id for it.
-    fn save(
+    /// Keep `endpoint` before asking the vendor for it, so a failure after
+    /// the vendor made it never makes a second. `false` when `owner`'s app
+    /// has one already (another replica's).
+    fn reserve(
         &self,
         endpoint: &WebhookEndpoint,
-        vendor_endpoint_id: &str,
+    ) -> impl Future<Output = Result<bool, Report>> + Send;
+
+    /// The vendor made the endpoint: keep its id and signing secret.
+    fn complete(
+        &self,
+        endpoint: &WebhookEndpoint,
+        vendor_endpoint_id: Option<&str>,
     ) -> impl Future<Output = Result<(), Report>> + Send;
+
+    /// Every endpoint, with the vendor's id for it when known.
+    fn endpoints(
+        &self,
+    ) -> impl Future<Output = Result<Vec<(WebhookEndpoint, Option<String>)>, Report>> + Send;
+
+    /// Forget endpoint `id` and its deliveries.
+    fn remove(&self, id: Uuid) -> impl Future<Output = Result<(), Report>> + Send;
 
     /// The endpoint with our id `id`.
     fn find(&self, id: Uuid) -> impl Future<Output = Result<Option<WebhookEndpoint>, Report>> + Send;
@@ -317,7 +410,7 @@ pub trait AppWebhookStore: Send + Sync + 'static {
         event: &PushedEvent,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 
-    /// Deliveries admission has not taken, oldest first.
+    /// Deliveries admission has not taken and that are due, oldest first.
     fn pending(&self, limit: i64) -> impl Future<Output = Result<Vec<PendingDelivery>, Report>> + Send;
 
     /// Admission took this delivery.
@@ -326,7 +419,21 @@ pub trait AppWebhookStore: Send + Sync + 'static {
         endpoint_id: Uuid,
         delivery_id: &str,
     ) -> impl Future<Output = Result<(), Report>> + Send;
+
+    /// Admission failed for this delivery: try it later, backing off, so it
+    /// never holds up the ones behind it.
+    fn failed(
+        &self,
+        endpoint_id: Uuid,
+        delivery_id: &str,
+    ) -> impl Future<Output = Result<(), Report>> + Send;
+
+    /// Forget deliveries received more than [`DELIVERY_RETENTION_DAYS`] ago.
+    fn purge(&self) -> impl Future<Output = Result<u64, Report>> + Send;
 }
+
+/// How long a delivery, with the customer data it carries, is kept.
+pub const DELIVERY_RETENTION_DAYS: i32 = 30;
 
 /// What became of a delivery.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -346,7 +453,7 @@ pub struct AppWebhooks<St, C> {
     public_url: String,
 }
 
-impl<St: AppWebhookStore, C: McpConnectionsService> AppWebhooks<St, C> {
+impl<St: AppWebhookStore, C: AppToolAccess> AppWebhooks<St, C> {
     /// Deliveries go to `public_url` + [`WEBHOOK_PATH`].
     pub fn new(store: St, connectors: Arc<C>, public_url: &str) -> Self {
         Self {
@@ -356,10 +463,11 @@ impl<St: AppWebhookStore, C: McpConnectionsService> AppWebhooks<St, C> {
         }
     }
 
-    /// Make sure `owner`'s `app` pushes its events here. `true` when it does
-    /// (registered now or before); `false` when the app cannot push, the
-    /// owner has no connection to it, or the vendor gave no signing secret.
-    /// An endpoint is registered at most once, even without a secret.
+    /// Make sure `owner`'s `app` pushes its events here. `true` when it has
+    /// an endpoint (registered now or before); `false` when the app cannot
+    /// push or the owner's connection cannot register one now. The endpoint
+    /// is kept before the vendor is asked, so it is asked at most once
+    /// unless the call itself fails.
     pub async fn ensure(&self, owner: &MacroUserIdStr<'static>, app: &str) -> Result<bool, Report> {
         if app != STRIPE {
             return Ok(false);
@@ -367,7 +475,7 @@ impl<St: AppWebhookStore, C: McpConnectionsService> AppWebhooks<St, C> {
         if self.store.registered(owner, app).await? {
             return Ok(true);
         }
-        let Some(tools) = app_tools(self.connectors.as_ref(), owner, app).await? else {
+        let AppReach::Tools(tools) = self.connectors.open(owner, app).await? else {
             return Ok(false);
         };
         let catalog = tools.tools();
@@ -378,37 +486,89 @@ impl<St: AppWebhookStore, C: McpConnectionsService> AppWebhooks<St, C> {
             tracing::warn!("Stripe's MCP server has no {STRIPE_WRITE_TOOL} tool; it cannot push");
             return Ok(false);
         };
-        let id = quewd_uuid::generate_uuid_v7();
+        let mut endpoint = WebhookEndpoint {
+            id: quewd_uuid::generate_uuid_v7(),
+            owner: owner.clone(),
+            app: app.to_owned(),
+            secret: None,
+        };
+        if !self.store.reserve(&endpoint).await? {
+            return Ok(true);
+        }
         let url = format!(
             "{}{}",
             self.public_url,
-            WEBHOOK_PATH.replace("{endpoint_id}", &id.to_string())
+            WEBHOOK_PATH.replace("{endpoint_id}", &endpoint.id.to_string())
         );
         let arguments = stripe_register_arguments(schema, &url);
         let server = (*server).to_owned();
-        let result = tools
-            .call(&server, STRIPE_WRITE_TOOL, arguments)
-            .await
-            .map_err(|error| rootcause::report!("registering the Stripe webhook failed: {error}"))?;
-        let output = output_value(result)
-            .ok_or_else(|| rootcause::report!("Stripe refused the webhook endpoint"))?;
-        let (vendor_id, secret) = match registered_endpoint(&output) {
-            Some((vendor_id, secret)) => (vendor_id, Some(secret)),
-            None => {
-                tracing::warn!(
-                    "Stripe's MCP server created a webhook endpoint without returning its secret; its deliveries are refused"
-                );
-                (endpoint_id_in(&output).unwrap_or_default(), None)
+        let result = match tools.call(&server, STRIPE_WRITE_TOOL, arguments).await {
+            Ok(result) if result.is_error != Some(true) => result,
+            failed => {
+                // Stripe made nothing: give the place back for a later try.
+                self.store.remove(endpoint.id).await?;
+                return Err(match failed {
+                    Err(error) => rootcause::report!("registering the Stripe webhook failed: {error:?}"),
+                    Ok(_) => rootcause::report!("Stripe refused the webhook endpoint"),
+                });
             }
         };
-        let endpoint = WebhookEndpoint {
-            id,
-            owner: owner.clone(),
-            app: app.to_owned(),
-            secret,
+        // Any answer that is not an error made an endpoint: it stays
+        // registered whatever the answer says.
+        let output = output_value(result);
+        let vendor_id = match output.as_ref().and_then(registered_endpoint) {
+            Some((vendor_id, secret)) => {
+                endpoint.secret = Some(secret);
+                Some(vendor_id)
+            }
+            None => {
+                tracing::warn!(
+                    "Stripe's MCP server made a webhook endpoint without returning its secret; its deliveries are refused"
+                );
+                output.as_ref().and_then(endpoint_id_in)
+            }
         };
-        self.store.save(&endpoint, &vendor_id).await?;
-        Ok(endpoint.secret.is_some())
+        self.store.complete(&endpoint, vendor_id.as_deref()).await?;
+        Ok(true)
+    }
+
+    /// Remove the endpoints no enabled routine watches any more, and those
+    /// whose owner removed the connection. While the connection works, the
+    /// vendor's endpoint is deleted first; one that cannot be deleted now
+    /// stays to be tried next time. How many were removed.
+    pub async fn retire(
+        &self,
+        watched: &[(MacroUserIdStr<'static>, String)],
+    ) -> Result<usize, Report> {
+        let mut removed = 0;
+        for (endpoint, vendor_id) in self.store.endpoints().await? {
+            let is_watched = watched
+                .iter()
+                .any(|(owner, app)| *owner == endpoint.owner && *app == endpoint.app);
+            let reach = match self.connectors.open(&endpoint.owner, &endpoint.app).await {
+                Ok(reach) => reach,
+                Err(error) => {
+                    tracing::warn!(error = ?error, "could not read a webhook owner's connection");
+                    continue;
+                }
+            };
+            match reach {
+                AppReach::NotConnected => {}
+                AppReach::Unreachable => continue,
+                AppReach::Tools(_) if is_watched => continue,
+                AppReach::Tools(tools) => {
+                    if let Some(vendor_id) = vendor_id
+                        && let Err(error) = delete_stripe_endpoint(&tools, &vendor_id).await
+                    {
+                        tracing::warn!(error = ?error, "deleting a Stripe webhook failed; trying again later");
+                        continue;
+                    }
+                }
+            }
+            self.store.remove(endpoint.id).await?;
+            removed += 1;
+        }
+        Ok(removed)
     }
 
     /// What routines' polling reads for `owner`'s `app`: its recent items
@@ -453,7 +613,7 @@ impl<St: AppWebhookStore, C: McpConnectionsService> AppWebhooks<St, C> {
         })
     }
 
-    /// Deliveries admission has not taken, oldest first.
+    /// Deliveries admission has not taken and that are due, oldest first.
     pub async fn pending(&self, limit: i64) -> Result<Vec<PendingDelivery>, Report> {
         self.store.pending(limit).await
     }
@@ -462,6 +622,47 @@ impl<St: AppWebhookStore, C: McpConnectionsService> AppWebhooks<St, C> {
     pub async fn admitted(&self, endpoint_id: Uuid, delivery_id: &str) -> Result<(), Report> {
         self.store.admitted(endpoint_id, delivery_id).await
     }
+
+    /// Admission failed for this delivery; it is tried again later.
+    pub async fn failed(&self, endpoint_id: Uuid, delivery_id: &str) -> Result<(), Report> {
+        self.store.failed(endpoint_id, delivery_id).await
+    }
+
+    /// Forget deliveries past [`DELIVERY_RETENTION_DAYS`].
+    pub async fn purge(&self) -> Result<u64, Report> {
+        self.store.purge().await
+    }
+}
+
+/// The arguments for Stripe MCP's write tool that delete endpoint
+/// `vendor_id`.
+pub fn stripe_delete_arguments(vendor_id: &str) -> Map<String, Value> {
+    let mut arguments = Map::new();
+    arguments.insert(
+        "stripe_api_operation_id".into(),
+        "DeleteWebhookEndpointsWebhookEndpoint".into(),
+    );
+    arguments.insert("confirm".into(), Value::Bool(true));
+    arguments.insert(
+        "parameters".into(),
+        serde_json::json!({ "webhook_endpoint": vendor_id }),
+    );
+    arguments
+}
+
+async fn delete_stripe_endpoint<T: AppToolSet>(tools: &T, vendor_id: &str) -> Result<(), Report> {
+    let catalog = tools.tools();
+    let Some((server, _, _)) = catalog.iter().find(|(_, tool, _)| *tool == STRIPE_WRITE_TOOL) else {
+        return Err(rootcause::report!("Stripe's MCP server has no {STRIPE_WRITE_TOOL} tool"));
+    };
+    let server = (*server).to_owned();
+    let result = tools
+        .call(&server, STRIPE_WRITE_TOOL, stripe_delete_arguments(vendor_id))
+        .await?;
+    if result.is_error == Some(true) {
+        return Err(rootcause::report!("Stripe refused to delete the webhook endpoint"));
+    }
+    Ok(())
 }
 
 /// A `we_...` id anywhere in a Stripe output.

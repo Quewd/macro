@@ -11,13 +11,23 @@ use super::*;
 #[derive(Default)]
 struct Store {
     pending: Mutex<Vec<PendingDelivery>>,
+    failed: Arc<Mutex<Vec<String>>>,
 }
 
 impl AppWebhookStore for Store {
     async fn registered(&self, _: &MacroUserIdStr<'static>, _: &str) -> Result<bool, Report> {
         Ok(false)
     }
-    async fn save(&self, _: &WebhookEndpoint, _: &str) -> Result<(), Report> {
+    async fn reserve(&self, _: &WebhookEndpoint) -> Result<bool, Report> {
+        Ok(true)
+    }
+    async fn complete(&self, _: &WebhookEndpoint, _: Option<&str>) -> Result<(), Report> {
+        Ok(())
+    }
+    async fn endpoints(&self) -> Result<Vec<(WebhookEndpoint, Option<String>)>, Report> {
+        Ok(Vec::new())
+    }
+    async fn remove(&self, _: Uuid) -> Result<(), Report> {
         Ok(())
     }
     async fn find(&self, _: Uuid) -> Result<Option<WebhookEndpoint>, Report> {
@@ -34,6 +44,13 @@ impl AppWebhookStore for Store {
             delivery.endpoint_id != endpoint_id || delivery.event.delivery_id != delivery_id
         });
         Ok(())
+    }
+    async fn failed(&self, _: Uuid, delivery_id: &str) -> Result<(), Report> {
+        self.failed.lock().unwrap().push(delivery_id.to_owned());
+        Ok(())
+    }
+    async fn purge(&self) -> Result<u64, Report> {
+        Ok(0)
     }
 }
 
@@ -86,13 +103,16 @@ async fn deliveries_are_admitted_once_under_the_id_they_arrived_with() {
     let good = delivery("evt_1", "charge.succeeded");
     let bad = delivery("evt_2", "bad");
     store.pending.lock().unwrap().extend([good.clone(), bad]);
+    let failed = Arc::clone(&store.failed);
     let webhooks = AppWebhooks::new(store, Arc::new(FakeConnectors::new().build()), "https://api");
     let ingestion = Ingestion::default();
 
-    // Admission is down for the good one: it stays. The rejected one is done.
+    // Admission is down for the good one: it stays, backing off. The
+    // rejected one is done.
     assert_eq!(admit_deliveries(&webhooks, &ingestion).await.unwrap(), 0);
     let left = webhooks.pending(10).await.unwrap();
     assert_eq!(left, vec![good.clone()]);
+    assert_eq!(*failed.lock().unwrap(), vec!["evt_1".to_owned()]);
 
     // The next pass admits it, under the same event id.
     assert_eq!(admit_deliveries(&webhooks, &ingestion).await.unwrap(), 1);
@@ -104,4 +124,13 @@ async fn deliveries_are_admitted_once_under_the_id_they_arrived_with() {
         .collect();
     assert_eq!(tries.len(), 2);
     assert!(tries.iter().all(|event| event.normalize().is_ok()));
+}
+
+/// Stripe's webhook asks for exactly the events Stripe routines may watch.
+#[test]
+fn stripe_routines_watch_the_events_its_webhook_asks_for() {
+    assert_eq!(
+        connectors::app_webhooks::STRIPE_EVENTS,
+        scheduled_action::domain::event_trigger::STRIPE_KINDS
+    );
 }

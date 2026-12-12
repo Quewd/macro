@@ -425,3 +425,29 @@ fn a_failed_send_reads_without_the_transport_type() {
     let error = rmcp::ServiceError::TransportClosed;
     assert_eq!(call_error(&error), "Transport closed");
 }
+
+/// Callers that pick a tool by name, such as polling, see the tools in one
+/// order every time, whatever order they were listed in.
+#[tokio::test]
+async fn tools_are_listed_in_a_stable_order() {
+    let client = holding_session().await;
+    let listed = |name: &str, tools: &[&str]| ListedServer {
+        name: name.to_owned(),
+        client: Arc::clone(&client),
+        tools: tools
+            .iter()
+            .map(|tool| Tool::new((*tool).to_owned(), "", Arc::new(serde_json::Map::new())))
+            .collect(),
+        trace_context: TraceContext::Withhold,
+    };
+    let names = |servers: Vec<ListedServer>| {
+        RemoteMcpToolSet::from_listed(servers, None)
+            .tools()
+            .into_iter()
+            .map(|(server, tool, _)| format!("{server}/{tool}"))
+            .collect::<Vec<_>>()
+    };
+    let expected = vec!["a/list_a", "a/list_z", "b/list_b", "b/list_m"];
+    assert_eq!(names(vec![listed("b", &["list_m", "list_b"]), listed("a", &["list_z", "list_a"])]), expected);
+    assert_eq!(names(vec![listed("a", &["list_a", "list_z"]), listed("b", &["list_b", "list_m"])]), expected);
+}

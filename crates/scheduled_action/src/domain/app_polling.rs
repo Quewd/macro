@@ -5,10 +5,11 @@
 //! app only remembers what is there, so turning a routine on does not fire it
 //! for every old item.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::future::Future;
 
 use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_uuid::Uuid;
 use rootcause::Report;
 use serde_json::Value;
 
@@ -52,9 +53,15 @@ pub struct PolledItem {
 pub type SeenItems = HashMap<String, Option<String>>;
 
 /// The items in a tool's output: the first list of objects that carry an id,
-/// at the top or nested under an object's fields.
+/// at the top or nested under an object's fields. An id listed twice counts
+/// once, as first listed.
 pub fn polled_items(output: &Value) -> Vec<PolledItem> {
-    find_items(output, 0).unwrap_or_default()
+    let mut ids = HashSet::new();
+    find_items(output, 0)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|item| ids.insert(item.id.clone()))
+        .collect()
 }
 
 fn find_items(value: &Value, depth: usize) -> Option<Vec<PolledItem>> {
@@ -145,6 +152,23 @@ pub trait AppPollStore: Send + Sync + 'static {
         app: &str,
     ) -> impl Future<Output = Result<Option<SeenItems>, Report>> + Send;
 
+    /// The routine event id of `owner`'s `app` item `item_id` changing as
+    /// `kind` to `version` (its update time, or `""`): made the first time
+    /// it is asked for, the same one every time after, so admitting the
+    /// change again after a failure adds no second run.
+    fn event_id(
+        &self,
+        owner: &MacroUserIdStr<'static>,
+        app: &str,
+        item_id: &str,
+        kind: &str,
+        version: &str,
+    ) -> impl Future<Output = Result<Uuid, Report>> + Send;
+
+    /// Forget event ids older than a month: their changes were recorded
+    /// long since.
+    fn purge(&self) -> impl Future<Output = Result<u64, Report>> + Send;
+
     /// Remember a look's items.
     fn record(
         &self,
@@ -189,9 +213,17 @@ impl<S: AppPollStore, L: AppLister, I: EventIngestion> AppPoller<S, L, I> {
         }
     }
 
+    /// Where looks are kept.
+    pub fn store(&self) -> &S {
+        &self.store
+    }
+
     /// Look at every watched app once. One app failing never stops the
     /// others; it is looked at again next round.
     pub async fn round(&self) -> Result<PollRound, Report> {
+        if let Err(error) = self.store.purge().await {
+            tracing::warn!(error = ?error, "forgetting old app event ids failed");
+        }
         let watched = self.store.watched().await?;
         let mut round = PollRound {
             watched: watched.len(),
@@ -224,8 +256,18 @@ impl<S: AppPollStore, L: AppLister, I: EventIngestion> AppPoller<S, L, I> {
         };
         let mut admitted = 0;
         for (kind, item) in changes(&seen, &items) {
+            let event_id = self
+                .store
+                .event_id(
+                    owner,
+                    app,
+                    &item.id,
+                    kind,
+                    item.updated_at.as_deref().unwrap_or_default(),
+                )
+                .await?;
             let event = IncomingEvent {
-                event_id: quewd_uuid::generate_uuid_v7(),
+                event_id,
                 schema_version: 1,
                 routine_id: None,
                 payload: EventPayload::App(AppEventReceived {
@@ -239,7 +281,7 @@ impl<S: AppPollStore, L: AppLister, I: EventIngestion> AppPoller<S, L, I> {
                 }),
             };
             // A failure here leaves the look unrecorded, so the next round
-            // sees the same change again.
+            // sees the same change again, under the same event id.
             match self.ingestion.ingest(&event).await? {
                 EventIngestionResult::Admitted { .. } => admitted += 1,
                 EventIngestionResult::Rejected(reason) => {

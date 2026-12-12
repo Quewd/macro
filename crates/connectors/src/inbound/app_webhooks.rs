@@ -13,7 +13,7 @@ use quewd_uuid::Uuid;
 use rootcause::Report;
 
 use crate::domain::app_webhooks::{AppWebhookStore, AppWebhooks, Delivery, WEBHOOK_PATH};
-use crate::domain::service::McpConnectionsService;
+use crate::domain::app_webhooks::AppToolAccess;
 
 #[cfg(test)]
 mod test;
@@ -33,7 +33,7 @@ pub trait DeliveryReceiver: Send + Sync + 'static {
     ) -> impl Future<Output = Result<Delivery, Report>> + Send;
 }
 
-impl<St: AppWebhookStore, C: McpConnectionsService> DeliveryReceiver for AppWebhooks<St, C> {
+impl<St: AppWebhookStore, C: AppToolAccess> DeliveryReceiver for AppWebhooks<St, C> {
     async fn deliver(
         &self,
         endpoint_id: Uuid,

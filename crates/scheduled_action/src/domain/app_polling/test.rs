@@ -9,6 +9,9 @@ const OWNER: &str = "macro|owner@example.com";
 #[derive(Default)]
 struct Store {
     seen: Mutex<HashMap<(String, String), SeenItems>>,
+    event_ids: Mutex<HashMap<String, Uuid>>,
+    /// Fail the next this many records.
+    fail_records: Mutex<usize>,
 }
 
 impl AppPollStore for Store {
@@ -42,12 +45,39 @@ impl AppPollStore for Store {
             .cloned())
     }
 
+    async fn event_id(
+        &self,
+        owner: &MacroUserIdStr<'static>,
+        app: &str,
+        item_id: &str,
+        kind: &str,
+        version: &str,
+    ) -> Result<Uuid, Report> {
+        Ok(*self
+            .event_ids
+            .lock()
+            .unwrap()
+            .entry(Self::key(owner, app, item_id, kind, version))
+            .or_insert_with(quewd_uuid::generate_uuid_v7))
+    }
+
+    async fn purge(&self) -> Result<u64, Report> {
+        Ok(0)
+    }
+
     async fn record(
         &self,
         owner: &MacroUserIdStr<'static>,
         app: &str,
         items: &[PolledItem],
     ) -> Result<(), Report> {
+        {
+            let mut fail = self.fail_records.lock().unwrap();
+            if *fail > 0 {
+                *fail -= 1;
+                return Err(rootcause::report!("database down"));
+            }
+        }
         let mut seen = self.seen.lock().unwrap();
         let entry = seen
             .entry((owner.as_ref().to_owned(), app.to_owned()))
@@ -56,6 +86,12 @@ impl AppPollStore for Store {
             entry.insert(item.id.clone(), item.updated_at.clone());
         }
         Ok(())
+    }
+}
+
+impl Store {
+    fn key(owner: &MacroUserIdStr<'static>, app: &str, item_id: &str, kind: &str, version: &str) -> String {
+        format!("{}|{app}|{item_id}|{kind}|{version}", owner.as_ref())
     }
 }
 
@@ -74,12 +110,20 @@ impl AppLister for Lister {
     }
 }
 
+/// Admits every event; `fail_after` makes the ingest after that many fail,
+/// once.
 #[derive(Default)]
-struct Admitted(Mutex<Vec<IncomingEvent>>);
+struct Admitted(Mutex<Vec<IncomingEvent>>, Mutex<Option<usize>>);
 
 impl EventIngestion for Admitted {
     async fn ingest(&self, event: &IncomingEvent) -> Result<EventIngestionResult, Report> {
-        self.0.lock().unwrap().push(event.clone());
+        let mut events = self.0.lock().unwrap();
+        let mut fail_after = self.1.lock().unwrap();
+        if *fail_after == Some(events.len()) {
+            *fail_after = None;
+            return Err(rootcause::report!("admission down"));
+        }
+        events.push(event.clone());
         Ok(EventIngestionResult::Admitted { inserted: 1 })
     }
 }
@@ -179,3 +223,57 @@ async fn the_first_look_remembers_and_later_looks_admit_changes_once() {
     assert!(events.iter().all(|event| event.normalize().is_ok()));
 }
 
+
+#[test]
+fn an_id_listed_twice_is_one_item() {
+    let items = polled_items(&json!([
+        { "id": "a", "updatedAt": "t1" },
+        { "id": "a", "updatedAt": "t2" },
+        { "id": "b" },
+    ]));
+    let ids: Vec<(&str, Option<&str>)> = items
+        .iter()
+        .map(|item| (item.id.as_str(), item.updated_at.as_deref()))
+        .collect();
+    assert_eq!(ids, vec![("a", Some("t1")), ("b", None)]);
+}
+
+/// A look that fails after admitting some changes (admission down for the
+/// second, or the look not recorded) admits them again next round under the
+/// same event ids, so routine admission, which takes an id once per
+/// routine, runs nothing twice.
+#[tokio::test]
+async fn a_change_admitted_again_after_a_failed_look_keeps_its_event_id() {
+    let poller = AppPoller::new(
+        Store::default(),
+        Lister(Mutex::new(json!([]))),
+        Admitted::default(),
+    );
+    poller.round().await.unwrap();
+    *poller.lister.0.lock().unwrap() = json!([
+        { "id": "a", "updatedAt": "t1" },
+        { "id": "b", "updatedAt": "t1" },
+    ]);
+
+    // Admission fails on the second change; then recording the look fails.
+    *poller.ingestion.1.lock().unwrap() = Some(1);
+    assert_eq!(poller.round().await.unwrap().failed, 2);
+    *poller.store.fail_records.lock().unwrap() = 1;
+    assert_eq!(poller.round().await.unwrap().failed, 2);
+    poller.round().await.unwrap();
+    assert_eq!(poller.round().await.unwrap().admitted, 0);
+
+    let events = poller.ingestion.0.lock().unwrap();
+    let mut ids: HashMap<String, std::collections::HashSet<Uuid>> = HashMap::new();
+    for event in events.iter() {
+        let EventPayload::App(app) = &event.payload else {
+            panic!("not an app event");
+        };
+        ids.entry(app.item_id.clone()).or_default().insert(event.event_id);
+    }
+    assert_eq!(ids.len(), 2);
+    assert!(
+        ids.values().all(|ids| ids.len() == 1),
+        "a change was admitted under more than one event id: {ids:?}"
+    );
+}

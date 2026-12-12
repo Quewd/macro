@@ -1,10 +1,10 @@
 //! Postgres [`AppWebhookStore`]: endpoints in `app_webhook_endpoints`, their
 //! signing secrets AES-256-GCM encrypted with the credential key native
-//! servers use; verified deliveries in `app_webhook_deliveries`.
+//! servers use and bound to their row's id; verified deliveries in `app_webhook_deliveries`.
 
 use aes_gcm::{
     Aes256Gcm,
-    aead::{Aead, AeadCore, KeyInit, OsRng},
+    aead::{Aead, AeadCore, KeyInit, OsRng, Payload},
 };
 use quewd_user_id::cowlike::CowLike;
 use quewd_user_id::user_id::MacroUserIdStr;
@@ -12,7 +12,9 @@ use quewd_uuid::Uuid;
 use rootcause::Report;
 use sqlx::PgPool;
 
-use crate::domain::app_webhooks::{AppWebhookStore, PendingDelivery, PushedEvent, WebhookEndpoint};
+use crate::domain::app_webhooks::{
+    AppWebhookStore, DELIVERY_RETENTION_DAYS, PendingDelivery, PushedEvent, WebhookEndpoint,
+};
 use crate::outbound::native::models::AesKey;
 
 #[cfg(test)]
@@ -33,11 +35,19 @@ impl PgAppWebhookStore {
         Self { pool, key }
     }
 
-    fn seal(&self, secret: &str) -> Result<Vec<u8>, Report> {
+    /// `secret` sealed for endpoint `id` only: opening it as another row's
+    /// fails.
+    fn seal(&self, id: Uuid, secret: &str) -> Result<Vec<u8>, Report> {
         let cipher = Aes256Gcm::new(self.key.as_bytes().into());
         let nonce = Aes256Gcm::generate_nonce(&mut OsRng);
         let sealed = cipher
-            .encrypt(&nonce, secret.as_bytes())
+            .encrypt(
+                &nonce,
+                Payload {
+                    msg: secret.as_bytes(),
+                    aad: id.as_bytes(),
+                },
+            )
             .map_err(|_| rootcause::report!("sealing a webhook secret failed"))?;
         let mut out = Vec::with_capacity(NONCE_LEN + sealed.len());
         out.extend_from_slice(&nonce);
@@ -45,7 +55,7 @@ impl PgAppWebhookStore {
         Ok(out)
     }
 
-    fn open(&self, data: &[u8]) -> Result<Option<String>, Report> {
+    fn open(&self, id: Uuid, data: &[u8]) -> Result<Option<String>, Report> {
         if data.is_empty() {
             return Ok(None);
         }
@@ -58,7 +68,13 @@ impl PgAppWebhookStore {
             .map_err(|_| rootcause::report!("a webhook secret has a bad nonce"))?;
         let cipher = Aes256Gcm::new(self.key.as_bytes().into());
         let plain = cipher
-            .decrypt(nonce.into(), sealed)
+            .decrypt(
+                nonce.into(),
+                Payload {
+                    msg: sealed,
+                    aad: id.as_bytes(),
+                },
+            )
             .map_err(|_| rootcause::report!("opening a webhook secret failed"))?;
         String::from_utf8(plain)
             .map(Some)
@@ -84,24 +100,79 @@ impl AppWebhookStore for PgAppWebhookStore {
         .is_some())
     }
 
-    async fn save(&self, endpoint: &WebhookEndpoint, vendor_endpoint_id: &str) -> Result<(), Report> {
-        let secret = match &endpoint.secret {
-            Some(secret) => self.seal(secret)?,
-            None => Vec::new(),
-        };
-        sqlx::query!(
+    async fn reserve(&self, endpoint: &WebhookEndpoint) -> Result<bool, Report> {
+        let inserted = sqlx::query!(
             r#"
-            INSERT INTO app_webhook_endpoints (id, owner, app, vendor_endpoint_id, secret)
-            VALUES ($1, $2, $3, $4, $5)
+            INSERT INTO app_webhook_endpoints (id, owner, app)
+            VALUES ($1, $2, $3)
+            ON CONFLICT (owner, app) DO NOTHING
             "#,
             endpoint.id,
             endpoint.owner.as_ref(),
             endpoint.app,
+        )
+        .execute(&self.pool)
+        .await?
+        .rows_affected();
+        Ok(inserted == 1)
+    }
+
+    async fn complete(
+        &self,
+        endpoint: &WebhookEndpoint,
+        vendor_endpoint_id: Option<&str>,
+    ) -> Result<(), Report> {
+        let secret = match &endpoint.secret {
+            Some(secret) => self.seal(endpoint.id, secret)?,
+            None => Vec::new(),
+        };
+        sqlx::query!(
+            r#"
+            UPDATE app_webhook_endpoints SET vendor_endpoint_id = $2, secret = $3
+            WHERE id = $1
+            "#,
+            endpoint.id,
             vendor_endpoint_id,
             secret,
         )
         .execute(&self.pool)
         .await?;
+        Ok(())
+    }
+
+    async fn endpoints(&self) -> Result<Vec<(WebhookEndpoint, Option<String>)>, Report> {
+        let rows = sqlx::query!(
+            "SELECT id, owner, app, vendor_endpoint_id, secret FROM app_webhook_endpoints ORDER BY id"
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        let mut endpoints = Vec::with_capacity(rows.len());
+        for row in rows {
+            let Ok(owner) = owner(&row.owner) else {
+                tracing::warn!(id = %row.id, "a webhook endpoint's owner is not a user id");
+                continue;
+            };
+            let secret = self.open(row.id, &row.secret).unwrap_or_else(|error| {
+                tracing::warn!(id = %row.id, error = ?error, "a webhook secret could not be opened");
+                None
+            });
+            endpoints.push((
+                WebhookEndpoint {
+                    id: row.id,
+                    owner,
+                    app: row.app,
+                    secret,
+                },
+                row.vendor_endpoint_id,
+            ));
+        }
+        Ok(endpoints)
+    }
+
+    async fn remove(&self, id: Uuid) -> Result<(), Report> {
+        sqlx::query!("DELETE FROM app_webhook_endpoints WHERE id = $1", id)
+            .execute(&self.pool)
+            .await?;
         Ok(())
     }
 
@@ -119,7 +190,7 @@ impl AppWebhookStore for PgAppWebhookStore {
             id,
             owner: owner(&row.owner)?,
             app: row.app,
-            secret: self.open(&row.secret)?,
+            secret: self.open(id, &row.secret)?,
         }))
     }
 
@@ -153,32 +224,38 @@ impl AppWebhookStore for PgAppWebhookStore {
                    d.payload, e.owner, e.app
             FROM app_webhook_deliveries d
             JOIN app_webhook_endpoints e ON e.id = d.endpoint_id
-            WHERE d.admitted_at IS NULL
-            ORDER BY d.received_at
+            WHERE d.admitted_at IS NULL AND d.next_attempt_at <= NOW()
+            ORDER BY d.next_attempt_at
             LIMIT $1
             "#,
             limit,
         )
         .fetch_all(&self.pool)
         .await?;
-        rows.into_iter()
-            .map(|row| {
-                Ok(PendingDelivery {
-                    endpoint_id: row.endpoint_id,
-                    event_id: row.event_id,
-                    owner: owner(&row.owner)?,
-                    app: row.app,
-                    event: PushedEvent {
-                        delivery_id: row.delivery_id,
-                        kind: row.kind,
-                        item_id: row.item_id,
-                        title: row.title,
-                        updated_at: row.updated_at,
-                        payload: row.payload,
-                    },
-                })
-            })
-            .collect()
+        let mut pending = Vec::with_capacity(rows.len());
+        for row in rows {
+            // One unreadable row must not stop the others; it backs off.
+            let Ok(owner) = owner(&row.owner) else {
+                tracing::warn!(endpoint_id = %row.endpoint_id, "a delivery's owner is not a user id");
+                self.failed(row.endpoint_id, &row.delivery_id).await?;
+                continue;
+            };
+            pending.push(PendingDelivery {
+                endpoint_id: row.endpoint_id,
+                event_id: row.event_id,
+                owner,
+                app: row.app,
+                event: PushedEvent {
+                    delivery_id: row.delivery_id,
+                    kind: row.kind,
+                    item_id: row.item_id,
+                    title: row.title,
+                    updated_at: row.updated_at,
+                    payload: row.payload,
+                },
+            });
+        }
+        Ok(pending)
     }
 
     async fn admitted(&self, endpoint_id: Uuid, delivery_id: &str) -> Result<(), Report> {
@@ -193,5 +270,32 @@ impl AppWebhookStore for PgAppWebhookStore {
         .execute(&self.pool)
         .await?;
         Ok(())
+    }
+
+    async fn failed(&self, endpoint_id: Uuid, delivery_id: &str) -> Result<(), Report> {
+        // 10 s, doubling, at most an hour between tries.
+        sqlx::query!(
+            r#"
+            UPDATE app_webhook_deliveries
+            SET attempts = attempts + 1,
+                next_attempt_at = NOW() + make_interval(secs => LEAST(3600, 10 * POWER(2, LEAST(attempts, 12))))
+            WHERE endpoint_id = $1 AND delivery_id = $2
+            "#,
+            endpoint_id,
+            delivery_id,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    async fn purge(&self) -> Result<u64, Report> {
+        Ok(sqlx::query!(
+            "DELETE FROM app_webhook_deliveries WHERE received_at < NOW() - make_interval(days => $1)",
+            DELIVERY_RETENTION_DAYS,
+        )
+        .execute(&self.pool)
+        .await?
+        .rows_affected())
     }
 }

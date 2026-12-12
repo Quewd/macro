@@ -196,8 +196,10 @@ impl RemoteMcpToolSet {
     /// Every tool as its server names it: the server it was registered
     /// under, the tool's own name and its input schema. For callers outside
     /// an agent turn, such as polling, that pick a tool by its own name.
+    /// Sorted by server, then name, so a pick is the same every time.
     pub fn tools(&self) -> Vec<(&str, &str, serde_json::Value)> {
-        self.0
+        let mut tools: Vec<_> = self
+            .0
             .tools
             .values()
             .map(|entry| {
@@ -207,7 +209,9 @@ impl RemoteMcpToolSet {
                     serde_json::Value::Object((*entry.tool.input_schema).clone()),
                 )
             })
-            .collect()
+            .collect();
+        tools.sort_by(|a, b| (a.0, a.1).cmp(&(b.0, b.1)));
+        tools
     }
 
     /// Call `tool` on the server registered as `server`, by the tool's own

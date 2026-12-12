@@ -7,8 +7,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use connectors::app_webhooks::{AppWebhookStore, AppWebhooks};
-use connectors::McpConnectionsService;
+use connectors::app_webhooks::{AppToolAccess, AppWebhookStore, AppWebhooks};
 use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use scheduled_action::domain::app_polling::{AppLister, AppPollStore, AppPoller};
@@ -32,7 +31,7 @@ const ADMIT_PAGE: i64 = 50;
 /// is registered and lists nothing.
 pub(super) struct WebhookLister<St, C>(pub Arc<AppWebhooks<St, C>>);
 
-impl<St: AppWebhookStore, C: McpConnectionsService> AppLister for WebhookLister<St, C> {
+impl<St: AppWebhookStore, C: AppToolAccess> AppLister for WebhookLister<St, C> {
     async fn list(
         &self,
         owner: &MacroUserIdStr<'static>,
@@ -43,15 +42,16 @@ impl<St: AppWebhookStore, C: McpConnectionsService> AppLister for WebhookLister<
 }
 
 /// Admit the deliveries routine admission has not taken yet. One that
-/// cannot be admitted now stays for the next pass; its event id was fixed
-/// when it arrived, so admitting it twice adds no second run.
+/// cannot be admitted now waits, backing off, so it never holds up the
+/// ones behind it; its event id was fixed when it arrived, so admitting it
+/// twice adds no second run.
 pub(super) async fn admit_deliveries<St, C, I>(
     webhooks: &AppWebhooks<St, C>,
     ingestion: &I,
 ) -> Result<usize, Report>
 where
     St: AppWebhookStore,
-    C: McpConnectionsService,
+    C: AppToolAccess,
     I: EventIngestion,
 {
     let mut admitted = 0;
@@ -76,7 +76,10 @@ where
                 tracing::warn!(?reason, "a pushed app event was rejected by admission");
             }
             Err(error) => {
-                tracing::warn!(error = ?error, "admitting a pushed app event failed; trying again");
+                tracing::warn!(error = ?error, "admitting a pushed app event failed; trying again later");
+                webhooks
+                    .failed(delivery.endpoint_id, &delivery.event.delivery_id)
+                    .await?;
                 continue;
             }
         }
@@ -87,8 +90,43 @@ where
     Ok(admitted)
 }
 
+/// One polling round: drop the webhooks nothing watches any more, forget
+/// old deliveries, then look at every watched app.
+pub(super) async fn poll_round<S, St, C, I>(
+    poller: &AppPoller<S, WebhookLister<St, C>, I>,
+    webhooks: &AppWebhooks<St, C>,
+) where
+    S: AppPollStore,
+    St: AppWebhookStore,
+    C: AppToolAccess,
+    I: EventIngestion,
+{
+    match poller.store().watched().await {
+        Ok(watched) => {
+            if let Err(error) = webhooks.retire(&watched).await {
+                tracing::warn!(error = ?error, "removing unwatched app webhooks failed");
+            }
+        }
+        Err(error) => tracing::warn!(error = ?error, "reading watched apps failed"),
+    }
+    if let Err(error) = webhooks.purge().await {
+        tracing::warn!(error = ?error, "forgetting old app deliveries failed");
+    }
+    match poller.round().await {
+        Ok(round) if round.watched > 0 => tracing::info!(
+            watched = round.watched,
+            admitted = round.admitted,
+            failed = round.failed,
+            "polled apps for routines"
+        ),
+        Ok(_) => {}
+        Err(error) => tracing::warn!(error = ?error, "polling apps for routines failed"),
+    }
+}
+
 /// Poll every [`POLL_EVERY`] and admit deliveries every [`ADMIT_EVERY`]
-/// until `stop`.
+/// until `stop`. The two run side by side, so a slow poll never delays a
+/// pushed event.
 pub(super) async fn run<S, St, C, I>(
     poller: AppPoller<S, WebhookLister<St, C>, I>,
     webhooks: Arc<AppWebhooks<St, C>>,
@@ -97,32 +135,34 @@ pub(super) async fn run<S, St, C, I>(
 ) where
     S: AppPollStore,
     St: AppWebhookStore,
-    C: McpConnectionsService,
+    C: AppToolAccess,
     I: EventIngestion,
 {
-    let mut poll = tokio::time::interval(POLL_EVERY);
-    let mut admit = tokio::time::interval(ADMIT_EVERY);
-    poll.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
-    admit.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
-    loop {
-        tokio::select! {
-            biased;
-            _ = stop.cancelled() => return,
-            _ = admit.tick() => {
-                if let Err(error) = admit_deliveries(&webhooks, &ingestion).await {
-                    tracing::warn!(error = ?error, "admitting pushed app events failed");
+    let admitting = async {
+        let mut admit = tokio::time::interval(ADMIT_EVERY);
+        admit.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        loop {
+            tokio::select! {
+                biased;
+                _ = stop.cancelled() => return,
+                _ = admit.tick() => {
+                    if let Err(error) = admit_deliveries(&webhooks, &ingestion).await {
+                        tracing::warn!(error = ?error, "admitting pushed app events failed");
+                    }
                 }
             }
-            _ = poll.tick() => match poller.round().await {
-                Ok(round) if round.watched > 0 => tracing::info!(
-                    watched = round.watched,
-                    admitted = round.admitted,
-                    failed = round.failed,
-                    "polled apps for routines"
-                ),
-                Ok(_) => {}
-                Err(error) => tracing::warn!(error = ?error, "polling apps for routines failed"),
-            },
         }
-    }
+    };
+    let polling = async {
+        let mut poll = tokio::time::interval(POLL_EVERY);
+        poll.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        loop {
+            tokio::select! {
+                biased;
+                _ = stop.cancelled() => return,
+                _ = poll.tick() => poll_round(&poller, &webhooks).await,
+            }
+        }
+    };
+    tokio::join!(admitting, polling);
 }

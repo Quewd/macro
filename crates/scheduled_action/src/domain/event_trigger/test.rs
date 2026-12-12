@@ -1217,4 +1217,7 @@ fn app_events_reach_their_owner_and_match_by_app_and_kind() {
     assert!(parse(json!({ "events": ["app", "github"], "app": { "app": "linear" } })).is_err());
     assert!(parse(json!({ "events": ["document.created"], "app": { "app": "linear" } })).is_err());
     assert!(parse(json!({ "events": ["app"], "app": { "app": "Not An App" } })).is_err());
+    // Stripe routines watch only the events its webhook asks for.
+    assert!(parse(json!({ "events": ["app"], "app": { "app": "stripe", "kinds": ["charge.succeeded"] } })).is_ok());
+    assert!(parse(json!({ "events": ["app"], "app": { "app": "stripe", "kinds": ["account.updated"] } })).is_err());
 }

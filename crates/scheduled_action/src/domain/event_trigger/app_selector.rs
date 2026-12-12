@@ -8,6 +8,25 @@ use serde_json::Value;
 use utoipa::ToSchema;
 
 pub const MAX_APP_KINDS: usize = 32;
+/// The Stripe events a routine can watch: the ones Stripe's webhook is
+/// registered for (`connectors::app_webhooks::STRIPE_EVENTS`, kept equal by
+/// a test in the agent harness).
+pub const STRIPE_KINDS: &[&str] = &[
+    "charge.dispute.created",
+    "charge.failed",
+    "charge.refunded",
+    "charge.succeeded",
+    "checkout.session.completed",
+    "customer.created",
+    "customer.subscription.created",
+    "customer.subscription.deleted",
+    "customer.subscription.updated",
+    "invoice.paid",
+    "invoice.payment_failed",
+    "payment_intent.payment_failed",
+    "payment_intent.succeeded",
+    "payout.paid",
+];
 const MAX_NAME_CHARS: usize = 64;
 
 /// Something that happened in one user's connected app.
@@ -60,6 +79,8 @@ pub enum AppSelectorError {
         "an app is named by its slug, and event kinds are 1 to 64 lowercase letters, digits, '.', '_' or '-', at most 32"
     )]
     Names,
+    #[error("Stripe routines can watch only these events: {}", STRIPE_KINDS.join(", "))]
+    StripeKind,
 }
 
 fn valid_name(name: &str) -> bool {
@@ -86,6 +107,9 @@ impl TryFrom<AppSelectorInput> for AppSelector {
             || !kinds.iter().all(|kind| valid_name(kind))
         {
             return Err(AppSelectorError::Names);
+        }
+        if input.app == "stripe" && !kinds.iter().all(|kind| STRIPE_KINDS.contains(&kind.as_str())) {
+            return Err(AppSelectorError::StripeKind);
         }
         kinds.sort_unstable();
         kinds.dedup();

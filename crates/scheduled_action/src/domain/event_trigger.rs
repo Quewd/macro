@@ -44,7 +44,9 @@ mod label_selector;
 mod payload_match;
 mod property_selector;
 
-pub use app_selector::{AppEventReceived, AppSelector, AppSelectorError, AppSelectorInput};
+pub use app_selector::{
+    AppEventReceived, AppSelector, AppSelectorError, AppSelectorInput, STRIPE_KINDS,
+};
 pub use github_selector::{GithubSelector, GithubSelectorError, GithubSelectorInput};
 pub use label_selector::{LabelCountError, LabelSelector};
 pub use payload_match::{

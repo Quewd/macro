@@ -1,9 +1,10 @@
 //! Postgres [`AppPollStore`]: who watches which app, from enabled routines'
-//! event filters, and what each look saw (`app_poll_looks`,
-//! `app_poll_items`).
+//! event filters, what each look saw (`app_poll_looks`, `app_poll_items`)
+//! and the event id each change was given (`app_poll_events`).
 
 use quewd_user_id::cowlike::CowLike;
 use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_uuid::Uuid;
 use rootcause::Report;
 use sqlx::PgPool;
 
@@ -104,12 +105,54 @@ impl AppPollStore for PgAppPollStore {
         ))
     }
 
+    async fn event_id(
+        &self,
+        owner: &MacroUserIdStr<'static>,
+        app: &str,
+        item_id: &str,
+        kind: &str,
+        version: &str,
+    ) -> Result<Uuid, Report> {
+        // The insert makes it; a conflict keeps the one made before. The
+        // no-op update returns the kept row either way.
+        Ok(sqlx::query_scalar!(
+            r#"
+            INSERT INTO app_poll_events (owner, app, item_id, kind, version, event_id)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            ON CONFLICT (owner, app, item_id, kind, version)
+            DO UPDATE SET event_id = app_poll_events.event_id
+            RETURNING event_id
+            "#,
+            owner.as_ref(),
+            app,
+            item_id,
+            kind,
+            version,
+            quewd_uuid::generate_uuid_v7(),
+        )
+        .fetch_one(&self.pool)
+        .await?)
+    }
+
+    async fn purge(&self) -> Result<u64, Report> {
+        Ok(sqlx::query!(
+            "DELETE FROM app_poll_events WHERE created_at < NOW() - make_interval(days => $1)",
+            FORGET_AFTER_DAYS,
+        )
+        .execute(&self.pool)
+        .await?
+        .rows_affected())
+    }
+
     async fn record(
         &self,
         owner: &MacroUserIdStr<'static>,
         app: &str,
         items: &[PolledItem],
     ) -> Result<(), Report> {
+        // One row per id: an id twice would fail the whole upsert.
+        let mut kept = std::collections::HashSet::new();
+        let items: Vec<&PolledItem> = items.iter().filter(|item| kept.insert(&item.id)).collect();
         let ids: Vec<String> = items.iter().map(|item| item.id.clone()).collect();
         let updated: Vec<Option<String>> =
             items.iter().map(|item| item.updated_at.clone()).collect();
