@@ -1,36 +1,35 @@
 import { type MediaTokens, signMedia } from '../core/media-tokens';
-import { loadPublicCatalog, loadPublicPortfolio } from '../data/public-data';
+import {
+  loadFallbackTokens,
+  loadPublicCatalog,
+  loadPublicPortfolio,
+} from '../data/public-data';
 import { readMediaTokens } from './media-tokens';
 
-const NO_TOKENS: MediaTokens = { expires: 0, urls: {} };
-
 /**
- * The portfolio with playable (signed) media addresses. Without tokens the
- * pages still render: every media address is null, so tiles show their
- * placeholder and the viewer says the video can't play.
+ * V2's fresh signatures, else (service not 200, network off) the ones the
+ * bundle shipped with.
  */
+async function mediaTokens(): Promise<MediaTokens> {
+  const tokens = await readMediaTokens();
+  return tokens.isOk() ? tokens.value : loadFallbackTokens();
+}
+
+/** The portfolio with playable (signed) media addresses. */
 export async function loadSignedPortfolio() {
   const [portfolio, tokens] = await Promise.all([
     loadPublicPortfolio(),
-    readMediaTokens(),
+    mediaTokens(),
   ]);
-  return signMedia(portfolio, tokens.isOk() ? tokens.value : NO_TOKENS);
+  return signMedia(portfolio, tokens);
 }
 
-/**
- * Explore's data: the signed portfolio and the catalog. Explore is all
- * video, so without signatures it fails (its query retries) instead of
- * showing an empty page.
- */
+/** Explore's data: the signed portfolio and the catalog. */
 export async function loadSignedExplore() {
   const [portfolio, catalog, tokens] = await Promise.all([
     loadPublicPortfolio(),
     loadPublicCatalog(),
-    readMediaTokens(),
+    mediaTokens(),
   ]);
-  if (tokens.isErr())
-    throw new Error(
-      `media signatures: ${tokens.error.map((error) => error.code).join(', ')}`
-    );
-  return { portfolio: signMedia(portfolio, tokens.value), catalog };
+  return { portfolio: signMedia(portfolio, tokens), catalog };
 }

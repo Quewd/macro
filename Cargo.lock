@@ -12162,6 +12162,7 @@ dependencies = [
  "http 1.4.0",
  "model_user",
  "quewd_authorization",
+ "quewd_env_var",
  "quewd_user_id",
  "reqwest 0.13.4",
  "rootcause",

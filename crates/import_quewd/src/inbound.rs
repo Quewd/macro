@@ -7,13 +7,13 @@ use crate::mcp::McpQuewdSource;
 use crate::pg::PgLinkStore;
 use crate::reader::QuewdReader;
 use crate::source::SourceError;
-use crate::sync::{sync_once, SyncError};
+use crate::sync::{SyncError, sync_once};
 use axum::{
+    Json, Router,
     extract::{FromRef, Path, Query, State},
     http::StatusCode,
     response::{IntoResponse, Response},
     routing::{get, post},
-    Json, Router,
 };
 use connectors::McpConnectionsService;
 use quewd_authorization::{
@@ -23,7 +23,7 @@ use serde::{Deserialize, Serialize};
 use quewd_user_id::cowlike::CowLike as _;
 use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
-use sqlx::{PgPool, Row};
+use sqlx::PgPool;
 use std::sync::Arc;
 
 /// What the routes run on.
@@ -107,8 +107,14 @@ impl IntoResponse for Error {
     fn into_response(self) -> Response {
         let (code, text) = match self {
             Error::NotConnected => (StatusCode::CONFLICT, "quewd is not connected"),
-            Error::Busy => (StatusCode::TOO_MANY_REQUESTS, "quewd is rate limiting; try again shortly"),
-            Error::Failed => (StatusCode::BAD_GATEWAY, "quewd could not be read; nothing was changed"),
+            Error::Busy => (
+                StatusCode::TOO_MANY_REQUESTS,
+                "quewd is rate limiting; try again shortly",
+            ),
+            Error::Failed => (
+                StatusCode::BAD_GATEWAY,
+                "quewd could not be read; nothing was changed",
+            ),
             Error::BadKind => (StatusCode::BAD_REQUEST, "unknown kind"),
             Error::NotStored => (StatusCode::NOT_FOUND, "this file has no stored copy"),
         };
@@ -116,7 +122,9 @@ impl IntoResponse for Error {
     }
 }
 
-fn user_key<Auth: MacroAuthorizationService>(a: &MacroAuthorizationExtractor<Auth, UserOrInternal>) -> String {
+fn user_key<Auth: MacroAuthorizationService>(
+    a: &MacroAuthorizationExtractor<Auth, UserOrInternal>,
+) -> String {
     a.authorization.user.macro_user_id.as_ref().to_owned()
 }
 
@@ -130,7 +138,12 @@ async fn sync_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>
     let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user));
     let store = PgLinkStore::new(state.db.clone());
     match sync_once(&reader, &store, &owner).await {
-        Ok(r) => Ok(Json(SyncResponse { created: r.created, updated: r.updated, unchanged: r.unchanged, removed: r.removed })),
+        Ok(r) => Ok(Json(SyncResponse {
+            created: r.created,
+            updated: r.updated,
+            unchanged: r.unchanged,
+            removed: r.removed,
+        })),
         Err(SyncError::Source(SourceError::NotConnected)) => Err(Error::NotConnected),
         Err(SyncError::Source(SourceError::RateLimited)) => Err(Error::Busy),
         Err(error) => {
@@ -146,17 +159,20 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
     authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
     Query(q): Query<ItemsQuery>,
 ) -> Result<Json<ItemsResponse>, Error> {
-    if !matches!(q.kind.as_str(), "brand" | "project" | "folder" | "file" | "task") {
+    if !matches!(
+        q.kind.as_str(),
+        "brand" | "project" | "folder" | "file" | "task"
+    ) {
         return Err(Error::BadKind);
     }
-    let rows = sqlx::query(
+    let rows = sqlx::query!(
         "SELECT foreign_entity_id, metadata FROM foreign_entity \
          WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND stored_for_auth_entity = 'user' \
          AND foreign_entity_id LIKE $3 ORDER BY foreign_entity_id",
+        SOURCE,
+        user_key(&authorization),
+        format!("{}:%", q.kind),
     )
-    .bind(SOURCE)
-    .bind(user_key(&authorization))
-    .bind(format!("{}:%", q.kind))
     .fetch_all(&state.db)
     .await
     .map_err(|_| Error::Failed)?;
@@ -164,11 +180,11 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
         items: rows
             .into_iter()
             .map(|r| {
-                let id: String = r.get("foreign_entity_id");
+                let id = r.foreign_entity_id;
                 ItemResponse {
                     quewd_id: id.split_once(':').map(|(_, i)| i.to_owned()).unwrap_or(id),
                     kind: q.kind.clone(),
-                    metadata: r.get("metadata"),
+                    metadata: r.metadata,
                 }
             })
             .collect(),
@@ -197,12 +213,12 @@ async fn file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationServ
     Query(q): Query<FileUrlQuery>,
 ) -> Result<Json<FileUrlResponse>, Error> {
     let owner = user_key(&authorization);
-    let metadata: Option<Value> = sqlx::query_scalar(
+    let metadata = sqlx::query_scalar!(
         "SELECT metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND foreign_entity_id = $3",
+        SOURCE,
+        &owner,
+        crate::ids::foreign_id("file", &q.file_id),
     )
-    .bind(SOURCE)
-    .bind(&owner)
-    .bind(crate::ids::foreign_id("file", &q.file_id))
     .fetch_optional(&state.db)
     .await
     .map_err(|_| Error::Failed)?;
@@ -228,7 +244,10 @@ async fn file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationServ
 }
 
 /// The R2 signer, when it is configured and the row says where its bytes are.
-fn direct<'a, S, Auth>(state: &'a QuewdRouterState<S, Auth>, metadata: &Value) -> Option<&'a crate::media::MediaSigner> {
+fn direct<'a, S, Auth>(
+    state: &'a QuewdRouterState<S, Auth>,
+    metadata: &Value,
+) -> Option<&'a crate::media::MediaSigner> {
     metadata["key"].as_str()?;
     state.media.as_ref()
 }
@@ -266,10 +285,10 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
 ) -> Response {
     use sha2::{Digest, Sha256};
     let digest = Sha256::digest(token.as_bytes()).to_vec();
-    let link: Option<(String, String, Vec<String>)> = match sqlx::query_as(
+    let link = match sqlx::query!(
         "SELECT scope, title, file_ids FROM quewd_share_link WHERE token_sha256 = $1 AND (expires_at IS NULL OR expires_at > now())",
+        &digest,
     )
-    .bind(&digest)
     .fetch_optional(&state.db)
     .await
     {
@@ -279,34 +298,41 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
             return Error::Failed.into_response();
         }
     };
-    let Some((scope, title, file_ids)) = link else {
+    let Some(link) = link else {
         return StatusCode::NOT_FOUND.into_response();
     };
     let mut files = Vec::new();
     let mut failed = false;
-    for file_id in file_ids.iter().take(SHARE_FILE_LIMIT) {
-        let owner: Option<(String, Value)> = match sqlx::query_as(
+    for file_id in link.file_ids.iter().take(SHARE_FILE_LIMIT) {
+        let row = match sqlx::query!(
             "SELECT stored_for_id, metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND foreign_entity_id = $2 ORDER BY id LIMIT 1",
+            SOURCE,
+            crate::ids::foreign_id("file", file_id),
         )
-        .bind(SOURCE)
-        .bind(crate::ids::foreign_id("file", file_id))
         .fetch_optional(&state.db)
         .await
         {
-            Ok(owner) => owner,
+            Ok(row) => row,
             Err(error) => {
                 tracing::error!(error = ?error, "share file lookup failed");
                 failed = true;
                 continue;
             }
         };
-        let Some((owner, metadata)) = owner else { continue };
+        let Some(row) = row else { continue };
+        let metadata = row.metadata;
         let url = if let Some(media) = direct(&state, &metadata) {
             media.sign_row(&metadata).await
         } else {
-            // Fallback while R2 is not configured: signed through the importer's connection.
-            let Ok(user) = MacroUserIdStr::parse_from_str(&owner) else { continue };
-            let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user.into_owned()));
+            // Fallback while R2 is not configured: signed through the
+            // importer's own Quewd connection.
+            let Ok(user) = MacroUserIdStr::parse_from_str(&row.stored_for_id) else {
+                continue;
+            };
+            let reader = QuewdReader::new(McpQuewdSource::new(
+                state.connections.clone(),
+                user.into_owned(),
+            ));
             match reader.signed_url(file_id).await {
                 Ok(url) => Some(url),
                 Err(SourceError::NotConnected) => None,
@@ -326,11 +352,19 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
     }
     tracing::Span::current().record("files", files.len());
     if files.is_empty() {
-        return if failed { Error::Failed.into_response() } else { StatusCode::NOT_FOUND.into_response() };
+        return if failed {
+            Error::Failed.into_response()
+        } else {
+            StatusCode::NOT_FOUND.into_response()
+        };
     }
     (
         [("cache-control", "no-store")],
-        Json(ShareResponse { title, scope, files }),
+        Json(ShareResponse {
+            title: link.title,
+            scope: link.scope,
+            files,
+        }),
     )
         .into_response()
 }
