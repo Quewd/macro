@@ -169,7 +169,7 @@ fn samples() -> Vec<(&'static str, serde_json::Value)> {
         ),
         (
             "add_task_comment",
-            serde_json::json!({"taskId": "t1", "body": "Looks good", "visibility": "INTERNAL"}),
+            serde_json::json!({"taskId": "t1", "body": "Looks good", "visibility": "CLIENT"}),
         ),
         (
             "send_chat_message",
@@ -177,7 +177,7 @@ fn samples() -> Vec<(&'static str, serde_json::Value)> {
         ),
         (
             "update_task_status",
-            serde_json::json!({"taskId": "t1", "stageId": "completed", "note": "Delivered", "visibility": "INTERNAL"}),
+            serde_json::json!({"taskId": "t1", "stageId": "completed", "note": "Delivered", "visibility": "CLIENT"}),
         ),
         (
             "draft_email",
@@ -273,7 +273,7 @@ async fn every_program_type_checks_against_the_sdk() {
 }
 
 /// The programs behave as each tool promises against a fake SDK
-/// (`fake_sdk_checks.ts`): INTERNAL comments stay inside the team, task
+/// (`fake_sdk_checks.ts`): INTERNAL comments are always refused, task
 /// state is read from the task, truncation is reported, created tasks are
 /// never duplicated by a retry, and per-item reads run concurrently.
 #[test]

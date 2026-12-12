@@ -781,14 +781,14 @@ pub enum CommentVisibility {
 #[serde(rename_all = "camelCase")]
 #[schemars(
     title = "add_task_comment",
-    description = "Add a comment to a task. V2 comments are seen by everyone who can open the task, so an INTERNAL comment is posted only when the task is open to your team alone (no public link, no channel share, no one outside your team); otherwise nothing is posted and the call fails."
+    description = "Add a comment to a task. V2 comments are seen by everyone who can open the task, and V2 has no internal-only comments, so INTERNAL (the default) is always refused and nothing is posted. Pass CLIENT to post."
 )]
 pub struct AddTaskComment {
     /// The task.
     pub task_id: String,
     /// The comment, 1 to 10,000 characters.
     pub body: String,
-    /// INTERNAL (default): only when no one outside your team can open the task. CLIENT: everyone who can open it.
+    /// INTERNAL (default): always refused, nothing is posted. CLIENT: posted; everyone who can open the task sees it.
     #[serde(default)]
     pub visibility: CommentVisibility,
 }
@@ -834,7 +834,7 @@ program_tool!(
 #[serde(rename_all = "camelCase")]
 #[schemars(
     title = "update_task_status",
-    description = "Move a task to any stage (see list_stages), as you. A note is added as a comment that everyone who can open the task sees, like the old delivery or revision note; with visibility INTERNAL it is refused, and nothing moves, unless only your team can open the task. If the move succeeds but the note fails, the result says so."
+    description = "Move a task to any stage (see list_stages), as you. A note is added as a comment that everyone who can open the task sees, like the old delivery or revision note; with visibility INTERNAL the call is always refused and nothing moves. If the move succeeds but the note fails, the result says so."
 )]
 pub struct UpdateTaskStatus {
     /// The task.
@@ -844,8 +844,8 @@ pub struct UpdateTaskStatus {
     /// Added to the task as a comment, up to 10,000 characters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
-    /// Who the note is for. INTERNAL: posted only when no one outside your
-    /// team can open the task, otherwise nothing changes and the call fails.
+    /// Who the note is for. INTERNAL: always refused; nothing moves and
+    /// nothing is posted.
     /// Left out or CLIENT: everyone who can open the task sees it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visibility: Option<CommentVisibility>,
