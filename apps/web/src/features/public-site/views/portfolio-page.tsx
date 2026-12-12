@@ -10,12 +10,13 @@ import {
   findItem,
   parseGroup,
   portfolioTiles,
+  SERVICES_HREF,
   viewerPoster,
   viewerSource,
 } from '../core/public-pages-model';
-import { loadPublicPortfolio } from '../data/public-data';
 import { usePageTitle } from '../page-title';
 import { PublicSitePage } from '../public-site-page';
+import { loadSignedPortfolio } from '../queries/signed-data';
 import { GridSkeleton } from './grid-skeleton';
 
 /**
@@ -27,7 +28,7 @@ export function PortfolioRoutePage() {
     group?: string;
     video?: string;
   }>();
-  const [portfolio] = createResource(loadPublicPortfolio);
+  const [portfolio] = createResource(loadSignedPortfolio);
   const group = () => parseGroup(search.group);
   const tiles = createMemo(() => portfolioTiles(portfolio() ?? [], group()));
   const open = createMemo(() => findItem(portfolio() ?? [], search.video));
@@ -60,8 +61,9 @@ export function PortfolioRoutePage() {
               {t('publicSite.portfolio_startProject')}
             </A>
             <A
-              href="/"
+              href={SERVICES_HREF}
               class={buttonClasses({ variant: 'secondary', size: 'md' })}
+              data-testid="portfolio-see-services"
             >
               {t('publicSite.portfolio_seeServices')}
             </A>
@@ -102,17 +104,13 @@ export function PortfolioRoutePage() {
       </div>
       <Show when={open()}>
         {(item) => (
-          <Show when={source()}>
-            {(src) => (
-              <VideoViewer
-                item={item()}
-                src={src()}
-                poster={viewerPoster(item())}
-                creatorHref={creatorHref(item())}
-                onClose={() => setSearch({ video: undefined })}
-              />
-            )}
-          </Show>
+          <VideoViewer
+            item={item()}
+            src={source()}
+            poster={viewerPoster(item())}
+            creatorHref={creatorHref(item())}
+            onClose={() => setSearch({ video: undefined })}
+          />
         )}
       </Show>
     </PublicSitePage>

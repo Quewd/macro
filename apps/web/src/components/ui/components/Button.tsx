@@ -143,9 +143,22 @@ export type ButtonSize = NonNullable<ButtonVariantProps['size']>;
 /**
  * `island` is the floating touch chrome material (`island` utility): every
  * action in a mobile chrome row (sidebar toggle, filters, search, clear) is a
- * 40px chrome island, so none can drift from the others.
+ * 40px chrome island, so none can drift from the others. `brand` is the
+ * Quewd blue glass (docs/BRAND.md 8b) that Send wears, for the one action a
+ * screen leads with, such as Sign up. `key` is the graphite key of Eric's
+ * Explore design (artifact "Quewd · desktop explore": 40px, a 13px corner, a
+ * fine grain, a lip that sinks and lights cyan when pressed); `key-brand` is
+ * the same key in the blue glass, for the one action a section leads with.
  */
-export type ButtonFinish = 'flat' | 'raised' | 'island';
+export type ButtonFinish =
+  | 'flat'
+  | 'raised'
+  | 'island'
+  | 'brand'
+  | 'key'
+  | 'key-brand'
+  | 'key-white';
+export type ButtonKeySize = 'round' | 'icon' | 'sm' | 'xs' | 'lg';
 export type ButtonClassOptions = {
   variant?: ButtonVariant;
   /** Composed rows own their surface states without layering a second button face. */
@@ -153,12 +166,21 @@ export type ButtonClassOptions = {
   /** Outline is always flat; other framed variants adapt to desktop and touch. */
   finish?: ButtonFinish;
   size?: ButtonSize;
+  /** A key finish's size (index.css `.quewd-key-*`); the 40px label key when unset. */
+  keySize?: ButtonKeySize;
   fullWidth?: boolean;
   class?: string;
 };
 
 function buttonFinishClasses(variant: ButtonVariant, finish?: ButtonFinish) {
   if (finish === 'island') return undefined;
+  // The blue paint needs both classes (index.css .quewd-glass-blue.quewd-send-blue),
+  // whatever the variant.
+  if (finish === 'brand') return 'quewd-glass-blue quewd-send-blue border-0';
+  if (finish === 'key') return 'quewd-glass-blue quewd-key border-0';
+  if (finish === 'key-brand')
+    return 'quewd-glass-blue quewd-send-blue quewd-key quewd-key-brand border-0';
+  if (finish === 'key-white') return 'quewd-key quewd-key-white border-0';
   if (finish === 'flat' || variant === 'outline' || variant === 'value') {
     return 'shadow-none';
   }
@@ -192,6 +214,7 @@ export function buttonClasses(options: ButtonClassOptions = {}) {
     isBare && 'border-transparent bg-transparent shadow-none',
     !isBare && buttonFinishClasses(variant, finish),
     !isBare && finish === 'island' && islandFinishClasses(options.size),
+    !isBare && options.keySize && `quewd-key-${options.keySize}`,
     options.fullWidth && 'w-full',
     controlCorners(options.class)
   );
@@ -303,6 +326,7 @@ export function Button<T extends ValidComponent = 'button'>(
     'variant',
     'appearance',
     'finish',
+    'keySize',
     'size',
     'loading',
     'class',
@@ -354,6 +378,7 @@ export function Button<T extends ValidComponent = 'button'>(
         class={buttonClasses({
           appearance: local.appearance,
           finish: local.finish,
+          keySize: local.keySize,
           fullWidth: local.fullWidth,
           variant: variant(),
           size: size(),

@@ -76,8 +76,11 @@ impl BackfillEffects for BackfillWorkerEffects {
                 .enqueue_contacts(HashSet::from([link.macro_id.clone(), recipient.clone()]))
                 .await?;
         }
+        let Some(source) = inbox_source(link) else {
+            return Ok(());
+        };
         self.contacts_ingress
-            .record_inbox_contacts(inbox_source(link), recipients)
+            .record_inbox_contacts(source, recipients)
             .await
     }
     async fn acquire_crm(&self, team: Uuid) -> anyhow::Result<Option<Self::Permit>> {
@@ -342,8 +345,11 @@ impl BackfillLifecycleEffects for BackfillWorkerEffects {
                     .collect(),
             )
             .await?;
+        let Some(source) = inbox_source(link) else {
+            return Ok(());
+        };
         self.contacts_ingress
-            .record_inbox_contacts(inbox_source(link), contacts)
+            .record_inbox_contacts(source, contacts)
             .await
     }
 }

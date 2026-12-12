@@ -16,7 +16,7 @@ use email::{
 };
 
 use crate::config::Config;
-use crate::outbound::mailbox_init::{MicrosoftGrantSource, PgMailboxInitialization};
+use crate::outbound::mailbox_init::{PgMailboxInitialization, ProviderGrantSource};
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
 use entity_access_management::domain::service::EntityAccessManagementServiceImpl;
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
@@ -47,7 +47,7 @@ pub(crate) type EmailEventBroker = MacroEventBrokerService<KafkaEventPublisher, 
 pub(crate) type MailboxInitializer =
     email::domain::mailbox::initialization::MailboxInitializationService<
         PgMailboxInitialization,
-        MicrosoftGrantSource,
+        ProviderGrantSource,
     >;
 pub(crate) type EmailSvc = EmailServiceImpl<
     EmailPgRepo,

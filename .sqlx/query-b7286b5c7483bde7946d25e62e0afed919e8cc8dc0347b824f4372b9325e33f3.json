@@ -32,7 +32,8 @@
             "kind": {
               "Enum": [
                 "GMAIL",
-                "OUTLOOK"
+                "OUTLOOK",
+                "ICLOUD"
               ]
             }
           }
@@ -78,7 +79,8 @@
             "kind": {
               "Enum": [
                 "GMAIL",
-                "OUTLOOK"
+                "OUTLOOK",
+                "ICLOUD"
               ]
             }
           }

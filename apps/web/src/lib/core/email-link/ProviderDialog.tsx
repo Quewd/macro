@@ -25,11 +25,12 @@ import {
   APPLE_ACCOUNT_URL,
   type ConnectProviderRow,
   connectProviderRows,
+  rowAction,
 } from './connect-providers';
 import { OutlookBetaBadge } from './OutlookBetaBadge';
 import { ProviderLogo } from './ProviderLogo';
 
-export type EmailProvider = 'GMAIL' | 'OUTLOOK';
+export type EmailProvider = 'GMAIL' | 'OUTLOOK' | 'ICLOUD';
 
 /** What the person came to connect, named by the entry point they used. */
 export type ConnectPurpose = 'email' | 'calendar';
@@ -38,14 +39,15 @@ export type ConnectPurpose = 'email' | 'calendar';
  * Shared provider choice for onboarding, empty states and additional inboxes.
  * Outlook appears only when the server offers it to this user. Opened from a
  * calendar entry point it is titled for the calendar; the body still says the
- * email comes with it. iCloud is listed but has no server support yet, so it
- * opens an explanation and never calls `onSelect`.
+ * email comes with it. iCloud selects only when the server offers it;
+ * otherwise it opens an explanation and never calls `onSelect`.
  */
 export function EmailProviderDialog(
   props: ManagedDialogProps & {
     onSelect: (provider: EmailProvider) => void;
     disabled?: boolean;
     outlookAvailable: boolean;
+    icloudAvailable?: boolean;
     purpose?: ConnectPurpose;
   }
 ) {
@@ -55,7 +57,10 @@ export function EmailProviderDialog(
   let noticeAction: HTMLButtonElement | undefined;
   // Each view replaces the other, so focus is handed to the new view's control.
   const choose = (row: ConnectProviderRow) => {
-    if (row.id !== 'ICLOUD') return props.onSelect(row.id);
+    if (
+      rowAction(row.id, { icloudAvailable: props.icloudAvailable }) === 'select'
+    )
+      return props.onSelect(row.id);
     setShowingIcloud(true);
     queueMicrotask(() => noticeAction?.focus());
   };
@@ -108,6 +113,7 @@ export function EmailProviderDialog(
               <For
                 each={connectProviderRows({
                   outlookAvailable: props.outlookAvailable,
+                  icloudAvailable: props.icloudAvailable,
                 })}
               >
                 {(row, index) => (
@@ -300,18 +306,23 @@ export async function selectEmailProvider(
       })
     );
   let outlookAvailable = false;
+  let icloudAvailable = false;
   try {
-    outlookAvailable = (await fetchEmailConnectionProviders()).outlook;
+    const providers = await fetchEmailConnectionProviders();
+    outlookAvailable = providers.outlook;
+    // iCloud connects mail only so far: a calendar entry point explains it.
+    icloudAvailable = providers.icloud === true && purpose !== 'calendar';
   } catch {
     /* Gmail remains available when the availability read fails. */
   }
   if (disposed) return undefined;
-  if (!outlookAvailable) return 'GMAIL';
+  if (!outlookAvailable && !icloudAvailable) return 'GMAIL';
   let selected: EmailProvider | undefined;
   const handle = openDialog(
     EmailProviderDialog,
     {
-      outlookAvailable: true,
+      outlookAvailable,
+      icloudAvailable,
       purpose,
       onSelect: (provider) => {
         selected = provider;

@@ -29,13 +29,13 @@ import { avatarFile } from '../data/poster-art';
 import {
   loadListings,
   loadProfiles,
-  loadPublicPortfolio,
   loadReviews,
   type ReviewSummary,
 } from '../data/public-data';
 import { NotFoundPanel } from '../not-found-panel';
 import { usePageTitle } from '../page-title';
 import { PublicSitePage } from '../public-site-page';
+import { loadSignedPortfolio } from '../queries/signed-data';
 
 const REVIEW_PAGE = 12;
 /** The marketplace store's one seller (quewd.com `GET /api/commerce/seller`). */
@@ -43,7 +43,11 @@ const SELLER_HANDLE = 'ericgrundhoefer';
 
 function Stars(props: { rating: number; class?: string }) {
   return (
-    <span class="flex text-accent" role="img" aria-label={`${props.rating}/5`}>
+    <span
+      class="flex text-accent"
+      role="img"
+      aria-label={t('publicSite.listing_stars', { rating: props.rating })}
+    >
       <For each={[1, 2, 3, 4, 5]}>
         {(step) => (
           <StarIcon
@@ -85,7 +89,7 @@ function TierCard(props: {
             <StarIcon class="size-3 text-accent" />
             {t('publicSite.listing_rating', {
               rating: props.summary.rating,
-              count: props.summary.reviewCount.toLocaleString('en-US'),
+              count: props.summary.reviewCount,
               source: props.summary.source,
             })}
           </span>
@@ -202,7 +206,7 @@ export function ListingRoutePage(props: { store: string; listing: string }) {
   const [data] = createResource(async () => {
     const [listings, portfolio, reviews, profiles] = await Promise.all([
       loadListings(),
-      loadPublicPortfolio(),
+      loadSignedPortfolio(),
       loadReviews(),
       loadProfiles(),
     ]);
@@ -236,11 +240,12 @@ export function ListingRoutePage(props: { store: string; listing: string }) {
                 featuredTiles(current(), loaded()?.portfolio ?? []);
               const hero = () =>
                 tiles().find((tile) => !tile.tall) ?? tiles()[0];
-              const reviews = () =>
+              const reviewed = () =>
                 reviewsForListing(
                   loaded()?.reviews.reviews ?? [],
                   current().listingSlug
                 );
+              const reviews = () => reviewed().reviews;
               const tiers = () => listingTiers(current());
               const rights = () =>
                 tiers().find((tier) => tier.usageRights)?.usageRights ?? null;
@@ -315,7 +320,11 @@ export function ListingRoutePage(props: { store: string; listing: string }) {
                           data-testid="listing-reviews"
                         >
                           <h2 class="font-semibold text-ink text-lg">
-                            {t('publicSite.listing_reviews')}
+                            {reviewed().ownListing
+                              ? t('publicSite.listing_reviews')
+                              : t('publicSite.listing_sellerReviews', {
+                                  name: loaded()?.seller ?? '',
+                                })}
                           </h2>
                           <div class="flex flex-col gap-1">
                             <span class="font-bold text-4xl text-ink">
@@ -324,8 +333,7 @@ export function ListingRoutePage(props: { store: string; listing: string }) {
                             <Stars rating={summary().rating} />
                             <span class="text-ink-muted text-xs">
                               {t('publicSite.listing_ratingCount', {
-                                count:
-                                  summary().reviewCount.toLocaleString('en-US'),
+                                count: summary().reviewCount,
                                 source: summary().source,
                               })}
                             </span>

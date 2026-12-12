@@ -1369,4 +1369,21 @@ describe('after a Microsoft sign-up', () => {
     click('Continue with Microsoft');
     expect(connects(fake.calls())).toEqual(['connectInbox:microsoft']);
   });
+
+  it('offers Apple beside Google once the server connects iCloud Mail', async () => {
+    saveSignupDraft({ step: 'work', authenticating: true, provider: 'google' });
+    const { fake } = setup({ world: { icloudAvailable: true } });
+    await heading(/Continue with your work/);
+    click('Continue with Apple');
+    expect(connects(fake.calls())).toEqual(['connectInbox:apple']);
+  });
+
+  it('shows no Apple button while the server does not connect iCloud', async () => {
+    saveSignupDraft({ step: 'work', authenticating: true, provider: 'google' });
+    setup({ world: { icloudAvailable: false } });
+    await heading(/Connect your work/);
+    expect(
+      screen.queryByRole('button', { name: 'Continue with Apple' })
+    ).toBeNull();
+  });
 });

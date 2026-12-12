@@ -127,8 +127,11 @@ async fn connect_address_book<I: ContactsIngress + ContactListIngress>(
         .enqueue_contact_connections(connections)
         .await
         .map_err(failed)?;
+    let Some(source) = inbox_source(link) else {
+        return Ok(());
+    };
     contacts_ingress
-        .record_inbox_contacts(inbox_source(link), contacts)
+        .record_inbox_contacts(source, contacts)
         .await
         .map_err(failed)
 }

@@ -23,7 +23,8 @@ export function useInitOutlookLink() {
  * app: the link is copied for someone else, often on another device, so a
  * desktop deep link or native callback would not reach them.
  */
-const adminConsentReturnUrl = () => `${getLegacyAppOrigin()}/app/inbox-link-callback`;
+const adminConsentReturnUrl = () =>
+  `${getLegacyAppOrigin()}/app/inbox-link-callback`;
 
 /** Per user: Outlook follows the server's `enable-outlook` flag. */
 const emailConnectionProvidersQuery = () =>
@@ -55,4 +56,19 @@ export function useOutlookAvailable(
   }));
   // Gate the read: a pending query's data suspends the caller's boundary.
   return () => queryReadyGate(query) && query.data.outlook;
+}
+
+/**
+ * Whether to offer a new iCloud Mail connection. False until the server says
+ * this deployment connects iCloud, so the form never shows while loading or
+ * after a failed read.
+ */
+export function useIcloudAvailable(
+  enabled: Accessor<boolean> = () => true
+): Accessor<boolean> {
+  const query = useQuery(() => ({
+    ...emailConnectionProvidersQuery(),
+    enabled: enabled(),
+  }));
+  return () => queryReadyGate(query) && query.data.icloud === true;
 }

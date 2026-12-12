@@ -5,10 +5,10 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
+use model::response::ErrorResponse;
 use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
 use quewd_user_id::user_id::MacroUserIdStr;
-use model::response::ErrorResponse;
 use serde_utils::urlencode::UrlEncoded;
 use url::Url;
 
@@ -196,6 +196,8 @@ pub struct EmailConnectionProviders {
     /// Whether this user may start a new Outlook connection: the deployment
     /// switch and their `enable-outlook` flag.
     pub outlook: bool,
+    /// Whether this deployment offers new iCloud Mail connections.
+    pub icloud: bool,
     /// Where a Microsoft 365 administrator approves Quewd for their whole
     /// directory. Present when Outlook is configured and the request named an
     /// `original_url` for the administrator's browser to return to.
@@ -235,15 +237,18 @@ pub async fn email_connection_providers(
     {
         return Err(InitOutlookLinkError::InvalidReturnUrl);
     }
-    Ok(Json(
-        connection_providers(
-            ctx.microsoft_auth.as_deref(),
-            &authorization.authorization.user.macro_user_id,
-            original_url,
-            ctx.calendar_scope_enabled,
-        )
-        .await,
-    ))
+    let mut providers = connection_providers(
+        ctx.microsoft_auth.as_deref(),
+        &authorization.authorization.user.macro_user_id,
+        original_url,
+        ctx.calendar_scope_enabled,
+    )
+    .await;
+    providers.icloud = ctx
+        .icloud_auth
+        .as_ref()
+        .is_some_and(|service| service.connections_enabled());
+    Ok(Json(providers))
 }
 
 async fn connection_providers(
@@ -275,6 +280,7 @@ async fn connection_providers(
     EmailConnectionProviders {
         gmail: true,
         outlook,
+        icloud: false,
         outlook_admin_consent_url,
     }
 }

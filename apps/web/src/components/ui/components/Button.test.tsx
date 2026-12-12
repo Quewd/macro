@@ -2,7 +2,7 @@ import { createLazyMemo } from '@solid-primitives/memo';
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Button, controlCorners } from './Button';
+import { Button, buttonClasses, controlCorners } from './Button';
 import { ButtonGroup } from './ButtonGroup';
 
 afterEach(cleanup);
@@ -126,5 +126,21 @@ describe('controlCorners', () => {
     const classes =
       '[&>img]:rounded-full *:rounded-full rounded-lg rounded-full-ish px-2';
     expect(controlCorners(classes)).toBe(classes);
+  });
+});
+
+describe('brand finish', () => {
+  it('paints the Quewd blue glass instead of the graphite face', () => {
+    const classes = buttonClasses({ variant: 'accent', finish: 'brand' });
+    expect(classes).toContain('quewd-send-blue');
+    expect(classes).not.toContain('button-elevated');
+  });
+
+  it('paints blue on any variant, not only accent and primary', () => {
+    for (const variant of ['secondary', 'ghost', 'outline'] as const) {
+      const classes = buttonClasses({ variant, finish: 'brand' }).split(' ');
+      expect(classes).toContain('quewd-glass-blue');
+      expect(classes).toContain('quewd-send-blue');
+    }
   });
 });

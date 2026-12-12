@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE email_messages m SET provider_id=$4\n            WHERE m.id=$1 AND m.link_id=$2 AND m.provider_id=$3\n                AND NOT EXISTS(SELECT 1 FROM email_messages o WHERE o.link_id=$2 AND o.provider_id=$4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e5a912473a980a8e0855e295d0592c47a1d5d225408c0f3f26412cc514258df2"
+}

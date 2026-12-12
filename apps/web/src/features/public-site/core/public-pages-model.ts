@@ -21,6 +21,11 @@ import type {
 // ---------------------------------------------------------------------------
 // Media addresses
 
+/** Explore's services (V2's Explore page). */
+export const SERVICES_HREF = '/explore';
+/** The seller's main listing: where "Hire" goes. */
+export const HIRE_HREF = '/services/reelroom/actors-offer';
+
 const TOKEN = /[?&]t=(\d+)\.|\/_t\/(\d+)\./;
 
 /** When a signed media address stops working (Unix seconds), or null if unsigned. */
@@ -255,9 +260,11 @@ export function listingTiers(listing: PublicListing): ListingTier[] {
 export function reviewsForListing(
   reviews: readonly PublicReview[],
   slug: string
-): PublicReview[] {
+): { reviews: PublicReview[]; ownListing: boolean } {
   const own = reviews.filter((review) => review.listings.includes(slug));
-  return own.length > 0 ? own : [...reviews];
+  return own.length > 0
+    ? { reviews: own, ownListing: true }
+    : { reviews: [...reviews], ownListing: false };
 }
 
 /** The listing's featured portfolio videos, in its order. */

@@ -10,6 +10,7 @@ import { defaultPage } from '@components/app/sidebar-next/default-page';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { hasLoginCookie } from '@core/util/cookies';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { lazy } from '@core/util/lazy';
 import { isDesktopPlatform } from '@core/util/platform';
 import { consumePostLoginRedirect } from '@core/util/postLoginRedirect';
 import { thrownResultErrorHasCode } from '@core/util/result';
@@ -27,8 +28,16 @@ import {
   Match,
   on,
   onMount,
+  Suspense,
   Switch,
 } from 'solid-js';
+import { goesToWelcome } from './public-landing';
+
+/** Explore loads only for a signed-out web visitor, off the startup path. */
+const PublicExplorePage = lazy(async () => ({
+  default: (await import('@app/features/explore/views/public-explore'))
+    .PublicExplorePage,
+}));
 
 function shouldShowNativeSessionVerificationFallback(
   userInfoQuery: ReturnType<typeof useUserInfoQuery>
@@ -175,6 +184,24 @@ export function BasePathComponent() {
           (a definitive UNAUTHORIZED is handled above). Keep the local session
           and wait for a retry instead of bouncing to login. */}
       <Match when={hasLoginCookie() && userInfoQuery.isError}>{null}</Match>
+      {/* A session that just signed in may still read the signed-out answer
+          from before: wait for the refetch rather than flash the landing. */}
+      <Match when={hasLoginCookie() && userInfoQuery.isFetching}>{null}</Match>
+      {/* quewd.com's front door: a signed-out web visitor lands on Explore.
+          Invite and referral links keep the welcome page, and the desktop and
+          phone apps keep their own sign-in screens. */}
+      <Match
+        when={
+          !userInfoQuery.data?.authenticated &&
+          !goesToWelcome(queryString()) &&
+          !isDesktopPlatform() &&
+          !isNativeMobilePlatform()
+        }
+      >
+        <Suspense>
+          <PublicExplorePage />
+        </Suspense>
+      </Match>
       <Match
         when={!userInfoQuery.isLoading && !userInfoQuery.data?.authenticated}
       >

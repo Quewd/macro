@@ -1,6 +1,9 @@
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { enableMicrosoftSignup } from '@core/constant/featureFlags';
-import { useOutlookAvailable } from '@queries/auth/outlook-link';
+import {
+  useIcloudAvailable,
+  useOutlookAvailable,
+} from '@queries/auth/outlook-link';
 import type { Accessor } from 'solid-js';
 
 /**
@@ -12,4 +15,9 @@ export function createAppOutlookAvailability(): Accessor<boolean> {
   const microsoft = useFeatureFlag(enableMicrosoftSignup);
   const outlook = useOutlookAvailable(() => microsoft().enabled);
   return () => microsoft().enabled && outlook();
+}
+
+/** Whether onboarding's work step offers Apple: the server connects iCloud Mail. */
+export function createAppIcloudAvailability(): Accessor<boolean> {
+  return useIcloudAvailable();
 }

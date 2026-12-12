@@ -1407,6 +1407,44 @@ export const authServiceClient = {
   },
 
   /**
+   * Checks an iCloud Mail address and app-specific password with Apple and
+   * stores the password encrypted. The returned link id is a connect attempt
+   * the email service turns into an inbox.
+   */
+  async connectIcloud(params: { email: string; appPassword: string }) {
+    return fetchWithAuth<
+      { link_id: string },
+      | 'PAYMENT_REQUIRED'
+      | 'TOO_MANY_PENDING_LINKS'
+      | 'ICLOUD_INVALID_LOGIN'
+      | 'ICLOUD_REJECTED'
+      | 'ICLOUD_UNAVAILABLE'
+    >(`${authHost}/link/icloud`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: params.email,
+        app_password: params.appPassword,
+      }),
+      errorResponseHandler: async (response) => {
+        if (response.status === 402)
+          return { code: 'PAYMENT_REQUIRED', message: 'Payment required' };
+        if (response.status === 429) return readTooManyPendingLinks(response);
+        if (response.status === 400)
+          return { code: 'ICLOUD_INVALID_LOGIN', message: 'Invalid login' };
+        if (response.status === 422)
+          return { code: 'ICLOUD_REJECTED', message: 'Login refused' };
+        if (response.status === 503 || response.status === 502)
+          return { code: 'ICLOUD_UNAVAILABLE', message: 'iCloud unavailable' };
+        return {
+          code: 'HTTP_ERROR',
+          message: `HTTP error! status: ${response.status}`,
+        };
+      },
+    });
+  },
+
+  /**
    * Deletes a github link for a user
    * NOTE: this does not delete the github application from being installed on a teams repository
    */

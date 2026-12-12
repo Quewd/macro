@@ -119,6 +119,45 @@ pub fn mcp_instructions(base_url: &str) -> String {
 mod tests {
     use super::*;
 
+    /// The document mention tag is one template with a `blockName` per kind
+    /// of item, written out in full only where its fields differ, so the
+    /// prompt every turn sends stays short; every kind is still named.
+    #[test]
+    fn document_mentions_are_one_template_with_every_block_name() {
+        let tags = include_str!("mention_tags.md");
+        let written_out = tags.matches("<m-document-mention>{").count();
+        assert!(
+            written_out <= 4,
+            "{written_out} document mentions written out"
+        );
+        for block in [
+            "md",
+            "image",
+            "canvas",
+            "channel",
+            "initiative",
+            "project",
+            "task",
+            "email",
+            "calendar",
+            "skill",
+            "call",
+            "automation",
+            "snippet",
+            "company",
+            "pipeline",
+            "database",
+            "form",
+        ] {
+            assert!(tags.contains(&format!("`{block}`")), "{block} missing");
+        }
+        assert!(tags.contains(r#""blockParams":{"channel_message_id":"{message_id}"}"#));
+        assert!(tags.contains(r#""blockParams":{"occurrenceKey":"{recurrence_id}"}"#));
+        assert!(tags.contains(
+            r#"<m-document-mention>{"documentId":"{id}","documentName":"{name}","blockName":"routine"}</m-document-mention>"#
+        ));
+    }
+
     #[test]
     fn mcp_instructions_link_items_as_urls_built_from_base_url() {
         let instructions = mcp_instructions("https://macro.com");
@@ -304,7 +343,7 @@ mod tests {
         assert!(instructions.contains("a document mention of its id reads \"Deleted\""));
         assert!(instructions.contains("<m-image>{\"url\":\"{url}\""));
         assert!(instructions.contains("`image.toMarkdown()`"));
-        assert!(instructions.contains("\"blockName\":\"canvas\""));
+        assert!(instructions.contains("`canvas`"));
     }
 
     #[test]
@@ -314,9 +353,9 @@ mod tests {
         assert!(instructions.contains("<m-agent-session-mention>"));
         assert!(instructions.contains("<m-user-mention>"));
         assert!(instructions.contains("\"expanded\":true"));
-        assert!(instructions.contains("\"blockName\":\"skill\""));
-        assert!(instructions.contains("\"blockName\":\"initiative\""));
-        assert!(instructions.contains("\"blockName\":\"pipeline\""));
+        assert!(instructions.contains("`skill`"));
+        assert!(instructions.contains("`initiative`"));
+        assert!(instructions.contains("`pipeline`"));
         assert!(instructions.contains("\"blockName\":\"routine\""));
     }
 

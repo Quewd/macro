@@ -70,7 +70,8 @@ impl MailboxCommandRepository for PgMailboxSync {
         let row = sqlx::query!(r#"
             WITH candidate AS (
                 SELECT c.id FROM email_mailbox_commands c JOIN email_links l ON l.id = c.link_id
-                WHERE l.is_sync_active AND l.mailbox_unavailable_at IS NULL AND l.provider = 'OUTLOOK' AND c.generation = l.sync_generation
+                WHERE l.is_sync_active AND l.mailbox_unavailable_at IS NULL AND l.provider = $2::text::email_user_provider_enum AND c.generation = l.sync_generation
+                    AND (l.provider = 'OUTLOOK' OR c.intent->>'kind' IN ('read','flagged','archived','trashed','junk'))
                     AND c.status IN ('pending','running') AND c.available_at <= now()
                     AND (c.lease_until IS NULL OR c.lease_until < now())
                     AND c.intent->>'kind' IN ('read','flagged','archived','trashed','junk','category')
@@ -91,7 +92,7 @@ impl MailboxCommandRepository for PgMailboxSync {
                 status = 'running',attempts = attempts + 1,updated_at = now()
             FROM candidate q,email_links l WHERE c.id = q.id AND l.id = c.link_id
             RETURNING c.id,c.link_id,c.generation,l.grant_generation,c.intent,c.attempts
-        "#,lease_id).fetch_optional(&mut *tx).await.map_err(db_error)?;
+        "#,lease_id,self.provider).fetch_optional(&mut *tx).await.map_err(db_error)?;
         tx.commit().await.map_err(db_error)?;
         row.map(|row| {
             Ok(CommandLease {
@@ -330,6 +331,38 @@ impl MailboxCommandRepository for PgMailboxSync {
         .await
         .map_err(db_error)?;
         Self::update_command_projection(&mut tx, lease, target.message_id, None).await?;
+        tx.commit().await.map_err(db_error)
+    }
+
+    async fn rebind_target(
+        &self,
+        lease: &CommandLease,
+        target: &CommandTarget,
+        renamed: &ProviderId,
+    ) -> Result<(), MailboxError> {
+        let Some(previous) = &target.provider_id else {
+            return Ok(());
+        };
+        let mut tx = self.begin().await.map_err(db_error)?;
+        Self::lock_command(&mut tx, lease).await?;
+        // The sync may already have ingested the moved copy under its new id.
+        // The old row then keeps its old id and is retired when the old id
+        // reads as gone; only the commands follow the new id.
+        sqlx::query!(r#"UPDATE email_messages m SET provider_id=$4
+            WHERE m.id=$1 AND m.link_id=$2 AND m.provider_id=$3
+                AND NOT EXISTS(SELECT 1 FROM email_messages o WHERE o.link_id=$2 AND o.provider_id=$4)"#,
+            target.message_id,lease.mailbox.link_id,previous.as_str(),renamed.as_str())
+            .execute(&mut *tx).await.map_err(db_error)?;
+        sqlx::query!(r#"UPDATE email_mailbox_command_targets t SET provider_id=$3
+            FROM email_mailbox_commands c
+            WHERE t.command_id=c.id AND c.link_id=$2 AND t.message_id=$1 AND t.status='pending'
+                AND (t.provider_id=$4 OR t.provider_id IS NULL)"#,
+            target.message_id,lease.mailbox.link_id,renamed.as_str(),previous.as_str())
+            .execute(&mut *tx).await.map_err(db_error)?;
+        sqlx::query!(r#"
+            INSERT INTO email_message_reconciliation (link_id,generation,provider_id,is_import) VALUES ($1,$2,$3,false)
+            ON CONFLICT (link_id,generation,provider_id) DO UPDATE SET revision = email_message_reconciliation.revision + 1,available_at = now(),is_import = false
+        "#,lease.mailbox.link_id,lease.mailbox.sync_generation,previous.as_str()).execute(&mut *tx).await.map_err(db_error)?;
         tx.commit().await.map_err(db_error)
     }
 

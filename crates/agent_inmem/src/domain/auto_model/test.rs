@@ -11,7 +11,10 @@ use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use serde_json::json;
 
-use super::{AutoModelSelector, DefaultAutoModel, HIGH_MODEL, JevAutoModel, MID_MODEL};
+use super::{
+    AutoModelSelector, DefaultAutoModel, HIGH_MODEL, JevAutoModel, MID_MODEL, first_turn_model,
+};
+use crate::domain::models::resolve;
 
 const GEMINI: &str = "google/gemini-4-hydrogen";
 
@@ -135,4 +138,19 @@ async fn a_slow_decision_stays_on_gemini() {
 #[tokio::test]
 async fn without_cognition_auto_is_gemini() {
     assert_eq!(DefaultAutoModel.select(&owner(), "hi").await, GEMINI);
+}
+
+/// A deployment can run first turns that Auto keeps on its default model on
+/// another model, to measure a faster tier. Unset, nothing changes; later
+/// turns and turns Jev sends elsewhere are never moved.
+#[test]
+fn a_first_turn_model_moves_only_auto_default_first_turns() {
+    let default = resolve(crate::domain::models::AUTO_MODEL);
+    let lite = "google/gemini-3.5-flash-lite";
+    assert_eq!(first_turn_model(default, true, Some(lite)), lite);
+    assert_eq!(first_turn_model(default, true, None), default);
+    assert_eq!(first_turn_model(default, true, Some("  ")), default);
+    assert_eq!(first_turn_model(default, false, Some(lite)), default);
+    assert_eq!(first_turn_model(MID_MODEL, true, Some(lite)), MID_MODEL);
+    assert_eq!(first_turn_model(HIGH_MODEL, true, Some(lite)), HIGH_MODEL);
 }

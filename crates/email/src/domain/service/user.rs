@@ -28,7 +28,8 @@ where
             .iter()
             .find(|link| link.id == link_id)
             .ok_or(EmailErr::InboxNotFound)?;
-        if link.provider == crate::domain::models::UserProvider::Outlook {
+        // Folder mailboxes send only as their own address.
+        if link.provider.is_folder_mailbox() {
             return Ok(vec![crate::domain::senders::SendAsAddress {
                 email_address: link.email_address.clone(),
                 display_name: None,

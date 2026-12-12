@@ -127,6 +127,15 @@ impl InboxLifecycleEffects for InboxLifecycleClients {
                 .revoke_microsoft_grant(*grant_id, *generation, owner)
                 .await
                 .map_err(|_| MailboxError::Persistence),
+            InboxLifecycleEffect::RevokeIcloudGrant {
+                grant_id,
+                generation,
+                owner,
+            } => self
+                .auth
+                .revoke_icloud_grant(*grant_id, *generation, owner)
+                .await
+                .map_err(|_| MailboxError::Persistence),
             InboxLifecycleEffect::DeleteMailbox { reason } => self
                 .queue
                 .enqueue_link_manager_notification(

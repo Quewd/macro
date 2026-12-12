@@ -23,6 +23,14 @@ pub enum MailboxAction {
     Category { name: String, present: bool },
 }
 
+impl MailboxAction {
+    /// Whether an iCloud inbox can carry this out: flags and folder moves.
+    /// IMAP has no categories.
+    pub fn icloud_supported(&self) -> bool {
+        !matches!(self, Self::Category { .. })
+    }
+}
+
 /// Durable outcome of an accepted organization action.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "axum", derive(utoipa::ToSchema))]

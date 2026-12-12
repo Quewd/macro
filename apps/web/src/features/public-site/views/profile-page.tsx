@@ -5,11 +5,12 @@ import { buttonClasses } from '@ui';
 import { Avatar } from '@ui/components/Avatar';
 import { createMemo, createResource, Show, Suspense } from 'solid-js';
 import { VideoGrid } from '../components/video-grid';
-import { profileView } from '../core/public-pages-model';
-import { loadProfiles, loadPublicPortfolio } from '../data/public-data';
+import { HIRE_HREF, profileView } from '../core/public-pages-model';
+import { loadProfiles } from '../data/public-data';
 import { NotFoundPanel } from '../not-found-panel';
 import { usePageTitle } from '../page-title';
 import { PublicSitePage } from '../public-site-page';
+import { loadSignedPortfolio } from '../queries/signed-data';
 import { GridSkeleton } from './grid-skeleton';
 
 const initials = (name: string) =>
@@ -25,7 +26,7 @@ export function ProfileRoutePage(props: { handle: string }) {
   const [data] = createResource(async () => {
     const [profiles, portfolio] = await Promise.all([
       loadProfiles(),
-      loadPublicPortfolio(),
+      loadSignedPortfolio(),
     ]);
     return { profiles, portfolio };
   });
@@ -71,13 +72,13 @@ export function ProfileRoutePage(props: { handle: string }) {
                   </div>
                   <p class="text-ink-muted">@{profile().handle}</p>
                   <A
-                    href="/"
+                    href={HIRE_HREF}
+                    data-testid="profile-hire"
                     class={buttonClasses({
                       variant: 'accent',
                       size: 'md',
                       class: 'quewd-send-blue',
                     })}
-                    data-testid="profile-hire"
                   >
                     {t('publicSite.profile_hire', {
                       name: profile().name.split(' ')[0],

@@ -52,6 +52,12 @@ async fn main() -> anyhow::Result<()> {
         )),
         http_client,
         jwt_validation_args: jwt_args,
+        explore_media: config
+            .explore_media_cdn_signing_key
+            .as_deref()
+            .map(api::public_media::ExploreMediaSigner::new)
+            .transpose()
+            .context("failed to load the Explore media subjects")?,
     };
 
     api::setup_and_serve(state, config.port).await?;

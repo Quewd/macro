@@ -22,6 +22,7 @@ pub(super) async fn link_by_fusionauth_and_macro_id(
     let provider: DbUserProvider = match provider {
         UserProvider::Gmail => DbUserProvider::Gmail,
         UserProvider::Outlook => DbUserProvider::Outlook,
+        UserProvider::Icloud => DbUserProvider::Icloud,
     };
 
     let db_link = sqlx::query_as!(
@@ -56,6 +57,7 @@ pub(super) async fn link_by_fusionauth_email_provider(
     let provider: DbUserProvider = match provider {
         UserProvider::Gmail => DbUserProvider::Gmail,
         UserProvider::Outlook => DbUserProvider::Outlook,
+        UserProvider::Icloud => DbUserProvider::Icloud,
     };
 
     let db_link = sqlx::query_as!(
@@ -134,13 +136,13 @@ pub(super) async fn inboxes_for_macro_id(
             SELECT el.id, el.macro_id, el.fusionauth_user_id, el.email_address,
                    el.provider, el.is_sync_active, el.is_primary, el.created_at, el.updated_at
             FROM email_links el
-            WHERE el.macro_id = $1 AND el.provider IN ('GMAIL', 'OUTLOOK')
+            WHERE el.macro_id = $1 AND el.provider IN ('GMAIL', 'OUTLOOK', 'ICLOUD')
             UNION
             SELECT el.id, el.macro_id, el.fusionauth_user_id, el.email_address,
                    el.provider, el.is_sync_active, el.is_primary, el.created_at, el.updated_at
             FROM email_links el
             JOIN macro_user_links mul ON el.id = mul.link_id
-            WHERE mul.primary_macro_id = $1 AND el.provider IN ('GMAIL', 'OUTLOOK')
+            WHERE mul.primary_macro_id = $1 AND el.provider IN ('GMAIL', 'OUTLOOK', 'ICLOUD')
         ) AS combined
         ORDER BY created_at DESC
         "#,
@@ -273,6 +275,7 @@ impl DbInboxDetailsRow {
             provider: match self.provider {
                 DbUserProvider::Gmail => UserProvider::Gmail,
                 DbUserProvider::Outlook => UserProvider::Outlook,
+                DbUserProvider::Icloud => UserProvider::Icloud,
             },
             is_sync_active: self.is_sync_active,
             needs_reauth: self.needs_reauth,
@@ -339,14 +342,14 @@ pub(super) async fn inbox_details_for_macro_id(
                    el.is_sync_active, el.needs_reauth, el.is_primary,
                    el.created_at, el.updated_at, el.sync_generation, el.mailbox_unavailable_at
             FROM email_links el
-            WHERE el.macro_id = $1 AND el.provider IN ('GMAIL', 'OUTLOOK')
+            WHERE el.macro_id = $1 AND el.provider IN ('GMAIL', 'OUTLOOK', 'ICLOUD')
             UNION
             SELECT el.id, el.macro_id, el.email_address, el.provider,
                    el.is_sync_active, el.needs_reauth, el.is_primary,
                    el.created_at, el.updated_at, el.sync_generation, el.mailbox_unavailable_at
             FROM email_links el
             JOIN macro_user_links mul ON el.id = mul.link_id
-            WHERE mul.primary_macro_id = $1 AND el.provider IN ('GMAIL', 'OUTLOOK')
+            WHERE mul.primary_macro_id = $1 AND el.provider IN ('GMAIL', 'OUTLOOK', 'ICLOUD')
         ) l
         LEFT JOIN email_link_google_scopes g ON g.link_id = l.id
         LEFT JOIN email_settings s ON s.link_id = l.id

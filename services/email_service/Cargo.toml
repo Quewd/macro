@@ -123,6 +123,7 @@ email = { path = "../../crates/email", features = ["axum", "calendar_invitations
 roles_and_permissions = { path = "../../crates/roles_and_permissions" }
 entity_access = { path = "../../crates/entity_access", default-features = false, features = ["outbound"] }
 entity_access_management = { path = "../../crates/entity_access_management" }
+icloud_mail = { path = "../../crates/icloud_mail" }
 email_api_client = { path = "../../crates/email_api_client", features = ["ports", "outbound-gmail", "outbound-outlook", "microsoft-gate"] }
 email_db_client = { path = "../../crates/email_db_client" }
 email_utils = { path = "../../crates/email_utils" }
@@ -175,6 +176,7 @@ rootcause = { workspace = true }
 s3_client = { path = "../../crates/s3_client" }
 scraper = { workspace = true }
 secretsmanager_client = { path = "../../crates/secretsmanager_client" }
+mailparse = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }

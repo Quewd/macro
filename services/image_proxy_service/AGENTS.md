@@ -3,7 +3,11 @@
 Renders remote images safely for authenticated callers: `/proxy` streams a
 remote image URL through an SSRF-guarded fetch (10 MB cap, redirect cap,
 timeouts, a browser-like User-Agent for strict WAFs), and `/logos?domain=` is a
-bounded raster favicon cache. Resizing Quewd's own images is
+bounded raster favicon cache. `/public-media/explore` (public) signs the media
+CDN addresses the web app bundles for Explore and the public pages: only the
+subjects in `data/explore-media-subjects.json`, written by
+`apps/web/scripts/quewd-public-data.ts trim`; needs
+`EXPLORE_MEDIA_CDN_SIGNING_KEY`, else 503. Resizing Quewd's own images is
 `image_optimizer`. Check: `cargo test -p image_proxy_service`.
 
 - `refuse_signed_scopes` wraps the whole app: every route fetches what its

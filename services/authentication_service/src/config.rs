@@ -136,6 +136,10 @@ pub struct Config {
     /// Admit new Outlook accounts only after the deployment is ready. Reconnect is separate.
     #[macro_config_default(false)]
     pub outlook_connections_enabled: bool,
+    /// Admit new iCloud Mail accounts; reconnects ignore it. Off until the
+    /// release turns it on.
+    #[macro_config_default(false)]
+    pub icloud_connections_enabled: bool,
     /// Default-off quota admission and prospective usage counting.
     #[macro_config_default(ai_billing::AiUsageEnforcement::Disabled)]
     pub enable_ai_usage_enforcement: ai_billing::AiUsageEnforcement,
@@ -187,7 +191,9 @@ pub struct Config {
     pub microsoft_client_secret: MicrosoftClientSecret,
     /// Microsoft Entra tenant ID.
     pub microsoft_tenant_id: MicrosoftTenantId,
-    /// KMS key used to encrypt Microsoft refresh-token data keys.
+    /// KMS key used to encrypt mailbox credentials' data keys: Microsoft
+    /// refresh tokens and iCloud app-specific passwords, each under its own
+    /// encryption context.
     pub microsoft_token_kms_key_id: MicrosoftTokenKmsKeyId,
     /// PayPal REST app client id (see [`PaypalClientId`]).
     pub paypal_client_id: PaypalClientId,

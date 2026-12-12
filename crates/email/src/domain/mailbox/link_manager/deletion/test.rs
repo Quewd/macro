@@ -291,7 +291,7 @@ async fn best_effort_errors_keep_their_messages_fields_and_span() {
         (
             "event",
             tracing::Level::ERROR,
-            "failed to publish email macro event",
+            "failed to publish email Quewd event",
             vec![("error", "Publish(\"event\")".into())],
         ),
         (
