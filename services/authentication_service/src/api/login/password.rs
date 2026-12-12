@@ -9,12 +9,36 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use fusionauth::error::FusionAuthClientError;
-use quewd_middleware::tracking::ClientIp;
 use model::{
     authentication::login::request::PasswordRequest,
     response::{ErrorResponse, UserTokensResponse},
 };
+use quewd_middleware::tracking::ClientIp;
 use tower_cookies::Cookies;
+
+#[cfg(test)]
+mod test;
+
+/// The answer to a password login FusionAuth refused.
+fn login_failure(error: &FusionAuthClientError) -> (StatusCode, Json<ErrorResponse>) {
+    let (status, message) = match error {
+        FusionAuthClientError::UserNotVerified => (
+            StatusCode::UNAUTHORIZED,
+            "user has not verified their primary email",
+        ),
+        // FusionAuth answers 404 for an unknown login or a wrong password.
+        FusionAuthClientError::IncorrectCode | FusionAuthClientError::UserDoesNotExist => {
+            (StatusCode::UNAUTHORIZED, "incorrect email or password")
+        }
+        _ => (StatusCode::INTERNAL_SERVER_ERROR, "unable to login user"),
+    };
+    (
+        status,
+        Json(ErrorResponse {
+            message: message.into(),
+        }),
+    )
+}
 
 /// Performs a password login
 #[utoipa::path(
@@ -58,15 +82,6 @@ pub async fn handler(
         Err(e) => {
             tracing::trace!(error=?e, "unable to login user");
             match e {
-                FusionAuthClientError::UserNotVerified => {
-                    return Err((
-                        StatusCode::UNAUTHORIZED,
-                        Json(ErrorResponse {
-                            message: "user has not verified their primary email".into(),
-                        }),
-                    )
-                        .into_response());
-                }
                 FusionAuthClientError::UserNotRegistered => {
                     ctx.auth_client
                         .register_user_from_email(&lowercase_email)
@@ -88,24 +103,10 @@ pub async fn handler(
                         .await
                         .map_err(|e| {
                             tracing::trace!(error=?e, "unable to login user");
-                            (
-                                StatusCode::INTERNAL_SERVER_ERROR,
-                                Json(ErrorResponse {
-                                    message: "unable to login user".into(),
-                                }),
-                            )
-                                .into_response()
+                            login_failure(&e).into_response()
                         })?
                 }
-                _ => {
-                    return Err((
-                        StatusCode::INTERNAL_SERVER_ERROR,
-                        Json(ErrorResponse {
-                            message: "unable to login user".into(),
-                        }),
-                    )
-                        .into_response());
-                }
+                e => return Err(login_failure(&e).into_response()),
             }
         }
     };

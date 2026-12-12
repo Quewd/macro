@@ -6,8 +6,8 @@ use axum::{
     http::{HeaderMap, StatusCode, header::USER_AGENT},
     response::{IntoResponse, Redirect, Response},
 };
-use quewd_middleware::tracking::ClientIp;
 use model::response::ErrorResponse;
+use quewd_middleware::tracking::ClientIp;
 use serde_utils::urlencode::UrlEncoded;
 use url::Url;
 use utoipa::ToSchema;
@@ -76,7 +76,7 @@ fn is_allowed_original_url_with_local_origin(url: &Url, local_origin: Option<&Ur
         "http" => matches!(url.host_str(), Some("localhost" | "tauri.localhost")),
         "https" => matches!(
             url.host_str(),
-            Some("localhost" | "tauri.localhost" | "dev.macro.com" | "macro.com" | "www.macro.com")
+            Some("localhost" | "tauri.localhost" | "quewd.com" | "www.quewd.com" | "v2.quewd.com")
         ),
         _ => false,
     }

@@ -20,9 +20,10 @@ fn allowed_original_urls_are_accepted() {
         "https://tauri.localhost/app/login",
         "http://localhost:3000/app/login",
         "https://localhost/app/login",
-        "https://dev.macro.com/app/login",
-        "https://macro.com/app/login",
-        "https://www.macro.com/app/login",
+        "https://quewd.com/app/login",
+        "https://www.quewd.com/app/login",
+        "https://v2.quewd.com/app/login",
+        "https://v2.quewd.com:443/app",
     ] {
         let original_url = Url::parse(original_url).expect("test URL should parse");
         assert!(
@@ -45,6 +46,17 @@ fn untrusted_original_urls_are_rejected() {
         "tauri://example.com/app/login",
         "http://127.0.0.1:3000/app/login",
         "javascript:alert('redirected')",
+        // Only Quewd's own hosts, matched whole.
+        "https://evil.com/app/login",
+        "https://quewd.com.evil.com/app/login",
+        "https://evilquewd.com/app/login",
+        "https://v3.quewd.com/app/login",
+        "http://quewd.com/app/login",
+        "http://v2.quewd.com/app/login",
+        // Macro's hosts are not Quewd's: an open redirect.
+        "https://macro.com/app/login",
+        "https://www.macro.com/app/login",
+        "https://dev.macro.com/app/login",
     ] {
         let original_url = Url::parse(original_url).expect("test URL should parse");
         assert!(

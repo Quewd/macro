@@ -1,6 +1,7 @@
 //! Which provider buttons the sign-in page offers.
 //!
-//! A provider counts as set up only when its OAuth client is a real one. Local
+//! A provider counts as set up only when its OAuth client is a real one and
+//! the sign-in it starts is one a visitor's browser can reach. Local
 //! stacks give every service a stub client (the `local-` prefix, see
 //! `xtask_local`) that only the stack's emulators accept; those hosted pages
 //! are reachable from the stack's own machine and nowhere else, so a stub
@@ -25,11 +26,36 @@ pub struct SignInProviders {
 }
 
 impl SignInProviders {
-    pub fn from_client_ids(google: Option<&str>, microsoft: Option<&str>) -> Self {
+    /// `sign_in_url` is where a provider sign-in sends the browser first
+    /// (FusionAuth's public URL). A provider is offered only with a real
+    /// client behind a sign-in any visitor can reach.
+    pub fn new(sign_in_url: &str, google: Option<&str>, microsoft: Option<&str>) -> Self {
+        let reachable = publicly_reachable(sign_in_url);
         Self {
-            google: real_client(google),
-            microsoft: real_client(microsoft),
+            google: reachable && real_client(google),
+            microsoft: reachable && real_client(microsoft),
         }
+    }
+}
+
+/// An `https` address on a public host: not localhost, a loopback or private
+/// address, or a bare container name.
+fn publicly_reachable(url: &str) -> bool {
+    let Ok(url) = url::Url::parse(url) else {
+        return false;
+    };
+    if url.scheme() != "https" {
+        return false;
+    }
+    match url.host() {
+        Some(url::Host::Domain(host)) => {
+            host != "localhost" && !host.ends_with(".localhost") && host.contains('.')
+        }
+        Some(url::Host::Ipv4(ip)) => {
+            !(ip.is_loopback() || ip.is_private() || ip.is_link_local() || ip.is_unspecified())
+        }
+        Some(url::Host::Ipv6(ip)) => !(ip.is_loopback() || ip.is_unspecified()),
+        None => false,
     }
 }
 
