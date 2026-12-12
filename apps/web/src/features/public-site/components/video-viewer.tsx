@@ -10,7 +10,8 @@ import type { PublicPortfolioItem } from '../data/public-data';
 /** One portfolio video at full size, with sound and controls, and its details. */
 export function VideoViewer(props: {
   item: PublicPortfolioItem;
-  src: string;
+  /** Null when no address can play: the poster shows, with a note. */
+  src: string | null;
   poster: string | null;
   creatorHref: string | null;
   onClose: () => void;
@@ -56,19 +57,47 @@ export function VideoViewer(props: {
             <XIcon />
           </Button>
         </div>
-        <div class="flex justify-center bg-page">
-          <video
-            class={cn(
-              'block max-h-[65dvh] bg-page',
-              tall() ? 'aspect-[9/16] h-[65dvh]' : 'aspect-video w-full'
+        <div class="relative flex justify-center bg-page">
+          <Show
+            when={props.src}
+            fallback={
+              <div
+                class={cn(
+                  'relative flex max-h-[65dvh] items-center justify-center bg-page',
+                  tall() ? 'aspect-[9/16] h-[65dvh]' : 'aspect-video w-full'
+                )}
+                data-testid="public-video-cant-play"
+              >
+                <Show when={props.poster}>
+                  {(poster) => (
+                    <img
+                      src={poster()}
+                      alt=""
+                      class="absolute inset-0 size-full object-cover opacity-40"
+                    />
+                  )}
+                </Show>
+                <p class="relative px-6 text-center text-ink text-sm">
+                  {t('publicSite.viewer_cantPlay')}
+                </p>
+              </div>
+            }
+          >
+            {(src) => (
+              <video
+                class={cn(
+                  'block max-h-[65dvh] bg-page',
+                  tall() ? 'aspect-[9/16] h-[65dvh]' : 'aspect-video w-full'
+                )}
+                src={src()}
+                poster={props.poster ?? undefined}
+                controls
+                autoplay
+                playsinline
+                data-testid="public-video-player"
+              />
             )}
-            src={props.src}
-            poster={props.poster ?? undefined}
-            controls
-            autoplay
-            playsinline
-            data-testid="public-video-player"
-          />
+          </Show>
         </div>
         <div class="flex flex-col gap-3 px-4 py-4 text-sm">
           <Show when={props.item.description}>

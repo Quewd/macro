@@ -1,23 +1,27 @@
 /**
- * Keeps V2's copy of quewd.com's public catalog and portfolio
- * (src/features/public-site/data/*.json) fresh. Explore, /portfolio, /p/<handle>
+ * Keeps V2's copy of quewd.com's public catalog, portfolio and listings
+ * (src/features/public-site/data/*.json). Explore, /portfolio, /p/<handle>
  * and /services read only these files; nothing asks the old app at runtime.
  *
- *   bun scripts/quewd-public-data.ts resign   re-sign every media address
- *     (needs EXPLORE_MEDIA_CDN_SIGNING_KEY, the quewd-media-cdn worker's key).
- *     Run before the earliest address expires; public-data.test.ts fails 14
- *     days ahead. No old app involved.
- *   bun scripts/quewd-public-data.ts pull     copy the catalog and portfolio
- *     from the old app again (legacy.quewd.com), while it still answers.
+ * The files hold media addresses WITHOUT signatures (`{{t}}` where the token
+ * goes) and only the fields the pages show. V2's image proxy service signs
+ * them on request (`GET /public-media/explore`), for exactly the subjects
+ * this script lists in services/image_proxy_service/data/explore-media-subjects.json.
+ *
+ *   bun scripts/quewd-public-data.ts pull   copy everything from the old app
+ *     again (legacy.quewd.com), while it still answers, then `trim`.
+ *   bun scripts/quewd-public-data.ts trim   re-trim the files in place and
+ *     rewrite the subjects list (no network).
  */
-import { createHmac } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DATA_DIR = join(
-  dirname(fileURLToPath(import.meta.url)),
-  '../src/features/public-site/data'
+const HERE = dirname(fileURLToPath(import.meta.url));
+const DATA_DIR = join(HERE, '../src/features/public-site/data');
+const SUBJECTS_FILE = join(
+  HERE,
+  '../../../services/image_proxy_service/data/explore-media-subjects.json'
 );
 const LEGACY = 'https://legacy.quewd.com';
 /** The marketplace store every public listing lives in. */
@@ -27,11 +31,11 @@ const FILES = {
   catalog: { path: '/api/commerce/catalog', key: 'products' },
 } as const;
 
-/** The 30-day bucket quewd.com's signer uses for public immutable media. */
-export const PUBLIC_BUCKET_SECONDS = 30 * 24 * 3600;
-const DAY_SECONDS = 24 * 3600;
+/** Where a media address's token goes, in the bundled files. */
+export const TOKEN_SLOT = '{{t}}';
 
 const TOKEN = /^(\d+)\.(guest)\.([A-Za-z0-9_-]+)$/;
+const SCOPED = /^\/_t\/[^/]+\/(cms\/m4k-v\d+\/[^/]+\/)(.*)$/;
 
 /** The token in a media address (`?t=` or `/_t/`), or null. */
 export function mediaToken(url: string): { exp: number; uid: string } | null {
@@ -44,103 +48,212 @@ export function mediaToken(url: string): { exp: number; uid: string } | null {
 }
 
 /**
- * The same address with a fresh signature (packages/storage/cdn.ts on
- * quewd.com: HMAC-SHA256 over `v1\n<key or folder>\n<uid>\n<exp>`). A
- * public-bucket address keeps the 30-to-60-day window; any other keeps 24 h.
+ * A signed media address without its signature, and the subject the signer
+ * signs for it: the file key for `?t=`, the folder scope for `/_t/` (HLS).
  */
-export function resignMediaUrl(
-  url: string,
-  signingKey: string,
-  nowSec: number
-): string {
-  const token = mediaToken(url);
-  if (!token) return url;
+export function unsignMediaUrl(
+  url: string
+): { url: string; subject: string } | null {
+  if (!mediaToken(url)) return null;
   const parsed = new URL(url);
-  const longLived = token.exp % PUBLIC_BUCKET_SECONDS === 0;
-  const exp = longLived
-    ? Math.ceil((nowSec + PUBLIC_BUCKET_SECONDS) / PUBLIC_BUCKET_SECONDS) *
-      PUBLIC_BUCKET_SECONDS
-    : nowSec + DAY_SECONDS;
-  const sign = (subject: string) =>
-    createHmac('sha256', signingKey)
-      .update(`v1\n${subject}\n${token.uid}\n${exp}`)
-      .digest('base64url');
-  const scoped = parsed.pathname.match(/^\/_t\/[^/]+\/(cms\/m4k-v\d+\/[^/]+\/)(.*)$/);
+  const scoped = parsed.pathname.match(SCOPED);
   if (scoped) {
-    const scope = decodeURIComponent(scoped[1]);
-    return `${parsed.origin}/_t/${exp}.${token.uid}.${sign(scope)}/${scoped[1]}${scoped[2]}`;
+    return {
+      url: `${parsed.origin}/_t/${TOKEN_SLOT}/${scoped[1]}${scoped[2]}`,
+      subject: decodeURIComponent(scoped[1]),
+    };
   }
-  const key = parsed.pathname.slice(1).split('/').map(decodeURIComponent).join('/');
-  parsed.searchParams.set('t', `${exp}.${token.uid}.${sign(key)}`);
-  return parsed.toString();
+  const key = parsed.pathname
+    .slice(1)
+    .split('/')
+    .map(decodeURIComponent)
+    .join('/');
+  parsed.searchParams.delete('t');
+  const rest = parsed.searchParams.toString();
+  return {
+    url: `${parsed.origin}${parsed.pathname}?${rest ? `${rest}&` : ''}t=${TOKEN_SLOT}`,
+    subject: key,
+  };
+}
+
+/** Every signed address in a string (a `srcset` holds several) unsigned. */
+export function unsignText(text: string, subjects: Set<string>): string {
+  return text.replace(/https:\/\/[^\s,]+/g, (url) => {
+    const unsigned = unsignMediaUrl(url);
+    if (!unsigned) return url;
+    subjects.add(unsigned.subject);
+    return unsigned.url;
+  });
 }
 
 function mapStrings(value: unknown, fn: (text: string) => string): unknown {
   if (typeof value === 'string') return fn(value);
-  if (Array.isArray(value)) return value.map((item) => mapStrings(item, fn));
+  if (Array.isArray(value)) return value.map((entry) => mapStrings(entry, fn));
   if (value && typeof value === 'object')
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, mapStrings(item, fn)])
+      Object.entries(value).map(([key, entry]) => [key, mapStrings(entry, fn)])
     );
   return value;
 }
 
-type DataFile = keyof typeof FILES | 'listings';
-const DATA_FILES: DataFile[] = ['portfolio', 'catalog', 'listings'];
+function pick(value: unknown, keys: readonly string[]) {
+  const record = (value ?? {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    keys.filter((key) => record[key] != null).map((key) => [key, record[key]])
+  );
+}
 
-function write(name: DataFile, body: unknown) {
-  writeFileSync(join(DATA_DIR, `${name}.json`), `${JSON.stringify(body, null, 1)}\n`);
+// Only what Explore, /portfolio, /p/<handle> and /services show.
+const PORTFOLIO_FIELDS = [
+  'id',
+  'slug',
+  'title',
+  'client',
+  'videoType',
+  'format',
+  'description',
+  'width',
+  'height',
+  'videoUrl',
+  'tileUrl',
+  'loopUrl',
+  'loopSdUrl',
+  'loopFhdUrl',
+  'posterUrl',
+  'posterHdUrl',
+] as const;
+const MEDIA4K_FIELDS = [
+  'loopH264Url',
+  'loopHdUrl',
+  'loopSdUrl',
+  'posterSmallUrl',
+  'posterLargeUrl',
+  'posterWebpUrl',
+] as const;
+const CATALOG_FIELDS = [
+  'id',
+  'slug',
+  'title',
+  'kind',
+  'startingPriceCents',
+  'startingIncludedWords',
+] as const;
+const LISTING_FIELDS = [
+  'organizationName',
+  'organizationSlug',
+  'listingId',
+  'listingSlug',
+  'kind',
+  'title',
+  'description',
+  'amountCents',
+  'currency',
+  'packages',
+  'featured',
+] as const;
+const PACKAGE_FIELDS = [
+  'key',
+  'title',
+  'description',
+  'priceCents',
+  'deliverables',
+  'deliveryDays',
+  'revisionCount',
+  'usageRights',
+  'wordPricing',
+] as const;
+
+export function trimPortfolioItem(item: unknown) {
+  const record = item as Record<string, unknown>;
+  const creator = record.creator as Record<string, unknown> | null | undefined;
+  return {
+    ...pick(item, PORTFOLIO_FIELDS),
+    ...(record.media4k ? { media4k: pick(record.media4k, MEDIA4K_FIELDS) } : {}),
+    ...(creator ? { creator: pick(creator, ['name', 'href']) } : {}),
+  };
+}
+
+export function trimListing(listing: unknown) {
+  const record = listing as Record<string, unknown>;
+  return {
+    ...pick(listing, LISTING_FIELDS),
+    packages: ((record.packages as unknown[]) ?? []).map((pack) =>
+      pick(pack, PACKAGE_FIELDS)
+    ),
+  };
+}
+
+function read(name: string) {
+  return JSON.parse(readFileSync(join(DATA_DIR, `${name}.json`), 'utf8'));
+}
+
+function write(name: string, body: unknown) {
+  writeFileSync(
+    join(DATA_DIR, `${name}.json`),
+    `${JSON.stringify(body, null, 1)}\n`
+  );
+}
+
+/** Trim the data files to what the pages show, unsigned, and list the subjects. */
+function trim() {
+  const subjects = new Set<string>();
+  const unsign = (body: unknown) =>
+    mapStrings(body, (text) => unsignText(text, subjects));
+  write('portfolio', {
+    items: unsign(read('portfolio').items.map(trimPortfolioItem)),
+  });
+  write('catalog', {
+    products: read('catalog').products.map((product: unknown) =>
+      pick(product, CATALOG_FIELDS)
+    ),
+  });
+  write('listings', { listings: unsign(read('listings').listings.map(trimListing)) });
+  writeFileSync(
+    SUBJECTS_FILE,
+    `${JSON.stringify([...subjects].sort(), null, 1)}\n`
+  );
+  console.log(`subjects: ${subjects.size}`);
+}
+
+async function fetchJson(path: string) {
+  const response = await fetch(`${LEGACY}${path}`, {
+    headers: { accept: 'application/json' },
+    redirect: 'error',
+  });
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  return (await response.json()) as Record<string, unknown>;
 }
 
 async function pull() {
-  for (const [name, file] of Object.entries(FILES) as [keyof typeof FILES, (typeof FILES)[keyof typeof FILES]][]) {
-    const response = await fetch(`${LEGACY}${file.path}`, {
-      headers: { accept: 'application/json' },
-      redirect: 'error',
-    });
-    if (!response.ok) throw new Error(`${file.path}: ${response.status}`);
-    const body = (await response.json()) as Record<string, unknown[]>;
+  for (const [name, file] of Object.entries(FILES)) {
+    const body = (await fetchJson(file.path)) as Record<string, unknown[]>;
     if (!Array.isArray(body[file.key]) || body[file.key].length === 0)
       throw new Error(`${file.path}: no ${file.key}`);
     write(name, { [file.key]: body[file.key] });
     console.log(`${name}: ${body[file.key].length} ${file.key}`);
   }
   await pullListings();
+  trim();
 }
 
 /**
  * Every catalog listing's public page data (/services/<store>/<slug>): the
- * product with its packages, and the portfolio videos it features. The
- * listing's own gallery is left out: its addresses are 24-hour ones.
+ * product with its packages, and the portfolio videos it features.
  */
 async function pullListings() {
-  const read = async (path: string) => {
-    const response = await fetch(`${LEGACY}${path}`, {
-      headers: { accept: 'application/json' },
-      redirect: 'error',
-    });
-    if (!response.ok) throw new Error(`${path}: ${response.status}`);
-    return (await response.json()) as Record<string, unknown>;
-  };
-  const catalog = JSON.parse(
-    readFileSync(join(DATA_DIR, 'catalog.json'), 'utf8')
-  ) as { products: { slug: string }[] };
-  const portfolio = JSON.parse(
-    readFileSync(join(DATA_DIR, 'portfolio.json'), 'utf8')
-  ) as { items: { slug: string }[] };
+  const catalog = read('catalog') as { products: { slug: string }[] };
+  const portfolio = read('portfolio') as { items: { slug: string }[] };
   const known = new Set(portfolio.items.map((item) => item.slug));
   const listings = [];
   for (const { slug } of catalog.products) {
-    const { product } = (await read(
+    const { product } = (await fetchJson(
       `/api/commerce/store/${STORE}/${encodeURIComponent(slug)}`
     )) as { product: Record<string, unknown> };
-    const featured = (await read(
+    const featured = (await fetchJson(
       `/api/commerce/portfolio?scope=featured&listing=${encodeURIComponent(slug)}`
     )) as { items: { slug: string }[] };
-    const { authoredVideoGallery: _gallery, thumbnailUrl: _thumb, ...rest } =
-      product;
     listings.push({
-      ...rest,
+      ...product,
       featured: [...new Set(featured.items.map((item) => item.slug))].filter(
         (item) => known.has(item)
       ),
@@ -150,31 +263,12 @@ async function pullListings() {
   console.log(`listings: ${listings.length}`);
 }
 
-function resign() {
-  const signingKey = process.env.EXPLORE_MEDIA_CDN_SIGNING_KEY;
-  if (!signingKey) throw new Error('EXPLORE_MEDIA_CDN_SIGNING_KEY is not set');
-  const now = Math.floor(Date.now() / 1000);
-  for (const name of DATA_FILES) {
-    const path = join(DATA_DIR, `${name}.json`);
-    const body = JSON.parse(readFileSync(path, 'utf8'));
-    write(
-      name,
-      mapStrings(body, (text) =>
-        text.startsWith('https://') && mediaToken(text)
-          ? resignMediaUrl(text, signingKey, now)
-          : text
-      )
-    );
-    console.log(`${name}: re-signed`);
-  }
-}
-
 if (import.meta.main) {
   const command = process.argv[2];
   if (command === 'pull') await pull();
-  else if (command === 'resign') resign();
+  else if (command === 'trim') trim();
   else {
-    console.error('usage: bun scripts/quewd-public-data.ts pull|resign');
+    console.error('usage: bun scripts/quewd-public-data.ts pull|trim');
     process.exit(2);
   }
 }

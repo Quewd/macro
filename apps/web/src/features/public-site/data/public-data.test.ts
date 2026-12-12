@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { mediaToken } from '../../../../scripts/quewd-public-data';
 import { exploreContent } from '../../explore/core/explore-model';
+import { mediaSubject } from '../core/media-tokens';
 import { loadPublicCatalog, loadPublicPortfolio } from './public-data';
-
-const DAY_MS = 24 * 3600 * 1000;
 
 describe("V2's copy of the public catalog and portfolio", () => {
   it('has the catalog and portfolio Explore is built from', async () => {
@@ -16,10 +14,16 @@ describe("V2's copy of the public catalog and portfolio", () => {
     );
   });
 
-  // The media addresses are signed and expire. Explore's tiles must keep
-  // playing: refresh with `bun scripts/quewd-public-data.ts resign` (needs
-  // EXPLORE_MEDIA_CDN_SIGNING_KEY) before this fails.
-  it('keeps every address Explore shows valid for 14 more days', async () => {
+  // The bundle holds no live signature; every media address waits for one
+  // from V2's image proxy service, and that service signs exactly these.
+  it('ships every media address unsigned, each one in the signer list', async () => {
+    const subjects = new Set<string>(
+      (
+        await import(
+          '../../../../../../services/image_proxy_service/data/explore-media-subjects.json'
+        )
+      ).default
+    );
     const content = exploreContent(
       await loadPublicPortfolio(),
       await loadPublicCatalog()
@@ -30,17 +34,14 @@ describe("V2's copy of the public catalog and portfolio", () => {
       ...content.shorts,
       ...content.content,
     ];
-    const addresses = tiles.flatMap((tile) => [
-      tile.media.src,
-      tile.media.poster,
-    ]);
+    const addresses = tiles
+      .flatMap((tile) => [tile.media.src, tile.media.poster])
+      .filter((url) => url.startsWith('https://'));
     expect(addresses.length).toBeGreaterThan(30);
-    const soonest = Math.min(
-      ...addresses.map((url) => (mediaToken(url)?.exp ?? Infinity) * 1000)
-    );
-    expect(new Date(soonest).toISOString()).toBe(
-      new Date(Math.max(soonest, Date.now() + 14 * DAY_MS)).toISOString()
-    );
+    for (const url of addresses) {
+      expect(url).not.toMatch(/guest\./);
+      expect(subjects.has(mediaSubject(url) ?? '')).toBe(true);
+    }
   });
 });
 

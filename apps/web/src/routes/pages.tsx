@@ -13,7 +13,7 @@ import { publishLoginSuccess } from '@core/auth/login-events';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { lazy } from '@core/util/lazy';
 import LogoIcon from '@icon/quewd-logo.svg';
-import { useNavigate } from '@solidjs/router';
+import { Navigate, useNavigate } from '@solidjs/router';
 import { Button } from '@ui';
 import { onCleanup, onMount } from 'solid-js';
 import {
@@ -184,7 +184,5 @@ export function ListingRoutePage() {
 
 /** An old quewd.com verify or reset-password email link: V2's sign-in. */
 export function OldAuthLinkRedirect() {
-  const navigate = useNavigate();
-  onMount(() => navigate('/login', { replace: true }));
-  return null;
+  return <Navigate href="/login" />;
 }
