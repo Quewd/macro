@@ -252,6 +252,21 @@ export function visibleSessions(
     .filter((s, index) => index < limit || s.alive || s.working);
 }
 
+/**
+ * The Terminal command that reopens `session` where it ran: `claude --resume`
+ * or `codex resume`, from its own folder (single-quoted for the shell).
+ */
+export function resumeCommand(
+  session: Pick<TerminalSession, 'source' | 'id' | 'cwd'>
+): string {
+  const folder = `'${session.cwd.replaceAll("'", "'\\''")}'`;
+  const resume =
+    session.source === 'claudeCode'
+      ? `claude --resume ${session.id}`
+      : `codex resume ${session.id}`;
+  return `cd ${folder} && ${resume}`;
+}
+
 export function agentName(session: TerminalSession): string {
   return session.source === 'claudeCode' ? 'Claude Code' : 'Codex';
 }

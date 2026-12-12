@@ -128,6 +128,8 @@ export default {
   sessionsOnThisMac: 'Sessions on this Mac',
   showAllSessions: 'Show all {{count}}',
   showFewerSessions: 'Show fewer',
+  resumeInTerminal: 'Copy Terminal command',
+  resumeCopied: 'Copied',
   mirrorWorking: 'Working',
   mirrorIdle: 'Idle',
   mirrorReadOnly: 'Read-only mirror',

@@ -4,6 +4,7 @@ import {
   createBridgeClient,
   EMPTY_MIRROR,
   hermesTitle,
+  resumeCommand,
   type TerminalPage,
   type TerminalSession,
   visibleSessions,
@@ -214,6 +215,26 @@ describe('hermesTitle', () => {
     );
     expect(hermesTitle({ key: 'k', platform: 'photon', name: '+1555' })).toBe(
       '+1555'
+    );
+  });
+});
+
+describe('resumeCommand', () => {
+  it('reopens a Claude Code session in its own folder', () => {
+    expect(resumeCommand(session)).toBe(
+      "cd '/Users/me/app' && claude --resume abc"
+    );
+  });
+
+  it('reopens a Codex session with codex resume', () => {
+    expect(resumeCommand({ ...session, source: 'codex' })).toBe(
+      "cd '/Users/me/app' && codex resume abc"
+    );
+  });
+
+  it('quotes a folder that holds a quote or spaces', () => {
+    expect(resumeCommand({ ...session, cwd: "/Users/me/Eric's App" })).toBe(
+      "cd '/Users/me/Eric'\\''s App' && claude --resume abc"
     );
   });
 });
