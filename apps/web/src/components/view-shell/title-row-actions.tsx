@@ -10,8 +10,10 @@ import { Button, cn } from '@ui';
 import {
   type Accessor,
   createContext,
+  createEffect,
   createSignal,
   type JSX,
+  on,
   onCleanup,
   type ParentProps,
   Show,
@@ -60,15 +62,30 @@ type TitleRowExtras = {
   panel: Accessor<HTMLDivElement | undefined>;
   /** Counts a contributor while it is mounted; the button shows for any. */
   register: () => void;
+  /** Opens the panel, for a shortcut to a control inside it. */
+  show: () => void;
 };
 
 const TitleRowExtrasContext = createContext<TitleRowExtras>();
 
 /** Renders a title row's controls into its extras panel on desktop. */
-export function TitleRowExtrasSlot(props: ParentProps) {
+export function TitleRowExtrasSlot(
+  props: ParentProps<{
+    /** A control inside is open, so the panel opens around it. */
+    open?: boolean;
+  }>
+) {
   const extras = useContext(TitleRowExtrasContext);
   if (!extras) return props.children;
   extras.register();
+  createEffect(
+    on(
+      () => props.open,
+      (open) => {
+        if (open) extras.show();
+      }
+    )
+  );
   return (
     <Show when={extras.panel()}>
       {(panel) => <Portal mount={panel()}>{props.children}</Portal>}
@@ -118,6 +135,7 @@ export function TitleRowActions(
 
   const extras: TitleRowExtras = {
     panel,
+    show: () => setOpen(true),
     register() {
       setCount((value) => value + 1);
       onCleanup(() => setCount((value) => value - 1));

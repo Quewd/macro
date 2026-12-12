@@ -2,7 +2,6 @@ import {
   useViewControlHotkeys,
   useViewTabHotkeys,
   ViewBreadcrumbs,
-  ViewSwitchTrigger,
 } from '@app/components/view-shell';
 import {
   ListHeader,
@@ -113,12 +112,7 @@ export function EmailViewBreadcrumbItem() {
             {label()}
           </ViewBreadcrumbs.Button>
         );
-        // At the list itself the name switches views; deeper, it returns here.
-        return (
-          <Show when={item.isActive()} fallback={button()}>
-            <ViewSwitchTrigger fallback={button()}>{label()}</ViewSwitchTrigger>
-          </Show>
-        );
+        return button();
       }}
     </ViewBreadcrumbs.Item>
   );

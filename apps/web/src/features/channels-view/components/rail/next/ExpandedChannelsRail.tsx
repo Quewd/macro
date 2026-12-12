@@ -39,6 +39,7 @@ import { ChannelsLiveCallsSidebar } from '../../../live-calls-sidebar';
 import { CHANNELS_TOUR } from '../../../tour';
 import type { ChannelSectionKey, ChannelsGroup } from '../../../types';
 import { ConversationsCreateMenu } from '../../ConversationsCreateMenu';
+import { ExpandedRecents } from '../ChannelListViews';
 import { ChannelOption } from '../ChannelOption';
 import {
   type ChannelRailRow,
@@ -959,9 +960,14 @@ export function ExpandedChannelsRail(props: { search: ChannelRailSearch }) {
         }
         class="flex min-h-0 flex-1 flex-col outline-none"
       >
-        <Show when={props.search.isOpen()} fallback={<ExpandedBrowse />}>
-          <ExpandedSearchResults search={props.search} />
-        </Show>
+        <Switch fallback={<ExpandedBrowse />}>
+          <Match when={props.search.isOpen()}>
+            <ExpandedSearchResults search={props.search} />
+          </Match>
+          <Match when={rail.tab() === 'recents'}>
+            <ExpandedRecents />
+          </Match>
+        </Switch>
       </div>
       <SlackImportSidebar />
     </>

@@ -157,12 +157,11 @@ function driveFilterChip(
 }
 
 /**
- * Secondary desktop row directly below Drive's top header: Ask AI, the Shared
- * with me scope switcher, the app's shared filter menu (`ListFilterDropdown`,
- * as flag-off Drive and other list views use), and the Soup filter bar's chips
- * for the active filters.
+ * Ask AI, the Shared with me scope switcher and the app's shared filter menu
+ * (`ListFilterDropdown`, as flag-off Drive and other list views use). They sit
+ * with the title row's other controls, so the list starts right under it.
  */
-export function DriveDesktopFilterBar(props: {
+export function DriveTitleControls(props: {
   filterOpen?: boolean;
   onFilterOpenChange?: (open: boolean) => void;
 }) {
@@ -187,6 +186,63 @@ export function DriveDesktopFilterBar(props: {
       searchQuery: state.value().search,
     });
 
+  return (
+    <>
+      <Button
+        variant="secondary"
+        size="md"
+        data-testid="drive-ask-ai"
+        tooltip={t('drive.askAiTooltip')}
+        disabled={askAi.pending()}
+        class="shrink-0"
+        onClick={handleAskAi}
+      >
+        <SparkleIcon class="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+        <span>{t('drive.askAi')}</span>
+      </Button>
+
+      <Show when={filters.isShared()}>
+        <Tabs<DriveShareScope>
+          size="md"
+          aria-label={t('drive.sharedScopeLabel')}
+          data-testid="drive-share-scope-tabs"
+          value={filters.shareScope()}
+          onChange={(value) => filters.setShareScope(value)}
+          options={[
+            { value: 'all', label: t('drive.sharedScopeAll') },
+            { value: 'direct', label: t('drive.sharedScopeDirect') },
+            {
+              value: 'team_or_channel',
+              label: t('drive.sharedScopeTeamOrChannel'),
+            },
+          ]}
+        />
+      </Show>
+
+      <span data-testid="drive-filter-menu" class="inline-flex shrink-0">
+        <ListFilterDropdown
+          size={filters.activeCount() ? 'md' : 'icon-md'}
+          label={t('drive.filterFiles')}
+          activeCount={filters.activeCount()}
+          open={props.filterOpen}
+          onOpenChange={props.onFilterOpenChange}
+          groups={filters.groups()}
+          isSelected={filters.isSelected}
+          selectedIds={filters.selectedIds}
+          onSelectionChange={filters.setSelected}
+          onGroupSelectionChange={filters.setGroupSelection}
+          onClear={filters.clear}
+          clearLabel={t('drive.clearAllFilters')}
+        />
+      </span>
+    </>
+  );
+}
+
+/** The active filters as chips, above the list only while one is on. */
+export function DriveActiveFilters() {
+  const filters = useDriveFilters();
+
   // Ids are compared by value, so a chip stays mounted while its group stays
   // active; groups the location doesn't offer (Recent) show no chip.
   const activeGroups = createMemo(() =>
@@ -201,81 +257,28 @@ export function DriveDesktopFilterBar(props: {
   );
 
   return (
-    <div
-      role="toolbar"
-      aria-label={t('drive.viewOptions')}
-      data-testid="drive-filter-bar"
-      class="flex shrink-0 flex-wrap items-center gap-2 border-b border-edge-muted bg-panel/45 px-4 py-2"
-    >
-      <Button
-        variant="secondary"
-        size="sm"
-        data-testid="drive-ask-ai"
-        tooltip={t('drive.askAiTooltip')}
-        disabled={askAi.pending()}
-        class="text-xs font-medium text-ink"
-        onClick={handleAskAi}
+    <Show when={activeGroups().length > 0}>
+      <div
+        role="toolbar"
+        aria-label={t('drive.viewOptions')}
+        data-testid="drive-filter-bar"
+        class="flex shrink-0 flex-wrap items-center gap-2 px-4 pb-1"
       >
-        <SparkleIcon class="size-3.5 shrink-0 text-accent" aria-hidden="true" />
-        <span>{t('drive.askAi')}</span>
-      </Button>
-
-      <div class="h-4 w-px shrink-0 bg-edge-muted" aria-hidden="true" />
-
-      <Show when={filters.isShared()}>
-        <Tabs<DriveShareScope>
-          size="sm"
-          aria-label={t('drive.sharedScopeLabel')}
-          data-testid="drive-share-scope-tabs"
-          value={filters.shareScope()}
-          onChange={(value) => filters.setShareScope(value)}
-          options={[
-            { value: 'all', label: t('drive.sharedScopeAll') },
-            { value: 'direct', label: t('drive.sharedScopeDirect') },
-            {
-              value: 'team_or_channel',
-              label: t('drive.sharedScopeTeamOrChannel'),
-            },
-          ]}
-        />
-        <div class="h-4 w-px shrink-0 bg-edge-muted" aria-hidden="true" />
-      </Show>
-
-      <span data-testid="drive-filter-menu" class="inline-flex">
-        <ListFilterDropdown
-          size={filters.activeCount() ? 'sm' : 'icon-sm'}
-          label={t('drive.filterFiles')}
-          activeCount={filters.activeCount()}
-          open={props.filterOpen}
-          onOpenChange={props.onFilterOpenChange}
-          groups={filters.groups()}
-          isSelected={filters.isSelected}
-          selectedIds={filters.selectedIds}
-          onSelectionChange={filters.setSelected}
-          onGroupSelectionChange={filters.setGroupSelection}
-          onClear={filters.clear}
-          clearLabel={t('drive.clearAllFilters')}
-        />
-      </span>
-
-      <For each={activeGroups()}>
-        {(group) => (
-          <span data-testid={`drive-filter-${group}`} class="inline-flex">
-            <ConsolidatedFilterChip filter={driveFilterChip(filters, group)} />
-          </span>
-        )}
-      </For>
-
-      <Show when={filters.activeCount() > 0}>
-        <Button
-          variant="ghost"
-          size="xs"
-          class="text-xs text-ink-muted hover:text-ink"
-          onClick={filters.clear}
-        >
-          {t('drive.clearAllFilters')}
-        </Button>
-      </Show>
-    </div>
+        <For each={activeGroups()}>
+          {(group) => (
+            <span data-testid={`drive-filter-${group}`} class="inline-flex">
+              <ConsolidatedFilterChip
+                filter={driveFilterChip(filters, group)}
+              />
+            </span>
+          )}
+        </For>
+        <Show when={filters.activeCount() > 0}>
+          <Button variant="ghost" size="xs" onClick={filters.clear}>
+            {t('drive.clearAllFilters')}
+          </Button>
+        </Show>
+      </div>
+    </Show>
   );
 }

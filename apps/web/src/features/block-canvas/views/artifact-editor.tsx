@@ -154,7 +154,7 @@ export function ArtifactEditor(props: {
             else props.onClose();
           }}
         >
-          <header class="flex h-12 shrink-0 items-center gap-2 border-b border-edge-muted px-3">
+          <header class="flex h-12 shrink-0 items-center gap-2 px-3">
             <span class="min-w-0 truncate text-sm font-medium">
               {current().geometry.title || 'Artifact'}
             </span>

@@ -1,4 +1,3 @@
-import { ViewSwitcherContext } from '@app/components/view-shell';
 import Banner from '@app/features/auth/banner/Banner';
 import { CalendarPermissionPrompt } from '@app/features/auth/CalendarPermissionPrompt';
 import { GithubReauthenticationPrompt } from '@app/features/auth/GithubReauthenticationPrompt';
@@ -38,9 +37,8 @@ import { mountGlobalFocusListener } from '@app/signal/focus';
 import { CreateChannelModal } from '@channel/CreateChannelModal';
 import { GoToHotkeys } from '@components/app/app-sidebar/sidebar';
 import { registerMailtoComposerHandler } from '@components/app/mailtoComposerHandler';
-import { SidebarRail } from '@components/app/sidebar-next/sidebar-rail';
+import { SidePanel } from '@components/app/sidebar-next/side-panel';
 import { SidebarPrefsProvider } from '@components/app/sidebar-next/use-sidebar-prefs';
-import { ViewSwitcher } from '@components/app/sidebar-next/view-switcher';
 import {
   isSidebarVisible,
   SidebarVisibilityContext,
@@ -264,7 +262,7 @@ export function AppChrome(props: ParentProps) {
     isTouchDevice() && isAuthenticated() && dockEdge() === side
       ? 'var(--native-navigation-content-inset, calc(var(--mobile-chrome-button-size) + 2 * var(--mobile-chrome-gutter)))'
       : '0px';
-  // A login cookie shows the rail while sign-in is confirmed; a stale one
+  // A login cookie shows the side panel while sign-in is confirmed; a stale one
   // goes through SessionExpiredRedirect instead of leaving the app blank.
   const sidebarVisible = () =>
     !isTouchDevice() &&
@@ -364,28 +362,26 @@ export function AppChrome(props: ParentProps) {
         classList={{ 'touch:[--safe-top:0px]': systemStatus() !== undefined }}
       >
         <ItemDndProvider>
-          {/* The rail and each view's switcher share the rail preferences. */}
+          {/* The side panel and the phone's menu share these preferences. */}
           <SidebarPrefsProvider>
-            <ViewSwitcherContext.Provider value={ViewSwitcher}>
-              <Show when={isSidebarVisible()}>
-                <SidebarRail />
-              </Show>
-              <PageContent>
-                {/* Route loading must not detach the chrome or mobile
+            <Show when={isSidebarVisible()}>
+              <SidePanel />
+            </Show>
+            <PageContent>
+              {/* Route loading must not detach the chrome or mobile
                     navigation; the route draws its own loading state. */}
-                <Suspense>{props.children}</Suspense>
-              </PageContent>
-              {/* The phone website's menu reads the rail's order and gates. */}
-              <Show when={isMobileWeb() && isAuthenticated()}>
-                <Suspense>
-                  <MobileWebMenu />
-                </Suspense>
-              </Show>
-              {/* The third panel: the browser, its tabs at the top, full height. */}
-              <Show when={isSidebarVisible()}>
-                <DockedBrowser />
-              </Show>
-            </ViewSwitcherContext.Provider>
+              <Suspense>{props.children}</Suspense>
+            </PageContent>
+            {/* The phone website's menu reads the panel's order and gates. */}
+            <Show when={isMobileWeb() && isAuthenticated()}>
+              <Suspense>
+                <MobileWebMenu />
+              </Suspense>
+            </Show>
+            {/* The third panel: the browser, its tabs at the top, full height. */}
+            <Show when={isSidebarVisible()}>
+              <DockedBrowser />
+            </Show>
           </SidebarPrefsProvider>
         </ItemDndProvider>
       </div>

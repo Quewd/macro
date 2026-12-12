@@ -9,7 +9,7 @@ import {
 /**
  * Home's fixed rows under New, as ChatGPT keeps Codex there: iQ, the person's
  * assistant, then quewd, their tasks. Each is its white wordmark after its
- * icon: iQ's no-fill helmet (Eric's), quewd's swirl.
+ * icon: iQ's no-fill helmet, quewd's swirl.
  */
 export function HomePinnedNav(props: {
   /** Opens Q.'s thread beside the list. */

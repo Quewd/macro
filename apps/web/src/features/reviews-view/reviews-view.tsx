@@ -5,7 +5,6 @@ import {
   ViewBreadcrumbs,
   ViewShell,
   ViewSidebar,
-  ViewSwitchTrigger,
 } from '@app/components/view-shell';
 import { CollectionPanes } from '@app/components/view-shell/CollectionPanes';
 import { ListHeaderSearch } from '@app/components/view-shell/ListHeader';
@@ -513,14 +512,7 @@ function ReviewsRoot() {
               {scopeTitle()}
             </ViewBreadcrumbs.ReturnButton>
           );
-          // At the list itself the name switches views; deeper, it returns here.
-          return (
-            <Show when={item.isActive()} fallback={button()}>
-              <ViewSwitchTrigger fallback={button()}>
-                {scopeTitle()}
-              </ViewSwitchTrigger>
-            </Show>
-          );
+          return button();
         }}
       </ViewBreadcrumbs.Item>
       <SplitPanel.Root>

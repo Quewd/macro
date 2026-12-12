@@ -1,11 +1,19 @@
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
 import { t } from '@app/lib/i18n';
 import { useFavoriteDisplayName } from '@app/util/favorites';
+import { createScrollTopFade } from '@core/util/createScrollTopFade';
 import { fireAndForget } from '@core/util/fireAndForget';
 import StarFillIcon from '@icon/system/fill/star-fill.svg';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import { Button, Tooltip } from '@ui';
-import { type Accessor, createMemo, For, mapArray, Show } from 'solid-js';
+import {
+  type Accessor,
+  createMemo,
+  createSignal,
+  For,
+  mapArray,
+  Show,
+} from 'solid-js';
 import { DriveRedesignEmptyState } from '../../components/redesign/drive-empty-state';
 import { driveKindLabel } from '../../components/redesign/kind-label';
 import { useDriveView } from '../../context/drive-context';
@@ -133,6 +141,8 @@ export function DriveRedesignStarred() {
     if (!term) return list;
     return list.filter(({ name }) => name().toLocaleLowerCase().includes(term));
   });
+  const [viewport, setViewport] = createSignal<HTMLDivElement>();
+  createScrollTopFade(viewport);
 
   return (
     <Show
@@ -148,7 +158,10 @@ export function DriveRedesignStarred() {
       <Show
         when={preferences.viewMode() === 'grid'}
         fallback={
-          <div class="min-h-0 flex-1 overflow-y-auto overscroll-none">
+          <div
+            ref={setViewport}
+            class="min-h-0 flex-1 overflow-y-auto overscroll-none"
+          >
             <For each={filtered()}>
               {(entry) => (
                 <StarredRow favorite={entry.favorite} name={entry.name} />
@@ -157,7 +170,10 @@ export function DriveRedesignStarred() {
           </div>
         }
       >
-        <div class="min-h-0 flex-1 overflow-y-auto overscroll-none p-4">
+        <div
+          ref={setViewport}
+          class="min-h-0 flex-1 overflow-y-auto overscroll-none p-4"
+        >
           <div class="grid grid-cols-[repeat(auto-fill,minmax(216px,1fr))] gap-3">
             <For each={filtered()}>
               {(entry) => (

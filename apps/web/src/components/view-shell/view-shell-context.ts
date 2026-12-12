@@ -52,6 +52,8 @@ export type ViewShellInternal = ViewShellLayout & {
   narrowList: Accessor<'list' | 'main' | undefined>;
   returnToList: () => void;
   collectionLayout: Accessor<boolean>;
+  /** Whether the window's navigation panel shows this view's navigation. */
+  hosted: Accessor<boolean>;
   navigationTrigger: Accessor<HTMLButtonElement | undefined>;
   registerNavigationTrigger: (element: HTMLButtonElement) => void;
   chooseAsideWidth: (width: number) => void;
@@ -66,6 +68,13 @@ export const ViewShellReturnToListContext =
 export const ViewShellListActiveContext = createContext<Accessor<boolean>>(
   () => true
 );
+
+/** Whether this is navigation shown in the window's panel, under its header. */
+export function useInNavigationPanel(): Accessor<boolean> {
+  const shell = useContext(ViewShellContext);
+  const pane = useContext(ViewShellPaneContext);
+  return () => pane === 'aside' && shell?.hosted() === true;
+}
 
 export function useViewShellInternal(): ViewShellInternal {
   const ctx = useContext(ViewShellContext);

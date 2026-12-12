@@ -11,8 +11,9 @@ import { SplitPanelContext } from '@components/app/split-layout/context';
 import { useListReturn } from '@components/app/split-layout/list-return';
 import { useTitleRowPadding } from '@components/app/use-title-row-padding';
 import { Resize } from '@core/component/Resize';
-import { registerHotkey } from '@core/hotkey/hotkeys';
+import { activateHostedScope, registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
+import { HOTKEY_SCOPE_HOST_ATTRIBUTE } from '@core/hotkey/utils';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { hasOverlayTitleBar } from '@core/util/platform';
 import { createWritableMemo } from '@solid-primitives/memo';
@@ -37,10 +38,12 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
+import { Portal } from 'solid-js/web';
 import { closeOnPick } from './close-on-pick';
 import { createFrameWidth } from './create-frame-width';
 import { createSidebarMotion } from './create-sidebar-motion';
 import { NavigationSheet } from './NavigationSheet';
+import { navigationPanel, useNavigationPanelHost } from './navigation-panel';
 import { registerSplitAside } from './split-aside-registry';
 import { TitleRowActions } from './title-row-actions';
 import {
@@ -206,6 +209,7 @@ function Root(props: ViewShellRootProps) {
   // A width the user drags to holds only while the panel stays open: every
   // panel opens at the one default width, every time. Never stored.
   const [chosenAsideWidth, setChosenAsideWidth] = createSignal<number>();
+  const hosted = useNavigationPanelHost();
   const id = createUniqueId();
   const [root, setRoot] = createSignal<HTMLDivElement>();
   const [navigationTrigger, setNavigationTrigger] =
@@ -324,13 +328,20 @@ function Root(props: ViewShellRootProps) {
   // A list aside takes turns with Main in narrow layouts rather than
   // overlaying it, so the overlay and its open state don't apply there.
   const narrowList = (): 'list' | 'main' | undefined => {
-    if (!local.asideList || local.aside === false || !atLayoutBreakpoint()) {
+    if (
+      hosted() ||
+      !local.asideList ||
+      local.aside === false ||
+      !atLayoutBreakpoint()
+    ) {
       return undefined;
     }
     return local.asideList.open ? 'main' : 'list';
   };
 
   const asideMode = (): AsideMode => {
+    // The window's panel is beside this shell, so it takes no room here.
+    if (hosted()) return 'collapsed';
     if (collectionLayout()) return sheetOpen() ? 'docked' : 'collapsed';
     const list = narrowList();
     if (list) return list === 'list' ? 'docked' : 'collapsed';
@@ -348,6 +359,10 @@ function Root(props: ViewShellRootProps) {
     asideMode() === 'docked';
 
   const setAsideOpen = (open: boolean) => {
+    if (hosted()) {
+      navigationPanel.setOpen(open);
+      return;
+    }
     if (collectionLayout()) {
       if (sheetOpen() === open) return;
       const operation = startUiOperation('workspace.navigation-sheet', {
@@ -456,6 +471,7 @@ function Root(props: ViewShellRootProps) {
     atLayoutBreakpoint,
     asideHost: () => (navigationSheet() ? 'sheet' : asideHost()),
     collectionLayout,
+    hosted,
     navigationTrigger,
     registerNavigationTrigger: (element) => {
       setNavigationTrigger(element);
@@ -472,12 +488,14 @@ function Root(props: ViewShellRootProps) {
     aside: {
       layout: asideLayout,
       mode: asideMode,
-      isCollapsed: () => asideMode() === 'collapsed',
+      isCollapsed: () =>
+        hosted() ? !navigationPanel.isOpen() : asideMode() === 'collapsed',
       canCollapse: () =>
-        local.asidePreferenceKey !== undefined &&
-        local.aside !== false &&
-        !asidePinned() &&
-        !narrowList(),
+        hosted() ||
+        (local.asidePreferenceKey !== undefined &&
+          local.aside !== false &&
+          !asidePinned() &&
+          !narrowList()),
       isOverlay: asideOverlay,
       isSheet: navigationSheet,
       fillsShell: () => narrowList() === 'list',
@@ -572,6 +590,9 @@ function Aside(props: JSX.HTMLAttributes<HTMLDivElement>) {
   return (
     <ViewShellPaneContext.Provider value="aside">
       <Switch>
+        <Match when={ws.hosted() && navigationPanel.slot()}>
+          {(slot) => <HostedAside panelSlot={slot()} {...props} />}
+        </Match>
         <Match when={ws.asideHost() === 'sheet'}>
           <NavigationSheet {...props} />
         </Match>
@@ -583,6 +604,47 @@ function Aside(props: JSX.HTMLAttributes<HTMLDivElement>) {
         </Match>
       </Switch>
     </ViewShellPaneContext.Provider>
+  );
+}
+
+/**
+ * The view's navigation in the window's one panel, between its destinations
+ * and its footer. It is the view's own there too: its shortcuts work, and
+ * focus in it makes the view's split the active one.
+ */
+function HostedAside(
+  props: JSX.HTMLAttributes<HTMLDivElement> & { panelSlot: HTMLElement }
+) {
+  const [local, rest] = splitProps(props, ['children', 'class', 'panelSlot']);
+  const split = useContext(SplitPanelContext);
+  onCleanup(navigationPanel.addPage());
+  const host = (element: HTMLDivElement) => {
+    element.className = 'absolute inset-0';
+    if (!split) return;
+    element.setAttribute(HOTKEY_SCOPE_HOST_ATTRIBUTE, split.splitHotkeyScope);
+    const onFocusIn = () => {
+      activateHostedScope(split.splitHotkeyScope);
+      split.handle.activate();
+    };
+    element.addEventListener('focusin', onFocusIn);
+    onCleanup(() => element.removeEventListener('focusin', onFocusIn));
+  };
+  return (
+    <Portal mount={local.panelSlot} ref={host}>
+      <div
+        {...rest}
+        ref={tourTarget(VIEW_SHELL_TOUR.aside)}
+        // Rows and lists that paint the page's surface take the panel's here.
+        class={cn(
+          'size-full min-h-0 min-w-0 [--color-panel:var(--color-page)]',
+          local.class,
+          'bg-page'
+        )}
+        data-view-shell-aside=""
+      >
+        {local.children}
+      </div>
+    </Portal>
   );
 }
 

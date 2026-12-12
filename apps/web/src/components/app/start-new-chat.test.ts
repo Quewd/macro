@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   homeSplits: new Set<string>(),
   homeNewChat: vi.fn(),
   openAgentComposer: vi.fn(),
+  panelMounted: false,
 }));
 
 vi.mock('@app/features/home/primitives/home-new-chat', () => ({
@@ -11,6 +12,12 @@ vi.mock('@app/features/home/primitives/home-new-chat', () => ({
     if (!splitId || !mocks.homeSplits.has(splitId)) return false;
     mocks.homeNewChat(splitId);
     return true;
+  },
+}));
+vi.mock('@app/components/view-shell/navigation-panel', () => ({
+  navigationPanel: {
+    isMounted: () => mocks.panelMounted,
+    clearPendingRow: vi.fn(),
   },
 }));
 vi.mock('@app/features/agents-view/primitives/open-composer', () => ({
@@ -26,6 +33,7 @@ function layout(activeSplitId: string | undefined) {
 describe('New chat (title bar and launcher)', () => {
   beforeEach(() => {
     mocks.homeSplits.clear();
+    mocks.panelMounted = false;
     mocks.homeNewChat.mockClear();
     mocks.openAgentComposer.mockClear();
   });
@@ -37,7 +45,18 @@ describe('New chat (title bar and launcher)', () => {
     expect(mocks.openAgentComposer).not.toHaveBeenCalled();
   });
 
-  it('opens the new-chat composer from any other view', () => {
+  it('opens Home with nothing open from any other page beside the side panel', () => {
+    mocks.panelMounted = true;
+    const other = layout('inbox-split');
+    startNewChat(other);
+    expect(other.openWithSplit).toHaveBeenCalledWith(
+      { type: 'component', id: 'home' },
+      { mergeHistory: false }
+    );
+    expect(mocks.openAgentComposer).not.toHaveBeenCalled();
+  });
+
+  it('opens the new-chat composer from any other view without the side panel', () => {
     const other = layout('inbox-split');
     startNewChat(other);
     expect(mocks.homeNewChat).not.toHaveBeenCalled();

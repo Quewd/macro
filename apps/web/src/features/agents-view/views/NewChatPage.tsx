@@ -45,6 +45,7 @@ import {
 } from '../../block-agent/state/session-config';
 import { createChatUsage } from '../../usage/chat-usage';
 import { ChatComposer } from '../components/ChatComposer';
+import { ComposerModeSwitch } from '../components/ComposerModeSwitch';
 import { type AgentKind, kindForMode, modeForKind } from '../core/agent-kind';
 import type { AgentsMode, ComposerMode } from '../core/mode';
 import { defaultBranchFor, sameRepository } from '../core/repository';
@@ -766,14 +767,15 @@ export function NewChatPage(props: {
       selector={
         // Auto picks the agent per prompt, so it has no agent, model, or effort to choose.
         <div class="flex min-w-0 items-center gap-1">
-          {usage.meter()}
+          {/* On desktop the side panel's footer shows usage. */}
+          <Show when={isTouchDevice()}>{usage.meter()}</Show>
           <div class="flex min-w-0 items-center gap-1" hidden={auto()}>
             {agentSelector()}
           </div>
         </div>
       }
-      // Chat or Code is chosen in the top-left view menu; Code keeps its
-      // repository picker under the composer.
+      modeSwitch={<ComposerModeSwitch mode={mode()} onModeChange={setMode} />}
+      // Code keeps its repository picker under the composer.
       drawer={
         coding() ? (
           <div

@@ -320,8 +320,9 @@ export function ListFilterDropdown<
     props.onOpenChange?.(open);
     if (props.open === undefined) setInternalOpen(open);
   };
-  // The navigation header's Filter opens this menu.
-  if (!props.customTrigger) registerViewFilter(() => setOpen(true));
+  // The navigation header's Filter opens this menu. Reading the trigger here
+  // would build it outside the menu it belongs to.
+  if (!('customTrigger' in props)) registerViewFilter(() => setOpen(true));
   const triggerSize = () => {
     if (props.size) return props.size;
     if (props.activeCount) return props.grouped ? 'sm' : 'md';

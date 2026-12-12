@@ -1,7 +1,4 @@
-import {
-  useViewControlHotkeys,
-  ViewSwitchTrigger,
-} from '@app/components/view-shell';
+import { useViewControlHotkeys } from '@app/components/view-shell';
 import {
   ListHeader,
   ListHeaderSearch,
@@ -40,7 +37,7 @@ import {
   folderToProjectEntity,
   useDriveDisplayItems,
 } from '../shared/use-drive-display-items';
-import { DriveDesktopFilterBar } from './drive-filter-bar';
+import { DriveActiveFilters, DriveTitleControls } from './drive-filter-bar';
 
 /** What the header gives up, in order, when its actions would overflow it. */
 const HEADER_COLLAPSE_ORDER = ['viewOptions', 'rootTabs'] as const;
@@ -186,21 +183,16 @@ export function DriveRedesignHeader(props: {
     <>
       <ListHeader
         actionsRef={setHeaderActions}
+        controlsOpen={filterMenuOpen()}
         title={
           <div class="flex min-w-0 items-center gap-2.5">
             <Show
               when={activeFolder()}
               fallback={
                 <>
-                  <ViewSwitchTrigger
-                    fallback={
-                      <span class="truncate text-sm font-semibold tracking-[-0.02em] text-ink">
-                        {viewTitle()}
-                      </span>
-                    }
-                  >
+                  <span class="truncate text-sm font-semibold tracking-[-0.02em] text-ink">
                     {viewTitle()}
-                  </ViewSwitchTrigger>
+                  </span>
                   <Show when={showRootTabs()}>
                     <div
                       class={cn('contents', collapsed('rootTabs') && 'hidden')}
@@ -333,6 +325,13 @@ export function DriveRedesignHeader(props: {
           </div>
         }
       >
+        <Show when={showFilters()}>
+          <DriveTitleControls
+            filterOpen={filterMenuOpen()}
+            onFilterOpenChange={setFilterMenuOpen}
+          />
+        </Show>
+
         {/* A wrapper the header's row keeps, so hiding the group never adds or removes a child. */}
         <div class={cn('contents', collapsed('viewOptions') && 'hidden')}>
           <Show when={showViewModeControls()}>
@@ -440,7 +439,7 @@ export function DriveRedesignHeader(props: {
 
       <Show when={display.isSearching() ? activeFolder() : undefined}>
         {(folder) => (
-          <div class="flex shrink-0 items-center gap-2 border-b border-edge-muted bg-panel/60 px-4 py-1.5 text-xs text-ink-muted">
+          <div class="flex shrink-0 items-center gap-2 px-4 py-1.5 text-xs text-ink-muted">
             <span class="truncate">
               {t('drive.searchingInFolder', { name: folder().name })}
             </span>
@@ -460,10 +459,7 @@ export function DriveRedesignHeader(props: {
       </Show>
 
       <Show when={showFilters()}>
-        <DriveDesktopFilterBar
-          filterOpen={filterMenuOpen()}
-          onFilterOpenChange={setFilterMenuOpen}
-        />
+        <DriveActiveFilters />
       </Show>
     </>
   );

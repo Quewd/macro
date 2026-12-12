@@ -1,6 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { toast } from '@core/component/Toast/Toast';
+import { createScrollTopFade } from '@core/util/createScrollTopFade';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { formatRelativeTimestamp, MultiSelectCheckbox } from '@entity';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
@@ -38,6 +39,8 @@ export function DriveRedesignTrash() {
 
   const [selectedIds, setSelectedIds] = createSignal<readonly string[]>([]);
   const [busy, setBusy] = createSignal(false);
+  const [viewport, setViewport] = createSignal<HTMLDivElement>();
+  createScrollTopFade(viewport);
 
   // One Trash write at a time. A write claims the view only once it is
   // confirmed, and releases it however it ends.
@@ -184,7 +187,7 @@ export function DriveRedesignTrash() {
     <div class="flex size-full min-h-0 min-w-0 flex-col overflow-hidden">
       {/* Contextual Trash action banner */}
       <Show when={trash.items().length > 0}>
-        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-edge-muted bg-panel/70 px-4 py-2 text-xs text-ink-muted">
+        <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs text-ink-muted">
           <Show
             when={selectedItems().length > 0}
             fallback={<span>{t('drive.emptyTrashDescription')}</span>}
@@ -285,7 +288,7 @@ export function DriveRedesignTrash() {
         <Match when={true}>
           <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
             {/* Column headers */}
-            <div class="flex h-9 shrink-0 items-center gap-2 border-b border-edge-muted bg-panel/60 px-3 text-xs font-medium text-ink-muted">
+            <div class="flex h-9 shrink-0 items-center gap-2 px-3 text-xs font-medium text-ink-muted">
               <div class="flex size-5 shrink-0 items-center justify-center">
                 <MultiSelectCheckbox
                   checked={allSelected()}
@@ -311,7 +314,10 @@ export function DriveRedesignTrash() {
               <div class="w-40 shrink-0" aria-hidden="true" />
             </div>
 
-            <div class="min-h-0 flex-1 overflow-y-auto overscroll-none">
+            <div
+              ref={setViewport}
+              class="min-h-0 flex-1 overflow-y-auto overscroll-none"
+            >
               <For each={visibleItems()}>
                 {(item) => {
                   const nestedCount = () =>

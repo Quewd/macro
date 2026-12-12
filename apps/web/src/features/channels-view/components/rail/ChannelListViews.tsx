@@ -51,7 +51,6 @@ export function RecentConversationCard(props: { channel: ChannelEntity }) {
     >
       <ConversationCard
         id={item().domId}
-        class="border-b border-edge-muted"
         channel={props.channel}
         senderId={props.channel.latestRootMessage?.senderId}
         mentionedCurrentUser={channelMentionsUser(
@@ -112,7 +111,7 @@ export function ExpandedRecents() {
       <Match when={true}>
         <div
           ref={setScrollRoot}
-          class="scrollbar-hidden size-full min-h-0 overflow-y-auto"
+          class="scrollbar-hidden size-full min-h-0 overflow-y-auto not-touch:px-(--sidebar-gutter)"
           aria-busy={scope().source.isLoadingMore()}
         >
           <Virtualizer

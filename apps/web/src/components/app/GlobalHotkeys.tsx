@@ -1,3 +1,4 @@
+import { navigationPanel } from '@app/components/view-shell/navigation-panel';
 import {
   COMMAND_MENU_CATEGORY_LEADER_KEY,
   COMMAND_MENU_CATEGORY_SCOPE,
@@ -468,6 +469,10 @@ export default function GlobalShortcuts() {
     },
     settings: () => openSettingsAt(),
     'toggle-sidebar': () => {
+      if (navigationPanel.isMounted()) {
+        navigationPanel.toggle();
+        return;
+      }
       const aside = splitAside(globalSplitManager()?.activeSplitId());
       if (aside?.canCollapse()) aside.toggle();
     },
@@ -493,10 +498,13 @@ export default function GlobalShortcuts() {
     scopeId: 'global',
     description: 'Toggle navigation',
     condition: () =>
-      splitAside(globalSplitManager()?.activeSplitId())?.canCollapse() ?? false,
+      navigationPanel.isMounted() ||
+      (splitAside(globalSplitManager()?.activeSplitId())?.canCollapse() ??
+        false),
     runWithInputFocused: true,
     keyDownHandler: () => {
-      splitAside(globalSplitManager()?.activeSplitId())?.toggle();
+      if (navigationPanel.isMounted()) navigationPanel.toggle();
+      else splitAside(globalSplitManager()?.activeSplitId())?.toggle();
       return true;
     },
   });

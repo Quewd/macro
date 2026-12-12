@@ -6,9 +6,10 @@ import {
 import { MobileListLayout } from '@app/components/view-shell/MobileListLayout';
 import { ViewCreateButton } from '@app/components/view-shell/ViewCreateButton';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import { createScrollTopFade } from '@core/util/createScrollTopFade';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button } from '@ui';
-import { type JSX, type ParentProps, Show } from 'solid-js';
+import { createSignal, type JSX, type ParentProps, Show } from 'solid-js';
 import { useCrmWorkspace } from '../context/workspace-context';
 
 /** Workspace lists share the app header; record tabs keep their own toolbar. */
@@ -26,6 +27,8 @@ export function ActivitySection(
 ) {
   const view = useCrmWorkspace();
   let focusSearch: (() => void) | undefined;
+  const [viewport, setViewport] = createSignal<HTMLDivElement>();
+  createScrollTopFade(viewport);
   useViewControlHotkeys({
     scopeId: view.host.scopeId,
     enabled: view.host.isActive,
@@ -87,7 +90,10 @@ export function ActivitySection(
             />
           </ListHeader>
         </Show>
-        <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-6 touch:pb-[calc(var(--mobile-content-inset-bottom,0px)+1.5rem)] touch:pt-(--mobile-content-inset-top)">
+        <div
+          ref={setViewport}
+          class="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-6 touch:pb-[calc(var(--mobile-content-inset-bottom,0px)+1.5rem)] touch:pt-(--mobile-content-inset-top)"
+        >
           {props.children}
         </div>
       </MobileListLayout>

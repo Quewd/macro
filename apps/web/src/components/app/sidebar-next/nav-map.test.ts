@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SIDEBAR_NEXT_NAV_ITEMS } from './nav-items';
 import {
-  DESKTOP_MERGED_RAIL_IDS,
-  desktopRailSectionOf,
   NAV_DOCK_IDS,
   NAV_RAIL_IDS,
   NAV_SECTIONS,
@@ -32,13 +30,9 @@ describe('nav map', () => {
     }
   });
 
-  it('folds quewd (the task list) into Home on the desktop rail, and lights Home for it', () => {
-    expect(DESKTOP_MERGED_RAIL_IDS).toEqual(['tasks']);
-    expect(desktopRailSectionOf('tasks')).toBe('home');
-    expect(desktopRailSectionOf('task')).toBe('home');
-    expect(desktopRailSectionOf('explore')).toBe('explore');
-    // The phone keeps quewd its own tab.
+  it('gives the task list its own row, lit for a task too', () => {
     expect(navSectionOf('tasks')).toBe('quew');
+    expect(navSectionOf('task')).toBe('quew');
   });
 
   it('lists each page in one section only', () => {

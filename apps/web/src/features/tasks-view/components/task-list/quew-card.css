@@ -405,8 +405,8 @@
 
 /* A card always names its person and its due date: the narrow-column rule
  * that folds list cells down to icons does not apply inside a card. */
-.quew-card-person .list-property-cell > span:not(.sr-only),
-.quew-card-due .list-property-cell > span:not(.sr-only) {
+.quew-card-person .list-property-cell > span:not(.sr-only, [aria-hidden]),
+.quew-card-due .list-property-cell > span:not(.sr-only, [aria-hidden]) {
   position: static;
   width: auto;
   height: auto;

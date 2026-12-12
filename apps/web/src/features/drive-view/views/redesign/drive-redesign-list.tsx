@@ -1048,7 +1048,7 @@ export function DriveRedesignList(props: { onStartInlineFolder: () => void }) {
         <Show when={rows().length > 0 || isCreatingInlineHere()}>
           <div
             role="row"
-            class="flex h-9 shrink-0 items-center gap-1.5 border-b border-edge-muted bg-panel/70 px-3 text-xs font-medium text-ink-muted select-none"
+            class="flex h-9 shrink-0 items-center gap-1.5 px-3 text-xs font-medium text-ink-muted select-none"
           >
             <Show when={listHasFolders()}>
               <div class="size-4 shrink-0" aria-hidden="true" />

@@ -1,6 +1,14 @@
+import { createScrollTopFade } from '@core/util/createScrollTopFade';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import { Button, type ButtonProps, ComposerSurface, cn } from '@ui';
-import { children, createContext, type JSX, Show, useContext } from 'solid-js';
+import {
+  children,
+  createContext,
+  createSignal,
+  type JSX,
+  Show,
+  useContext,
+} from 'solid-js';
 import { settingsTarget } from './core/settings-target';
 
 /** Detail pages inherit the mobile sheet's header and compact spacing. */
@@ -45,8 +53,11 @@ export function SettingsPage(props: {
   children: JSX.Element;
 }) {
   const inSheet = useContext(SettingsSheetContext);
+  const [page, setPage] = createSignal<HTMLDivElement>();
+  createScrollTopFade(page);
   return (
     <div
+      ref={setPage}
       data-settings-page
       data-drawer-scroll-body={inSheet ? true : undefined}
       class="@container/settings-page h-full min-h-0 overflow-y-auto [overflow-anchor:none] select-children bg-panel"

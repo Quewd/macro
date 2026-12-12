@@ -1,3 +1,4 @@
+import { navigationPanel } from '@app/components/view-shell/navigation-panel';
 import { isAgentsWorkspaceRoute } from '@app/features/agents-view/core/route';
 import { NextMeetingBadgePill } from '@app/features/meetings/components/next-meeting-badge-pill';
 import { unreadLabel } from '@app/features/notifications-inbox/core/inbox-unread';
@@ -13,7 +14,6 @@ import {
 } from '@components/app/app-sidebar/sidebar';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { MenuItem, MenuSeparator } from '@core/component/ContextMenu';
-import { TOKENS } from '@core/hotkey/tokens';
 import { fireAndForget } from '@core/util/fireAndForget';
 import PhoneCallIcon from '@icon/system/fill/phone-call-fill.svg';
 import { Button, cn, Hotkey } from '@ui';
@@ -21,12 +21,8 @@ import { Show } from 'solid-js';
 import { unreadDescription } from '../unread-description';
 import { NavGlyph } from './nav-glyph';
 import { SIDEBAR_NEXT_NAV_ITEMS, type SidebarNextNavItem } from './nav-items';
-import {
-  DESKTOP_MERGED_RAIL_IDS,
-  desktopRailSectionOf,
-  isNavBell,
-  navSectionForRailId,
-} from './nav-map';
+import { isNavBell, navSectionForRailId, navSectionOf } from './nav-map';
+import { QuewdWordmark } from './quewd-icons';
 import { useSidebarPrefs } from './use-sidebar-prefs';
 
 async function returnAfter(cancelled: Promise<unknown>, then: () => void) {
@@ -40,23 +36,25 @@ export type ListNavProps = {
   /** How many unread notifications the section holds, shown in place of the dot. */
   unreadCount?: number;
   activeCall?: boolean;
-  /** A short status pill under the glyph, e.g. `Now` or `12m`. */
+  /** A short status pill at the row's end, e.g. `Now` or `12m`. */
   badge?: string;
   onContextMenuOpenChange?: (open: boolean) => void;
 };
 
+/** A destination's name; the assistant and tasks wear their wordmarks. */
+function RowName(props: { item: SidebarNextNavItem }) {
+  return (
+    <Show when={props.item.wordmark} fallback={props.item.label}>
+      {(word) => <QuewdWordmark word={word()} class="text-[15px]" />}
+    </Show>
+  );
+}
+
 /**
- * A SidebarRail nav button: an icon-only `@ui` Button, plus the behaviour
+ * One destination in the side panel: its icon and name, plus the behaviour
  * behind it — active detection, navigation, shift-click into a new split, the
- * open-in-split context menu.
- *
- * There is no room for a label in a 40px square, so it lives in the tooltip
- * along with the full `g`-leader shortcut. After `g` is pressed, a small
- * badge in the corner shows the destination key, as the legacy sidebar did.
- *
- * Named for the shape it grows into: each nav is expected to expand into a list
- * of its own live items (Email accounts, Chat channels, Drive files). The slot
- * for that is deliberately absent until there is a data source to fill it.
+ * open-in-split context menu. After `g` is pressed, the row's end shows the
+ * destination key.
  */
 export const ListNav = (props: ListNavProps) => {
   const { hideSidebarItem, prefs } = useSidebarPrefs();
@@ -83,8 +81,11 @@ export const ListNav = (props: ListNavProps) => {
       activeContent.type === expected.type && activeContent.id === expected.id
     );
   };
-  // A section's button stays lit on every page the nav map gives it.
+  // A section's row stays lit on every page the nav map gives it, unless its
+  // page says when (Home's is the assistant's thread, not any open chat).
   const isActive = () => {
+    const own = navigationPanel.row(props.item.id)?.isActive;
+    if (own) return own();
     if (isShown()) return true;
     const activeContent = globalSplitManager()?.activeSplit()?.content();
     if (!activeContent) return false;
@@ -96,13 +97,10 @@ export const ListNav = (props: ListNavProps) => {
     // A page with its own button on the rail lights that button instead.
     const ownButton =
       (SIDEBAR_NEXT_NAV_ITEMS.some((item) => item.id === page) &&
-        !prefs().hidden.has(page) &&
-        !DESKTOP_MERGED_RAIL_IDS.includes(page)) ||
+        !prefs().hidden.has(page)) ||
       isNavBell(page);
     return (
-      !ownButton &&
-      section !== undefined &&
-      desktopRailSectionOf(page) === section.id
+      !ownButton && section !== undefined && navSectionOf(page) === section.id
     );
   };
 
@@ -124,7 +122,7 @@ export const ListNav = (props: ListNavProps) => {
       // pane. Cancelling preserves the current entry and split-owned state.
       if (pane) cancelled = router.cancelNavigation(pane);
     }
-    if (!selected || event.shiftKey) {
+    const open = () =>
       navigateToSidebarView({
         viewId: props.item.id,
         params: props.item.params,
@@ -132,7 +130,11 @@ export const ListNav = (props: ListNavProps) => {
         openWithSplit: layout.openWithSplit,
         referredFrom: 'sidebar',
       });
-    } else if (split && !interrupts) {
+    const row = navigationPanel.row(props.item.id);
+    if (event.shiftKey) open();
+    else if (row) row.open();
+    else if (!selected) navigationPanel.openRow(props.item.id, open);
+    else if (split && !interrupts) {
       // A second press on the shown view leaves its open item for its list,
       // as the item's Back does; at the list it changes nothing. A deferred
       // cancel would abort the return, so it goes once the cancel has run.
@@ -169,8 +171,7 @@ export const ListNav = (props: ListNavProps) => {
     <SidebarOpenInSplitMenu
       content={content}
       onOpenChange={props.onContextMenuOpenChange}
-      // The trigger defaults to `w-full h-7`, which clips the round button.
-      triggerClass="size-10"
+      triggerClass="h-(--sidebar-row-height)"
       additionalActions={
         <>
           <MenuSeparator />
@@ -184,15 +185,14 @@ export const ListNav = (props: ListNavProps) => {
       <Button
         aria-label={props.item.label}
         variant="ghost"
-        size="icon-md"
+        size="md"
+        fullWidth
         class={cn(
-          // A bare glyph: hover draws a soft circle behind it; the page you
-          // are on sits on a small raised plate (the rows' plate) with its
-          // icon in Quewd blue, no glow. Rail icons carry no dots.
-          'size-10 cursor-default rounded-full',
+          // The same row as the lists below it: the page you are on sits on
+          // the raised plate, its icon in Quewd blue.
+          'h-(--sidebar-row-height) min-w-0 cursor-default justify-start gap-(--sidebar-label-gap) rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-sm font-normal',
           // Important: the ghost button's own background would win otherwise.
-          isActive() &&
-            'rounded-[var(--radius-control,10px)] row-plate! text-accent!'
+          isActive() ? 'row-plate! text-ink!' : 'hover:row-plate!'
         )}
         aria-description={
           [
@@ -204,13 +204,6 @@ export const ListNav = (props: ListNavProps) => {
             .filter(Boolean)
             .join('. ') || undefined
         }
-        tooltip={{
-          content: t('nav.goTo', { label: props.item.label }),
-          placement: 'right',
-          hotkey: props.item.hotkeyToken
-            ? [TOKENS.sidebar.goToLeader, props.item.hotkeyToken]
-            : undefined,
-        }}
         draggable={false}
         aria-current={isActive() ? 'page' : undefined}
         // An attribute rather than a class-only state, so the styling can be
@@ -230,28 +223,44 @@ export const ListNav = (props: ListNavProps) => {
           icon={props.item.icon}
           iconActive={props.item.iconActive}
           filled={isActive()}
-          class="size-5"
+          class={cn('size-[18px]', isActive() && 'text-accent')}
         />
+        <span class="min-w-0 flex-1 truncate text-left">
+          <RowName item={props.item} />
+        </span>
         <Show when={props.activeCall}>
-          {/* Sits outside the button box: the glyph is inset from the
-              corner, so a badge flush to it lands on the icon. The rail's
-              horizontal padding absorbs the overhang. */}
           <span
             aria-hidden="true"
-            class="pointer-events-none absolute -top-0.5 -right-0.5 flex size-3 items-center justify-center text-accent"
+            class="pointer-events-none flex size-3.5 shrink-0 items-center justify-center text-accent"
           >
             <PhoneCallIcon class="size-full" />
           </span>
         </Show>
         <Show when={!isGoToLeaderActive() && props.badge}>
-          {(badge) => <NextMeetingBadgePill label={badge()} />}
+          {(badge) => (
+            <NextMeetingBadgePill
+              label={badge()}
+              class="static translate-x-0 ring-0"
+            />
+          )}
+        </Show>
+        <Show when={!isGoToLeaderActive() && unreadLabel(props.unreadCount)}>
+          {(count) => (
+            <span
+              aria-hidden="true"
+              data-sidebar-unread-count=""
+              class="pointer-events-none shrink-0 text-xs font-medium tabular-nums text-accent"
+            >
+              {count()}
+            </span>
+          )}
         </Show>
         <Show when={isGoToLeaderActive() && props.item.hotkeyToken}>
           {(token) => (
             <span
               aria-hidden="true"
               data-sidebar-goto-hint
-              class="pointer-events-none absolute right-0.5 bottom-0.5 flex size-4 items-center justify-center overflow-hidden rounded-xs bg-page text-xs"
+              class="pointer-events-none flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-xs bg-page text-xs"
             >
               <span class="flex size-full items-center justify-center rounded-xs border border-accent/30 bg-accent/10 text-accent">
                 <Hotkey token={token()} />

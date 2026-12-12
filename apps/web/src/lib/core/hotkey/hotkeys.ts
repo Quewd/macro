@@ -553,6 +553,18 @@ export function useHotkeyDOMScope(
   return [attachFn, scopeId];
 }
 
+/**
+ * Activates a scope for focus landing in content shown outside that scope's
+ * element (see `HOTKEY_SCOPE_HOST_ATTRIBUTE`), unless a scope of the
+ * content's own has just taken it. Call from a native `focusin` listener.
+ */
+export function activateHostedScope(scopeId: string) {
+  if (scopeActivatedByFocusIn || !hotkeyScopeTree.has(scopeId)) return;
+  window.clearTimeout(focusoutTimoutId);
+  setActiveScope(scopeId);
+  scopeActivatedByFocusIn = true;
+}
+
 export function attachGlobalDOMScope(el: Element) {
   const handleFocusIn = (e: Event) => {
     window.clearTimeout(focusoutTimoutId);

@@ -26,6 +26,8 @@ export function ListHeader(props: {
   children?: JSX.Element;
   /** The row the actions sit in, for a view that makes room when they overflow it. */
   actionsRef?: (element: HTMLDivElement) => void;
+  /** One of the controls is open, so the panel that holds them opens. */
+  controlsOpen?: boolean;
 }) {
   const actions = children(() => props.children);
   return (
@@ -33,7 +35,7 @@ export function ListHeader(props: {
       {/* Reserve title width before actions; padding keeps focus rings unclipped. */}
       <div class="-m-1 min-w-0 flex-initial truncate p-1">{props.title}</div>
       <Show when={actions.toArray().length > 0}>
-        <TitleRowExtrasSlot>
+        <TitleRowExtrasSlot open={props.controlsOpen}>
           <div
             ref={props.actionsRef}
             class="-m-1 flex min-w-0 max-w-full flex-1 items-center justify-end-safe gap-2 overflow-x-auto p-1 [scrollbar-width:none] in-data-title-row-extras-panel:flex-none"

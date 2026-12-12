@@ -22,7 +22,7 @@ export function ActiveFilterChips(props: {
       <div
         role="region"
         aria-label={t('drive.viewOptions')}
-        class="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-edge-muted bg-panel/60 px-4 py-1.5"
+        class="flex shrink-0 flex-wrap items-center gap-1.5 px-4 py-1.5"
       >
         <For each={props.chips}>
           {(chip) => (

@@ -5,6 +5,7 @@ import {
   ViewSidebar,
 } from '@app/components/view-shell';
 import { SIDEBAR_SECTION_DRAG_TYPE } from '@app/components/view-shell/core/section-order';
+import { useInNavigationPanel } from '@app/components/view-shell/view-shell-context';
 import { ConnectorImportSidebar } from '@app/features/connector-import/connector-import';
 import { FavoriteContextMenu } from '@app/features/favorites/FavoriteContextMenu';
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
@@ -421,6 +422,7 @@ export function DriveRedesignSidebarContent(props: {
     return loc.kind === 'tab' && loc.tab === tab;
   };
 
+  const inPanel = useInNavigationPanel();
   const navigateTab = (tab: DriveTab) => {
     setAssetsSideView(undefined);
     state.selectTab(tab);
@@ -618,28 +620,31 @@ export function DriveRedesignSidebarContent(props: {
   return (
     <>
       <ViewSidebar.Nav aria-label={t('viewMenus.driveViews')}>
-        <DriveLocationMenu location={{ kind: 'tab', tab: 'owned' }}>
-          <div
-            ref={(el) => rootDropTarget?.ref(el)}
-            class={cn(
-              'rounded-lg transition-colors',
-              rootDropTarget?.isOver() &&
-                'bg-accent/12 outline-2 -outline-offset-2 outline-accent'
-            )}
-          >
-            <ViewSidebar.Item
-              active={
-                isTabActive('owned') && !state.value().facets.type?.length
-              }
-              onClick={() => navigateTab('owned')}
+        {/* The side panel's Assets row is All; its folders follow. */}
+        <Show when={!inPanel()}>
+          <DriveLocationMenu location={{ kind: 'tab', tab: 'owned' }}>
+            <div
+              ref={(el) => rootDropTarget?.ref(el)}
+              class={cn(
+                'rounded-lg transition-colors',
+                rootDropTarget?.isOver() &&
+                  'bg-accent/12 outline-2 -outline-offset-2 outline-accent'
+              )}
             >
-              <RowIcon>
-                <SquaresFourIcon class="size-4 shrink-0" aria-hidden="true" />
-              </RowIcon>
-              <span class="truncate">{t('drive.sidebarAll')}</span>
-            </ViewSidebar.Item>
-          </div>
-        </DriveLocationMenu>
+              <ViewSidebar.Item
+                active={
+                  isTabActive('owned') && !state.value().facets.type?.length
+                }
+                onClick={() => navigateTab('owned')}
+              >
+                <RowIcon>
+                  <SquaresFourIcon class="size-4 shrink-0" aria-hidden="true" />
+                </RowIcon>
+                <span class="truncate">{t('drive.sidebarAll')}</span>
+              </ViewSidebar.Item>
+            </div>
+          </DriveLocationMenu>
+        </Show>
         <DriveLocationMenu location={{ kind: 'tab', tab: 'recent' }}>
           <ViewSidebar.Item
             active={isTabActive('recent')}

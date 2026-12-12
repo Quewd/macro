@@ -24,11 +24,10 @@ import {
   type NavItemGates,
   type SidebarNextMenuItem,
 } from './nav-items';
+import { isNavBell } from './nav-map';
 
 export type MoreMenuProps = {
   gates: NavItemGates;
-  /** Rail items that don't fit the window's height, listed before hidden ones. */
-  overflowItems: SidebarNextMenuItem[];
 };
 
 function navigateToItem(
@@ -50,9 +49,8 @@ function navigateToItem(
 }
 
 /**
- * The "More" menu button in the sidebar rail, shown below the main nav.
- * Lists rail items that don't fit and hidden items; Qonnect and Qapture sit
- * at the bottom. The icon at the top right opens the Customize sidebar modal.
+ * The side panel's More row, last of its destinations, with a menu beside it.
+ * Lists the hidden destinations; Qonnect and Qapture sit at the bottom. The icon at the top right opens the Customize sidebar modal.
  */
 export function MoreMenu(props: MoreMenuProps) {
   const [customizeSidebarOpen, setCustomizeSidebarOpen] = createSignal(false);
@@ -65,10 +63,9 @@ export function MoreMenu(props: MoreMenuProps) {
     !isDesktopPlatform() && isTabAvailable('Downloads');
   const preloadItem = (item: SidebarNextMenuItem) =>
     layout.preloadContent(sidebarContent(item.id, item.params));
-  const allItems = () => [
-    ...props.overflowItems,
-    ...moreMenuItems(props.gates),
-  ];
+  // The panel lists each section's bell under it, so More leaves it out.
+  const allItems = () =>
+    moreMenuItems(props.gates).filter((item) => !isNavBell(item.id));
   // Qonnect sits at the bottom beside Qapture; the rest list above.
   const menuItems = () => allItems().filter((item) => item.id !== 'calls');
   const bottomItems = () => allItems().filter((item) => item.id === 'calls');
@@ -103,7 +100,7 @@ export function MoreMenu(props: MoreMenuProps) {
   return (
     <>
       <Dropdown
-        placement="right-end"
+        placement="right-start"
         gutter={6}
         open={menuOpen()}
         onOpenChange={setMenuOpen}
@@ -111,13 +108,13 @@ export function MoreMenu(props: MoreMenuProps) {
         <Dropdown.Trigger
           aria-label={t('nav.more')}
           variant="ghost"
-          size="icon-md"
-          class="size-10 shrink-0 cursor-default rounded-full"
-          tooltip={{ content: t('nav.moreOptions'), placement: 'right' }}
+          size="md"
+          class="h-(--sidebar-row-height) w-full cursor-default justify-start gap-(--sidebar-label-gap) rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-sm font-normal hover:row-plate!"
           draggable={false}
           data-sidebar-next-item="more"
         >
-          <DotsThreeIcon class="size-5" />
+          <DotsThreeIcon class="size-[18px] shrink-0" />
+          <span class="truncate">{t('nav.more')}</span>
         </Dropdown.Trigger>
         <Dropdown.Content class="relative min-w-[14rem]">
           <Dropdown.Item

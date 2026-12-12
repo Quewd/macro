@@ -275,7 +275,7 @@ export function SlidesView(props: {
       class="relative flex size-full min-h-0 flex-col bg-panel outline-none"
       data-canvas-slides-view
     >
-      <header class="flex h-12 shrink-0 items-center gap-2 border-b border-edge-muted px-3">
+      <header class="flex h-12 shrink-0 items-center gap-2 px-3">
         <Show when={props.editable}>
           <ButtonGroup variant="secondary" size="sm" aria-label="Add slide">
             <ButtonGroup.Button

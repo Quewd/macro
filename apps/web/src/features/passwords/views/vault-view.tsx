@@ -141,7 +141,7 @@ function ItemPane(props: {
     ].join(' / ');
   return (
     <div class="flex h-full min-h-0 flex-col">
-      <header class="flex h-12 shrink-0 items-center gap-2 border-b border-edge-muted px-3">
+      <header class="flex h-12 shrink-0 items-center gap-2 px-3">
         <DetailBack onBack={props.onBack} />
         <ItemLogo
           name={props.item.name}
@@ -389,7 +389,7 @@ function NewDraftPane(props: {
     <Show when={entry()}>
       {(current) => (
         <div class="flex h-full min-h-0 flex-col">
-          <header class="flex h-12 shrink-0 items-center gap-2 border-b border-edge-muted px-3">
+          <header class="flex h-12 shrink-0 items-center gap-2 px-3">
             <DetailBack onBack={props.onBack} />
             <span class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-edge-muted text-ink-muted">
               <Dynamic

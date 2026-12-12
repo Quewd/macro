@@ -3,6 +3,7 @@ import {
   useViewTabHotkeys,
   ViewSidebar,
 } from '@app/components/view-shell';
+import { useInNavigationPanel } from '@app/components/view-shell/view-shell-context';
 import { runCreateAction } from '@app/features/command/Launcher';
 import { SidebarRoutineSuggestions } from '@app/features/routine-suggestions/routine-suggestions';
 import { SlackImportSidebar } from '@app/features/slack-import/slack-import-sidebar';
@@ -142,10 +143,12 @@ function ExpandedHeader(props: { search: ChannelRailSearch }) {
   const tabOptions = () =>
     rail.threadsEnabled() ? CHANNEL_TABS_WITH_THREADS : CHANNEL_TABS;
   const [tabs, setTabs] = createSignal<HTMLElement>();
+  // The side panel's inbox is one list, with no tabs.
+  const inPanel = useInNavigationPanel();
 
   useViewTabHotkeys<ChannelsTab>({
     scopeId: panel.splitHotkeyScope,
-    enabled: panel.isPanelActive,
+    enabled: () => panel.isPanelActive() && !inPanel(),
     tabs,
     ids: () => tabOptions().map((option) => option.value),
     activeId: rail.tab,
@@ -186,32 +189,36 @@ function ExpandedHeader(props: { search: ChannelRailSearch }) {
         </Show>
         {/* With this column's gap-3: 1rem under New, 1.5rem above the tabs. */}
         <SidebarRoutineSuggestions surface="chat" class="pt-1 pb-3" />
-        <ViewSidebar.Toolbar class={!isTouchDevice() ? 'px-0' : undefined}>
-          <Tabs
-            ref={setTabs}
-            aria-label="Chat sidebar views"
-            fullWidth={!isTouchDevice()}
-            options={tabOptions()}
-            value={rail.tab()}
-            onChange={selectTab}
-          />
-          <Show when={isTouchDevice()}>
-            <ViewSidebar.Control
-              aria-label={
-                props.search.isOpen() ? 'Close search' : 'Search conversations'
-              }
-              aria-pressed={props.search.isOpen()}
-              class={cn(props.search.isOpen() && 'bg-active text-ink')}
-              onClick={() =>
-                props.search.isOpen()
-                  ? props.search.close()
-                  : props.search.open()
-              }
-            >
-              <MagnifyingGlassIcon class="size-3.5" />
-            </ViewSidebar.Control>
-          </Show>
-        </ViewSidebar.Toolbar>
+        <Show when={!inPanel()}>
+          <ViewSidebar.Toolbar class={!isTouchDevice() ? 'px-0' : undefined}>
+            <Tabs
+              ref={setTabs}
+              aria-label="Chat sidebar views"
+              fullWidth={!isTouchDevice()}
+              options={tabOptions()}
+              value={rail.tab()}
+              onChange={selectTab}
+            />
+            <Show when={isTouchDevice()}>
+              <ViewSidebar.Control
+                aria-label={
+                  props.search.isOpen()
+                    ? 'Close search'
+                    : 'Search conversations'
+                }
+                aria-pressed={props.search.isOpen()}
+                class={cn(props.search.isOpen() && 'bg-active text-ink')}
+                onClick={() =>
+                  props.search.isOpen()
+                    ? props.search.close()
+                    : props.search.open()
+                }
+              >
+                <MagnifyingGlassIcon class="size-3.5" />
+              </ViewSidebar.Control>
+            </Show>
+          </ViewSidebar.Toolbar>
+        </Show>
       </ViewSidebar.Primary>
       <Show when={isTouchDevice() && props.search.isOpen()}>
         <div class="px-(--sidebar-content-inset) pt-(--sidebar-gutter)">

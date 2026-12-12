@@ -6,13 +6,10 @@ import type { JSX } from 'solid-js';
 export function InboxListHeader(props: { actions: JSX.Element }) {
   return (
     <header class="flex shrink-0 flex-col">
-      <ViewSidebar.Header>
+      <ViewSidebar.Header actions={props.actions}>
         <div class="flex min-w-0 flex-1 items-center gap-1">
           <ViewSidebar.CloseButton class="shrink-0" />
           <ViewSidebar.Title>{t('nav.notifications')}</ViewSidebar.Title>
-          <div class="ml-auto flex shrink-0 items-center gap-1">
-            {props.actions}
-          </div>
         </div>
       </ViewSidebar.Header>
     </header>

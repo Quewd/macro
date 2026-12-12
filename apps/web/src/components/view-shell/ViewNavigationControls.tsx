@@ -66,6 +66,7 @@ export function ViewSidebarToggle(props: {
     !ws?.aside.isSheet() &&
     !ws?.aside.isOverlay();
   const visible = () =>
+    !ws?.hosted() &&
     !inTitleBar() &&
     !(ws?.collectionLayout() && pane === 'detail') &&
     ws?.aside.canCollapse() &&
@@ -208,7 +209,7 @@ function SidebarNavigationControls(props: { size?: 'icon-xs' | 'icon-md' }) {
     <Show
       when={
         !(ws?.collectionLayout() && pane === 'detail') &&
-        (ws?.aside.isCollapsed() || ws?.aside.isOverlay())
+        (ws?.hosted() || ws?.aside.isCollapsed() || ws?.aside.isOverlay())
       }
     >
       <SplitPanel.ControlGroup

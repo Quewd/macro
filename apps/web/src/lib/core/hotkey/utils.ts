@@ -614,17 +614,35 @@ export function getScopeElement(scopeId: string): Element | null {
 }
 
 // Returns the id of the closest parent scope, or 'global' if no parent scope is found.
+/**
+ * Marks content shown outside its scope's element (a page's navigation in the
+ * window's panel), with that scope's id as the value.
+ */
+export const HOTKEY_SCOPE_HOST_ATTRIBUTE = 'data-hotkey-scope-host';
+
 export function findClosestParentScopeId(element: Element | null | undefined) {
   if (!element) return 'global';
   const parentElement = element.parentElement;
   if (!parentElement) return 'global';
-  const closestParent = parentElement.closest('[data-hotkey-scope]');
+  const closestParent = parentElement.closest(
+    `[data-hotkey-scope], [${HOTKEY_SCOPE_HOST_ATTRIBUTE}]`
+  );
   if (!closestParent) return 'global';
-  return closestParent.getAttribute('data-hotkey-scope') ?? 'global';
+  return (
+    closestParent.getAttribute('data-hotkey-scope') ??
+    closestParent.getAttribute(HOTKEY_SCOPE_HOST_ATTRIBUTE) ??
+    'global'
+  );
 }
 
 export function findClosestParentScopeElement(element: Element) {
-  return element.parentElement?.closest('[data-hotkey-scope]');
+  const closest = element.parentElement?.closest(
+    `[data-hotkey-scope], [${HOTKEY_SCOPE_HOST_ATTRIBUTE}]`
+  );
+  const hosted = closest?.getAttribute(HOTKEY_SCOPE_HOST_ATTRIBUTE);
+  return hosted
+    ? document.querySelector(`[data-hotkey-scope="${hosted}"]`)
+    : closest;
 }
 
 /**

@@ -5,9 +5,10 @@ import PlusIcon from '@icon/system/regular/plus.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, type ButtonProps, cn } from '@ui';
 import { createSignal, Show, splitProps } from 'solid-js';
+import { useInNavigationPanel } from './view-shell-context';
 
 /**
- * The navigation's New (Eric 2026-12-10): a matte black rounded rectangle
+ * The navigation's New: a matte black rounded rectangle
  * about half the sidebar wide, left-aligned, with a fat + (Google Drive's
  * "+ New"). Shared by the touch sidebar's New (`SidebarCreateButton`).
  */
@@ -51,6 +52,7 @@ export function ViewCreateButton(
     'tooltip',
   ]);
   const sidebar = () => local.presentation === 'sidebar';
+  const inPanel = useInNavigationPanel();
   const label = () => local['aria-label'] ?? t('create.new');
   const [labelElement, setLabelElement] = createSignal<HTMLSpanElement>();
   const labelSize = createElementSize(labelElement);
@@ -90,49 +92,52 @@ export function ViewCreateButton(
     return others;
   };
 
+  // The window's panel has the one New, above every page's navigation.
   return (
-    <Button
-      {...(sidebar() ? sidebarRest() : rest)}
-      onClick={
-        sidebar()
-          ? () => fireAndForget(openCreatePalette(), 'view-sidebar-new')
-          : (rest.onClick as ButtonProps['onClick'])
-      }
-      aria-haspopup={sidebar() ? 'dialog' : rest['aria-haspopup']}
-      // The navigation's New is the matte black button with a fat +, as
-      // Drive's "+ New"; views keep the primary New in their title rows.
-      variant={sidebar() ? 'secondary' : 'primary'}
-      size={local.iconOnly ? 'icon-md' : 'md'}
-      aria-label={label()}
-      tooltip={tooltip()}
-      class={cn(
-        sidebar() && SIDEBAR_NEW_BUTTON_CLASS,
-        !sidebar() &&
-          local.iconOnly === undefined &&
-          !local.menu &&
-          '@max-[600px]/split-header:w-8 @max-[600px]/split-header:px-0',
-        local.class
-      )}
-    >
-      <Show when={sidebar()} fallback={<PlusIcon class="size-4" />}>
-        <SidebarNewIcon />
-      </Show>
-      <Show when={!local.iconOnly}>
-        <span
-          ref={setLabelElement}
-          class={cn(
-            'truncate',
-            !sidebar() &&
-              local.iconOnly === undefined &&
-              '@max-[600px]/split-header:hidden'
-          )}
-        >
-          {t('create.new')}
-        </span>
-      </Show>
-      <Show when={local.menu && !local.iconOnly && !sidebar()}>
-        <CaretDownIcon class="size-3" />
-      </Show>
-    </Button>
+    <Show when={!(sidebar() && inPanel())}>
+      <Button
+        {...(sidebar() ? sidebarRest() : rest)}
+        onClick={
+          sidebar()
+            ? () => fireAndForget(openCreatePalette(), 'view-sidebar-new')
+            : (rest.onClick as ButtonProps['onClick'])
+        }
+        aria-haspopup={sidebar() ? 'dialog' : rest['aria-haspopup']}
+        // The navigation's New is the matte black button with a fat +, as
+        // Drive's "+ New"; views keep the primary New in their title rows.
+        variant={sidebar() ? 'secondary' : 'primary'}
+        size={local.iconOnly ? 'icon-md' : 'md'}
+        aria-label={label()}
+        tooltip={tooltip()}
+        class={cn(
+          sidebar() && SIDEBAR_NEW_BUTTON_CLASS,
+          !sidebar() &&
+            local.iconOnly === undefined &&
+            !local.menu &&
+            '@max-[600px]/split-header:w-8 @max-[600px]/split-header:px-0',
+          local.class
+        )}
+      >
+        <Show when={sidebar()} fallback={<PlusIcon class="size-4" />}>
+          <SidebarNewIcon />
+        </Show>
+        <Show when={!local.iconOnly}>
+          <span
+            ref={setLabelElement}
+            class={cn(
+              'truncate',
+              !sidebar() &&
+                local.iconOnly === undefined &&
+                '@max-[600px]/split-header:hidden'
+            )}
+          >
+            {t('create.new')}
+          </span>
+        </Show>
+        <Show when={local.menu && !local.iconOnly && !sidebar()}>
+          <CaretDownIcon class="size-3" />
+        </Show>
+      </Button>
+    </Show>
   );
 }

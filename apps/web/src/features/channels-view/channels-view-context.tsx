@@ -1,4 +1,5 @@
 import { useViewShell } from '@app/components/view-shell';
+import { useNavigationPanelHost } from '@app/components/view-shell/navigation-panel';
 import {
   type ChannelPreviewSelection,
   channelIdForPreviewNavigation,
@@ -144,6 +145,7 @@ export const [ChannelsViewProvider, useChannelsView] =
     (props) => {
       const panel = useSplitPanelOrThrow();
       const shell = useViewShell();
+      const hosted = useNavigationPanelHost();
       const userId = useUserId();
       const navigate = useNavigate();
       const params = useRouteParams(channelDetailRoute);
@@ -297,6 +299,8 @@ export const [ChannelsViewProvider, useChannelsView] =
         sectionsLoading: () => sectionsFlag().loading,
         threadsEnabled,
         tab: () => {
+          // The side panel lists people's messages, newest first.
+          if (hosted()) return 'recents';
           if (sectionsEnabled()) return 'browse';
           return state.tab === 'threads' && !threadsEnabled()
             ? 'browse'

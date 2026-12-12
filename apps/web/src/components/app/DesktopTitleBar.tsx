@@ -10,7 +10,7 @@ import NotePencilIcon from '@icon/system/regular/note-pencil.svg';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { Button } from '@ui';
 import { createEffect, createSignal, on, onCleanup, Show } from 'solid-js';
-import { splitAside } from '../view-shell/split-aside-registry';
+import { navigationPanel } from '../view-shell/navigation-panel';
 import {
   QuewdBackIcon,
   QuewdForwardIcon,
@@ -26,85 +26,26 @@ import {
 } from './title-bar-layout';
 import { type FullscreenSource, watchFullscreen } from './window-fullscreen';
 
-/** How long the controls follow the navigation's edge after it opens or closes (its motion is 140ms). */
-const NAV_MOTION_FOLLOW_MS = 400;
-
 export function DesktopTitleBar(props: {
   /** The window to follow into full screen; the app's own by default. */
   fullscreen?: FullscreenSource;
 }) {
   const activeSplit = () => globalSplitManager()?.activeSplit();
-  const firstAside = () => splitAside(globalSplitManager()?.splits().at(0)?.id);
-  // Where the navigation ends: the controls span the rail and navigation.
+  // Where the navigation ends: the controls span the side panel.
   const [navEdge, setNavEdge] = createSignal(0);
   createEffect(
-    on(
-      () => globalSplitManager()?.splits().at(0)?.id,
-      (firstId) => {
-        const navigation = () =>
-          document.querySelector(
-            `[data-split-id="${firstId}"] [data-view-shell-aside]`
-          ) ?? document.querySelector('[data-ui="sidebar-rail"]');
-        // The navigation's panel is what opens and closes (its width is
-        // animated, the navigation inside keeps its own): follow its edge
-        // line every frame. A closed navigation has no width: the page then
-        // starts at the split's own edge.
-        const edgeOf = (element: Element | null | undefined) =>
-          element?.closest('[data-resize-panel]') ?? element;
-        const measure = () => {
-          const aside = edgeOf(navigation())?.getBoundingClientRect();
-          const split = document
-            .querySelector(`[data-split-id="${firstId}"]`)
-            ?.getBoundingClientRect();
-          setNavEdge(aside?.width ? aside.right : (split?.left ?? 0));
-        };
-        const resize = new ResizeObserver(measure);
-        // The split swaps its navigation as it changes view: follow the
-        // current one.
-        let observed: Element | null = null;
-        const follow = () => {
-          const element = edgeOf(navigation()) ?? null;
-          if (element !== observed) {
-            if (observed) resize.unobserve(observed);
-            if (element) resize.observe(element);
-            observed = element;
-          }
-          measure();
-        };
-        const swaps = new MutationObserver(follow);
-        const frame = requestAnimationFrame(() => {
-          resize.observe(document.body);
-          const split = document.querySelector(`[data-split-id="${firstId}"]`);
-          if (split) swaps.observe(split, { childList: true, subtree: true });
-          follow();
-        });
-        // Opening or closing animates the panel's width: measure every
-        // frame until it settles, so the controls move with the line.
-        let follower = 0;
-        createEffect(
-          on(
-            () => firstAside()?.isCollapsed(),
-            () => {
-              cancelAnimationFrame(follower);
-              const until = performance.now() + NAV_MOTION_FOLLOW_MS;
-              const step = () => {
-                measure();
-                if (performance.now() < until)
-                  follower = requestAnimationFrame(step);
-              };
-              follower = requestAnimationFrame(step);
-            },
-            { defer: true }
-          )
-        );
-        onCleanup(() => {
-          cancelAnimationFrame(frame);
-          cancelAnimationFrame(follower);
-          resize.disconnect();
-          swaps.disconnect();
-        });
+    on(navigationPanel.element, (panel) => {
+      if (!panel) {
+        setNavEdge(0);
+        return;
       }
-    )
+      // The panel's width is animated: its own resizes follow the motion.
+      const measure = () => setNavEdge(panel.getBoundingClientRect().right);
+      const resize = new ResizeObserver(measure);
+      resize.observe(panel);
+      measure();
+      onCleanup(() => resize.disconnect());
+    })
   );
 
   // Full screen hides the traffic lights: the controls move to the edge.
@@ -116,13 +57,14 @@ export function DesktopTitleBar(props: {
       setLightsShown(!fullscreen)
     );
   const controlsStart = () => titleBarControlsStart(lightsShown());
+  const toggleLabel = () =>
+    navigationPanel.isOpen()
+      ? t('nav.hideNavigation')
+      : t('nav.showNavigation');
 
-  // New shows only while the side panel is closed (Eric: "SHOW ONLY WHEN
-  // THE SIDE PANEL IS CLOSED"); a page with no panel keeps it.
-  const newShown = () => {
-    const aside = firstAside();
-    return !aside?.canCollapse() || aside.isCollapsed();
-  };
+  // New shows only while the side panel, which has its own, is closed.
+  const newShown = () =>
+    !navigationPanel.isMounted() || !navigationPanel.isOpen();
 
   // Back, Forward and New end at the open navigation's edge line and slide
   // back beside the toggle as it closes, frame by frame with the panel.
@@ -130,28 +72,25 @@ export function DesktopTitleBar(props: {
   let history: HTMLDivElement | undefined;
   const [historyOffset, setHistoryOffset] = createSignal(0);
   createEffect(
-    on(
-      [navEdge, controlsStart, () => firstAside()?.canCollapse(), newShown],
-      () => {
-        const group = history;
-        if (!group) return;
-        const start =
-          group.getBoundingClientRect().left -
-          (Number.parseFloat(group.style.marginLeft) || 0);
-        setHistoryOffset(
-          navControlsOffset({
-            start,
-            width: group.offsetWidth,
-            edge: navEdge(),
-          })
-        );
-      }
-    )
+    on([navEdge, controlsStart, navigationPanel.isMounted, newShown], () => {
+      const group = history;
+      if (!group) return;
+      const start =
+        group.getBoundingClientRect().left -
+        (Number.parseFloat(group.style.marginLeft) || 0);
+      setHistoryOffset(
+        navControlsOffset({
+          start,
+          width: group.offsetWidth,
+          edge: navEdge(),
+        })
+      );
+    })
   );
 
   // Pages read where the controls end so their title starts past them.
   createEffect(
-    on([controlsStart, () => firstAside()?.canCollapse()], () => {
+    on([controlsStart, navigationPanel.isMounted], () => {
       const group = controls;
       if (!group) return;
       const publish = () =>
@@ -164,12 +103,12 @@ export function DesktopTitleBar(props: {
   );
   onCleanup(() => setTitleBarControlsEnd(0));
 
-  // The row spans the rail and an open navigation, so all of it drags.
+  // The row spans an open side panel, so all of it drags.
   const width = () => Math.max(navEdge(), titleBarControlsEnd() + 8);
 
   return (
-    // No bar: one 44px row floats over the top of the rail and navigation,
-    // which start below it. The traffic lights (`trafficLightPosition`
+    // No bar: one 44px row floats over the top of the side panel,
+    // which starts below it. The traffic lights (`trafficLightPosition`
     // x 16, y 24) centre about 22px down, as do the controls after them:
     // the navigation toggle, Back, Forward and New, evenly spaced (Codex).
     <div
@@ -188,29 +127,21 @@ export function DesktopTitleBar(props: {
         data-title-bar-controls
         class="flex items-center gap-px"
       >
-        {/* The first split's navigation toggle sits beside the window buttons. */}
-        <Show when={firstAside()?.canCollapse() && firstAside()}>
-          {(aside) => {
-            const label = () =>
-              aside().isCollapsed()
-                ? t('nav.showNavigation')
-                : t('nav.hideNavigation');
-            return (
-              <Button
-                aria-label={label()}
-                tooltip={{
-                  content: label(),
-                  hotkey: TOKENS.workspace.toggleNavigation,
-                }}
-                variant="ghost"
-                size="icon-sm"
-                data-title-bar-sidebar-toggle=""
-                onClick={() => aside().toggle()}
-              >
-                <QuewdPanelIcon class="size-[18px]" />
-              </Button>
-            );
-          }}
+        {/* The side panel's toggle sits beside the window buttons. */}
+        <Show when={navigationPanel.isMounted()}>
+          <Button
+            aria-label={toggleLabel()}
+            tooltip={{
+              content: toggleLabel(),
+              hotkey: TOKENS.workspace.toggleNavigation,
+            }}
+            variant="ghost"
+            size="icon-sm"
+            data-title-bar-sidebar-toggle=""
+            onClick={navigationPanel.toggle}
+          >
+            <QuewdPanelIcon class="size-[18px]" />
+          </Button>
         </Show>
         {/* Back and Forward: at the navigation's edge line while it is
             open, beside the toggle once it closes; New joins them closed. */}

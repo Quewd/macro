@@ -1010,7 +1010,7 @@ export function ChannelsRail(props: ChannelsRailProps) {
     scrollToIndex: (index, options) => {
       const row = list.items.at(index);
       if (!row) return;
-      if (sectionsEnabled() && !props.searchOpen) {
+      if (sectionsEnabled() && !props.searchOpen && tab() === 'browse') {
         browseScrollHandle()?.scrollToIndex(index, options);
         return;
       }
@@ -1214,7 +1214,7 @@ export function ChannelsRail(props: ChannelsRailProps) {
 
           let scope: ChannelsSourceScope | undefined;
 
-          if (sectionsEnabled()) {
+          if (sectionsEnabled() && tab() === 'browse') {
             scope = getChannelRailPaginationScope(
               row,
               visibleRows(),

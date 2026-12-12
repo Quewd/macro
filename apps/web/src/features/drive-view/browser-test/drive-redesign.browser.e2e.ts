@@ -454,7 +454,8 @@ test('desktop filter bar surfaces Ask AI, sort header affordances, Modified, and
     page.getByRole('columnheader', { name: 'Name' })
   ).toHaveAttribute('aria-sort', 'ascending');
 
-  // Second filter row exposes Ask AI and quick-filter pills.
+  // Ask AI and the filters are in the title row's page controls.
+  await page.locator('[data-title-row-extras]').click();
   const filterBar = page.getByTestId('drive-filter-bar');
   await expect(filterBar).toBeVisible();
   await page.getByTestId('drive-ask-ai').click();

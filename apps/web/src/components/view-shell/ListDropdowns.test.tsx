@@ -1101,3 +1101,16 @@ it('clears the opener when the filter menu leaves', () => {
   setShown(false);
   expect(opener.open()).toBeUndefined();
 });
+
+it('builds a custom trigger only inside its menu', () => {
+  render(() => (
+    <ListFilterDropdown
+      label="Filter"
+      customTrigger={<Dropdown.Trigger aria-label="Filter home" />}
+      groups={[]}
+      isSelected={() => false}
+      onSelectionChange={() => {}}
+    />
+  ));
+  expect(screen.getByRole('button', { name: 'Filter home' })).toBeTruthy();
+});

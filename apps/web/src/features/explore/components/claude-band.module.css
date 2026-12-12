@@ -1,6 +1,6 @@
 /* The Claude band: quewd.com's assistant band (a near-black band lit from the top, a
    brushed-metal headline, one and a quarter rows of video tiles), with the blue glow
-   of Eric's Explore design at its top and bottom. */
+   of the Explore design at its top and bottom. */
 .band {
 	--ab-ground: #08090b;
 	--ab-cyan: var(--quewd-brand-cyan, #19c2ff);

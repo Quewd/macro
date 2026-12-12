@@ -5,10 +5,10 @@ import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
+import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useHasPaidAccess } from '@core/auth';
 import { useLogout } from '@core/auth/logout';
 import { UserIcon } from '@core/component/UserIcon';
-import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useEmail, useUserId } from '@core/context/user';
 import { TOKENS } from '@core/hotkey/tokens';
@@ -152,7 +152,7 @@ function useProfileActions() {
 }
 
 /**
- * The rail's bottom-left account button: the person's photo. It opens the
+ * The panel's bottom-left account button: the person's photo and name. It opens the
  * account menu above it (ChatGPT's): who is signed in and their plan (opens
  * Billing), Upgrade plan on Free, Settings, Help with the ways to reach
  * support, and Log out.
@@ -164,7 +164,7 @@ export function ProfileMenuButton() {
   const tier = usePlanTier();
 
   return (
-    <Dropdown placement="right-end" gutter={6}>
+    <Dropdown placement="top-start" gutter={6}>
       <Dropdown.Trigger
         aria-label={t('nav.profile')}
         aria-description={
@@ -173,16 +173,18 @@ export function ProfileMenuButton() {
             : undefined
         }
         variant="ghost"
-        size="icon-md"
+        size="md"
         class={cn(
-          'size-10 shrink-0 cursor-default rounded-full',
+          'h-10 max-w-full min-w-0 cursor-default justify-start gap-2.5 rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-sm',
           isSettingsActive() && 'text-ink'
         )}
-        tooltip={{ content: t('nav.profile'), placement: 'right' }}
         draggable={false}
         data-sidebar-next-item="profile"
       >
         <Avatar class="size-7" />
+        <span class="truncate text-ink" data-profile-name="">
+          {account.shortName()}
+        </span>
       </Dropdown.Trigger>
       <Dropdown.Content class="min-w-64" data-profile-menu="">
         <Dropdown.Group>

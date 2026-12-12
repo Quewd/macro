@@ -51,6 +51,8 @@ export type SidebarNextNavItem = Omit<SidebarItem, 'hotkeyToken'> & {
   icon: NavIcon;
   /** Matching active variant of `icon`, shown while the view is active. */
   iconActive: NavIcon;
+  /** Drawn in place of the label in the side panel. */
+  wordmark?: 'iQ' | 'quewd';
 };
 
 /** More-menu destinations do not require an active icon or keyboard shortcut. */

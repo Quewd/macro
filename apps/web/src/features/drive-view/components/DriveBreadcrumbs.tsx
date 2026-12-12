@@ -2,7 +2,6 @@ import {
   ViewBreadcrumbs,
   type ViewBreadcrumbsOutletProps,
   type ViewBreadcrumbsSeparatorState,
-  ViewSwitchTrigger,
 } from '@app/components/view-shell';
 import type { FileOperation } from '@components/app/split-layout/components/SplitFileMenu';
 import { SplitFileMenu } from '@components/app/split-layout/components/SplitFileMenu';
@@ -110,20 +109,13 @@ export function DriveLocationBreadcrumbItems(props: {
                     </ViewBreadcrumbs.Button>
                   }
                 >
-                  {/* The top-level location switches views; folders keep their menu. */}
-                  <ViewSwitchTrigger
-                    fallback={
-                      <ViewBreadcrumbs.Button
-                        class="max-w-48"
-                        isActive
-                        tooltip={entry.label}
-                      >
-                        <span class="truncate">{entry.label}</span>
-                      </ViewBreadcrumbs.Button>
-                    }
+                  <ViewBreadcrumbs.Button
+                    class="max-w-48"
+                    isActive
+                    tooltip={entry.label}
                   >
-                    {entry.label}
-                  </ViewSwitchTrigger>
+                    <span class="truncate">{entry.label}</span>
+                  </ViewBreadcrumbs.Button>
                 </Show>
                 <Show when={item.isActive() ? folder() : undefined}>
                   {(activeFolder) => (

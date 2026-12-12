@@ -55,7 +55,6 @@ vi.mock('@app/components/view-shell', () => {
     useViewControlHotkeys: () => {},
     useViewTabHotkeys: () => {},
     ViewBreadcrumbs: {},
-    ViewSwitchTrigger: Pass,
     ViewSidebar: {
       Section: Pass,
       SectionHeader: Pass,

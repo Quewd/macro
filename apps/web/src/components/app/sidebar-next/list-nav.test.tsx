@@ -29,6 +29,12 @@ const mocks = vi.hoisted(() => ({
   goToLeaderActive: (): boolean => false,
 }));
 
+vi.mock('@app/components/view-shell/navigation-panel', () => ({
+  navigationPanel: {
+    row: () => undefined,
+    openRow: (_id: string, navigate: () => void) => navigate(),
+  },
+}));
 vi.mock('@app/lib/analytics/analytics-context', () => ({
   useAnalytics: () => ({ track: vi.fn() }),
 }));

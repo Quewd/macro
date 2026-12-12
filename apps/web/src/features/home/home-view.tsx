@@ -1,4 +1,8 @@
 import { useViewShell } from '@app/components/view-shell';
+import {
+  useNavigationPanelHost,
+  useNavigationRow,
+} from '@app/components/view-shell/navigation-panel';
 import { SidebarCreateHeader } from '@app/components/view-shell/SidebarCreateButton';
 import { useInlinePreviewLayout } from '@app/components/view-shell/use-inline-preview-layout';
 import { calendarSearch } from '@app/features/calendar-view/calendar-url';
@@ -23,6 +27,7 @@ import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component
 import { useUserId } from '@core/context/user';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { lazyNamed } from '@core/util/lazyNamed';
 import { ListEntityMetadataQueryProvider } from '@entity';
 import { createEffect, onMount, Show } from 'solid-js';
@@ -85,6 +90,7 @@ function HomeListPane(props: {
 }) {
   const layout = useSplitLayout();
   const shell = useViewShell();
+  const hosted = useNavigationPanelHost();
   const showContent = () => {
     if (shell.aside.isOverlay()) shell.aside.collapse();
   };
@@ -107,21 +113,24 @@ function HomeListPane(props: {
         <TraceFlow name="home.list">
           <HomeList
             pinned={
-              <HomePinnedNav
-                agentActive={props.qActive}
-                onOpenAgent={() => {
-                  props.onOpenQ();
-                  showContent();
-                }}
-                onOpenTasks={() =>
-                  navigateToSidebarView({
-                    viewId: 'tasks',
-                    shiftKey: false,
-                    openWithSplit: layout.openWithSplit,
-                    referredFrom: 'sidebar',
-                  })
-                }
-              />
+              // The side panel lists both above this list.
+              <Show when={!hosted()}>
+                <HomePinnedNav
+                  agentActive={props.qActive}
+                  onOpenAgent={() => {
+                    props.onOpenQ();
+                    showContent();
+                  }}
+                  onOpenTasks={() =>
+                    navigateToSidebarView({
+                      viewId: 'tasks',
+                      shiftKey: false,
+                      openWithSplit: layout.openWithSplit,
+                      referredFrom: 'sidebar',
+                    })
+                  }
+                />
+              </Show>
             }
             hasPreview={props.hasPreview}
             onPreviewEntityChange={props.onPreviewEntityChange}
@@ -156,6 +165,14 @@ function HomeViewRoot() {
   });
   const qActive = () => isQThread(userId(), previewTarget()?.blockId);
   registerHomeNewChat(panel.handle.id, newChat);
+  // The side panel's first row is the assistant, not Home's idle page.
+  useNavigationRow('home', {
+    open: () => {
+      panel.handle.activate();
+      fireAndForget(openQ(), 'home-open-assistant');
+    },
+    isActive: qActive,
+  });
   const onPreviewEntityChange = (
     entity: PreviewSelection | undefined,
     options?: HomePreviewOptions

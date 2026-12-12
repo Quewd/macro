@@ -226,3 +226,18 @@ header do. The newest registration in the split that answers wins, so a nested
 shell or skeleton with nothing open defers to the view around it. Inline
 previews register nothing. A press that interrupts a pending navigation only
 cancels it.
+
+## The window's side panel
+
+On desktop the window has one side panel (`components/app/sidebar-next/side-panel.tsx`,
+state in `navigation-panel.ts`): the page menu, New, the destinations, More, the
+open page's own navigation, then the person and their usage.
+
+- `ViewShell.Aside` of the first split renders into the panel's slot ("hosted");
+  other splits, inline previews, and touch keep their own aside. Read
+  `useNavigationPanelHost()` (a page) or `useInNavigationPanel()` (inside an aside).
+- A page with no aside gets Pinned and Recents there (`panel-recents.tsx`).
+- Only the person opens or closes the panel; a page never does.
+- `ViewSidebar.Header` contributes its `actions` beside the panel's search and
+  draws no title; put list controls in `actions`, not in its children.
+- Title rows have no line under them: their scrollers use `createScrollTopFade`.

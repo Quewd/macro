@@ -58,7 +58,11 @@ export default {
   openInCurrentSplit: 'Open in current split',
   contentAlreadyOpen: 'Content already open',
 
-  // Rail buttons
+  // Side panel
+  main: 'Main',
+  composerMode: 'Mode',
+  composerChat: 'Chat',
+  composerCode: 'Code',
   hideFromSidebar: 'Hide from sidebar',
   unreadItems: 'Unread items',
   unreadNotifications: {

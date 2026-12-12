@@ -108,7 +108,7 @@ function TrafficLights() {
 function Rail() {
   return (
     <div
-      data-ui="sidebar-rail"
+      data-ui="side-panel"
       class="flex h-full w-14 shrink-0 flex-col items-center gap-1 bg-page px-2 pb-3"
       style={{ 'padding-top': `${Number(search.get('rail') ?? 44) + 8}px` }}
     >

@@ -11,7 +11,7 @@ import { mergeRefs } from '@solid-primitives/refs';
 import { useDragDropContext } from '@thisbeyond/solid-dnd';
 import { Button, type ButtonProps, cn } from '@ui';
 import { CollapseTransition } from '@ui/components/CollapseTransition';
-import type { Component, JSX } from 'solid-js';
+import type { JSX } from 'solid-js';
 import {
   createContext,
   createSignal,
@@ -19,13 +19,14 @@ import {
   splitProps,
   useContext,
 } from 'solid-js';
-import { Dynamic } from 'solid-js/web';
+import { Dynamic, Portal } from 'solid-js/web';
 import {
   QuewdFilterIcon,
   QuewdSearchIcon,
 } from '../app/sidebar-next/quewd-icons';
 import { useChosenDestination } from './chosen-destination';
 import { useListSearchKeys } from './list-search-keys';
+import { navigationPanel } from './navigation-panel';
 import { SearchBar } from './SearchBar';
 import { SidebarSection } from './SidebarSection';
 import { SidebarSectionHeader } from './SidebarSectionHeader';
@@ -35,7 +36,7 @@ import {
   ViewSidebarToggle,
 } from './ViewNavigationControls';
 import { useViewFilterOpener } from './view-filter-opener';
-import { ViewShellContext } from './view-shell-context';
+import { useInNavigationPanel, ViewShellContext } from './view-shell-context';
 
 const SidebarViewContext = createContext<{ view: () => string | undefined }>();
 
@@ -97,6 +98,7 @@ function Header(
     'collapseControl',
   ]);
   const ws = useContext(ViewShellContext);
+  const inPanel = useInNavigationPanel();
   // A sidebar docked beside touch content is that view's list, as on a phone,
   // which has no header; sheets and overlays keep theirs.
   const dockedOnTouch = () =>
@@ -138,56 +140,79 @@ function Header(
       },
     });
   }
+  // Without its own controls, the header offers the page's filter and the
+  // search palette, on this page.
+  const ListControls = () => (
+    <>
+      {local.actions}
+      <Show when={!isTouchDevice() && !local.actions && pageFilter?.()}>
+        {(open) => (
+          <Control
+            aria-label={t('viewMenus.filterList')}
+            data-view-sidebar-filter=""
+            onClick={() => open()()}
+          >
+            <QuewdFilterIcon class="size-4" />
+          </Control>
+        )}
+      </Show>
+    </>
+  );
+  // The window's panel has the title and search: only the list's controls
+  // join them there.
+  const PanelActions = () => (
+    <Show when={navigationPanel.actions()}>
+      {(mount) => (
+        <Portal
+          mount={mount()}
+          ref={(element) => {
+            element.className = 'flex items-center gap-1 empty:hidden';
+          }}
+        >
+          <ListControls />
+        </Portal>
+      )}
+    </Show>
+  );
   return (
     <Show
       when={!dockedOnTouch()}
       fallback={<div aria-hidden="true" class="h-(--safe-top) shrink-0" />}
     >
-      <SplitHeaderContextMenu>
-        <div
-          {...rest}
-          class={cn(
-            'flex h-12 min-w-0 shrink-0 items-center justify-between gap-3 py-3 pl-(--sidebar-content-inset) pr-(--sidebar-header-action-inset) touch:h-[calc(var(--safe-top,0px)+3rem)] touch:pb-0 touch:pt-(--safe-top) [&_[data-split-panel-close]]:ml-(--sidebar-control-overhang)',
-            local.class
-          )}
-          data-view-sidebar-header=""
-        >
-          <div class="min-w-0 flex-1">{local.children}</div>
-          <div class="ml-auto flex shrink-0 items-center gap-1">
-            {local.actions}
-            {/* Without its own controls, the header offers the page's
-                filter and the search palette, on this page. */}
-            <Show when={!isTouchDevice() && !local.actions && pageFilter?.()}>
-              {(open) => (
+      <Show when={!inPanel()} fallback={<PanelActions />}>
+        <SplitHeaderContextMenu>
+          <div
+            {...rest}
+            class={cn(
+              'flex h-12 min-w-0 shrink-0 items-center justify-between gap-3 py-3 pl-(--sidebar-content-inset) pr-(--sidebar-header-action-inset) touch:h-[calc(var(--safe-top,0px)+3rem)] touch:pb-0 touch:pt-(--safe-top) [&_[data-split-panel-close]]:ml-(--sidebar-control-overhang)',
+              local.class
+            )}
+            data-view-sidebar-header=""
+          >
+            <div class="min-w-0 flex-1">{local.children}</div>
+            <div class="ml-auto flex shrink-0 items-center gap-1">
+              <ListControls />
+              <Show when={!isTouchDevice()}>
                 <Control
-                  aria-label={t('viewMenus.filterList')}
-                  data-view-sidebar-filter=""
-                  onClick={() => open()()}
+                  ref={searchButton}
+                  aria-label={t('nav.search')}
+                  tooltip={{
+                    content: t('nav.search'),
+                    hotkey: TOKENS.global.commandMenu,
+                  }}
+                  data-view-sidebar-search=""
+                  onClick={() =>
+                    fireAndForget(openSearchPalette(), 'view-sidebar-search')
+                  }
                 >
-                  <QuewdFilterIcon class="size-4" />
+                  <QuewdSearchIcon class="size-4" />
                 </Control>
-              )}
-            </Show>
-            <Show when={!isTouchDevice()}>
-              <Control
-                ref={searchButton}
-                aria-label={t('nav.search')}
-                tooltip={{
-                  content: t('nav.search'),
-                  hotkey: TOKENS.global.commandMenu,
-                }}
-                data-view-sidebar-search=""
-                onClick={() =>
-                  fireAndForget(openSearchPalette(), 'view-sidebar-search')
-                }
-              >
-                <QuewdSearchIcon class="size-4" />
-              </Control>
-            </Show>
-            {local.collapseControl ?? <ViewSidebarToggle action="collapse" />}
+              </Show>
+              {local.collapseControl ?? <ViewSidebarToggle action="collapse" />}
+            </div>
           </div>
-        </div>
-      </SplitHeaderContextMenu>
+        </SplitHeaderContextMenu>
+      </Show>
       <Show when={!isTouchDevice() && searchOpen()}>
         <div
           ref={searchArea}
@@ -255,32 +280,9 @@ function Search(props: {
   );
 }
 
-export type ViewSwitcherProps = {
-  /** The view or section name; clicking it opens the menu. */
-  children: JSX.Element;
-  /** Shown beside navigation titles; collapsed headers show the name only. */
-  caret?: boolean;
-  /** Rendered instead where the menu is unavailable (touch, popovers). */
-  fallback?: JSX.Element;
-};
-
-/**
- * The app's view switcher. The app chrome supplies it so this shell stays
- * independent of the app's navigation.
- */
-export const ViewSwitcherContext =
-  createContext<Component<ViewSwitcherProps>>();
-
-/** A view name that opens the view switcher, or plain text without one. */
-export function ViewSwitchTrigger(props: ViewSwitcherProps) {
-  const ViewSwitcher = useContext(ViewSwitcherContext);
-  if (!ViewSwitcher) return <>{props.fallback ?? props.children}</>;
-  return <ViewSwitcher {...props} />;
-}
-
 function Title(
   props: JSX.HTMLAttributes<HTMLHeadingElement> & {
-    /** Navigation titles show a caret; collapsed headers omit it. */
+    /** A navigation title; false sizes the name for a collapsed header. */
     caret?: boolean;
   }
 ) {
@@ -296,12 +298,7 @@ function Title(
         local.class
       )}
     >
-      <ViewSwitchTrigger
-        caret={local.caret ?? true}
-        fallback={<span class="truncate">{local.children}</span>}
-      >
-        {local.children}
-      </ViewSwitchTrigger>
+      <span class="truncate">{local.children}</span>
     </h1>
   );
 }
@@ -313,7 +310,7 @@ function Primary(props: JSX.HTMLAttributes<HTMLDivElement>) {
     <div
       {...rest}
       class={cn(
-        'min-w-0 px-(--sidebar-gutter) pt-(--sidebar-gutter)',
+        'min-w-0 px-(--sidebar-gutter) pt-(--sidebar-gutter) empty:hidden',
         local.class
       )}
     >

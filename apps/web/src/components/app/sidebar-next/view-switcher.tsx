@@ -1,59 +1,104 @@
-import type { ViewSwitcherProps } from '@app/components/view-shell';
-import { ComposerModeItems } from '@app/features/agents-view/components/ComposerModeItems';
-import type { AgentsMode } from '@app/features/agents-view/core/mode';
-import { composerMode } from '@app/features/agents-view/primitives/workspace-mode';
+import { navigationPanel } from '@app/components/view-shell/navigation-panel';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
-import { SplitPanelContext } from '@components/app/split-layout/context';
-import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import { t } from '@app/lib/i18n';
+import { globalSplitManager } from '@app/signal/splitLayout';
+import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
+import { useSplitLayout } from '@components/app/split-layout/layout';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
+import CheckIcon from '@icon/system/regular/check.svg';
 import { Dropdown } from '@ui';
-import { Show, useContext } from 'solid-js';
+import { For, Show } from 'solid-js';
+import { Dynamic } from 'solid-js/web';
+import { SIDEBAR_NEXT_NAV_ITEMS, type SidebarNextNavItem } from './nav-items';
+import { isNavBell, navSectionForRailId, navSectionOf } from './nav-map';
+
+/** The open page's id, or an opened item's type. */
+function currentPage(): string | undefined {
+  const content = globalSplitManager()?.activeSplit()?.content();
+  return content?.type === 'component' ? content.id : content?.type;
+}
 
 /**
- * Home's title is the composer mode, "Chat" or "Code", and opens a menu of
- * just those two, as ChatGPT's model menu. The rail's destinations live in
- * the sidebar's ... menu, so other views show their name as plain text.
+ * The panel's title: the destination in use, opening a menu of all of them
+ * with a check on that one.
  */
-export function ViewSwitcher(props: ViewSwitcherProps) {
-  const panel = useContext(SplitPanelContext);
-  // Touch devices navigate with the dock, and popovers can't replace content.
-  if (!panel || isTouchDevice() || panel.handle.isPopover()) {
-    return <>{props.fallback ?? props.children}</>;
-  }
+export function ViewSwitcher(props: { items: readonly SidebarNextNavItem[] }) {
   const analytics = useAnalytics();
-  const onHome = () => {
-    const current = panel.handle.content().id;
-    return current === 'home' || current === 'agents';
+  const layout = useSplitLayout();
+  const current = () => {
+    const page = currentPage();
+    if (!page) return undefined;
+    const own = props.items.find((item) => item.id === page);
+    if (own) return own;
+    const section = navSectionOf(page);
+    return props.items.find(
+      (item) =>
+        section !== undefined &&
+        !isNavBell(item.id) &&
+        navSectionForRailId(item.id)?.id === section
+    );
   };
-  const pickedMode = (mode: AgentsMode) =>
+  // A page outside the list (Settings, More's pages) shows its own name.
+  const label = () => {
+    const page = currentPage();
+    if (page === 'settings') return t('nav.settings');
+    return (
+      current()?.label ??
+      SIDEBAR_NEXT_NAV_ITEMS.find((item) => item.id === page)?.label ??
+      props.items[0]?.label
+    );
+  };
+  const open = (item: SidebarNextNavItem) => {
     analytics.track('sidebar_click', {
-      view: `mode-${mode}`,
+      view: item.id,
       source: 'view_switcher',
     });
+    navigationPanel.openRow(item.id, () =>
+      navigateToSidebarView({
+        viewId: item.id,
+        params: item.params,
+        shiftKey: false,
+        openWithSplit: layout.openWithSplit,
+        referredFrom: 'sidebar',
+      })
+    );
+  };
 
-  // Size to the label so short names stay whole. Cap with `max-w-full` only
-  // when the title row has a real width; a percentage `calc` treats an
-  // indefinite parent as 0 and collapses "Chat" to "C…".
   return (
-    <Show when={onHome()} fallback={<>{props.fallback ?? props.children}</>}>
-      <Dropdown placement="bottom-start">
-        <Dropdown.Trigger
-          variant="ghost"
-          size="sm"
-          class="w-max min-w-0 max-w-full"
-          data-view-switcher=""
-        >
-          <span class="flex min-w-0 items-center gap-2 sidebar-title font-semibold text-ink">
-            <span class="truncate">
-              {composerMode() === 'code' ? 'Code' : 'Chat'}
-            </span>
-          </span>
-          <CaretDownIcon class="size-3 shrink-0 transition-transform in-data-expanded:rotate-180" />
-        </Dropdown.Trigger>
-        <Dropdown.Content class="min-w-[16rem]">
-          <ComposerModeItems onPicked={pickedMode} />
-        </Dropdown.Content>
-      </Dropdown>
-    </Show>
+    <Dropdown placement="bottom-start">
+      <Dropdown.Trigger
+        variant="ghost"
+        size="sm"
+        class="w-max min-w-0 max-w-full"
+        data-view-switcher=""
+      >
+        <span class="truncate sidebar-title font-semibold text-ink">
+          {label()}
+        </span>
+        <CaretDownIcon class="size-3 shrink-0 transition-transform in-data-expanded:rotate-180" />
+      </Dropdown.Trigger>
+      <Dropdown.Content class="min-w-[14rem]">
+        <Dropdown.Group>
+          <For each={props.items}>
+            {(item) => (
+              <Dropdown.Item
+                class="gap-2.5"
+                data-view-switcher-item={item.id}
+                onSelect={() => open(item)}
+              >
+                <Dynamic
+                  component={item.icon}
+                  class="size-4 shrink-0 text-ink-muted"
+                />
+                <span class="flex-1 truncate text-ink">{item.label}</span>
+                <Show when={current()?.id === item.id}>
+                  <CheckIcon class="size-4 shrink-0 text-accent" />
+                </Show>
+              </Dropdown.Item>
+            )}
+          </For>
+        </Dropdown.Group>
+      </Dropdown.Content>
+    </Dropdown>
   );
 }

@@ -53,12 +53,7 @@ export {
   type ViewShellLayout,
   type ViewShellRootProps,
 } from './ViewShell';
-export {
-  ViewSidebar,
-  ViewSwitcherContext,
-  type ViewSwitcherProps,
-  ViewSwitchTrigger,
-} from './ViewSidebar';
+export { ViewSidebar } from './ViewSidebar';
 export {
   type AsideLayout,
   type AsideMode,

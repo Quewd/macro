@@ -583,7 +583,8 @@ export function AgentComposer(props: {
         registerDropFiles={props.registerDropFiles}
         modelControl={
           <div class="flex min-w-0 items-center gap-1">
-            {usage.meter()}
+            {/* On desktop the side panel's footer shows usage. */}
+            <Show when={isTouchDevice()}>{usage.meter()}</Show>
             <div class="min-w-0">
               <UnifiedModelSelector
                 state={{

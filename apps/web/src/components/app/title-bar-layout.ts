@@ -3,7 +3,7 @@ import { createSignal } from 'solid-js';
 /**
  * The macOS window's one title row, as in Codex: the traffic lights, then the
  * navigation toggle, Back, Forward and New, then the page's title, all
- * centred on one 44px row that the rail and navigation start below.
+ * centred on one 44px row that the side panel starts below.
  */
 export const TITLE_BAR_HEIGHT = 44;
 

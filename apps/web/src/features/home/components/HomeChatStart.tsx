@@ -4,6 +4,7 @@ import {
   ViewSidebar,
 } from '@app/components/view-shell';
 import { ComposerModeTitle } from '@app/features/agents-view/components/ComposerModeItems';
+import { t } from '@app/lib/i18n';
 import { DebugSuspense } from '@channel/DebugSuspense';
 import { MobileWebSearchButton } from '@components/app/mobile/MobileWebSearchButton';
 import { MobileWebTopBar } from '@components/app/mobile/mobile-web-menu-parts';
@@ -28,7 +29,9 @@ export function HomeChatStart() {
       </Show>
       <Show when={showHomeTopBar()}>
         <ViewShell.TopBar>
-          <ViewSidebar.Title caret={false}>Home</ViewSidebar.Title>
+          <ViewSidebar.Title caret={false}>
+            {t('nav.newChat')}
+          </ViewSidebar.Title>
         </ViewShell.TopBar>
       </Show>
       <DragDropWrapper class="relative min-h-0 min-w-0 flex-1 overflow-y-auto px-6">

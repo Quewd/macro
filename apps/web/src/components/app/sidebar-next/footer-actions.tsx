@@ -6,15 +6,20 @@ import { ProfileMenuButton } from './profile-menu';
 import { UpdateButton } from './update-button';
 
 /**
- * The rail's bottom-left corner (ChatGPT's): a ready app update, More (with
- * Qapture and Downloads), then the person's photo, which opens the account
- * menu with Profile, Settings, Help and Log out.
+ * The panel's bottom line: the person's photo and name, which
+ * open the account menu, then a ready app update and their usage at the right.
  */
-export const FooterActions = (props: { more?: JSX.Element }) => {
+export const FooterActions = (props: { usage?: JSX.Element }) => {
   const update = useAppUpdate();
 
   return (
-    <div class="flex w-full shrink-0 flex-col items-center gap-1">
+    <div
+      class="flex w-full shrink-0 items-center gap-1 px-(--sidebar-gutter) py-2"
+      data-side-panel-footer=""
+    >
+      <div class="min-w-0 flex-1">
+        <ProfileMenuButton />
+      </div>
       {/* Keyed by id: a new update remounts the button, so its popover opens again. */}
       <Show when={!isTouchDevice() && update()?.id} keyed>
         {(_id) => (
@@ -23,8 +28,7 @@ export const FooterActions = (props: { more?: JSX.Element }) => {
           </Show>
         )}
       </Show>
-      {props.more}
-      <ProfileMenuButton />
+      {props.usage}
     </div>
   );
 };

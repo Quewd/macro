@@ -87,6 +87,8 @@ export function ChatComposer(props: {
   drawer?: JSX.Element;
   /** Full new-session views share Home's settings row below the composer. */
   settingsPlacement?: 'inside' | 'below';
+  /** Chat or Code, beside the + on desktop. */
+  modeSwitch?: JSX.Element;
   drawerOpen?: boolean;
   /** Keep the two-row layout (text above, controls below), as a new conversation's box. */
   expanded?: boolean;
@@ -636,6 +638,17 @@ export function ChatComposer(props: {
                         >
                           {attachControl()}
                         </div>
+                      </Show>
+                      <Show when={!isTouchDevice() && props.modeSwitch}>
+                        {(modeSwitch) => (
+                          <div
+                            data-composer-controls
+                            classList={{ hidden: !!collapsed() }}
+                            class="shrink-0 group-data-[composer-compact=false]/composer:order-1"
+                          >
+                            {modeSwitch()}
+                          </div>
+                        )}
                       </Show>
                       {editorRow()}
                       <div

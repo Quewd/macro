@@ -13,6 +13,7 @@ import {
 import { globalSplitManager } from '@app/signal/splitLayout';
 import { MobileTopEdgeFade } from '@components/app/mobile/MobileEdgeFade';
 import { MobilePageActionRow } from '@components/app/mobile/MobilePageActionRow';
+import { PanelRecents } from '@components/app/sidebar-next/panel-recents';
 import { SplitPanelControllerProvider } from '@components/app/split-panel';
 import { splitContainerAttribute } from '@core/dom-selectors';
 import { EVENT_MODIFIER_KEYS } from '@core/hotkey/constants';
@@ -292,6 +293,7 @@ export function SplitPanel(props: SplitPanelProps) {
             },
           }}
         >
+          <PanelRecents />
           <SplitDrawerGroup panelSize={panelSize}>
             <Show when={props.handle.isSpotLight()}>
               <div
@@ -356,7 +358,7 @@ export function SplitPanel(props: SplitPanelProps) {
                 depth={isTouchDevice() ? 0 : 1}
                 hideBorder={isTouchDevice() || !props.handle.isSpotLight()}
               >
-                {/* Eric's cell field behind every page but Explore, under the
+                {/* The cell field behind every page but Explore, under the
                     page's own surfaces: the whole split, title row included,
                     so it reaches the top of the window. */}
                 <Show when={showsBackdrop()}>

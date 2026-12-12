@@ -1,5 +1,7 @@
+import { formatLocale } from '@app/lib/i18n';
 import type { DateValue } from '@core/util/date';
 import type { ChannelEntity } from '@entity';
+import { differenceInCalendarDays } from 'date-fns';
 import type { ChannelsGroup } from './types';
 
 export function isDirectMessage(channel: ChannelEntity) {
@@ -53,4 +55,29 @@ export function formatDetailedTimestamp(timestamp: DateValue) {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
+}
+
+/**
+ * When a conversation last moved, as a phone's inbox says it: the time today,
+ * then "yesterday", the weekday this week, and the date before that.
+ */
+export function formatInboxTime(timestamp: DateValue, now = new Date()) {
+  const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return String(timestamp);
+
+  const days = differenceInCalendarDays(now, date);
+  const locale = formatLocale();
+  if (days <= 0) {
+    return new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(date);
+  }
+  if (days === 1) {
+    const yesterday = new Intl.RelativeTimeFormat(locale, {
+      numeric: 'auto',
+    }).format(-1, 'day');
+    return yesterday.charAt(0).toLocaleUpperCase(locale) + yesterday.slice(1);
+  }
+  if (days < 7) {
+    return new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(date);
+  }
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'short' }).format(date);
 }

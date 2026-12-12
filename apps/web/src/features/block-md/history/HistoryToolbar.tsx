@@ -41,7 +41,7 @@ export function HistoryToolbar(props: { onClose: () => void }) {
   };
 
   return (
-    <div class="flex shrink-0 items-center gap-2 border-b border-edge-muted px-4 py-3 text-ink">
+    <div class="flex shrink-0 items-center gap-2 px-4 py-3 text-ink">
       <Button
         data-history-close
         variant="ghost"
