@@ -224,7 +224,7 @@ pub fn project(
         event,
         source: CalendarEventSource::Icloud(ProviderEventSource {
             automatic_decline: None,
-            binding: None,
+            binding: target.binding,
             email_link_id: target.email_link_id,
             account_id: target.account_id,
             calendar_id: target.calendar_id,

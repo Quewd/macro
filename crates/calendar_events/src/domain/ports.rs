@@ -168,6 +168,13 @@ pub enum CalendarEventWrite {
         /// Normalized provider echo.
         upsert: CalendarEventUpsert,
     },
+    /// iCloud event read under a renewable calendar sync lease.
+    IcloudSync {
+        /// Current synchronization lease.
+        lease: Box<super::icloud::IcloudCalendarLease>,
+        /// Normalized event.
+        upsert: CalendarEventUpsert,
+    },
     /// Google event written while holding a durable backfill lease.
     GoogleBackfill {
         /// Durable job and connected-inbox identity.

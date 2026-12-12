@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE calendar_icloud_work SET sync_token=next_token,next_token=NULL,listed=false,full_scan=false,scan_urls='{}',\n                        lease_id=NULL,lease_until=NULL,next_run_at=now()+make_interval(secs=>$2),attempts=0,last_error=NULL WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "635b1dd5deab5c594bed00a232af11404ed253ea7beaab9839818cc986542392"
+}

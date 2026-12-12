@@ -28,7 +28,7 @@ dispatch-sqs = ["dep:aws-sdk-sqs", "dispatch"]
 # host that writes calendars composes.
 gateway-refresh = ["dep:connection_gateway_client", "dep:tokio-util", "postgres"]
 # iCloud Calendar over CalDAV.
-icloud = ["dep:ical", "dep:rrule"]
+icloud = ["dep:ical", "dep:icloud_calendar", "dep:icloud_mail", "dep:rrule"]
 google = ["dep:quewd_service_urls", "dep:reqwest", "dep:urlencoding"]
 # The calendar-service HTTP adapter implementing the mutation port, for hosts
 # that are not the calendar write authority.
@@ -61,6 +61,8 @@ connection_gateway_client = { path = "../connection_gateway_client", optional = 
 email_utils = { path = "../email_utils" }
 futures = { workspace = true }
 ical = { workspace = true, optional = true }
+icloud_calendar = { path = "../icloud_calendar", optional = true }
+icloud_mail = { path = "../icloud_mail", optional = true }
 quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ], optional = true }

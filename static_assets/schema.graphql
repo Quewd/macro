@@ -4230,6 +4230,10 @@ enum GraphqlCalendarProvider {
 	Microsoft Outlook calendar.
 	"""
 	OUTLOOK
+	"""
+	iCloud Calendar, read-only.
+	"""
+	ICLOUD
 }
 
 """

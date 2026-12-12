@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE calendar_icloud_work SET lease_id=NULL,lease_until=NULL,next_run_at=now() WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "63221fe6e9ea6e52533f188ef5a9ee43a16c60379801ad5dfe3b2f6712115e2d"
+}

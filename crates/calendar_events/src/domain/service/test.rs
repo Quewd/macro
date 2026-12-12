@@ -89,6 +89,7 @@ impl CalendarRepository for FakeRepo {
             #[cfg(feature = "outlook")]
             CalendarEventWrite::OutlookSync { upsert, .. } => upsert,
             CalendarEventWrite::GoogleBackfill { upsert, .. }
+            | CalendarEventWrite::IcloudSync { upsert, .. }
             | CalendarEventWrite::UserMutation(upsert)
             | CalendarEventWrite::Fixture(upsert) => upsert,
         };

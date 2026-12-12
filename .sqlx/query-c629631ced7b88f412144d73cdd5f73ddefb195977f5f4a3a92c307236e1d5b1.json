@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO calendar_accounts(id,owner_id,email_link_id,provider,provider_account_id)\n                VALUES($1,$2,$3,'icloud',$4) ON CONFLICT(email_link_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c629631ced7b88f412144d73cdd5f73ddefb195977f5f4a3a92c307236e1d5b1"
+}

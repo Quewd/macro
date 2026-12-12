@@ -1722,6 +1722,18 @@ impl CalendarCapabilities {
             guest_policy: true,
         }
     }
+    /// iCloud calendars are read-only in Quewd: no editor capability.
+    pub fn icloud() -> Self {
+        Self {
+            conference_provider: None,
+            remove_conference: false,
+            auto_decline: false,
+            email_reminders: false,
+            custom_recurrence: false,
+            reset_rsvp: false,
+            guest_policy: false,
+        }
+    }
     /// Outlook capabilities depend on the calendar's conferencing entitlement.
     pub fn outlook(teams: bool) -> Self {
         Self {

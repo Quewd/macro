@@ -39,6 +39,8 @@ pub mod service;
 /// Composition of provider-specific calendar capabilities.
 pub mod providers;
 
+/// iCloud calendar synchronization over CalDAV, read-only.
+pub mod icloud;
 /// Microsoft calendar synchronization policy and ports.
 #[cfg(feature = "outlook")]
 pub mod outlook;
