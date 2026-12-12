@@ -268,17 +268,10 @@ where
         };
         match (&started, held) {
             (Err(error), Some(record)) if offers_no_sign_in(error) && unfinished(&record) => {
-                // Saving no credentials keeps the stored ones, so the row is
-                // written afresh.
                 self.store
-                    .delete(user, &record.url)
+                    .clear_credentials(user, &record.url)
                     .await
                     .map_err(|error| anyhow::Error::from(error).into_rootcause())?;
-                self.save(&McpServerRecord {
-                    credentials: None,
-                    ..record
-                })
-                .await?;
             }
             (_, Some(record)) if record.credentials.is_none() => {
                 let client_id = match &started {
@@ -302,7 +295,12 @@ where
             _ => {}
         }
 
-        let authorization_url = started.into_rootcause()?;
+        let authorization_url = match started {
+            Ok(page) => page,
+            // Nothing to sign in to: the server is usable as it is.
+            Err(error) if offers_no_sign_in(&error) => return Ok(ConnectStep::Connected),
+            Err(error) => return Err(error.into_rootcause()),
+        };
         Ok(ConnectStep::OpenUrl(Url::parse(&authorization_url)?))
     }
 

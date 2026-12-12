@@ -164,6 +164,9 @@ async fn without_pipedream_importer_apps_connect_directly(pool: PgPool) {
         ("notion", "https://mcp.notion.com/mcp"),
         ("jira", "https://mcp.atlassian.com/v1/mcp"),
         ("clickup", "https://mcp.clickup.com/mcp"),
+        ("confluence", "https://mcp.atlassian.com/v1/mcp"),
+        ("zapier", "https://mcp.zapier.com/api/mcp/mcp"),
+        ("mailchimp", "https://mcp.mailchimp.com/mcp"),
     ] {
         assert_eq!(
             without.server_of(&app(slug)),
@@ -173,7 +176,7 @@ async fn without_pipedream_importer_apps_connect_directly(pool: PgPool) {
         assert!(!with.is_overlaid(&app(slug)), "{slug} with Pipedream");
     }
     // Apps no importer reads are direct either way.
-    for slug in ["stripe", "posthog", "zapier", "confluence"] {
+    for slug in ["stripe", "posthog", "sentry"] {
         assert!(without.is_overlaid(&app(slug)), "{slug}");
         assert!(with.is_overlaid(&app(slug)), "{slug} with Pipedream");
     }
@@ -236,4 +239,68 @@ async fn the_direct_directory_lists_named_apps(pool: PgPool) {
 
     let direct = directory.direct_apps().await.unwrap();
     assert!(direct.contains(&app("linear")) && !direct.contains(&app("adhook")));
+}
+
+/// A server that moved keeps its users' grants: their rows follow the
+/// overlay's new URL (Vercel's v1 endpoint is gone, Miro's /mcp refuses),
+/// unless the user already holds the new one. The migration is re-runnable,
+/// so it is run again over rows at the old URLs.
+#[sqlx::test(
+    migrator = "MACRO_DB_MIGRATIONS",
+    fixtures(path = "../../../fixtures", scripts("users"))
+)]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "re-runs a migration file over rows made by hand"
+)]
+async fn moved_servers_keep_their_grants(pool: PgPool) {
+    sqlx::raw_sql(
+        r#"INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES
+           ('019a0000-0000-7000-8000-000000000012', 'second', 'second@example.com', 'second');
+           INSERT INTO "User" (id, email, macro_user_id) VALUES
+           ('macro|second@example.com', 'second@example.com', '019a0000-0000-7000-8000-000000000012');"#,
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let users: Vec<String> = sqlx::query_scalar(r#"SELECT id FROM "User" ORDER BY id"#)
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    let (moving, holding) = (&users[0], &users[1]);
+    for (user, url) in [
+        (moving, "https://mcp.miro.com/mcp"),
+        (moving, "https://mcp.vercel.com/v1/mcp"),
+        (holding, "https://mcp.vercel.com/v1/mcp"),
+        (holding, "https://mcp.vercel.com"),
+    ] {
+        sqlx::query("INSERT INTO mcp_servers (user_id, url, server_name, enabled) VALUES ($1, $2, 'x', true)")
+            .bind(user)
+            .bind(url)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+
+    sqlx::raw_sql(include_str!(
+        "../../../../quewd_db_client/migrations/20261211230000_direct_mcp_apps.sql"
+    ))
+    .execute(&pool)
+    .await
+    .expect("the migration runs again");
+
+    let rows: Vec<(String, String)> =
+        sqlx::query_as("SELECT user_id, url FROM mcp_servers ORDER BY user_id, url")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        rows,
+        vec![
+            (moving.clone(), "https://mcp.miro.com/".to_owned()),
+            (moving.clone(), "https://mcp.vercel.com".to_owned()),
+            (holding.clone(), "https://mcp.vercel.com".to_owned()),
+            (holding.clone(), "https://mcp.vercel.com/v1/mcp".to_owned()),
+        ]
+    );
 }

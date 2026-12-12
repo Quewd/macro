@@ -16,7 +16,6 @@ use crate::outbound::github_link::GithubLinkSource;
 use crate::outbound::github_link::auth_service::{AuthServiceGithubLink, DeploymentAvailability};
 use crate::outbound::guarded_http::{AddressPolicy, McpHttp};
 use crate::outbound::hosted_connections::{HostedRepo, Provider, RevokeGrant};
-use crate::outbound::quewd_connect::{ConnectSource, ConnectVendorClient};
 use crate::outbound::native::oauth::OAuthService;
 use crate::outbound::native::pg_server_repo::PgServerRepo;
 use crate::outbound::native::redis_state_store::RedisOAuthStateStore;
@@ -25,6 +24,7 @@ use crate::outbound::native::source::NativeSource;
 use crate::outbound::overlays::{DirectAppDirectory, PgOverlayCatalog, Pipedream};
 use crate::outbound::pipedream::api::PipedreamClient;
 use crate::outbound::pipedream::source::PipedreamSource;
+use crate::outbound::quewd_connect::{ConnectSource, ConnectVendorClient};
 use authentication_service_client::AuthServiceClient;
 use feature_flags::outbound::posthog::PostHogFeatureFlags;
 use quewd_env::Environment;
@@ -40,7 +40,6 @@ mod test;
 
 // The types a process fills [`ConnectorsConfig`] with, named here so the
 // composition root never reaches into a source's module.
-pub use crate::outbound::quewd_connect::ConnectConfig;
 pub use crate::outbound::native::models::{AesKey, OAuthClientMetadata};
 #[cfg(feature = "providers")]
 pub use crate::outbound::native::provider_registry::PreRegisteredProviders;
@@ -48,6 +47,7 @@ pub use crate::outbound::pipedream::api::{
     DEFAULT_API_URL as PIPEDREAM_DEFAULT_API_URL, DEFAULT_MCP_URL as PIPEDREAM_DEFAULT_MCP_URL,
     PipedreamConfig,
 };
+pub use crate::outbound::quewd_connect::ConnectConfig;
 
 /// How long one read of the rollout flag may take before it counts as off.
 const FLAG_READ_TIMEOUT: Duration = Duration::from_secs(3);
@@ -151,6 +151,18 @@ pub fn compose(
     auth_service: AuthServiceClient,
 ) -> Result<Composed, Report> {
     let pipedream_apps = catalog_apps_available(&config);
+    // Every host (document storage, the agent harness) derives this from
+    // the same Pipedream credentials (ai_tools::connectors_config::
+    // pipedream_settings), so their overlays agree; logged to check it.
+    tracing::info!(
+        pipedream = pipedream_apps,
+        overlays = if pipedream_apps {
+            "apps marked only_without_pipedream stay Pipedream's"
+        } else {
+            "every overlaid app connects to its vendor directly"
+        },
+        "connectors overlay mode"
+    );
     let availability_client = auth_service.clone();
     let http =
         McpHttp::new(AddressPolicy::for_environment(config.environment)).map_err(Report::new)?;

@@ -44,6 +44,14 @@ impl McpServerStore for FakeServerStore {
         Ok(())
     }
 
+    async fn clear_credentials(
+        &self,
+        _user_id: &MacroUserIdStr<'static>,
+        _server_url: &str,
+    ) -> Result<(), Self::Err> {
+        Ok(())
+    }
+
     async fn list(
         &self,
         _user_id: &MacroUserIdStr<'static>,

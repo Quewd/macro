@@ -2147,7 +2147,7 @@
       },
       "post": {
         "tags": ["import"],
-        "summary": "Track an external item in the ledger: stage it as a candidate, or record a\nMacro entity already created from it. Says when the item was already\nimported, so callers do not create a duplicate.",
+        "summary": "Track an external item in the ledger: stage it as a candidate, or record a\nQuewd entity already created from it. Says when the item was already\nimported, so callers do not create a duplicate.",
         "operationId": "track_import_entity",
         "requestBody": {
           "content": {
@@ -4389,11 +4389,11 @@
       "ConnectorAvailability": {
         "type": "object",
         "description": "What the user can connect here at all. An app or GitHub this\ndeployment has no working client for is not offered, rather than\noffered and failing.",
-        "required": ["apps", "github"],
+        "required": ["apps", "github", "directApps"],
         "properties": {
           "apps": {
             "type": "boolean",
-            "description": "Catalog apps can be connected."
+            "description": "Every catalog app can be connected."
           },
           "github": {
             "type": "boolean",
@@ -4973,6 +4973,17 @@
               "type": {
                 "type": "string",
                 "enum": ["embeddedDialog"]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Nothing to do: the connection is already usable (a server with no\nsign-in). Read the connectors list for its state.",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["connected"]
               }
             }
           }

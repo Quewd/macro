@@ -160,6 +160,13 @@ async function followStep(
       popup?.close();
       return await connectInDialog(args, dialog, span, userId);
     })
+    .with({ type: 'connected' }, async () => {
+      // A server with nothing to sign in to is usable as it is.
+      span.setAttr('connector.step', 'connected');
+      popup?.close();
+      await invalidateConnectors(args.account);
+      return 'connected' as const;
+    })
     .exhaustive(() => {
       throw new Error('The server answered with an unknown connect step');
     });

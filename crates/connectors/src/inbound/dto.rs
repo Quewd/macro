@@ -335,6 +335,9 @@ pub enum ConnectStepResponse {
         /// A page that opens the same flow in a browser tab.
         link: String,
     },
+    /// Nothing to do: the connection is already usable (a server with no
+    /// sign-in). Read the connectors list for its state.
+    Connected,
 }
 
 impl From<ConnectStep> for ConnectStepResponse {
@@ -350,6 +353,7 @@ impl From<ConnectStep> for ConnectStepResponse {
                 expires_at,
                 link: link.into(),
             },
+            ConnectStep::Connected => Self::Connected,
         }
     }
 }

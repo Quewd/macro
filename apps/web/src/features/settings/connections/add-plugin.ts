@@ -72,8 +72,7 @@ export function useAddPlugin() {
       setAdding(undefined);
     }
     // The sign-in runs on (it waits for the page to finish); the row shows
-    // the result. A server with no sign-in at all refuses to start one and
-    // stays connected: nothing to report then.
+    // the result. A server with no sign-in at all is connected at once.
     connectConnector({ key, popup }).catch(async () => {
       if (!(await usableWithoutSignIn(key)))
         toast.failure(`Couldn’t sign in to ${plugin.name}`);

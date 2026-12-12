@@ -9,8 +9,8 @@ use crate::domain::ports::{ApiConnection, McpConnection};
 use ai_toolset::{
     RequestContext, RequestSchema, SearchableTool, ToolCallFuture, ToolInfo, ToolSet,
 };
-use quewd_user_id::user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr};
 use mcp_toolset::RemoteMcpToolSet;
+use quewd_user_id::user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr};
 use std::fmt;
 use std::sync::Arc;
 use url::Url;
@@ -220,6 +220,9 @@ pub enum ConnectStep {
         /// A page that opens the same flow in a browser tab.
         link: Url,
     },
+    /// Nothing to do: the connection is usable as it is (a server that
+    /// takes anonymous requests has no sign-in).
+    Connected,
 }
 
 /// Whose connection is being made: the signed-in account's own, or a managed

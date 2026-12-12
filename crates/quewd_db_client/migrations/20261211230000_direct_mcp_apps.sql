@@ -13,26 +13,27 @@
 --
 -- only_without_pipedream marks an app whose Pipedream grant backs an
 -- importer or sync (Linear, Notion and Jira imports, the ClickUp importer,
--- Granola sync): with Pipedream configured the row is ignored and the app
+-- Granola sync), or that Pipedream users already connect there (Confluence
+-- shares Jira's Atlassian server; Zapier, Mailchimp): with Pipedream configured the row is ignored and the app
 -- stays Pipedream's, as 20261025185037 requires; without Pipedream there is
 -- no grant to back the importer, and the vendor's server gives Q the app's
 -- tools. A deployment that later configures Pipedream hands these apps back
 -- to Pipedream; their users connect them again there.
 ALTER TABLE mcp_overlays
-    ADD COLUMN display_name TEXT,
-    ADD COLUMN only_without_pipedream BOOLEAN NOT NULL DEFAULT FALSE;
+    ADD COLUMN IF NOT EXISTS display_name TEXT,
+    ADD COLUMN IF NOT EXISTS only_without_pipedream BOOLEAN NOT NULL DEFAULT FALSE;
 
 INSERT INTO mcp_overlays (app_slug, server_url, display_name, only_without_pipedream) VALUES
     ('linear', 'https://mcp.linear.app/mcp', 'Linear', true),
     ('notion', 'https://mcp.notion.com/mcp', 'Notion', true),
     ('jira', 'https://mcp.atlassian.com/v1/mcp', 'Jira', true),
-    ('confluence', 'https://mcp.atlassian.com/v1/mcp', 'Confluence', false),
+    ('confluence', 'https://mcp.atlassian.com/v1/mcp', 'Confluence', true),
     ('granola', 'https://mcp.granola.ai/mcp', 'Granola', true),
     ('clickup', 'https://mcp.clickup.com/mcp', 'ClickUp', true),
     ('stripe', 'https://mcp.stripe.com', 'Stripe', false),
     ('posthog', 'https://mcp.posthog.com/mcp', 'PostHog', false),
     ('sentry', 'https://mcp.sentry.dev/mcp', 'Sentry', false),
-    ('zapier', 'https://mcp.zapier.com/api/mcp/mcp', 'Zapier', false),
+    ('zapier', 'https://mcp.zapier.com/api/mcp/mcp', 'Zapier', true),
     ('airtable_oauth', 'https://mcp.airtable.com/mcp', 'Airtable', false),
     ('monday', 'https://mcp.monday.com/mcp', 'monday.com', false),
     ('webflow', 'https://mcp.webflow.com/mcp', 'Webflow', false),
@@ -52,8 +53,27 @@ INSERT INTO mcp_overlays (app_slug, server_url, display_name, only_without_piped
     ('miro_custom_app', 'https://mcp.miro.com/', 'Miro', false),
     ('gitlab', 'https://gitlab.com/api/v4/mcp', 'GitLab', false),
     ('datadog', 'https://mcp.datadoghq.com/v1/mcp', 'Datadog', false),
-    ('mailchimp', 'https://mcp.mailchimp.com/mcp', 'Mailchimp', false)
+    ('mailchimp', 'https://mcp.mailchimp.com/mcp', 'Mailchimp', true)
 ON CONFLICT (app_slug) DO UPDATE SET
     server_url = EXCLUDED.server_url,
     display_name = EXCLUDED.display_name,
     only_without_pipedream = EXCLUDED.only_without_pipedream;
+
+-- Two seeded servers moved (Vercel's /v1/mcp answers 410; Miro's /mcp
+-- refuses Quewd's client): a user's row follows to the new URL, keeping its
+-- grant, unless they already hold the new one. Re-runnable.
+UPDATE mcp_servers AS old
+SET url = 'https://mcp.vercel.com', updated_at = NOW()
+WHERE old.url = 'https://mcp.vercel.com/v1/mcp'
+  AND NOT EXISTS (
+      SELECT 1 FROM mcp_servers held
+      WHERE held.user_id = old.user_id AND held.url = 'https://mcp.vercel.com'
+  );
+
+UPDATE mcp_servers AS old
+SET url = 'https://mcp.miro.com/', updated_at = NOW()
+WHERE old.url = 'https://mcp.miro.com/mcp'
+  AND NOT EXISTS (
+      SELECT 1 FROM mcp_servers held
+      WHERE held.user_id = old.user_id AND held.url = 'https://mcp.miro.com/'
+  );
