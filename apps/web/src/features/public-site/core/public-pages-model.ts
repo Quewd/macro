@@ -26,13 +26,17 @@ export const SERVICES_HREF = '/explore';
 /** The seller's main listing: where "Hire" goes. */
 export const HIRE_HREF = '/services/reelroom/actors-offer';
 
-const TOKEN = /[?&]t=(\d+)\.|\/_t\/(\d+)\./;
+const AMZ_DATE = /[?&]X-Amz-Date=(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/;
+const AMZ_EXPIRES = /[?&]X-Amz-Expires=(\d+)/;
 
-/** When a signed media address stops working (Unix seconds), or null if unsigned. */
+/** When a presigned media address stops working (Unix seconds), or null if unsigned. */
 export function mediaExpiry(url: string): number | null {
-  const match = TOKEN.exec(url);
-  const value = match?.[1] ?? match?.[2];
-  return value ? Number(value) : null;
+  const date = AMZ_DATE.exec(url);
+  const expires = AMZ_EXPIRES.exec(url);
+  if (!date || !expires) return null;
+  const [, y = 0, mo = 1, d = 0, h = 0, mi = 0, s = 0] = date.map(Number);
+  const signedAt = Date.UTC(y, mo - 1, d, h, mi, s) / 1000;
+  return signedAt + Number(expires[1]);
 }
 
 const playable = (url: string | null | undefined, nowSec: number) =>

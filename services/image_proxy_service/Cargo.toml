@@ -20,9 +20,9 @@ path = "src/doppler_config.rs"
 [dependencies]
 agent_correlation = { path = "../../crates/agent_correlation", features = ["http"] }
 anyhow = { workspace = true }
+aws-sdk-s3 = { workspace = true }
 aws-sdk-secretsmanager = { workspace = true }
 axum = { workspace = true, features = ["macros"] }
-base64 = { workspace = true }
 doppler-config = { workspace = true }
 quewd_auth = { path = "../../crates/quewd_auth" }
 quewd_authorization = { path = "../../crates/quewd_authorization" }
@@ -38,14 +38,12 @@ quewd_tower_layers = { path = "../../crates/quewd_tower_layers" }
 model = { path = "../../crates/model" }
 bytes = { workspace = true }
 futures = { workspace = true }
-hmac = { workspace = true }
 lazy-regex = { workspace = true }
 reqwest = { workspace = true, features = ["stream"] }
 url = { workspace = true }
 secretsmanager_client = { path = "../../crates/secretsmanager_client" }
 serde = { workspace = true }
 serde_json = { workspace = true }
-sha2 = { workspace = true }
 tokio = { workspace = true }
 tower = { workspace = true }
 tower-http = { workspace = true }

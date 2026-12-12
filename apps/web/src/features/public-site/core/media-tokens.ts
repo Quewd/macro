@@ -1,17 +1,18 @@
 /**
  * The bundled public data holds media addresses without their signatures:
- * `{{t}}` stands where the media CDN token goes. V2's image proxy service
- * hands out the tokens (`GET /public-media/explore`); these put them in.
+ * `{{t}}` marks an address that needs one. V2's image proxy service hands out
+ * a presigned storage address per subject (`GET /public-media/explore`);
+ * these swap each slotted address for it.
  */
 
 export const TOKEN_SLOT = '{{t}}';
 const SLOT_PATTERN = /\{\{t\}\}/;
 const SCOPED = /^\/_t\/\{\{t\}\}\/(cms\/m4k-v\d+\/[^/]+\/)/;
 
-/** Tokens by subject: a file key (`?t=`) or a folder scope (`/_t/`). */
+/** Presigned address by subject (a file key); HLS has none. */
 export interface MediaTokens {
   expires: number;
-  tokens: Record<string, string>;
+  urls: Record<string, string>;
 }
 
 /** The subject a slotted address is signed for, or null if it has no slot. */
@@ -23,12 +24,11 @@ export function mediaSubject(url: string): string | null {
   return path.slice(1).split('/').map(decodeURIComponent).join('/');
 }
 
-/** The address with its token, or null when there is no token for it. */
+/** The presigned address, or null when the service signed nothing for it. */
 export function signMediaUrl(url: string, tokens: MediaTokens): string | null {
   const subject = mediaSubject(url);
   if (subject === null) return url;
-  const token = tokens.tokens[subject];
-  return token ? url.replace(SLOT_PATTERN, token) : null;
+  return tokens.urls[subject] ?? null;
 }
 
 /** Every slotted address in a value (srcsets included) signed; unknown ones become null. */

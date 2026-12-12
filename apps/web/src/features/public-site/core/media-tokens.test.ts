@@ -2,13 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { signMedia, signMediaUrl } from './media-tokens';
 
 const CDN = 'https://media.example.com';
-const TOKENS = { expires: 9, tokens: { 'cms/a.mp4': '9.guest.a' } };
+const SIGNED = 'https://acct.r2.cloudflarestorage.com/media/cms/a.mp4?X-Amz-Signature=s';
+const TOKENS = { expires: 9, urls: { 'cms/a.mp4': SIGNED } };
 
 describe('signMedia', () => {
-  it('puts the token in a slotted address', () => {
-    expect(signMediaUrl(`${CDN}/cms/a.mp4?t={{t}}`, TOKENS)).toBe(
-      `${CDN}/cms/a.mp4?t=9.guest.a`
-    );
+  it('swaps a slotted address for its presigned one', () => {
+    expect(signMediaUrl(`${CDN}/cms/a.mp4?t={{t}}`, TOKENS)).toBe(SIGNED);
   });
 
   it('gives null for an address the service did not sign', () => {
@@ -35,7 +34,7 @@ describe('signMedia', () => {
       {
         title: 'x',
         width: 2,
-        media4k: { loopH264Url: `${CDN}/cms/a.mp4?t=9.guest.a` },
+        media4k: { loopH264Url: SIGNED },
       },
     ]);
   });

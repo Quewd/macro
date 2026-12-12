@@ -52,12 +52,25 @@ async fn main() -> anyhow::Result<()> {
         )),
         http_client,
         jwt_validation_args: jwt_args,
-        explore_media: config
-            .explore_media_cdn_signing_key
-            .as_deref()
-            .map(api::public_media::ExploreMediaSigner::new)
-            .transpose()
-            .context("failed to load the Explore media subjects")?,
+        explore_media: match (
+            config.explore_media_s3_endpoint.as_deref(),
+            config.explore_media_s3_access_key_id.as_deref(),
+            config.explore_media_s3_secret_access_key.as_deref(),
+        ) {
+            (Some(endpoint), Some(access_key_id), Some(secret_access_key)) => Some(
+                api::public_media::ExploreMediaSigner::new(api::public_media::ExploreMediaStore {
+                    endpoint,
+                    access_key_id,
+                    secret_access_key,
+                    bucket: config
+                        .explore_media_s3_bucket
+                        .as_deref()
+                        .unwrap_or(api::public_media::DEFAULT_BUCKET),
+                })
+                .context("failed to load the Explore media subjects")?,
+            ),
+            _ => None,
+        },
     };
 
     api::setup_and_serve(state, config.port).await?;
