@@ -59,6 +59,8 @@ import type {
   ExtractInputRequest,
   ExtractInputResponse,
   GetAgentSessionActivityParams,
+  IqCharacterRequest,
+  IqCharacterResponse,
   LeaseRenewed,
   LinkedTaskResponse,
   LinkTaskRequest,
@@ -622,6 +624,129 @@ export const retryAgentConversationTurn = async (
     status: res.status,
     headers: res.headers,
   } as retryAgentConversationTurnResponse;
+};
+
+/**
+ * @summary Read the caller's iQ character, so every device shows the same one.
+ */
+export type getAgentIqCharacterResponse200 = {
+  data: IqCharacterResponse;
+  status: 200;
+};
+
+export type getAgentIqCharacterResponse401 = {
+  data: string;
+  status: 401;
+};
+
+export type getAgentIqCharacterResponse500 = {
+  data: string;
+  status: 500;
+};
+
+export type getAgentIqCharacterResponseSuccess =
+  getAgentIqCharacterResponse200 & {
+    headers: Headers;
+  };
+export type getAgentIqCharacterResponseError = (
+  | getAgentIqCharacterResponse401
+  | getAgentIqCharacterResponse500
+) & {
+  headers: Headers;
+};
+
+export type getAgentIqCharacterResponse =
+  | getAgentIqCharacterResponseSuccess
+  | getAgentIqCharacterResponseError;
+
+export const getGetAgentIqCharacterUrl = () => {
+  return `/agent-iq-character`;
+};
+
+export const getAgentIqCharacter = async (
+  options?: RequestInit
+): Promise<getAgentIqCharacterResponse> => {
+  const res = await fetch(getGetAgentIqCharacterUrl(), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getAgentIqCharacterResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getAgentIqCharacterResponse;
+};
+
+/**
+ * @summary Save the caller's iQ character for every device.
+ */
+export type putAgentIqCharacterResponse200 = {
+  data: IqCharacterResponse;
+  status: 200;
+};
+
+export type putAgentIqCharacterResponse400 = {
+  data: string;
+  status: 400;
+};
+
+export type putAgentIqCharacterResponse401 = {
+  data: string;
+  status: 401;
+};
+
+export type putAgentIqCharacterResponse500 = {
+  data: string;
+  status: 500;
+};
+
+export type putAgentIqCharacterResponseSuccess =
+  putAgentIqCharacterResponse200 & {
+    headers: Headers;
+  };
+export type putAgentIqCharacterResponseError = (
+  | putAgentIqCharacterResponse400
+  | putAgentIqCharacterResponse401
+  | putAgentIqCharacterResponse500
+) & {
+  headers: Headers;
+};
+
+export type putAgentIqCharacterResponse =
+  | putAgentIqCharacterResponseSuccess
+  | putAgentIqCharacterResponseError;
+
+export const getPutAgentIqCharacterUrl = () => {
+  return `/agent-iq-character`;
+};
+
+export const putAgentIqCharacter = async (
+  iqCharacterRequest: IqCharacterRequest,
+  options?: RequestInit
+): Promise<putAgentIqCharacterResponse> => {
+  const res = await fetch(getPutAgentIqCharacterUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(iqCharacterRequest),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: putAgentIqCharacterResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as putAgentIqCharacterResponse;
 };
 
 /**
