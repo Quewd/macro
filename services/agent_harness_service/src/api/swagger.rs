@@ -30,6 +30,7 @@ use agent_session::domain::updates::{AgentUpdate, AgentUpdateKind, AgentUpdates}
 use agent_session::inbound::axum_router::auto_archive::{
     AutoArchiveOverridesBody, AutoArchivePreferencesBody, SessionAutoArchiveResponse,
 };
+use agent_session::inbound::axum_router::iq_character::{IqCharacterRequest, IqCharacterResponse};
 use agent_session::inbound::axum_router::pull_requests::{
     PullRequestSessionsResponse, PullRequestUrl, PullRequestUrls, PullRequestsSessionsResponse,
     SessionPullRequestsResponse,
@@ -129,6 +130,8 @@ impl Modify for SecurityAddon {
         axum_router::auto_archive::put_session_auto_archive,
         axum_router::q_thread::get_q_thread,
         axum_router::q_thread::put_q_thread,
+        axum_router::iq_character::get_iq_character,
+        axum_router::iq_character::put_iq_character,
         model_load::load_agent_models_handler,
         capability_discovery::discover_agent_capabilities_handler,
         agent_harness::inbound::conversations::list_agent_conversations,
@@ -221,6 +224,8 @@ impl Modify for SecurityAddon {
         CodingPreferencesBody,
         AutoArchivePreferencesBody,
         QThreadResponse,
+        IqCharacterRequest,
+        IqCharacterResponse,
         AutoArchiveOverridesBody,
         ArchiveCause,
         SessionAutoArchiveResponse,

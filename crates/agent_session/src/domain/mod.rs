@@ -13,6 +13,8 @@ pub mod connection;
 pub mod control;
 pub mod error;
 pub mod events;
+/// Each user's iQ character, kept on the server for every device.
+pub mod iq_character;
 pub mod lifecycle;
 /// Lifecycle events as their owner's activity.
 pub mod lifecycle_activity;
