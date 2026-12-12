@@ -51,11 +51,12 @@ function RedirectToSignIn() {
 /**
  * Renders `View` once signed in; `Pending`, if given, draws while sign-in is
  * confirmed. A definite signed-out answer goes to sign-in instead of
- * spinning forever.
+ * spinning forever, or draws `SignedOut` for a page open to visitors.
  */
 export function withAuth<P extends object>(
   View: Component<P>,
-  Pending?: Component
+  Pending?: Component,
+  SignedOut?: Component
 ): Component<P> {
   return (props) => {
     const authenticated = useIsAuthenticated();
@@ -65,7 +66,7 @@ export function withAuth<P extends object>(
           <View {...props} />
         </Match>
         <Match when={authenticated() === false}>
-          <RedirectToSignIn />
+          {SignedOut ? <SignedOut /> : <RedirectToSignIn />}
         </Match>
         <Match when={Pending && authenticated() === undefined}>
           {Pending && <Pending />}

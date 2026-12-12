@@ -1,6 +1,9 @@
-import { QuewdMarkIcon } from '@app/features/onboarding/components/quewd-mark-icon';
 import { t } from '@app/lib/i18n';
 import { dismissBootShell } from '@components/app/boot-shell';
+import {
+  QuewdSwirlIcon,
+  QuewdWordmark,
+} from '@components/app/sidebar-next/quewd-icons';
 import { A, useNavigate } from '@solidjs/router';
 import { buttonClasses } from '@ui';
 import { onMount } from 'solid-js';
@@ -30,17 +33,17 @@ export function PublicExplorePage() {
       data-testid="public-explore"
       data-ui="public-explore"
     >
-      <header class="flex h-16 shrink-0 items-center justify-between gap-3 px-4 touch:px-(--mobile-chrome-gutter)">
+      {/* Same height as the app's top bar, so Explore starts where it does
+          signed in. */}
+      <header class="flex h-12 shrink-0 items-center justify-between gap-3 px-4 touch:px-(--mobile-chrome-gutter)">
         <A
           href="/"
           aria-label={t('explore.public_home')}
-          class="flex size-9 items-center justify-center rounded-[9px] text-[white]"
-          style={{
-            background: 'var(--quewd-glass-blue-face)',
-            'box-shadow': 'var(--quewd-glass-blue-shadow)',
-          }}
+          class="flex items-center gap-2"
+          data-testid="public-home"
         >
-          <QuewdMarkIcon class="size-5" />
+          <QuewdSwirlIcon class="size-5 shrink-0 text-accent" />
+          <QuewdWordmark word="quewd" class="text-xl" />
         </A>
         <nav class="flex items-center gap-2">
           <A
@@ -52,11 +55,10 @@ export function PublicExplorePage() {
           </A>
           <A
             href="/signup"
-            // Quewd blue glass (docs/BRAND.md 8b), as on quewd.com's Sign up.
             class={buttonClasses({
               variant: 'accent',
               size: 'md',
-              class: 'quewd-send-blue',
+              finish: 'brand',
             })}
             data-testid="public-sign-up"
           >

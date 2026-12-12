@@ -143,9 +143,11 @@ export type ButtonSize = NonNullable<ButtonVariantProps['size']>;
 /**
  * `island` is the floating touch chrome material (`island` utility): every
  * action in a mobile chrome row (sidebar toggle, filters, search, clear) is a
- * 40px chrome island, so none can drift from the others.
+ * 40px chrome island, so none can drift from the others. `brand` is the
+ * Quewd blue glass (docs/BRAND.md 8b) that Send wears, for the one action a
+ * screen leads with, such as Sign up.
  */
-export type ButtonFinish = 'flat' | 'raised' | 'island';
+export type ButtonFinish = 'flat' | 'raised' | 'island' | 'brand';
 export type ButtonClassOptions = {
   variant?: ButtonVariant;
   /** Composed rows own their surface states without layering a second button face. */
@@ -159,6 +161,7 @@ export type ButtonClassOptions = {
 
 function buttonFinishClasses(variant: ButtonVariant, finish?: ButtonFinish) {
   if (finish === 'island') return undefined;
+  if (finish === 'brand') return 'quewd-send-blue border-0';
   if (finish === 'flat' || variant === 'outline' || variant === 'value') {
     return 'shadow-none';
   }
