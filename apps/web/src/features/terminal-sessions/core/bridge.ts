@@ -239,14 +239,32 @@ export function appendPage(
   };
 }
 
-/** Sessions to show in the list: most recent first, `limit` of them. */
+/**
+ * Sessions to show in the list, most recent first: the `limit` newest, plus
+ * every session still open in a terminal or working, however old.
+ */
 export function visibleSessions(
   sessions: TerminalSession[],
   limit: number
 ): TerminalSession[] {
   return [...sessions]
     .sort((a, b) => b.lastActivityMs - a.lastActivityMs)
-    .slice(0, limit);
+    .filter((s, index) => index < limit || s.alive || s.working);
+}
+
+/**
+ * The Terminal command that reopens `session` where it ran: `claude --resume`
+ * or `codex resume`, from its own folder (single-quoted for the shell).
+ */
+export function resumeCommand(
+  session: Pick<TerminalSession, 'source' | 'id' | 'cwd'>
+): string {
+  const folder = `'${session.cwd.replaceAll("'", "'\\''")}'`;
+  const resume =
+    session.source === 'claudeCode'
+      ? `claude --resume ${session.id}`
+      : `codex resume ${session.id}`;
+  return `cd ${folder} && ${resume}`;
 }
 
 export function agentName(session: TerminalSession): string {

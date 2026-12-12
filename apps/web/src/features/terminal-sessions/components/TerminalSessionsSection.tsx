@@ -27,17 +27,21 @@ export function TerminalSessionsSection(props: {
 }) {
   const list = createTerminalSessionList();
   const [open, setOpen] = createSignal(true);
-  const rows = createMemo(() => {
+  const [all, setAll] = createSignal(false);
+  const matching = createMemo(() => {
     const query = props.search?.trim().toLowerCase();
-    const all = query
+    return query
       ? list
           .sessions()
           .filter((s) =>
             `${s.title} ${s.project}`.toLowerCase().includes(query)
           )
       : list.sessions();
-    return visibleSessions(all, SHOWN);
   });
+  const rows = createMemo(() =>
+    visibleSessions(matching(), all() ? Number.POSITIVE_INFINITY : SHOWN)
+  );
+  const hidden = () => matching().length - rows().length;
   return (
     <Show when={list.available() && list.sessions().length > 0}>
       <CollapsibleSection.Root
@@ -88,6 +92,20 @@ export function TerminalSessionsSection(props: {
                 </ConversationRowRoot>
               )}
             </For>
+            <Show when={hidden() > 0 || all()}>
+              <button
+                type="button"
+                class="w-full px-3 py-1.5 text-left text-xs text-ink-muted hover:text-ink"
+                data-terminal-sessions-more
+                onClick={() => setAll(!all())}
+              >
+                {all()
+                  ? t('agentWork.showFewerSessions')
+                  : t('agentWork.showAllSessions', {
+                      count: matching().length,
+                    })}
+              </button>
+            </Show>
           </ViewSidebar.Nav>
         </CollapsibleSection.Content>
       </CollapsibleSection.Root>
