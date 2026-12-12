@@ -66,10 +66,16 @@ impl<S: McpConnectionsService> QuewdSource for McpQuewdSource<S> {
             .map(|s| s.name)
             .find(|n| suffix(n) == tool)
             .ok_or(SourceError::NotConnected)?;
-        let out = ToolSet::<()>::try_tool_call(&tools, (), RequestContext::new(self.user.clone()), &name, &args)
-            .await
-            .map_err(|e| classify(&e.to_string()))?
-            .map_err(|e| classify(&e.description))?;
+        let out = ToolSet::<()>::try_tool_call(
+            &tools,
+            (),
+            RequestContext::new(self.user.clone()),
+            &name,
+            &args,
+        )
+        .await
+        .map_err(|e| classify(&e.to_string()))?
+        .map_err(|e| classify(&e.description))?;
         decode(out)
     }
 }

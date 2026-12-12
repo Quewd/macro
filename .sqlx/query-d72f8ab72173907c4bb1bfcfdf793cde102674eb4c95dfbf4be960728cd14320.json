@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT foreign_entity_id, metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND stored_for_auth_entity = 'user' AND foreign_entity_id LIKE $3 ORDER BY foreign_entity_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "foreign_entity_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "metadata",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "d72f8ab72173907c4bb1bfcfdf793cde102674eb4c95dfbf4be960728cd14320"
+}

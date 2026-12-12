@@ -3,7 +3,9 @@
 use serde_json::Value;
 
 fn s(v: &Value, keys: &[&str]) -> Option<String> {
-    keys.iter().find_map(|k| v.get(*k).and_then(Value::as_str)).map(str::to_owned)
+    keys.iter()
+        .find_map(|k| v.get(*k).and_then(Value::as_str))
+        .map(str::to_owned)
 }
 
 /// A brand (client): becomes a CRM company.
@@ -81,7 +83,11 @@ impl Brand {
 
 impl Project {
     pub fn parse(v: &Value) -> Option<Self> {
-        Some(Self { id: s(v, &["id"])?, brand_id: s(v, &["brandId"]), name: s(v, &["name"])? })
+        Some(Self {
+            id: s(v, &["id"])?,
+            brand_id: s(v, &["brandId"]),
+            name: s(v, &["name"])?,
+        })
     }
 }
 
@@ -106,7 +112,10 @@ impl LibraryFile {
             mime: s(v, &["mime", "mimeType"]),
             size: v.get("size").and_then(Value::as_u64).unwrap_or(0),
             // The Library folder it sits in (`libraryParent`), else the legacy `folderId`; none = Library root.
-            folder_id: v["libraryParent"]["id"].as_str().map(str::to_owned).or_else(|| s(v, &["folderId"])),
+            folder_id: v["libraryParent"]["id"]
+                .as_str()
+                .map(str::to_owned)
+                .or_else(|| s(v, &["folderId"])),
         })
     }
 }

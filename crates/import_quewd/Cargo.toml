@@ -8,6 +8,7 @@ publish = false
 ai_toolset = { path = "../ai_toolset", optional = true }
 async-trait = { workspace = true }
 aws-sdk-s3 = { workspace = true, optional = true }
+quewd_env_var = { path = "../quewd_env_var", optional = true }
 axum = { workspace = true, optional = true }
 quewd_authorization = { path = "../quewd_authorization", default-features = false, features = ["axum"], optional = true }
 tracing = { workspace = true, optional = true }
@@ -23,7 +24,7 @@ uuid = { workspace = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [features]
-media = ["dep:aws-sdk-s3"]
+media = ["dep:aws-sdk-s3", "dep:quewd_env_var"]
 pg = ["dep:sqlx"]
 mcp = ["dep:connectors", "dep:ai_toolset", "dep:quewd_user_id"]
 mcp-test = ["mcp", "connectors/test-fakes"]
