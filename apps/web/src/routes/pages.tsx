@@ -21,6 +21,8 @@ import {
   EMAIL_SIGNUP_CALLBACK_PATH,
   formRespondRoute,
   INBOX_LINK_CALLBACK_PATH,
+  listingRoute,
+  profileRoute,
   publicBookingRoute,
   taskSlugRoute,
 } from './routes';
@@ -154,3 +156,35 @@ export const DeleteAccountRoutePage = () => (
   <LegalRoutePage slug="delete-account" />
 );
 export const SupportRoutePage = () => <LegalRoutePage slug="support" />;
+
+const PortfolioPage = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/portfolio-page'))
+    .PortfolioRoutePage,
+}));
+const ProfilePage = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/profile-page'))
+    .ProfileRoutePage,
+}));
+const ListingPage = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/listing-page'))
+    .ListingRoutePage,
+}));
+
+export const PortfolioRoutePage = () => <PortfolioPage />;
+
+export function ProfileRoutePage() {
+  const params = useRouteParams(profileRoute);
+  return <ProfilePage handle={params.handle} />;
+}
+
+export function ListingRoutePage() {
+  const params = useRouteParams(listingRoute);
+  return <ListingPage store={params.store} listing={params.listing} />;
+}
+
+/** An old quewd.com verify or reset-password email link: V2's sign-in. */
+export function OldAuthLinkRedirect() {
+  const navigate = useNavigate();
+  onMount(() => navigate('/login', { replace: true }));
+  return null;
+}

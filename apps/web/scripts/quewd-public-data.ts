@@ -20,6 +20,8 @@ const DATA_DIR = join(
   '../src/features/public-site/data'
 );
 const LEGACY = 'https://legacy.quewd.com';
+/** The marketplace store every public listing lives in. */
+const STORE = 'reelroom';
 const FILES = {
   portfolio: { path: '/api/commerce/portfolio?scope=all', key: 'items' },
   catalog: { path: '/api/commerce/catalog', key: 'products' },
@@ -83,7 +85,10 @@ function mapStrings(value: unknown, fn: (text: string) => string): unknown {
   return value;
 }
 
-function write(name: keyof typeof FILES, body: unknown) {
+type DataFile = keyof typeof FILES | 'listings';
+const DATA_FILES: DataFile[] = ['portfolio', 'catalog', 'listings'];
+
+function write(name: DataFile, body: unknown) {
   writeFileSync(join(DATA_DIR, `${name}.json`), `${JSON.stringify(body, null, 1)}\n`);
 }
 
@@ -100,13 +105,56 @@ async function pull() {
     write(name, { [file.key]: body[file.key] });
     console.log(`${name}: ${body[file.key].length} ${file.key}`);
   }
+  await pullListings();
+}
+
+/**
+ * Every catalog listing's public page data (/services/<store>/<slug>): the
+ * product with its packages, and the portfolio videos it features. The
+ * listing's own gallery is left out: its addresses are 24-hour ones.
+ */
+async function pullListings() {
+  const read = async (path: string) => {
+    const response = await fetch(`${LEGACY}${path}`, {
+      headers: { accept: 'application/json' },
+      redirect: 'error',
+    });
+    if (!response.ok) throw new Error(`${path}: ${response.status}`);
+    return (await response.json()) as Record<string, unknown>;
+  };
+  const catalog = JSON.parse(
+    readFileSync(join(DATA_DIR, 'catalog.json'), 'utf8')
+  ) as { products: { slug: string }[] };
+  const portfolio = JSON.parse(
+    readFileSync(join(DATA_DIR, 'portfolio.json'), 'utf8')
+  ) as { items: { slug: string }[] };
+  const known = new Set(portfolio.items.map((item) => item.slug));
+  const listings = [];
+  for (const { slug } of catalog.products) {
+    const { product } = (await read(
+      `/api/commerce/store/${STORE}/${encodeURIComponent(slug)}`
+    )) as { product: Record<string, unknown> };
+    const featured = (await read(
+      `/api/commerce/portfolio?scope=featured&listing=${encodeURIComponent(slug)}`
+    )) as { items: { slug: string }[] };
+    const { authoredVideoGallery: _gallery, thumbnailUrl: _thumb, ...rest } =
+      product;
+    listings.push({
+      ...rest,
+      featured: [...new Set(featured.items.map((item) => item.slug))].filter(
+        (item) => known.has(item)
+      ),
+    });
+  }
+  write('listings', { listings });
+  console.log(`listings: ${listings.length}`);
 }
 
 function resign() {
   const signingKey = process.env.EXPLORE_MEDIA_CDN_SIGNING_KEY;
   if (!signingKey) throw new Error('EXPLORE_MEDIA_CDN_SIGNING_KEY is not set');
   const now = Math.floor(Date.now() / 1000);
-  for (const name of Object.keys(FILES) as (keyof typeof FILES)[]) {
+  for (const name of DATA_FILES) {
     const path = join(DATA_DIR, `${name}.json`);
     const body = JSON.parse(readFileSync(path, 'utf8'));
     write(
