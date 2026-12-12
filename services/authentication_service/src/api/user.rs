@@ -19,6 +19,7 @@ pub(in crate::api) mod patch_ai_consent;
 pub(in crate::api) mod patch_tutorial;
 pub(in crate::api) mod patch_user_group;
 pub(in crate::api) mod patch_user_onboarding;
+pub(in crate::api) mod orders;
 pub(in crate::api) mod paypal;
 pub(in crate::api) mod post_get_names;
 pub(in crate::api) mod post_get_names_with_email;
@@ -88,6 +89,14 @@ fn router_with_auth(state: ApiContext) -> Router<ApiContext> {
         .route("/paypal/sync", post(paypal::sync))
         .route("/paypal/cancel", post(paypal::cancel))
         .route("/paypal/seats", post(paypal::seats))
+        .route("/orders", get(orders::list).post(orders::checkout))
+        .route("/orders/{id}", get(orders::get))
+        .route("/orders/{id}/pay", post(orders::pay))
+        .route("/orders/{id}/messages", post(orders::message))
+        .route("/orders/{id}/deliveries", post(orders::deliver))
+        .route("/orders/{id}/revisions", post(orders::revision))
+        .route("/orders/{id}/accept", post(orders::accept))
+        .route("/orders/{id}/cancel", post(orders::cancel))
         .route(
             "/legacy_user_permissions",
             get(get_legacy_user_permissions::handler),

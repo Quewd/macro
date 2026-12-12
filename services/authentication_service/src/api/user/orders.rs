@@ -1,0 +1,281 @@
+//! Marketplace orders: checkout through PayPal Orders, the return from
+//! PayPal, and the order's list, page and steps for buyer and seller.
+
+use axum::{
+    Json,
+    extract::{Path, State},
+    http::StatusCode,
+    response::{IntoResponse, Response},
+};
+use model::response::ErrorResponse;
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+use crate::api::context::{ApiContext, AuthorizationService, MarketplaceOrdersType};
+use crate::domain::marketplace_orders::{Action, OrderStatus, StepRefused};
+use crate::service::marketplace_orders::{
+    CheckoutRequest, CheckoutStarted, DeliveryFile, OrderDetail, OrderError, OrderView,
+};
+
+#[cfg(test)]
+mod test;
+
+/// The web app's public origins PayPal may send a buyer back to, besides the
+/// origins sign-in already allows.
+const WEB_HOSTS: [&str; 3] = ["quewd.com", "www.quewd.com", "app.quewd.com"];
+
+/// The origin of `url` when it is one of this app's web pages PayPal can
+/// return a browser to (http(s) only: not the desktop app's own schemes).
+pub(crate) fn web_origin(url: &str) -> Option<String> {
+    let parsed = url::Url::parse(url).ok()?;
+    let web = match parsed.scheme() {
+        "https" => {
+            parsed
+                .host_str()
+                .is_some_and(|host| WEB_HOSTS.contains(&host))
+                || super::paypal::allowed_return_url(url)
+        }
+        "http" => super::paypal::allowed_return_url(url),
+        _ => false,
+    };
+    (web && parsed.username().is_empty() && parsed.password().is_none())
+        .then(|| parsed.origin().ascii_serialization())
+}
+
+impl IntoResponse for OrderError {
+    fn into_response(self) -> Response {
+        let status = match &self {
+            OrderError::NotFound => StatusCode::NOT_FOUND,
+            OrderError::Invalid(_) => StatusCode::BAD_REQUEST,
+            OrderError::Refused(StepRefused::WrongParty) => StatusCode::FORBIDDEN,
+            OrderError::Refused(_) | OrderError::Conflict => StatusCode::CONFLICT,
+            OrderError::InvalidSignature => StatusCode::BAD_REQUEST,
+            OrderError::Upstream(_) => StatusCode::BAD_GATEWAY,
+            OrderError::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
+        };
+        if status.is_server_error() {
+            tracing::error!(error = ?self, "marketplace order request failed");
+        }
+        (
+            status,
+            Json(ErrorResponse {
+                message: self.to_string().into(),
+            }),
+        )
+            .into_response()
+    }
+}
+
+fn orders(ctx: &ApiContext) -> Result<&MarketplaceOrdersType, OrderError> {
+    ctx.paypal
+        .as_ref()
+        .map(|paypal| paypal.orders.as_ref())
+        .ok_or(OrderError::NotFound)
+}
+
+/// A checkout request with the page PayPal returns the buyer to.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CheckoutBody {
+    /// What to buy.
+    #[serde(flatten)]
+    pub request: CheckoutRequest,
+    /// Any page of this web app; PayPal returns to its origin.
+    pub return_url: String,
+}
+
+/// Start a checkout: the server prices the package and creates the PayPal
+/// order; the app sends the buyer to `approveUrl`.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn checkout(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Json(body): Json<CheckoutBody>,
+) -> Result<Json<CheckoutStarted>, OrderError> {
+    let origin = web_origin(&body.return_url).ok_or(OrderError::Invalid("returnUrl is not this app"))?;
+    let started = orders(&ctx)?
+        .checkout(
+            user.authorization.user.macro_user_id.as_ref(),
+            &body.request,
+            &origin,
+            chrono::Utc::now(),
+        )
+        .await?;
+    Ok(Json(started))
+}
+
+/// The caller's orders as buyer and seller.
+#[derive(Debug, Serialize)]
+pub struct OrderList {
+    /// Newest first.
+    pub orders: Vec<OrderView>,
+}
+
+/// List the caller's orders.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn list(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+) -> Result<Json<OrderList>, OrderError> {
+    let orders = orders(&ctx)?
+        .list(user.authorization.user.macro_user_id.as_ref())
+        .await?;
+    Ok(Json(OrderList { orders }))
+}
+
+/// One order with its thread.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn get(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .get(user.authorization.user.macro_user_id.as_ref(), id)
+            .await?,
+    ))
+}
+
+/// The order's status after settling with PayPal.
+#[derive(Debug, Serialize)]
+pub struct PayResponse {
+    /// Where the order is now.
+    pub status: OrderStatus,
+}
+
+/// The buyer is back from PayPal: capture now rather than wait for the webhook.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn pay(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<PayResponse>, OrderError> {
+    let status = orders(&ctx)?
+        .returned(
+            user.authorization.user.macro_user_id.as_ref(),
+            id,
+            chrono::Utc::now(),
+        )
+        .await?;
+    Ok(Json(PayResponse { status }))
+}
+
+/// A message or note.
+#[derive(Debug, Deserialize)]
+pub struct TextBody {
+    /// Its text.
+    #[serde(default)]
+    pub body: String,
+}
+
+/// Write in the order's thread.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn message(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+    Json(body): Json<TextBody>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .message(
+                user.authorization.user.macro_user_id.as_ref(),
+                id,
+                &body.body,
+                chrono::Utc::now(),
+            )
+            .await?,
+    ))
+}
+
+/// A delivery: a note and V2 documents.
+#[derive(Debug, Deserialize)]
+pub struct DeliverBody {
+    /// The seller's note.
+    #[serde(default)]
+    pub message: String,
+    /// Files.
+    #[serde(default)]
+    pub files: Vec<DeliveryFile>,
+}
+
+/// The seller delivers.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn deliver(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+    Json(body): Json<DeliverBody>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .deliver(
+                user.authorization.user.macro_user_id.as_ref(),
+                id,
+                &body.message,
+                body.files,
+                chrono::Utc::now(),
+            )
+            .await?,
+    ))
+}
+
+/// The buyer asks for a revision.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn revision(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+    Json(body): Json<TextBody>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .request_revision(
+                user.authorization.user.macro_user_id.as_ref(),
+                id,
+                &body.body,
+                chrono::Utc::now(),
+            )
+            .await?,
+    ))
+}
+
+/// The buyer accepts the delivery.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn accept(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .close(
+                user.authorization.user.macro_user_id.as_ref(),
+                id,
+                Action::Accept,
+                chrono::Utc::now(),
+            )
+            .await?,
+    ))
+}
+
+/// The buyer cancels an unpaid order.
+#[tracing::instrument(skip_all)]
+pub(crate) async fn cancel(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Path(id): Path<Uuid>,
+) -> Result<Json<OrderDetail>, OrderError> {
+    Ok(Json(
+        orders(&ctx)?
+            .close(
+                user.authorization.user.macro_user_id.as_ref(),
+                id,
+                Action::Cancel,
+                chrono::Utc::now(),
+            )
+            .await?,
+    ))
+}

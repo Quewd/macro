@@ -8,6 +8,7 @@ pub mod email_code_signup;
 pub mod google_identity_links;
 mod internal_cleanup;
 pub mod invite_rewards;
+pub mod marketplace_order_store;
 pub mod microsoft;
 pub mod paid_plan;
 pub mod paypal_api;

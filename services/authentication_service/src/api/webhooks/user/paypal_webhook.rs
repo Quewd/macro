@@ -1,5 +1,6 @@
-//! PayPal's webhook. PayPal verifies its own signature; the subscription the
-//! event names is then read back from PayPal and applied. A failure answers
+//! PayPal's webhook. PayPal verifies its own signature; the subscription (or
+//! one-time marketplace order) the event names is then read back from PayPal
+//! and applied. A failure answers
 //! 5xx so PayPal redelivers.
 
 use axum::{
@@ -10,6 +11,7 @@ use axum::{
 };
 
 use crate::api::context::ApiContext;
+use crate::service::marketplace_orders::OrderError;
 use crate::service::paypal_billing::{PayPalBillingError, WebhookSignature};
 
 fn header(headers: &HeaderMap, name: &str) -> String {
@@ -40,6 +42,21 @@ pub(crate) async fn handler(
         transmission_sig: header(&headers, "paypal-transmission-sig"),
         transmission_time: header(&headers, "paypal-transmission-time"),
     };
+    // One-time marketplace orders and subscriptions share the webhook.
+    if crate::service::marketplace_orders::is_order_event(body) {
+        return match paypal
+            .orders
+            .webhook(&signature, body, chrono::Utc::now())
+            .await
+        {
+            Ok(()) => StatusCode::OK.into_response(),
+            Err(OrderError::InvalidSignature) => StatusCode::BAD_REQUEST.into_response(),
+            Err(error) => {
+                tracing::error!(error = ?error, "paypal order webhook failed; paypal will redeliver");
+                StatusCode::SERVICE_UNAVAILABLE.into_response()
+            }
+        };
+    }
     match paypal
         .billing
         .webhook(&signature, body, chrono::Utc::now())
