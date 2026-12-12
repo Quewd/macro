@@ -64,7 +64,7 @@ async fn app(connected: bool, r2: bool) -> (Router, sqlx::PgPool) {
     let db = sqlx::PgPool::connect(&url).await.unwrap();
     let mut fake = FakeConnectors::new().with_overlay("quewd", "https://quewd.com/mcp");
     if connected {
-        for who in ["ann", "bob"] {
+        for who in ["ann", "bob", "fay"] {
             let user = MacroUserIdStr::parse_from_str(&uid(who))
                 .unwrap()
                 .into_owned();
@@ -236,29 +236,30 @@ async fn file_url_signs_without_a_quewd_connection() {
 
 /// Without the R2 settings nothing breaks: file-url goes through quewd.com
 /// as before (owner check first; the fake answers text, so a made call is a 502).
+/// Its own person, so the R2 test's link for Bob can't race it.
 #[tokio::test]
 async fn without_r2_file_url_falls_back_to_quewd() {
     let (router, db) = app(true, false).await;
-    clear(&db, &[uid("ann"), uid("bob")]).await;
+    clear(&db, &[uid("fay")]).await;
     link(
         &db,
-        "bob",
+        "fay",
         "file",
-        "bobs-file",
+        "fays-file",
         r#"{"name":"x.mp4","bucket":"media","key":"org/clips/x.mp4"}"#,
     )
     .await;
-    let url = "/quewd/file-url?fileId=bobs-file";
+    let url = "/quewd/file-url?fileId=fays-file";
     assert_eq!(
-        get(&router, url, Some("ann")).await.0,
+        get(&router, url, Some("carol")).await.0,
         StatusCode::BAD_REQUEST
     );
     assert_eq!(
-        get(&router, url, Some("bob")).await.0,
+        get(&router, url, Some("fay")).await.0,
         StatusCode::BAD_GATEWAY
     );
     let (router, _) = app(false, false).await;
-    assert_eq!(get(&router, url, Some("bob")).await.0, StatusCode::CONFLICT);
+    assert_eq!(get(&router, url, Some("fay")).await.0, StatusCode::CONFLICT);
 }
 
 async fn share(db: &sqlx::PgPool, token: &str, files: &[&str], expired: bool) {
