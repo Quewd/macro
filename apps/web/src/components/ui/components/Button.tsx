@@ -145,9 +145,19 @@ export type ButtonSize = NonNullable<ButtonVariantProps['size']>;
  * action in a mobile chrome row (sidebar toggle, filters, search, clear) is a
  * 40px chrome island, so none can drift from the others. `brand` is the
  * Quewd blue glass (docs/BRAND.md 8b) that Send wears, for the one action a
- * screen leads with, such as Sign up.
+ * screen leads with, such as Sign up. `key` is the graphite key of Eric's
+ * Explore design (artifact "Quewd · desktop explore": 40px, a 13px corner, a
+ * fine grain, a lip that sinks and lights cyan when pressed); `key-brand` is
+ * the same key in the blue glass, for the one action a section leads with.
  */
-export type ButtonFinish = 'flat' | 'raised' | 'island' | 'brand';
+export type ButtonFinish =
+  | 'flat'
+  | 'raised'
+  | 'island'
+  | 'brand'
+  | 'key'
+  | 'key-brand';
+export type ButtonKeySize = 'round' | 'icon' | 'sm' | 'xs';
 export type ButtonClassOptions = {
   variant?: ButtonVariant;
   /** Composed rows own their surface states without layering a second button face. */
@@ -162,6 +172,9 @@ export type ButtonClassOptions = {
 function buttonFinishClasses(variant: ButtonVariant, finish?: ButtonFinish) {
   if (finish === 'island') return undefined;
   if (finish === 'brand') return 'quewd-send-blue border-0';
+  if (finish === 'key') return 'quewd-glass-blue quewd-key border-0';
+  if (finish === 'key-brand')
+    return 'quewd-glass-blue quewd-send-blue quewd-key quewd-key-brand border-0';
   if (finish === 'flat' || variant === 'outline' || variant === 'value') {
     return 'shadow-none';
   }
@@ -286,6 +299,8 @@ export type ButtonProps<T extends ValidComponent = 'button'> = PolymorphicProps<
     ButtonClassOptions & {
       /** Plain text or tooltip options; accessible naming stays in aria-label. */
       tooltip?: ButtonTooltip;
+      /** A `key` / `key-brand` finish's size (index.css `.quewd-key`); 40px label key when unset. */
+      keySize?: ButtonKeySize;
       loading?: boolean;
       children?: JSX.Element;
     }
@@ -306,6 +321,7 @@ export function Button<T extends ValidComponent = 'button'>(
     'variant',
     'appearance',
     'finish',
+    'keySize',
     'size',
     'loading',
     'class',
@@ -350,6 +366,7 @@ export function Button<T extends ValidComponent = 'button'>(
         data-slot="button"
         data-size={size()}
         data-variant={variant()}
+        data-key-size={local.keySize}
         data-appearance={local.appearance ?? 'default'}
         disabled={unavailable()}
         {...tabIndexProps()}

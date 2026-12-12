@@ -1,0 +1,361 @@
+/*
+ * Explore, as Eric's design draws it (artifact "Quewd · desktop explore",
+ * 2026-12-11): the public header, the hero (pill, headline, composer, category
+ * chips, the 3D card stage) and the sections below, edge to edge. Keys are
+ * Button's `key` / `key-brand` finishes (index.css); this file only lays out.
+ * Every rule hangs off `.explore-page`.
+ */
+
+@layer components {
+	.explore-page {
+		--ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+		--ink-muted: rgb(255 255 255 / 0.62);
+		position: relative;
+		isolation: isolate;
+		color: var(--color-ink);
+	}
+
+	/* ---------- public header ---------- */
+	.site-nav {
+		--ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+		position: fixed;
+		inset: 0 0 auto 0;
+		z-index: 50;
+		height: 68px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 28px;
+		pointer-events: none;
+		transition:
+			height 0.35s var(--ease-glide),
+			padding 0.35s var(--ease-glide);
+	}
+	.site-nav > * {
+		pointer-events: auto;
+	}
+	.site-nav[data-mini] {
+		height: 56px;
+		padding: 0 18px;
+	}
+		.site-brand {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.site-brand img {
+		width: 30px;
+		height: 30px;
+		border-radius: 9px;
+		box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+	}
+	.site-actions {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 10px;
+	}
+
+	/* ---------- hero ---------- */
+	.explore-hero {
+		position: relative;
+		z-index: 1;
+		min-height: 100vh;
+		padding: 132px 0 40px;
+		overflow: hidden;
+	}
+	.explore-hero .hero-column {
+		position: relative;
+		width: min(1180px, 92vw);
+		margin: 0 auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+	.explore-hero .hero-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 32px;
+		padding: 0 13px 0 6px;
+		border-radius: 99px;
+		background: rgb(255 255 255 / 0.06);
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.11);
+		font-size: 13px;
+		font-weight: 600;
+		color: rgb(255 255 255 / 0.85);
+	}
+	.explore-hero .hero-pill b {
+		height: 22px;
+		padding: 0 8px;
+		border-radius: 99px;
+		display: flex;
+		align-items: center;
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		color: var(--quewd-ink-on-accent);
+		background: linear-gradient(45deg, var(--quewd-brand-deep) 0%, var(--quewd-brand-azure) 36%, var(--quewd-brand-cyan) 69%, var(--quewd-brand-light) 100%);
+	}
+	.explore-hero .hero-pill svg {
+		width: 14px;
+		height: 14px;
+		opacity: 0.6;
+	}
+	.explore-hero h1 {
+		margin: 22px 0 0;
+		font-size: clamp(54px, 6.4vw, 92px);
+		line-height: 0.95;
+		font-weight: 900;
+		letter-spacing: -0.055em;
+	}
+	.explore-hero h1 span {
+		background: linear-gradient(100deg, rgb(255 255 255) 10%, rgb(127 227 255) 45%, var(--quewd-brand-cyan) 60%, rgb(255 255 255) 90%);
+		background-size: 200% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		animation: explore-sheen 5s linear infinite;
+	}
+	@keyframes explore-sheen {
+		from {
+			background-position: 150% 0;
+		}
+		to {
+			background-position: -50% 0;
+		}
+	}
+	.explore-hero .hero-sub {
+		margin: 20px 0 0;
+		font-size: 19px;
+		line-height: 1.5;
+		font-weight: 500;
+		color: var(--ink-muted);
+	}
+
+	/* composer: the matte graphite panel (index.css .quewd-graphite) */
+	.explore-hero .hero-composer {
+		position: relative;
+		width: min(760px, 100%);
+		margin-top: 38px;
+		padding: 16px 14px 12px 20px;
+		border-radius: 24px;
+		text-align: left;
+		transition: box-shadow 0.25s;
+	}
+	.explore-hero .hero-composer:focus-within {
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.13),
+			inset 0 0 0 1px rgb(25 194 255 / 0.45),
+			0 0 0 4px rgb(25 194 255 / 0.1),
+			0 40px 80px -30px rgb(0 0 0 / 0.9);
+	}
+	.explore-hero .hero-composer textarea {
+		display: block;
+		width: 100%;
+		height: 56px;
+		resize: none;
+		border: 0;
+		outline: 0;
+		background: none;
+		color: var(--color-ink);
+		font-size: 18px;
+		line-height: 1.45;
+		font-weight: 500;
+		padding: 2px 0 0;
+	}
+	.explore-hero .hero-composer textarea::placeholder {
+		color: rgb(255 255 255 / 0.38);
+	}
+	.explore-hero .composer-bar {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 8px;
+	}
+	.explore-hero .composer-bar .quewd-key-brand {
+		margin-left: auto;
+	}
+
+	/* category chips: one glass row */
+	.explore-hero .hero-categories {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+		margin-top: 26px;
+		max-width: 1180px;
+	}
+	.explore-hero .hero-category {
+		height: 36px;
+		padding: 0 15px;
+		border-radius: 12px;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		white-space: nowrap;
+		font-size: 13.5px;
+		font-weight: 600;
+		color: rgb(255 255 255 / 0.8);
+		background: rgb(255 255 255 / 0.06);
+		box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+		transition:
+			background 0.15s,
+			color 0.15s,
+			box-shadow 0.15s,
+			translate 0.15s;
+	}
+	.explore-hero .hero-category:hover {
+		background: rgb(255 255 255 / 0.1);
+		color: var(--color-ink);
+		translate: 0 -1px;
+	}
+	.explore-hero .hero-category[aria-pressed="true"] {
+		color: var(--color-ink);
+		background: rgb(25 194 255 / 0.14);
+		box-shadow:
+			inset 0 0 0 1px rgb(25 194 255 / 0.5),
+			0 0 18px -6px rgb(25 194 255 / 0.7);
+	}
+	.explore-hero .hero-category em {
+		font-style: normal;
+		font-weight: 700;
+		font-size: 12px;
+		color: rgb(255 255 255 / 0.4);
+	}
+	.explore-hero .hero-category[data-more] {
+		background: none;
+		box-shadow: none;
+		color: var(--ink-muted);
+	}
+
+	/* ---------- the 3D stage ---------- */
+	.explore-hero .hero-stage {
+		position: relative;
+		width: 100%;
+		height: 560px;
+		margin-top: 180px;
+		perspective: 1600px;
+		perspective-origin: 50% 40%;
+	}
+	.explore-hero .stage-rig {
+		position: absolute;
+		inset: 0;
+		transform-style: preserve-3d;
+	}
+	.explore-hero .stage-card {
+		position: absolute;
+		left: 50%;
+		top: 10px;
+		width: 272px;
+		height: 484px;
+		margin-left: -136px;
+		padding: 0;
+		border-radius: 22px;
+		overflow: hidden;
+		background: rgb(11 12 14);
+		transform-style: preserve-3d;
+		transition:
+			transform 0.75s var(--ease-glide),
+			opacity 0.6s var(--ease-glide),
+			filter 0.6s,
+			box-shadow 0.6s;
+		box-shadow:
+			0 0 0 1px rgb(255 255 255 / 0.08),
+			0 50px 90px -30px rgb(0 0 0 / 0.95);
+		will-change: transform;
+	}
+	.explore-hero .stage-rig[data-spinning] .stage-card {
+		transition:
+			transform 0.13s cubic-bezier(0.4, 0, 0.6, 1),
+			opacity 0.13s,
+			filter 0.13s;
+	}
+	.explore-hero .stage-card[data-front] {
+		box-shadow:
+			0 0 0 1px rgb(255 255 255 / 0.14),
+			0 0 0 6px rgb(255 255 255 / 0.03),
+			0 60px 120px -30px rgb(0 0 0),
+			0 0 80px -20px rgb(25 194 255 / 0.35);
+	}
+	.explore-hero .stage-card video,
+	.explore-hero .stage-card img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.explore-hero .stage-card .card-caption {
+		position: absolute;
+		inset: auto 0 0 0;
+		padding: 56px 18px 16px;
+		text-align: left;
+		background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.72));
+		opacity: 0;
+		translate: 0 6px;
+		transition:
+			opacity 0.2s,
+			translate 0.2s;
+		pointer-events: none;
+	}
+	.explore-hero .stage-card[data-front]:hover .card-caption {
+		opacity: 1;
+		translate: 0 0;
+	}
+	.explore-hero .card-caption b {
+		display: block;
+		font-size: 16px;
+		font-weight: 800;
+		letter-spacing: -0.01em;
+	}
+	.explore-hero .stage-card .card-recreate {
+		position: absolute;
+		top: 12px;
+		right: 12px;
+		opacity: 0;
+		translate: 0 -4px;
+		transition:
+			opacity 0.2s,
+			translate 0.2s;
+	}
+	.explore-hero .stage-card[data-front]:hover .card-recreate,
+	.explore-hero .stage-card[data-front]:focus-within .card-recreate {
+		opacity: 1;
+		translate: 0 0;
+	}
+	.explore-hero .stage-floor {
+		position: absolute;
+		left: 50%;
+		bottom: 6px;
+		width: 760px;
+		height: 60px;
+		margin-left: -380px;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, rgb(25 194 255 / 0.16), rgb(25 194 255 / 0));
+		filter: blur(6px);
+		pointer-events: none;
+	}
+	.explore-hero .stage-arrow {
+		position: absolute;
+		top: 226px;
+		z-index: 20;
+	}
+	.explore-hero .stage-arrow[data-side="previous"] {
+		left: calc(50% - 50vw + 36px);
+	}
+	.explore-hero .stage-arrow[data-side="next"] {
+		left: calc(50% + 50vw - 82px);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.explore-hero h1 span {
+			animation: none;
+		}
+		.explore-hero .stage-card,
+		.explore-hero .stage-rig {
+			transition: none;
+		}
+	}
+}

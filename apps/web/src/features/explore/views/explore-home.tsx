@@ -5,6 +5,7 @@ import PlanetIcon from '@phosphor/planet.svg';
 import { useQuery } from '@tanstack/solid-query';
 import { EmptyStatePanel } from '@ui';
 import { For, Match, onMount, Suspense, Switch } from 'solid-js';
+import { ExploreHero } from '../components/explore-hero';
 import {
   ExploreAskBand,
   ExploreBand,
@@ -14,7 +15,9 @@ import {
   ExploreServices,
   ExploreTopRow,
 } from '../components/explore-sections';
-import { takeExploreReturn } from '../core/explore-access';
+import { needsAccount, takeExploreReturn } from '../core/explore-access';
+import { useExploreAccess } from '../explore-access-context';
+import '../explore.css';
 import {
   type ExploreContent,
   groupViewAllHref,
@@ -29,10 +32,35 @@ import { exploreQueryOptions } from '../queries/explore-query';
  */
 export function ExploreView() {
   const query = useQuery(() => exploreQueryOptions());
+  const access = useExploreAccess();
   // A visitor sent to Sign up from an item comes back to that item.
   const returnTo = takeExploreReturn();
+  let page!: HTMLDivElement;
+  /** A live quewd.com page; on the public landing, Sign up first when it needs an account. */
+  const openLive = (href: string) => {
+    if (access.requireAccount && needsAccount(href)) {
+      access.requireAccount(href);
+      return;
+    }
+    openExternalUrl(href);
+  };
   return (
-    <div class="@container h-full min-h-0 overflow-y-auto bg-panel">
+    <div
+      ref={page}
+      class="explore-page @container h-full min-h-0 overflow-y-auto"
+      data-explore-scroll=""
+    >
+      <ExploreHero
+        onGenerate={(prompt) =>
+          openLive(liveHref(`/studio?prompt=${encodeURIComponent(prompt)}`))
+        }
+        onRecreate={() => openLive(liveHref('/studio'))}
+        onMore={() =>
+          page
+            .querySelector('[data-testid="explore-portfolio-shorts"]')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+      />
       <Suspense fallback={<ExploreSkeleton />}>
         <Switch>
           <Match when={query.data}>
