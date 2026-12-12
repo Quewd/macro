@@ -159,11 +159,11 @@ impl ReviewActions for Actions {
         let Some(dependency) = *self.dependency.lock().unwrap() else {
             return Ok(false);
         };
-        if let ReviewItems::Import(items) = &mut record.items {
-            if !items[0].draft.excluded.contains(&dependency) {
-                items[0].draft.excluded.push(dependency);
-                return Ok(true);
-            }
+        if let ReviewItems::Import(items) = &mut record.items
+            && !items[0].draft.excluded.contains(&dependency)
+        {
+            items[0].draft.excluded.push(dependency);
+            return Ok(true);
         }
         Ok(false)
     }

@@ -37,10 +37,13 @@ impl BrainAuthenticator for OneAgent {
 #[error("fake failure")]
 struct FakeError;
 
+/// One recorded write: the key, its kind and when it happened.
+type Written = (String, ActivityKind, Option<DateTime<chrono::Utc>>);
+
 /// Records every write; each one counts as a change.
 #[derive(Default, Clone)]
 struct RecordingStore {
-    written: Arc<Mutex<Vec<(String, ActivityKind, Option<DateTime<chrono::Utc>>)>>>,
+    written: Arc<Mutex<Vec<Written>>>,
 }
 
 impl ActivityStore for RecordingStore {

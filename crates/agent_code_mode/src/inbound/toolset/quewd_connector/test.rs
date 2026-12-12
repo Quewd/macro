@@ -177,7 +177,7 @@ fn samples() -> Vec<(&'static str, serde_json::Value)> {
         ),
         (
             "update_task_status",
-            serde_json::json!({"taskId": "t1", "stageId": "completed", "note": "Delivered"}),
+            serde_json::json!({"taskId": "t1", "stageId": "completed", "note": "Delivered", "visibility": "INTERNAL"}),
         ),
         (
             "draft_email",
