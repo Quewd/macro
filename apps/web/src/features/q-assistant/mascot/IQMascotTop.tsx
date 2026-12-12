@@ -1,13 +1,12 @@
 import { useAgentSession } from '@app/features/block-agent/context/AgentSessionContext';
 import { t } from '@app/lib/i18n';
 import { useUserId } from '@core/context/user';
-import XIcon from '@icon/system/regular/x.svg';
-import { Button, cn, Dialog, Panel } from '@ui';
+import { cn, Dialog, Panel } from '@ui';
 import { createSignal, onCleanup, type ParentProps } from 'solid-js';
 import { composerDraftFor, pickerOpen, setPickerOpen } from './composer-draft';
 import { IQMascot } from './IQMascot';
 import { IQMascotPicker } from './IQMascotPicker';
-import { FORM_FRAMES, type Mascot, nextForm } from './mascot';
+import { FORM_FRAMES, type Mascot } from './mascot';
 import { createMascotChoice } from './mascot-store';
 import { createIQMood } from './mood';
 
@@ -25,9 +24,9 @@ const FORM_HEIGHT: Record<Mascot['form'], string> = {
 /**
  * iQ at the top center of its thread, floating over the conversation like
  * ChatGPT's Atlas, its name under it and `children` (its word bubble) beside. It is always alive (blinks, bobs, looks
- * around), reacts to what the person types and what iQ says, and each click
- * grows it: head, arms and legs, full body, then head again. "Customize iQ"
- * in iQ's menu opens Eric's panel; every choice is saved for this person.
+ * around) and reacts to what the person types and what iQ says. A click (or
+ * "Customize iQ" in iQ's menu) opens its panel: body, face, accessories,
+ * animal and character, saved for this person.
  */
 export function IQMascotTop(props: ParentProps) {
   const { messages, turn, sessionId } = useAgentSession();
@@ -66,8 +65,9 @@ export function IQMascotTop(props: ParentProps) {
         <button
           type="button"
           data-iq-mascot-button
-          aria-label="iQ"
-          onClick={() => choice.update({ form: nextForm(form()) })}
+          aria-label={t('qAssistant.customize')}
+          aria-haspopup="dialog"
+          onClick={() => setPickerOpen(true)}
           class="pointer-events-auto flex cursor-pointer flex-col items-center rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <IQMascot
@@ -89,20 +89,15 @@ export function IQMascotTop(props: ParentProps) {
       <Dialog
         open={pickerOpen() && ownsPicker()}
         onOpenChange={setPickerOpen}
-        class="w-[min(920px,calc(100vw-16px))]"
+        aria-label={t('qAssistant.customize')}
+        class="w-[min(520px,calc(100vw-16px))]"
       >
-        <Panel depth={2} class="rounded-xl text-ink">
-          <Panel.Header class="gap-1 px-2">
-            <Dialog.CloseButton as={Button} variant="ghost" size="icon-sm">
-              <XIcon class="size-3.5 touch:size-6 shrink-0 pointer-events-none" />
-            </Dialog.CloseButton>
-            <Dialog.Title as="span" class="m-0 p-0 text-sm font-medium">
-              {t('qAssistant.customize')}
-            </Dialog.Title>
-          </Panel.Header>
-          <Panel.Body class="p-0">
-            <IQMascotPicker mascot={choice.mascot()} onChange={choice.update} />
-          </Panel.Body>
+        <Panel depth={2} class="rounded-3xl text-ink">
+          <IQMascotPicker
+            mascot={choice.mascot()}
+            onChange={choice.update}
+            onClose={() => setPickerOpen(false)}
+          />
         </Panel>
       </Dialog>
     </>

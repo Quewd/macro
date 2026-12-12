@@ -1,55 +1,75 @@
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { IQMascotPicker } from './IQMascotPicker';
 import { DEFAULT_MASCOT, type Mascot } from './mascot';
 
-afterEach(cleanup);
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  );
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
-it('builds iQ from every choice in Eric’s panel', () => {
+function open() {
   const [mascot, setMascot] = createSignal<Mascot>(DEFAULT_MASCOT);
-  const view = render(() => (
-    <IQMascotPicker
-      mascot={mascot()}
-      onChange={(change) => setMascot({ ...mascot(), ...change })}
-    />
+  const onClose = vi.fn();
+  render(() => (
+    <IQMascotPicker mascot={mascot()} onChange={setMascot} onClose={onClose} />
   ));
-  const drawn = () => view.container.querySelector('svg[data-iq-mascot]')!;
-  const uses = () =>
-    [...drawn().querySelectorAll('use')].map((u) => u.getAttribute('href'));
+  return { mascot, onClose };
+}
+const press = (name: string) =>
+  fireEvent.click(screen.getByRole('button', { name }));
 
-  fireEvent.click(screen.getByRole('button', { name: 'Phantom' }));
-  expect(drawn().getAttribute('data-iq-mascot')).toBe('P');
-  expect(uses()).toContain('#q9headP');
+it('wears a ready-made look with one tap', () => {
+  const { mascot } = open();
+  press('Q black, Full body, Hoodie');
+  expect(mascot()).toMatchObject({
+    character: 'K',
+    form: 'full',
+    gear: ['hoodie'],
+  });
+});
 
-  fireEvent.click(screen.getByRole('button', { name: 'Floating' }));
-  expect(drawn().getAttribute('data-iq-form')).toBe('float');
-
-  fireEvent.click(screen.getByRole('button', { name: 'Cap' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Shades' }));
-  expect(uses()).toEqual(expect.arrayContaining(['#acc_cap', '#acc_shades']));
-  fireEvent.click(screen.getByRole('button', { name: 'Cap' }));
-  expect(uses()).not.toContain('#acc_cap');
-
-  fireEvent.click(screen.getByRole('button', { name: 'Panda' }));
-  expect(uses()).toContain('#an_panda_f_P');
-
-  fireEvent.click(screen.getByRole('button', { name: 'Party' }));
-  expect(uses()).toContain('#em23l');
+it('edits body, face, accessories, animal and character, then saves', () => {
+  const { mascot } = open();
+  press('Edit this look');
+  press('Full body');
+  press('Face');
+  press('Party');
+  press('Accessories');
+  press('Cap');
+  press('Shades');
+  press('Cap');
+  press('Animal');
+  press('Panda');
+  press('Phantom');
+  expect(mascot()).toEqual(DEFAULT_MASCOT);
+  press('Save');
   expect(mascot()).toEqual({
     character: 'P',
-    form: 'float',
+    form: 'full',
     face: 23,
     gear: ['shades'],
     animal: 'panda',
   });
-  // 4 characters, 4 forms, 5 gear, 11 animals, 39 faces.
-  expect(view.container.querySelectorAll('[data-iq-face-tile]').length).toBe(
-    39
-  );
 });
 
-it('leaves the title to the dialog header (no second title in the preview)', () => {
-  render(() => <IQMascotPicker mascot={DEFAULT_MASCOT} onChange={() => {}} />);
-  expect(screen.queryByText('Customize iQ')).toBeNull();
+it('drops the draft on Back and closes on X', () => {
+  const { mascot, onClose } = open();
+  press('New look');
+  press('Phantom');
+  press('Back');
+  expect(mascot()).toEqual(DEFAULT_MASCOT);
+  press('Close');
+  expect(onClose).toHaveBeenCalledOnce();
 });

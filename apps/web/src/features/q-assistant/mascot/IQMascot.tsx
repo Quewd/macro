@@ -105,6 +105,8 @@ export function IQMascot(props: {
   viewBox?: string;
   /** Always living: blinks and looks around between reactions. */
   alive?: boolean;
+  /** Leave out the glow on the floor, which falls outside a tight frame. */
+  noFloor?: boolean;
 }) {
   onMount(() => void addMascotParts());
   const face = () => props.face ?? props.mascot.face;
@@ -119,14 +121,16 @@ export function IQMascot(props: {
       data-paused={props.paused ? 'true' : 'false'}
       aria-hidden="true"
     >
-      <ellipse
-        cx="100"
-        cy="228"
-        rx="50"
-        ry="6"
-        fill="var(--quewd-brand-cyan)"
-        opacity=".24"
-      />
+      <Show when={!props.noFloor}>
+        <ellipse
+          cx="100"
+          cy="228"
+          rx="50"
+          ry="6"
+          fill="var(--quewd-brand-cyan)"
+          opacity=".24"
+        />
+      </Show>
       <Show when={form() === 'head'}>
         <g style={motion('100px 160px', 'eHover', 2.4)}>
           <g transform="translate(0 110)">

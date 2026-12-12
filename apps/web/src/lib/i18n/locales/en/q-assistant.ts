@@ -8,15 +8,19 @@ export default {
   // Q's actions, top right of its thread
   activity: 'Activity',
   settings: 'iQ settings',
-  // iQ's mascot: the Customize panel from Eric's file
+  // iQ's panel: its looks, and the editor for one
   customize: 'Customize iQ',
-  customizeHint:
-    'Pick a character, form, gear, animal ears and face. Everything mixes.',
-  character: 'Character',
-  form: 'Form',
-  gear: 'Gear',
-  animal: 'Animal',
+  newLook: 'New look',
+  editLook: 'Edit this look',
+  bodyLooks: 'With a body',
+  partBody: 'Body',
   face: 'Face',
+  accessories: 'Accessories',
+  animal: 'Animal',
+  character: 'Character',
+  back: 'Back',
+  save: 'Save',
+  close: 'Close',
   moreActions: 'More',
   openInNewWindow: 'Open in new window',
   pause: 'Pause',

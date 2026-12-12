@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BODY_LOOKS,
   DEFAULT_MASCOT,
   FACE_NAMES,
   faceIndex,
+  HEAD_LOOKS,
   mascotRefs,
-  nextForm,
   parseMascot,
   reactTo,
+  sameMascot,
 } from './mascot';
 
 // Eric 12-11: "you get to pick your character 4 kindas, the face the
@@ -115,11 +117,13 @@ describe('reactTo: the face iQ pulls at what is said', () => {
   });
 });
 
-// Eric 12-11: "as just the head but i can click him once he gets legs and arms
-// and I can click him again and hes got a full body".
-it('grows on each click: head, arms and legs, full body, then head again', () => {
-  expect(nextForm('head')).toBe('tuck');
-  expect(nextForm('tuck')).toBe('full');
-  expect(nextForm('full')).toBe('head');
-  expect(nextForm('float')).toBe('head');
+it('offers ready-made looks that are all different and all drawable', () => {
+  const looks = [...HEAD_LOOKS, ...BODY_LOOKS];
+  for (const [index, look] of looks.entries()) {
+    expect(parseMascot(look)).toMatchObject({
+      ...look,
+      gear: expect.anything(),
+    });
+    expect(looks.findIndex((other) => sameMascot(other, look))).toBe(index);
+  }
 });

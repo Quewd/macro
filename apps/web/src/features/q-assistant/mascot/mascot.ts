@@ -124,14 +124,48 @@ export const DEFAULT_MASCOT: Mascot = {
   animal: 'none',
 };
 
-/**
- * One click on iQ at the top of its thread grows it: the head, then arms and
- * legs (the file's hands + feet), then the full body, then back to the head.
- */
-export function nextForm(form: MascotForm): MascotForm {
-  if (form === 'head') return 'tuck';
-  if (form === 'tuck') return 'full';
-  return 'head';
+const look = (change: Partial<Mascot>): Mascot => ({
+  ...DEFAULT_MASCOT,
+  ...change,
+});
+
+/** Ready-made looks, just the head, one tap each. */
+export const HEAD_LOOKS: readonly Mascot[] = [
+  look({ character: 'W' }),
+  look({ character: 'K' }),
+  look({ character: 'C' }),
+  look({ character: 'P' }),
+  look({ character: 'K', face: faceIndex('Cool'), gear: ['shades'] }),
+  look({ character: 'W', face: faceIndex('Grin'), gear: ['cap'] }),
+  look({ character: 'P', face: faceIndex('Wink'), gear: ['phones'] }),
+  look({ character: 'C', face: faceIndex('Smile'), animal: 'fox' }),
+  look({ character: 'W', face: faceIndex('Star struck'), animal: 'panda' }),
+];
+
+/** Ready-made looks with a body, one tap each. */
+export const BODY_LOOKS: readonly Mascot[] = [
+  look({ form: 'full' }),
+  look({ character: 'K', form: 'full', gear: ['hoodie'] }),
+  look({ character: 'C', form: 'full', gear: ['cap', 'phones'] }),
+  look({ character: 'P', form: 'full', gear: ['jet', 'shades'] }),
+  look({ character: 'W', form: 'full', animal: 'bunny' }),
+  look({ character: 'K', form: 'float', face: faceIndex('Wink') }),
+  look({ character: 'P', form: 'float', gear: ['phones'] }),
+  look({ character: 'W', form: 'tuck', face: faceIndex('Grin') }),
+  look({ character: 'C', form: 'tuck', gear: ['cap'] }),
+  look({ character: 'K', form: 'tuck', animal: 'cat' }),
+];
+
+/** Whether two choices draw the same iQ. */
+export function sameMascot(a: Mascot, b: Mascot): boolean {
+  return (
+    a.character === b.character &&
+    a.form === b.form &&
+    a.face === b.face &&
+    a.animal === b.animal &&
+    a.gear.length === b.gear.length &&
+    a.gear.every((gear) => b.gear.includes(gear))
+  );
 }
 
 /** A frame around each form, in the file's coordinates, for a tight fit. */

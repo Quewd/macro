@@ -26,15 +26,6 @@
 [data-iq-limb="sheen"] {
   stroke: #5a6675;
 }
-/* The Customize preview, Eric's night sky with the cyan floor glow. */
-[data-iq-picker-stage] {
-  background:
-    radial-gradient(ellipse 60% 14% at 50% 90%, rgba(25, 194, 255, 0.2), rgba(25, 194, 255, 0)),
-    radial-gradient(circle at 50% 40%, #1c4160 0%, #07121c 72%);
-}
-[data-iq-face-tile] {
-  background: #07121c;
-}
 /* Alive at the top of iQ's thread: Eric's blink (mBlink) on the face, and a
    slow look around with the head. */
 @keyframes iqLook {
