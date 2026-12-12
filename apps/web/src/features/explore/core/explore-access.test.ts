@@ -75,6 +75,8 @@ describe('V2 public pages', () => {
     '/services/reelroom/create-a-professional-social-media-ad-video',
     '/auth/verify',
     '/auth/reset-password',
+    '/share/tok',
+    '/share/tok/a-title/share-id',
   ])('opens %s without an account', (path) => {
     expect(needsAccount(path)).toBe(false);
   });

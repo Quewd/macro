@@ -14,7 +14,7 @@ const ACCOUNT_PATHS = [
 
 /**
  * True when a signed-out visitor must sign up before opening this link. V2's
- * own public pages (an app path: /portfolio, /p/:handle, /services/..., /auth/...)
+ * own public pages (an app path: /portfolio, /p/:handle, /services/..., /auth/..., /share/...)
  * are always open.
  */
 export function needsAccount(href: string): boolean {
