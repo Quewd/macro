@@ -24,6 +24,8 @@ import {
   listingRoute,
   profileRoute,
   publicBookingRoute,
+  shareNamedRoute,
+  shareRoute,
   taskSlugRoute,
 } from './routes';
 import { TaskRoute } from './TaskRoute';
@@ -180,6 +182,22 @@ export function ProfileRoutePage() {
 export function ListingRoutePage() {
   const params = useRouteParams(listingRoute);
   return <ListingPage store={params.store} listing={params.listing} />;
+}
+
+const SharePage = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/share-page'))
+    .SharePage,
+}));
+
+export function ShareRoutePage() {
+  const params = useRouteParams(shareRoute);
+  return <SharePage token={params.token} />;
+}
+
+/** The named form `/share/<token>/<title>/<shareId>` carries the token last. */
+export function ShareNamedRoutePage() {
+  const params = useRouteParams(shareNamedRoute);
+  return <SharePage token={params.shareId} />;
 }
 
 /** An old quewd.com verify or reset-password email link: V2's sign-in. */

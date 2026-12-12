@@ -115,3 +115,33 @@ async fn file_url_says_not_connected_when_quewd_is_not_connected() {
     link(&db, "ann", "file", "f1", r#"{"name":"a.mp4"}"#).await;
     assert_eq!(get(&router, "/quewd/file-url?fileId=f1", Some("ann")).await.0, StatusCode::CONFLICT);
 }
+
+async fn share(db: &sqlx::PgPool, token: &str, files: &[&str], expired: bool) {
+    use sha2::{Digest, Sha256};
+    sqlx::query("INSERT INTO quewd_share_link (token_sha256, scope, title, file_ids, expires_at) VALUES ($1, 'task', 'Cut', $2, CASE WHEN $3 THEN now() - interval '1 day' END) ON CONFLICT (token_sha256) DO UPDATE SET file_ids = EXCLUDED.file_ids, expires_at = EXCLUDED.expires_at")
+        .bind(Sha256::digest(token.as_bytes()).to_vec())
+        .bind(files.iter().map(|f| f.to_string()).collect::<Vec<_>>())
+        .bind(expired)
+        .execute(db).await.unwrap();
+}
+
+/// An old review link opens with no sign-in; unknown, expired and
+/// not-imported links are a 404 (the page says the link has moved), and a
+/// known file is signed through its importer's connection.
+#[tokio::test]
+async fn share_links_open_signed_out_and_unknown_ones_are_404() {
+    let (router, db) = app(true).await;
+    sqlx::query("DELETE FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id = ANY($1)")
+        .bind(vec![uid("ann"), uid("bob")]).execute(&db).await.unwrap();
+    link(&db, "bob", "file", "shared-cut", r#"{"name":"cut.mp4","mime":"video/mp4"}"#).await;
+    share(&db, "tok-live", &["shared-cut"], false).await;
+    share(&db, "tok-old", &["shared-cut"], true).await;
+    share(&db, "tok-unimported", &["never-linked"], false).await;
+
+    assert_eq!(get(&router, "/quewd/share/no-such-token", None).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(get(&router, "/quewd/share/tok-old", None).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(get(&router, "/quewd/share/tok-unimported", None).await.0, StatusCode::NOT_FOUND);
+    // Known and imported: signed with Bob's connection, no caller sign-in. The
+    // fake answers text, not JSON, so the call is made and is a clean 502.
+    assert_eq!(get(&router, "/quewd/share/tok-live", None).await.0, StatusCode::BAD_GATEWAY);
+}

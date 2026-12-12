@@ -49,6 +49,13 @@ export default {
   listing_description: 'Description',
   listing_rights: 'License rights',
   listing_reviews: 'Reviews',
+  share_title: 'Shared with you',
+  share_files: 'Files',
+  share_open: 'Open',
+  share_movedTitle: 'This link has moved',
+  share_movedBody:
+    'Shared links from the old Quewd now live in the new app. Ask the person who sent it for a new link.',
+  share_movedAction: 'Explore Quewd',
   listing_sellerReviews: "{{name}}'s reviews",
   listing_stars: '{{rating}} out of 5 stars',
   listing_rating: '{{rating}} ({{count}}) on {{source}}',
