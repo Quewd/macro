@@ -1,3 +1,5 @@
+import { SERVER_HOSTS } from '@core/constant/servers';
+import { fetchWithToken } from '@core/util/fetchWithToken';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { getMacroApiToken } from '@service-auth/fetch';
 import { type Accessor, createSignal, onCleanup, untrack } from 'solid-js';
@@ -11,6 +13,17 @@ import {
   type Mirror,
   type TerminalSession,
 } from './bridge';
+import {
+  type CloudSession,
+  computerName,
+  fromCloud,
+  type ListSource,
+  pickSessions,
+  pushDue,
+  readCache,
+  toCloud,
+  writeCache,
+} from './cloud';
 
 const LIST_EVERY_MS = 5000;
 const TAIL_EVERY_MS = 2000;
@@ -29,16 +42,55 @@ export function bridgeClient(): BridgeClient {
   return shared;
 }
 
-/** The sessions on this Mac, refreshed while mounted. */
+/** The cloud copy of the signed-in person's lists, from every computer. */
+const cloudSessions = {
+  list: () =>
+    fetchWithToken<{ sessions: CloudSession[] }>(
+      `${SERVER_HOSTS['agent-harness']}/terminal-sessions`
+    ),
+  replace: (computer: string, sessions: TerminalSession[]) =>
+    fetchWithToken(`${SERVER_HOSTS['agent-harness']}/terminal-sessions`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ computer, sessions: toCloud(sessions) }),
+    }),
+};
+
+/**
+ * The sessions on this Mac, refreshed while mounted. With the bridge up the
+ * list is sent to the cloud, so every device sees it; without it the cloud
+ * copy shows, and offline the copy last saved here.
+ */
 export function createTerminalSessionList(client = bridgeClient()) {
   const [sessions, setSessions] = createSignal<TerminalSession[]>([]);
   const [available, setAvailable] = createSignal(false);
+  const [from, setFrom] = createSignal<ListSource>('mac');
+  const last = { sent: undefined as string | undefined, at: 0 };
   let stopped = false;
+  const send = async (next: TerminalSession[]) => {
+    const signature = JSON.stringify(toCloud(next));
+    if (!pushDue(last, signature, Date.now())) return;
+    const sent = await cloudSessions.replace(computerName(localStorage), next);
+    if (sent.isOk()) Object.assign(last, { sent: signature, at: Date.now() });
+  };
   const load = async () => {
-    const next = await client.list();
+    const mac = await client.list();
     if (stopped) return;
-    setAvailable(next !== undefined);
-    setSessions(next ?? []);
+    if (mac) {
+      writeCache(localStorage, mac);
+      fireAndForget(send(mac), 'terminal-sessions.cloud-send');
+    }
+    const cloud = mac
+      ? undefined
+      : (await cloudSessions.list()).match(
+          (r) => fromCloud(r.sessions),
+          () => undefined
+        );
+    if (stopped) return;
+    const picked = pickSessions(mac, cloud, readCache(localStorage));
+    setAvailable(picked !== undefined);
+    setSessions(picked?.sessions ?? []);
+    setFrom(picked?.from ?? 'mac');
   };
   fireAndForget(load(), 'terminal-sessions.list');
   const timer = setInterval(
@@ -49,7 +101,7 @@ export function createTerminalSessionList(client = bridgeClient()) {
     stopped = true;
     clearInterval(timer);
   });
-  return { sessions, available };
+  return { sessions, available, from };
 }
 
 /** One session's mirror, tailing new lines while mounted. */

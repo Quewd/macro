@@ -55,7 +55,11 @@ export function TerminalSessionsSection(props: {
       >
         <CollapsibleSection.Header>
           <CollapsibleSection.Trigger>
-            <span>{t('agentWork.onThisMac')}</span>
+            <span>
+              {list.from() === 'mac'
+                ? t('agentWork.onThisMac')
+                : t('agentWork.onYourMac')}
+            </span>
             <span class="text-ink-extra-muted tabular-nums">
               {list.sessions().filter((s) => s.working).length || ''}
             </span>

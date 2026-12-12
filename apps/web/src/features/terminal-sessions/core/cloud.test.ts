@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+import type { TerminalSession } from './bridge';
+import {
+  type CloudSession,
+  fromCloud,
+  pickSessions,
+  pushDue,
+  readCache,
+  toCloud,
+  writeCache,
+} from './cloud';
+
+const mac: TerminalSession = {
+  source: 'codex',
+  id: '01a25baf-8e4e-72d0-8684-614cba217115',
+  title: 'Blue header',
+  project: 'site',
+  cwd: '/w/site',
+  startedIn: 'terminal',
+  lastActivityMs: Date.UTC(2026, 11, 11, 10),
+  working: true,
+  alive: true,
+};
+
+const cloudRow: CloudSession = {
+  computer: 'Mac 3f9a',
+  source: 'grok',
+  id: '76370934-d6e9-4df1-b579-be673f68449f',
+  title: 'Swarm',
+  project: 'q',
+  cwd: '/w/q',
+  startedIn: 'grok-app',
+  lastActivityAt: '2026-12-11T09:00:00Z',
+};
+
+function memoryStore() {
+  const data = new Map<string, string>();
+  return {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => void data.set(key, value),
+  };
+}
+
+describe('cloud session list', () => {
+  it('sends the listing only, never live state, and reads it back as not open here', () => {
+    const [sent] = toCloud([mac]);
+    expect(sent).toEqual({
+      source: 'codex',
+      id: mac.id,
+      title: 'Blue header',
+      project: 'site',
+      cwd: '/w/site',
+      startedIn: 'terminal',
+      lastActivityAt: '2026-12-11T10:00:00.000Z',
+    });
+    const [back] = fromCloud([cloudRow]);
+    expect(back).toMatchObject({
+      source: 'grok',
+      title: 'Swarm',
+      computer: 'Mac 3f9a',
+      alive: false,
+      working: false,
+      lastActivityMs: Date.UTC(2026, 11, 11, 9),
+    });
+  });
+
+  it('uses this Mac first, then the cloud, then the last copy saved here', () => {
+    const cached = [{ ...mac, title: 'cached' }];
+    expect(pickSessions([mac], [], cached)).toEqual({
+      sessions: [mac],
+      from: 'mac',
+    });
+    expect(pickSessions(undefined, fromCloud([cloudRow]), cached)?.from).toBe(
+      'cloud'
+    );
+    expect(pickSessions(undefined, undefined, cached)).toEqual({
+      sessions: cached,
+      from: 'saved',
+    });
+    expect(pickSessions(undefined, undefined, [])).toBeUndefined();
+  });
+
+  it('keeps a copy across restarts and ignores a damaged one', () => {
+    const store = memoryStore();
+    writeCache(store, [mac]);
+    expect(readCache(store)).toEqual([mac]);
+    store.setItem('quewd.terminalSessions.saved', '{nope');
+    expect(readCache(store)).toEqual([]);
+  });
+
+  it('sends a changed list at once and an unchanged one at most every few minutes', () => {
+    expect(pushDue({ sent: undefined, at: 0 }, 'a', 1000)).toBe(true);
+    expect(pushDue({ sent: 'a', at: 1000 }, 'a', 60_000)).toBe(false);
+    expect(pushDue({ sent: 'a', at: 1000 }, 'b', 2000)).toBe(true);
+    expect(pushDue({ sent: 'a', at: 0 }, 'a', 5 * 60_000)).toBe(true);
+  });
+});

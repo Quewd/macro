@@ -117,7 +117,11 @@ export function TerminalSessionPane(props: {
             when={live.loaded()}
             fallback={
               <p class="text-sm text-ink-muted">
-                {t('agentWork.mirrorReading')}
+                {session().computer
+                  ? t('agentWork.mirrorOnOtherComputer', {
+                      computer: session().computer ?? '',
+                    })
+                  : t('agentWork.mirrorReading')}
               </p>
             }
           >
