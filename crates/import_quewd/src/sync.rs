@@ -1,11 +1,11 @@
 //! Reconcile: read everything, then in one transaction upsert one link row per
 //! item and drop rows for items that vanished. Rows only; quewd.com is never written.
 
-use crate::ids::{foreign_id, link_id, SOURCE};
+use crate::ids::{SOURCE, foreign_id, link_id};
 use crate::reader::QuewdReader;
 use crate::source::{QuewdSource, SourceError};
 use async_trait::async_trait;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 use uuid::Uuid;
@@ -42,7 +42,12 @@ pub struct LinkRow {
 pub trait LinkStore: Send + Sync {
     async fn existing(&self, owner: &str) -> Result<Vec<LinkRow>, StoreError>;
     /// Upsert `rows` and delete `remove` as ONE transaction: all or nothing.
-    async fn apply(&self, owner: &str, rows: Vec<LinkRow>, remove: Vec<Uuid>) -> Result<(), StoreError>;
+    async fn apply(
+        &self,
+        owner: &str,
+        rows: Vec<LinkRow>,
+        remove: Vec<Uuid>,
+    ) -> Result<(), StoreError>;
 }
 
 /// In-memory store, keyed by row id like the real primary key.
@@ -52,9 +57,21 @@ pub struct MemoryLinkStore(pub Mutex<BTreeMap<Uuid, LinkRow>>);
 #[async_trait]
 impl LinkStore for MemoryLinkStore {
     async fn existing(&self, owner: &str) -> Result<Vec<LinkRow>, StoreError> {
-        Ok(self.0.lock().unwrap().values().filter(|r| r.owner == owner).cloned().collect())
+        Ok(self
+            .0
+            .lock()
+            .unwrap()
+            .values()
+            .filter(|r| r.owner == owner)
+            .cloned()
+            .collect())
     }
-    async fn apply(&self, _owner: &str, rows: Vec<LinkRow>, remove: Vec<Uuid>) -> Result<(), StoreError> {
+    async fn apply(
+        &self,
+        _owner: &str,
+        rows: Vec<LinkRow>,
+        remove: Vec<Uuid>,
+    ) -> Result<(), StoreError> {
         let mut m = self.0.lock().unwrap();
         for r in rows {
             m.insert(r.id, r);
@@ -122,7 +139,11 @@ pub trait QuewTasks: Send + Sync {
     /// The Quew task id for `task`, creating it when missing, filed under
     /// `company` (its brand's CRM company) when there is one. `None` when the
     /// person has no Quew team (the link row is still written).
-    async fn ensure(&self, task: &crate::models::QuewdTask, company: Option<Uuid>) -> Result<Option<Uuid>, StoreError>;
+    async fn ensure(
+        &self,
+        task: &crate::models::QuewdTask,
+        company: Option<Uuid>,
+    ) -> Result<Option<Uuid>, StoreError>;
 }
 
 /// No Quew team: tasks are linked but not created as Quew tasks.
@@ -130,7 +151,11 @@ pub struct NoTasks;
 
 #[async_trait]
 impl QuewTasks for NoTasks {
-    async fn ensure(&self, _: &crate::models::QuewdTask, _: Option<Uuid>) -> Result<Option<Uuid>, StoreError> {
+    async fn ensure(
+        &self,
+        _: &crate::models::QuewdTask,
+        _: Option<Uuid>,
+    ) -> Result<Option<Uuid>, StoreError> {
         Ok(None)
     }
 }
@@ -176,31 +201,61 @@ pub async fn sync_once_full<S: QuewdSource>(
         if let Some(c) = company {
             company_of.insert(b.id.clone(), c);
         }
-        rows.push(row(owner, "brand", &b.id, json!({ "name": b.name, "slug": b.slug, "archived": b.archived, "companyId": company })));
+        rows.push(row(
+            owner,
+            "brand",
+            &b.id,
+            json!({ "name": b.name, "slug": b.slug, "archived": b.archived, "companyId": company }),
+        ));
     }
     for p in reader.projects().await? {
-        rows.push(row(owner, "project", &p.id, json!({ "name": p.name, "brandId": p.brand_id })));
+        rows.push(row(
+            owner,
+            "project",
+            &p.id,
+            json!({ "name": p.name, "brandId": p.brand_id }),
+        ));
     }
     for f in reader.folders().await? {
-        rows.push(row(owner, "folder", &f.id, json!({ "name": f.name, "path": f.path, "fileCount": f.file_count })));
+        rows.push(row(
+            owner,
+            "folder",
+            &f.id,
+            json!({ "name": f.name, "path": f.path, "fileCount": f.file_count }),
+        ));
     }
     for file in reader.files().await? {
-        rows.push(row(owner, "file", &file.id, json!({
-            "name": file.name, "type": file.kind, "mime": file.mime,
-            "size": file.size, "folderId": file.folder_id, "linked": true
-        })));
+        rows.push(row(
+            owner,
+            "file",
+            &file.id,
+            json!({
+                "name": file.name, "type": file.kind, "mime": file.mime,
+                "size": file.size, "folderId": file.folder_id, "linked": true
+            }),
+        ));
     }
     for t in reader.tasks().await? {
         let company = t.brand_id.as_ref().and_then(|b| company_of.get(b)).copied();
         let quew_task = quew.ensure(&t, company).await?;
-        rows.push(row(owner, "task", &t.id, json!({
-            "number": t.number, "title": t.title, "stage": t.stage, "projectId": t.project_id,
-            "brandId": t.brand_id, "deadline": t.deadline, "updatedAt": t.updated_at,
-            "companyId": company, "quewTaskId": quew_task
-        })));
+        rows.push(row(
+            owner,
+            "task",
+            &t.id,
+            json!({
+                "number": t.number, "title": t.title, "stage": t.stage, "projectId": t.project_id,
+                "brandId": t.brand_id, "deadline": t.deadline, "updatedAt": t.updated_at,
+                "companyId": company, "quewTaskId": quew_task
+            }),
+        ));
     }
 
-    let before: BTreeMap<Uuid, LinkRow> = store.existing(owner).await?.into_iter().map(|r| (r.id, r)).collect();
+    let before: BTreeMap<Uuid, LinkRow> = store
+        .existing(owner)
+        .await?
+        .into_iter()
+        .map(|r| (r.id, r))
+        .collect();
     let mut report = SyncReport::default();
     let mut seen = BTreeSet::new();
     let mut write = Vec::new();
@@ -218,10 +273,17 @@ pub async fn sync_once_full<S: QuewdSource>(
         }
         write.push(r);
     }
-    let remove: Vec<Uuid> = before.keys().filter(|id| !seen.contains(id)).copied().collect();
+    let remove: Vec<Uuid> = before
+        .keys()
+        .filter(|id| !seen.contains(id))
+        .copied()
+        .collect();
     let limit = (before.len() * MASS_DELETE_PERCENT / 100).max(MASS_DELETE_FLOOR);
     if remove.len() > limit {
-        return Err(SyncError::MassDelete { removing: remove.len(), existing: before.len() });
+        return Err(SyncError::MassDelete {
+            removing: remove.len(),
+            existing: before.len(),
+        });
     }
     report.removed = remove.len();
     store.apply(owner, write, remove).await?;

@@ -3,7 +3,32 @@
 
 use aws_sdk_s3::config::{BehaviorVersion, Credentials, Region};
 use aws_sdk_s3::presigning::PresigningConfig;
+use quewd_env_var::maybe_env_var;
 use std::time::Duration;
+
+maybe_env_var! {
+    /// S3-compatible endpoint (R2) of the imported files' bucket.
+    pub struct ExploreMediaS3Endpoint;
+}
+maybe_env_var! {
+    /// Access key for `EXPLORE_MEDIA_S3_ENDPOINT`.
+    pub struct ExploreMediaS3AccessKeyId;
+}
+maybe_env_var! {
+    /// Secret for `EXPLORE_MEDIA_S3_ENDPOINT`.
+    pub struct ExploreMediaS3SecretAccessKey;
+}
+maybe_env_var! {
+    /// Bucket V2 signs imported files in; default `media`.
+    pub struct ExploreMediaS3Bucket;
+}
+
+/// A set, non-empty value.
+fn set<T: AsRef<str>>(value: Option<T>) -> Option<String> {
+    value
+        .map(|v| v.as_ref().to_owned())
+        .filter(|v| !v.is_empty())
+}
 
 /// How long a signed link works.
 pub const LINK_LIFETIME: Duration = Duration::from_secs(60 * 60);
@@ -21,22 +46,30 @@ impl MediaSigner {
             .behavior_version(BehaviorVersion::latest())
             .region(Region::new("auto"))
             .endpoint_url(endpoint)
-            .credentials_provider(Credentials::new(access_key_id, secret_access_key, None, None, "quewd-r2"))
+            .credentials_provider(Credentials::new(
+                access_key_id,
+                secret_access_key,
+                None,
+                None,
+                "quewd-r2",
+            ))
             .force_path_style(true)
             .build();
-        Self { client: aws_sdk_s3::Client::from_conf(config), bucket: bucket.to_owned() }
+        Self {
+            client: aws_sdk_s3::Client::from_conf(config),
+            bucket: bucket.to_owned(),
+        }
     }
 
     /// The same read-only R2 settings the image proxy uses for Explore media:
     /// `EXPLORE_MEDIA_S3_ENDPOINT`, `_ACCESS_KEY_ID`, `_SECRET_ACCESS_KEY` and
     /// `_BUCKET` (default `media`). `None` when any required one is unset.
     pub fn from_env() -> Option<Self> {
-        let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
         Some(Self::new(
-            &var("EXPLORE_MEDIA_S3_ENDPOINT")?,
-            &var("EXPLORE_MEDIA_S3_ACCESS_KEY_ID")?,
-            &var("EXPLORE_MEDIA_S3_SECRET_ACCESS_KEY")?,
-            &var("EXPLORE_MEDIA_S3_BUCKET").unwrap_or_else(|| "media".to_owned()),
+            &set(ExploreMediaS3Endpoint::new())?,
+            &set(ExploreMediaS3AccessKeyId::new())?,
+            &set(ExploreMediaS3SecretAccessKey::new())?,
+            &set(ExploreMediaS3Bucket::new()).unwrap_or_else(|| "media".to_owned()),
         ))
     }
 
@@ -46,12 +79,20 @@ impl MediaSigner {
             return None;
         }
         let config = PresigningConfig::expires_in(LINK_LIFETIME).ok()?;
-        let signed = self.client.get_object().bucket(bucket).key(key).presigned(config).await.ok()?;
+        let signed = self
+            .client
+            .get_object()
+            .bucket(bucket)
+            .key(key)
+            .presigned(config)
+            .await
+            .ok()?;
         Some(signed.uri().to_owned())
     }
 
     /// Signs the file a link row's metadata points at.
     pub async fn sign_row(&self, metadata: &serde_json::Value) -> Option<String> {
-        self.sign(metadata["bucket"].as_str()?, metadata["key"].as_str()?).await
+        self.sign(metadata["bucket"].as_str()?, metadata["key"].as_str()?)
+            .await
     }
 }
