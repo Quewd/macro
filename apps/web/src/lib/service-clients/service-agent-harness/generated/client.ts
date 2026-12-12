@@ -82,6 +82,7 @@ import type {
   QThreadResponse,
   RenameAgentSessionRequest,
   RenewLease,
+  ReplaceTerminalSessionsRequest,
   RetryAgentConversationTurnRequest,
   ReviewDecision,
   ReviewRecord,
@@ -95,6 +96,7 @@ import type {
   SetAgentSessionArchivedRequest,
   SharePermissionV2,
   StartFreshAgentConversationRequest,
+  TerminalSessionsResponse,
   UiCommandOutcome,
   UnlinkAgentSessionPullRequestParams,
   UpdateSharePermissionRequestV2,
@@ -5579,6 +5581,141 @@ export const listOwnConnectedAppTools = async (
     status: res.status,
     headers: res.headers,
   } as listOwnConnectedAppToolsResponse;
+};
+
+/**
+ * @summary List the caller's mirrored sessions.
+ */
+export type listTerminalSessionsResponse200 = {
+  data: TerminalSessionsResponse;
+  status: 200;
+};
+
+export type listTerminalSessionsResponse401 = {
+  data: void;
+  status: 401;
+};
+
+export type listTerminalSessionsResponse503 = {
+  data: void;
+  status: 503;
+};
+
+export type listTerminalSessionsResponseSuccess =
+  listTerminalSessionsResponse200 & {
+    headers: Headers;
+  };
+export type listTerminalSessionsResponseError = (
+  | listTerminalSessionsResponse401
+  | listTerminalSessionsResponse503
+) & {
+  headers: Headers;
+};
+
+export type listTerminalSessionsResponse =
+  | listTerminalSessionsResponseSuccess
+  | listTerminalSessionsResponseError;
+
+export const getListTerminalSessionsUrl = () => {
+  return `/terminal-sessions`;
+};
+
+export const listTerminalSessions = async (
+  options?: RequestInit
+): Promise<listTerminalSessionsResponse> => {
+  const res = await fetch(getListTerminalSessionsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listTerminalSessionsResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listTerminalSessionsResponse;
+};
+
+/**
+ * @summary Replace the caller's list for one computer.
+ */
+export type replaceTerminalSessionsResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type replaceTerminalSessionsResponse401 = {
+  data: void;
+  status: 401;
+};
+
+export type replaceTerminalSessionsResponse409 = {
+  data: void;
+  status: 409;
+};
+
+export type replaceTerminalSessionsResponse413 = {
+  data: void;
+  status: 413;
+};
+
+export type replaceTerminalSessionsResponse422 = {
+  data: void;
+  status: 422;
+};
+
+export type replaceTerminalSessionsResponse503 = {
+  data: void;
+  status: 503;
+};
+
+export type replaceTerminalSessionsResponseSuccess =
+  replaceTerminalSessionsResponse204 & {
+    headers: Headers;
+  };
+export type replaceTerminalSessionsResponseError = (
+  | replaceTerminalSessionsResponse401
+  | replaceTerminalSessionsResponse409
+  | replaceTerminalSessionsResponse413
+  | replaceTerminalSessionsResponse422
+  | replaceTerminalSessionsResponse503
+) & {
+  headers: Headers;
+};
+
+export type replaceTerminalSessionsResponse =
+  | replaceTerminalSessionsResponseSuccess
+  | replaceTerminalSessionsResponseError;
+
+export const getReplaceTerminalSessionsUrl = () => {
+  return `/terminal-sessions`;
+};
+
+export const replaceTerminalSessions = async (
+  replaceTerminalSessionsRequest: ReplaceTerminalSessionsRequest,
+  options?: RequestInit
+): Promise<replaceTerminalSessionsResponse> => {
+  const res = await fetch(getReplaceTerminalSessionsUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(replaceTerminalSessionsRequest),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: replaceTerminalSessionsResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as replaceTerminalSessionsResponse;
 };
 
 /**
