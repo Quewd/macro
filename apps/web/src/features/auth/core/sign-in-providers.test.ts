@@ -57,4 +57,13 @@ describe('offeredSignInProviders', () => {
         microsoft: true,
       });
   });
+
+  it('follows the auth service inside the desktop and phone apps', () => {
+    expect(
+      offeredSignInProviders(NO_SIGN_IN_PROVIDERS, 'localhost', true)
+    ).toEqual(NO_SIGN_IN_PROVIDERS);
+    expect(
+      offeredSignInProviders(NO_SIGN_IN_PROVIDERS, 'tauri.localhost', true)
+    ).toEqual(NO_SIGN_IN_PROVIDERS);
+  });
 });
