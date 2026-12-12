@@ -37,6 +37,7 @@ fn settings_mailbox(
         },
         provider: match provider {
             "OUTLOOK" => UserProvider::Outlook,
+            "ICLOUD" => UserProvider::Icloud,
             "GMAIL" => UserProvider::Gmail,
             _ => return Err(MailboxError::Persistence),
         },
@@ -297,6 +298,7 @@ impl MailboxSettingsRepository for PgMailboxSync {
                     provider: match r.provider.as_str() {
                         "GMAIL" => UserProvider::Gmail,
                         "OUTLOOK" => UserProvider::Outlook,
+                        "ICLOUD" => UserProvider::Icloud,
                         _ => return Err(MailboxError::Persistence),
                     },
                 },

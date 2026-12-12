@@ -91,6 +91,7 @@ impl From<EmailErr> for UpdateThreadLabelError {
             | EmailErr::DraftGenerationConflict(_)
             | EmailErr::MessageAlreadySent(_)
             | EmailErr::ThreadHasNoInboundMessages
+            | EmailErr::UnsupportedByProvider
             | EmailErr::Contended => UpdateThreadLabelError::Conflict(err.to_string()),
             _ => UpdateThreadLabelError::Internal(err),
         }

@@ -290,7 +290,7 @@ where
         if !missing_ids.is_empty() {
             tracing::warn!(message_ids=?missing_ids, "unable to find messages in db");
         }
-        if link.provider == UserProvider::Outlook {
+        if link.provider.is_folder_mailbox() {
             let action = MailboxAction::Category {
                 name: label.provider_label_id,
                 present: request.add,

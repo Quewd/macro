@@ -32,6 +32,7 @@ import CalendarSlashIcon from '@icon/system/regular/calendar-slash.svg?component
 import { Telemetry } from '@macro-inc/observability';
 import {
   fetchEmailConnectionProviders,
+  useIcloudAvailable,
   useOutlookAvailable,
 } from '@queries/auth/outlook-link';
 import {
@@ -139,6 +140,7 @@ export function EmailCard(props: { class?: string } = {}) {
   const onConnectEmail = useConnectInbox();
   const owner = getOwner();
   const outlookOffered = useOutlookAvailable();
+  const icloudOffered = useIcloudAvailable();
   const hasInbox = () =>
     Boolean(inboxes().primary) || inboxes().others.length > 0;
   const handleResyncInbox = async (linkId: string) => {
@@ -321,14 +323,29 @@ export function EmailCard(props: { class?: string } = {}) {
           <IntegrationRow
             icon={<img src={icloudLogo} alt="" />}
             title="Connect an iCloud account"
-            description="iCloud Mail. Not available yet."
+            description={
+              icloudOffered()
+                ? 'Sync an iCloud Mail inbox into Quewd Email with an app-specific password.'
+                : 'iCloud Mail. Not available yet.'
+            }
           >
-            <ConnectAction
-              label="Details"
-              variant="neutral"
-              ariaLabel="Connect an iCloud account"
-              onClick={() => openIcloudNotice(owner)}
-            />
+            <Show
+              when={icloudOffered()}
+              fallback={
+                <ConnectAction
+                  label="Details"
+                  variant="neutral"
+                  ariaLabel="Connect an iCloud account"
+                  onClick={() => openIcloudNotice(owner)}
+                />
+              }
+            >
+              <ConnectAction
+                label="Connect"
+                ariaLabel="Connect an iCloud account"
+                onClick={() => onConnectEmail('ICLOUD')}
+              />
+            </Show>
           </IntegrationRow>
         </SettingsSurface>
       </div>

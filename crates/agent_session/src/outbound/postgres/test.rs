@@ -1,6 +1,7 @@
 use super::*;
 mod auto_archive;
 mod follower;
+mod iq_character;
 mod list_activity;
 mod q_thread;
 mod queue;

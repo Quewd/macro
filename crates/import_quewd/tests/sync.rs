@@ -12,7 +12,10 @@ struct Fixtures {
     calls: Arc<Mutex<Vec<String>>>,
     brands: Option<Value>,
     folders: Option<Value>,
+    files: Option<Value>,
     fail: bool,
+    /// Answers first when set (tool, args); `None` falls through to the fixtures.
+    custom: Option<Arc<dyn Fn(&str, &Value) -> Option<Value> + Send + Sync>>,
 }
 
 fn fx(name: &str) -> Value {
@@ -27,13 +30,20 @@ impl QuewdSource for Fixtures {
         if self.fail {
             return Err(SourceError::RateLimited);
         }
+        if let Some(v) = self.custom.as_ref().and_then(|c| c(tool, &args)) {
+            return Ok(v);
+        }
         Ok(match tool {
             "list_brands" => self.brands.clone().unwrap_or_else(|| fx("list_brands")),
             "list_projects" => json!([{"id":"p-1","brandId":"cmwb4nqpt000009jqp8b7p63y","name":"Shipforce November"}]),
-            "list_library_folders" if args["parent_path"] == "" => self.folders.clone().unwrap_or_else(|| fx("list_library_folders")),
-            "list_library_folders" => json!({"folders": []}),
-            "list_library_files" if args["folderId"] == FOLDER => fx("list_library_files"),
-            "list_library_files" => json!({"files": []}),
+            "list_library_folders" => {
+                let mut v = self.folders.clone().unwrap_or_else(|| fx("list_library_folders"));
+                for f in v["folders"].as_array_mut().into_iter().flatten() {
+                    f.as_object_mut().unwrap().entry("parentId").or_insert(Value::Null);
+                }
+                v
+            }
+            "list_library_files" => self.files.clone().unwrap_or_else(|| fx("list_library_files")),
             "list_tasks" => fx("list_tasks"),
             _ => return Err(SourceError::Other),
         })
@@ -41,7 +51,7 @@ impl QuewdSource for Fixtures {
 }
 
 fn reader(f: Fixtures) -> QuewdReader<Fixtures> {
-    QuewdReader::new(f)
+    QuewdReader::new(f).with_retry_wait(std::time::Duration::ZERO)
 }
 fn n(store: &MemoryLinkStore) -> usize {
     store.0.lock().unwrap().len()
@@ -125,7 +135,8 @@ async fn empty_listing_cannot_wipe_the_link_table() {
     let store = MemoryLinkStore::default();
     sync_once(&reader(Fixtures::default()), &store, OWNER).await.unwrap();
     let count = n(&store);
-    let empty = Fixtures { brands: Some(json!([])), folders: Some(json!({"folders": []})), ..Default::default() };
+    let none = json!({"items": [], "totalCount": 0, "offset": 0, "nextOffset": null});
+    let empty = Fixtures { brands: Some(json!([])), folders: Some(json!({"folders": []})), files: Some(none), ..Default::default() };
     // tasks still answer, but brands, folders and files all vanish at once
     let err = sync_once(&reader(empty), &store, OWNER).await.unwrap_err();
     assert!(matches!(err, SyncError::MassDelete { .. }), "{err:?}");
@@ -314,4 +325,160 @@ async fn without_a_quew_team_tasks_are_linked_only() {
     sync_once(&r, &store, OWNER).await.unwrap();
     let rows = store.0.lock().unwrap();
     assert!(rows.values().filter(|r| r.foreign_id.starts_with("task:")).all(|r| r.metadata["quewTaskId"].is_null()));
+}
+
+// ---- full Library: every folder and every file, page by page ----
+
+fn custom(f: impl Fn(&str, &Value) -> Option<Value> + Send + Sync + 'static) -> Fixtures {
+    Fixtures { brands: Some(json!([])), custom: Some(Arc::new(f)), ..Default::default() }
+}
+
+fn file(i: usize, folder: Option<&str>) -> Value {
+    json!({"id": format!("file-{i}"), "name": format!("f{i:05}.mp4"), "mime": "video/mp4", "size": 10,
+        "libraryParent": folder.map(|id| json!({"kind": "folder", "id": id}))})
+}
+
+/// `total` files served the way quewd.com pages: at most 200 per answer, with nextOffset.
+fn pages(total: usize, args: &Value) -> Value {
+    let limit = args["limit"].as_u64().expect("a page size is always sent") as usize;
+    assert!(limit <= 200);
+    let start = args["offset"].as_u64().unwrap_or(0) as usize;
+    let end = (start + limit).min(total);
+    let items: Vec<Value> = (start..end).map(|i| file(i, if i % 3 == 0 { None } else { Some("c") })).collect();
+    json!({"items": items, "totalCount": total, "offset": start, "nextOffset": if end < total { json!(end) } else { Value::Null }})
+}
+
+fn one_folder() -> Value {
+    json!({"parentPath": null, "folders": [{"name": "Clients", "folderId": "c", "path": "Clients", "fileCount": 1, "parentId": null}]})
+}
+
+fn kinds(store: &MemoryLinkStore, kind: &str) -> usize {
+    store.0.lock().unwrap().values().filter(|r| r.foreign_id.starts_with(&format!("{kind}:"))).count()
+}
+
+#[tokio::test]
+async fn every_file_is_read_page_by_page_to_the_last_one_root_files_included() {
+    let f = custom(|tool, args| match tool {
+        "list_library_folders" => Some(one_folder()),
+        "list_library_files" => Some(pages(74_300, args)),
+        _ => None,
+    });
+    let store = MemoryLinkStore::default();
+    sync_once(&reader(f), &store, OWNER).await.unwrap();
+    assert_eq!(kinds(&store, "file"), 74_300);
+    let at_root = store.0.lock().unwrap().values().filter(|r| r.foreign_id.starts_with("file:") && r.metadata["folderId"].is_null()).count();
+    assert_eq!(at_root, 24_767, "files in no folder are linked too");
+}
+
+#[tokio::test]
+async fn more_than_200_folders_and_same_named_folders_all_come_back_by_id() {
+    let f = custom(|tool, args| match tool {
+        "list_library_folders" => {
+            assert_eq!(args["recursive"], true, "the whole tree in one call");
+            let mut folders: Vec<Value> = (0..250)
+                .map(|i| json!({"name": "Untitled short", "folderId": format!("top-{i}"), "path": "Untitled short", "fileCount": 0, "parentId": null}))
+                .collect();
+            folders.extend((0..250).map(|i| json!({"name": "Cuts", "folderId": format!("child-{i}"), "path": "Untitled short/Cuts", "fileCount": 0, "parentId": format!("top-{i}")})));
+            Some(json!({"parentPath": null, "folders": folders}))
+        }
+        "list_library_files" => Some(pages(0, args)),
+        _ => None,
+    });
+    let store = MemoryLinkStore::default();
+    sync_once(&reader(f), &store, OWNER).await.unwrap();
+    assert_eq!(kinds(&store, "folder"), 500);
+}
+
+async fn fails_incomplete(f: Fixtures) {
+    let store = MemoryLinkStore::default();
+    let err = sync_once(&reader(f), &store, OWNER).await.unwrap_err();
+    assert!(matches!(err, SyncError::Source(SourceError::Incomplete)), "{err:?}");
+    assert_eq!(n(&store), 0, "nothing is written");
+}
+
+#[tokio::test]
+async fn a_listing_cut_at_200_without_paging_fails_loud_and_writes_nothing() {
+    // Today's quewd.com: ignores limit/offset, answers the first 200 of 500, no nextOffset.
+    fails_incomplete(custom(|tool, _| match tool {
+        "list_library_folders" => Some(one_folder()),
+        "list_library_files" => Some(json!({"items": (0..200).map(|i| file(i, None)).collect::<Vec<_>>(), "totalCount": 500})),
+        _ => None,
+    }))
+    .await;
+}
+
+#[tokio::test]
+async fn a_folder_listing_that_cannot_walk_the_tree_fails_loud() {
+    // Today's quewd.com ignores `recursive` and answers the top level without parentId.
+    fails_incomplete(custom(|tool, args| match tool {
+        "list_library_folders" => Some(json!({"parentPath": null, "folders": [{"name": "A", "folderId": "a", "path": "A", "fileCount": 0}]})),
+        "list_library_files" => Some(pages(0, args)),
+        _ => None,
+    }))
+    .await;
+}
+
+#[tokio::test]
+async fn a_file_added_between_pages_cannot_hide_another_file() {
+    // Page 2 repeats the last file of page 1 (an insert shifted the pages): one file would be skipped.
+    fails_incomplete(custom(|tool, args| match tool {
+        "list_library_folders" => Some(one_folder()),
+        "list_library_files" => {
+            let mut v = pages(300, args);
+            if args["offset"] == 200 {
+                v["items"].as_array_mut().unwrap()[0] = file(199, None);
+            }
+            Some(v)
+        }
+        _ => None,
+    }))
+    .await;
+}
+
+#[tokio::test]
+async fn a_total_that_moves_between_pages_fails_loud() {
+    fails_incomplete(custom(|tool, args| match tool {
+        "list_library_folders" => Some(one_folder()),
+        "list_library_files" => {
+            let mut v = pages(300, args);
+            if args["offset"] == 200 {
+                v["totalCount"] = json!(299);
+            }
+            Some(v)
+        }
+        _ => None,
+    }))
+    .await;
+}
+
+#[tokio::test]
+async fn rate_limited_calls_wait_and_retry_instead_of_failing_the_sync() {
+    let hits = Arc::new(Mutex::new(0usize));
+    let h = hits.clone();
+    let base = custom(|tool, args| match tool {
+        "list_library_folders" => Some(one_folder()),
+        "list_library_files" => Some(pages(450, args)),
+        _ => None,
+    });
+    struct Limited { inner: Fixtures, hits: Arc<Mutex<usize>> }
+    #[async_trait]
+    impl QuewdSource for Limited {
+        async fn call(&self, tool: &str, args: Value) -> Result<Value, SourceError> {
+            let n = {
+                let mut n = self.hits.lock().unwrap();
+                *n += 1;
+                *n
+            };
+            // every third call is refused once
+            if n % 3 == 0 {
+                return Err(SourceError::RateLimited);
+            }
+            self.inner.call(tool, args).await
+        }
+    }
+    let r = QuewdReader::new(Limited { inner: base, hits: h }).with_retry_wait(std::time::Duration::ZERO);
+    let store = MemoryLinkStore::default();
+    sync_once(&r, &store, OWNER).await.unwrap();
+    assert_eq!(kinds(&store, "file"), 450);
+    assert!(*hits.lock().unwrap() > 5);
 }

@@ -15,6 +15,24 @@ use terminal_sessions::http::{DEFAULT_PORT, router};
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
     let home = std::env::home_dir().ok_or_else(|| std::io::Error::other("no home directory"))?;
+    // `quewd-session-bridge import <export.zip | conversations.json>…`
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().map(String::as_str) == Some("import") {
+        for file in &args[1..] {
+            match terminal_sessions::imports::import_file(&home, std::path::Path::new(file)) {
+                Ok(done) => {
+                    for imported in done {
+                        eprintln!(
+                            "{file}: {} {:?} conversations",
+                            imported.conversations, imported.source
+                        );
+                    }
+                }
+                Err(error) => eprintln!("{file}: {error}"),
+            }
+        }
+        return Ok(());
+    }
     let path = home.join(".config/quewd/session-bridge.json");
     let settings: Settings = serde_json::from_slice(&std::fs::read(&path)?)
         .map_err(|e| std::io::Error::other(format!("{}: {e}", path.display())))?;

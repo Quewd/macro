@@ -82,6 +82,9 @@ pub mod pull_requests;
 /// Auto-archive defaults and per-session choices.
 pub mod auto_archive;
 
+/// Each user's iQ character.
+pub mod iq_character;
+
 /// Each user's one ongoing thread with Q.
 pub mod q_thread;
 
@@ -463,7 +466,9 @@ impl IntoResponse for AgentSessionApiError {
                 (StatusCode::UNPROCESSABLE_ENTITY, error.to_string()).into_response()
             }
             Self::Domain(error) => {
-                if let AgentSessionError::InvalidName(message) = error {
+                if let AgentSessionError::InvalidName(message)
+                | AgentSessionError::InvalidIqCharacter(message) = error
+                {
                     return (StatusCode::BAD_REQUEST, Json(message)).into_response();
                 }
                 (StatusCode::INTERNAL_SERVER_ERROR, "internal server error").into_response()

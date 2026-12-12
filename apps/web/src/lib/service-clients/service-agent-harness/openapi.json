@@ -408,6 +408,102 @@
         ]
       }
     },
+    "/agent-iq-character": {
+      "get": {
+        "tags": ["agent-sessions"],
+        "summary": "Read the caller's iQ character, so every device shows the same one.",
+        "operationId": "get_agent_iq_character",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IqCharacterResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["agent-sessions"],
+        "summary": "Save the caller's iQ character for every device.",
+        "operationId": "put_agent_iq_character",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IqCharacterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IqCharacterResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/agent-mode-choice": {
       "post": {
         "tags": ["agent-mode-choice"],
@@ -4777,6 +4873,76 @@
         }
       }
     },
+    "/terminal-sessions": {
+      "get": {
+        "tags": ["terminal-sessions"],
+        "summary": "List the caller's mirrored sessions.",
+        "operationId": "list_terminal_sessions",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TerminalSessionsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": ""
+          },
+          "503": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "tags": ["terminal-sessions"],
+        "summary": "Replace the caller's list for one computer.",
+        "operationId": "replace_terminal_sessions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceTerminalSessionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": ""
+          },
+          "409": {
+            "description": ""
+          },
+          "413": {
+            "description": ""
+          },
+          "422": {
+            "description": ""
+          },
+          "503": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/universal_input/classify": {
       "post": {
         "tags": ["universal_input::inbound::axum_router"],
@@ -4996,7 +5162,7 @@
       },
       "ActivityWireRow": {
         "type": "object",
-        "description": "One activity row on the wire — the realtime projection of an inserted\n`activity_events` row.",
+        "description": "One activity row on the wire \u2014 the realtime projection of an inserted\n`activity_events` row.",
         "required": [
           "id",
           "actor_id",
@@ -5016,7 +5182,7 @@
           },
           "actor_id": {
             "type": "string",
-            "description": "Who mechanically acted, as a principal string (`macro|…` / `bot|…`)."
+            "description": "Who mechanically acted, as a principal string (`macro|\u2026` / `bot|\u2026`)."
           },
           "agent_correlation_id": {
             "type": ["string", "null"],
@@ -6934,6 +7100,29 @@
           }
         }
       },
+      "ComputerName": {
+        "type": "string",
+        "description": "The computer a list came from, as the desktop app names it."
+      },
+      "ComputerSession": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/MirroredSession",
+            "description": "The session."
+          },
+          {
+            "type": "object",
+            "required": ["computer"],
+            "properties": {
+              "computer": {
+                "$ref": "#/components/schemas/ComputerName",
+                "description": "The computer the session is on."
+              }
+            }
+          }
+        ],
+        "description": "A mirrored session together with the computer it is on."
+      },
       "ConnectMcpServer": {
         "type": "object",
         "description": "Add a custom MCP server to the user's connections.",
@@ -7222,7 +7411,7 @@
           },
           "repoUrl": {
             "type": ["string", "null"],
-            "description": "Explicit GitHub repository for a managed Cursor session, as one of the\nurls `GET /agent-repositories` lists for the caller. Access is checked\nfor the session owner. On a managed request that names no `botId`,\nthis starts the session as Cursor — the only managed persona that\nhonors a repository. For external sessions this is informational:\ncloning it is the runtime operator's job."
+            "description": "Explicit GitHub repository for a managed Cursor session, as one of the\nurls `GET /agent-repositories` lists for the caller. Access is checked\nfor the session owner. On a managed request that names no `botId`,\nthis starts the session as Cursor \u2014 the only managed persona that\nhonors a repository. For external sessions this is informational:\ncloning it is the runtime operator's job."
           },
           "resumeSessionId": {
             "type": ["string", "null"],
@@ -7260,7 +7449,7 @@
         "allOf": [
           {
             "type": "object",
-            "description": "The review's kind (email, calendar, import) and its drafts: 1–100\nSendEmail or CreateCalendarEvent arguments, or exactly one import\nplan selection."
+            "description": "The review's kind (email, calendar, import) and its drafts: 1\u2013100\nSendEmail or CreateCalendarEvent arguments, or exactly one import\nplan selection."
           },
           {
             "type": "object",
@@ -8168,6 +8357,27 @@
           }
         }
       },
+      "IqCharacterRequest": {
+        "type": "object",
+        "description": "A new iQ character for the caller.",
+        "required": ["character"],
+        "properties": {
+          "character": {
+            "type": "object",
+            "description": "The character to keep: a JSON object of at most 2 KB."
+          }
+        }
+      },
+      "IqCharacterResponse": {
+        "type": "object",
+        "description": "The caller's iQ character.",
+        "properties": {
+          "character": {
+            "type": ["object", "null"],
+            "description": "The character, form, face, gear and animal the caller picked, or `null` before they pick one."
+          }
+        }
+      },
       "LeaseRenewal": {
         "type": "string",
         "description": "What a computer's lease renewal found.",
@@ -8445,6 +8655,50 @@
           }
         },
         "additionalProperties": false
+      },
+      "MirroredSession": {
+        "type": "object",
+        "description": "One session as the list shows it.",
+        "required": [
+          "source",
+          "id",
+          "title",
+          "project",
+          "cwd",
+          "startedIn",
+          "lastActivityAt"
+        ],
+        "properties": {
+          "cwd": {
+            "type": "string",
+            "description": "The folder it runs in."
+          },
+          "id": {
+            "$ref": "#/components/schemas/SessionId",
+            "description": "Its id at that agent."
+          },
+          "lastActivityAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it last changed."
+          },
+          "project": {
+            "type": "string",
+            "description": "The project folder's name."
+          },
+          "source": {
+            "$ref": "#/components/schemas/SessionSource",
+            "description": "The agent it runs in."
+          },
+          "startedIn": {
+            "type": "string",
+            "description": "Where it was started (terminal, an app, a program)."
+          },
+          "title": {
+            "type": "string",
+            "description": "Its title, or the first thing asked."
+          }
+        }
       },
       "ModelHarnessDto": {
         "type": "string",
@@ -9049,6 +9303,24 @@
           }
         }
       },
+      "ReplaceTerminalSessionsRequest": {
+        "type": "object",
+        "description": "One computer's whole list.",
+        "required": ["computer", "sessions"],
+        "properties": {
+          "computer": {
+            "$ref": "#/components/schemas/ComputerName",
+            "description": "The computer the list is from."
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MirroredSession"
+            },
+            "description": "Every session on it."
+          }
+        }
+      },
       "RetryAgentConversationTurnRequest": {
         "type": "object",
         "description": "The attempt the user saw and chose to retry; prevents double-click reruns.",
@@ -9619,6 +9891,10 @@
           }
         }
       },
+      "SessionId": {
+        "type": "string",
+        "description": "A session's id at its agent (a uuid for all three today)."
+      },
       "SessionPullRequestLink": {
         "type": "object",
         "description": "A pull request associated with a session.",
@@ -9660,6 +9936,18 @@
             "description": "Pull requests, oldest link first."
           }
         }
+      },
+      "SessionSource": {
+        "type": "string",
+        "description": "The agent a session belongs to.",
+        "enum": [
+          "claudeCode",
+          "codex",
+          "grok",
+          "chatGpt",
+          "claudeAi",
+          "grokChat"
+        ]
       },
       "SessionStatusDto": {
         "oneOf": [
@@ -9857,6 +10145,20 @@
           }
         },
         "additionalProperties": false
+      },
+      "TerminalSessionsResponse": {
+        "type": "object",
+        "description": "The caller's sessions on every computer.",
+        "required": ["sessions"],
+        "properties": {
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComputerSession"
+            },
+            "description": "Most recent first."
+          }
+        }
       },
       "ToolActor": {
         "type": "string",

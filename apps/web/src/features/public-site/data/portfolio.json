@@ -1,0 +1,2294 @@
+{
+ "items": [
+  {
+   "id": "cm3hpc1xnt44crw4jswny8ppx",
+   "slug": "portfolio-vocuno-hook-1-all-engines-vertical",
+   "title": "Hook 1 · All Engines",
+   "client": "Vocuno",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-vocuno-hook-1-all-engines-vertical-e7271335c3/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-vocuno-hook-1-all-engines-vertical-e7271335c3/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-vocuno-hook-1-all-engines-vertical-e7271335c3/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-vocuno-hook-1-all-engines-vertical-e7271335c3/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-vocuno-hook-1-all-engines-vertical-e7271335c3/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-vocuno-hook-1-all-engines-vertical-e7271335c3/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-vocuno-hook-1-all-engines-vertical-e7271335c3/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-vocuno-hook-1-all-engines-vertical-e7271335c3/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-vocuno-hook-1-all-engines-vertical-e7271335c3/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cm33z37171obuu46047c7cwp4",
+   "slug": "portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal",
+   "title": "VSL 2 · After the Consultation Is Booked",
+   "client": "Life Saver Pool Fence",
+   "videoType": "",
+   "format": "Horizontal",
+   "description": "",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal-72fb65032c/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal-72fb65032c/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal-72fb65032c/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal-72fb65032c/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal-72fb65032c/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal-72fb65032c/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal-72fb65032c/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal-72fb65032c/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal-72fb65032c/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwjtiull0000iipdiawg6rln",
+   "slug": "cherish-ugc-ad-purse",
+   "title": "UGC ad",
+   "client": "",
+   "videoType": "UGC ad",
+   "format": "Vertical 4K",
+   "description": "UGC ad video by Cherish Marie, vertical 4K.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cherish-ugc-ad-purse-full-8b355f16ef.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cherish-ugc-ad-purse-tile-b5bc1a1c2d.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/cherish-ugc-ad-purse-3f04c8357d.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/cherish-ugc-ad-purse-3f04c8357d.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/cherish-ugc-ad-purse-3f04c8357d.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cherish-ugc-ad-purse-poster-593eb7aec2.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-cherish-ugc-ad-purse-poster-593eb7aec2.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cherish-ugc-ad-purse-25d452710c/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cherish-ugc-ad-purse-25d452710c/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cherish-ugc-ad-purse-25d452710c/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cherish-ugc-ad-purse-25d452710c/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cherish-ugc-ad-purse-25d452710c/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cherish-ugc-ad-purse-25d452710c/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Cherish Marie"
+   }
+  },
+  {
+   "id": "cmweppzv80000dg7nd2ann7bz",
+   "slug": "portfolio-voltana-charging-precall-with-50-50-payment-horizontal",
+   "title": "Pre-Call Overview · 50/50 Payment",
+   "client": "Voltana Charging",
+   "videoType": "",
+   "format": "Horizontal",
+   "description": "",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-with-50-50-payment-horizontal-8b22bda171/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-with-50-50-payment-horizontal-8b22bda171/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-with-50-50-payment-horizontal-8b22bda171/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-with-50-50-payment-horizontal-8b22bda171/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-with-50-50-payment-horizontal-8b22bda171/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-with-50-50-payment-horizontal-8b22bda171/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-with-50-50-payment-horizontal-8b22bda171/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-with-50-50-payment-horizontal-8b22bda171/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-with-50-50-payment-horizontal-8b22bda171/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweppzyp0001dg7nfgrg7nl3",
+   "slug": "portfolio-voltana-charging-precall-horizontal",
+   "title": "Pre-Call Overview",
+   "client": "Voltana Charging",
+   "videoType": "",
+   "format": "Horizontal",
+   "description": "",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-horizontal-e45b03889a/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-horizontal-e45b03889a/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-horizontal-e45b03889a/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-horizontal-e45b03889a/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-horizontal-e45b03889a/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-horizontal-e45b03889a/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-horizontal-e45b03889a/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-horizontal-e45b03889a/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-precall-horizontal-e45b03889a/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0n630000dc7nftxjwtqg",
+   "slug": "portfolio-shipforce-november-2026-direct-offer-5-vertical",
+   "title": "Direct Offer 5",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-5-vertical-081687a43502-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-5-vertical-081687a43502-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-5-vertical-081687a43502-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-5-vertical-081687a43502-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-5-vertical-081687a43502-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-5-vertical-081687a43502-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-5-vertical-081687a43502-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-5-vertical-081687a43502-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-5-vertical-081687a43502-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0n9k0001dc7ng88gm3we",
+   "slug": "portfolio-shipforce-november-2026-direct-offer-4-vertical",
+   "title": "Direct Offer 4",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-4-vertical-fc27528822cc-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-4-vertical-fc27528822cc-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-4-vertical-fc27528822cc-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-4-vertical-fc27528822cc-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-4-vertical-fc27528822cc-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-4-vertical-fc27528822cc-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-4-vertical-fc27528822cc-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-4-vertical-fc27528822cc-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-4-vertical-fc27528822cc-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0nd20002dc7n3uy08kbu",
+   "slug": "portfolio-shipforce-november-2026-direct-offer-3-vertical",
+   "title": "Direct Offer 3",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-3-vertical-a07b87d11c9b-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-3-vertical-a07b87d11c9b-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-3-vertical-a07b87d11c9b-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-3-vertical-a07b87d11c9b-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-3-vertical-a07b87d11c9b-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-3-vertical-a07b87d11c9b-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-3-vertical-a07b87d11c9b-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-3-vertical-a07b87d11c9b-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-3-vertical-a07b87d11c9b-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0ngi0003dc7nirb28onb",
+   "slug": "portfolio-shipforce-november-2026-direct-offer-2-vertical",
+   "title": "Direct Offer 2",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-2-vertical-f67dee725252-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-2-vertical-f67dee725252-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-2-vertical-f67dee725252-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-2-vertical-f67dee725252-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-2-vertical-f67dee725252-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-2-vertical-f67dee725252-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-2-vertical-f67dee725252-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-2-vertical-f67dee725252-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-2-vertical-f67dee725252-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0nk20004dc7nc15dxtcj",
+   "slug": "portfolio-shipforce-november-2026-direct-offer-1-vertical",
+   "title": "Direct Offer 1",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-1-vertical-dac5688112ac-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-1-vertical-dac5688112ac-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-1-vertical-dac5688112ac-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-1-vertical-dac5688112ac-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-1-vertical-dac5688112ac-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-1-vertical-dac5688112ac-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-1-vertical-dac5688112ac-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-1-vertical-dac5688112ac-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-direct-offer-1-vertical-dac5688112ac-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0nnh0005dc7nymoxohts",
+   "slug": "portfolio-shipforce-november-2026-ad-9-vertical",
+   "title": "Ad 9",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-9-vertical-d4134bef19b9-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-9-vertical-d4134bef19b9-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-9-vertical-d4134bef19b9-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-9-vertical-d4134bef19b9-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-9-vertical-d4134bef19b9-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-9-vertical-d4134bef19b9-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-9-vertical-d4134bef19b9-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-9-vertical-d4134bef19b9-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-9-vertical-d4134bef19b9-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0nqy0006dc7nhlwytlhw",
+   "slug": "portfolio-shipforce-november-2026-ad-8-vertical",
+   "title": "Ad 8",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-8-vertical-a718d9118f55-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-8-vertical-a718d9118f55-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-8-vertical-a718d9118f55-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-8-vertical-a718d9118f55-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-8-vertical-a718d9118f55-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-8-vertical-a718d9118f55-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-8-vertical-a718d9118f55-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-8-vertical-a718d9118f55-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-8-vertical-a718d9118f55-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0nuh0007dc7nfbdktzk8",
+   "slug": "portfolio-shipforce-november-2026-ad-7-vertical",
+   "title": "Ad 7",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-7-vertical-c49f3fca2e25-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-7-vertical-c49f3fca2e25-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-7-vertical-c49f3fca2e25-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-7-vertical-c49f3fca2e25-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-7-vertical-c49f3fca2e25-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-7-vertical-c49f3fca2e25-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-7-vertical-c49f3fca2e25-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-7-vertical-c49f3fca2e25-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-7-vertical-c49f3fca2e25-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0nxz0008dc7nvd6fabsw",
+   "slug": "portfolio-shipforce-november-2026-ad-6-vertical",
+   "title": "Ad 6",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-6-vertical-e68924501c37-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-6-vertical-e68924501c37-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-6-vertical-e68924501c37-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-6-vertical-e68924501c37-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-6-vertical-e68924501c37-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-6-vertical-e68924501c37-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-6-vertical-e68924501c37-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-6-vertical-e68924501c37-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-6-vertical-e68924501c37-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0o1g0009dc7n5xwri9hk",
+   "slug": "portfolio-shipforce-november-2026-ad-5-vertical",
+   "title": "Ad 5",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-5-vertical-82e9ee5d05fe-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-5-vertical-82e9ee5d05fe-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-5-vertical-82e9ee5d05fe-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-5-vertical-82e9ee5d05fe-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-5-vertical-82e9ee5d05fe-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-5-vertical-82e9ee5d05fe-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-5-vertical-82e9ee5d05fe-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-5-vertical-82e9ee5d05fe-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-5-vertical-82e9ee5d05fe-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0o4u000adc7nwsbjco58",
+   "slug": "portfolio-shipforce-november-2026-ad-4-vertical",
+   "title": "Ad 4",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-4-vertical-61aa679a1970-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-4-vertical-61aa679a1970-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-4-vertical-61aa679a1970-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-4-vertical-61aa679a1970-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-4-vertical-61aa679a1970-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-4-vertical-61aa679a1970-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-4-vertical-61aa679a1970-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-4-vertical-61aa679a1970-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-4-vertical-61aa679a1970-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0o8b000bdc7n3i544b6s",
+   "slug": "portfolio-shipforce-november-2026-ad-3-vertical",
+   "title": "Ad 3",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-3-vertical-2386038ee7df-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-3-vertical-2386038ee7df-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-3-vertical-2386038ee7df-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-3-vertical-2386038ee7df-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-3-vertical-2386038ee7df-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-3-vertical-2386038ee7df-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-3-vertical-2386038ee7df-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-3-vertical-2386038ee7df-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-3-vertical-2386038ee7df-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0obr000cdc7nk4xnhp0b",
+   "slug": "portfolio-shipforce-november-2026-ad-20-vertical",
+   "title": "Ad 20",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-20-vertical-c21faef175ce-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-20-vertical-c21faef175ce-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-20-vertical-c21faef175ce-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-20-vertical-c21faef175ce-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-20-vertical-c21faef175ce-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-20-vertical-c21faef175ce-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-20-vertical-c21faef175ce-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-20-vertical-c21faef175ce-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-20-vertical-c21faef175ce-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0of6000ddc7n8j46u5ve",
+   "slug": "portfolio-shipforce-november-2026-ad-2-vertical",
+   "title": "Ad 2",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-2-vertical-db8bff791946-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-2-vertical-db8bff791946-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-2-vertical-db8bff791946-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-2-vertical-db8bff791946-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-2-vertical-db8bff791946-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-2-vertical-db8bff791946-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-2-vertical-db8bff791946-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-2-vertical-db8bff791946-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-2-vertical-db8bff791946-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0oio000edc7nvcr6fat3",
+   "slug": "portfolio-shipforce-november-2026-ad-19-vertical",
+   "title": "Ad 19",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-19-vertical-9736db37f27d-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-19-vertical-9736db37f27d-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-19-vertical-9736db37f27d-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-19-vertical-9736db37f27d-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-19-vertical-9736db37f27d-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-19-vertical-9736db37f27d-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-19-vertical-9736db37f27d-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-19-vertical-9736db37f27d-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-19-vertical-9736db37f27d-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0om6000fdc7n7dh5nzzc",
+   "slug": "portfolio-shipforce-november-2026-ad-18-vertical",
+   "title": "Ad 18",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-18-vertical-739c61e55ed6-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-18-vertical-739c61e55ed6-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-18-vertical-739c61e55ed6-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-18-vertical-739c61e55ed6-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-18-vertical-739c61e55ed6-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-18-vertical-739c61e55ed6-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-18-vertical-739c61e55ed6-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-18-vertical-739c61e55ed6-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-18-vertical-739c61e55ed6-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0opl000gdc7n7gzlhnhy",
+   "slug": "portfolio-shipforce-november-2026-ad-17-vertical",
+   "title": "Ad 17",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-17-vertical-6327b09aceea-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-17-vertical-6327b09aceea-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-17-vertical-6327b09aceea-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-17-vertical-6327b09aceea-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-17-vertical-6327b09aceea-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-17-vertical-6327b09aceea-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-17-vertical-6327b09aceea-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-17-vertical-6327b09aceea-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-17-vertical-6327b09aceea-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0ot3000hdc7nyxecugeq",
+   "slug": "portfolio-shipforce-november-2026-ad-16-vertical",
+   "title": "Ad 16",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-16-vertical-93145a5f9dbf-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-16-vertical-93145a5f9dbf-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-16-vertical-93145a5f9dbf-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-16-vertical-93145a5f9dbf-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-16-vertical-93145a5f9dbf-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-16-vertical-93145a5f9dbf-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-16-vertical-93145a5f9dbf-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-16-vertical-93145a5f9dbf-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-16-vertical-93145a5f9dbf-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0owh000idc7nb6356djg",
+   "slug": "portfolio-shipforce-november-2026-ad-10-vertical",
+   "title": "Ad 10",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-10-vertical-3de3d05d595c-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-10-vertical-3de3d05d595c-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-10-vertical-3de3d05d595c-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-10-vertical-3de3d05d595c-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-10-vertical-3de3d05d595c-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-10-vertical-3de3d05d595c-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-10-vertical-3de3d05d595c-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-10-vertical-3de3d05d595c-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-10-vertical-3de3d05d595c-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmweo0ozw000jdc7n5s50t8xk",
+   "slug": "portfolio-shipforce-november-2026-ad-1-vertical",
+   "title": "Ad 1",
+   "client": "Shipforce",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-1-vertical-96518fe448b7-cloud-v1/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-1-vertical-96518fe448b7-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-1-vertical-96518fe448b7-cloud-v1/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-1-vertical-96518fe448b7-cloud-v1/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-1-vertical-96518fe448b7-cloud-v1/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-1-vertical-96518fe448b7-cloud-v1/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-1-vertical-96518fe448b7-cloud-v1/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-1-vertical-96518fe448b7-cloud-v1/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v3/portfolio-shipforce-november-2026-ad-1-vertical-96518fe448b7-cloud-v1/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwerq55z0000fa7n5izlr8zd",
+   "slug": "portfolio-milan-cm-white-label-partner-16x9",
+   "title": "White-Label Partnership",
+   "client": "Milan CM",
+   "videoType": "",
+   "format": "Horizontal",
+   "description": "",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-milan-cm-white-label-partner-16x9-02b724ca21/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-milan-cm-white-label-partner-16x9-02b724ca21/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-milan-cm-white-label-partner-16x9-02b724ca21/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-milan-cm-white-label-partner-16x9-02b724ca21/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-milan-cm-white-label-partner-16x9-02b724ca21/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-milan-cm-white-label-partner-16x9-02b724ca21/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-milan-cm-white-label-partner-16x9-02b724ca21/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-milan-cm-white-label-partner-16x9-02b724ca21/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-milan-cm-white-label-partner-16x9-02b724ca21/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlidxw30000rwpd66c8i46o",
+   "slug": "allo-finance-allo-finance-app-launch-vertical-4k",
+   "title": "Allo Finance · App Launch",
+   "client": "Allo Finance",
+   "videoType": "App launch",
+   "format": "Vertical 4K",
+   "description": "App launch video for Allo Finance, vertical 4K.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-allo-finance-allo-finance-app-launch-vertical-4k-full-75690ca1e4.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-allo-finance-allo-finance-app-launch-vertical-4k-tile-5ce937995c.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/allo-finance-allo-finance-app-launch-vertical-4k-8ce7cfd63a.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/allo-finance-allo-finance-app-launch-vertical-4k-8ce7cfd63a.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/allo-finance-allo-finance-app-launch-vertical-4k-8ce7cfd63a.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-allo-finance-allo-finance-app-launch-vertical-4k-poster-5c1ab43241.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-allo-finance-allo-finance-app-launch-vertical-4k-poster-5c1ab43241.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/allo-finance-allo-finance-app-launch-vertical-4k-b060d133a5/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/allo-finance-allo-finance-app-launch-vertical-4k-b060d133a5/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/allo-finance-allo-finance-app-launch-vertical-4k-b060d133a5/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/allo-finance-allo-finance-app-launch-vertical-4k-b060d133a5/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/allo-finance-allo-finance-app-launch-vertical-4k-b060d133a5/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/allo-finance-allo-finance-app-launch-vertical-4k-b060d133a5/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlied4l0004rwpdy6fqgqlv",
+   "slug": "airback-airback-brief-3-street-interviews-vertical-1080p",
+   "title": "Airback · Brief 3 · Street Interviews",
+   "client": "Airback",
+   "videoType": "Street interviews",
+   "format": "Vertical 1080p",
+   "description": "Street interviews video for Airback, vertical 1080p.",
+   "width": 1080,
+   "height": 1920,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-airback-airback-brief-3-street-interviews-vertical-1080p-full-0a9a96e524.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-airback-airback-brief-3-street-interviews-vertical-1080p-tile-7d3677bbf8.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/airback-airback-brief-3-street-interviews-vertical-1080p-4ee4f91464.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/airback-airback-brief-3-street-interviews-vertical-1080p-4ee4f91464.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/airback-airback-brief-3-street-interviews-vertical-1080p-4ee4f91464.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-airback-airback-brief-3-street-interviews-vertical-1080p-poster-23e1342faf.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-airback-airback-brief-3-street-interviews-vertical-1080p-poster-23e1342faf.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/airback-airback-brief-3-street-interviews-vertical-1080p-9a3736d2c2/loop-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/airback-airback-brief-3-street-interviews-vertical-1080p-9a3736d2c2/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/airback-airback-brief-3-street-interviews-vertical-1080p-9a3736d2c2/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/airback-airback-brief-3-street-interviews-vertical-1080p-9a3736d2c2/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/airback-airback-brief-3-street-interviews-vertical-1080p-9a3736d2c2/poster-1080.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/airback-airback-brief-3-street-interviews-vertical-1080p-9a3736d2c2/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq0250002dg7n8lpnsypw",
+   "slug": "portfolio-voltana-charging-vsl-horizontal",
+   "title": "Charging Overview",
+   "client": "Voltana Charging",
+   "videoType": "",
+   "format": "Horizontal",
+   "description": "",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-vsl-horizontal-4ffe69d44c/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-vsl-horizontal-4ffe69d44c/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-vsl-horizontal-4ffe69d44c/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-vsl-horizontal-4ffe69d44c/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-vsl-horizontal-4ffe69d44c/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-vsl-horizontal-4ffe69d44c/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-vsl-horizontal-4ffe69d44c/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-vsl-horizontal-4ffe69d44c/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-voltana-charging-vsl-horizontal-4ffe69d44c/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvljzxo10000lepd1bhz6y90",
+   "slug": "coffee-coaching-ugc-ad-your-shop",
+   "title": "Coffee Coaching · UGC ad",
+   "client": "Coffee Coaching",
+   "videoType": "UGC ad",
+   "format": "Vertical",
+   "description": "UGC ad video for Coffee Coaching, vertical.",
+   "width": 1080,
+   "height": 1920,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-coffee-coaching-ugc-ad-your-shop-full-3a6ff02e89.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-coffee-coaching-ugc-ad-your-shop-tile-40688ed7bf.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/coffee-coaching-ugc-ad-your-shop-2c8c92c724.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/coffee-coaching-ugc-ad-your-shop-2c8c92c724.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/coffee-coaching-ugc-ad-your-shop-2c8c92c724.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-coffee-coaching-ugc-ad-your-shop-poster-26b6f0268b.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-coffee-coaching-ugc-ad-your-shop-poster-26b6f0268b.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/coffee-coaching-ugc-ad-your-shop-4878ce29fd/loop-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/coffee-coaching-ugc-ad-your-shop-4878ce29fd/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/coffee-coaching-ugc-ad-your-shop-4878ce29fd/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/coffee-coaching-ugc-ad-your-shop-4878ce29fd/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/coffee-coaching-ugc-ad-your-shop-4878ce29fd/poster-1080.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/coffee-coaching-ugc-ad-your-shop-4878ce29fd/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Cherish Marie"
+   }
+  },
+  {
+   "id": "cmvlk1c4n0001lepdg4z7bg8u",
+   "slug": "podcast-style-raw-footage",
+   "title": "Podcast style · Raw footage",
+   "client": "Podcast Style Raw",
+   "videoType": "Raw footage",
+   "format": "Horizontal · 4K",
+   "description": "Raw footage video for Podcast Style Raw, horizontal · 4K.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-podcast-style-raw-footage-full-7cddd2ebf1.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-podcast-style-raw-footage-tile-dda2ecf758.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/podcast-style-raw-footage-b95e6989e0.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/podcast-style-raw-footage-b95e6989e0.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/podcast-style-raw-footage-b95e6989e0.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-podcast-style-raw-footage-poster-7733207a1c.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-podcast-style-raw-footage-poster-7733207a1c.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/podcast-style-raw-footage-ee1de826d3/loop-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/podcast-style-raw-footage-ee1de826d3/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/podcast-style-raw-footage-ee1de826d3/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/podcast-style-raw-footage-ee1de826d3/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/podcast-style-raw-footage-ee1de826d3/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/podcast-style-raw-footage-ee1de826d3/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvljqhso00006npdnqffiq3h",
+   "slug": "shipforce-ugc-ad-script-06",
+   "title": "Shipforce · UGC ad",
+   "client": "Shipforce",
+   "videoType": "UGC ad",
+   "format": "Vertical 4K",
+   "description": "UGC ad video for Shipforce, vertical 4K.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-shipforce-ugc-ad-script-06-full-5e7e3da94a.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-shipforce-ugc-ad-script-06-tile-bdb043a3e7.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/shipforce-ugc-ad-script-06-99c396e80d.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/shipforce-ugc-ad-script-06-99c396e80d.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/shipforce-ugc-ad-script-06-99c396e80d.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-shipforce-ugc-ad-script-06-poster-9c654cc731.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-shipforce-ugc-ad-script-06-poster-9c654cc731.webp?t={{t}}",
+   "creator": {
+    "name": "Cherish Marie"
+   }
+  },
+  {
+   "id": "cmwepq05l0003dg7ntt6cv29w",
+   "slug": "portfolio-apex-social-website-to-hyperframes-horizontal",
+   "title": "Website Film",
+   "client": "Apex Social",
+   "videoType": "",
+   "format": "Horizontal",
+   "description": "",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-apex-social-website-to-hyperframes-horizontal-9cc9bf21ad/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-apex-social-website-to-hyperframes-horizontal-9cc9bf21ad/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-apex-social-website-to-hyperframes-horizontal-9cc9bf21ad/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-apex-social-website-to-hyperframes-horizontal-9cc9bf21ad/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-apex-social-website-to-hyperframes-horizontal-9cc9bf21ad/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-apex-social-website-to-hyperframes-horizontal-9cc9bf21ad/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-apex-social-website-to-hyperframes-horizontal-9cc9bf21ad/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-apex-social-website-to-hyperframes-horizontal-9cc9bf21ad/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-apex-social-website-to-hyperframes-horizontal-9cc9bf21ad/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlielan0006rwpddxyh8z49",
+   "slug": "enhancv-enhancv-ten-minute-resume-vertical-4k",
+   "title": "ENHANCV · Ten Minute Resume",
+   "client": "ENHANCV",
+   "videoType": "Product demo",
+   "format": "Vertical 4K",
+   "description": "Product demo video for ENHANCV, vertical 4K.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-enhancv-enhancv-ten-minute-resume-vertical-4k-full-3fabecb25d.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-enhancv-enhancv-ten-minute-resume-vertical-4k-tile-e76ba23bcf.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/enhancv-enhancv-ten-minute-resume-vertical-4k-676067056d.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/enhancv-enhancv-ten-minute-resume-vertical-4k-676067056d.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/enhancv-enhancv-ten-minute-resume-vertical-4k-676067056d.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-enhancv-enhancv-ten-minute-resume-vertical-4k-poster-aa6aa98b30.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-enhancv-enhancv-ten-minute-resume-vertical-4k-poster-aa6aa98b30.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-ten-minute-resume-vertical-4k-1a0078c6f7/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-ten-minute-resume-vertical-4k-1a0078c6f7/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-ten-minute-resume-vertical-4k-1a0078c6f7/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-ten-minute-resume-vertical-4k-1a0078c6f7/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-ten-minute-resume-vertical-4k-1a0078c6f7/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-ten-minute-resume-vertical-4k-1a0078c6f7/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvliet070008rwpdh2xnjxfm",
+   "slug": "cinelot-cinelot-03-film-protection-horizontal-4k",
+   "title": "CineLot · 03 Film Protection",
+   "client": "CineLot",
+   "videoType": "Brand film",
+   "format": "Horizontal 4K",
+   "description": "Brand film video for CineLot, horizontal 4K.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cinelot-cinelot-03-film-protection-horizontal-4k-full-664e754443.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cinelot-cinelot-03-film-protection-horizontal-4k-tile-87b0a9f3d4.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/cinelot-cinelot-03-film-protection-horizontal-4k-2a81461fd5.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/cinelot-cinelot-03-film-protection-horizontal-4k-2a81461fd5.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/cinelot-cinelot-03-film-protection-horizontal-4k-2a81461fd5.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cinelot-cinelot-03-film-protection-horizontal-4k-poster-7f86c8288e.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-cinelot-cinelot-03-film-protection-horizontal-4k-poster-7f86c8288e.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-03-film-protection-horizontal-4k-220a4d4620/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-03-film-protection-horizontal-4k-220a4d4620/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-03-film-protection-horizontal-4k-220a4d4620/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-03-film-protection-horizontal-4k-220a4d4620/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-03-film-protection-horizontal-4k-220a4d4620/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-03-film-protection-horizontal-4k-220a4d4620/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlie1ie0001rwpdjo5glbhe",
+   "slug": "synthesia-synthesia-roleplay-cta-1-4-5",
+   "title": "Synthesia · Roleplay · CTA 1",
+   "client": "Synthesia",
+   "videoType": "Product demo",
+   "format": "4:5",
+   "description": "Product demo video for Synthesia, 4:5.",
+   "width": 2160,
+   "height": 2700,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-synthesia-synthesia-roleplay-cta-1-4-5-full-673dc5d632.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-synthesia-synthesia-roleplay-cta-1-4-5-tile-7e8dad74f8.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/synthesia-synthesia-roleplay-cta-1-4-5-2683de4465.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/synthesia-synthesia-roleplay-cta-1-4-5-2683de4465.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/synthesia-synthesia-roleplay-cta-1-4-5-2683de4465.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-synthesia-synthesia-roleplay-cta-1-4-5-poster-786f59e19c.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-synthesia-synthesia-roleplay-cta-1-4-5-poster-786f59e19c.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/synthesia-synthesia-roleplay-cta-1-4-5-dccfcc117a/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/synthesia-synthesia-roleplay-cta-1-4-5-dccfcc117a/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/synthesia-synthesia-roleplay-cta-1-4-5-dccfcc117a/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/synthesia-synthesia-roleplay-cta-1-4-5-dccfcc117a/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/synthesia-synthesia-roleplay-cta-1-4-5-dccfcc117a/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/synthesia-synthesia-roleplay-cta-1-4-5-dccfcc117a/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlif7er000brwpdenha2ynv",
+   "slug": "barfit-barfit-law-license-vertical",
+   "title": "BarFit · Law License",
+   "client": "BarFit",
+   "videoType": "Explainer ad",
+   "format": "Vertical",
+   "description": "Explainer ad video for BarFit, vertical.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-barfit-barfit-law-license-vertical-full-45125396e1.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-barfit-barfit-law-license-vertical-tile-67faa4640d.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/barfit-barfit-law-license-vertical-0c290866cb.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/barfit-barfit-law-license-vertical-0c290866cb.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/barfit-barfit-law-license-vertical-0c290866cb.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-barfit-barfit-law-license-vertical-poster-130bd985e6.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-barfit-barfit-law-license-vertical-poster-130bd985e6.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/barfit-barfit-law-license-vertical-75677a0de2/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/barfit-barfit-law-license-vertical-75677a0de2/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/barfit-barfit-law-license-vertical-75677a0de2/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/barfit-barfit-law-license-vertical-75677a0de2/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/barfit-barfit-law-license-vertical-75677a0de2/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/barfit-barfit-law-license-vertical-75677a0de2/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlify38000hrwpdskfwxtng",
+   "slug": "business-merit-board-business-merit-board-recognition-clean-horizontal",
+   "title": "Business Merit Board · Recognition · Clean",
+   "client": "Business Merit Board",
+   "videoType": "Brand video",
+   "format": "Horizontal",
+   "description": "Brand video video for Business Merit Board, horizontal.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-business-merit-board-business-merit-board-recognition-clean--full-04e43f8455.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-business-merit-board-business-merit-board-recognition-clean--tile-44fdc1f0ae.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/business-merit-board-business-merit-board-recognition-clean-horizontal-c94b63122a.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/business-merit-board-business-merit-board-recognition-clean-horizontal-c94b63122a.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/business-merit-board-business-merit-board-recognition-clean-horizontal-c94b63122a.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-business-merit-board-business-merit-board-recognition-clean--poster-235d95ed38.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-business-merit-board-business-merit-board-recognition-clean--poster-235d95ed38.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/business-merit-board-business-merit-board-recognition-clean-horizontal-d5ccaf8d92/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/business-merit-board-business-merit-board-recognition-clean-horizontal-d5ccaf8d92/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/business-merit-board-business-merit-board-recognition-clean-horizontal-d5ccaf8d92/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/business-merit-board-business-merit-board-recognition-clean-horizontal-d5ccaf8d92/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/business-merit-board-business-merit-board-recognition-clean-horizontal-d5ccaf8d92/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/business-merit-board-business-merit-board-recognition-clean-horizontal-d5ccaf8d92/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvliftj7000grwpdig7y25jw",
+   "slug": "sitetobuy-sitetobuy-ad-10-vertical",
+   "title": "SiteToBuy · Ad 10",
+   "client": "SiteToBuy",
+   "videoType": "UGC ad",
+   "format": "Vertical",
+   "description": "UGC ad video for SiteToBuy, vertical.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-sitetobuy-sitetobuy-ad-10-vertical-full-bf966e03d0.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-sitetobuy-sitetobuy-ad-10-vertical-tile-57da266d83.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/sitetobuy-sitetobuy-ad-10-vertical-264be3239a.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/sitetobuy-sitetobuy-ad-10-vertical-264be3239a.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/sitetobuy-sitetobuy-ad-10-vertical-264be3239a.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-sitetobuy-sitetobuy-ad-10-vertical-poster-7b8d6be7d0.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-sitetobuy-sitetobuy-ad-10-vertical-poster-7b8d6be7d0.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-10-vertical-d900601310/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-10-vertical-d900601310/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-10-vertical-d900601310/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-10-vertical-d900601310/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-10-vertical-d900601310/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-10-vertical-d900601310/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvligfus000lrwpd2l7m6v5w",
+   "slug": "cresco-cresco-overview-horizontal",
+   "title": "Cresco · Overview",
+   "client": "Cresco",
+   "videoType": "Company overview",
+   "format": "Horizontal",
+   "description": "Company overview video for Cresco, horizontal.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cresco-cresco-overview-horizontal-full-bdee7cf208.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cresco-cresco-overview-horizontal-tile-90088c13e3.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/cresco-cresco-overview-horizontal-3f756aff66.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/cresco-cresco-overview-horizontal-3f756aff66.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/cresco-cresco-overview-horizontal-3f756aff66.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cresco-cresco-overview-horizontal-poster-752aacbf56.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-cresco-cresco-overview-horizontal-poster-752aacbf56.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cresco-cresco-overview-horizontal-997715c0dc/loop-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cresco-cresco-overview-horizontal-997715c0dc/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cresco-cresco-overview-horizontal-997715c0dc/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cresco-cresco-overview-horizontal-997715c0dc/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cresco-cresco-overview-horizontal-997715c0dc/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cresco-cresco-overview-horizontal-997715c0dc/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlignjt000nrwpdsadp7c3m",
+   "slug": "apw-services-apw-services-apw-testimonial-vertical",
+   "title": "APW Services · APW Testimonial",
+   "client": "APW Services",
+   "videoType": "Testimonial",
+   "format": "Vertical",
+   "description": "Testimonial video for APW Services, vertical.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-apw-services-apw-services-apw-testimonial-vertical-full-f0adf3bde3.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-apw-services-apw-services-apw-testimonial-vertical-tile-a06442c59e.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/apw-services-apw-services-apw-testimonial-vertical-be342d9e5e.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/apw-services-apw-services-apw-testimonial-vertical-be342d9e5e.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/apw-services-apw-services-apw-testimonial-vertical-be342d9e5e.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-apw-services-apw-services-apw-testimonial-vertical-poster-cf7b0da8b2.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-apw-services-apw-services-apw-testimonial-vertical-poster-cf7b0da8b2.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apw-services-apw-services-apw-testimonial-vertical-2e0132566b/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apw-services-apw-services-apw-testimonial-vertical-2e0132566b/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apw-services-apw-services-apw-testimonial-vertical-2e0132566b/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apw-services-apw-services-apw-testimonial-vertical-2e0132566b/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apw-services-apw-services-apw-testimonial-vertical-2e0132566b/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apw-services-apw-services-apw-testimonial-vertical-2e0132566b/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvligrc1000orwpdjqapisu1",
+   "slug": "presidio-presidio-apple-practice-horizontal",
+   "title": "Presidio · Apple Practice",
+   "client": "Presidio",
+   "videoType": "Explainer",
+   "format": "Horizontal",
+   "description": "Explainer video for Presidio, horizontal.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-presidio-presidio-apple-practice-horizontal-full-8a8a2ed0b5.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-presidio-presidio-apple-practice-horizontal-tile-fec7a12606.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/presidio-presidio-apple-practice-horizontal-2c42ec9ace.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/presidio-presidio-apple-practice-horizontal-2c42ec9ace.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/presidio-presidio-apple-practice-horizontal-2c42ec9ace.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-presidio-presidio-apple-practice-horizontal-poster-b15eabb4bd.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-presidio-presidio-apple-practice-horizontal-poster-b15eabb4bd.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-practice-horizontal-12e32fe6d6/loop-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-practice-horizontal-12e32fe6d6/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-practice-horizontal-12e32fe6d6/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-practice-horizontal-12e32fe6d6/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-practice-horizontal-12e32fe6d6/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-practice-horizontal-12e32fe6d6/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlie5hr0002rwpdfwhw3kiq",
+   "slug": "dct-distro-dct-distro-music-distribution-promo-vertical-4k",
+   "title": "DCT Distro · Music Distribution Promo",
+   "client": "DCT Distro",
+   "videoType": "Music promo",
+   "format": "Vertical 4K",
+   "description": "Music promo video for DCT Distro, vertical 4K.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-dct-distro-dct-distro-music-distribution-promo-vertical-4k-full-70fafcb7e4.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-dct-distro-dct-distro-music-distribution-promo-vertical-4k-tile-619e8729e7.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/dct-distro-dct-distro-music-distribution-promo-vertical-4k-6e7995da2a.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/dct-distro-dct-distro-music-distribution-promo-vertical-4k-6e7995da2a.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/dct-distro-dct-distro-music-distribution-promo-vertical-4k-6e7995da2a.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-dct-distro-dct-distro-music-distribution-promo-vertical-4k-poster-cb9550c5cf.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-dct-distro-dct-distro-music-distribution-promo-vertical-4k-poster-cb9550c5cf.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-vertical-4k-3bcfcbb639/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-vertical-4k-3bcfcbb639/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-vertical-4k-3bcfcbb639/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-vertical-4k-3bcfcbb639/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-vertical-4k-3bcfcbb639/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-vertical-4k-3bcfcbb639/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlie9b70003rwpdrc4ib5v0",
+   "slug": "dct-distro-dct-distro-music-distribution-promo-horizontal-4k",
+   "title": "DCT Distro · Music Distribution Promo",
+   "client": "DCT Distro",
+   "videoType": "Music promo",
+   "format": "Horizontal 4K",
+   "description": "Music promo video for DCT Distro, horizontal 4K.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-dct-distro-dct-distro-music-distribution-promo-horizontal-4k-full-a0ae539191.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-dct-distro-dct-distro-music-distribution-promo-horizontal-4k-tile-cc29b50beb.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/dct-distro-dct-distro-music-distribution-promo-horizontal-4k-3ed3c7253d.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/dct-distro-dct-distro-music-distribution-promo-horizontal-4k-3ed3c7253d.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/dct-distro-dct-distro-music-distribution-promo-horizontal-4k-3ed3c7253d.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-dct-distro-dct-distro-music-distribution-promo-horizontal-4k-poster-c19e614b1a.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-dct-distro-dct-distro-music-distribution-promo-horizontal-4k-poster-c19e614b1a.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-horizontal-4k-e59288beba/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-horizontal-4k-e59288beba/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-horizontal-4k-e59288beba/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-horizontal-4k-e59288beba/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-horizontal-4k-e59288beba/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/dct-distro-dct-distro-music-distribution-promo-horizontal-4k-e59288beba/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlifbqh000crwpdj7ljgkn4",
+   "slug": "betterbuzz-betterbuzz-pouches-vertical",
+   "title": "BetterBuzz · Pouches",
+   "client": "BetterBuzz",
+   "videoType": "UGC ad",
+   "format": "Vertical",
+   "description": "UGC ad video for BetterBuzz, vertical.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-betterbuzz-betterbuzz-pouches-vertical-full-05de430c44.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-betterbuzz-betterbuzz-pouches-vertical-tile-915b09645d.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/betterbuzz-betterbuzz-pouches-vertical-77cc5b3a24.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/betterbuzz-betterbuzz-pouches-vertical-77cc5b3a24.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/betterbuzz-betterbuzz-pouches-vertical-77cc5b3a24.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-betterbuzz-betterbuzz-pouches-vertical-poster-7b0bb4a89c.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-betterbuzz-betterbuzz-pouches-vertical-poster-7b0bb4a89c.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/betterbuzz-betterbuzz-pouches-vertical-77a19e86db/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/betterbuzz-betterbuzz-pouches-vertical-77a19e86db/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/betterbuzz-betterbuzz-pouches-vertical-77a19e86db/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/betterbuzz-betterbuzz-pouches-vertical-77a19e86db/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/betterbuzz-betterbuzz-pouches-vertical-77a19e86db/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/betterbuzz-betterbuzz-pouches-vertical-77a19e86db/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlihhet000vrwpd3dyoc5m3",
+   "slug": "portfolio-website-video",
+   "title": "Website Video",
+   "client": "",
+   "videoType": "Website Video",
+   "format": "Horizontal",
+   "description": "Long-form homepage video for a digital marketing agency serving contractors, HVAC and restoration companies, and medical practices.",
+   "width": 1920,
+   "height": 1080,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-834e6b870c417158210d.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-website-video-tile-68e2081148.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-website-video-042844840f.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-website-video-042844840f.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-website-video-042844840f.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-website-video-poster-bfe747a265.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-website-video-poster-bfe747a265.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvligv7b000prwpd4kf3zn75",
+   "slug": "presidio-presidio-apple-security-horizontal",
+   "title": "Presidio · Apple Security",
+   "client": "Presidio",
+   "videoType": "Explainer",
+   "format": "Horizontal",
+   "description": "Explainer video for Presidio, horizontal.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-presidio-presidio-apple-security-horizontal-full-47f7036285.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-presidio-presidio-apple-security-horizontal-tile-8faa955ab5.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/presidio-presidio-apple-security-horizontal-c3e9a91452.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/presidio-presidio-apple-security-horizontal-c3e9a91452.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/presidio-presidio-apple-security-horizontal-c3e9a91452.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-presidio-presidio-apple-security-horizontal-poster-95e599c1d8.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-presidio-presidio-apple-security-horizontal-poster-95e599c1d8.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-security-horizontal-5c2887f2d0/loop-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-security-horizontal-5c2887f2d0/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-security-horizontal-5c2887f2d0/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-security-horizontal-5c2887f2d0/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-security-horizontal-5c2887f2d0/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-security-horizontal-5c2887f2d0/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlih30w000rrwpd4shtm9yh",
+   "slug": "enhancv-enhancv-split-screen-vertical",
+   "title": "ENHANCV · Split Screen",
+   "client": "ENHANCV",
+   "videoType": "Product demo",
+   "format": "Vertical",
+   "description": "Product demo video for ENHANCV, vertical.",
+   "width": 1080,
+   "height": 1920,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-enhancv-enhancv-split-screen-vertical-full-b8ea483510.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-enhancv-enhancv-split-screen-vertical-tile-9dff8c0d6c.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/enhancv-enhancv-split-screen-vertical-54fff91aa3.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/enhancv-enhancv-split-screen-vertical-54fff91aa3.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/enhancv-enhancv-split-screen-vertical-54fff91aa3.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-enhancv-enhancv-split-screen-vertical-poster-87326e1eb2.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-enhancv-enhancv-split-screen-vertical-poster-87326e1eb2.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-split-screen-vertical-c9d63e4b66/loop-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-split-screen-vertical-c9d63e4b66/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-split-screen-vertical-c9d63e4b66/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-split-screen-vertical-c9d63e4b66/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-split-screen-vertical-c9d63e4b66/poster-1080.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/enhancv-enhancv-split-screen-vertical-c9d63e4b66/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlig22j000irwpd2zubc8be",
+   "slug": "sitetobuy-sitetobuy-ad-03-vertical",
+   "title": "SiteToBuy · Ad 03",
+   "client": "SiteToBuy",
+   "videoType": "UGC ad",
+   "format": "Vertical",
+   "description": "UGC ad video for SiteToBuy, vertical.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-sitetobuy-sitetobuy-ad-03-vertical-full-42f87942f2.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-sitetobuy-sitetobuy-ad-03-vertical-tile-2b378fb096.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/sitetobuy-sitetobuy-ad-03-vertical-aba0e59745.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/sitetobuy-sitetobuy-ad-03-vertical-aba0e59745.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/sitetobuy-sitetobuy-ad-03-vertical-aba0e59745.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-sitetobuy-sitetobuy-ad-03-vertical-poster-79d0b57ee0.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-sitetobuy-sitetobuy-ad-03-vertical-poster-79d0b57ee0.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-03-vertical-f8e13a3997/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-03-vertical-f8e13a3997/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-03-vertical-f8e13a3997/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-03-vertical-f8e13a3997/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-03-vertical-f8e13a3997/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sitetobuy-sitetobuy-ad-03-vertical-f8e13a3997/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Cherish Marie"
+   }
+  },
+  {
+   "id": "cmvlihbdl000trwpd7gg86kof",
+   "slug": "presidio-presidio-apple-three-questions-horizontal",
+   "title": "Presidio · Apple · Three Questions",
+   "client": "Presidio",
+   "videoType": "Explainer",
+   "format": "Horizontal",
+   "description": "Explainer video for Presidio, horizontal.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-presidio-presidio-apple-three-questions-horizontal-full-df8a558327.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-presidio-presidio-apple-three-questions-horizontal-tile-77d34977c4.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/presidio-presidio-apple-three-questions-horizontal-52d33376a3.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/presidio-presidio-apple-three-questions-horizontal-52d33376a3.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/presidio-presidio-apple-three-questions-horizontal-52d33376a3.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-presidio-presidio-apple-three-questions-horizontal-poster-5a527939e6.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-presidio-presidio-apple-three-questions-horizontal-poster-5a527939e6.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-three-questions-horizontal-5b0d6e2877/loop-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-three-questions-horizontal-5b0d6e2877/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-three-questions-horizontal-5b0d6e2877/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-three-questions-horizontal-5b0d6e2877/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-three-questions-horizontal-5b0d6e2877/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/presidio-presidio-apple-three-questions-horizontal-5b0d6e2877/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlk1pm20002lepdelm0bgxs",
+   "slug": "shipforce-ugc-ad-pool",
+   "title": "Shipforce · UGC ad",
+   "client": "Shipforce",
+   "videoType": "UGC ad",
+   "format": "Vertical",
+   "description": "UGC ad video for Shipforce, vertical.",
+   "width": 1080,
+   "height": 1920,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-shipforce-ugc-ad-pool-full-a2ca4069bd.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-shipforce-ugc-ad-pool-tile-4a5e2b2f93.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/shipforce-ugc-ad-pool-117ef028d9.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/shipforce-ugc-ad-pool-117ef028d9.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/shipforce-ugc-ad-pool-117ef028d9.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-shipforce-ugc-ad-pool-poster-b075996f2f.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-shipforce-ugc-ad-pool-poster-b075996f2f.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-ugc-ad-pool-ff73265c60/loop-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-ugc-ad-pool-ff73265c60/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-ugc-ad-pool-ff73265c60/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-ugc-ad-pool-ff73265c60/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-ugc-ad-pool-ff73265c60/poster-1080.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-ugc-ad-pool-ff73265c60/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlihj12000wrwpdnyfnwlm4",
+   "slug": "portfolio-a-i-product-video",
+   "title": "A.I. Product Video",
+   "client": "",
+   "videoType": "A.I. Product Video",
+   "format": "Vertical",
+   "description": "MOD needed UGC style spokesperson ads that could carry a supplement product without looking like a paid commercial.",
+   "width": 1080,
+   "height": 1920,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-12bb106a1c22801445fd.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-a-i-product-video-tile-84a3419f99.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-a-i-product-video-0f0ac1e57a.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-a-i-product-video-0f0ac1e57a.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-a-i-product-video-0f0ac1e57a.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-a-i-product-video-poster-49b68c7bc0.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-a-i-product-video-poster-49b68c7bc0.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvligzb6000qrwpdwhtx2ofh",
+   "slug": "quantified-strategies-quantified-strategies-overview-horizontal",
+   "title": "Quantified Strategies · Overview",
+   "client": "Quantified Strategies",
+   "videoType": "Company overview",
+   "format": "Horizontal",
+   "description": "Company overview video for Quantified Strategies, horizontal.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-quantified-strategies-quantified-strategies-overview-horizon-full-bcf8021f23.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-quantified-strategies-quantified-strategies-overview-horizon-tile-7ce9fbbd8e.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/quantified-strategies-quantified-strategies-overview-horizontal-0c6dc1cb51.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/quantified-strategies-quantified-strategies-overview-horizontal-0c6dc1cb51.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/quantified-strategies-quantified-strategies-overview-horizontal-0c6dc1cb51.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-quantified-strategies-quantified-strategies-overview-horizon-poster-a235beaa9f.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-quantified-strategies-quantified-strategies-overview-horizon-poster-a235beaa9f.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/quantified-strategies-quantified-strategies-overview-horizontal-6324511122/loop-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/quantified-strategies-quantified-strategies-overview-horizontal-6324511122/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/quantified-strategies-quantified-strategies-overview-horizontal-6324511122/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/quantified-strategies-quantified-strategies-overview-horizontal-6324511122/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/quantified-strategies-quantified-strategies-overview-horizontal-6324511122/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/quantified-strategies-quantified-strategies-overview-horizontal-6324511122/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvliegsm0005rwpdf8klawkq",
+   "slug": "cinelot-cinelot-01-filmmaker-horizontal-4k",
+   "title": "CineLot · 01 Filmmaker",
+   "client": "CineLot",
+   "videoType": "Brand film",
+   "format": "Horizontal 4K",
+   "description": "Brand film video for CineLot, horizontal 4K.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cinelot-cinelot-01-filmmaker-horizontal-4k-full-d8737391c8.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cinelot-cinelot-01-filmmaker-horizontal-4k-tile-4f57dddaab.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/cinelot-cinelot-01-filmmaker-horizontal-4k-154256ddd3.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/cinelot-cinelot-01-filmmaker-horizontal-4k-154256ddd3.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/cinelot-cinelot-01-filmmaker-horizontal-4k-154256ddd3.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cinelot-cinelot-01-filmmaker-horizontal-4k-poster-2e7022527c.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-cinelot-cinelot-01-filmmaker-horizontal-4k-poster-2e7022527c.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-01-filmmaker-horizontal-4k-2baff989f9/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-01-filmmaker-horizontal-4k-2baff989f9/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-01-filmmaker-horizontal-4k-2baff989f9/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-01-filmmaker-horizontal-4k-2baff989f9/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-01-filmmaker-horizontal-4k-2baff989f9/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-01-filmmaker-horizontal-4k-2baff989f9/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq0cl0005dg7nhlaez4c3",
+   "slug": "portfolio-home-solutions-pool-company-4x5",
+   "title": "Pool Company Overview",
+   "client": "Home Solutions",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 2700,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-home-solutions-pool-company-4x5-5bae49a230/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-home-solutions-pool-company-4x5-5bae49a230/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-home-solutions-pool-company-4x5-5bae49a230/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-home-solutions-pool-company-4x5-5bae49a230/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-home-solutions-pool-company-4x5-5bae49a230/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-home-solutions-pool-company-4x5-5bae49a230/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-home-solutions-pool-company-4x5-5bae49a230/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-home-solutions-pool-company-4x5-5bae49a230/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-home-solutions-pool-company-4x5-5bae49a230/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlihkfi000xrwpdbb4byu3j",
+   "slug": "portfolio-a-i-ugc-product-video",
+   "title": "A.I. UGC Product Video",
+   "client": "",
+   "videoType": "A.I. UGC Product Video",
+   "format": "Vertical",
+   "description": "BlueChew needed scroll-stopping UGC style spokesperson ads for their Meta ads and paid social campaigns.",
+   "width": 1080,
+   "height": 1920,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-7c703b7c5a81117fef84.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-a-i-ugc-product-video-tile-c6ee980ffc.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-a-i-ugc-product-video-c07fb78e44.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-a-i-ugc-product-video-c07fb78e44.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-a-i-ugc-product-video-c07fb78e44.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-a-i-ugc-product-video-poster-e1df93ec86.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-a-i-ugc-product-video-poster-e1df93ec86.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlihpil0011rwpd9x7hh805",
+   "slug": "portfolio-spokesperson-app-demo",
+   "title": "Spokesperson App Demo",
+   "client": "",
+   "videoType": "Spokesperson App Demo",
+   "format": "Horizontal",
+   "description": "\nToki needed a horizontal product video to introduce the app and show how it works.",
+   "width": 1920,
+   "height": 1080,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-4f56ca76f541e36b0174.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-spokesperson-app-demo-tile-934c7fb483.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-spokesperson-app-demo-19a2a150d6.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-spokesperson-app-demo-19a2a150d6.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-spokesperson-app-demo-19a2a150d6.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-spokesperson-app-demo-poster-f5ed0fbb7f.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-spokesperson-app-demo-poster-f5ed0fbb7f.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlihfun000urwpdrrazgaw5",
+   "slug": "apt-apt-testimonial-b-roll-revision-horizontal",
+   "title": "APT · Testimonial · B-roll Revision",
+   "client": "APT",
+   "videoType": "Testimonial",
+   "format": "Horizontal",
+   "description": "Testimonial video for APT, horizontal.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-apt-apt-testimonial-b-roll-revision-horizontal-full-5e23a55456.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-apt-apt-testimonial-b-roll-revision-horizontal-tile-7e01a8f8a8.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/apt-apt-testimonial-b-roll-revision-horizontal-8548f51ce5.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/apt-apt-testimonial-b-roll-revision-horizontal-8548f51ce5.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/apt-apt-testimonial-b-roll-revision-horizontal-8548f51ce5.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-apt-apt-testimonial-b-roll-revision-horizontal-poster-c9594f12ed.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-apt-apt-testimonial-b-roll-revision-horizontal-poster-c9594f12ed.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apt-apt-testimonial-b-roll-revision-horizontal-c87ffcb6b9/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apt-apt-testimonial-b-roll-revision-horizontal-c87ffcb6b9/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apt-apt-testimonial-b-roll-revision-horizontal-c87ffcb6b9/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apt-apt-testimonial-b-roll-revision-horizontal-c87ffcb6b9/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apt-apt-testimonial-b-roll-revision-horizontal-c87ffcb6b9/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/apt-apt-testimonial-b-roll-revision-horizontal-c87ffcb6b9/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq0x8000bdg7nt6yy5l1l",
+   "slug": "portfolio-life-saver-pool-fence-2026-10-19-v5a1",
+   "title": "Pool Fence · Hook 1",
+   "client": "Life Saver Pool Fence",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a1-ceac6392ab/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a1-ceac6392ab/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a1-ceac6392ab/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a1-ceac6392ab/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a1-ceac6392ab/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a1-ceac6392ab/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a1-ceac6392ab/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a1-ceac6392ab/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a1-ceac6392ab/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq0tv000adg7ncgy5n61l",
+   "slug": "portfolio-life-saver-pool-fence-2026-10-19-v5a2",
+   "title": "Pool Fence · Hook 2",
+   "client": "Life Saver Pool Fence",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a2-f9c5270327/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a2-f9c5270327/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a2-f9c5270327/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a2-f9c5270327/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a2-f9c5270327/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a2-f9c5270327/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a2-f9c5270327/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a2-f9c5270327/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a2-f9c5270327/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq0qg0009dg7nmfkkqza0",
+   "slug": "portfolio-life-saver-pool-fence-2026-10-19-v5a3",
+   "title": "Pool Fence · Hook 3",
+   "client": "Life Saver Pool Fence",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a3-17c47cfa0b/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a3-17c47cfa0b/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a3-17c47cfa0b/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a3-17c47cfa0b/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a3-17c47cfa0b/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a3-17c47cfa0b/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a3-17c47cfa0b/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a3-17c47cfa0b/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a3-17c47cfa0b/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq0n20008dg7nu4avgygs",
+   "slug": "portfolio-life-saver-pool-fence-2026-10-19-v5a4",
+   "title": "Pool Fence · Hook 4",
+   "client": "Life Saver Pool Fence",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a4-7a61f4796b/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a4-7a61f4796b/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a4-7a61f4796b/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a4-7a61f4796b/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a4-7a61f4796b/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a4-7a61f4796b/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a4-7a61f4796b/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a4-7a61f4796b/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a4-7a61f4796b/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq0jj0007dg7nieid5vkt",
+   "slug": "portfolio-life-saver-pool-fence-2026-10-19-v5a5",
+   "title": "Pool Fence · Hook 5",
+   "client": "Life Saver Pool Fence",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a5-9a124a14d3/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a5-9a124a14d3/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a5-9a124a14d3/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a5-9a124a14d3/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a5-9a124a14d3/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a5-9a124a14d3/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a5-9a124a14d3/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a5-9a124a14d3/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a5-9a124a14d3/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq0g00006dg7n8o0oqjbr",
+   "slug": "portfolio-life-saver-pool-fence-2026-10-19-v5a6",
+   "title": "Pool Fence · Hook 6",
+   "client": "Life Saver Pool Fence",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a6-45c0dcf6ca/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a6-45c0dcf6ca/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a6-45c0dcf6ca/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a6-45c0dcf6ca/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a6-45c0dcf6ca/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a6-45c0dcf6ca/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a6-45c0dcf6ca/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a6-45c0dcf6ca/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-life-saver-pool-fence-2026-10-19-v5a6-45c0dcf6ca/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvliep1x0007rwpdkrdn76nt",
+   "slug": "cinelot-cinelot-02-film-festivals-horizontal-4k",
+   "title": "CineLot · 02 Film Festivals",
+   "client": "CineLot",
+   "videoType": "Brand film",
+   "format": "Horizontal 4K",
+   "description": "Brand film video for CineLot, horizontal 4K.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cinelot-cinelot-02-film-festivals-horizontal-4k-full-1491a9acc1.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cinelot-cinelot-02-film-festivals-horizontal-4k-tile-3c857a29b0.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/cinelot-cinelot-02-film-festivals-horizontal-4k-64a393e358.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/cinelot-cinelot-02-film-festivals-horizontal-4k-64a393e358.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/cinelot-cinelot-02-film-festivals-horizontal-4k-64a393e358.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cinelot-cinelot-02-film-festivals-horizontal-4k-poster-37eef2a4b5.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-cinelot-cinelot-02-film-festivals-horizontal-4k-poster-37eef2a4b5.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-02-film-festivals-horizontal-4k-be0413dc3a/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-02-film-festivals-horizontal-4k-be0413dc3a/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-02-film-festivals-horizontal-4k-be0413dc3a/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-02-film-festivals-horizontal-4k-be0413dc3a/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-02-film-festivals-horizontal-4k-be0413dc3a/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cinelot-cinelot-02-film-festivals-horizontal-4k-be0413dc3a/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq10n000cdg7nadtcuoan",
+   "slug": "portfolio-kira-live-demo-vertical-4k-final",
+   "title": "Live Demo",
+   "client": "Kira",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-live-demo-vertical-4k-final-e62fbe13aa/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-live-demo-vertical-4k-final-e62fbe13aa/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-live-demo-vertical-4k-final-e62fbe13aa/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-live-demo-vertical-4k-final-e62fbe13aa/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-live-demo-vertical-4k-final-e62fbe13aa/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-live-demo-vertical-4k-final-e62fbe13aa/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-live-demo-vertical-4k-final-e62fbe13aa/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-live-demo-vertical-4k-final-e62fbe13aa/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-live-demo-vertical-4k-final-e62fbe13aa/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlihmaa000yrwpd54a92k00",
+   "slug": "portfolio-course-video",
+   "title": "Course Video",
+   "client": "",
+   "videoType": "Course Video",
+   "format": "Horizontal",
+   "description": "JLF Law Firm needed a series of client facing explainer videos to send to their existing clients.",
+   "width": 1920,
+   "height": 1080,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-6c0cd1cd44da0da4b7ad.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-course-video-tile-b6fafcdf86.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-course-video-6c52b24478.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-course-video-6c52b24478.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-course-video-6c52b24478.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-course-video-poster-dbe198fd21.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-course-video-poster-dbe198fd21.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlii0ut0014rwpdu0be0p3b",
+   "slug": "portfolio-long-form-video-sales-letter",
+   "title": "Long Form Video Sales Letter",
+   "client": "",
+   "videoType": "Long Form Video Sales Letter",
+   "format": "Horizontal",
+   "description": "This 8-minute video sales letter (VSL) was created for a client in the ecommerce automation space, offering done-for-you Amazon and Shopify store builds.",
+   "width": 1920,
+   "height": 1080,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-1f7667032be87292ae53.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-long-form-video-sales-letter-tile-453224b781.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-long-form-video-sales-letter-d422367834.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-long-form-video-sales-letter-d422367834.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-long-form-video-sales-letter-d422367834.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-long-form-video-sales-letter-poster-99e5738e5e.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-long-form-video-sales-letter-poster-99e5738e5e.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlif3ph000arwpdd581a84c",
+   "slug": "copyxgold-copyxgold-overview-horizontal",
+   "title": "CopyXGold · Overview",
+   "client": "CopyXGold",
+   "videoType": "Company overview",
+   "format": "Horizontal",
+   "description": "Company overview video for CopyXGold, horizontal.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-copyxgold-copyxgold-overview-horizontal-full-0e0635d932.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-copyxgold-copyxgold-overview-horizontal-tile-25fbf2bbf7.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/copyxgold-copyxgold-overview-horizontal-52fb5df5a9.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/copyxgold-copyxgold-overview-horizontal-52fb5df5a9.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/copyxgold-copyxgold-overview-horizontal-52fb5df5a9.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-copyxgold-copyxgold-overview-horizontal-poster-a76878834b.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-copyxgold-copyxgold-overview-horizontal-poster-a76878834b.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/copyxgold-copyxgold-overview-horizontal-418613e3d3/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/copyxgold-copyxgold-overview-horizontal-418613e3d3/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/copyxgold-copyxgold-overview-horizontal-418613e3d3/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/copyxgold-copyxgold-overview-horizontal-418613e3d3/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/copyxgold-copyxgold-overview-horizontal-418613e3d3/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/copyxgold-copyxgold-overview-horizontal-418613e3d3/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlifftv000drwpdumh2wtf6",
+   "slug": "mod-mod-shift-work-vertical",
+   "title": "MOD · Shift Work",
+   "client": "MOD",
+   "videoType": "Spokesperson ad",
+   "format": "Vertical",
+   "description": "Spokesperson ad video for MOD, vertical.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-mod-mod-shift-work-vertical-full-f004712d2c.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-mod-mod-shift-work-vertical-tile-993c6c2ec2.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/mod-mod-shift-work-vertical-20eeadee4f.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/mod-mod-shift-work-vertical-20eeadee4f.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/mod-mod-shift-work-vertical-20eeadee4f.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-mod-mod-shift-work-vertical-poster-c5c015c4cc.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-mod-mod-shift-work-vertical-poster-c5c015c4cc.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-shift-work-vertical-843b339fb0/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-shift-work-vertical-843b339fb0/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-shift-work-vertical-843b339fb0/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-shift-work-vertical-843b339fb0/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-shift-work-vertical-843b339fb0/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-shift-work-vertical-843b339fb0/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlihz8n0013rwpd7wmvish6",
+   "slug": "portfolio-commercial",
+   "title": "Commercial",
+   "client": "",
+   "videoType": "Commercial",
+   "format": "Horizontal",
+   "description": "Project Description: Put It In Your Ads Video Commercial\n\nClient Overview:\nAlphaLeads is a digital marketing agency looking to expand its client base and generate more business.",
+   "width": 1920,
+   "height": 1080,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-ba469db1a70efa732f85.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-commercial-tile-36f91faba9.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-commercial-e387372cdf.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-commercial-e387372cdf.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-commercial-e387372cdf.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-commercial-poster-52945a4ca0.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-commercial-poster-52945a4ca0.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq142000ddg7ncnq5mjxv",
+   "slug": "portfolio-kira-showcase-vertical-4k-final",
+   "title": "Showcase",
+   "client": "Kira",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-showcase-vertical-4k-final-a9c8822ba7/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-showcase-vertical-4k-final-a9c8822ba7/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-showcase-vertical-4k-final-a9c8822ba7/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-showcase-vertical-4k-final-a9c8822ba7/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-showcase-vertical-4k-final-a9c8822ba7/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-showcase-vertical-4k-final-a9c8822ba7/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-showcase-vertical-4k-final-a9c8822ba7/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-showcase-vertical-4k-final-a9c8822ba7/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-showcase-vertical-4k-final-a9c8822ba7/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlii2d80015rwpdit7dkbg1",
+   "slug": "portfolio-live-action-explainer",
+   "title": "Live Action Explainer",
+   "client": "",
+   "videoType": "Live Action Explainer",
+   "format": "Horizontal",
+   "description": "This 60-second video sales letter (VSL) was created for a business owner looking to increase conversions, generate qualified leads, and drive more sales using high-converting video content.",
+   "width": 1920,
+   "height": 1080,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-c0a59beb26dcde831d92.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-live-action-explainer-tile-1f2a15cae2.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-live-action-explainer-58f0fc0188.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-live-action-explainer-58f0fc0188.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-live-action-explainer-58f0fc0188.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-live-action-explainer-poster-18607e4bb0.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-live-action-explainer-poster-18607e4bb0.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlifo6s000frwpd7z5qp5ii",
+   "slug": "oracle-medicare-oracle-medicare-deidentified-vertical",
+   "title": "Oracle Medicare · Deidentified",
+   "client": "Oracle Medicare",
+   "videoType": "Spokesperson ad",
+   "format": "Vertical",
+   "description": "Spokesperson ad video for Oracle Medicare, vertical.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-oracle-medicare-oracle-medicare-deidentified-vertical-full-e80df1669c.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-oracle-medicare-oracle-medicare-deidentified-vertical-tile-93c843e088.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/oracle-medicare-oracle-medicare-deidentified-vertical-9485db4afb.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/oracle-medicare-oracle-medicare-deidentified-vertical-9485db4afb.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/oracle-medicare-oracle-medicare-deidentified-vertical-9485db4afb.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-oracle-medicare-oracle-medicare-deidentified-vertical-poster-9105869ef1.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-oracle-medicare-oracle-medicare-deidentified-vertical-poster-9105869ef1.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/oracle-medicare-oracle-medicare-deidentified-vertical-d40cccd8be/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/oracle-medicare-oracle-medicare-deidentified-vertical-d40cccd8be/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/oracle-medicare-oracle-medicare-deidentified-vertical-d40cccd8be/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/oracle-medicare-oracle-medicare-deidentified-vertical-d40cccd8be/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/oracle-medicare-oracle-medicare-deidentified-vertical-d40cccd8be/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/oracle-medicare-oracle-medicare-deidentified-vertical-d40cccd8be/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq0930004dg7n0o8rfjy6",
+   "slug": "portfolio-empowerled-led-lighting-rebates-horizontal-4k-final",
+   "title": "LED Lighting Rebates",
+   "client": "EmpowerLED",
+   "videoType": "",
+   "format": "Horizontal",
+   "description": "",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-empowerled-led-lighting-rebates-horizontal-4k-final-7176a8e8c4/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-empowerled-led-lighting-rebates-horizontal-4k-final-7176a8e8c4/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-empowerled-led-lighting-rebates-horizontal-4k-final-7176a8e8c4/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-empowerled-led-lighting-rebates-horizontal-4k-final-7176a8e8c4/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-empowerled-led-lighting-rebates-horizontal-4k-final-7176a8e8c4/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-empowerled-led-lighting-rebates-horizontal-4k-final-7176a8e8c4/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-empowerled-led-lighting-rebates-horizontal-4k-final-7176a8e8c4/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-empowerled-led-lighting-rebates-horizontal-4k-final-7176a8e8c4/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-empowerled-led-lighting-rebates-horizontal-4k-final-7176a8e8c4/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlig6f7000jrwpdku8xhfnw",
+   "slug": "sbi-benefits-sbi-benefits-medicare-branded-vertical",
+   "title": "SBI Benefits · Medicare · Branded",
+   "client": "SBI Benefits",
+   "videoType": "Spokesperson ad",
+   "format": "Vertical",
+   "description": "Spokesperson ad video for SBI Benefits, vertical.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-sbi-benefits-sbi-benefits-medicare-branded-vertical-full-ec0332bd65.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-sbi-benefits-sbi-benefits-medicare-branded-vertical-tile-63e782b08d.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/sbi-benefits-sbi-benefits-medicare-branded-vertical-dfd8f4adfe.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/sbi-benefits-sbi-benefits-medicare-branded-vertical-dfd8f4adfe.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/sbi-benefits-sbi-benefits-medicare-branded-vertical-dfd8f4adfe.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-sbi-benefits-sbi-benefits-medicare-branded-vertical-poster-e29080be1f.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-sbi-benefits-sbi-benefits-medicare-branded-vertical-poster-e29080be1f.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sbi-benefits-sbi-benefits-medicare-branded-vertical-53b882c76a/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sbi-benefits-sbi-benefits-medicare-branded-vertical-53b882c76a/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sbi-benefits-sbi-benefits-medicare-branded-vertical-53b882c76a/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sbi-benefits-sbi-benefits-medicare-branded-vertical-53b882c76a/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sbi-benefits-sbi-benefits-medicare-branded-vertical-53b882c76a/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/sbi-benefits-sbi-benefits-medicare-branded-vertical-53b882c76a/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvligap7000krwpdg6il1fkc",
+   "slug": "shipforce-shipforce-script-2-hook-1-savings-walkthrough-vertical-4k",
+   "title": "Shipforce · Script 2 · Hook 1 · Savings Walkthrough",
+   "client": "Shipforce",
+   "videoType": "Product walkthrough",
+   "format": "Vertical 4K",
+   "description": "Product walkthrough video for Shipforce, vertical 4K.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-shipforce-shipforce-script-2-hook-1-savings-walkthrough-vert-full-d79200ec54.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-shipforce-shipforce-script-2-hook-1-savings-walkthrough-vert-tile-a477f7f7b6.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/shipforce-shipforce-script-2-hook-1-savings-walkthrough-vertical-4k-5cf97a6c0a.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/shipforce-shipforce-script-2-hook-1-savings-walkthrough-vertical-4k-5cf97a6c0a.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/shipforce-shipforce-script-2-hook-1-savings-walkthrough-vertical-4k-5cf97a6c0a.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-shipforce-shipforce-script-2-hook-1-savings-walkthrough-vert-poster-381104b21b.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-shipforce-shipforce-script-2-hook-1-savings-walkthrough-vert-poster-381104b21b.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-shipforce-script-2-hook-1-savings-walkthrough-vertical-4k-c203621f20/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-shipforce-script-2-hook-1-savings-walkthrough-vertical-4k-c203621f20/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-shipforce-script-2-hook-1-savings-walkthrough-vertical-4k-c203621f20/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-shipforce-script-2-hook-1-savings-walkthrough-vertical-4k-c203621f20/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-shipforce-script-2-hook-1-savings-walkthrough-vertical-4k-c203621f20/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/shipforce-shipforce-script-2-hook-1-savings-walkthrough-vertical-4k-c203621f20/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlih7bm000srwpdgz2agbgh",
+   "slug": "cottonking-cottonking-oxford-shirt-vertical",
+   "title": "CottonKing · Oxford Shirt",
+   "client": "CottonKing",
+   "videoType": "Product ad",
+   "format": "Vertical",
+   "description": "Product ad video for CottonKing, vertical.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cottonking-cottonking-oxford-shirt-vertical-full-9d2fda716a.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cottonking-cottonking-oxford-shirt-vertical-tile-46d3692b85.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/cottonking-cottonking-oxford-shirt-vertical-f93db642fb.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/cottonking-cottonking-oxford-shirt-vertical-f93db642fb.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/cottonking-cottonking-oxford-shirt-vertical-f93db642fb.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-cottonking-cottonking-oxford-shirt-vertical-poster-e807c5bbe3.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-cottonking-cottonking-oxford-shirt-vertical-poster-e807c5bbe3.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cottonking-cottonking-oxford-shirt-vertical-b5ce042aa3/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cottonking-cottonking-oxford-shirt-vertical-b5ce042aa3/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cottonking-cottonking-oxford-shirt-vertical-b5ce042aa3/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cottonking-cottonking-oxford-shirt-vertical-b5ce042aa3/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cottonking-cottonking-oxford-shirt-vertical-b5ce042aa3/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/cottonking-cottonking-oxford-shirt-vertical-b5ce042aa3/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvligjnx000mrwpdrk44cokk",
+   "slug": "trusted-leader-360-trusted-leader-360-rater-introduction-horizontal",
+   "title": "Trusted Leader 360 · Rater Introduction",
+   "client": "Trusted Leader 360",
+   "videoType": "Explainer",
+   "format": "Horizontal",
+   "description": "Explainer video for Trusted Leader 360, horizontal.",
+   "width": 3840,
+   "height": 2160,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-trusted-leader-360-trusted-leader-360-rater-introduction-hor-full-0a91086539.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-trusted-leader-360-trusted-leader-360-rater-introduction-hor-tile-704a61e6c0.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/trusted-leader-360-trusted-leader-360-rater-introduction-horizontal-48e6e3a9d1.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/trusted-leader-360-trusted-leader-360-rater-introduction-horizontal-48e6e3a9d1.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/trusted-leader-360-trusted-leader-360-rater-introduction-horizontal-48e6e3a9d1.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-trusted-leader-360-trusted-leader-360-rater-introduction-hor-poster-ef96cd881d.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-trusted-leader-360-trusted-leader-360-rater-introduction-hor-poster-ef96cd881d.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/trusted-leader-360-trusted-leader-360-rater-introduction-horizontal-d90184bc17/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/trusted-leader-360-trusted-leader-360-rater-introduction-horizontal-d90184bc17/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/trusted-leader-360-trusted-leader-360-rater-introduction-horizontal-d90184bc17/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/trusted-leader-360-trusted-leader-360-rater-introduction-horizontal-d90184bc17/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/trusted-leader-360-trusted-leader-360-rater-introduction-horizontal-d90184bc17/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/trusted-leader-360-trusted-leader-360-rater-introduction-horizontal-d90184bc17/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlii3ow0016rwpdv5mw6to6",
+   "slug": "portfolio-brand-video",
+   "title": "Brand Video",
+   "client": "",
+   "videoType": "Brand Video",
+   "format": "Horizontal",
+   "description": "GrowMe needed a video for a VSL.",
+   "width": 1920,
+   "height": 1080,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-f7a42311d6884d55b721.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-brand-video-tile-81af5a1bad.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-brand-video-0df6993ccd.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-brand-video-0df6993ccd.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-brand-video-0df6993ccd.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-brand-video-poster-1943aaaf3a.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-brand-video-poster-1943aaaf3a.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlifjow000erwpd35s6hpon",
+   "slug": "mod-mod-training-vertical",
+   "title": "MOD · Training",
+   "client": "MOD",
+   "videoType": "Spokesperson ad",
+   "format": "Vertical",
+   "description": "Spokesperson ad video for MOD, vertical.",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-mod-mod-training-vertical-full-86dea1f14b.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-mod-mod-training-vertical-tile-a48d037017.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/mod-mod-training-vertical-2b58cb5e45.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/mod-mod-training-vertical-2b58cb5e45.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/mod-mod-training-vertical-2b58cb5e45.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-mod-mod-training-vertical-poster-1d1c9ecc7f.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-mod-mod-training-vertical-poster-1d1c9ecc7f.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-training-vertical-aedc46c8ed/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-training-vertical-aedc46c8ed/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-training-vertical-aedc46c8ed/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-training-vertical-aedc46c8ed/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-training-vertical-aedc46c8ed/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/mod-mod-training-vertical-aedc46c8ed/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlihndt000zrwpdtmzd0mqg",
+   "slug": "portfolio-instagram-ad",
+   "title": "Instagram Ad",
+   "client": "",
+   "videoType": "Instagram Ad",
+   "format": "Vertical",
+   "description": "Customer provided the script for this one, I made some slight changes to it for the ad to flow better.",
+   "width": 1080,
+   "height": 1920,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-1fdbbf775cad6d742f11.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-instagram-ad-tile-4173f767ba.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-instagram-ad-de0f614fc1.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-instagram-ad-de0f614fc1.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-instagram-ad-de0f614fc1.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-instagram-ad-poster-5736a6f1d5.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-instagram-ad-poster-5736a6f1d5.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmwepq17j000edg7neejx5it8",
+   "slug": "portfolio-kira-out-of-office-vertical-4k-final",
+   "title": "Out of Office",
+   "client": "Kira",
+   "videoType": "",
+   "format": "Vertical",
+   "description": "",
+   "width": 2160,
+   "height": 3840,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-out-of-office-vertical-4k-final-95c264251a/hls/2160/index.m3u8?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-out-of-office-vertical-4k-final-95c264251a/loop-v2-h264.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-out-of-office-vertical-4k-final-95c264251a/poster-2160.webp?t={{t}}",
+   "media4k": {
+    "loopH264Url": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-out-of-office-vertical-4k-final-95c264251a/loop-v2-h264.mp4?t={{t}}",
+    "loopHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-out-of-office-vertical-4k-final-95c264251a/loop-v3-720-h264.mp4?t={{t}}",
+    "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-out-of-office-vertical-4k-final-95c264251a/loop-v3-480-h264.mp4?t={{t}}",
+    "posterSmallUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-out-of-office-vertical-4k-final-95c264251a/poster-720.webp?t={{t}}",
+    "posterLargeUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-out-of-office-vertical-4k-final-95c264251a/poster-2160.webp?t={{t}}",
+    "posterWebpUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/m4k-v1/portfolio-kira-out-of-office-vertical-4k-final-95c264251a/poster-1080.webp?t={{t}}"
+   },
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlihob70010rwpdzwy2r6ko",
+   "slug": "portfolio-meta-ad",
+   "title": "Meta Ad",
+   "client": "",
+   "videoType": "Meta Ad",
+   "format": "Vertical",
+   "description": "Elite Liens needed a vertical spokesperson ad built specifically for Meta.",
+   "width": 1080,
+   "height": 1350,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-5608b7f5b67fb445d0e3.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-meta-ad-tile-5b5f80f1c8.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-meta-ad-f182380ca4.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-meta-ad-f182380ca4.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-meta-ad-f182380ca4.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-meta-ad-poster-6ba11c96e9.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-meta-ad-poster-6ba11c96e9.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  },
+  {
+   "id": "cmvlihxqu0012rwpd6npnp1q4",
+   "slug": "portfolio-spokesperson-ad",
+   "title": "Spokesperson Ad",
+   "client": "",
+   "videoType": "Spokesperson Ad",
+   "format": "Vertical",
+   "description": "Smart SQR needed a vertical spokesperson ad built specifically for Meta.",
+   "width": 1080,
+   "height": 1920,
+   "videoUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-4672927b209820ba0a5c.mp4?t={{t}}",
+   "tileUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-spokesperson-ad-tile-45fc0adb99.mp4?t={{t}}",
+   "loopUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop/portfolio-spokesperson-ad-65fe8a4317.mp4?t={{t}}",
+   "loopSdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-sd-v2/portfolio-spokesperson-ad-65fe8a4317.mp4?t={{t}}",
+   "loopFhdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/preview-loop-fhd/portfolio-spokesperson-ad-65fe8a4317.mp4?t={{t}}",
+   "posterUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/quewd-portfolio-portfolio-spokesperson-ad-poster-7fd5c8f855.webp?t={{t}}",
+   "posterHdUrl": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/cms/poster-2x/quewd-portfolio-portfolio-spokesperson-ad-poster-7fd5c8f855.webp?t={{t}}",
+   "creator": {
+    "name": "Eric Grundhoefer",
+    "href": "/@ericgrundhoefer"
+   }
+  }
+ ]
+}

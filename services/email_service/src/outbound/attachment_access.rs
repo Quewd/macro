@@ -24,6 +24,7 @@ pub struct ProviderAttachmentBytes<A> {
     pub bucket: String,
     pub gmail: GmailApi,
     pub outlook: A,
+    pub icloud: super::icloud_mailbox::IcloudMailboxes,
 }
 impl<A: MailboxAttachmentAccess> AttachmentBytes for ProviderAttachmentBytes<A> {
     async fn bytes(&self, record: &AttachmentReadRecord) -> Result<Vec<u8>, AttachmentError> {
@@ -65,6 +66,19 @@ impl<A: MailboxAttachmentAccess> AttachmentBytes for ProviderAttachmentBytes<A> 
                     MailboxError::Provider(e) => provider_error(e),
                     _ => AttachmentError::Infrastructure,
                 }),
+            UserProvider::Icloud => {
+                let message =
+                    email_api_client::domain::models::ProviderId::new(record.message_provider_id.clone())
+                        .map_err(|_| AttachmentError::NotFound)?;
+                let source = self
+                    .icloud
+                    .source(record.mailbox, &message)
+                    .await
+                    .map_err(provider_error)?
+                    .ok_or(AttachmentError::NotFound)?;
+                super::icloud_mailbox::attachment_bytes(&source, id)
+                    .ok_or(AttachmentError::NotFound)
+            }
         }
     }
 }

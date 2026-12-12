@@ -29,6 +29,7 @@ import type {
   DiscoverAgentCapabilitiesRequest,
   DiscoverAgentCapabilitiesResponse,
   ExecutionRecord,
+  IqCharacterResponse,
   LoadAgentModelsRequest,
   LoadAgentModelsResponse,
   PreviewAgentSessionsResponse,
@@ -57,6 +58,7 @@ export type {
   AutoArchiveOverridesBody,
   AutoArchivePreferencesBody,
   CodingPreferencesBody,
+  IqCharacterResponse,
   QThreadResponse,
   SandboxSize,
   SandboxSizeBody,
@@ -481,6 +483,28 @@ export const agentHarnessServiceClient = {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(preferences),
+      }
+    );
+  },
+
+  /** The caller's iQ character, shared by every device; `character` is null before they pick one. */
+  getIqCharacter() {
+    return fetchWithToken<IqCharacterResponse>(
+      `${agentHarnessHost}/agent-iq-character`,
+      {
+        method: 'GET',
+      }
+    );
+  },
+
+  /** Save the caller's iQ character for every device. */
+  setIqCharacter(character: object) {
+    return fetchWithToken<IqCharacterResponse>(
+      `${agentHarnessHost}/agent-iq-character`,
+      {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ character }),
       }
     );
   },

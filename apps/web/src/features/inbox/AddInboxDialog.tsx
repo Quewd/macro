@@ -1,5 +1,8 @@
 import { useAddInboxFlow } from '@core/email-link';
-import { EmailProviderDialog } from '@core/email-link/ProviderDialog';
+import {
+  type EmailProvider,
+  EmailProviderDialog,
+} from '@core/email-link/ProviderDialog';
 import { fetchEmailConnectionProviders } from '@queries/auth/outlook-link';
 import type { ConsentScopes } from '@service-auth/client';
 import { createEffect, createSignal, onCleanup } from 'solid-js';
@@ -36,13 +39,16 @@ export function AddInboxDialog() {
   // Undefined until the providers read settles. The dialog waits for it, so
   // Outlook never flashes in for a user it isn't offered to, or pops in late.
   const [outlookAvailable, setOutlookAvailable] = createSignal<boolean>();
+  const [icloudAvailable, setIcloudAvailable] = createSignal(false);
   createEffect(() => {
     if (!isAddInboxDialogOpen()) return;
     let current = true;
     setOutlookAvailable(undefined);
     void fetchEmailConnectionProviders()
       .then((providers) => {
-        if (current) setOutlookAvailable(providers.outlook);
+        if (!current) return;
+        setIcloudAvailable(providers.icloud === true);
+        setOutlookAvailable(providers.outlook);
       })
       .catch(() => {
         if (current) setOutlookAvailable(false);
@@ -54,7 +60,7 @@ export function AddInboxDialog() {
 
   onCleanup(() => setRequest(null));
 
-  const handleConfirm = async (provider: 'GMAIL' | 'OUTLOOK') => {
+  const handleConfirm = async (provider: EmailProvider) => {
     if (pending()) return;
     setPending(true);
     // On web this navigates away; on native iOS the OAuth completes in place
@@ -76,6 +82,11 @@ export function AddInboxDialog() {
       onSelect={handleConfirm}
       disabled={pending()}
       outlookAvailable={outlookAvailable() === true}
+      icloudAvailable={
+        icloudAvailable() &&
+        request()?.scopes !== 'gmail_and_calendar' &&
+        request()?.scopes !== 'calendar'
+      }
     />
   );
 }

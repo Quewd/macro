@@ -68,6 +68,12 @@ export function ChatComposer(props: {
   draft: string;
   onDraftChange: (draft: string) => void;
   blockedReason?: string;
+  /**
+   * The block only lasts until something loads (the agent roster, model
+   * tiers). A prompt entered meanwhile is held and sent once it clears,
+   * instead of being dropped.
+   */
+  blockedWhileLoading?: boolean;
   supportsImages?: boolean | null;
   modelName?: string;
   selector: JSX.Element;
@@ -295,16 +301,21 @@ export function ChatComposer(props: {
     });
   });
 
+  // A prompt entered while the composer waits on a load; sent when it clears.
+  const [held, setHeld] = createSignal(false);
   const send = (markdown = editor.controls.getMarkdown()) => {
     const prompt = markdown.trim();
     if (
       (!prompt && attachments().length === 0) ||
       hasPendingAttachments() ||
       hasUnsupportedImages() ||
-      dictation.active() ||
-      disabled()
+      dictation.active()
     )
       return;
+    if (disabled()) {
+      if (props.blockedWhileLoading && !props.session?.disabled) setHeld(true);
+      return;
+    }
     const attached = attachments();
     sending = true;
     props.onDraftChange('');
@@ -312,6 +323,21 @@ export function ChatComposer(props: {
     editor.controls.clear();
     props.onSend(prompt, attached);
   };
+
+  createEffect(
+    on(
+      () => [disabled(), props.blockedWhileLoading] as const,
+      ([blocked, loading]) => {
+        if (!held()) return;
+        // A block that is no longer a load (the agent is unavailable) drops
+        // the held prompt; it stays in the editor to send by hand.
+        if (blocked && !loading) setHeld(false);
+        if (blocked) return;
+        setHeld(false);
+        send();
+      }
+    )
+  );
 
   const focusEditor = (event: Event) => {
     const target = event.target as HTMLElement | null;

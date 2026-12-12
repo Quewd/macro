@@ -10,6 +10,7 @@ pub mod context;
 mod health;
 mod logos;
 pub(crate) mod proxy;
+pub(crate) mod public_media;
 pub(crate) mod swagger;
 
 #[cfg(test)]
@@ -72,4 +73,5 @@ fn api_router() -> Router<ApiContext> {
     Router::new()
         .nest("/proxy", proxy::router())
         .merge(logos::router())
+        .merge(public_media::router())
 }

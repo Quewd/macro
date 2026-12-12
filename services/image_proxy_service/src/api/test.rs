@@ -41,6 +41,7 @@ fn test_context() -> ApiContext {
         environment: Environment::Production,
         http_client: proxy::build_http_client().expect("test HTTP client should build"),
         jwt_validation_args: JwtValidationArgs::new_testing(),
+        explore_media: None,
     }
 }
 
@@ -575,4 +576,43 @@ async fn a_scoped_credential_is_refused_every_fetch() {
         .await
         .unwrap();
     assert_eq!(health.status(), StatusCode::OK);
+}
+
+/// Explore's media signatures are public (a signed-out visitor's page asks),
+/// on both mounts, and answer 503 rather than unsigned data without a key.
+#[tokio::test]
+async fn explore_media_tokens_are_public_and_need_the_key() {
+    for path in ["/public-media/explore", "/image-proxy/public-media/explore"] {
+        let response = app(test_context())
+            .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE, "{path}");
+
+        let context = ApiContext {
+            explore_media: Some(
+                crate::api::public_media::ExploreMediaSigner::new("test-signing-key").unwrap(),
+            ),
+            ..test_context()
+        };
+        let response = app(context)
+            .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{path}");
+        assert_eq!(
+            response.headers().get("cache-control").unwrap(),
+            "public, max-age=10800"
+        );
+        let body: Value =
+            serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes())
+                .unwrap();
+        let expires = body["expires"].as_u64().unwrap();
+        let tokens = body["tokens"].as_object().unwrap();
+        assert!(tokens.len() > 100);
+        assert!(tokens.values().all(|token| token
+            .as_str()
+            .unwrap()
+            .starts_with(&format!("{expires}.guest."))));
+    }
 }

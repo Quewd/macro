@@ -5,6 +5,12 @@
  * OpenAPI spec version: 0.1.0
  */
 import type {
+  AdminAiUsage,
+  AdminAiUsageParams,
+  AdminListUsersParams,
+  AdminPaypalSubscriptions,
+  AdminPaypalSubscriptionsParams,
+  AdminUsers,
   AgentApiKey,
   AgentSetupParams,
   AgentSetupResponse,
@@ -24,6 +30,8 @@ import type {
   ComputerRollout,
   ComputerStatus,
   ComputerUsage,
+  ConnectIcloudRequest,
+  ConnectIcloudResponse,
   CreateAccountMergeRequest,
   CreateCheckoutSessionV2Request,
   CreatedTeamInviteLinkResponse,
@@ -161,6 +169,230 @@ import type {
   UserQuota,
   UserTokensResponse,
 } from './schemas';
+
+/**
+ * @summary AI usage and cost per person. Admin only.
+ */
+export type adminAiUsageResponse200 = {
+  data: AdminAiUsage;
+  status: 200;
+};
+
+export type adminAiUsageResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type adminAiUsageResponse403 = {
+  data: ErrorResponse;
+  status: 403;
+};
+
+export type adminAiUsageResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type adminAiUsageResponseSuccess = adminAiUsageResponse200 & {
+  headers: Headers;
+};
+export type adminAiUsageResponseError = (
+  | adminAiUsageResponse401
+  | adminAiUsageResponse403
+  | adminAiUsageResponse500
+) & {
+  headers: Headers;
+};
+
+export type adminAiUsageResponse =
+  | adminAiUsageResponseSuccess
+  | adminAiUsageResponseError;
+
+export const getAdminAiUsageUrl = (params?: AdminAiUsageParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/admin/ai-usage?${stringifiedParams}`
+    : `/admin/ai-usage`;
+};
+
+export const adminAiUsage = async (
+  params?: AdminAiUsageParams,
+  options?: RequestInit
+): Promise<adminAiUsageResponse> => {
+  const res = await fetch(getAdminAiUsageUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: adminAiUsageResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as adminAiUsageResponse;
+};
+
+/**
+ * @summary PayPal subscriptions. Admin only.
+ */
+export type adminPaypalSubscriptionsResponse200 = {
+  data: AdminPaypalSubscriptions;
+  status: 200;
+};
+
+export type adminPaypalSubscriptionsResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type adminPaypalSubscriptionsResponse403 = {
+  data: ErrorResponse;
+  status: 403;
+};
+
+export type adminPaypalSubscriptionsResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type adminPaypalSubscriptionsResponseSuccess =
+  adminPaypalSubscriptionsResponse200 & {
+    headers: Headers;
+  };
+export type adminPaypalSubscriptionsResponseError = (
+  | adminPaypalSubscriptionsResponse401
+  | adminPaypalSubscriptionsResponse403
+  | adminPaypalSubscriptionsResponse500
+) & {
+  headers: Headers;
+};
+
+export type adminPaypalSubscriptionsResponse =
+  | adminPaypalSubscriptionsResponseSuccess
+  | adminPaypalSubscriptionsResponseError;
+
+export const getAdminPaypalSubscriptionsUrl = (
+  params?: AdminPaypalSubscriptionsParams
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/admin/paypal-subscriptions?${stringifiedParams}`
+    : `/admin/paypal-subscriptions`;
+};
+
+export const adminPaypalSubscriptions = async (
+  params?: AdminPaypalSubscriptionsParams,
+  options?: RequestInit
+): Promise<adminPaypalSubscriptionsResponse> => {
+  const res = await fetch(getAdminPaypalSubscriptionsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: adminPaypalSubscriptionsResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as adminPaypalSubscriptionsResponse;
+};
+
+/**
+ * @summary People with roles, team, quota and last sign-in. Admin only.
+ */
+export type adminListUsersResponse200 = {
+  data: AdminUsers;
+  status: 200;
+};
+
+export type adminListUsersResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type adminListUsersResponse403 = {
+  data: ErrorResponse;
+  status: 403;
+};
+
+export type adminListUsersResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type adminListUsersResponseSuccess = adminListUsersResponse200 & {
+  headers: Headers;
+};
+export type adminListUsersResponseError = (
+  | adminListUsersResponse401
+  | adminListUsersResponse403
+  | adminListUsersResponse500
+) & {
+  headers: Headers;
+};
+
+export type adminListUsersResponse =
+  | adminListUsersResponseSuccess
+  | adminListUsersResponseError;
+
+export const getAdminListUsersUrl = (params?: AdminListUsersParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/admin/users?${stringifiedParams}`
+    : `/admin/users`;
+};
+
+export const adminListUsers = async (
+  params?: AdminListUsersParams,
+  options?: RequestInit
+): Promise<adminListUsersResponse> => {
+  const res = await fetch(getAdminListUsersUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: adminListUsersResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as adminListUsersResponse;
+};
 
 /**
  * @summary The agent's API key, if it has one, and whether its plan allows one.
@@ -3444,6 +3676,94 @@ export const checkGmailLinkStatus = async (
     status: res.status,
     headers: res.headers,
   } as checkGmailLinkStatusResponse;
+};
+
+/**
+ * @summary Checks the address and app-specific password with iCloud, stores the
+password encrypted, and starts an inbox connect attempt.
+ */
+export type connectIcloudResponse200 = {
+  data: ConnectIcloudResponse;
+  status: 200;
+};
+
+export type connectIcloudResponse400 = {
+  data: ErrorResponse;
+  status: 400;
+};
+
+export type connectIcloudResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type connectIcloudResponse402 = {
+  data: ErrorResponse;
+  status: 402;
+};
+
+export type connectIcloudResponse404 = {
+  data: ErrorResponse;
+  status: 404;
+};
+
+export type connectIcloudResponse422 = {
+  data: ErrorResponse;
+  status: 422;
+};
+
+export type connectIcloudResponse429 = {
+  data: TooManyPendingLinksResponse;
+  status: 429;
+};
+
+export type connectIcloudResponse503 = {
+  data: UpstreamErrorResponse;
+  status: 503;
+};
+
+export type connectIcloudResponseSuccess = connectIcloudResponse200 & {
+  headers: Headers;
+};
+export type connectIcloudResponseError = (
+  | connectIcloudResponse400
+  | connectIcloudResponse401
+  | connectIcloudResponse402
+  | connectIcloudResponse404
+  | connectIcloudResponse422
+  | connectIcloudResponse429
+  | connectIcloudResponse503
+) & {
+  headers: Headers;
+};
+
+export type connectIcloudResponse =
+  | connectIcloudResponseSuccess
+  | connectIcloudResponseError;
+
+export const getConnectIcloudUrl = () => {
+  return `/link/icloud`;
+};
+
+export const connectIcloud = async (
+  connectIcloudRequest: ConnectIcloudRequest,
+  options?: RequestInit
+): Promise<connectIcloudResponse> => {
+  const res = await fetch(getConnectIcloudUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(connectIcloudRequest),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: connectIcloudResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as connectIcloudResponse;
 };
 
 /**

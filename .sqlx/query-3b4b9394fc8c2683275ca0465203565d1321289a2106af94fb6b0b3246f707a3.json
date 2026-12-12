@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM terminal_session_mirror WHERE user_id = $1 AND synced_at < now() - make_interval(days => $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3b4b9394fc8c2683275ca0465203565d1321289a2106af94fb6b0b3246f707a3"
+}

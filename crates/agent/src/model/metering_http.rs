@@ -52,63 +52,119 @@ pub struct MeteredHttpClient<H = http_client::ReqwestClient> {
     gemini_replay: Option<GeminiReplaySession>,
 }
 
-/// Logs how a request's bytes split between system prompt, tool definitions
-/// and conversation (sizes and tool names only, never content), so a large
-/// prompt can be traced to what fills it.
+/// How a request's bytes split between system prompt, tool definitions and
+/// conversation (sizes and tool names only, never content), so a large prompt
+/// can be traced to what fills it. Reads OpenAI, Anthropic and Gemini bodies.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct RequestShape {
+    pub total_bytes: usize,
+    pub system_bytes: usize,
+    pub tools_bytes: usize,
+    pub tool_count: usize,
+    pub conversation_bytes: usize,
+    pub message_count: usize,
+    pub largest_tools: String,
+    /// The first 12 hex digits of a SHA-256 over the system prompt and the
+    /// tool definitions: the prefix a provider's prompt cache can reuse
+    /// across sessions. Two first turns with different fingerprints cannot
+    /// share a cached prefix.
+    pub prefix_fingerprint: String,
+}
+
+impl RequestShape {
+    pub(crate) fn of(body: &Value) -> Self {
+        use sha2::{Digest as _, Sha256};
+        let size = |value: &Value| serde_json::to_vec(value).map_or(0, |bytes| bytes.len());
+        let messages = body
+            .get("messages")
+            .or_else(|| body.get("contents"))
+            .and_then(Value::as_array)
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        let is_system = |message: &&Value| {
+            matches!(
+                message.get("role").and_then(Value::as_str),
+                Some("system" | "developer")
+            )
+        };
+        let system = body.get("system").or_else(|| body.get("systemInstruction"));
+        let system_bytes =
+            system.map_or(0, size) + messages.iter().filter(is_system).map(size).sum::<usize>();
+        let conversation_bytes = messages
+            .iter()
+            .filter(|message| !is_system(message))
+            .map(size)
+            .sum::<usize>();
+        let raw_tools = body
+            .get("tools")
+            .and_then(Value::as_array)
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        // Gemini nests every function under one `functionDeclarations` entry.
+        let mut tools: Vec<(String, usize)> = raw_tools
+            .iter()
+            .flat_map(
+                |tool| match tool.get("functionDeclarations").and_then(Value::as_array) {
+                    Some(functions) => functions.iter().collect::<Vec<_>>(),
+                    None => vec![tool],
+                },
+            )
+            .map(|tool| {
+                let name = tool
+                    .pointer("/function/name")
+                    .or_else(|| tool.get("name"))
+                    .and_then(Value::as_str)
+                    .unwrap_or("?")
+                    .to_owned();
+                (name, size(tool))
+            })
+            .collect();
+        let tools_bytes = raw_tools.iter().map(size).sum::<usize>();
+        let tool_count = tools.len();
+        tools.sort_by(|a, b| b.1.cmp(&a.1));
+        let largest_tools = tools
+            .iter()
+            .take(15)
+            .map(|(name, bytes)| format!("{name}={bytes}"))
+            .collect::<Vec<_>>()
+            .join(",");
+        let mut prefix = Sha256::new();
+        prefix.update(system.map(Value::to_string).unwrap_or_default());
+        for message in messages.iter().filter(is_system) {
+            prefix.update(message.to_string());
+        }
+        prefix.update(body.get("tools").map(Value::to_string).unwrap_or_default());
+        let prefix_fingerprint = prefix
+            .finalize()
+            .iter()
+            .take(6)
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        Self {
+            total_bytes: size(body),
+            system_bytes,
+            tools_bytes,
+            tool_count,
+            conversation_bytes,
+            message_count: messages.len(),
+            largest_tools,
+            prefix_fingerprint,
+        }
+    }
+}
+
 fn log_request_shape(provider: &str, body: &Value) {
-    let size = |value: &Value| serde_json::to_vec(value).map_or(0, |bytes| bytes.len());
-    let messages = body
-        .get("messages")
-        .and_then(Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or_default();
-    let is_system = |message: &&Value| {
-        matches!(
-            message.get("role").and_then(Value::as_str),
-            Some("system" | "developer")
-        )
-    };
-    let system_bytes = body.get("system").map_or(0, size)
-        + messages.iter().filter(is_system).map(size).sum::<usize>();
-    let conversation_bytes = messages
-        .iter()
-        .filter(|message| !is_system(message))
-        .map(size)
-        .sum::<usize>();
-    let mut tools: Vec<(String, usize)> = body
-        .get("tools")
-        .and_then(Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or_default()
-        .iter()
-        .map(|tool| {
-            let name = tool
-                .pointer("/function/name")
-                .or_else(|| tool.get("name"))
-                .and_then(Value::as_str)
-                .unwrap_or("?")
-                .to_owned();
-            (name, size(tool))
-        })
-        .collect();
-    let tools_bytes = tools.iter().map(|(_, bytes)| bytes).sum::<usize>();
-    let tool_count = tools.len();
-    tools.sort_by(|a, b| b.1.cmp(&a.1));
-    let largest_tools = tools
-        .iter()
-        .take(15)
-        .map(|(name, bytes)| format!("{name}={bytes}"))
-        .collect::<Vec<_>>()
-        .join(",");
+    let shape = RequestShape::of(body);
     tracing::info!(
         provider,
-        total_bytes = size(body),
-        system_bytes,
-        tools_bytes,
-        tool_count,
-        conversation_bytes,
-        message_count = messages.len(),
-        largest_tools,
+        total_bytes = shape.total_bytes,
+        system_bytes = shape.system_bytes,
+        tools_bytes = shape.tools_bytes,
+        tool_count = shape.tool_count,
+        conversation_bytes = shape.conversation_bytes,
+        message_count = shape.message_count,
+        largest_tools = shape.largest_tools,
+        prefix_fingerprint = shape.prefix_fingerprint,
         "provider request shape"
     );
 }

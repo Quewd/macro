@@ -85,6 +85,9 @@ pub enum AgentSessionError {
     InvalidPullRequestUrl,
     #[error("invalid agent session name: {0}")]
     InvalidName(&'static str),
+    /// The iQ character is not a small JSON object.
+    #[error("invalid iQ character: {0}")]
+    InvalidIqCharacter(&'static str),
     #[error("agent session {0} is archived")]
     Archived(AgentSessionId),
     /// The session answers an agent conversation's channel, which archiving

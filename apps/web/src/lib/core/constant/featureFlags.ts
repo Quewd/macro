@@ -74,10 +74,11 @@ function envOverride(env: string | undefined): boolean | undefined {
  * Define a feature flag. Pass `key` for PostHog, or `env` (and no `key`)
  * for env-only. `env` is the name after `VITE_`, e.g. `'ENABLE_FOO'`.
  *
- * `default` is used when env is unset. A new flag is usually on in dev:
- * `DEV_MODE_ENV` for env-only, `onInDev` (`DEV_MODE_ENV || undefined`) for
- * remote. One that stays off in dev says why in a comment. Omitted, an
- * env-only flag is `false` and a remote flag defers to PostHog.
+ * `default` is used when env is unset. A shipped flag is on in development
+ * and production builds: `ON_IN_APP` for env-only, `onInApp` for remote. One
+ * still being built is on in dev only (`DEV_MODE_ENV`, `onInDev`) and says why
+ * in a comment. Omitted, an env-only flag is `false` and a remote flag defers
+ * to PostHog.
  *
  * Remote: `useFeatureFlag(flag)` or `isFeatureEnabled(flag)`.
  * Env-only: `isFeatureEnabled(flag)` only.
@@ -144,6 +145,13 @@ export const PROD_MODE_ENV = import.meta.env.MODE === 'production';
 
 const onInDev = DEV_MODE_ENV || undefined;
 /**
+ * On in development and production builds, the default for every shipped
+ * flag: production shows what the development build shows. Test builds and
+ * other modes leave env-only flags off and remote ones to PostHog.
+ */
+const ON_IN_APP = DEV_MODE_ENV || PROD_MODE_ENV;
+const onInApp = ON_IN_APP || undefined;
+/**
  * `onInDev` for features the server gates on the same flag. A Quewd stack's
  * server (local or cloud) reads the real flag and refuses when it is off
  * (403 on /team_agents, 404 on routine suggestions), so a development bundle
@@ -155,14 +163,14 @@ const onInDevOffStack = (DEV_MODE_ENV && !usesLocalStackProxy()) || undefined;
 export const enableEntityAppearance = defineFlag({
   key: 'enable-entity-appearance',
   env: 'ENABLE_ENTITY_APPEARANCE',
-  default: onInDev,
+  default: onInApp,
 });
 
 /** Browser-style tabs in the macOS desktop title bar; each tab holds a split layout. */
 export const enableDesktopTabs = defineFlag({
   key: 'enable-desktop-tabs',
   env: 'ENABLE_DESKTOP_TABS',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -191,14 +199,14 @@ export const ENABLE_TEAMMATE_PEOPLE = defineFlag({
 export const enableComposerAutoMode = defineFlag({
   key: 'enable-composer-auto-mode',
   env: 'ENABLE_COMPOSER_AUTO_MODE',
-  default: onInDev,
+  default: onInApp,
 });
 
 /** Shows the Reviews shortcut in Tasks; copied Reviews links remain accessible. */
 export const enableTasksReviews = defineFlag({
   key: 'enable-tasks-reviews',
   env: 'ENABLE_TASKS_REVIEWS',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -320,7 +328,7 @@ export const ENABLE_DOCX_TO_PDF = defineFlag({
 export const enableDocxEditor = defineFlag({
   key: 'enable-docx-editor',
   env: 'ENABLE_DOCX_EDITOR',
-  default: DEV_MODE_ENV || undefined,
+  default: onInApp,
 });
 
 export const ENABLE_MARKDOWN_LIVE_COLLABORATION = defineFlag({
@@ -355,7 +363,7 @@ export const ENABLE_BEARER_TOKEN_AUTH = defineFlag({
 
 export const ENABLE_MARKDOWN_SEARCH_TEXT = defineFlag({
   env: 'ENABLE_MARKDOWN_SEARCH_TEXT',
-  default: DEV_MODE_ENV,
+  default: ON_IN_APP,
 }).enabled;
 
 // TODO - comments are not stable in markdown multiplayer, they will need more work.
@@ -384,6 +392,7 @@ export const ENABLE_SVG_PREVIEW = defineFlag({
   default: true,
 }).enabled;
 
+// A debug readout of the time to first token under replies: dev only.
 export const ENABLE_TTFT = defineFlag({
   env: 'ENABLE_TTFT',
   default: DEV_MODE_ENV,
@@ -406,7 +415,7 @@ export const ENABLE_EMAIL_SHARING = defineFlag({
 
 export const ENABLE_DOCUMENT_MENTION_NOTIFICATIONS = defineFlag({
   env: 'ENABLE_DOCUMENT_MENTION_NOTIFICATIONS',
-  default: DEV_MODE_ENV,
+  default: ON_IN_APP,
 }).enabled;
 
 export const ENABLE_STATIC_DOCUMENT_CARDS = defineFlag({
@@ -545,7 +554,7 @@ export const enableCrmLists = defineFlag({
 export const enableTaskSourceProperty = defineFlag({
   key: 'enable-task-source-property',
   env: 'ENABLE_TASK_SOURCE_PROPERTY',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -556,7 +565,7 @@ export const enableTaskSourceProperty = defineFlag({
 export const enableTaskStartDate = defineFlag({
   key: 'enable-task-start-date',
   env: 'ENABLE_TASK_START_DATE',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -567,7 +576,7 @@ export const enableTaskStartDate = defineFlag({
 export const enableTimeTracking = defineFlag({
   key: 'enable-time-tracking',
   env: 'ENABLE_TIME_TRACKING',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -599,13 +608,13 @@ export const enableAttioImport = defineFlag({
 export const enableTaskTemplates = defineFlag({
   key: 'enable-task-templates',
   env: 'ENABLE_TASK_TEMPLATES',
-  default: onInDev,
+  default: onInApp,
 });
 
 export const enableProjectTemplates = defineFlag({
   key: 'enable-project-templates',
   env: 'ENABLE_PROJECT_TEMPLATES',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Mail's search field takes over the list header while searching, lists
@@ -614,7 +623,7 @@ export const enableProjectTemplates = defineFlag({
 export const enableEmailWideSearch = defineFlag({
   key: 'enable-email-wide-search',
   env: 'ENABLE_EMAIL_WIDE_SEARCH',
-  default: onInDev,
+  default: onInApp,
 });
 
 // The Focus tab in Mail: signal threads the email focus worker classified as
@@ -623,7 +632,7 @@ export const enableEmailWideSearch = defineFlag({
 export const enableEmailFocus = defineFlag({
   key: 'enable-email-focus',
   env: 'ENABLE_EMAIL_FOCUS',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Draft reply in Mail: a thread's reply row writes an AI reply to its latest
@@ -632,13 +641,13 @@ export const enableEmailFocus = defineFlag({
 export const enableEmailDraftReply = defineFlag({
   key: 'enable-email-draft-reply',
   env: 'ENABLE_EMAIL_DRAFT_REPLY',
-  default: onInDev,
+  default: onInApp,
 });
 
 export const enableHistoryComponent = defineFlag({
   key: 'enable-history-component',
   env: 'ENABLE_HISTORY_COMPONENT',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Continue with Microsoft on sign-up, sign-in and the onboarding work step,
@@ -646,12 +655,12 @@ export const enableHistoryComponent = defineFlag({
 export const enableMicrosoftSignup = defineFlag({
   key: 'enable-microsoft-signup',
   env: 'ENABLE_MICROSOFT_SIGNUP',
-  default: onInDev,
+  default: onInApp,
 });
 
 export const enableSoupGroupBy = defineFlag({
   key: 'enable-soup-group-by',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -662,7 +671,7 @@ export const enableSoupGroupBy = defineFlag({
 export const enableSearchOperators = defineFlag({
   key: 'enable-search-operators',
   env: 'ENABLE_SEARCH_OPERATORS',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Persist soup filters, predicates and tabs across reloads. PostHog controls
@@ -674,20 +683,20 @@ export const enableSoupFilterPersistence = defineFlag({
 
 export const enableSupportedSoupForeignEntities = defineFlag({
   key: 'enable-supported-soup-foreign-entities',
-  default: onInDev,
+  default: onInApp,
 });
 
 export const enableInboxNotifiedSort = defineFlag({
   key: 'enable-inbox-notified-sort',
   env: 'ENABLE_INBOX_NOTIFIED_SORT',
-  default: onInDev,
+  default: onInApp,
 });
 
 /** Serves calendar reads from the normalized cache. */
 export const enableGraphqlCalendar = defineFlag({
   key: 'enable-graphql-calendar',
   env: 'ENABLE_GRAPHQL_CALENDAR',
-  default: DEV_MODE_ENV || undefined,
+  default: onInApp,
 });
 
 /**
@@ -698,7 +707,7 @@ export const enableGraphqlCalendar = defineFlag({
 export const enableStreamedCacheSync = defineFlag({
   key: 'enable-streamed-cache-sync',
   env: 'ENABLE_STREAMED_CACHE_SYNC',
-  default: onInDev,
+  default: onInApp,
 });
 
 /** Independent emergency stop. Any true env/PostHog source wins. */
@@ -728,7 +737,7 @@ export function isAutoUpdateUiEnabled(): boolean {
 export const enableCalendarSearchUi = defineFlag({
   key: 'enable-calendar-search-ui',
   env: 'ENABLE_CALENDAR_SEARCH_UI',
-  default: onInDev,
+  default: onInApp,
 });
 
 export function isCalendarSearchUiEnabled(): boolean {
@@ -743,7 +752,7 @@ export function isCalendarSearchUiEnabled(): boolean {
 export const enableCalendarTeamOoo = defineFlag({
   key: 'enable-calendar-team-ooo',
   env: 'ENABLE_CALENDAR_TEAM_OOO',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Tasks on the calendar: the side panel's Tasks section (my open tasks, soonest
@@ -753,14 +762,14 @@ export const enableCalendarTeamOoo = defineFlag({
 export const enableCalendarTasks = defineFlag({
   key: 'enable-calendar-tasks',
   env: 'ENABLE_CALENDAR_TASKS',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Read-only team calendar projections; the server separately controls rollout.
 export const enableCalendarTeamSharing = defineFlag({
   key: 'enable-calendar-team-sharing',
   env: 'ENABLE_CALENDAR_TEAM_SHARING',
-  default: onInDev,
+  default: onInApp,
 });
 
 // A guest adding guests: the event details "Add guests" action and the
@@ -771,7 +780,7 @@ export const enableCalendarTeamSharing = defineFlag({
 export const enableCalendarGuestInvites = defineFlag({
   key: 'enable-calendar-guest-invites',
   env: 'ENABLE_CALENDAR_GUEST_INVITES',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Forwarding an invitation: event details' and the editor's "Forward
@@ -806,7 +815,7 @@ export const enableCalendarAddSharedEvent = defineFlag({
 export const enableCalendarTimeZoneSetting = defineFlag({
   key: 'enable-calendar-time-zone-setting',
   env: 'ENABLE_CALENDAR_TIME_ZONE_SETTING',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Sharing a personal tag with the team: the "Share with team" action on
@@ -817,7 +826,7 @@ export const enableCalendarTimeZoneSetting = defineFlag({
 export const enableTagTeamSharing = defineFlag({
   key: 'enable-tag-team-sharing',
   env: 'ENABLE_TAG_TEAM_SHARING',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Redesigned desktop Chat sections and phone section tabs. On in development;
@@ -825,7 +834,7 @@ export const enableTagTeamSharing = defineFlag({
 export const enableChatSidebarSections = defineFlag({
   key: 'enable-chat-sidebar-sections',
   env: 'ENABLE_CHAT_SIDEBAR_SECTIONS',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Channel and Chat section Notification Settings (All messages, Messages
@@ -835,7 +844,7 @@ export const enableChatSidebarSections = defineFlag({
 export const enableChannelNotificationSettings = defineFlag({
   key: 'enable-channel-notification-settings',
   env: 'ENABLE_CHANNEL_NOTIFICATION_SETTINGS',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Notification settings for one agent session (Everything, Only when it
@@ -845,7 +854,7 @@ export const enableChannelNotificationSettings = defineFlag({
 export const enableAgentSessionNotificationSettings = defineFlag({
   key: 'enable-agent-session-notification-settings',
   env: 'ENABLE_AGENT_SESSION_NOTIFICATION_SETTINGS',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Opt-in vertical resizing for desktop Chat sections. Keep it off in development
@@ -862,7 +871,7 @@ export const enableChatSidebarSectionResize = defineFlag({
 export const enableChannelNotificationGutter = defineFlag({
   key: 'enable-channel-notification-gutter',
   env: 'ENABLE_CHANNEL_NOTIFICATION_GUTTER',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Manual and smart channel labels, including their queries and drag/drop UI.
@@ -878,7 +887,7 @@ export const enableChannelTags = defineFlag({
 export const enableChannelThreadsPreview = defineFlag({
   key: 'enable-channel-threads-preview',
   env: 'ENABLE_CHANNEL_THREADS_PREVIEW',
-  default: onInDev,
+  default: onInApp,
 });
 
 // The "Activity" section in the entity side panel: the entity's recent
@@ -889,7 +898,7 @@ export const enableChannelThreadsPreview = defineFlag({
 export const enableEntityActivitySection = defineFlag({
   key: 'enable-entity-activity-section',
   env: 'ENABLE_ENTITY_ACTIVITY_SECTION',
-  default: onInDev,
+  default: onInApp,
 });
 
 // The agent session side panel's live list of what the agent did, read from
@@ -899,7 +908,7 @@ export const enableEntityActivitySection = defineFlag({
 export const enableAgentSessionActivity = defineFlag({
   key: 'enable-agent-session-activity',
   env: 'ENABLE_AGENT_SESSION_ACTIVITY',
-  default: onInDev,
+  default: onInApp,
 });
 
 // The Activity view: the user's own activity feed from the GraphQL activity
@@ -910,7 +919,7 @@ export const enableAgentSessionActivity = defineFlag({
 export const enableActivityFeed = defineFlag({
   key: 'enable-activity-feed',
   env: 'ENABLE_ACTIVITY_FEED',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -933,7 +942,7 @@ export const enableAgentNotifications = defineFlag({
 export const enableUnifiedNotifications = defineFlag({
   key: 'enable-unified-notifications',
   env: 'ENABLE_UNIFIED_NOTIFICATIONS',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Keep navigation numbers off in every environment while unread counts are
@@ -949,21 +958,21 @@ export const enableNavigationUnreadCounts = defineFlag({
 export const enableAgentUpdates = defineFlag({
   key: 'enable-agent-updates',
   env: 'ENABLE_AGENT_UPDATES',
-  default: onInDev,
+  default: onInApp,
 });
 
 /** Enables Universal Input in Command K and mobile Search. */
 export const enableUniversalInput = defineFlag({
   key: 'enable-universal-input',
   env: 'ENABLE_UNIVERSAL_INPUT',
-  default: DEV_MODE_ENV || import.meta.env.DEV || undefined,
+  default: ON_IN_APP || import.meta.env.DEV || undefined,
 });
 
 // Private conversations with agent personas. On in dev; there is no PostHog
 // flag. Override with VITE_ENABLE_AGENT_DMS.
 export const ENABLE_AGENT_DMS = defineFlag({
   env: 'ENABLE_AGENT_DMS',
-  default: DEV_MODE_ENV,
+  default: ON_IN_APP,
 }).enabled;
 
 // The built-in @cursor mention, using the mentioning user's own Cursor account.
@@ -972,7 +981,7 @@ export const ENABLE_AGENT_DMS = defineFlag({
 export const enableCursorAgents = defineFlag({
   key: 'enable-cursor-agents',
   env: 'ENABLE_CURSOR_AGENTS',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Codex composer choices. Override with VITE_ENABLE_CODEX_AGENTS.
@@ -987,7 +996,7 @@ export const enableCodexAgents = defineFlag({
 export const enableRoutineStarterTemplates = defineFlag({
   key: 'enable-routine-starter-templates',
   env: 'ENABLE_ROUTINE_STARTER_TEMPLATES',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Routines AI picks for the user from the catalog: sidebar cards, the
@@ -1007,7 +1016,7 @@ export const enableRoutineSuggestions = defineFlag({
 export const enableRoutineBackgroundDrafts = defineFlag({
   key: 'enable-routine-background-drafts',
   env: 'ENABLE_ROUTINE_BACKGROUND_DRAFTS',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Suggestions: the For you feed of proactive suggestions. The backend gates every
@@ -1015,7 +1024,7 @@ export const enableRoutineBackgroundDrafts = defineFlag({
 export const enableSuggestions = defineFlag({
   key: 'enable-suggestions',
   env: 'ENABLE_SUGGESTIONS',
-  default: onInDev,
+  default: onInApp,
 });
 
 // Templates are not ready for general use. Follow PostHog even in development
@@ -1039,7 +1048,7 @@ export const enableEventRoutines = defineFlag({
 export const enableEmailLabeledTrigger = defineFlag({
   key: 'enable-email-labeled-trigger',
   env: 'ENABLE_EMAIL_LABELED_TRIGGER',
-  default: onInDev,
+  default: onInApp,
 });
 
 // The "Task is due" and "Task starts" routine triggers. The server checks the
@@ -1048,7 +1057,7 @@ export const enableEmailLabeledTrigger = defineFlag({
 export const enableTaskDateTriggers = defineFlag({
   key: 'enable-task-date-triggers',
   env: 'ENABLE_TASK_DATE_TRIGGERS',
-  default: onInDev,
+  default: onInApp,
 });
 
 // The Recent view: the touched-by-me feed (everything the viewer mutated,
@@ -1058,7 +1067,7 @@ export const enableTaskDateTriggers = defineFlag({
 export const enableRecentView = defineFlag({
   key: 'enable-recent-view',
   env: 'ENABLE_RECENT_VIEW',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -1069,7 +1078,7 @@ export const enableRecentView = defineFlag({
 export const enablePptxEditor = defineFlag({
   key: 'enable-pptx-editor',
   env: 'ENABLE_PPTX_EDITOR',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -1080,7 +1089,7 @@ export const enablePptxEditor = defineFlag({
 export const enablePsdEditor = defineFlag({
   key: 'enable-psd-editor',
   env: 'ENABLE_PSD_EDITOR',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -1091,7 +1100,7 @@ export const enablePsdEditor = defineFlag({
 export const enableFigViewer = defineFlag({
   key: 'enable-fig-viewer',
   env: 'ENABLE_FIG_VIEWER',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -1102,7 +1111,7 @@ export const enableFigViewer = defineFlag({
 export const enableAiEditor = defineFlag({
   key: 'enable-ai-editor',
   env: 'ENABLE_AI_EDITOR',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -1114,7 +1123,7 @@ export const enableAiEditor = defineFlag({
 export const enableSlides = defineFlag({
   key: 'enable-slides',
   env: 'ENABLE_SLIDES',
-  default: onInDev,
+  default: onInApp,
 });
 
 /**
@@ -1193,5 +1202,5 @@ export const enableClickupImport = defineFlag({
 export const enableWholeDayDates = defineFlag({
   key: 'enable-whole-day-dates',
   env: 'ENABLE_WHOLE_DAY_DATES',
-  default: onInDev,
+  default: onInApp,
 });

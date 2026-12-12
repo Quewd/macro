@@ -12,6 +12,7 @@ mod delete_inbox_grant_user;
 mod github_access_token;
 mod github_link_available;
 mod google_access_token;
+mod icloud;
 mod microsoft_access_token;
 mod microsoft_grant;
 mod post_get_existing_users;
@@ -32,6 +33,9 @@ pub fn router() -> Router<ApiContext> {
         )
         .route("/google_access_token", get(google_access_token::handler))
         .route("/microsoft_grant", get(microsoft_grant::handler))
+        .route("/icloud_grant", get(icloud::grant_handler))
+        .route("/icloud_login", get(icloud::login_handler))
+        .route("/revoke_icloud_grant", post(icloud::revoke_handler))
         .route(
             "/microsoft_access_token",
             get(microsoft_access_token::handler),

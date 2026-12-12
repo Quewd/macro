@@ -359,15 +359,18 @@ export function NewChatPage(props: {
   const localRuntime = () => selected()?.harness === 'macrod';
   const canSelectRepository = () =>
     selected()?.harness === 'cursor' || localRuntime();
-  const blocked = () => {
-    if (choosingMode()) return 'Choosing Chat or Code…';
+  /** Why sending waits, and whether it waits only for something to load. */
+  const blockState = (): { reason: string; loading: boolean } | undefined => {
+    if (choosingMode())
+      return { reason: 'Choosing Chat or Code…', loading: true };
     // Quewd: until the roster and machine status arrive, a person's own
     // machine agent is unknown; sending now would go to the built-in one.
     if (!agentId() && (props.rosterLoading || props.availabilityLoading))
-      return 'Loading your agents…';
+      return { reason: 'Loading your agents…', loading: true };
     const agent = selected();
-    if (!agent) return 'Choose an agent to start';
-    if (agent.unavailableReason) return agent.unavailableReason;
+    if (!agent) return { reason: 'Choose an agent to start', loading: false };
+    if (agent.unavailableReason)
+      return { reason: agent.unavailableReason, loading: false };
     // A paid tier would otherwise be dropped silently while the model's
     // options are still loading.
     if (
@@ -375,14 +378,20 @@ export function NewChatPage(props: {
       capabilities.isPending &&
       preferredSpeed() !== 'standard'
     ) {
-      return t('agentControls.loadingTiers');
+      return { reason: t('agentControls.loadingTiers'), loading: true };
     }
     if (canSelectRepository() && repoUrl()) {
-      if (reachable.loading()) return 'Loading repositories';
-      if (reachable.error()) return 'Retry loading repositories before sending';
+      if (reachable.loading())
+        return { reason: 'Loading repositories', loading: true };
+      if (reachable.error())
+        return {
+          reason: 'Retry loading repositories before sending',
+          loading: false,
+        };
     }
     return undefined;
   };
+  const blocked = () => blockState()?.reason;
   // Listed only while the drawer can show them: chat agents never ask.
   const reachable = createReachableRepositories(coding);
   const repoUrl = () => {
@@ -753,6 +762,7 @@ export function NewChatPage(props: {
       draft={draft()}
       onDraftChange={setDraft}
       blockedReason={blocked()}
+      blockedWhileLoading={blockState()?.loading}
       selector={
         // Auto picks the agent per prompt, so it has no agent, model, or effort to choose.
         <div class="flex min-w-0 items-center gap-1">

@@ -29,6 +29,7 @@ import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import { nativeNetworkStatus } from '@core/mobile/native-network-status';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
 import { uploadFile } from '@core/util/upload';
@@ -41,10 +42,16 @@ import {
   createMemo,
   createSignal,
   For,
+  onCleanup,
   Show,
 } from 'solid-js';
 import { useAgentSession } from '../context/AgentSessionContext';
 import { lastCodeBlock, lastReplyText } from '../core/chat-copy';
+import {
+  createOfflineOutbox,
+  type Delivery,
+  wentOffline,
+} from '../core/offline-outbox';
 import {
   createSessionAttachmentTracker,
   createSessionComposerDraft,
@@ -137,6 +144,45 @@ export function AgentComposer(props: {
       toast.failure(failure);
     }
   };
+
+  // Messages written while the cloud can't be reached wait on this device
+  // and go out in order when it is back, so a conversation (iQ above all)
+  // carries on through an outage.
+  const offline = () =>
+    nativeNetworkStatus() === 'offline' ||
+    (typeof navigator !== 'undefined' && navigator.onLine === false);
+  const outbox = createMemo(() => {
+    const id = sessionId();
+    return id ? createOfflineOutbox(localStorage, id) : undefined;
+  });
+  const deliver = async (prompt: string): Promise<Delivery> => {
+    let issued: Awaited<ReturnType<typeof issue>>;
+    try {
+      issued = await issue(promptActionOf(prompt, []));
+    } catch {
+      return 'unreachable';
+    }
+    if (!issued) return 'unreachable';
+    if (issued.isOk()) return 'sent';
+    if (wentOffline(issued.error)) return 'unreachable';
+    if (!issued.error.some(isNoRuntimeAccessError))
+      toast.failure('The message couldn’t be sent');
+    return 'refused';
+  };
+  const flushOutbox = () => {
+    const box = outbox();
+    if (!box || offline() || readOnly() || box.held().length === 0) return;
+    fireAndForget(box.flush(deliver), 'agent-composer.outbox');
+  };
+  createEffect(flushOutbox);
+  // Back online but the cloud still down: try again now and then.
+  const outboxRetry = setInterval(flushOutbox, 30_000);
+  // The browser says the connection is back: send now, not at the next tick.
+  window.addEventListener('online', flushOutbox);
+  onCleanup(() => {
+    clearInterval(outboxRetry);
+    window.removeEventListener('online', flushOutbox);
+  });
 
   const [configuring, setConfiguring] = createSignal(false);
   const chooseModel = async (model: string, selection?: EffortSelection) => {
@@ -299,6 +345,22 @@ export function AgentComposer(props: {
     const prompt = [markdown, notes]
       .filter((part) => part.length > 0)
       .join('\n\n');
+    const box = outbox();
+    if (box && attachments.length === 0) {
+      // Text alone can wait for the connection; files need it to upload.
+      if (offline() || box.held().length > 0) {
+        box.hold(prompt);
+        flushOutbox();
+        return;
+      }
+      fireAndForget(
+        deliver(prompt).then((outcome) => {
+          if (outcome === 'unreachable') box.hold(prompt);
+        }),
+        'agent-composer'
+      );
+      return;
+    }
     fireAndForget(
       act(promptActionOf(prompt, attachments), 'The message couldn’t be sent'),
       'agent-composer'
@@ -402,6 +464,27 @@ export function AgentComposer(props: {
 
   return (
     <>
+      <Show when={(outbox()?.held().length ?? 0) > 0}>
+        <div class="pb-1.5" data-agent-offline-outbox>
+          <div class="mb-1 px-1 text-xs text-ink-muted">
+            {outbox()?.held().length} waiting to send when Quewd is reachable
+          </div>
+          <For each={outbox()?.held() ?? []}>
+            {(message) => (
+              <div class="flex items-start gap-2 rounded px-1 py-0.5 text-sm text-ink-muted">
+                <span class="min-w-0 flex-1 truncate">{message.prompt}</span>
+                <button
+                  type="button"
+                  class="shrink-0 text-xs hover:text-ink"
+                  onClick={() => outbox()?.remove(message.id)}
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+          </For>
+        </div>
+      </Show>
       <Show when={queuedItems().length > 0}>
         <div class="pb-1.5">
           <div class="mb-1 px-1 text-xs text-ink-muted">

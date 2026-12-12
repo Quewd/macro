@@ -87,16 +87,24 @@ import {
 } from './lazy-route-views';
 import {
   BookingReceiptRoutePage,
+  DeleteAccountRoutePage,
   EmailCallback,
   EmailLinkCallback,
   GithubConnectRoutePage,
+  ListingRoutePage,
   LoginPage,
   LoginPopupSuccess,
   MobileEmailSignupRedirect,
+  OldAuthLinkRedirect,
   OnboardingPage,
+  PortfolioRoutePage,
+  PrivacyRoutePage,
+  ProfileRoutePage,
   PublicBookingRoutePage,
   SignupPage,
+  SupportRoutePage,
   TaskSlugPage,
+  TermsRoutePage,
   WelcomePage,
 } from './pages';
 import {
@@ -112,7 +120,9 @@ import {
   agentsRoute,
   agentsViewRoute,
   appRoute,
+  authResetPasswordRoute,
   authRoute,
+  authVerifyRoute,
   baseRoute,
   bookingLinksRoute,
   bookingReceiptRoute,
@@ -141,6 +151,7 @@ import {
   crmRetiredDatabaseRoute,
   crmRetiredRecordDatabasesRoute,
   debugRoutes,
+  deleteAccountRoute,
   driveCallRoute,
   driveFolderDocumentRoute,
   driveFolderRoute,
@@ -169,6 +180,7 @@ import {
   internalSystemStatusRoute,
   inviteRoute,
   legacyContentRoute,
+  listingRoute,
   loginPopupSuccessRoute,
   loginRoute,
   meetRoute,
@@ -178,11 +190,15 @@ import {
   notificationsRoute,
   onboardingRoute,
   passwordsRoute,
+  portfolioRoute,
   prDetailRoute,
+  privacyRoute,
+  profileRoute,
   projectDetailRoute,
   projectTaskRoute,
   publicBookingRoute,
   publicRoute,
+  publicSiteRoute,
   recentRoute,
   reviewsPrRoute,
   reviewsSplitRoute,
@@ -192,6 +208,7 @@ import {
   searchRoute,
   settingsRoute,
   signupRoute,
+  supportRoute,
   taskDetailRoute,
   taskSlugRoute,
   tasksProjectsRoute,
@@ -199,12 +216,14 @@ import {
   tasksTimeRoute,
   tasksTimeTaskRoute,
   teamInviteRoute,
+  termsRoute,
   welcomeRoute,
 } from './routes';
 import {
   AppShell,
   AuthShell,
   FocusedShell,
+  PublicSiteShell,
   withFormRespondShell,
   withMeetingShell,
 } from './shells';
@@ -260,6 +279,23 @@ export function appRouteElements(): JSX.Element {
         <Route
           definition={bookingReceiptRoute}
           component={BookingReceiptRoutePage}
+        />
+      </Route>
+      <Route definition={publicSiteRoute} component={PublicSiteShell}>
+        <Route definition={privacyRoute} component={PrivacyRoutePage} />
+        <Route definition={termsRoute} component={TermsRoutePage} />
+        <Route
+          definition={deleteAccountRoute}
+          component={DeleteAccountRoutePage}
+        />
+        <Route definition={supportRoute} component={SupportRoutePage} />
+        <Route definition={portfolioRoute} component={PortfolioRoutePage} />
+        <Route definition={profileRoute} component={ProfileRoutePage} />
+        <Route definition={listingRoute} component={ListingRoutePage} />
+        <Route definition={authVerifyRoute} component={OldAuthLinkRedirect} />
+        <Route
+          definition={authResetPasswordRoute}
+          component={OldAuthLinkRedirect}
         />
       </Route>
       <Route

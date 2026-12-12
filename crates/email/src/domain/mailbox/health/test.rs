@@ -301,3 +301,21 @@ async fn outlook_refresh_wakes_streams_without_a_gmail_watch() {
     assert_eq!(mailbox.stream_wakes, 1);
     assert!(mailbox.watch_calls.is_empty());
 }
+
+#[tokio::test]
+async fn icloud_refresh_wakes_streams_without_asking_for_a_token() {
+    // iCloud has no token: the real gateway refuses one for good.
+    let (result, fake) = refresh(Mailbox {
+        provider: UserProvider::Icloud,
+        acquire: Err(EmailApiError::Permanent {
+            message: "no token".into(),
+        }),
+        ..Mailbox::gmail()
+    })
+    .await;
+
+    assert!(result.is_ok());
+    let mailbox = fake.0.lock().unwrap();
+    assert_eq!(mailbox.stream_wakes, 1);
+    assert!(mailbox.watch_calls.is_empty());
+}

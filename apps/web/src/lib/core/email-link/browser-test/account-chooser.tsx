@@ -46,6 +46,7 @@ function Fixture() {
       >
         From the composer
       </Button>
+      <Button onClick={() => start(undefined)}>Add an inbox</Button>
       <output data-testid="ended">{ended()}</output>
       <ImperativeDialogHost />
     </div>

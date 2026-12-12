@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM icloud_app_password_grants g\n            WHERE g.fusionauth_user_id = $1 AND g.email_address = $2 AND g.attempt_id IS NULL\n                AND NOT EXISTS(SELECT 1 FROM email_links l\n                    WHERE l.grant_id = g.grant_id AND l.grant_generation = g.generation)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7ac3207f2bca6a8da0e3c43e38221b69d18bc460547c602d1cdf0deb7f239619"
+}

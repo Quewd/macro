@@ -6,6 +6,7 @@ use axum::{
 pub(in crate::api) mod create_in_progress_link;
 pub(in crate::api) mod github;
 pub(in crate::api) mod gmail;
+pub(in crate::api) mod icloud;
 pub(in crate::api) mod outlook;
 pub(in crate::api) mod pending_links;
 
@@ -34,5 +35,6 @@ pub fn router(state: ApiContext) -> Router<ApiContext> {
         )
         .route("/gmail/status", get(gmail::check_gmail_link_status_handler))
         .route("/outlook", post(outlook::init_outlook_link_handler))
+        .route("/icloud", post(icloud::connect_icloud_handler))
         .route("/email/providers", get(outlook::email_connection_providers))
 }

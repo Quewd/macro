@@ -59,6 +59,8 @@ import type {
   ExtractInputRequest,
   ExtractInputResponse,
   GetAgentSessionActivityParams,
+  IqCharacterRequest,
+  IqCharacterResponse,
   LeaseRenewed,
   LinkedTaskResponse,
   LinkTaskRequest,
@@ -80,6 +82,7 @@ import type {
   QThreadResponse,
   RenameAgentSessionRequest,
   RenewLease,
+  ReplaceTerminalSessionsRequest,
   RetryAgentConversationTurnRequest,
   ReviewDecision,
   ReviewRecord,
@@ -93,6 +96,7 @@ import type {
   SetAgentSessionArchivedRequest,
   SharePermissionV2,
   StartFreshAgentConversationRequest,
+  TerminalSessionsResponse,
   UiCommandOutcome,
   UnlinkAgentSessionPullRequestParams,
   UpdateSharePermissionRequestV2,
@@ -622,6 +626,129 @@ export const retryAgentConversationTurn = async (
     status: res.status,
     headers: res.headers,
   } as retryAgentConversationTurnResponse;
+};
+
+/**
+ * @summary Read the caller's iQ character, so every device shows the same one.
+ */
+export type getAgentIqCharacterResponse200 = {
+  data: IqCharacterResponse;
+  status: 200;
+};
+
+export type getAgentIqCharacterResponse401 = {
+  data: string;
+  status: 401;
+};
+
+export type getAgentIqCharacterResponse500 = {
+  data: string;
+  status: 500;
+};
+
+export type getAgentIqCharacterResponseSuccess =
+  getAgentIqCharacterResponse200 & {
+    headers: Headers;
+  };
+export type getAgentIqCharacterResponseError = (
+  | getAgentIqCharacterResponse401
+  | getAgentIqCharacterResponse500
+) & {
+  headers: Headers;
+};
+
+export type getAgentIqCharacterResponse =
+  | getAgentIqCharacterResponseSuccess
+  | getAgentIqCharacterResponseError;
+
+export const getGetAgentIqCharacterUrl = () => {
+  return `/agent-iq-character`;
+};
+
+export const getAgentIqCharacter = async (
+  options?: RequestInit
+): Promise<getAgentIqCharacterResponse> => {
+  const res = await fetch(getGetAgentIqCharacterUrl(), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getAgentIqCharacterResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getAgentIqCharacterResponse;
+};
+
+/**
+ * @summary Save the caller's iQ character for every device.
+ */
+export type putAgentIqCharacterResponse200 = {
+  data: IqCharacterResponse;
+  status: 200;
+};
+
+export type putAgentIqCharacterResponse400 = {
+  data: string;
+  status: 400;
+};
+
+export type putAgentIqCharacterResponse401 = {
+  data: string;
+  status: 401;
+};
+
+export type putAgentIqCharacterResponse500 = {
+  data: string;
+  status: 500;
+};
+
+export type putAgentIqCharacterResponseSuccess =
+  putAgentIqCharacterResponse200 & {
+    headers: Headers;
+  };
+export type putAgentIqCharacterResponseError = (
+  | putAgentIqCharacterResponse400
+  | putAgentIqCharacterResponse401
+  | putAgentIqCharacterResponse500
+) & {
+  headers: Headers;
+};
+
+export type putAgentIqCharacterResponse =
+  | putAgentIqCharacterResponseSuccess
+  | putAgentIqCharacterResponseError;
+
+export const getPutAgentIqCharacterUrl = () => {
+  return `/agent-iq-character`;
+};
+
+export const putAgentIqCharacter = async (
+  iqCharacterRequest: IqCharacterRequest,
+  options?: RequestInit
+): Promise<putAgentIqCharacterResponse> => {
+  const res = await fetch(getPutAgentIqCharacterUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(iqCharacterRequest),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: putAgentIqCharacterResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as putAgentIqCharacterResponse;
 };
 
 /**
@@ -5454,6 +5581,141 @@ export const listOwnConnectedAppTools = async (
     status: res.status,
     headers: res.headers,
   } as listOwnConnectedAppToolsResponse;
+};
+
+/**
+ * @summary List the caller's mirrored sessions.
+ */
+export type listTerminalSessionsResponse200 = {
+  data: TerminalSessionsResponse;
+  status: 200;
+};
+
+export type listTerminalSessionsResponse401 = {
+  data: void;
+  status: 401;
+};
+
+export type listTerminalSessionsResponse503 = {
+  data: void;
+  status: 503;
+};
+
+export type listTerminalSessionsResponseSuccess =
+  listTerminalSessionsResponse200 & {
+    headers: Headers;
+  };
+export type listTerminalSessionsResponseError = (
+  | listTerminalSessionsResponse401
+  | listTerminalSessionsResponse503
+) & {
+  headers: Headers;
+};
+
+export type listTerminalSessionsResponse =
+  | listTerminalSessionsResponseSuccess
+  | listTerminalSessionsResponseError;
+
+export const getListTerminalSessionsUrl = () => {
+  return `/terminal-sessions`;
+};
+
+export const listTerminalSessions = async (
+  options?: RequestInit
+): Promise<listTerminalSessionsResponse> => {
+  const res = await fetch(getListTerminalSessionsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: listTerminalSessionsResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as listTerminalSessionsResponse;
+};
+
+/**
+ * @summary Replace the caller's list for one computer.
+ */
+export type replaceTerminalSessionsResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type replaceTerminalSessionsResponse401 = {
+  data: void;
+  status: 401;
+};
+
+export type replaceTerminalSessionsResponse409 = {
+  data: void;
+  status: 409;
+};
+
+export type replaceTerminalSessionsResponse413 = {
+  data: void;
+  status: 413;
+};
+
+export type replaceTerminalSessionsResponse422 = {
+  data: void;
+  status: 422;
+};
+
+export type replaceTerminalSessionsResponse503 = {
+  data: void;
+  status: 503;
+};
+
+export type replaceTerminalSessionsResponseSuccess =
+  replaceTerminalSessionsResponse204 & {
+    headers: Headers;
+  };
+export type replaceTerminalSessionsResponseError = (
+  | replaceTerminalSessionsResponse401
+  | replaceTerminalSessionsResponse409
+  | replaceTerminalSessionsResponse413
+  | replaceTerminalSessionsResponse422
+  | replaceTerminalSessionsResponse503
+) & {
+  headers: Headers;
+};
+
+export type replaceTerminalSessionsResponse =
+  | replaceTerminalSessionsResponseSuccess
+  | replaceTerminalSessionsResponseError;
+
+export const getReplaceTerminalSessionsUrl = () => {
+  return `/terminal-sessions`;
+};
+
+export const replaceTerminalSessions = async (
+  replaceTerminalSessionsRequest: ReplaceTerminalSessionsRequest,
+  options?: RequestInit
+): Promise<replaceTerminalSessionsResponse> => {
+  const res = await fetch(getReplaceTerminalSessionsUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(replaceTerminalSessionsRequest),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: replaceTerminalSessionsResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as replaceTerminalSessionsResponse;
 };
 
 /**

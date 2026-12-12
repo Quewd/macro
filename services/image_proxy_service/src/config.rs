@@ -15,6 +15,9 @@ pub struct Config {
     pub environment: Environment,
     /// The internal API key used to authorize service requests.
     pub internal_api_key: InternalApiKey,
+    /// The media CDN's signing key, for Explore's public media
+    /// (`/public-media/explore`). Unset, that route answers 503.
+    pub explore_media_cdn_signing_key: Option<String>,
 }
 
 impl Config {

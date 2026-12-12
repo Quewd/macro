@@ -13,7 +13,7 @@ import { publishLoginSuccess } from '@core/auth/login-events';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { lazy } from '@core/util/lazy';
 import LogoIcon from '@icon/quewd-logo.svg';
-import { useNavigate } from '@solidjs/router';
+import { Navigate, useNavigate } from '@solidjs/router';
 import { Button } from '@ui';
 import { onCleanup, onMount } from 'solid-js';
 import {
@@ -21,6 +21,8 @@ import {
   EMAIL_SIGNUP_CALLBACK_PATH,
   formRespondRoute,
   INBOX_LINK_CALLBACK_PATH,
+  listingRoute,
+  profileRoute,
   publicBookingRoute,
   taskSlugRoute,
 } from './routes';
@@ -140,4 +142,47 @@ export function FormRespondRoutePage() {
 export function BookingReceiptRoutePage() {
   const params = useRouteParams(bookingReceiptRoute);
   return <BookingReceiptPage id={params.id} />;
+}
+
+/** quewd.com's legal and help pages; their code loads only when opened. */
+const LegalRoutePage = lazy(async () => ({
+  default: (await import('@app/features/public-site/legal/legal-page'))
+    .LegalRoutePage,
+}));
+
+export const PrivacyRoutePage = () => <LegalRoutePage slug="privacy" />;
+export const TermsRoutePage = () => <LegalRoutePage slug="terms" />;
+export const DeleteAccountRoutePage = () => (
+  <LegalRoutePage slug="delete-account" />
+);
+export const SupportRoutePage = () => <LegalRoutePage slug="support" />;
+
+const PortfolioPage = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/portfolio-page'))
+    .PortfolioRoutePage,
+}));
+const ProfilePage = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/profile-page'))
+    .ProfileRoutePage,
+}));
+const ListingPage = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/listing-page'))
+    .ListingRoutePage,
+}));
+
+export const PortfolioRoutePage = () => <PortfolioPage />;
+
+export function ProfileRoutePage() {
+  const params = useRouteParams(profileRoute);
+  return <ProfilePage handle={params.handle} />;
+}
+
+export function ListingRoutePage() {
+  const params = useRouteParams(listingRoute);
+  return <ListingPage store={params.store} listing={params.listing} />;
+}
+
+/** An old quewd.com verify or reset-password email link: V2's sign-in. */
+export function OldAuthLinkRedirect() {
+  return <Navigate href="/login" />;
 }

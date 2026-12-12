@@ -36,7 +36,7 @@ impl MailboxProjectionRepository for PgMailboxSync {
                 SELECT o.id FROM email_projection_outbox o
                 WHERE COALESCE(o.payload->>'is_import' = 'true', false) IN (false,true)
                     AND o.available_at <= now() AND (o.lease_until IS NULL OR o.lease_until < now())
-                    AND (SELECT l.is_sync_active AND l.provider IN ('GMAIL','OUTLOOK') FROM email_links l WHERE l.id = o.link_id)
+                    AND (SELECT l.is_sync_active AND l.provider IN ('GMAIL','OUTLOOK','ICLOUD') FROM email_links l WHERE l.id = o.link_id)
                 ORDER BY COALESCE(o.payload->>'is_import' = 'true', false),o.available_at,o.id LIMIT 1 FOR UPDATE OF o SKIP LOCKED
             )
             -- Every recorded outcome deletes the entry or clears its lease, so a

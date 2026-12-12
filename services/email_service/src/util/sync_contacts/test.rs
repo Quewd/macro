@@ -250,7 +250,7 @@ async fn the_address_book_is_connected_and_joins_the_owners_list_for_this_inbox(
                 link.macro_id.clone(),
                 friend.clone()
             )]),
-            Recorded::InboxContacts(inbox_source(&link), vec![friend]),
+            Recorded::InboxContacts(inbox_source(&link).unwrap(), vec![friend]),
         ]
     );
 }

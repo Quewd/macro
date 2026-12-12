@@ -17,3 +17,9 @@ files stay in quewd.com's R2 and play from a signed URL fetched on open.
 ## Checks
 
 - `cargo test -p import_quewd`
+
+## Bulk import from a manifest snapshot
+
+`scripts/load_manifest.py MANIFEST OWNER ORG | psql` links every project, folder and file of one org from a
+read-only snapshot of quewd.com's database (stored in R2 `quewd-backups/quewd-app/manifest-*.jsonl.gz`).
+Same row ids and upsert as the sync; never deletes. Proof: `08_DOCS/proof/quewd-v2/cutover-import/`.

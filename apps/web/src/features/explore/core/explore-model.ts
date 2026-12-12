@@ -1,3 +1,4 @@
+import { posterFile } from '@app/features/public-site/data/poster-art';
 import kinds from './portfolio-kinds.json';
 
 /**
@@ -443,7 +444,6 @@ export const POSTER_STAR_NAMES: Record<PosterStar, string> = {
   cherish: 'Cherish',
 };
 
-const POSTER_ART_VERSION = 8;
 const POSTER_REVISIONS: Readonly<Partial<Record<string, string>>> = {
   ads: 'v3',
   vsls: 'v5',
@@ -452,18 +452,14 @@ const POSTER_REVISIONS: Readonly<Partial<Record<string, string>>> = {
   courses: 'v2',
 };
 
-export function posterArt(key: string, width: 640 | 1280): string {
+/** A poster's art, from V2's own copy (features/public-site/data/posters). */
+export function posterArt(key: string): string {
   const revision = POSTER_REVISIONS[key];
-  const name = revision ? `${key}-${revision}` : key;
-  return liveHref(
-    `/marketplace/service-posters/${name}-${width}.webp?v=${POSTER_ART_VERSION}`
-  );
+  return posterFile(`${revision ? `${key}-${revision}` : key}-640`) ?? '';
 }
 
 export function posterAvatar(star: PosterStar): string {
-  return liveHref(
-    `/marketplace/service-posters/avatar-${star}.webp?v=${POSTER_ART_VERSION}`
-  );
+  return posterFile(`avatar-${star}`) ?? '';
 }
 
 export interface OfferPoster {
@@ -486,7 +482,7 @@ export function offerPosters(
     return {
       key: spec.key,
       star: POSTER_STAR_NAMES[spec.star],
-      art: posterArt(spec.key, 640),
+      art: posterArt(spec.key),
       avatar: posterAvatar(spec.star),
       priceCents: gigPrice(catalog, spec.gigSlug),
       words: product?.startingIncludedWords || null,

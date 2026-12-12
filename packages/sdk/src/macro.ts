@@ -795,6 +795,7 @@ export {
 } from './entities/task-templates/task-template';
 export type {
   TaskPriority,
+  TaskRow,
   TaskStatus,
   TaskSummary,
 } from './entities/tasks/task';
