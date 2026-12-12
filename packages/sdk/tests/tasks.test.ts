@@ -927,3 +927,105 @@ describe('TaskTemplate date defaults', () => {
     expect((await requests[0].json()).configuration.dates).toEqual(dates);
   });
 });
+
+describe('macro.tasks.list', () => {
+  const property = (definition: string, value: unknown) => ({
+    id: `assignment-${definition}`,
+    definition: { id: definition, data_type: 'SELECT_STRING' },
+    value,
+  });
+  const taskItem = (id: string, name: string, props: unknown[]) => ({
+    tag: 'document',
+    data: {
+      id,
+      name,
+      fileType: 'md',
+      subType: { type: 'task', is_completed: false },
+      properties: props,
+    },
+    frecency_score: 1,
+    is_favorited: false,
+  });
+
+  test('lists tasks with status, priority, due date and assignees in one request', async () => {
+    const requests: Request[] = [];
+    globalThis.fetch = (async (input, init) => {
+      const request =
+        input instanceof Request ? input : new Request(input, init);
+      requests.push(request.clone());
+      return Response.json({
+        items: [
+          taskItem('task-1', 'Review launch checklist', [
+            property('00000001-0000-0000-0000-000000000002', {
+              type: 'SelectOption',
+              value: ['00000001-0000-0000-0002-000000000002'],
+            }),
+            property('00000001-0000-0000-0000-000000000003', {
+              type: 'SelectOption',
+              value: ['00000001-0000-0000-0003-000000000003'],
+            }),
+            property('00000001-0000-0000-0000-000000000004', {
+              type: 'Date',
+              value: '2026-12-12T00:00:00Z',
+            }),
+            property('00000001-0000-0000-0000-000000000001', {
+              type: 'EntityReference',
+              value: [
+                { entity_id: 'macro|a@example.test', entity_type: 'USER' },
+              ],
+            }),
+          ]),
+          taskItem('task-2', 'Shipped thing', [
+            property('00000001-0000-0000-0000-000000000002', {
+              type: 'SelectOption',
+              value: ['00000001-0000-0000-0002-000000000004'],
+            }),
+          ]),
+        ],
+        next_cursor: null,
+      });
+    }) as typeof fetch;
+    const macro = new Quewd({
+      token: 'user-token',
+      hosts: {
+        storage: 'https://storage.example.test',
+        properties: 'https://properties.example.test',
+      },
+    });
+
+    const all = await macro.tasks.list();
+    expect(
+      all.map((row) => ({
+        id: row.task.id,
+        name: row.name,
+        status: row.status,
+        priority: row.priority,
+        dueDate: row.dueDate,
+        assignees: row.assignees.map((user) => user.id),
+      })),
+    ).toEqual([
+      {
+        id: 'task-1',
+        name: 'Review launch checklist',
+        status: 'in_progress',
+        priority: 'high',
+        dueDate: '2026-12-12T00:00:00Z',
+        assignees: ['macro|a@example.test'],
+      },
+      {
+        id: 'task-2',
+        name: 'Shipped thing',
+        status: 'completed',
+        priority: undefined,
+        dueDate: undefined,
+        assignees: [],
+      },
+    ]);
+    expect(requests).toHaveLength(1);
+    expect(new URL(requests[0].url).pathname).toBe('/items/soup/ast');
+    expect((await requests[0].json()).df).toEqual({ l: { dst: 'task' } });
+
+    const open = await macro.tasks.list({ open: true });
+    expect(open.map((row) => row.task.id)).toEqual(['task-1']);
+  });
+});
