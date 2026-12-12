@@ -25,7 +25,8 @@ import {
 
 /** What desktop sign-up hands onboarding's opening slides. */
 export type SignupJourneySlots = {
-  onGoogle: () => Promise<void>;
+  /** Absent while Google is not set up: sign-up offers email only. */
+  onGoogle?: () => Promise<void>;
   /** Absent while Microsoft sign-up is off. */
   onMicrosoft?: () => Promise<void>;
   onBackFromEmail: () => void;
@@ -88,7 +89,10 @@ export function AuthView(props: {
       <Match when={props.signupJourney}>
         {(journey) =>
           journey()({
-            onGoogle: () => context.startSso('google', 'signup'),
+            onGoogle:
+              props.showGoogle !== false
+                ? () => context.startSso('google', 'signup')
+                : undefined,
             onMicrosoft: props.showMicrosoft
               ? () => context.startSso('microsoft', 'signup')
               : undefined,
@@ -97,7 +101,9 @@ export function AuthView(props: {
             onAgentSignup: () => props.onAgentSignup?.(),
             showingEmail: login.step() !== 'choose',
             emailForm: (
-              <Show when={login.step() !== 'choose'}>
+              <Show
+                when={login.step() !== 'choose' || props.showGoogle === false}
+              >
                 <Stepper
                   step={login.step() === 'verify' ? 1 : 0}
                   transition={Stepper.transitions.scale}

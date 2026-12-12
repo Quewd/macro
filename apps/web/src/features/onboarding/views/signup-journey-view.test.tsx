@@ -42,6 +42,32 @@ function setup() {
   return { google, microsoft, signIn };
 }
 
+describe('when Google and Microsoft are not set up', () => {
+  it('offers the email form at the work step and no provider button', () => {
+    saveSignupDraft({ step: 'work', accent: '#f77d67' });
+    renderWithFakeOnboarding(
+      () => (
+        <SignupJourneyView
+          onBackFromEmail={() => {}}
+          onSignIn={() => {}}
+          onAgentSignup={() => {}}
+          emailForm={<input aria-label="Email" />}
+          showingEmail={false}
+        />
+      ),
+      { viewer: null }
+    );
+    expect(
+      screen.queryByRole('button', { name: /Google|Connect work email/ })
+    ).toBeNull();
+    expect(screen.queryByRole('button', { name: /Microsoft/ })).toBeNull();
+    expect(
+      screen.getByRole('heading', { name: 'Sign up with your email.' })
+    ).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Email' })).toBeTruthy();
+  });
+});
+
 describe('sign-up starts before authentication', () => {
   it('walks through color, interests, and security before starting Google signup', () => {
     const { google } = setup();
