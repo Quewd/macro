@@ -11,7 +11,8 @@ import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { deepEqual } from '@core/util/compareUtils';
 import { getNativeMobilePlatform } from '@core/util/platform';
 import { useNavigate, useSearchParams } from '@solidjs/router';
-import { createMemo, onMount } from 'solid-js';
+import { SERVER_HOSTS } from '@core/constant/servers';
+import { createMemo, createSignal, onMount } from 'solid-js';
 import { match } from 'ts-pattern';
 import { AuthProvider, type AuthUser } from './context/auth-context';
 import { sessionTokenParam } from './core/email-code';
@@ -20,6 +21,11 @@ import {
   postAuthTarget,
   readRedirectParam,
 } from './core/post-auth-target';
+import {
+  fetchSignInProviders,
+  NO_SIGN_IN_PROVIDERS,
+  offeredSignInProviders,
+} from './core/sign-in-providers';
 import { ssoFallbackNotice } from './core/sso-fallback';
 import { createAppAuthContext } from './create-app-auth-context';
 import { signInHref } from './sign-in-href';
@@ -35,6 +41,17 @@ export function Login(props: { signupMode?: boolean }) {
   const navigate = useNavigate();
   const email = typeof params.email === 'string' ? params.email : undefined;
   const microsoftSignup = useFeatureFlag(enableMicrosoftSignup);
+  // Read outside the render path so the page never waits on it: only
+  // email shows until the auth service says which providers are set up.
+  const [configuredProviders, setConfiguredProviders] =
+    createSignal(NO_SIGN_IN_PROVIDERS);
+  onMount(() => {
+    void fetchSignInProviders(SERVER_HOSTS['auth-service']).then(
+      setConfiguredProviders
+    );
+  });
+  const providers = () =>
+    offeredSignInProviders(configuredProviders(), window.location.hostname);
   const webSignup = () =>
     props.signupMode === true && !isNativeMobilePlatform();
   return (
@@ -43,7 +60,8 @@ export function Login(props: { signupMode?: boolean }) {
       <AuthView
         intent={props.signupMode ? 'signup' : 'login'}
         showApple={getNativeMobilePlatform() === 'ios'}
-        showMicrosoft={microsoftSignup().enabled}
+        showGoogle={providers().google}
+        showMicrosoft={microsoftSignup().enabled && providers().microsoft}
         compact={virtualKeyboardVisible()}
         initialEmail={email}
         // Dev persona links (`?email=`) sign straight in against a local backend.

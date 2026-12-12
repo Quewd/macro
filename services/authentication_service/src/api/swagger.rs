@@ -95,6 +95,7 @@ use model::user::{
                 /// /login
                 login::passwordless::handler,
                 login::sso::handler,
+                login::providers::handler,
                 login::password::handler,
                 login::apple::handler,
 
@@ -280,6 +281,7 @@ use model::user::{
         components(
             schemas(
                         Permission,
+                        login::providers::SignInProviders,
                         PasswordlessRequest,
                         PasswordRequest,
                         SsoRequiredResponse,
