@@ -1,0 +1,94 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH candidate AS(SELECT w.id FROM calendar_icloud_work w JOIN calendar_accounts a ON a.id=w.account_id\n                JOIN email_links l ON l.id=a.email_link_id LEFT JOIN calendars c ON c.id=w.calendar_id\n                WHERE w.next_run_at<=now() AND(w.lease_until IS NULL OR w.lease_until<now())\n                  AND(w.calendar_id IS NULL OR NOT c.is_deleted)\n                  AND a.provider='icloud' AND a.sync_status NOT IN ('disabled','reauth_required')\n                  AND l.provider='ICLOUD' AND l.is_sync_active\n                  AND w.sync_generation=l.sync_generation AND w.grant_generation=l.grant_generation\n                  AND NOT EXISTS(SELECT 1 FROM calendar_icloud_work y WHERE y.account_id=a.id AND y.lease_until>=now())\n                ORDER BY w.next_run_at,w.calendar_id NULLS FIRST LIMIT 1 FOR UPDATE OF w SKIP LOCKED)\n            UPDATE calendar_icloud_work w SET lease_id=$1,lease_until=now()+interval '3 minutes'\n            FROM candidate,calendar_accounts a WHERE w.id=candidate.id AND a.id=w.account_id\n            RETURNING w.id,w.account_id,w.calendar_id,w.sync_generation,w.grant_generation,w.sync_token,w.listed,w.pending_urls,\n                w.starts_at,w.ends_at,w.attempts,a.owner_id,a.email_link_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "account_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "calendar_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "sync_generation",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 4,
+        "name": "grant_generation",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "sync_token",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "listed",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 7,
+        "name": "pending_urls",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 8,
+        "name": "starts_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 9,
+        "name": "ends_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "attempts",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 11,
+        "name": "owner_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 12,
+        "name": "email_link_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "962855d8a204e59bc8840e4fdffee5e1c1f43b75d2e939550b5d105b0b12a045"
+}

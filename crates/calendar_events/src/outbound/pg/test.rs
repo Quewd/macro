@@ -1,3 +1,5 @@
+#[cfg(feature = "icloud")]
+mod icloud;
 #[cfg(feature = "outlook")]
 mod outlook;
 use super::*;

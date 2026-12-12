@@ -256,7 +256,31 @@ async fn main() -> anyhow::Result<()> {
             }
         });
     }
-    if outlook_loops.relay {
+    let icloud_sync = config.icloud_calendar_sync();
+    tracing::info!(icloud_sync, "starting the iCloud calendar loop this task runs");
+    if icloud_sync {
+        let reader = calendar_events::outbound::icloud::reader::CaldavCalendarReader::new(
+            icloud_calendar::CaldavClient::new(icloud_calendar::CaldavEndpoint::icloud())?,
+            calendar_service::icloud_logins::AuthServiceIcloudLogins(Arc::new(
+                auth_service_client.clone(),
+            )),
+        );
+        let sync = calendar_events::domain::icloud::IcloudCalendarSync::new(
+            PgCalendarRepository::new(db.clone()),
+            reader,
+            calendar_refresh.clone(),
+        );
+        let cancellation = worker_cancellation_token.clone();
+        worker_tracker.spawn(async move {
+            loop {
+                let result = tokio::select! { _ = cancellation.cancelled() => break, result = sync.run_once() => result };
+                match result { Ok(true) => continue, Ok(false) => {}, Err(error) => tracing::warn!(error=?error, "iCloud calendar synchronization will retry") }
+                tokio::select! { _ = cancellation.cancelled() => break, _ = tokio::time::sleep(Duration::from_secs(5)) => {} }
+            }
+        });
+    }
+    // iCloud events reach their viewers through the projection relay too.
+    if outlook_loops.relay || icloud_sync {
         let relay = calendar_events::domain::outlook::CalendarProjectionRelay::new(
             PgCalendarRepository::new(db.clone()),
             macro_event_broker.clone(),

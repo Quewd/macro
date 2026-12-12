@@ -35,6 +35,13 @@ impl CalendarAccessTokenProvider for CalendarTokenProviderAdapter {
         &self,
         identity: &CalendarLinkTokenIdentity,
     ) -> Result<String, CalendarTokenError> {
+        // iCloud calendars use the inbox's app-specific password, never an
+        // access token, and take no writes.
+        if identity.provider == CalendarProvider::Icloud {
+            return Err(CalendarTokenError::ReauthRequired(
+                "iCloud calendars have no access token".into(),
+            ));
+        }
         if identity.provider == CalendarProvider::Outlook {
             let binding = identity.binding.ok_or_else(|| {
                 CalendarTokenError::ReauthRequired("Microsoft calendar binding is missing".into())

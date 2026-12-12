@@ -205,6 +205,7 @@ impl ViewerCapabilities {
                 rsvp: true,
                 ..Self::NONE
             },
+            CalendarProvider::Icloud => Self::NONE,
         }
     }
 }

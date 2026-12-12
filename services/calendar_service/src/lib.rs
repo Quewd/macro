@@ -23,5 +23,7 @@ pub mod calendar_reauth;
 pub mod calendar_tokens;
 /// Service configuration.
 pub mod config;
+/// iCloud app-specific passwords for the CalDAV calendar reader.
+pub mod icloud_logins;
 /// Health check router.
 pub mod health;

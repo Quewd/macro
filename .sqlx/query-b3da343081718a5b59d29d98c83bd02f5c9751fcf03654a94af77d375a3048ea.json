@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT listed,full_scan,next_token,pending_urls FROM calendar_icloud_work WHERE id=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "listed",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 1,
+        "name": "full_scan",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 2,
+        "name": "next_token",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "pending_urls",
+        "type_info": "TextArray"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "b3da343081718a5b59d29d98c83bd02f5c9751fcf03654a94af77d375a3048ea"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE calendar_icloud_work SET auth_refusals=0 WHERE account_id=$1 AND calendar_id IS NULL AND auth_refusals<>0",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "abfed34c487bfb3a47477db7a51e1f97180296e6d90eb9a94d4b963d1bb53e57"
+}

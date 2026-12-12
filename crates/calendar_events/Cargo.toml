@@ -27,6 +27,8 @@ dispatch-sqs = ["dep:aws-sdk-sqs", "dispatch"]
 # The connection-gateway adapter for the calendar refresh ports, which every
 # host that writes calendars composes.
 gateway-refresh = ["dep:connection_gateway_client", "dep:tokio-util", "postgres"]
+# iCloud Calendar over CalDAV.
+icloud = ["dep:ical", "dep:icloud_calendar", "dep:icloud_mail", "dep:rrule"]
 google = ["dep:quewd_service_urls", "dep:reqwest", "dep:urlencoding"]
 # The calendar-service HTTP adapter implementing the mutation port, for hosts
 # that are not the calendar write authority.
@@ -58,6 +60,9 @@ chrono-tz = { workspace = true }
 connection_gateway_client = { path = "../connection_gateway_client", optional = true }
 email_utils = { path = "../email_utils" }
 futures = { workspace = true }
+ical = { workspace = true, optional = true }
+icloud_calendar = { path = "../icloud_calendar", optional = true }
+icloud_mail = { path = "../icloud_mail", optional = true }
 quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
@@ -68,6 +73,7 @@ model_notifications = { path = "../model_notifications", optional = true }
 models_pagination = { path = "../models_pagination", optional = true }
 notification = { path = "../notification", optional = true }
 reqwest = { workspace = true, optional = true }
+rrule = { workspace = true, optional = true }
 quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
 quewd_event_topics = { path = "../quewd_event_topics" }
 rootcause = { workspace = true }

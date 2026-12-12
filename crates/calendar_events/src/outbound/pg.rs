@@ -8,6 +8,7 @@ mod guest_policy;
 mod invitations;
 mod join_requests;
 mod nul_characters;
+mod icloud;
 #[cfg(feature = "outlook")]
 mod outlook;
 mod replacement;
@@ -332,13 +333,18 @@ struct VisibleCalendarRow {
 
 fn visible_calendar(row: VisibleCalendarRow) -> VisibleCalendar {
     let outlook = row.provider == "outlook";
+    let icloud = row.provider == "icloud";
     VisibleCalendar {
         provider: if outlook {
             CalendarProvider::Outlook
+        } else if icloud {
+            CalendarProvider::Icloud
         } else {
             CalendarProvider::Google
         },
-        capabilities: if outlook {
+        capabilities: if icloud {
+            CalendarCapabilities::icloud()
+        } else if outlook {
             CalendarCapabilities::outlook(
                 row.online_meeting_providers
                     .iter()
@@ -355,7 +361,7 @@ fn visible_calendar(row: VisibleCalendarRow) -> VisibleCalendar {
         custom_color: row.custom_color,
         is_primary: row.is_primary,
         is_writable: matches!(row.access_role.as_deref(), Some("owner" | "writer")),
-        is_subscription: if outlook {
+        is_subscription: if outlook || icloud {
             row.web_subscription
         } else {
             is_google_subscription(&row.provider_calendar_id)
@@ -734,6 +740,28 @@ impl CalendarRepository for PgCalendarRepository {
             }));
         }
 
+        if row.provider == "ICLOUD" {
+            // The account stays, disabled: iCloud has no calendar consent of
+            // its own to withdraw, so the disabled row is what keeps the sync
+            // from adding the calendars back while the mail link lives.
+            let mut log = ChangeLogBatch::default();
+            disable_calendar_capability_tx(&mut tx, &mut log, email_link_id).await?;
+            log.commit(tx).await?;
+            return Ok(Some(DisconnectedCalendar {
+                token_identity: CalendarLinkTokenIdentity {
+                    binding: Some(CalendarGrantBinding {
+                        link_id: row.link_id,
+                        sync_generation: row.sync_generation,
+                        grant_generation: row.grant_generation,
+                    }),
+                    fusionauth_user_id: row.fusionauth_user_id,
+                    email_address: row.email_address,
+                    provider: CalendarProvider::Icloud,
+                },
+                watch_channels: vec![],
+            }));
+        }
+
         // Read the open channels before the calendars go away; the caller
         // closes them at Google once the local removal has committed.
         let watch_channels = sqlx::query!(
@@ -878,6 +906,21 @@ impl CalendarRepository for PgCalendarRepository {
                     #[cfg(not(feature = "outlook"))]
                     return Err(rootcause::report!(
                         "Microsoft calendar ingestion is disabled"
+                    ));
+                }
+                upsert
+            }
+            CalendarEventWrite::IcloudSync { lease, upsert } => {
+                icloud::fence(&mut tx, &lease).await?;
+                if !matches!(&upsert.source, CalendarEventSource::Icloud(_))
+                    || upsert.source.details().binding != Some(lease.binding)
+                    || lease
+                        .target
+                        .as_ref()
+                        .is_none_or(|t| t.calendar_id != upsert.source.details().calendar_id)
+                {
+                    return Err(rootcause::report!(
+                        "iCloud calendar projection does not match its lease"
                     ));
                 }
                 upsert
@@ -2896,7 +2939,9 @@ impl CalendarRepository for PgCalendarRepository {
                 ) AS "writable_calendar_ids!"
             FROM email_links link
             -- Only providers this binary knows; a newer binary can store others.
-            WHERE link.macro_id = $1 AND link.provider IN ('GMAIL', 'OUTLOOK')
+            -- iCloud counts so its attendee row is the owner's own (is_self);
+            -- its calendars are read-only, so it has no writable calendar.
+            WHERE link.macro_id = $1 AND link.provider IN ('GMAIL', 'OUTLOOK', 'ICLOUD')
             "#,
             requester_id,
         )
@@ -3296,7 +3341,9 @@ async fn upsert_calendar_tx(
         .as_ref()
         .is_some_and(|previous| previous.needs_verification);
     let access_changed =
-        role_changed || (provider_sync != Some(CalendarProvider::Outlook) && needs_verification);
+        role_changed
+            || (!matches!(provider_sync, Some(CalendarProvider::Outlook | CalendarProvider::Icloud))
+                && needs_verification);
     let row = sqlx::query_as!(
         StoredCalendarRow,
         r#"
@@ -3870,7 +3917,7 @@ async fn disable_calendar_capability_tx(
         r#"
         WITH deleted_sources AS (
             DELETE FROM calendar_event_sources
-            WHERE source_kind IN ('google','outlook')
+            WHERE source_kind IN ('google','outlook','icloud')
               AND account_id = $1
             RETURNING event_id
         )
@@ -4840,7 +4887,7 @@ async fn fetch_calendar_reminder_context(
     .await
     .map_err(report)?;
     Ok(row.map(|row| CalendarReminderContext {
-        provider: if row.provider=="outlook" {CalendarProvider::Outlook} else {CalendarProvider::Google},
+        provider: match row.provider.as_str() {"outlook" => CalendarProvider::Outlook, "icloud" => CalendarProvider::Icloud, _ => CalendarProvider::Google},
         time_zone: row.time_zone,
         // This feeds the firing schedule: a malformed value silently drops
         // every default reminder on the calendar, so it must leave a trace.

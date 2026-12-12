@@ -28,6 +28,7 @@ axum = { workspace = true }
 calendar_events = { path = "../../crates/calendar_events", features = [
   "gateway-refresh",
   "google",
+  "icloud",
   "inbound",
   "postgres",
 ] }
@@ -37,6 +38,7 @@ connection_gateway_client = { path = "../../crates/connection_gateway_client" }
 email_db_client = { path = "../../crates/email_db_client" }
 email_utils = { path = "../../crates/email_utils" }
 google_token = { path = "../../crates/google_token" }
+icloud_calendar = { path = "../../crates/icloud_calendar" }
 quewd_auth = { path = "../../crates/quewd_auth" }
 quewd_authorization = { path = "../../crates/quewd_authorization", features = [
   "postgres",

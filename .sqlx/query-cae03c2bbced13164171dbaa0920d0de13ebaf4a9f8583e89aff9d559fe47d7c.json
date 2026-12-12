@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE calendar_icloud_work SET pending_urls=ARRAY(SELECT u FROM unnest(pending_urls) u WHERE NOT(u=ANY($2::text[]))),attempts=0,last_error=NULL WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cae03c2bbced13164171dbaa0920d0de13ebaf4a9f8583e89aff9d559fe47d7c"
+}

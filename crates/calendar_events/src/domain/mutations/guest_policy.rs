@@ -60,5 +60,8 @@ fn require_policy_support(provider: CalendarProvider) -> Result<(), CalendarMuta
         CalendarProvider::Outlook => Err(CalendarMutationError::ProviderRejected(
             OUTLOOK_HAS_NO_GUEST_POLICY.to_string(),
         )),
+        CalendarProvider::Icloud => Err(CalendarMutationError::ProviderRejected(
+            super::ICLOUD_IS_READ_ONLY.to_string(),
+        )),
     }
 }

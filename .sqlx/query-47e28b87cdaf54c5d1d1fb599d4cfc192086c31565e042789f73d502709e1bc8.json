@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.id,l.sync_generation,l.grant_generation FROM calendar_accounts a JOIN email_links l ON l.id=a.email_link_id\n            WHERE a.provider='icloud' AND a.sync_status<>'disabled' AND l.is_sync_active\n              AND NOT EXISTS(SELECT 1 FROM calendar_icloud_work x WHERE x.account_id=a.id AND x.calendar_id IS NULL)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "sync_generation",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "grant_generation",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "47e28b87cdaf54c5d1d1fb599d4cfc192086c31565e042789f73d502709e1bc8"
+}

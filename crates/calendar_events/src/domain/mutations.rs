@@ -84,6 +84,11 @@ where
         &self,
         provider: super::models::CalendarProvider,
     ) -> Result<(), CalendarMutationError> {
+        if provider == super::models::CalendarProvider::Icloud {
+            return Err(CalendarMutationError::ProviderRejected(
+                ICLOUD_IS_READ_ONLY.to_string(),
+            ));
+        }
         if provider == super::models::CalendarProvider::Outlook && !self.outlook_writes_enabled {
             return Err(CalendarMutationError::Retryable(
                 "Outlook calendar changes are temporarily paused; try again later".into(),
@@ -996,3 +1001,7 @@ fn validate_conference(
     }
     Ok(())
 }
+
+/// Why an iCloud calendar refuses a change: Quewd reads it but does not write it yet.
+pub(crate) const ICLOUD_IS_READ_ONLY: &str =
+    "iCloud calendars are read-only in Quewd; change this event on an Apple device";

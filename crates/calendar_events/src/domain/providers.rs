@@ -2,6 +2,14 @@
 use super::{models::*, ports::*};
 use uuid::Uuid;
 
+/// iCloud calendars are read-only in Quewd until CalDAV writes ship.
+fn read_only() -> CalendarProviderError {
+    CalendarProviderError::new(
+        CalendarProviderErrorKind::Permanent,
+        "iCloud calendars are read-only in Quewd",
+    )
+}
+
 /// Provider composition without leaking either transport into callers.
 pub struct CalendarProviders<G, O> {
     /// Google Calendar adapter.
@@ -19,6 +27,7 @@ impl<G: CalendarMutationProvider, O: CalendarMutationProvider> CalendarMutationP
         key: Uuid,
     ) -> Result<Vec<String>, CalendarProviderError> {
         match target.provider {
+            CalendarProvider::Icloud => Err(read_only()),
             CalendarProvider::Google => self.google.delete_created_event(token, target, key).await,
             CalendarProvider::Outlook => {
                 self.outlook.delete_created_event(token, target, key).await
@@ -32,6 +41,7 @@ impl<G: CalendarMutationProvider, O: CalendarMutationProvider> CalendarMutationP
         draft: &CalendarEventDraft,
     ) -> Result<CalendarEventUpsert, CalendarProviderError> {
         match target.provider {
+            CalendarProvider::Icloud => Err(read_only()),
             CalendarProvider::Google => self.google.create_event(access_token, target, draft).await,
             CalendarProvider::Outlook => {
                 self.outlook.create_event(access_token, target, draft).await
@@ -46,6 +56,7 @@ impl<G: CalendarMutationProvider, O: CalendarMutationProvider> CalendarMutationP
         patch: &CalendarEventPatch,
     ) -> Result<Option<CalendarEventUpsert>, CalendarProviderError> {
         match target.provider {
+            CalendarProvider::Icloud => Err(read_only()),
             CalendarProvider::Google => {
                 self.google
                     .update_event(access_token, target, provider_event_id, patch)
@@ -65,6 +76,7 @@ impl<G: CalendarMutationProvider, O: CalendarMutationProvider> CalendarMutationP
         master_provider_event_id: &str,
     ) -> Result<Option<CalendarEventUpsert>, CalendarProviderError> {
         match target.provider {
+            CalendarProvider::Icloud => Err(read_only()),
             CalendarProvider::Google => {
                 self.google
                     .refresh_event(access_token, target, master_provider_event_id)
@@ -86,6 +98,7 @@ impl<G: CalendarMutationProvider, O: CalendarMutationProvider> CalendarMutationP
         patch: &CalendarEventPatch,
     ) -> Result<ProviderInstanceUpdateOutcome, CalendarProviderError> {
         match target.provider {
+            CalendarProvider::Icloud => Err(read_only()),
             CalendarProvider::Google => {
                 self.google
                     .update_event_instance(
@@ -117,6 +130,7 @@ impl<G: CalendarMutationProvider, O: CalendarMutationProvider> CalendarMutationP
         provider_event_id: &str,
     ) -> Result<(), CalendarProviderError> {
         match target.provider {
+            CalendarProvider::Icloud => Err(read_only()),
             CalendarProvider::Google => {
                 self.google
                     .delete_event(access_token, target, provider_event_id)
@@ -137,6 +151,7 @@ impl<G: CalendarMutationProvider, O: CalendarMutationProvider> CalendarMutationP
         original_start: &str,
     ) -> Result<ProviderSeriesMutationOutcome, CalendarProviderError> {
         match target.provider {
+            CalendarProvider::Icloud => Err(read_only()),
             CalendarProvider::Google => {
                 self.google
                     .delete_event_instance(
@@ -167,6 +182,7 @@ impl<G: CalendarMutationProvider, O: CalendarMutationProvider> CalendarMutationP
         original_start: &str,
     ) -> Result<ProviderSeriesMutationOutcome, CalendarProviderError> {
         match target.provider {
+            CalendarProvider::Icloud => Err(read_only()),
             CalendarProvider::Google => {
                 self.google
                     .truncate_recurring_event(
@@ -199,6 +215,7 @@ impl<G: CalendarMutationProvider, O: CalendarMutationProvider> CalendarMutationP
         scope: &CalendarRsvpScope,
     ) -> Result<ProviderRsvpOutcome, CalendarProviderError> {
         match target.provider {
+            CalendarProvider::Icloud => Err(read_only()),
             CalendarProvider::Google => {
                 self.google
                     .rsvp_event(
@@ -235,6 +252,7 @@ impl<G: CalendarMutationProvider, O: CalendarMutationProvider> CalendarMutationP
         scope: &CalendarUpdateScope,
     ) -> Result<ProviderInviteOutcome, CalendarProviderError> {
         match target.provider {
+            CalendarProvider::Icloud => Err(read_only()),
             CalendarProvider::Google => {
                 self.google
                     .add_attendees(
@@ -268,6 +286,7 @@ impl<G: CalendarMutationProvider, O: CalendarMutationProvider> CalendarMutationP
         source: &super::ics::EventSnapshot,
     ) -> Result<ProviderImportOutcome, CalendarProviderError> {
         match target.provider {
+            CalendarProvider::Icloud => Err(read_only()),
             CalendarProvider::Google => {
                 self.google.import_event(access_token, target, source).await
             }

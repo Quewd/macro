@@ -4288,6 +4288,9 @@ dependencies = [
  "email_validator",
  "futures",
  "http-body-util",
+ "ical",
+ "icloud_calendar",
+ "icloud_mail",
  "model-entity",
  "model_notifications",
  "model_user",
@@ -4303,6 +4306,7 @@ dependencies = [
  "quewd_user_id",
  "reqwest 0.13.4",
  "rootcause",
+ "rrule",
  "schemars 1.2.1",
  "serde",
  "serde_json",
@@ -4373,6 +4377,7 @@ dependencies = [
  "email_db_client",
  "email_utils",
  "google_token",
+ "icloud_calendar",
  "models_email",
  "opentelemetry",
  "opentelemetry_sdk",
@@ -11562,6 +11567,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9b7cab7543a8b7729a19e2c04309f902861293dcdae6558dfbeb634454d279f6"
 dependencies = [
  "thiserror 1.0.69",
+]
+
+[[package]]
+name = "icloud_calendar"
+version = "0.1.0"
+dependencies = [
+ "icloud_mail",
+ "quick-xml",
+ "reqwest 0.13.4",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+ "url",
+ "urlencoding",
+ "workspace-hack",
 ]
 
 [[package]]

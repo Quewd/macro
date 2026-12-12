@@ -40,6 +40,9 @@ pub struct Config {
     /// Reject new Outlook calendar writes while preserving reads and local disconnect.
     #[macro_config_default(false)]
     pub outlook_writes_enabled: bool,
+    /// iCloud calendar sync over CalDAV, read-only. Off until enabled.
+    #[macro_config_default(false)]
+    pub icloud_calendar_sync_enabled: bool,
 
     /// The connection URL for the macrodb instance this application should use.
     /// For deployed applications, this is a secret stored in AWS Secrets Manager.
@@ -100,6 +103,11 @@ pub struct Config {
 impl Config {
     pub fn from_env() -> anyhow::Result<Self> {
         quewd_config::ConfigLoader::load::<Config>().context("failed to load config")
+    }
+
+    /// Whether this task reads iCloud calendars.
+    pub fn icloud_calendar_sync(&self) -> bool {
+        self.calendar_sync_enabled && self.icloud_calendar_sync_enabled
     }
 
     /// The Outlook background loops this task runs.

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE calendar_icloud_work SET sync_token=NULL,listed=false,next_token=NULL,pending_urls='{}',full_scan=true,scan_urls='{}' WHERE id=$1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cba45b16478b28ad432c8b730d6646fcb4900863342b1a6a7e2f532cfd918b6e"
+}
