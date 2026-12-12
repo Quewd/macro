@@ -1,8 +1,8 @@
 //! Public workspace MCP and OAuth, hosted on the harness's public listener.
 mod agent_keys;
 mod analytics;
-mod quewd_api_tokens;
 mod markdown_images;
+mod quewd_api_tokens;
 #[cfg(test)]
 mod test;
 mod tool_response;
@@ -13,7 +13,6 @@ use analytics::McpAnalytics;
 use analytics_client::{AnalyticsClient, AnalyticsClientConfig, PostHogConfig};
 use anyhow::Context;
 use cursor_api_key::cipher::AwsKmsCiphertexts;
-use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use mcp_auth_proxy::{
     domain::{
         redirect_uri::RedirectUriPolicy,
@@ -28,12 +27,19 @@ use mcp_auth_proxy::{
         redis_cutover::{RedisCutoverAuthStore, backfill_from_redis},
     },
 };
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use rmcp::transport::streamable_http_server::{
     StreamableHttpServerConfig, StreamableHttpService, session::local::LocalSessionManager,
 };
 use secretsmanager_client::LocalOrRemoteSecret;
 use std::sync::Arc;
 use tool_service::{AuthenticatedToolService, CodeModeSurface};
+
+/// What code mode lists and runs on the public MCP.
+pub(crate) fn code_mode_toolset()
+-> ai_toolset::AsyncToolCollection<agent_code_mode::inbound::toolset::UserCodeModeToolContext> {
+    agent_code_mode::inbound::toolset::public_toolset()
+}
 
 /// User-scoped code execution.
 pub struct PublicCodeMode {
@@ -103,7 +109,7 @@ pub async fn router(
     let tools = ai_tools::tools_for(ai_tools::AiHost::Mcp).toolset;
     let code_mode = code_mode.map(|code_mode| {
         Arc::new(CodeModeSurface {
-            tools: Arc::new(agent_code_mode::inbound::toolset::user_toolset()),
+            tools: Arc::new(code_mode_toolset()),
             service: code_mode.service,
             cognition: tool_context.cognition_tool_context.service.clone(),
         })

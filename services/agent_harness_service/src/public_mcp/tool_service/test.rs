@@ -462,7 +462,7 @@ mod code_mode {
 
     fn app(runs: Arc<dyn UserCodeMode>) -> axum::Router {
         let surface = Arc::new(CodeModeSurface {
-            tools: Arc::new(agent_code_mode::inbound::toolset::user_toolset()),
+            tools: Arc::new(crate::public_mcp::code_mode_toolset()),
             service: runs,
             cognition: None,
         });
@@ -653,6 +653,160 @@ mod code_mode {
         assert!(runs.0.lock().unwrap().is_empty());
     }
 
+    /// The old quewd.com connector's tools, each with the argument names it
+    /// took (`MCP_TOOL_DESCRIPTORS` and its zod schemas), so an agent set up
+    /// against that connector works unchanged against V2.
+    const OLD_CONNECTOR: [(&str, &[&str]); 21] = [
+        ("list_brands", &["includeArchived"]),
+        ("list_projects", &["brandId", "includeArchived"]),
+        ("list_stages", &[]),
+        (
+            "list_tasks",
+            &[
+                "projectId",
+                "brandId",
+                "stageId",
+                "search",
+                "includeArchived",
+            ],
+        ),
+        ("get_task", &["taskId"]),
+        ("list_task_comments", &["taskId", "filter"]),
+        ("list_task_revision_notes", &["taskId"]),
+        ("list_conversations", &["query"]),
+        ("list_messages", &["channelId", "cursor", "limit"]),
+        ("list_bookings", &["scope"]),
+        ("list_recordings", &["kind", "search", "cursor"]),
+        ("get_recording_transcript", &["recordingId"]),
+        (
+            "create_task",
+            &["projectId", "title", "description", "stageId", "deadline"],
+        ),
+        ("add_task_comment", &["taskId", "body", "visibility"]),
+        ("send_chat_message", &["channelId", "body"]),
+        ("update_task_status", &["taskId", "stageId", "note"]),
+        (
+            "create_booking_link",
+            &["title", "slug", "durationMinutes", "description"],
+        ),
+        ("draft_email", &["to", "cc", "subject", "body"]),
+        ("get_quew", &[]),
+        (
+            "list_quew_items",
+            &["view", "filter", "search", "cursor", "limit"],
+        ),
+        (
+            "update_task",
+            &["taskId", "title", "description", "deadline", "stageId"],
+        ),
+    ];
+
+    #[tokio::test]
+    async fn code_mode_lists_the_old_connector_tools_with_their_arguments() {
+        let listed = rpc_as(
+            app(Arc::new(Runs::default())),
+            USER,
+            mcp_client("Claude Code"),
+            "tools/list",
+            serde_json::json!({}),
+        )
+        .await;
+        let tools = listed["result"]["tools"].as_array().unwrap();
+        for (name, arguments) in OLD_CONNECTOR {
+            let tool = tools
+                .iter()
+                .find(|tool| tool["name"] == name)
+                .unwrap_or_else(|| panic!("{name} is not listed: {listed}"));
+            let mut properties: Vec<&str> = tool["inputSchema"]["properties"]
+                .as_object()
+                .map(|properties| properties.keys().map(String::as_str).collect())
+                .unwrap_or_default();
+            properties.sort_unstable();
+            let mut expected = arguments.to_vec();
+            expected.sort_unstable();
+            assert_eq!(properties, expected, "{name}");
+        }
+    }
+
+    #[tokio::test]
+    async fn an_old_connector_tool_runs_its_program_with_the_call_arguments() {
+        let runs = Arc::new(Runs::default());
+        let response = rpc_as(
+            app(runs.clone()),
+            USER,
+            mcp_client("Claude Code"),
+            "tools/call",
+            serde_json::json!({
+                "name": "list_tasks",
+                "arguments": {"search": "logo", "stageId": "in_review"},
+            }),
+        )
+        .await;
+        assert!(
+            response["error"].is_null() && response["result"]["isError"] != true,
+            "{response}"
+        );
+        let ran = runs.0.lock().unwrap();
+        assert_eq!(ran.len(), 1, "{response}");
+        let source = &ran[0].1;
+        assert!(
+            source.contains(r#"({"stageId":"in_review","search":"logo"}) as Input"#),
+            "{source}"
+        );
+        assert!(source.contains("macro.tasks.list"), "{source}");
+    }
+
+    #[tokio::test]
+    async fn list_stages_names_the_stages_without_running_code() {
+        let runs = Arc::new(Runs::default());
+        let response = rpc_as(
+            app(runs.clone()),
+            USER,
+            mcp_client("Claude Code"),
+            "tools/call",
+            serde_json::json!({"name": "list_stages", "arguments": {}}),
+        )
+        .await;
+        let ids: Vec<&str> = response["result"]["structuredContent"]["stages"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{response}"))
+            .iter()
+            .filter_map(|stage| stage["id"].as_str())
+            .collect();
+        assert_eq!(
+            ids,
+            [
+                "not_started",
+                "in_progress",
+                "in_review",
+                "completed",
+                "canceled"
+            ]
+        );
+        assert!(runs.0.lock().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn create_booking_link_writes_nothing_without_the_persons_approval() {
+        let runs = Arc::new(Runs::default());
+        let response = rpc_as(
+            app(runs.clone()),
+            USER,
+            mcp_client("Claude Code"),
+            "tools/call",
+            serde_json::json!({
+                "name": "create_booking_link",
+                "arguments": {"title": "Kickoff", "slug": "kickoff", "durationMinutes": 30},
+            }),
+        )
+        .await;
+        assert_eq!(
+            response["result"]["structuredContent"]["status"], "confirmation_required",
+            "{response}"
+        );
+        assert!(runs.0.lock().unwrap().is_empty());
+    }
+
     fn tool_names(response: &serde_json::Value) -> Vec<String> {
         let mut names: Vec<String> = response["result"]["tools"]
             .as_array()
@@ -700,17 +854,13 @@ mod code_mode {
     /// has in any mode.
     fn named_tools(instructions: &str) -> BTreeSet<String> {
         let words: BTreeSet<&str> = instructions
-            .split(|c: char| !c.is_ascii_alphanumeric())
+            .split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
             .collect();
         ai_tools::tools_for(ai_tools::AiHost::Mcp)
             .toolset
             .tools
             .keys()
-            .chain(
-                agent_code_mode::inbound::toolset::user_toolset()
-                    .tools
-                    .keys(),
-            )
+            .chain(crate::public_mcp::code_mode_toolset().tools.keys())
             .filter(|name| words.contains(name.as_str()))
             .cloned()
             .collect()
@@ -803,10 +953,14 @@ mod code_mode {
         let app = app(Arc::new(Runs::default()));
 
         let listed = rpc(app.clone(), USER, "tools/list", serde_json::json!({})).await;
-        assert_eq!(
-            tool_names(&listed),
-            ["DescribeCodeTools", "ExecuteCode", "ReadCodeDocs"]
-        );
+        // Code mode's own three, and the old connector's named tools.
+        let mut expected: Vec<String> = ["DescribeCodeTools", "ExecuteCode", "ReadCodeDocs"]
+            .into_iter()
+            .chain(agent_code_mode::inbound::toolset::quewd_connector::CONNECTOR_TOOLS)
+            .map(str::to_owned)
+            .collect();
+        expected.sort();
+        assert_eq!(tool_names(&listed), expected);
         for leaked in DIRECT_TOOLS {
             assert!(
                 !tool_names(&listed).iter().any(|name| name == leaked),
@@ -1078,10 +1232,7 @@ mod code_mode {
 
     #[test]
     fn code_mode_tools_meet_directory_requirements() {
-        for (name, tool) in agent_code_mode::inbound::toolset::user_toolset()
-            .tools
-            .iter()
-        {
+        for (name, tool) in crate::public_mcp::code_mode_toolset().tools.iter() {
             let annotations = mcp_annotations(&tool.annotations);
             assert!(annotations.title.is_some(), "{name} has no display title");
             assert!(annotations.read_only_hint.is_some(), "{name}");
