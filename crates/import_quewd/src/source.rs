@@ -40,6 +40,8 @@ pub enum SourceError {
     RateLimited,
     #[error("quewd answered with a shape this app does not read")]
     BadShape,
+    #[error("quewd answered part of a listing and cannot page to the rest")]
+    Incomplete,
     #[error("quewd call failed")]
     Other,
 }
