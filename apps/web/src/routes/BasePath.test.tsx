@@ -369,7 +369,7 @@ describe('BasePathComponent', () => {
   it('opens the top item of the sidebar when the person moved one above Home', async () => {
     localStorage.setItem(
       'macro:sidebar:prefs',
-      JSON.stringify({ version: 2, hidden: [], order: ['mail', 'home'] })
+      JSON.stringify({ version: 3, hidden: [], order: ['mail', 'home'] })
     );
     mocks.fetchUserInfo.mockResolvedValue({ authenticated: true });
 
