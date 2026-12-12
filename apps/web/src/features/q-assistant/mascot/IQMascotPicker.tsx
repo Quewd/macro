@@ -60,9 +60,6 @@ export function IQMascotPicker(props: {
         data-iq-picker-stage
         class="relative flex min-h-[420px] flex-[1_1_360px] items-center justify-center"
       >
-        <div class="absolute top-3 left-3 rounded-full bg-white/10 px-2.5 py-1 font-mono text-xs font-semibold text-white">
-          {t('qAssistant.customize')}
-        </div>
         <IQMascot
           mascot={props.mascot}
           class="h-[400px] w-[320px] max-w-full"
