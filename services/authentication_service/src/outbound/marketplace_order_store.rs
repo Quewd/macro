@@ -249,8 +249,9 @@ impl OrderStore for PgOrderStore {
     ) -> Result<bool, OrderStoreError> {
         let done = sqlx::query!(
             r#"UPDATE marketplace_order
-            SET status = 'in_progress', paypal_capture_id = $2, paid_at = $3,
-                due_at = $3 + make_interval(days => delivery_days), updated_at = $3
+            SET status = 'in_progress', paypal_capture_id = $2, paid_at = $3::timestamptz,
+                due_at = $3::timestamptz + make_interval(days => delivery_days),
+                updated_at = $3::timestamptz
             WHERE id = $1 AND status = 'awaiting_payment'"#,
             id,
             capture_id,
