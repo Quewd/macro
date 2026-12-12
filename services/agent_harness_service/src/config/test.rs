@@ -57,6 +57,8 @@ impl secretsmanager_client::SecretManager for TestSecretManager {
     }
 }
 
+/// Keys are the fields' own names: only the environment loader also reads the
+/// `QUEWD_*` spelling of a `macro_*` field.
 pub(crate) fn config_values() -> serde_json::Value {
     serde_json::json!({
         "ENVIRONMENT": "dev",
@@ -81,8 +83,8 @@ pub(crate) fn config_values() -> serde_json::Value {
         "HARNESS_BOT_ID": "00000000-0000-0000-0000-000000000001",
         "INTERNAL_API_KEY": "test-key",
         "DOCUMENT_STORAGE_SERVICE_AUTH_KEY": "test-key",
-        "QUEWD_API_TOKEN_PRIVATE_SECRET_KEY": "signing-secret-name",
-        "QUEWD_API_TOKEN_ISSUER": "test-issuer",
+        "MACRO_API_TOKEN_PRIVATE_SECRET_KEY": "signing-secret-name",
+        "MACRO_API_TOKEN_ISSUER": "test-issuer",
         "AGENT_SESSION_CHANGES_BUCKET": "test-bucket",
         "TEAMMATE_RUNTIME_BUCKET": "test-bucket",
         "GITHUB_PULL_REQUEST_PATCH_BUCKET": "test-bucket",

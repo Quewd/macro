@@ -410,6 +410,8 @@ fn a_run_that_sends_nothing_is_refused_every_send_in_the_sdk() {
         "agent-harness.putAgentAutoArchivePreferences",
         "agent-harness.putAgentCodingPreferences",
         "agent-harness.putAgentSandboxSize",
+        // Which of their own sessions is their Q thread; it runs nothing.
+        "agent-harness.putAgentQThread",
         // An agent teammate saying when its own computer must be awake.
         "agent-harness.setAgentNextWake",
         // Only the computer's dedicated browser-network key authorizes these routes.
@@ -421,6 +423,9 @@ fn a_run_that_sends_nothing_is_refused_every_send_in_the_sdk() {
         // Stopping a call's recording captures less; the route refuses every
         // program anyway.
         "storage.stopCallRecording",
+        // Resuming one is the owner's decision: the route refuses every
+        // program.
+        "storage.resumeCallRecording",
         // Rejecting a pending tool call runs nothing; running or rewriting
         // one is refused.
         "cognition.rejectToolCall",
