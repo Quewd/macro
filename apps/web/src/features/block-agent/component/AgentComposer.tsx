@@ -177,7 +177,12 @@ export function AgentComposer(props: {
   createEffect(flushOutbox);
   // Back online but the cloud still down: try again now and then.
   const outboxRetry = setInterval(flushOutbox, 30_000);
-  onCleanup(() => clearInterval(outboxRetry));
+  // The browser says the connection is back: send now, not at the next tick.
+  window.addEventListener('online', flushOutbox);
+  onCleanup(() => {
+    clearInterval(outboxRetry);
+    window.removeEventListener('online', flushOutbox);
+  });
 
   const [configuring, setConfiguring] = createSignal(false);
   const chooseModel = async (model: string, selection?: EffortSelection) => {
