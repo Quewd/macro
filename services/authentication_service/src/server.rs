@@ -274,6 +274,8 @@ async fn run_server() -> anyhow::Result<()> {
     // iCloud passwords are mailbox credentials like Microsoft's refresh
     // tokens: the same KMS key, under their own encryption context. Available
     // whenever that key is set, with or without Microsoft OAuth.
+    let icloud_check_redis = redis::Client::open(config.redis_uri.to_string().as_str())
+        .context("failed to create redis client")?;
     let icloud_auth = config
         .microsoft_token_kms_key_id
         .value()
@@ -283,7 +285,7 @@ async fn run_server() -> anyhow::Result<()> {
             use crate::{
                 domain::icloud::{IcloudAuth, IcloudAuthService},
                 microsoft_token_cipher::ICLOUD_APP_PASSWORD,
-                outbound::icloud::{ImapLoginVerifier, PgIcloudGrants},
+                outbound::icloud::{ImapLoginVerifier, PgIcloudGrants, RateLimitedIcloudChecks},
             };
             Arc::new(IcloudAuthService::new(
                 PgIcloudGrants::new(db.clone()),
@@ -292,6 +294,11 @@ async fn run_server() -> anyhow::Result<()> {
                     KmsDataKeyProvider::new(aws_sdk_kms::Client::new(&aws_config), key.to_owned()),
                     ICLOUD_APP_PASSWORD,
                 )) as Arc<dyn MicrosoftTokenCipher>,
+                Arc::new(RateLimitedIcloudChecks(RateLimitServiceImpl {
+                    repo: RedisRateLimitAdapter {
+                        redis: icloud_check_redis,
+                    },
+                })),
                 config.icloud_connections_enabled,
             )) as Arc<dyn IcloudAuth>
         });

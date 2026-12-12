@@ -43,9 +43,11 @@ impl CompletedMailboxGrantSource for ProviderGrantSource {
         )
         .fetch_optional(&self.db)
         .await
-        .map_err(unavailable)?
-        .ok_or(InitializationError::InvalidAttempt)?;
-        if provider == UserProvider::Icloud.as_str() {
+        .map_err(unavailable)?;
+        // A missing row is left to the Microsoft source, as before iCloud: a
+        // concurrent init may already have consumed the attempt and reads
+        // the completed grant from there.
+        if provider.as_deref() == Some(UserProvider::Icloud.as_str()) {
             let grant = self
                 .auth
                 .completed_icloud_grant(attempt, owner)

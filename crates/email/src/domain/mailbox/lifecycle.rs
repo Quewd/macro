@@ -109,6 +109,12 @@ pub enum InboxLifecycleEffect {
         generation: i64,
         owner: String,
     },
+    /// Delete a released iCloud app-specific password version.
+    RevokeIcloudGrant {
+        grant_id: Uuid,
+        generation: i64,
+        owner: String,
+    },
     DeleteMailbox {
         reason: DeletionReason,
     },

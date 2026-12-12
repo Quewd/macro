@@ -111,6 +111,7 @@ fn rejects_thread(error: &EmailErr) -> bool {
         EmailErr::ThreadNotFound
             | EmailErr::ThreadEmpty
             | EmailErr::ThreadHasNoInboundMessages
+            | EmailErr::UnsupportedByProvider
             | EmailErr::LabelNotFound
             | EmailErr::EmptyProviderLabelId
             | EmailErr::Unauthorized
@@ -273,6 +274,11 @@ where
         actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
         action: MailboxAction,
     ) -> Result<UpdateThreadLabelsResult, EmailErr> {
+        if link.provider == crate::domain::models::UserProvider::Icloud
+            && !action.icloud_supported()
+        {
+            return Err(EmailErr::UnsupportedByProvider);
+        }
         let messages = self
             .email_repo
             .mailbox_action_messages(link.id, thread_id)

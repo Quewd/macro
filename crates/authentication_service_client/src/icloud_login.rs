@@ -67,6 +67,39 @@ impl AuthServiceClient {
             _ => Err(unavailable()),
         }
     }
+
+    /// Deletes one released iCloud password version. Done once nothing
+    /// binds it, and again harmlessly.
+    pub async fn revoke_icloud_grant(
+        &self,
+        grant_id: uuid::Uuid,
+        generation: i64,
+        owner: &str,
+    ) -> Result<(), AuthServiceClientError> {
+        #[derive(serde::Serialize)]
+        struct Request<'a> {
+            grant_id: uuid::Uuid,
+            generation: i64,
+            owner: &'a str,
+        }
+        let response = self
+            .client
+            .post(format!("{}/internal/revoke_icloud_grant", self.url))
+            .timeout(std::time::Duration::from_secs(30))
+            .json(&Request {
+                grant_id,
+                generation,
+                owner,
+            })
+            .send()
+            .await
+            .map_err(|_| unavailable())?;
+        if response.status() == reqwest::StatusCode::NO_CONTENT {
+            Ok(())
+        } else {
+            Err(unavailable())
+        }
+    }
 }
 
 fn unavailable() -> AuthServiceClientError {

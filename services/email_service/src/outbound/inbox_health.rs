@@ -37,6 +37,7 @@ impl InboxHealthRepository for PgInboxHealth {
             provider: match row.provider.as_str() {
                 "GMAIL" => UserProvider::Gmail,
                 "OUTLOOK" => UserProvider::Outlook,
+                "ICLOUD" => UserProvider::Icloud,
                 _ => return Err(MailboxError::Persistence),
             },
             is_sync_active: row.is_sync_active,

@@ -21,6 +21,16 @@ mod test;
 /// iCloud's Sent folder when the server names none by its special use.
 const SENT_FALLBACK: &str = "Sent Messages";
 
+/// A message ready for SMTP. Holds the login: not Debug.
+pub struct PreparedIcloudSend {
+    mailbox: MailboxKey,
+    login: icloud_mail::IcloudLogin,
+    recipients: Vec<String>,
+    mime: Vec<u8>,
+    message_id: String,
+    thread: String,
+}
+
 /// Sends from iCloud inboxes.
 pub struct IcloudSender<L> {
     gateway: IcloudMailboxGateway<L>,
@@ -63,59 +73,93 @@ impl<L: IcloudLogins> IcloudSender<L> {
         })
     }
 
-    /// Submits the message and files its Sent copy. A message accepted by
-    /// SMTP is reported sent even when filing the copy fails: sync then reads
-    /// the copy back under its own id.
-    pub async fn send(
+    /// Everything a send needs before SMTP: the inbox, its login, the
+    /// recipients and the MIME. A failure here sent nothing, so it is retried
+    /// or failed as a preparation error, never reconciled.
+    pub async fn prepare(
         &self,
         link_id: Uuid,
         request: &SendRequest,
-    ) -> Result<SentIds, EmailApiError> {
+    ) -> Result<PreparedIcloudSend, EmailApiError> {
+        let mailbox = self.mailbox(link_id).await?;
+        let login = self.gateway.logins.login(mailbox).await?;
+        let mut request = request.clone();
+        let message_id = match request.message_id.clone() {
+            Some(id) => id,
+            None => {
+                let domain = login
+                    .address
+                    .rsplit_once('@')
+                    .map_or("icloud.com", |(_, domain)| domain);
+                let id = format!("{}@{domain}", Uuid::now_v7());
+                request.message_id = Some(id.clone());
+                id
+            }
+        };
+        Ok(PreparedIcloudSend {
+            mailbox,
+            recipients: recipients(&request),
+            mime: smtp_mime(&request)?,
+            thread: thread_of(&request, &message_id),
+            message_id,
+            login,
+        })
+    }
+
+    /// Submits a prepared message and files its Sent copy. A message accepted
+    /// by SMTP is reported sent even when filing the copy fails: sync then
+    /// reads the copy back under its own id.
+    pub async fn submit(&self, prepared: PreparedIcloudSend) -> Result<SentIds, EmailApiError> {
         let span = tracing::info_span!(
             "icloud.send",
-            mailbox.link_id = %link_id,
-            icloud.recipients = tracing::field::Empty,
+            mailbox.link_id = %prepared.mailbox.link_id,
+            icloud.recipients = prepared.recipients.len(),
             icloud.filed = tracing::field::Empty,
         );
         async {
-            let mailbox = self.mailbox(link_id).await?;
-            let login = self.gateway.logins.login(mailbox).await?;
-            let mut request = request.clone();
-            let message_id = match request.message_id.clone() {
-                Some(id) => id,
-                None => {
-                    let domain = login
-                        .address
-                        .rsplit_once('@')
-                        .map_or("icloud.com", |(_, domain)| domain);
-                    let id = format!("{}@{domain}", Uuid::now_v7());
-                    request.message_id = Some(id.clone());
-                    id
+            match smtp::submit(
+                &self.smtp,
+                &prepared.login,
+                &prepared.recipients,
+                &prepared.mime,
+            )
+            .await
+            {
+                Ok(()) => {}
+                Err(SmtpError::Rejected) => {
+                    self.gateway.logins.refused(prepared.mailbox).await;
+                    return Err(EmailApiError::AuthRequired);
                 }
-            };
-            let recipients = recipients(&request);
-            tracing::Span::current().record("icloud.recipients", recipients.len());
-            let mime = smtp_mime(&request)?;
-            smtp::submit(&self.smtp, &login, &recipients, &mime)
-                .await
-                .map_err(submission_error)?;
-            let thread = thread_of(&request, &message_id);
-            let filed = self.file_sent_copy(mailbox, &message_id, &mime).await;
+                Err(error) => return Err(submission_error(error)),
+            }
+            let filed = self
+                .file_sent_copy(prepared.mailbox, &prepared.message_id, &prepared.mime)
+                .await;
             tracing::Span::current().record("icloud.filed", filed.is_ok());
             let provider_message_id = match filed {
                 Ok(reference) => reference.encode()?.into(),
                 Err(error) => {
                     tracing::warn!(error = ?error, "the sent message's copy was not filed");
-                    format!("smtp:{message_id}")
+                    format!("smtp:{}", prepared.message_id)
                 }
             };
             Ok(SentIds {
                 provider_message_id,
-                provider_thread_id: thread,
+                provider_thread_id: prepared.thread,
             })
         }
         .instrument(span)
         .await
+    }
+
+    /// [`Self::prepare`] then [`Self::submit`].
+    pub async fn send(
+        &self,
+        link_id: Uuid,
+        request: &SendRequest,
+    ) -> Result<SentIds, EmailApiError> {
+        let prepared = self.prepare(link_id, request).await?;
+        self.submit(prepared).await
     }
 
     /// The Sent copy of a message submitted earlier, by its Message-ID.

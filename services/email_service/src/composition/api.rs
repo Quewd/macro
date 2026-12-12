@@ -251,6 +251,10 @@ pub(crate) async fn api_context(deps: ApiDependencies) -> anyhow::Result<ApiCont
                     outlook: crate::outbound::email_api::ProviderMailboxGateway(
                         outlook_api.clone(),
                     ),
+                    icloud: crate::outbound::icloud_mailbox::IcloudMailboxes::connect(
+                        auth_service_client.as_ref().clone(),
+                        db.clone(),
+                    ),
                 },
                 s3: s3_client.clone(),
                 bucket: config.attachment_bucket.to_string(),
@@ -427,6 +431,10 @@ pub(crate) async fn api_context(deps: ApiDependencies) -> anyhow::Result<ApiCont
             provider: crate::outbound::message_source::ProviderMessageSource {
                 gmail: email_api.clone(),
                 outlook: outlook_api.clone(),
+                icloud: crate::outbound::icloud_mailbox::IcloudMailboxes::connect(
+                    auth_service_client.as_ref().clone(),
+                    db.clone(),
+                ),
             },
             access: entity_access_service.as_ref().clone(),
         }),
@@ -442,6 +450,10 @@ pub(crate) async fn api_context(deps: ApiDependencies) -> anyhow::Result<ApiCont
                 outlook: crate::outbound::email_api::ProviderMailboxGateway(outlook_mailbox_api(
                     email_api_client::outbound::microsoft_gate::RequestBudget::LiveQueued,
                 )?),
+                icloud: crate::outbound::icloud_mailbox::IcloudMailboxes::connect(
+                    auth_service_client.as_ref().clone(),
+                    db.clone(),
+                ),
             },
             files: crate::outbound::attachment_access::MailAttachmentFiles {
                 db: db.clone(),

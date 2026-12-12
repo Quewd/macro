@@ -80,9 +80,19 @@ impl<R: InboxHealthRepository, G: InboxHealthGateway> InboxHealthService<R, G> {
         } else {
             TokenFreshness::Fresh
         };
-        let result = match self.gateway.acquire(&binding, freshness).await {
-            Ok(_) if refresh => self.refresh(&binding).await,
-            Ok(_) => Ok(()),
+        let acquired = match binding.link.provider {
+            // iCloud has no token: its password is checked, and a refused one
+            // marked, when its streams log in.
+            UserProvider::Icloud => Ok(()),
+            UserProvider::Gmail | UserProvider::Outlook => self
+                .gateway
+                .acquire(&binding, freshness)
+                .await
+                .map(drop),
+        };
+        let result = match acquired {
+            Ok(()) if refresh => self.refresh(&binding).await,
+            Ok(()) => Ok(()),
             Err(error) => Err(error.into()),
         };
         // An error requeues the probe, so only failures that may succeed later

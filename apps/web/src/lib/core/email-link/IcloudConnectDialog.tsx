@@ -123,7 +123,7 @@ function IcloudConnectDialog(
               <Input
                 id={`${id}-password`}
                 type="password"
-                autocomplete="off"
+                autocomplete="new-password"
                 placeholder="abcd-efgh-ijkl-mnop"
                 value={password()}
                 onInput={(event) => setPassword(event.currentTarget.value)}

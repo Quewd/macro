@@ -327,7 +327,7 @@ pub struct PreparedDelivery {
 /// iCloud inbox submits over SMTP.
 enum ProviderSend {
     Gmail(PreparedSendMessage),
-    Icloud(Box<SendRequest>),
+    Icloud(Box<crate::outbound::icloud_send::PreparedIcloudSend>),
 }
 
 /// What preparation found: a message ready to send, or a reply that waits for
@@ -360,12 +360,12 @@ impl ScheduledMessageSender<ScheduledClaim, SentDelivery> for ScheduledDeliveryA
 
     async fn send_prepared(
         &self,
-        claim: &ScheduledClaim,
+        _claim: &ScheduledClaim,
         mut prepared: PreparedDelivery,
     ) -> Result<SentDelivery, SubmissionError> {
         let ids = match prepared.provider {
             ProviderSend::Gmail(provider) => self.email_api.send_prepared(provider).await,
-            ProviderSend::Icloud(request) => self.icloud.send(claim.link.id, &request).await,
+            ProviderSend::Icloud(prepared) => self.icloud.submit(*prepared).await,
         }
         .map_err(classify_submission_error)?;
         apply_sent_ids(&mut prepared.delivery.message, ids);
@@ -511,7 +511,7 @@ impl ScheduledDeliveryAdapter {
             message_id: claim.delivery.message_id_header.clone(),
         };
         let provider = if is_icloud(&claim.link) {
-            ProviderSend::Icloud(Box::new(request))
+            ProviderSend::Icloud(Box::new(self.icloud.prepare(claim.link.id, &request).await?))
         } else {
             ProviderSend::Gmail(
                 self.email_api
@@ -641,7 +641,7 @@ fn is_icloud(link: &Link) -> bool {
     link.provider == models_email::service::link::UserProvider::Icloud
 }
 
-fn classify_preparation_error(error: anyhow::Error) -> PreparationError {
+pub(crate) fn classify_preparation_error(error: anyhow::Error) -> PreparationError {
     if error.is::<AttachmentSnapshotMismatch>()
         || error.is::<PreparedSendContentUnavailable>()
         || error.downcast_ref::<email::domain::forwarded_attachments::ForwardedAttachmentError>().is_some_and(|error| matches!(error, email::domain::forwarded_attachments::ForwardedAttachmentError::DraftNotFound | email::domain::forwarded_attachments::ForwardedAttachmentError::AttachmentNotFound))

@@ -57,18 +57,54 @@ pub async fn login_handler(
         .login(request.link_id, request.generation, request.sync_generation)
         .await
     {
-        Ok(login) => (
-            [(header::CACHE_CONTROL, "no-store")],
-            Json(
-                serde_json::json!({"address": login.address, "password": login.password.expose()}),
-            ),
-        )
-            .into_response(),
+        Ok(login) => {
+            // Borrowed, so the password is never copied out of its zeroized
+            // buffer into an intermediate value.
+            #[derive(serde::Serialize)]
+            struct Login<'a> {
+                address: &'a str,
+                password: &'a str,
+            }
+            (
+                [(header::CACHE_CONTROL, "no-store")],
+                Json(Login {
+                    address: &login.address,
+                    password: login.password.expose(),
+                }),
+            )
+                .into_response()
+        }
         Err(IcloudAuthError::ReauthorizationRequired) => StatusCode::UNAUTHORIZED.into_response(),
         Err(_) => (
             StatusCode::SERVICE_UNAVAILABLE,
             [(header::RETRY_AFTER, "2")],
         )
             .into_response(),
+    }
+}
+
+#[derive(serde::Deserialize)]
+pub struct RevokeRequest {
+    grant_id: Uuid,
+    generation: i64,
+    owner: String,
+}
+
+/// Deletes a password version the email service released: the inbox was
+/// disconnected or its owner deleted.
+pub async fn revoke_handler(
+    State(ctx): State<ApiContext>,
+    _authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    Json(request): Json<RevokeRequest>,
+) -> StatusCode {
+    let Some(service) = ctx.icloud_auth else {
+        return StatusCode::SERVICE_UNAVAILABLE;
+    };
+    match service
+        .revoke(request.grant_id, request.generation, &request.owner)
+        .await
+    {
+        Ok(()) => StatusCode::NO_CONTENT,
+        Err(_) => StatusCode::SERVICE_UNAVAILABLE,
     }
 }

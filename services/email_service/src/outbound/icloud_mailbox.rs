@@ -5,21 +5,31 @@
 //! checkpoint, newest first when asked, a page at a time; its checkpoint is
 //! the highest UID it saw. A message's provider id names its folder, the
 //! folder's UID epoch and its UID, so a moved message is a new message and an
-//! epoch change makes every old id read as absent. Flag changes and
-//! deletions of messages already read are not picked up by a later round.
+//! epoch change makes every old id read as absent. Each new round rereads the
+//! flags of the last [`RECHECK_SPAN`] UIDs below its checkpoint and compares
+//! them with what the last round saw, so a read, star or deletion made on
+//! another device (a move is a deletion here) reaches Quewd; older mail is not
+//! rechecked.
+//!
+//! Commands write read and star back with IMAP flags. Moves change a
+//! message's id, so the command queue does not accept them for iCloud yet.
 
 use std::{collections::HashMap, sync::Arc};
 
 use chrono::{DateTime, NaiveDate, TimeZone, Utc};
-use email::domain::mailbox::{MailboxGateway, MailboxKey};
+use email::domain::mailbox::{
+    MailboxGateway, MailboxKey, commands::MailboxCommandGateway,
+    credentials::{CredentialHealth, MailboxCredentialHealthRepository},
+};
 use email_api_client::domain::models::{
-    Attention, EmailApiError, FolderRole, MailFolder, MailFolderCatalog, MailboxChangePage,
-    MailboxMessage, MailboxState, MessageWithCalendarParts, ProviderId, RoundStart, StreamPosition,
+    Attention, EmailApiError, FolderRole, MailFolder, MailFolderCatalog, MailboxAccess,
+    MailboxChangePage, MailboxMessage, MailboxOrganization, MailboxState, MessageAction,
+    MessageWithCalendarParts, MessageWriteReceipt, ProviderId, RoundStart, StreamPosition,
     StreamToken,
 };
 use icloud_mail::{
     IcloudLogin, ImapEndpoint, ImapError, ImapSession,
-    mailbox::{self, FetchedMessage, FolderUse},
+    mailbox::{self, FetchedMessage, FolderUse, StoredFlag},
 };
 use mailparse::{MailHeaderMap, ParsedMail};
 use models_email::email::service::{address::ContactInfo, message::Message};
@@ -34,6 +44,9 @@ mod test;
 /// UIDs listed per page of a round.
 pub(crate) const PAGE_SIZE: usize = 200;
 
+/// UIDs below a checkpoint whose flags and presence each round rechecks.
+pub(crate) const RECHECK_SPAN: u32 = 1000;
+
 /// The mailbox's address and password, read for each session.
 pub trait IcloudLogins: Send + Sync + 'static {
     /// The login bound to the mailbox's current grant. `AuthRequired` when the
@@ -42,11 +55,20 @@ pub trait IcloudLogins: Send + Sync + 'static {
         &self,
         mailbox: MailboxKey,
     ) -> impl Future<Output = Result<IcloudLogin, EmailApiError>> + Send;
+
+    /// iCloud refused the stored login: the person must reconnect.
+    fn refused(&self, _mailbox: MailboxKey) -> impl Future<Output = ()> + Send {
+        std::future::ready(())
+    }
 }
 
-/// Reads the login from the authentication service.
+/// Reads the login from the authentication service, and marks the mailbox
+/// for reconnection when iCloud refuses it.
 #[derive(Clone)]
-pub struct IcloudLoginClient(pub authentication_service_client::AuthServiceClient);
+pub struct IcloudLoginClient(
+    pub authentication_service_client::AuthServiceClient,
+    pub email::outbound::mailbox_pg::PgMailboxSync,
+);
 
 impl IcloudLogins for IcloudLoginClient {
     async fn login(&self, mailbox: MailboxKey) -> Result<IcloudLogin, EmailApiError> {
@@ -69,6 +91,20 @@ impl IcloudLogins for IcloudLoginClient {
             })?;
         IcloudLogin::new(&response.address, &response.password)
             .map_err(|_| EmailApiError::AuthRequired)
+    }
+
+    async fn refused(&self, mailbox: MailboxKey) {
+        let access = MailboxAccess {
+            link_id: mailbox.link_id,
+            sync_generation: mailbox.sync_generation,
+            grant_generation: mailbox.grant_generation,
+        };
+        // Retried on the next refusal when the write fails.
+        let _ = self
+            .1
+            .record(access, CredentialHealth::ReauthorizationRequired)
+            .await
+            .inspect_err(|error| tracing::warn!(error = ?error, "iCloud reauthorization not recorded"));
     }
 }
 
@@ -119,9 +155,14 @@ impl<L: IcloudLogins> IcloudMailboxGateway<L> {
             return Ok(pooled);
         }
         let login = self.logins.login(mailbox).await?;
-        let session = icloud_mail::open(&self.endpoint, &login)
-            .await
-            .map_err(provider_error)?;
+        let session = match icloud_mail::open(&self.endpoint, &login).await {
+            Ok(session) => session,
+            Err(ImapError::Rejected) => {
+                self.logins.refused(mailbox).await;
+                return Err(EmailApiError::AuthRequired);
+            }
+            Err(error) => return Err(provider_error(error)),
+        };
         Ok(Pooled {
             grant_generation: mailbox.grant_generation,
             address: login.address,
@@ -190,16 +231,35 @@ impl<L: IcloudLogins> MailboxGateway for IcloudMailboxGateway<L> {
             mailbox.link_id = %mailbox.link_id,
             icloud.changed = tracing::field::Empty,
         );
-        let position = position.map(Position::decode).transpose()?;
+        let mut position = position.map(Position::decode).transpose()?;
         let name = folder.as_str().to_owned();
         let (above, since) = Position::search(position.as_ref(), start);
-        let (state, uids) = async {
+        // A new round after a checkpoint rereads the recent mail below it.
+        let recheck_from = position
+            .as_ref()
+            .filter(|position| position.round.is_none() && position.base > 0)
+            .map(|position| {
+                (
+                    position.uid_validity,
+                    position.base.saturating_sub(RECHECK_SPAN - 1).max(1),
+                    position.base,
+                )
+            });
+        let (state, uids, reread) = async {
             let mut pooled = self.checkout(mailbox).await?;
             let result = async {
                 let state = mailbox::examine(&mut pooled.session, &name).await?;
+                let reread = match recheck_from {
+                    Some((uid_validity, low, high)) if uid_validity == state.uid_validity => Some((
+                        low,
+                        mailbox::flags_between(&mut pooled.session, low, high).await?,
+                    )),
+                    _ => None,
+                };
                 Ok((
                     state,
                     mailbox::uids(&mut pooled.session, above, since).await?,
+                    reread,
                 ))
             }
             .await;
@@ -207,8 +267,32 @@ impl<L: IcloudLogins> MailboxGateway for IcloudMailboxGateway<L> {
         }
         .instrument(span.clone())
         .await?;
-        let page = plan_page(folder, state.uid_validity, position, start, &uids)?;
-        span.record("icloud.changed", page.changed.len());
+        let found = match (reread, position.as_mut()) {
+            (Some((low, now)), Some(position)) => {
+                let found = recheck(&position.recent, low, &now);
+                position.recent = found.recent.clone();
+                Some(found)
+            }
+            _ => None,
+        };
+        let mut page = plan_page(folder, state.uid_validity, position, start, &uids)?;
+        if let Some(found) = found {
+            let reference = |uid: u32| {
+                MessageRef {
+                    folder: folder.as_str().to_owned(),
+                    uid_validity: state.uid_validity,
+                    uid,
+                }
+                .encode()
+            };
+            for uid in found.changed {
+                page.changed.push(reference(uid)?);
+            }
+            for uid in found.removed {
+                page.removed.push(reference(uid)?);
+            }
+        }
+        span.record("icloud.changed", page.changed.len() + page.removed.len());
         Ok(page)
     }
 
@@ -257,6 +341,159 @@ impl<L: IcloudLogins> MailboxGateway for IcloudMailboxGateway<L> {
 
     async fn admitted_requests(&self, _mailbox: MailboxKey) -> Option<u64> {
         None
+    }
+}
+
+/// The iCloud mailboxes, logging in through the authentication service.
+pub type IcloudMailboxes = IcloudMailboxGateway<IcloudLoginClient>;
+
+impl IcloudMailboxes {
+    /// iCloud mailbox access for `db`'s mailboxes, with their passwords read
+    /// from the authentication service.
+    pub fn connect(
+        auth: authentication_service_client::AuthServiceClient,
+        db: sqlx::PgPool,
+    ) -> Self {
+        Self::new(IcloudLoginClient(
+            auth,
+            email::outbound::mailbox_pg::PgMailboxSync::new(db)
+                .for_provider(email::domain::models::UserProvider::Icloud),
+        ))
+    }
+}
+
+impl<L: IcloudLogins> IcloudMailboxGateway<L> {
+    /// A message's original source, for "view original" and its attachments;
+    /// `None` when it is gone.
+    pub async fn source(
+        &self,
+        mailbox: MailboxKey,
+        message: &ProviderId,
+    ) -> Result<Option<Vec<u8>>, EmailApiError> {
+        let Some(reference) = MessageRef::decode(message) else {
+            return Ok(None);
+        };
+        let span = tracing::info_span!("icloud.mailbox.source", mailbox.link_id = %mailbox.link_id);
+        async {
+            let mut pooled = self.checkout(mailbox).await?;
+            let result = async {
+                let state = mailbox::examine(&mut pooled.session, &reference.folder).await?;
+                if state.uid_validity != reference.uid_validity {
+                    return Ok(None);
+                }
+                Ok(mailbox::fetch(&mut pooled.session, reference.uid)
+                    .await?
+                    .map(|fetched| fetched.source))
+            }
+            .await;
+            self.finish(mailbox, pooled, result).await
+        }
+        .instrument(span)
+        .await
+    }
+}
+
+impl<L: IcloudLogins> MailboxCommandGateway for IcloudMailboxGateway<L> {
+    async fn organization(
+        &self,
+        mailbox: MailboxKey,
+        message: &ProviderId,
+        folders: &[MailFolder],
+    ) -> Result<Option<MailboxOrganization>, EmailApiError> {
+        let Some(reference) = MessageRef::decode(message) else {
+            return Ok(None);
+        };
+        let span =
+            tracing::info_span!("icloud.mailbox.organization", mailbox.link_id = %mailbox.link_id);
+        let flags = async {
+            let mut pooled = self.checkout(mailbox).await?;
+            let result = async {
+                let state = mailbox::examine(&mut pooled.session, &reference.folder).await?;
+                if state.uid_validity != reference.uid_validity {
+                    return Ok(None);
+                }
+                mailbox::flags(&mut pooled.session, reference.uid).await
+            }
+            .await;
+            self.finish(mailbox, pooled, result).await
+        }
+        .instrument(span)
+        .await?;
+        let Some(flags) = flags else {
+            return Ok(None);
+        };
+        let folder_id = ProviderId::new(reference.folder.clone())?;
+        Ok(Some(organization(&flags, folder_id, folders)))
+    }
+
+    async fn apply(
+        &self,
+        mailbox: MailboxKey,
+        message: &ProviderId,
+        action: &MessageAction,
+        _expected_version: Option<&str>,
+    ) -> Result<MessageWriteReceipt, EmailApiError> {
+        let reference = MessageRef::decode(message).ok_or(EmailApiError::NotFound)?;
+        let (flag, on) = stored_flag(action)?;
+        let span = tracing::info_span!("icloud.mailbox.apply", mailbox.link_id = %mailbox.link_id);
+        let found = async {
+            let mut pooled = self.checkout(mailbox).await?;
+            let result = async {
+                let state = mailbox::select(&mut pooled.session, &reference.folder).await?;
+                if state.uid_validity != reference.uid_validity {
+                    return Ok(false);
+                }
+                mailbox::set_flag(&mut pooled.session, reference.uid, flag, on).await?;
+                Ok(true)
+            }
+            .await;
+            self.finish(mailbox, pooled, result).await
+        }
+        .instrument(span)
+        .await?;
+        if !found {
+            return Err(EmailApiError::NotFound);
+        }
+        Ok(MessageWriteReceipt {
+            id: message.clone(),
+            version: None,
+        })
+    }
+}
+
+/// What the command queue sees of a message: its flags, and its folder's role.
+pub(crate) fn organization(
+    flags: &mailbox::Flags,
+    folder_id: ProviderId,
+    folders: &[MailFolder],
+) -> MailboxOrganization {
+    let role = MailFolder::effective_role(folders, Some(&folder_id));
+    MailboxOrganization {
+        state: MailboxState {
+            is_read: flags.seen,
+            is_flagged: flags.flagged,
+            is_draft: flags.draft || role == FolderRole::Drafts,
+            in_inbox: role == FolderRole::Inbox,
+            in_trash: role == FolderRole::Trash,
+            in_junk: role == FolderRole::Junk,
+            attention: Attention::Unknown,
+        },
+        folder_id: Some(folder_id),
+        tags: Vec::new(),
+        version: None,
+        is_sent: role == FolderRole::Sent,
+    }
+}
+
+/// The IMAP flag a command writes. Moves and categories are refused before
+/// they are queued; one reaching here fails rather than guessing.
+pub(crate) fn stored_flag(action: &MessageAction) -> Result<(StoredFlag, bool), EmailApiError> {
+    match action {
+        MessageAction::SetRead(on) => Ok((StoredFlag::Seen, *on)),
+        MessageAction::SetFlagged(on) => Ok((StoredFlag::Flagged, *on)),
+        MessageAction::MoveToFolder(_) | MessageAction::Archive | MessageAction::SetTags(_) => {
+            Err(permanent("iCloud Mail moves and categories are not supported yet"))
+        }
     }
 }
 
@@ -328,6 +565,50 @@ pub(crate) struct Position {
     pub base: u32,
     /// The round in progress, when a page is left.
     pub round: Option<Round>,
+    /// The rechecked UIDs below `base` and their flags, as [`flag_bits`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub recent: Vec<(u32, u8)>,
+}
+
+/// `\Seen`, `\Flagged` and `\Draft` as bits 1, 2 and 4.
+pub(crate) fn flag_bits(flags: &mailbox::Flags) -> u8 {
+    u8::from(flags.seen) | u8::from(flags.flagged) << 1 | u8::from(flags.draft) << 2
+}
+
+/// The flags as a position records them.
+pub(crate) fn recent_flags(now: &[(u32, mailbox::Flags)]) -> Vec<(u32, u8)> {
+    now.iter().map(|(uid, flags)| (*uid, flag_bits(flags))).collect()
+}
+
+/// What a round's recheck found against the last round's.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Recheck {
+    /// UIDs whose flags changed.
+    pub changed: Vec<u32>,
+    /// UIDs from `low` up that are gone.
+    pub removed: Vec<u32>,
+    /// What the next round compares against.
+    pub recent: Vec<(u32, u8)>,
+}
+
+/// Compares the flags read now, for UIDs from `low` up, with the last round's.
+pub(crate) fn recheck(before: &[(u32, u8)], low: u32, now: &[(u32, mailbox::Flags)]) -> Recheck {
+    let recent = recent_flags(now);
+    let current: HashMap<u32, u8> = recent.iter().copied().collect();
+    let mut changed = Vec::new();
+    let mut removed = Vec::new();
+    for (uid, bits) in before.iter().copied().filter(|(uid, _)| *uid >= low) {
+        match current.get(&uid) {
+            None => removed.push(uid),
+            Some(now) if *now != bits => changed.push(uid),
+            Some(_) => {}
+        }
+    }
+    Recheck {
+        changed,
+        removed,
+        recent,
+    }
 }
 
 /// A round's remaining UIDs: those above `base`, at or below `top`, and on
@@ -384,6 +665,10 @@ pub(crate) fn plan_page(
         return Err(EmailApiError::OutdatedCursor);
     }
     let base = position.as_ref().map_or(0, |position| position.base);
+    let recent = position
+        .as_ref()
+        .map(|position| position.recent.clone())
+        .unwrap_or_default();
     let round = match position.and_then(|position| position.round) {
         Some(round) => round,
         None => {
@@ -441,6 +726,7 @@ pub(crate) fn plan_page(
                 uid_validity,
                 base,
                 round: Some(Round { next, ..round }),
+                recent,
             }
             .encode()?,
         )
@@ -450,6 +736,7 @@ pub(crate) fn plan_page(
                 uid_validity,
                 base: round.top,
                 round: None,
+                recent,
             }
             .encode()?,
         )
@@ -512,27 +799,90 @@ struct Bodies {
     has_attachments: bool,
 }
 
-fn collect_bodies(part: &ParsedMail<'_>, bodies: &mut Bodies) {
-    if !part.subparts.is_empty() {
+/// The message's leaf parts, depth first. An attachment's provider id is its
+/// position in this list, so a download finds it again in the same source.
+fn leaves<'a>(part: &'a ParsedMail<'a>, found: &mut Vec<&'a ParsedMail<'a>>) {
+    if part.subparts.is_empty() {
+        found.push(part);
+    } else {
         for child in &part.subparts {
-            collect_bodies(child, bodies);
+            leaves(child, found);
         }
-        return;
     }
-    let attachment = matches!(
+}
+
+/// Whether a leaf is an attachment rather than a body.
+fn is_attachment(part: &ParsedMail<'_>) -> bool {
+    let mimetype = part.ctype.mimetype.to_ascii_lowercase();
+    matches!(
         part.get_content_disposition().disposition,
         mailparse::DispositionType::Attachment
-    );
-    let mimetype = part.ctype.mimetype.to_ascii_lowercase();
-    if attachment {
-        bodies.has_attachments = true;
-    } else if mimetype == "text/plain" && bodies.text.is_none() {
-        bodies.text = part.get_body().ok();
-    } else if mimetype == "text/html" && bodies.html.is_none() {
-        bodies.html = part.get_body().ok();
-    } else if !mimetype.starts_with("text/") && !mimetype.starts_with("multipart/") {
-        bodies.has_attachments = true;
+    ) || (!mimetype.starts_with("text/") && !mimetype.starts_with("multipart/"))
+}
+
+fn collect_bodies(mail: &ParsedMail<'_>, bodies: &mut Bodies) {
+    let mut parts = Vec::new();
+    leaves(mail, &mut parts);
+    for part in parts {
+        let mimetype = part.ctype.mimetype.to_ascii_lowercase();
+        if is_attachment(part) {
+            bodies.has_attachments = true;
+        } else if mimetype == "text/plain" && bodies.text.is_none() {
+            bodies.text = part.get_body().ok();
+        } else if mimetype == "text/html" && bodies.html.is_none() {
+            bodies.html = part.get_body().ok();
+        }
     }
+}
+
+/// The attachments of a parsed message, each named by its leaf position.
+fn attachments(mail: &ParsedMail<'_>) -> Vec<models_email::email::service::attachment::Attachment> {
+    let mut parts = Vec::new();
+    leaves(mail, &mut parts);
+    parts
+        .into_iter()
+        .enumerate()
+        .filter(|(_, part)| is_attachment(part))
+        .map(|(index, part)| {
+            let disposition = part.get_content_disposition();
+            let filename = disposition
+                .params
+                .get("filename")
+                .or_else(|| part.ctype.params.get("name"))
+                .cloned();
+            let content_id = part
+                .headers
+                .get_first_value("Content-ID")
+                .map(|id| id.trim().trim_start_matches('<').trim_end_matches('>').to_owned())
+                .filter(|id| !id.is_empty());
+            models_email::email::service::attachment::Attachment {
+                reference_url: None,
+                db_id: Uuid::now_v7(),
+                provider_id: Some(format!("part-{index}")),
+                data_url: None,
+                filename,
+                mime_type: Some(part.ctype.mimetype.to_ascii_lowercase()),
+                size_bytes: part
+                    .get_body_raw()
+                    .ok()
+                    .and_then(|bytes| i64::try_from(bytes.len()).ok()),
+                sfs_id: None,
+                content_id,
+            }
+        })
+        .collect()
+}
+
+/// The decoded bytes of the attachment `part` names in a message's source.
+pub(crate) fn attachment_bytes(source: &[u8], part: &str) -> Option<Vec<u8>> {
+    let index: usize = part.strip_prefix("part-")?.parse().ok()?;
+    let mail = mailparse::parse_mail(source).ok()?;
+    let mut parts = Vec::new();
+    leaves(&mail, &mut parts);
+    parts
+        .get(index)
+        .filter(|part| is_attachment(part))
+        .and_then(|part| part.get_body_raw().ok())
 }
 
 /// The provider-neutral snapshot of one fetched message.
@@ -623,7 +973,7 @@ pub(crate) fn normalize(
         body_text,
         body_html_sanitized,
         body_macro: None,
-        attachments: Vec::new(),
+        attachments: attachments(&mail),
         attachments_draft: Vec::new(),
         attachments_forwarded: Vec::new(),
         headers_json: Some(serde_json::Value::Array(headers)),

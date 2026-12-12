@@ -57,12 +57,83 @@ fn facts(reconnecting: bool, inboxes: i64) -> InboxConnectionFacts {
     }
 }
 
+const IP: &str = "203.0.113.7";
+
+/// Counts checks still held against the limit, like the shared counters.
+#[derive(Default)]
+struct FakeChecks {
+    max: usize,
+    counted: Mutex<usize>,
+}
+
+#[async_trait::async_trait]
+impl IcloudCheckLimit for FakeChecks {
+    async fn admit(&self, _: Uuid, _: &str) -> Result<IcloudCheckTicket, IcloudAuthError> {
+        let mut counted = self.counted.lock().unwrap();
+        if *counted >= self.max {
+            return Err(IcloudAuthError::TooManyAttempts {
+                retry_at: chrono::Utc::now(),
+            });
+        }
+        *counted += 1;
+        Ok(IcloudCheckTicket::default())
+    }
+
+    async fn forgive(&self, _: IcloudCheckTicket) {
+        *self.counted.lock().unwrap() -= 1;
+    }
+}
+
 fn service(
     repo: MockIcloudGrantRepository,
     verifier: MockIcloudLoginVerifier,
     enabled: bool,
 ) -> IcloudAuthService<MockIcloudGrantRepository, MockIcloudLoginVerifier> {
-    IcloudAuthService::new(repo, verifier, Arc::new(FakeCipher), enabled)
+    limited_service(repo, verifier, enabled, Arc::new(FakeChecks { max: 100, ..Default::default() }))
+}
+
+fn limited_service(
+    repo: MockIcloudGrantRepository,
+    verifier: MockIcloudLoginVerifier,
+    enabled: bool,
+    checks: Arc<FakeChecks>,
+) -> IcloudAuthService<MockIcloudGrantRepository, MockIcloudLoginVerifier> {
+    IcloudAuthService::new(repo, verifier, Arc::new(FakeCipher), checks, enabled)
+}
+
+#[tokio::test]
+async fn refused_passwords_run_out_of_checks_before_icloud_is_asked_again() {
+    let checks = Arc::new(FakeChecks { max: 3, ..Default::default() });
+    let mut repo = MockIcloudGrantRepository::new();
+    repo.expect_connection_facts()
+        .returning(|_, _| Ok(facts(false, 0)));
+    repo.expect_store().returning(|_, _, _, _, _| Ok(()));
+    let mut verifier = MockIcloudLoginVerifier::new();
+    // Two accepted checks and one outage do not count; three refusals do.
+    let mut answers = vec![
+        Ok(()),
+        Err(IcloudAuthError::Unavailable),
+        Ok(()),
+        Err(IcloudAuthError::Rejected),
+        Err(IcloudAuthError::Rejected),
+        Err(IcloudAuthError::Rejected),
+    ]
+    .into_iter();
+    verifier
+        .expect_verify()
+        .times(6)
+        .returning(move |_| answers.next().unwrap());
+    let service = limited_service(repo, verifier, true, checks.clone());
+
+    for _ in 0..6 {
+        let _ = service.connect(OWNER, IP, ADDRESS, PASSWORD).await;
+    }
+    assert_eq!(*checks.counted.lock().unwrap(), 3);
+    // The seventh check is refused here; iCloud is not asked (times(6)).
+    assert!(matches!(
+        service.connect(OWNER, IP, ADDRESS, PASSWORD).await,
+        Err(IcloudAuthError::TooManyAttempts { .. })
+    ));
 }
 
 #[tokio::test]
@@ -78,7 +149,7 @@ async fn a_password_icloud_refuses_stores_nothing() {
         .returning(|_| Err(IcloudAuthError::Rejected));
 
     let result = service(repo, verifier, true)
-        .connect(OWNER, ADDRESS, "wxyz-wxyz-wxyz-wxyz")
+        .connect(OWNER, IP, ADDRESS, "wxyz-wxyz-wxyz-wxyz")
         .await;
     assert!(matches!(result, Err(IcloudAuthError::Rejected)));
 }
@@ -106,7 +177,7 @@ async fn an_accepted_password_is_stored_only_as_ciphertext() {
     verifier.expect_verify().times(1).returning(|_| Ok(()));
 
     let attempt = service(repo, verifier, true)
-        .connect(OWNER, " SomeOne@Example.com ", PASSWORD)
+        .connect(OWNER, IP, " SomeOne@Example.com ", PASSWORD)
         .await
         .expect("connects");
     let (owner, email, stored_attempt, ciphertext) =
@@ -128,7 +199,7 @@ async fn a_new_connection_waits_for_the_deployment_switch() {
     verifier.expect_verify().never();
     assert!(matches!(
         service(repo, verifier, false)
-            .connect(OWNER, ADDRESS, PASSWORD)
+            .connect(OWNER, IP, ADDRESS, PASSWORD)
             .await,
         Err(IcloudAuthError::NotConfigured)
     ));
@@ -145,7 +216,7 @@ async fn a_reconnect_is_allowed_while_new_connections_are_off() {
     let mut verifier = MockIcloudLoginVerifier::new();
     verifier.expect_verify().returning(|_| Ok(()));
     service(repo, verifier, false)
-        .connect(OWNER, ADDRESS, PASSWORD)
+        .connect(OWNER, IP, ADDRESS, PASSWORD)
         .await
         .expect("reconnects");
 }
@@ -160,7 +231,7 @@ async fn past_the_free_limit_needs_a_subscription_before_icloud_is_asked() {
     verifier.expect_verify().never();
     assert!(matches!(
         service(repo, verifier, true)
-            .connect(OWNER, ADDRESS, PASSWORD)
+            .connect(OWNER, IP, ADDRESS, PASSWORD)
             .await,
         Err(IcloudAuthError::PaymentRequired)
     ));
@@ -174,7 +245,7 @@ async fn a_malformed_login_is_refused_before_anything_else() {
     verifier.expect_verify().never();
     assert!(matches!(
         service(repo, verifier, true)
-            .connect(OWNER, "not-an-address", PASSWORD)
+            .connect(OWNER, IP, "not-an-address", PASSWORD)
             .await,
         Err(IcloudAuthError::InvalidLogin)
     ));

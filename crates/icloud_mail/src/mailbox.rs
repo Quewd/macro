@@ -205,3 +205,116 @@ pub async fn append_seen(
         .await
         .map_err(unavailable)
 }
+
+/// A message's flags, as an iCloud client sees them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Flags {
+    /// `\Seen`.
+    pub seen: bool,
+    /// `\Flagged`.
+    pub flagged: bool,
+    /// `\Draft`.
+    pub draft: bool,
+}
+
+/// Opens a folder for writing.
+pub async fn select(session: &mut ImapSession, folder: &str) -> Result<FolderState, ImapError> {
+    let mailbox = session.select(folder).await.map_err(unavailable)?;
+    Ok(FolderState {
+        uid_validity: mailbox
+            .uid_validity
+            .ok_or_else(|| ImapError::Unavailable("no UIDVALIDITY".into()))?,
+        exists: mailbox.exists,
+    })
+}
+
+/// The flags of every message of the open folder with a UID from `low` to
+/// `high`, by UID, ascending. A gone message is simply not listed.
+pub async fn flags_between(
+    session: &mut ImapSession,
+    low: u32,
+    high: u32,
+) -> Result<Vec<(u32, Flags)>, ImapError> {
+    if low == 0 || high < low {
+        return Ok(Vec::new());
+    }
+    let fetched: Vec<_> = session
+        .uid_fetch(format!("{low}:{high}"), "(UID FLAGS)")
+        .await
+        .map_err(unavailable)?
+        .try_collect()
+        .await
+        .map_err(unavailable)?;
+    let mut found: Vec<(u32, Flags)> = fetched
+        .iter()
+        .filter_map(|message| {
+            // `n:m` also matches the highest UID when every UID is below `n`.
+            let uid = message.uid.filter(|uid| (low..=high).contains(uid))?;
+            let flags: Vec<Flag<'_>> = message.flags().collect();
+            Some((
+                uid,
+                Flags {
+                    seen: flags.contains(&Flag::Seen),
+                    flagged: flags.contains(&Flag::Flagged),
+                    draft: flags.contains(&Flag::Draft),
+                },
+            ))
+        })
+        .collect();
+    found.sort_unstable_by_key(|(uid, _)| *uid);
+    found.dedup_by_key(|(uid, _)| *uid);
+    Ok(found)
+}
+
+/// The flags of one message of the open folder, or `None` when it is gone.
+pub async fn flags(session: &mut ImapSession, uid: u32) -> Result<Option<Flags>, ImapError> {
+    let fetched: Vec<_> = session
+        .uid_fetch(uid.to_string(), "(UID FLAGS)")
+        .await
+        .map_err(unavailable)?
+        .try_collect()
+        .await
+        .map_err(unavailable)?;
+    Ok(fetched
+        .iter()
+        .find(|message| message.uid == Some(uid))
+        .map(|message| {
+            let flags: Vec<Flag<'_>> = message.flags().collect();
+            Flags {
+                seen: flags.contains(&Flag::Seen),
+                flagged: flags.contains(&Flag::Flagged),
+                draft: flags.contains(&Flag::Draft),
+            }
+        }))
+}
+
+/// A flag an iCloud client can set on a message.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StoredFlag {
+    /// `\Seen`: read.
+    Seen,
+    /// `\Flagged`: starred.
+    Flagged,
+}
+
+/// Sets or clears a flag on one message of the folder opened with [`select`].
+pub async fn set_flag(
+    session: &mut ImapSession,
+    uid: u32,
+    flag: StoredFlag,
+    on: bool,
+) -> Result<(), ImapError> {
+    let name = match flag {
+        StoredFlag::Seen => "\\Seen",
+        StoredFlag::Flagged => "\\Flagged",
+    };
+    let query = format!("{}FLAGS.SILENT ({name})", if on { "+" } else { "-" });
+    let _: Vec<_> = session
+        .uid_store(uid.to_string(), query)
+        .await
+        .map_err(unavailable)?
+        .try_collect()
+        .await
+        .map_err(unavailable)?;
+    Ok(())
+}

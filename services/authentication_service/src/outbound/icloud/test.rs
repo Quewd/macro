@@ -159,3 +159,86 @@ async fn a_reconnect_is_recognized_by_address(db: PgPool) {
     assert!(facts.reconnecting);
     assert_eq!(facts.accessible_inboxes, 1);
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_released_password_is_deleted_only_once_no_active_link_binds_it(db: PgPool) {
+    let repo = PgIcloudGrants::new(db.clone());
+    let owner = owner(&db).await;
+    let attempt = quewd_uuid::generate_uuid_v7();
+    repo.store(
+        owner,
+        EMAIL,
+        attempt,
+        quewd_uuid::generate_uuid_v7(),
+        &envelope(1),
+    )
+    .await
+    .unwrap();
+    let grant = repo.completed_grant(attempt, owner).await.unwrap();
+    let link = link(&db, owner, &grant).await;
+    let stored = || async {
+        sqlx::query_scalar!(
+            r#"SELECT count(*) AS "count!" FROM icloud_app_password_grants WHERE grant_id = $1"#,
+            grant.grant_id
+        )
+        .fetch_one(&db)
+        .await
+        .unwrap()
+    };
+    // Still bound by the active link: kept.
+    repo.revoke(grant.grant_id, grant.generation, &owner.to_string())
+        .await
+        .unwrap();
+    assert_eq!(stored().await, 1);
+    sqlx::query!(
+        "UPDATE email_links SET is_sync_active = false WHERE id = $1",
+        link
+    )
+    .execute(&db)
+    .await
+    .unwrap();
+    // Another owner's request deletes nothing.
+    repo.revoke(grant.grant_id, grant.generation, "someone-else")
+        .await
+        .unwrap();
+    assert_eq!(stored().await, 1);
+    repo.revoke(grant.grant_id, grant.generation, &owner.to_string())
+        .await
+        .unwrap();
+    assert_eq!(stored().await, 0);
+    // Repeating it is harmless.
+    repo.revoke(grant.grant_id, grant.generation, &owner.to_string())
+        .await
+        .unwrap();
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn two_addresses_connected_moments_apart_both_finish(db: PgPool) {
+    let repo = PgIcloudGrants::new(db.clone());
+    let owner = owner(&db).await;
+    let first = quewd_uuid::generate_uuid_v7();
+    let second = quewd_uuid::generate_uuid_v7();
+    let other = "icloud-second@example.com";
+    repo.store(owner, EMAIL, first, quewd_uuid::generate_uuid_v7(), &envelope(1))
+        .await
+        .unwrap();
+    repo.store(owner, other, second, quewd_uuid::generate_uuid_v7(), &envelope(2))
+        .await
+        .unwrap();
+
+    // The second address's attempt does not cancel the first one.
+    assert_eq!(repo.completed_grant(first, owner).await.unwrap().email, EMAIL);
+    assert_eq!(repo.completed_grant(second, owner).await.unwrap().email, other);
+
+    // A retry of the same address replaces its own earlier attempt.
+    let retry = quewd_uuid::generate_uuid_v7();
+    repo.store(owner, EMAIL, retry, quewd_uuid::generate_uuid_v7(), &envelope(3))
+        .await
+        .unwrap();
+    assert!(matches!(
+        repo.completed_grant(first, owner).await,
+        Err(IcloudAuthError::InvalidAttempt)
+    ));
+    assert_eq!(repo.completed_grant(retry, owner).await.unwrap().email, EMAIL);
+    assert_eq!(repo.completed_grant(second, owner).await.unwrap().email, other);
+}

@@ -10,8 +10,8 @@ use uuid::Uuid;
 
 use crate::domain::{
     icloud::{
-        CompletedIcloudGrant, IcloudAuthError, IcloudGrantRepository, IcloudLoginVerifier,
-        StoredIcloudGrant,
+        CompletedIcloudGrant, IcloudAuthError, IcloudCheckLimit, IcloudCheckTicket,
+        IcloudGrantRepository, IcloudLoginVerifier, StoredIcloudGrant,
     },
     microsoft::token::EncryptedMicrosoftToken,
 };
@@ -188,6 +188,27 @@ impl IcloudGrantRepository for PgIcloudGrants {
             },
         })
     }
+
+    async fn revoke(
+        &self,
+        grant_id: Uuid,
+        generation: i64,
+        owner: &str,
+    ) -> Result<(), IcloudAuthError> {
+        sqlx::query!(
+            r#"DELETE FROM icloud_app_password_grants g
+            WHERE g.grant_id = $1 AND g.generation = $2 AND g.fusionauth_user_id = $3
+                AND NOT EXISTS(SELECT 1 FROM email_links l WHERE l.grant_id = g.grant_id
+                    AND l.grant_generation = g.generation AND l.is_sync_active)"#,
+            grant_id,
+            generation,
+            owner
+        )
+        .execute(&self.db)
+        .await
+        .map_err(database_error)?;
+        Ok(())
+    }
 }
 
 /// Checks logins against iCloud's IMAP server.
@@ -205,5 +226,72 @@ impl IcloudLoginVerifier for ImapLoginVerifier {
                     IcloudAuthError::Unavailable
                 }
             })
+    }
+}
+
+/// Password checks one person may have refused in an hour.
+pub const ICLOUD_REFUSED_CHECKS_PER_OWNER: u64 = 10;
+/// Password checks one network address may have refused in an hour.
+pub const ICLOUD_REFUSED_CHECKS_PER_IP: u64 = 30;
+
+/// [`IcloudCheckLimit`] over the shared rate-limit counters.
+pub struct RateLimitedIcloudChecks<S>(pub S);
+
+#[async_trait::async_trait]
+impl<S: rate_limit::RateLimitService> IcloudCheckLimit for RateLimitedIcloudChecks<S> {
+    async fn admit(
+        &self,
+        owner: Uuid,
+        client_ip: &str,
+    ) -> Result<IcloudCheckTicket, IcloudAuthError> {
+        let hour = std::time::Duration::from_secs(3600);
+        let limits = [
+            (
+                rate_limit::RateLimitKey::builder(&"icloud_check_owner")
+                    .append(&owner)
+                    .finish(),
+                ICLOUD_REFUSED_CHECKS_PER_OWNER,
+            ),
+            (
+                rate_limit::RateLimitKey::builder(&"icloud_check_ip")
+                    .append(&client_ip)
+                    .finish(),
+                ICLOUD_REFUSED_CHECKS_PER_IP,
+            ),
+        ];
+        let mut ticket = IcloudCheckTicket::default();
+        for (key, max) in limits {
+            let counted = self
+                .0
+                .check_rate_limit(key, rate_limit::RateLimitConfig::new(max, hour))
+                .await;
+            let refusal = match counted {
+                Ok(Ok(ok)) => {
+                    ticket.0.push(ok);
+                    continue;
+                }
+                Ok(Err(exceeded)) => IcloudAuthError::TooManyAttempts {
+                    retry_at: chrono::Utc::now()
+                        + chrono::Duration::from_std(exceeded.retry_after)
+                            .unwrap_or(chrono::Duration::hours(1)),
+                },
+                // Closed, not open: an unlimited check is what this guards against.
+                Err(error) => {
+                    tracing::error!(?error, "iCloud check limit unavailable");
+                    IcloudAuthError::Unavailable
+                }
+            };
+            self.forgive(ticket).await;
+            return Err(refusal);
+        }
+        Ok(ticket)
+    }
+
+    async fn forgive(&self, ticket: IcloudCheckTicket) {
+        for ok in ticket.0 {
+            if let Err(error) = self.0.rollback_ticket(ok).await {
+                tracing::warn!(?error, "could not uncount an iCloud password check");
+            }
+        }
     }
 }

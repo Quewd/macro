@@ -87,6 +87,7 @@ fn error_response(error: IcloudAuthError) -> Response {
 pub async fn connect_icloud_handler(
     State(ctx): State<ApiContext>,
     authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    client_ip: quewd_middleware::tracking::ClientIp,
     Json(request): Json<ConnectIcloudRequest>,
 ) -> Response {
     let Some(service) = ctx.icloud_auth.as_ref() else {
@@ -98,7 +99,12 @@ pub async fn connect_icloud_handler(
         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
     };
     match service
-        .connect(owner, &request.email, &request.app_password)
+        .connect(
+            owner,
+            &client_ip.to_string(),
+            &request.email,
+            &request.app_password,
+        )
         .await
     {
         Ok(link_id) => Json(ConnectIcloudResponse { link_id }).into_response(),

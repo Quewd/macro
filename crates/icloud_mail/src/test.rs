@@ -101,3 +101,25 @@ fn malformed_logins_are_refused() {
         Some(InvalidLogin)
     );
 }
+
+#[test]
+fn only_a_refused_credential_asks_to_reconnect() {
+    assert!(matches!(
+        login_refusal("[AUTHENTICATIONFAILED] Authentication failed."),
+        ImapError::Rejected
+    ));
+    assert!(matches!(login_refusal("LOGIN failed"), ImapError::Rejected));
+    for busy in [
+        "[UNAVAILABLE] Try again later",
+        "[LIMIT] Too many connections",
+        "[inuse] mailbox in use",
+        "[ALERT] Account temporarily locked, try later",
+        "[THROTTLED] slow down",
+        "[CONTACTADMIN]",
+    ] {
+        assert!(
+            matches!(login_refusal(busy), ImapError::Unavailable(_)),
+            "{busy}"
+        );
+    }
+}

@@ -102,6 +102,13 @@ pub trait IcloudGrantRepository: Send + Sync {
         generation: i64,
         sync_generation: i64,
     ) -> Result<StoredIcloudGrant, IcloudAuthError>;
+    /// Deletes one password version unless an active link still binds it.
+    async fn revoke(
+        &self,
+        grant_id: Uuid,
+        generation: i64,
+        owner: &str,
+    ) -> Result<(), IcloudAuthError>;
 }
 
 /// Checks an address and password with iCloud.
@@ -109,6 +116,21 @@ pub trait IcloudGrantRepository: Send + Sync {
 #[async_trait::async_trait]
 pub trait IcloudLoginVerifier: Send + Sync {
     async fn verify(&self, login: &IcloudLogin) -> Result<(), IcloudAuthError>;
+}
+
+/// One counted password check; the limit forgets it if iCloud accepts it.
+#[derive(Default)]
+pub struct IcloudCheckTicket(pub Vec<rate_limit::domain::models::RateLimitOk>);
+
+/// Caps the password checks iCloud refuses, per person and per network
+/// address, so the connect form cannot be used to test stolen passwords.
+#[async_trait::async_trait]
+pub trait IcloudCheckLimit: Send + Sync {
+    /// Counts one check, or refuses it with when the next one may start.
+    async fn admit(&self, owner: Uuid, client_ip: &str)
+    -> Result<IcloudCheckTicket, IcloudAuthError>;
+    /// A check that did not fail on the password stops counting.
+    async fn forgive(&self, ticket: IcloudCheckTicket);
 }
 
 /// The iCloud connection operations, as the API calls them. `async_trait`
@@ -122,6 +144,7 @@ pub trait IcloudAuth: Send + Sync {
     async fn connect(
         &self,
         owner: Uuid,
+        client_ip: &str,
         address: &str,
         password: &str,
     ) -> Result<Uuid, IcloudAuthError>;
@@ -138,6 +161,13 @@ pub trait IcloudAuth: Send + Sync {
         generation: i64,
         sync_generation: i64,
     ) -> Result<IcloudLogin, IcloudAuthError>;
+    /// Deletes a released password version.
+    async fn revoke(
+        &self,
+        grant_id: Uuid,
+        generation: i64,
+        owner: &str,
+    ) -> Result<(), IcloudAuthError>;
 }
 
 /// [`IcloudAuth`] over its storage, iCloud and the password cipher.
@@ -146,6 +176,7 @@ pub struct IcloudAuthService<R, V> {
     repo: R,
     verifier: V,
     cipher: Arc<dyn MicrosoftTokenCipher>,
+    checks: Arc<dyn IcloudCheckLimit>,
 }
 
 impl<R, V> IcloudAuthService<R, V> {
@@ -153,6 +184,7 @@ impl<R, V> IcloudAuthService<R, V> {
         repo: R,
         verifier: V,
         cipher: Arc<dyn MicrosoftTokenCipher>,
+        checks: Arc<dyn IcloudCheckLimit>,
         connections_enabled: bool,
     ) -> Self {
         Self {
@@ -160,6 +192,7 @@ impl<R, V> IcloudAuthService<R, V> {
             repo,
             verifier,
             cipher,
+            checks,
         }
     }
 }
@@ -173,6 +206,7 @@ impl<R: IcloudGrantRepository, V: IcloudLoginVerifier> IcloudAuth for IcloudAuth
     async fn connect(
         &self,
         owner: Uuid,
+        client_ip: &str,
         address: &str,
         password: &str,
     ) -> Result<Uuid, IcloudAuthError> {
@@ -185,8 +219,14 @@ impl<R: IcloudGrantRepository, V: IcloudLoginVerifier> IcloudAuth for IcloudAuth
         if !facts.permits_connection() {
             return Err(IcloudAuthError::PaymentRequired);
         }
+        // Only a password iCloud refuses keeps counting against the limit.
+        let ticket = self.checks.admit(owner, client_ip).await?;
+        let checked = self.verifier.verify(&login).await;
+        if !matches!(checked, Err(IcloudAuthError::Rejected)) {
+            self.checks.forgive(ticket).await;
+        }
         // Nothing is stored for a password iCloud refuses.
-        self.verifier.verify(&login).await?;
+        checked?;
         let envelope = self
             .cipher
             .encrypt(
@@ -244,5 +284,14 @@ impl<R: IcloudGrantRepository, V: IcloudLoginVerifier> IcloudAuth for IcloudAuth
             })?;
         IcloudLogin::new(&stored.email, password.as_str())
             .map_err(|_| IcloudAuthError::ReauthorizationRequired)
+    }
+
+    async fn revoke(
+        &self,
+        grant_id: Uuid,
+        generation: i64,
+        owner: &str,
+    ) -> Result<(), IcloudAuthError> {
+        self.repo.revoke(grant_id, generation, owner).await
     }
 }

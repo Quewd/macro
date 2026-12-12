@@ -110,6 +110,10 @@ pub enum EmailErr {
     /// Thread not found.
     #[error("Thread not found")]
     ThreadNotFound,
+
+    /// The inbox's provider cannot do this yet (iCloud Mail moves and categories).
+    #[error("This inbox can't do that yet")]
+    UnsupportedByProvider,
     /// A bulk request named more threads than one request may change.
     #[error("At most {0} threads can change in one request")]
     TooManyThreads(usize),

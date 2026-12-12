@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT payload->>'kind' AS \"kind!\" FROM email_mailbox_lifecycle_outbox WHERE link_id = $1 AND payload->>'kind' LIKE 'revoke_%'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "cde66d399dc63fce37f95e9440e94800ae8009d9790195d9abd6743f5f91cec3"
+}

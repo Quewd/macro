@@ -60,6 +60,10 @@ pub async fn create_in_progress_user_link(
 /// [`IN_PROGRESS_USER_LINK_MAX_AGE`], counting every provider's attempts.
 pub const PENDING_INBOX_LINK_CAP: i64 = 5;
 
+/// An iCloud attempt older than this was never turned into an inbox: its
+/// inbox is made moments after the password is verified.
+const ICLOUD_ATTEMPT_ABANDONED_AFTER: chrono::Duration = chrono::Duration::minutes(10);
+
 /// The consent an inbox connect attempt sends the user to.
 #[derive(Clone, Copy)]
 pub enum InboxLinkAttempt<'a> {
@@ -153,18 +157,24 @@ pub async fn begin_inbox_link(
             .await?
         }
         // An iCloud attempt is complete when it starts; one still here was
-        // never turned into an inbox. Its stored password goes with the
-        // attempt's next cleanup.
-        InboxLinkAttempt::Icloud { .. } => {
+        // never turned into an inbox. Only the same address's attempt, or one
+        // left long enough that its inbox was never made, is released: two
+        // addresses connected moments apart both finish. Its stored password
+        // goes with the attempt's next cleanup.
+        InboxLinkAttempt::Icloud { email } => {
+            let abandoned = (chrono::Utc::now() - ICLOUD_ATTEMPT_ABANDONED_AFTER).naive_utc();
             sqlx::query!(
                 r#"
                     DELETE FROM in_progress_user_link WHERE id IN (
                         SELECT id FROM in_progress_user_link
                         WHERE macro_user_id = $1 AND email_provider = 'ICLOUD'
+                            AND (lower(linked_email) = lower($2) OR created_at < $3)
                         FOR UPDATE SKIP LOCKED
                     )
                 "#,
-                owner
+                owner,
+                email,
+                abandoned
             )
             .execute(&mut *tx)
             .await?

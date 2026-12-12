@@ -30,6 +30,7 @@ pub fn router() -> Router<ApiContext> {
         .route("/microsoft_grant", get(microsoft_grant::handler))
         .route("/icloud_grant", get(icloud::grant_handler))
         .route("/icloud_login", get(icloud::login_handler))
+        .route("/revoke_icloud_grant", post(icloud::revoke_handler))
         .route(
             "/microsoft_access_token",
             get(microsoft_access_token::handler),

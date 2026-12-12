@@ -183,11 +183,27 @@ async fn open_unbounded(
         .login(&login.address, login.password.expose())
         .await
         .map_err(|(error, _)| match error {
-            async_imap::error::Error::No(_) | async_imap::error::Error::Bad(_) => {
-                ImapError::Rejected
-            }
+            async_imap::error::Error::No(text) => login_refusal(&text),
             other => ImapError::Unavailable(other.to_string()),
         })
+}
+
+/// What a `NO` to `LOGIN` means. Only a refused credential asks the person
+/// to reconnect; a busy or throttled server (RFC 5530 codes such as
+/// `[UNAVAILABLE]`, `[LIMIT]`, `[INUSE]`) is retried.
+pub fn login_refusal(text: &str) -> ImapError {
+    // Only a refused credential asks the owner to reconnect: the
+    // [AUTHENTICATIONFAILED] code, or a NO with no response code at all.
+    // Every other code (throttling, connection limits, outages) is retried.
+    let text = text.trim_start();
+    let code = text
+        .strip_prefix('[')
+        .and_then(|rest| rest.split(']').next())
+        .map(|code| code.split_whitespace().next().unwrap_or("").to_ascii_uppercase());
+    match code.as_deref() {
+        None | Some("AUTHENTICATIONFAILED") => ImapError::Rejected,
+        Some(_) => ImapError::Unavailable("iCloud Mail refused the login for now".into()),
+    }
 }
 
 /// Select the provider explicitly: workspace feature unification enables both

@@ -97,6 +97,43 @@ mod live {
         link
     }
 
+    struct LoginUnavailable;
+
+    impl IcloudLogins for LoginUnavailable {
+        async fn login(&self, _: MailboxKey) -> Result<IcloudLogin, EmailApiError> {
+            Err(EmailApiError::Transient {
+                message: "auth service down".into(),
+            })
+        }
+    }
+
+    /// Nothing before SMTP can leave a send unconfirmed: a missing inbox or an
+    /// unreadable login fails preparation, which scheduled delivery retries
+    /// or fails, and SMTP (here an address nothing listens on) is never asked.
+    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    async fn failures_before_smtp_are_preparation_failures(db: PgPool) {
+        let sender = IcloudSender::new(
+            IcloudMailboxGateway::with_endpoint(LoginUnavailable, ImapEndpoint::plain("127.0.0.1", 9)),
+            SmtpEndpoint::plain("127.0.0.1", 9),
+            db.clone(),
+        );
+        assert!(matches!(
+            sender.prepare(Uuid::now_v7(), &request()).await,
+            Err(EmailApiError::AuthRequired)
+        ));
+        let link = icloud_link(&db).await;
+        let error = sender
+            .prepare(link, &request())
+            .await
+            .err()
+            .expect("the login is unavailable");
+        assert!(matches!(error, EmailApiError::Transient { .. }));
+        assert!(matches!(
+            crate::outbound::scheduled_delivery::classify_preparation_error(error.into()),
+            email::domain::scheduled_delivery::PreparationError::Retry(_)
+        ));
+    }
+
     /// GreenMail (see the proof's `smtp-live.txt`): SMTP on 3025, IMAP on
     /// 3143, a Sent folder flagged `\Sent` is not offered, so the copy goes
     /// to the created `Sent Messages`.

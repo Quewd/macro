@@ -136,8 +136,8 @@ pub struct Config {
     /// Admit new Outlook accounts only after the deployment is ready. Reconnect is separate.
     #[macro_config_default(false)]
     pub outlook_connections_enabled: bool,
-    /// Admit new iCloud Mail accounts. Off until the email service reads
-    /// iCloud inboxes; reconnects ignore it.
+    /// Admit new iCloud Mail accounts; reconnects ignore it. Off until the
+    /// release turns it on.
     #[macro_config_default(false)]
     pub icloud_connections_enabled: bool,
     /// Default-off quota admission and prospective usage counting.

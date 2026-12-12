@@ -384,7 +384,11 @@ async fn main() -> anyhow::Result<()> {
     // connected the engine finds nothing to claim. Sync and sends share the
     // mailbox sessions.
     let icloud_gateway = email_service::outbound::icloud_mailbox::IcloudMailboxGateway::new(
-        email_service::outbound::icloud_mailbox::IcloudLoginClient(auth_service_client.clone()),
+        email_service::outbound::icloud_mailbox::IcloudLoginClient(
+            auth_service_client.clone(),
+            email::outbound::mailbox_pg::PgMailboxSync::new(db.clone())
+                .for_provider(email::domain::models::UserProvider::Icloud),
+        ),
     );
     {
         let icloud_repository = email::outbound::mailbox_pg::PgMailboxSync::new(db.clone())
@@ -394,8 +398,16 @@ async fn main() -> anyhow::Result<()> {
             email::domain::mailbox::MailboxSyncService::new(
                 icloud_repository.clone(),
                 icloud_gateway.clone(),
-                icloud_gateway,
+                icloud_gateway.clone(),
+                icloud_repository.clone(),
+            ),
+            worker_cancellation_token.clone(),
+        ));
+        // Read and star write back as IMAP flags; moves are refused upstream.
+        worker_tracker.spawn(email_service::mailbox_sync_worker::run_commands(
+            email::domain::mailbox::commands::MailboxCommandService::new(
                 icloud_repository,
+                icloud_gateway,
             ),
             worker_cancellation_token.clone(),
         ));
@@ -538,6 +550,10 @@ async fn main() -> anyhow::Result<()> {
                     gmail: email_api_live.clone(),
                     outlook: email_service::outbound::email_api::ProviderMailboxGateway(
                         outlook_api.clone(),
+                    ),
+                    icloud: email_service::outbound::icloud_mailbox::IcloudMailboxes::connect(
+                        auth_service_client.clone(),
+                        db.clone(),
                     ),
                 },
                 s3: s3_client.clone(),

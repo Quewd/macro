@@ -66,6 +66,7 @@ fn the_next_round_lists_only_mail_that_arrived_after_the_checkpoint() {
         uid_validity: 7,
         base: 250,
         round: None,
+        recent: Vec::new(),
     };
     let page = plan_page(
         &inbox(),
@@ -85,6 +86,7 @@ fn an_empty_round_keeps_its_checkpoint() {
         uid_validity: 7,
         base: 40,
         round: None,
+        recent: Vec::new(),
     };
     let page = plan_page(&inbox(), 7, Some(checkpoint), RoundStart::Unordered, &[]).expect("page");
     assert!(page.changed.is_empty());
@@ -97,6 +99,7 @@ fn a_new_uid_epoch_restarts_the_folder() {
         uid_validity: 7,
         base: 40,
         round: None,
+        recent: Vec::new(),
     };
     assert_eq!(
         plan_page(&inbox(), 8, Some(stale), RoundStart::Unordered, &[1]).err(),
@@ -298,6 +301,181 @@ async fn a_revoked_app_password_asks_for_reauthorization() {
     );
 }
 
+#[test]
+fn commands_write_only_read_and_star() {
+    assert_eq!(
+        stored_flag(&MessageAction::SetRead(true)).unwrap(),
+        (StoredFlag::Seen, true)
+    );
+    assert_eq!(
+        stored_flag(&MessageAction::SetFlagged(false)).unwrap(),
+        (StoredFlag::Flagged, false)
+    );
+    assert!(matches!(
+        stored_flag(&MessageAction::Archive),
+        Err(EmailApiError::Permanent { .. })
+    ));
+}
+
+#[test]
+fn a_message_in_trash_reads_as_trashed_for_commands() {
+    let flags = mailbox::Flags {
+        seen: true,
+        flagged: false,
+        draft: false,
+    };
+    let folders = catalog(vec![mailbox::Folder {
+        name: "Deleted Messages".into(),
+        parent: None,
+        folder_use: FolderUse::Trash,
+    }])
+    .expect("catalog");
+    let trash = folders[0].clone();
+    let organization = organization(&flags, trash.id.clone(), &folders);
+    assert!(organization.state.in_trash && organization.state.is_read);
+    assert!(!organization.state.in_inbox && !organization.state.is_flagged);
+    assert_eq!(organization.folder_id, Some(trash.id));
+}
+
+/// Counts refusals reported back to the store.
+#[derive(Default)]
+struct CountingLogin(std::sync::atomic::AtomicUsize);
+
+impl IcloudLogins for CountingLogin {
+    async fn login(&self, _mailbox: MailboxKey) -> Result<IcloudLogin, EmailApiError> {
+        IcloudLogin::new(ADDRESS, "wxyz-wxyz-wxyz-wxyz").map_err(|_| EmailApiError::AuthRequired)
+    }
+    async fn refused(&self, _mailbox: MailboxKey) {
+        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+#[tokio::test]
+#[ignore = "needs the local GreenMail IMAP server on port 3143"]
+async fn a_refused_login_marks_the_mailbox_for_reconnection() {
+    let gateway = IcloudMailboxGateway::with_endpoint(
+        CountingLogin::default(),
+        ImapEndpoint::plain("127.0.0.1", LOCAL_IMAP_PORT),
+    );
+    assert_eq!(
+        gateway.folders(key()).await.err(),
+        Some(EmailApiError::AuthRequired)
+    );
+    assert_eq!(
+        gateway.logins.0.load(std::sync::atomic::Ordering::SeqCst),
+        1
+    );
+}
+
+#[tokio::test]
+#[ignore = "needs the local GreenMail IMAP server on port 3143"]
+async fn read_and_star_write_back_as_imap_flags() {
+    let gateway = IcloudMailboxGateway::with_endpoint(
+        FixedLogin(LOCAL_PASSWORD),
+        ImapEndpoint::plain("127.0.0.1", LOCAL_IMAP_PORT),
+    );
+    let mailbox = key();
+    let MailFolderCatalog::Folders(folders) = gateway.folders(mailbox).await.expect("folders")
+    else {
+        panic!("no mailbox");
+    };
+    let inbox = folders
+        .iter()
+        .find(|folder| folder.role == FolderRole::Inbox)
+        .expect("an inbox");
+    let page = gateway
+        .changes(mailbox, &inbox.id, None, RoundStart::Unordered)
+        .await
+        .expect("changes");
+    // The oldest message: the other live tests read the newest.
+    let id = page.changed.first().expect("a message").clone();
+    let before = gateway
+        .organization(mailbox, &id, &folders)
+        .await
+        .expect("organization")
+        .expect("present");
+    assert!(before.state.in_inbox);
+    let set = |action| {
+        let gateway = gateway.clone();
+        let id = id.clone();
+        async move { gateway.apply(mailbox, &id, &action, None).await }
+    };
+    let receipt = set(MessageAction::SetRead(!before.state.is_read))
+        .await
+        .expect("read");
+    assert_eq!(receipt.id, id);
+    set(MessageAction::SetFlagged(!before.state.is_flagged))
+        .await
+        .expect("star");
+    let after = gateway
+        .organization(mailbox, &id, &folders)
+        .await
+        .expect("organization")
+        .expect("present");
+    assert_eq!(after.state.is_read, !before.state.is_read);
+    assert_eq!(after.state.is_flagged, !before.state.is_flagged);
+    assert!(matches!(
+        set(MessageAction::Archive).await,
+        Err(EmailApiError::Permanent { .. })
+    ));
+    set(MessageAction::SetRead(before.state.is_read))
+        .await
+        .expect("restore read");
+    set(MessageAction::SetFlagged(before.state.is_flagged))
+        .await
+        .expect("restore star");
+}
+
+#[tokio::test]
+#[ignore = "needs the local GreenMail IMAP server on port 3143"]
+async fn a_star_made_elsewhere_reaches_the_next_round() {
+    let gateway = IcloudMailboxGateway::with_endpoint(
+        FixedLogin(LOCAL_PASSWORD),
+        ImapEndpoint::plain("127.0.0.1", LOCAL_IMAP_PORT),
+    );
+    let mailbox = key();
+    let MailFolderCatalog::Folders(folders) = gateway.folders(mailbox).await.expect("folders")
+    else {
+        panic!("no mailbox");
+    };
+    let inbox = folders
+        .iter()
+        .find(|folder| folder.role == FolderRole::Inbox)
+        .expect("an inbox");
+    let round = |at: Option<StreamToken>| {
+        let gateway = gateway.clone();
+        let inbox = inbox.id.clone();
+        async move {
+            gateway
+                .changes(mailbox, &inbox, at.as_ref(), RoundStart::Unordered)
+                .await
+                .expect("changes")
+        }
+    };
+    let first = round(None).await;
+    let id = first.changed.first().expect("a message").clone();
+    // The second round records what the recheck compares against.
+    let second = round(Some(token(&first.position))).await;
+    assert!(second.changed.is_empty() && second.removed.is_empty());
+
+    let before = gateway
+        .organization(mailbox, &id, &folders)
+        .await
+        .expect("organization")
+        .expect("present");
+    gateway
+        .apply(mailbox, &id, &MessageAction::SetFlagged(!before.state.is_flagged), None)
+        .await
+        .expect("star");
+    let third = round(Some(token(&second.position))).await;
+    gateway
+        .apply(mailbox, &id, &MessageAction::SetFlagged(before.state.is_flagged), None)
+        .await
+        .expect("restore star");
+    assert_eq!(third.changed, vec![id]);
+    assert!(third.removed.is_empty());
+}
+
 mod engine {
     use super::*;
     use email::domain::mailbox::MailboxSyncService;
@@ -431,4 +609,85 @@ mod engine {
                 && !row.is_sent
         }));
     }
+}
+
+fn flagged(uid: u32, seen: bool, flagged: bool) -> (u32, mailbox::Flags) {
+    (
+        uid,
+        mailbox::Flags {
+            seen,
+            flagged,
+            draft: false,
+        },
+    )
+}
+
+#[test]
+fn a_new_round_rereads_recent_mail_for_reads_stars_and_deletions() {
+    // The last round saw 98 unread, 99 unread, 100 starred.
+    let before = recent_flags(&[
+        flagged(98, false, false),
+        flagged(99, false, false),
+        flagged(100, false, true),
+    ]);
+    // Since then the phone read 98, unstarred 100 and deleted 99.
+    let now = [flagged(98, true, false), flagged(100, false, false)];
+    let found = recheck(&before, 1, &now);
+    assert_eq!(found.changed, vec![98, 100]);
+    assert_eq!(found.removed, vec![99]);
+    assert_eq!(found.recent, recent_flags(&now));
+
+    // Only the window is compared: mail below it is not called deleted.
+    let narrower = recheck(&before, 100, &[flagged(100, false, true)]);
+    assert!(narrower.removed.is_empty());
+    assert!(narrower.changed.is_empty());
+}
+
+#[test]
+fn the_recheck_rides_along_every_page_of_the_round() {
+    let checkpoint = Position {
+        uid_validity: 7,
+        base: 100,
+        round: None,
+        recent: recent_flags(&[flagged(100, true, false)]),
+    };
+    let page = plan_page(&inbox(), 7, Some(checkpoint), RoundStart::Unordered, &[101])
+        .expect("page");
+    assert_eq!(position(&page).recent, recent_flags(&[flagged(100, true, false)]));
+}
+
+const WITH_ATTACHMENT: &str = "From: someone@example.com\r\n\
+To: other@example.com\r\n\
+Subject: Plans\r\n\
+MIME-Version: 1.0\r\n\
+Content-Type: multipart/mixed; boundary=\"b\"\r\n\
+\r\n\
+--b\r\n\
+Content-Type: text/plain\r\n\
+\r\n\
+See the plan.\r\n\
+--b\r\n\
+Content-Type: application/pdf; name=\"plan.pdf\"\r\n\
+Content-Disposition: attachment; filename=\"plan.pdf\"\r\n\
+Content-Transfer-Encoding: base64\r\n\
+\r\n\
+JVBERi0xLjQK\r\n\
+--b--\r\n";
+
+#[test]
+fn attachments_are_listed_and_read_back_by_part() {
+    let mail = mailparse::parse_mail(WITH_ATTACHMENT.as_bytes()).expect("parses");
+    let listed = attachments(&mail);
+    assert_eq!(listed.len(), 1);
+    let only = &listed[0];
+    assert_eq!(only.filename.as_deref(), Some("plan.pdf"));
+    assert_eq!(only.mime_type.as_deref(), Some("application/pdf"));
+    assert_eq!(only.provider_id.as_deref(), Some("part-1"));
+    assert_eq!(
+        attachment_bytes(WITH_ATTACHMENT.as_bytes(), "part-1").as_deref(),
+        Some(b"%PDF-1.4\n".as_slice())
+    );
+    // The body is not an attachment, and an unknown part is not found.
+    assert_eq!(attachment_bytes(WITH_ATTACHMENT.as_bytes(), "part-0"), None);
+    assert_eq!(attachment_bytes(WITH_ATTACHMENT.as_bytes(), "part-9"), None);
 }
