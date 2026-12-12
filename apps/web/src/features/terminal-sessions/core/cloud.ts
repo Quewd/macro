@@ -18,6 +18,8 @@ const CACHE_KEY = 'quewd.terminalSessions.saved';
 const COMPUTER_KEY = 'quewd.terminalSessions.computer';
 /** An unchanged list is sent again this often, so the cloud copy stays fresh. */
 const RESEND_MS = 5 * 60_000;
+/** A changed list waits this long after the last send (the Mac's list changes every few seconds while an agent works). */
+const MIN_GAP_MS = 30_000;
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -73,13 +75,15 @@ export function writeCache(store: Store, sessions: TerminalSession[]) {
   }
 }
 
-/** Whether to send the list: when it changed, or when the last send is old. */
+/** Whether to send the list: when it changed (at most every 30 s), or when the last send is old. */
 export function pushDue(
   last: { sent: string | undefined; at: number },
   next: string,
   now: number
 ): boolean {
-  return last.sent !== next || now - last.at >= RESEND_MS;
+  const since = now - last.at;
+  if (last.sent === undefined) return true;
+  return since >= RESEND_MS || (last.sent !== next && since >= MIN_GAP_MS);
 }
 
 /** A stable name for this computer in the cloud list, kept across restarts. */

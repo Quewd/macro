@@ -88,10 +88,11 @@ describe('cloud session list', () => {
     expect(readCache(store)).toEqual([]);
   });
 
-  it('sends a changed list at once and an unchanged one at most every few minutes', () => {
+  it('sends a changed list at most every 30 s and an unchanged one every few minutes', () => {
     expect(pushDue({ sent: undefined, at: 0 }, 'a', 1000)).toBe(true);
     expect(pushDue({ sent: 'a', at: 1000 }, 'a', 60_000)).toBe(false);
-    expect(pushDue({ sent: 'a', at: 1000 }, 'b', 2000)).toBe(true);
+    expect(pushDue({ sent: 'a', at: 1000 }, 'b', 6000)).toBe(false);
+    expect(pushDue({ sent: 'a', at: 1000 }, 'b', 31_000)).toBe(true);
     expect(pushDue({ sent: 'a', at: 0 }, 'a', 5 * 60_000)).toBe(true);
   });
 });
