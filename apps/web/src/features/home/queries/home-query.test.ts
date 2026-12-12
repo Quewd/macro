@@ -2,7 +2,7 @@ import {
   firstPageRecord,
   recordedFirstPage,
 } from '@queries/soup/graphql/first-page-golden';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { HOME_CASES_NOW, homeInputCases } from './home-input-cases.fixtures';
 import {
   buildHomeSoupInput,
@@ -11,6 +11,17 @@ import {
 } from './home-query';
 
 describe('buildHomeSoupInput', () => {
+  // The goldens hold local-midnight cutoffs recorded in UTC, so any other
+  // machine timezone shifts them.
+  const machineTz = process.env.TZ;
+  beforeAll(() => {
+    process.env.TZ = 'UTC';
+  });
+  afterAll(() => {
+    if (machineTz === undefined) delete process.env.TZ;
+    else process.env.TZ = machineTz;
+  });
+
   it.each(Object.entries(homeInputCases()))(
     '%s sends the first page and input key it sent before',
     (name, context) => {
