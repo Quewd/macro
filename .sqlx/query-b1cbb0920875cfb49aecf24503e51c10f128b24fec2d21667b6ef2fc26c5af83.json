@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT DISTINCT owner, filter->'app'->>'app' AS \"app!\"\n            FROM scheduled_action,\n                 jsonb_array_elements(event_filters) AS filter\n            WHERE enabled\n              AND event_filters IS NOT NULL\n              AND jsonb_typeof(event_filters) = 'array'\n              AND filter->'app'->>'app' IS NOT NULL\n              AND owner LIKE 'macro|%'\n            ORDER BY owner, 2\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "owner",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "app!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "b1cbb0920875cfb49aecf24503e51c10f128b24fec2d21667b6ef2fc26c5af83"
+}

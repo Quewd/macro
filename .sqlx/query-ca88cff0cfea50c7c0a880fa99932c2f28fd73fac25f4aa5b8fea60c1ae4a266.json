@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            DELETE FROM app_poll_items\n            WHERE owner = $1 AND app = $2\n              AND seen_at < NOW() - make_interval(days => $3)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ca88cff0cfea50c7c0a880fa99932c2f28fd73fac25f4aa5b8fea60c1ae4a266"
+}

@@ -1,0 +1,89 @@
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_uuid::generate_uuid_v7;
+use serde_json::{Value, json};
+
+use super::*;
+
+const USER: &str = "macro|poll@example.com";
+
+async fn routine(pool: &PgPool, owner: &str, enabled: bool, filters: Value) {
+    sqlx::query!(
+        r#"
+        INSERT INTO scheduled_action
+            (id, owner, name, kind, task, enabled, trigger_type, event_filters, event_activated_at)
+        VALUES ($1, $2, 'app poll test', 'Agent', '{}', $3, 'events', $4, NOW())
+        "#,
+        generate_uuid_v7(),
+        owner,
+        enabled,
+        filters,
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+fn item(id: &str, updated_at: Option<&str>) -> PolledItem {
+    PolledItem {
+        id: id.to_owned(),
+        updated_at: updated_at.map(str::to_owned),
+        title: None,
+        raw: json!({ "id": id }),
+    }
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn watched_apps_come_from_enabled_personal_routines(pool: PgPool) {
+    let store = PgAppPollStore::new(pool.clone());
+    routine(&pool, USER, true, json!([{ "events": ["app"], "app": { "app": "linear" } }])).await;
+    routine(&pool, USER, true, json!([
+        { "events": ["app"], "app": { "app": "linear", "kinds": ["created"] } },
+        { "events": ["app"], "app": { "app": "notion" } },
+    ]))
+    .await;
+    routine(&pool, USER, false, json!([{ "events": ["app"], "app": { "app": "stripe" } }])).await;
+    routine(&pool, USER, true, json!([{ "events": ["document.created"] }])).await;
+    routine(
+        &pool,
+        "01234567-89ab-cdef-0123-456789abcdef",
+        true,
+        json!([{ "events": ["app"], "app": { "app": "trello" } }]),
+    )
+    .await;
+
+    let watched: Vec<(String, String)> = store
+        .watched()
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|(owner, app)| (owner.as_ref().to_owned(), app))
+        .collect();
+    assert_eq!(
+        watched,
+        vec![
+            (USER.to_owned(), "linear".to_owned()),
+            (USER.to_owned(), "notion".to_owned()),
+        ]
+    );
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn looks_are_remembered_per_owner_and_app(pool: PgPool) {
+    let store = PgAppPollStore::new(pool);
+    let owner = MacroUserIdStr::parse_from_str(USER).unwrap().into_owned();
+    assert_eq!(store.seen(&owner, "linear").await.unwrap(), None);
+
+    // An empty first look still counts as a look.
+    store.record(&owner, "linear", &[]).await.unwrap();
+    assert_eq!(store.seen(&owner, "linear").await.unwrap(), Some(SeenItems::new()));
+
+    store
+        .record(&owner, "linear", &[item("a", Some("t1")), item("b", None)])
+        .await
+        .unwrap();
+    store.record(&owner, "linear", &[item("a", Some("t2"))]).await.unwrap();
+    let seen = store.seen(&owner, "linear").await.unwrap().unwrap();
+    assert_eq!(seen.get("a"), Some(&Some("t2".to_owned())));
+    assert_eq!(seen.get("b"), Some(&None));
+    assert_eq!(store.seen(&owner, "notion").await.unwrap(), None);
+}

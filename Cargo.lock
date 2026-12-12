@@ -851,6 +851,7 @@ dependencies = [
  "teammates_control",
  "teams",
  "tempfile",
+ "terminal_session_mirror",
  "thiserror 2.0.18",
  "tokio",
  "tokio-retry",

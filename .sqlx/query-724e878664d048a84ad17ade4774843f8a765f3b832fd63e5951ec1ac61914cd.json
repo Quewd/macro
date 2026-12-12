@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO app_poll_items (owner, app, item_id, updated_at)\n            SELECT $1, $2, item.id, item.updated_at\n            FROM UNNEST($3::text[], $4::text[]) AS item(id, updated_at)\n            ON CONFLICT (owner, app, item_id)\n            DO UPDATE SET updated_at = EXCLUDED.updated_at, seen_at = NOW()\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "724e878664d048a84ad17ade4774843f8a765f3b832fd63e5951ec1ac61914cd"
+}
