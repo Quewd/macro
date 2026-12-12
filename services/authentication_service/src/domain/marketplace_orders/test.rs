@@ -232,7 +232,26 @@ fn stored_status_names_round_trip() {
         OrderStatus::InRevision,
         OrderStatus::Complete,
         OrderStatus::Canceled,
+        OrderStatus::Refunded,
     ] {
         assert_eq!(OrderStatus::parse(status.as_str()), Some(status));
+    }
+}
+
+#[test]
+fn only_a_full_refund_or_reversal_of_the_orders_capture_refunds_it() {
+    let capture = "3C679366HH908993F";
+    assert_eq!(capture_refunded(&facts("REFUNDED", 15_000), capture), Some(true));
+    assert_eq!(capture_refunded(&facts("REVERSED", 15_000), capture), Some(true));
+    assert_eq!(capture_refunded(&facts("PARTIALLY_REFUNDED", 15_000), capture), Some(false));
+    assert_eq!(capture_refunded(&facts("COMPLETED", 15_000), capture), Some(false));
+    // Another capture's refund says nothing about this order.
+    assert_eq!(capture_refunded(&facts("REFUNDED", 15_000), "other"), None);
+}
+
+#[test]
+fn a_refunded_order_is_final() {
+    for role in [Role::Buyer, Role::Seller] {
+        assert!(allowed(state(OrderStatus::Refunded), role).is_empty());
     }
 }

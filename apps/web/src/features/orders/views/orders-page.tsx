@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
+import { useSplitLayout } from '@components/app/split-layout/layout';
 import { SplitPanel } from '@components/app/split-panel';
-import { A } from '@solidjs/router';
 import { EmptyStatePanel } from '@ui/components/EmptyStatePanel';
 import { For, Match, Show, Switch } from 'solid-js';
 import {
@@ -11,13 +11,16 @@ import {
   orderPrice,
 } from '../components/order-parts';
 import { type OrderView, sortOrders } from '../core/orders-model';
+import { orderContent } from '../order-navigation';
 import { useOrdersQuery } from '../queries/orders';
 
 function OrderRow(props: { order: OrderView }) {
+  const layout = useSplitLayout();
   return (
-    <A
-      href={`/app/orders/${props.order.id}`}
-      class="flex items-center gap-3 rounded-xl border border-edge-muted bg-panel px-4 py-3 not-touch:hover:bg-hover"
+    <button
+      type="button"
+      onClick={() => layout.openWithSplit(orderContent(props.order.id))}
+      class="flex w-full items-center gap-3 rounded-xl border border-edge-muted bg-panel px-4 py-3 text-left not-touch:hover:bg-hover"
       data-testid="order-row"
     >
       <div class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -33,7 +36,7 @@ function OrderRow(props: { order: OrderView }) {
         {orderPrice(props.order)}
       </span>
       <OrderStatusBadge status={props.order.status} />
-    </A>
+    </button>
   );
 }
 

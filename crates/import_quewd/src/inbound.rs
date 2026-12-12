@@ -63,6 +63,7 @@ where
         .route("/quewd/sync", post(sync_handler::<S, Auth>))
         .route("/quewd/items", get(items_handler::<S, Auth>))
         .route("/quewd/file-url", get(file_url_handler::<S, Auth>))
+        .route("/quewd/order-file-url", get(order_file_url_handler::<S, Auth>))
         .route("/quewd/share/{token}", get(share_handler::<S, Auth>))
         .with_state(state)
 }
@@ -250,6 +251,84 @@ fn direct<'a, S, Auth>(
 ) -> Option<&'a crate::media::MediaSigner> {
     metadata["key"].as_str()?;
     state.media.as_ref()
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OrderFileUrlQuery {
+    pub order_id: uuid::Uuid,
+    pub file_id: String,
+}
+
+/// A fresh signed URL for a file delivered in a marketplace order, for either
+/// party of that order. An imported file is linked by the seller (the
+/// importer), so it is signed by V2 from the R2 key on that link row, or,
+/// without the R2 settings, through the seller's own Quewd connection. Anyone
+/// else, or a file that order never delivered, is a 404.
+#[tracing::instrument(skip_all, fields(order_id = %q.order_id))]
+async fn order_file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+    State(state): State<QuewdRouterState<S, Auth>>,
+    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    Query(q): Query<OrderFileUrlQuery>,
+) -> Response {
+    let caller = user_key(&authorization);
+    let delivered = match sqlx::query_scalar!(
+        r#"SELECT 1::bigint AS "found!" FROM marketplace_order o
+         JOIN marketplace_order_delivery d ON d.order_id = o.id
+         WHERE o.id = $1 AND (o.buyer_user_id = $2 OR o.seller_user_id = $2)
+           AND d.files @> jsonb_build_array(jsonb_build_object('kind', 'quewd_file', 'refId', $3::text))
+         LIMIT 1"#,
+        q.order_id,
+        &caller,
+        &q.file_id,
+    )
+    .fetch_optional(&state.db)
+    .await
+    {
+        Ok(found) => found,
+        Err(error) => {
+            tracing::error!(error = ?error, "order file lookup failed");
+            return Error::Failed.into_response();
+        }
+    };
+    if delivered.is_none() {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    let row = match sqlx::query!(
+        "SELECT stored_for_id, metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND foreign_entity_id = $2 ORDER BY id LIMIT 1",
+        SOURCE,
+        crate::ids::foreign_id("file", &q.file_id),
+    )
+    .fetch_optional(&state.db)
+    .await
+    {
+        Ok(row) => row,
+        Err(error) => {
+            tracing::error!(error = ?error, "order file link lookup failed");
+            return Error::Failed.into_response();
+        }
+    };
+    let Some(row) = row else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    if let Some(media) = direct(&state, &row.metadata) {
+        return match media.sign_row(&row.metadata).await {
+            Some(url) => Json(FileUrlResponse { url }).into_response(),
+            None => Error::NotStored.into_response(),
+        };
+    }
+    // Fallback while R2 is not configured: signed through the importer's
+    // (the seller's) own Quewd connection.
+    let Ok(user) = MacroUserIdStr::parse_from_str(&row.stored_for_id) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user.into_owned()));
+    match reader.signed_url(&q.file_id).await {
+        Ok(url) => Json(FileUrlResponse { url }).into_response(),
+        Err(SourceError::NotConnected) => Error::NotConnected.into_response(),
+        Err(SourceError::RateLimited) => Error::Busy.into_response(),
+        Err(_) => Error::Failed.into_response(),
+    }
 }
 
 /// Most files one share answers with; a bigger folder shows its first ones.

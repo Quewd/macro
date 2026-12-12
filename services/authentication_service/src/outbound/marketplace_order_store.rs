@@ -5,9 +5,10 @@ use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::domain::marketplace_orders::{OrderStatus, Package, Role};
+use crate::domain::marketplace_orders::{Author, OrderStatus, Package};
 use crate::service::marketplace_orders::{
-    Delivery, DeliveryFile, Listing, Message, Order, OrderStore, Revision, Thread,
+    Delivered, Delivery, DeliveryFile, FileKind, Listing, Message, Order, OrderStore, Person,
+    Revision, Thread,
 };
 
 #[cfg(test)]
@@ -22,6 +23,9 @@ pub enum OrderStoreError {
     /// The query failed.
     #[error("marketplace order query failed")]
     Query(#[from] sqlx::Error),
+    /// Granting the buyer access failed.
+    #[error("sharing a delivery with the buyer failed")]
+    Share(#[source] anyhow::Error),
     /// A stored value is not one we write.
     #[error("unexpected stored marketplace value: {0}")]
     Corrupt(&'static str),
@@ -62,6 +66,8 @@ struct OrderRow {
     revisions_allowed: i32,
     revisions_used: i32,
     paypal_order_id: Option<String>,
+    paypal_approve_url: Option<String>,
+    paypal_capture_id: Option<String>,
     due_at: Option<DateTime<Utc>>,
     paid_at: Option<DateTime<Utc>>,
     created_at: DateTime<Utc>,
@@ -92,6 +98,8 @@ impl TryFrom<OrderRow> for Order {
             revisions_allowed: row.revisions_allowed,
             revisions_used: row.revisions_used,
             paypal_order_id: row.paypal_order_id,
+            paypal_approve_url: row.paypal_approve_url,
+            paypal_capture_id: row.paypal_capture_id,
             due_at: row.due_at,
             paid_at: row.paid_at,
             created_at: row.created_at,
@@ -99,18 +107,20 @@ impl TryFrom<OrderRow> for Order {
     }
 }
 
-fn role(value: &str) -> Result<Role, OrderStoreError> {
+fn author(value: &str) -> Result<Author, OrderStoreError> {
     match value {
-        "buyer" => Ok(Role::Buyer),
-        "seller" => Ok(Role::Seller),
+        "buyer" => Ok(Author::Buyer),
+        "seller" => Ok(Author::Seller),
+        "system" => Ok(Author::System),
         _ => Err(OrderStoreError::Corrupt("author_role")),
     }
 }
 
-fn role_name(role: Role) -> &'static str {
-    match role {
-        Role::Buyer => "buyer",
-        Role::Seller => "seller",
+fn author_name(author: Author) -> &'static str {
+    match author {
+        Author::Buyer => "buyer",
+        Author::Seller => "seller",
+        Author::System => "system",
     }
 }
 
@@ -147,21 +157,42 @@ impl OrderStore for PgOrderStore {
         }))
     }
 
-    async fn person(&self, user_id: &str) -> Result<Option<(String, String)>, OrderStoreError> {
+    async fn person(&self, user_id: &str) -> Result<Option<Person>, OrderStoreError> {
         let row = sqlx::query!(
             r#"SELECT u.email AS "email!",
                 COALESCE(
                     NULLIF(TRIM(CONCAT_WS(' ', u."firstName", u."lastName")), ''),
                     NULLIF(TRIM(u.name), ''),
                     u.email
-                ) AS "name!"
+                ) AS "name!",
+                EXISTS (
+                    SELECT 1 FROM macro_user_email_verification v
+                    WHERE v.macro_user_id = u.macro_user_id
+                        AND lower(v.email) = lower(u.email) AND v.is_verified
+                ) AS "email_verified!"
             FROM "User" u
             WHERE u.id = $1"#,
             user_id,
         )
         .fetch_optional(&self.pool)
         .await?;
-        Ok(row.map(|row| (row.email, row.name)))
+        Ok(row.map(|row| Person {
+            email: row.email,
+            name: row.name,
+            email_verified: row.email_verified,
+        }))
+    }
+
+    async fn claim(&self, user_id: &str, email: &str) -> Result<u64, OrderStoreError> {
+        let done = sqlx::query!(
+            r#"UPDATE marketplace_order SET buyer_user_id = $1, updated_at = now()
+            WHERE buyer_user_id IS NULL AND lower(buyer_email) = lower($2)"#,
+            user_id,
+            email,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(done.rows_affected())
     }
 
     async fn insert(&self, order: &Order) -> Result<(), OrderStoreError> {
@@ -198,11 +229,19 @@ impl OrderStore for PgOrderStore {
         Ok(())
     }
 
-    async fn set_paypal_order(&self, id: Uuid, paypal_order_id: &str) -> Result<(), OrderStoreError> {
+    async fn set_paypal_order(
+        &self,
+        id: Uuid,
+        paypal_order_id: &str,
+        approve_url: &str,
+    ) -> Result<(), OrderStoreError> {
         sqlx::query!(
-            "UPDATE marketplace_order SET paypal_order_id = $2, updated_at = now() WHERE id = $1",
+            r#"UPDATE marketplace_order
+            SET paypal_order_id = $2, paypal_approve_url = $3, updated_at = now()
+            WHERE id = $1"#,
             id,
             paypal_order_id,
+            approve_url,
         )
         .execute(&self.pool)
         .await?;
@@ -215,7 +254,7 @@ impl OrderStore for PgOrderStore {
             r#"SELECT id, store_slug, listing_slug, title, package_key, package_title, words,
                 amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
-                paypal_order_id, due_at, paid_at, created_at
+                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at, created_at
             FROM marketplace_order WHERE id = $1"#,
             id,
         )
@@ -231,7 +270,7 @@ impl OrderStore for PgOrderStore {
             r#"SELECT id, store_slug, listing_slug, title, package_key, package_title, words,
                 amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
                 seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
-                paypal_order_id, due_at, paid_at, created_at
+                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at, created_at
             FROM marketplace_order WHERE paypal_order_id = $1"#,
             paypal_order_id,
         )
@@ -239,6 +278,35 @@ impl OrderStore for PgOrderStore {
         .await?
         .map(Order::try_from)
         .transpose()
+    }
+
+    async fn by_capture(&self, capture_id: &str) -> Result<Option<Order>, OrderStoreError> {
+        sqlx::query_as!(
+            OrderRow,
+            r#"SELECT id, store_slug, listing_slug, title, package_key, package_title, words,
+                amount_cents, currency, buyer_user_id, buyer_email, buyer_name, seller_user_id,
+                seller_name, brief, status, delivery_days, revisions_allowed, revisions_used,
+                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at, created_at
+            FROM marketplace_order WHERE paypal_capture_id = $1"#,
+            capture_id,
+        )
+        .fetch_optional(&self.pool)
+        .await?
+        .map(Order::try_from)
+        .transpose()
+    }
+
+    async fn mark_refunded(&self, id: Uuid, now: DateTime<Utc>) -> Result<bool, OrderStoreError> {
+        let done = sqlx::query!(
+            r#"UPDATE marketplace_order
+            SET status = 'refunded', refunded_at = $2, updated_at = $2
+            WHERE id = $1 AND paypal_capture_id IS NOT NULL AND status <> 'refunded'"#,
+            id,
+            now,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(done.rows_affected() == 1)
     }
 
     async fn mark_paid(
@@ -263,11 +331,7 @@ impl OrderStore for PgOrderStore {
         Ok(done.rows_affected() == 1)
     }
 
-    async fn for_person(
-        &self,
-        user_id: &str,
-        email: Option<&str>,
-    ) -> Result<Vec<Order>, OrderStoreError> {
+    async fn for_person(&self, user_id: &str) -> Result<Vec<Order>, OrderStoreError> {
         sqlx::query_as!(
             OrderRow,
             r#"SELECT id AS "id!", store_slug AS "store_slug!", listing_slug AS "listing_slug!",
@@ -276,22 +340,18 @@ impl OrderStore for PgOrderStore {
                 buyer_email, buyer_name AS "buyer_name!", seller_user_id, seller_name AS "seller_name!",
                 brief AS "brief!", status AS "status!", delivery_days AS "delivery_days!",
                 revisions_allowed AS "revisions_allowed!", revisions_used AS "revisions_used!",
-                paypal_order_id, due_at, paid_at, created_at AS "created_at!"
+                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,
+                created_at AS "created_at!"
             FROM (
                 (SELECT * FROM marketplace_order WHERE buyer_user_id = $1
-                    ORDER BY created_at DESC LIMIT $3)
+                    ORDER BY created_at DESC LIMIT $2)
                 UNION
                 (SELECT * FROM marketplace_order WHERE seller_user_id = $1
-                    ORDER BY created_at DESC LIMIT $3)
-                UNION
-                (SELECT * FROM marketplace_order
-                    WHERE buyer_user_id IS NULL AND lower(buyer_email) = lower($2)
-                    ORDER BY created_at DESC LIMIT $3)
+                    ORDER BY created_at DESC LIMIT $2)
             ) mine
             ORDER BY created_at DESC, id DESC
-            LIMIT $3"#,
+            LIMIT $2"#,
             user_id,
-            email,
             LIST_LIMIT,
         )
         .fetch_all(&self.pool)
@@ -314,7 +374,7 @@ impl OrderStore for PgOrderStore {
         .map(|row| {
             Ok(Message {
                 id: row.id,
-                author_role: role(&row.author_role)?,
+                author_role: author(&row.author_role)?,
                 author_name: row.author_name,
                 body: row.body,
                 created_at: row.created_at,
@@ -377,7 +437,7 @@ impl OrderStore for PgOrderStore {
             message.id,
             id,
             author_user_id,
-            role_name(message.author_role),
+            author_name(message.author_role),
             message.author_name,
             message.body,
             message.created_at,
@@ -392,11 +452,32 @@ impl OrderStore for PgOrderStore {
         id: Uuid,
         from: OrderStatus,
         by_user_id: &str,
+        buyer_user_id: &str,
         delivery: &Delivery,
-    ) -> Result<bool, OrderStoreError> {
+    ) -> Result<Delivered, OrderStoreError> {
         let files = serde_json::to_value(&delivery.files)
             .map_err(|_| OrderStoreError::Corrupt("files"))?;
+        let mut documents: Vec<String> = delivery
+            .files
+            .iter()
+            .filter(|file| file.kind == FileKind::Document)
+            .map(|file| file.ref_id.clone())
+            .collect();
+        documents.sort();
+        documents.dedup();
         let mut tx = self.pool.begin().await?;
+        // Only the seller's own live documents are handed over.
+        let owned = sqlx::query_scalar!(
+            r#"SELECT count(*) AS "count!" FROM "Document"
+            WHERE id = ANY($1) AND owner = $2 AND "deletedAt" IS NULL"#,
+            &documents,
+            by_user_id,
+        )
+        .fetch_one(&mut *tx)
+        .await?;
+        if usize::try_from(owned).ok() != Some(documents.len()) {
+            return Ok(Delivered::NotSellersFiles);
+        }
         let moved = sqlx::query!(
             r#"UPDATE marketplace_order
             SET status = 'delivered', delivered_at = $3, updated_at = $3
@@ -408,7 +489,7 @@ impl OrderStore for PgOrderStore {
         .execute(&mut *tx)
         .await?;
         if moved.rows_affected() != 1 {
-            return Ok(false);
+            return Ok(Delivered::StatusChanged);
         }
         sqlx::query!(
             r#"INSERT INTO marketplace_order_delivery
@@ -424,8 +505,25 @@ impl OrderStore for PgOrderStore {
         )
         .execute(&mut *tx)
         .await?;
+        // The buyer may view what was delivered, and only that: written in the
+        // same transaction, so nothing is shared unless the delivery stands.
+        let buyer = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(buyer_user_id)
+            .map_err(|_| OrderStoreError::Corrupt("buyer_user_id"))?;
+        for document in &documents {
+            let entity_id = quewd_uuid::string_to_uuid(document)
+                .map_err(|_| OrderStoreError::Corrupt("document id"))?;
+            entity_access_db_utils::upsert_user_entity_access_bulk(
+                &mut tx,
+                std::slice::from_ref(&buyer),
+                &entity_id,
+                entity_access_db_utils::EntityType::Document,
+                entity_access_db_utils::AccessLevel::View,
+            )
+            .await
+            .map_err(OrderStoreError::Share)?;
+        }
         tx.commit().await?;
-        Ok(true)
+        Ok(Delivered::Done)
     }
 
     async fn request_revision(
@@ -475,7 +573,8 @@ impl OrderStore for PgOrderStore {
             SET status = $3,
                 completed_at = CASE WHEN $3 = 'complete' THEN $4 ELSE completed_at END,
                 updated_at = $4
-            WHERE id = $1 AND status = $2"#,
+            WHERE id = $1 AND status = $2
+                AND ($3 <> 'canceled' OR paypal_capture_id IS NULL)"#,
             id,
             from.as_str(),
             to.as_str(),

@@ -10,9 +10,13 @@ export type OrderStatus =
   | 'delivered'
   | 'in_revision'
   | 'complete'
-  | 'canceled';
+  | 'canceled'
+  | 'refunded';
 
 export type OrderRole = 'buyer' | 'seller';
+
+/** Who wrote a thread message; `system`: a notice from the site itself. */
+export type OrderAuthor = OrderRole | 'system';
 
 export type OrderAction =
   | 'pay'
@@ -48,7 +52,7 @@ export interface OrderView {
 
 export interface OrderMessage {
   id: string;
-  authorRole: OrderRole;
+  authorRole: OrderAuthor;
   authorName: string;
   body: string;
   createdAt: string;
@@ -82,29 +86,19 @@ export interface OrderDetail extends OrderView {
   revisions: OrderRevision[];
 }
 
-/** Extra-word pricing of a package (cents). */
-export interface WordPricingCents {
-  includedWords: number;
-  wordsPerIncrement: number;
-  pricePerIncrementCents: number;
-}
-
-/**
- * The price the server will charge, shown before paying: the base price plus
- * one step per started block of extra words. Mirrors `price_cents` in the
- * auth service's `domain/marketplace_orders.rs`; the server's price is the one
- * charged.
- */
-export function priceCents(
-  basePriceCents: number,
-  words: number,
-  pricing: WordPricingCents | null | undefined
-): number {
-  if (!pricing || pricing.wordsPerIncrement <= 0) return basePriceCents;
-  const extra = Math.max(0, Math.floor(words) - pricing.includedWords);
-  if (extra === 0) return basePriceCents;
-  const steps = Math.ceil(extra / pricing.wordsPerIncrement);
-  return basePriceCents + steps * Math.max(0, pricing.pricePerIncrementCents);
+/** The server's price of a package: the one price checkout shows. */
+export interface OrderQuote {
+  packageTitle: string;
+  amountCents: number;
+  currency: string;
+  deliveryDays: number;
+  revisions: number;
+  /** Extra-word pricing, for the hint under the word count. */
+  wordPricing: {
+    includedWords: number;
+    wordsPerIncrement: number;
+    pricePerIncrementCents: number;
+  } | null;
 }
 
 /** Words in a script, as a buyer would count them. */
@@ -129,7 +123,9 @@ export function formatMoney(
 
 /** Whether the order still waits on someone (shown first in the list). */
 export function isOpen(status: OrderStatus): boolean {
-  return status !== 'complete' && status !== 'canceled';
+  return (
+    status !== 'complete' && status !== 'canceled' && status !== 'refunded'
+  );
 }
 
 /** The list order: open orders first, then newest first. */
@@ -146,4 +142,42 @@ export function sortOrders<T extends Pick<OrderView, 'status' | 'createdAt'>>(
 export function paypalReturn(search: string): 'return' | 'cancel' | null {
   const value = new URLSearchParams(search).get('paypal');
   return value === 'return' || value === 'cancel' ? value : null;
+}
+
+/** Why an order request failed, as an `orders.error_*` message key. */
+export type OrderErrorKey =
+  | 'error_changed'
+  | 'error_notFound'
+  | 'error_invalid'
+  | 'error_paypal'
+  | 'actionFailed';
+
+/**
+ * The message for a failed order request, from the error the auth client
+ * returns (`{ code, message }`, alone or first in a list): a conflict means
+ * the order moved meanwhile, 400 a request the server refused, 502 PayPal.
+ */
+export function orderErrorKey(error: unknown): OrderErrorKey {
+  const first = Array.isArray(error) ? error[0] : error;
+  const code =
+    typeof first === 'object' && first !== null && 'code' in first
+      ? String(first.code)
+      : '';
+  const message =
+    typeof first === 'object' && first !== null && 'message' in first
+      ? String(first.message)
+      : '';
+  if (code === 'CONFLICT') return 'error_changed';
+  if (code === 'NOT_FOUND') return 'error_notFound';
+  if (/status: 400\b/u.test(message)) return 'error_invalid';
+  if (/status: 50[234]\b/u.test(message)) return 'error_paypal';
+  return 'actionFailed';
+}
+
+/** How often to reread an order PayPal has yet to confirm (ms), else off. */
+export function confirmPollMs(
+  status: OrderStatus | undefined,
+  returnedFromPayPal: boolean
+): number | false {
+  return returnedFromPayPal && status === 'awaiting_payment' ? 3_000 : false;
 }

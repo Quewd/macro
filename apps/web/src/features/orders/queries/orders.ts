@@ -3,11 +3,13 @@ import { throwOnErr } from '@core/util/result';
 import { queryClient } from '@queries/client';
 import { fetchWithAuth } from '@service-auth/fetch';
 import { useMutation, useQuery } from '@tanstack/solid-query';
-import type {
-  DeliveryFile,
-  OrderDetail,
-  OrderStatus,
-  OrderView,
+import {
+  confirmPollMs,
+  type DeliveryFile,
+  type OrderDetail,
+  type OrderQuote,
+  type OrderStatus,
+  type OrderView,
 } from '../core/orders-model';
 import { orderKeys } from './keys';
 
@@ -31,7 +33,26 @@ export interface CheckoutArgs {
   returnUrl: string;
 }
 
+/** The package and script length to price. */
+export interface QuoteArgs {
+  storeSlug: string;
+  listingSlug: string;
+  packageKey: string;
+  words: number | null;
+}
+
 export const ordersApi = {
+  quote: (args: QuoteArgs) => {
+    const search = new URLSearchParams({
+      storeSlug: args.storeSlug,
+      listingSlug: args.listingSlug,
+      packageKey: args.packageKey,
+    });
+    if (args.words !== null) search.set('words', String(args.words));
+    return fetchWithAuth<OrderQuote>(
+      `${AUTH_HOST}/user/orders/quote?${search.toString()}`
+    );
+  },
   list: () =>
     fetchWithAuth<{ orders: OrderView[] }>(`${AUTH_HOST}/user/orders`),
   get: (id: string) =>
@@ -89,8 +110,32 @@ export function useOrdersQuery() {
   return useQuery(ordersListQueryOptions);
 }
 
-export function useOrderQuery(id: () => string) {
-  return useQuery(() => orderQueryOptions(id()));
+/**
+ * One order. `confirming`: the buyer is back from PayPal, so an order still
+ * awaiting payment is reread until PayPal's confirmation lands.
+ */
+export function useOrderQuery(id: () => string, confirming?: () => boolean) {
+  return useQuery(() => ({
+    ...orderQueryOptions(id()),
+    refetchInterval: (query: { state: { data?: OrderDetail } }) =>
+      confirmPollMs(query.state.data?.status, confirming?.() ?? false),
+  }));
+}
+
+/** The server's price for a package (`null` args: nothing picked yet). */
+export function useQuoteQuery(args: () => QuoteArgs | null) {
+  return useQuery(() => {
+    const current = args();
+    return {
+      queryKey: orderKeys.quote(
+        current ?? { storeSlug: '', listingSlug: '', packageKey: '', words: null }
+      ).queryKey,
+      queryFn: () => throwOnErr(() => ordersApi.quote(current as QuoteArgs)),
+      enabled: current !== null,
+      throwOnError: false,
+      placeholderData: (previous: OrderQuote | undefined) => previous,
+    };
+  });
 }
 
 /** Store a fresh order view and drop the list so it refetches. */

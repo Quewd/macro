@@ -90,6 +90,7 @@ fn router_with_auth(state: ApiContext) -> Router<ApiContext> {
         .route("/paypal/cancel", post(paypal::cancel))
         .route("/paypal/seats", post(paypal::seats))
         .route("/orders", get(orders::list).post(orders::checkout))
+        .route("/orders/quote", get(orders::quote))
         .route("/orders/{id}", get(orders::get))
         .route("/orders/{id}/pay", post(orders::pay))
         .route("/orders/{id}/resume", post(orders::resume))

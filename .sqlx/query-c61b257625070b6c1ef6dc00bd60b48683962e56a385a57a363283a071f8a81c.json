@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order SET buyer_user_id = $1, updated_at = now()\n            WHERE buyer_user_id IS NULL AND lower(buyer_email) = lower($2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c61b257625070b6c1ef6dc00bd60b48683962e56a385a57a363283a071f8a81c"
+}

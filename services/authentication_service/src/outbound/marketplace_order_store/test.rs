@@ -71,6 +71,8 @@ fn order(id: u128) -> Order {
         revisions_allowed: 1,
         revisions_used: 0,
         paypal_order_id: None,
+        paypal_approve_url: None,
+        paypal_capture_id: None,
         due_at: None,
         paid_at: None,
         created_at: now(),
@@ -100,7 +102,7 @@ async fn an_order_is_marked_paid_once(pool: PgPool) {
     account(&pool, SELLER, 2).await;
     let store = PgOrderStore::new(pool.clone());
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(Uuid::from_u128(10), "PP1").await.unwrap();
+    store.set_paypal_order(Uuid::from_u128(10), "PP1", "https://pay.example/PP1").await.unwrap();
     assert!(store.mark_paid(Uuid::from_u128(10), "CAP1", now()).await.unwrap());
     assert!(!store.mark_paid(Uuid::from_u128(10), "CAP2", now()).await.unwrap());
     let read = store.by_paypal_order("PP1").await.unwrap().unwrap();
@@ -123,7 +125,7 @@ async fn a_capture_wins_over_a_cancel_that_raced_it(pool: PgPool) {
     account(&pool, SELLER, 2).await;
     let store = PgOrderStore::new(pool.clone());
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(Uuid::from_u128(10), "PP1").await.unwrap();
+    store.set_paypal_order(Uuid::from_u128(10), "PP1", "https://pay.example/PP1").await.unwrap();
     assert!(
         store
             .set_status(Uuid::from_u128(10), OrderStatus::AwaitingPayment, OrderStatus::Canceled, now())
@@ -154,10 +156,11 @@ async fn the_database_refuses_a_paid_status_without_a_capture(pool: PgPool) {
 async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
     account(&pool, BUYER, 1).await;
     account(&pool, SELLER, 2).await;
+    document(&pool, DOC, SELLER).await;
     let store = PgOrderStore::new(pool);
     let id = Uuid::from_u128(10);
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(id, "PP1").await.unwrap();
+    store.set_paypal_order(id, "PP1", "https://pay.example/PP1").await.unwrap();
     store.mark_paid(id, "CAP1", now()).await.unwrap();
 
     let delivery = Delivery {
@@ -166,18 +169,24 @@ async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
         message: "first".into(),
         files: vec![DeliveryFile {
             kind: FileKind::Document,
-            ref_id: "doc-1".into(),
+            ref_id: DOC.into(),
             name: "cut.mp4".into(),
             linked: false,
         }],
         created_at: now(),
     };
-    assert!(store.deliver(id, OrderStatus::InProgress, SELLER, &delivery).await.unwrap());
+    assert_eq!(
+        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery).await.unwrap(),
+        Delivered::Done
+    );
     // A stale second delivery from the old status writes nothing.
     let mut again = delivery.clone();
     again.id = Uuid::from_u128(21);
     again.sequence = 2;
-    assert!(!store.deliver(id, OrderStatus::InProgress, SELLER, &again).await.unwrap());
+    assert_eq!(
+        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &again).await.unwrap(),
+        Delivered::StatusChanged
+    );
 
     let revision = Revision {
         id: Uuid::from_u128(30),
@@ -196,7 +205,7 @@ async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
             BUYER,
             &Message {
                 id: Uuid::from_u128(40),
-                author_role: Role::Buyer,
+                author_role: Author::Buyer,
                 author_name: "buyer".into(),
                 body: "hi".into(),
                 created_at: now(),
@@ -207,36 +216,181 @@ async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
 
     let thread = store.thread(id).await.unwrap();
     assert_eq!(thread.deliveries.len(), 1);
-    assert_eq!(thread.deliveries[0].files[0].ref_id, "doc-1");
+    assert_eq!(thread.deliveries[0].files[0].ref_id, DOC);
     assert_eq!(thread.revisions.len(), 1);
-    assert_eq!(thread.messages[0].author_role, Role::Buyer);
+    assert_eq!(thread.messages[0].author_role, Author::Buyer);
     let order = store.order(id).await.unwrap().unwrap();
     assert_eq!(order.status, OrderStatus::InRevision);
     assert_eq!(order.revisions_used, 1);
 
-    assert_eq!(store.for_person(BUYER, Some("buyer@example.com")).await.unwrap().len(), 1);
-    assert_eq!(store.for_person(SELLER, None).await.unwrap().len(), 1);
-    assert_eq!(store.person(BUYER).await.unwrap().unwrap().0, "buyer@example.com");
+    assert_eq!(store.for_person(BUYER).await.unwrap().len(), 1);
+    assert_eq!(store.for_person(SELLER).await.unwrap().len(), 1);
+    assert_eq!(store.person(BUYER).await.unwrap().unwrap().email, "buyer@example.com");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn an_imported_order_without_an_account_is_found_by_email(pool: PgPool) {
-    account(&pool, BUYER, 1).await;
-    account(&pool, SELLER, 2).await;
+async fn imported(pool: &PgPool, id: u128, email: &str) {
     sqlx::query!(
         r#"INSERT INTO marketplace_order (id, store_slug, listing_slug, title, package_key, package_title,
             amount_cents, currency, buyer_email, buyer_name, seller_user_id, seller_name, status, legacy_id)
         VALUES ($1, 'reelroom', 'spokesperson', 'Spokesperson', 'tier-1', 'Basic', 15000, 'USD',
-            'Buyer@Example.com', 'Buyer', $2, 'Seller', 'complete', 'old-1')"#,
-        Uuid::from_u128(50),
+            $2, 'Buyer', $3, 'Seller', 'complete', $4)"#,
+        Uuid::from_u128(id),
+        email,
         SELLER,
+        format!("old-{id}"),
     )
-    .execute(&pool)
+    .execute(pool)
     .await
     .unwrap();
-    let store = PgOrderStore::new(pool);
-    let mine = store.for_person(BUYER, Some("buyer@example.com")).await.unwrap();
+}
+
+async fn verify(pool: &PgPool, n: u128, email: &str) {
+    sqlx::query!(
+        "INSERT INTO macro_user_email_verification (macro_user_id, email, is_verified) VALUES ($1, $2, true)",
+        Uuid::from_u128(n),
+        email,
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+async fn document(pool: &PgPool, id: &str, owner: &str) {
+    sqlx::query!(
+        r#"INSERT INTO "Document" (id, name, owner) VALUES ($1, 'cut', $2)"#,
+        id,
+        owner,
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+const DOC: &str = "0193b6f2-0000-7000-8000-000000000001";
+const OTHER_DOC: &str = "0193b6f2-0000-7000-8000-000000000002";
+
+/// An imported order is listed for nobody until a verified account claims
+/// it; the claim goes by email, case-insensitively, once.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn an_imported_order_is_claimed_by_email(pool: PgPool) {
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    imported(&pool, 50, "Buyer@Example.com").await;
+    let store = PgOrderStore::new(pool.clone());
+    assert!(store.for_person(BUYER).await.unwrap().is_empty());
+    assert!(!store.person(BUYER).await.unwrap().unwrap().email_verified);
+    verify(&pool, 1, "buyer@example.com").await;
+    assert!(store.person(BUYER).await.unwrap().unwrap().email_verified);
+    assert_eq!(store.claim(BUYER, "buyer@example.com").await.unwrap(), 1);
+    assert_eq!(store.claim(BUYER, "buyer@example.com").await.unwrap(), 0);
+    let mine = store.for_person(BUYER).await.unwrap();
     assert_eq!(mine.len(), 1);
     assert_eq!(mine[0].status, OrderStatus::Complete);
-    assert!(store.for_person("macro|x@example.com", Some("x@example.com")).await.unwrap().is_empty());
+}
+
+/// A deleted buyer's orders never pass to whoever registers the same email
+/// next: deleting the account clears the order's email too.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_deleted_buyers_orders_are_detached_from_the_email(pool: PgPool) {
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    imported(&pool, 50, "buyer@example.com").await;
+    let store = PgOrderStore::new(pool.clone());
+    assert_eq!(store.claim(BUYER, "buyer@example.com").await.unwrap(), 1);
+    sqlx::query!(r#"DELETE FROM "User" WHERE id = $1"#, BUYER)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let email = sqlx::query_scalar!(
+        "SELECT buyer_email FROM marketplace_order WHERE id = $1",
+        Uuid::from_u128(50)
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(email, None);
+    let next = "macro|buyer2@example.com";
+    account(&pool, next, 3).await;
+    assert_eq!(store.claim(next, "buyer@example.com").await.unwrap(), 0);
+}
+
+/// A delivery hands over only the seller's own documents, and the buyer can
+/// view them only once the delivery is stored.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_delivery_shares_only_the_sellers_documents_with_the_buyer(pool: PgPool) {
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    document(&pool, DOC, SELLER).await;
+    document(&pool, OTHER_DOC, BUYER).await;
+    let store = PgOrderStore::new(pool.clone());
+    let id = Uuid::from_u128(10);
+    store.insert(&order(10)).await.unwrap();
+    store.set_paypal_order(id, "PP1", "https://pay.example/PP1").await.unwrap();
+    store.mark_paid(id, "CAP1", now()).await.unwrap();
+    let delivery = |doc: &str| Delivery {
+        id: Uuid::now_v7(),
+        sequence: 1,
+        message: String::new(),
+        files: vec![DeliveryFile {
+            kind: FileKind::Document,
+            ref_id: doc.into(),
+            name: "cut.mp4".into(),
+            linked: false,
+        }],
+        created_at: now(),
+    };
+    let grants = || async {
+        sqlx::query_scalar!(
+            "SELECT count(*) AS \"count!\" FROM entity_access WHERE source_id = $1 AND entity_type = 'document'",
+            BUYER
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap()
+    };
+    assert_eq!(
+        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery(OTHER_DOC)).await.unwrap(),
+        Delivered::NotSellersFiles
+    );
+    assert_eq!(grants().await, 0);
+    assert!(store.thread(id).await.unwrap().deliveries.is_empty());
+    assert_eq!(
+        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery(DOC)).await.unwrap(),
+        Delivered::Done
+    );
+    let level = sqlx::query_scalar!(
+        r#"SELECT access_level::text AS "level!" FROM entity_access
+        WHERE source_id = $1 AND entity_id = $2::text::uuid AND entity_type = 'document'"#,
+        BUYER,
+        DOC,
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(level, "view");
+}
+
+/// A paid order is never cancelled, and only a paid order is refunded, once.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_paid_order_refunds_once_and_never_cancels(pool: PgPool) {
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    let store = PgOrderStore::new(pool.clone());
+    let id = Uuid::from_u128(10);
+    store.insert(&order(10)).await.unwrap();
+    store.set_paypal_order(id, "PP1", "https://pay.example/PP1").await.unwrap();
+    assert!(!store.mark_refunded(id, now()).await.unwrap());
+    assert!(store.mark_paid(id, "CAP1", now()).await.unwrap());
+    let read = store.by_capture("CAP1").await.unwrap().unwrap();
+    assert_eq!(read.paypal_approve_url.as_deref(), Some("https://pay.example/PP1"));
+    // No cancel is written over a captured payment.
+    assert!(
+        !store
+            .set_status(id, OrderStatus::InProgress, OrderStatus::Canceled, now())
+            .await
+            .unwrap()
+    );
+    assert!(store.mark_refunded(id, now()).await.unwrap());
+    assert!(!store.mark_refunded(id, now()).await.unwrap());
+    assert_eq!(store.order(id).await.unwrap().unwrap().status, OrderStatus::Refunded);
 }

@@ -15,32 +15,42 @@ use uuid::Uuid;
 use crate::api::context::{ApiContext, AuthorizationService, MarketplaceOrdersType};
 use crate::domain::marketplace_orders::{Action, OrderStatus, StepRefused};
 use crate::service::marketplace_orders::{
-    CheckoutRequest, CheckoutStarted, DeliveryFile, OrderDetail, OrderError, OrderView,
+    CheckoutRequest, CheckoutStarted, DeliveryFile, OrderDetail, OrderError, OrderView, Quote,
 };
 
 #[cfg(test)]
 mod test;
 
-/// The web app's public origins PayPal may send a buyer back to, besides the
-/// origins sign-in already allows.
+/// The web app's public origins PayPal may send a buyer back to.
 const WEB_HOSTS: [&str; 3] = ["quewd.com", "www.quewd.com", "app.quewd.com"];
 
 /// The origin of `url` when it is one of this app's web pages PayPal can
-/// return a browser to (http(s) only: not the desktop app's own schemes).
+/// return a browser to: https on the app's public hosts, and on a local
+/// stack also its own frontend origin and localhost. Nothing else (not the
+/// desktop app's schemes, not the hosts sign-in keeps for older builds).
 pub(crate) fn web_origin(url: &str) -> Option<String> {
-    let parsed = url::Url::parse(url).ok()?;
-    let web = match parsed.scheme() {
-        "https" => {
-            parsed
-                .host_str()
-                .is_some_and(|host| WEB_HOSTS.contains(&host))
-                || super::paypal::allowed_return_url(url)
-        }
-        "http" => super::paypal::allowed_return_url(url),
-        _ => false,
+    let local = match quewd_env::Environment::new_or_prod() {
+        quewd_env::Environment::Local => Some(crate::api::utils::default_redirect_url()),
+        _ => None,
     };
-    (web && parsed.username().is_empty() && parsed.password().is_none())
-        .then(|| parsed.origin().ascii_serialization())
+    web_origin_in(url, local.as_ref())
+}
+
+/// [`web_origin`] with the local frontend origin (`None` off a local stack).
+fn web_origin_in(url: &str, local: Option<&url::Url>) -> Option<String> {
+    let parsed = url::Url::parse(url).ok()?;
+    if !parsed.username().is_empty() || parsed.password().is_some() {
+        return None;
+    }
+    let host = parsed.host_str()?;
+    let web = match parsed.scheme() {
+        "https" => WEB_HOSTS.contains(&host),
+        _ => false,
+    } || local.is_some_and(|local| {
+        local.origin() == parsed.origin()
+            || (matches!(parsed.scheme(), "http" | "https") && host == "localhost")
+    });
+    web.then(|| parsed.origin().ascii_serialization())
 }
 
 impl IntoResponse for OrderError {
@@ -103,6 +113,17 @@ pub(crate) async fn checkout(
         )
         .await?;
     Ok(Json(started))
+}
+
+/// What a package costs, priced by the server (the checkout page shows this,
+/// never a price of its own).
+#[tracing::instrument(skip_all)]
+pub(crate) async fn quote(
+    State(ctx): State<ApiContext>,
+    _user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    axum::extract::Query(request): axum::extract::Query<CheckoutRequest>,
+) -> Result<Json<Quote>, OrderError> {
+    Ok(Json(orders(&ctx)?.quote(&request).await?))
 }
 
 /// The caller's orders as buyer and seller.

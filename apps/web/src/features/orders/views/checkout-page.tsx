@@ -7,17 +7,18 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
 import { getWebOrigin } from '@core/util/webOrigin';
 import { Button } from '@ui/components/Button';
-import { Tabs } from '@ui/components/Tabs';
+import { RadioGroup } from '@ui/components/RadioGroup';
 import { TextField } from '@ui/components/TextField';
-import { createMemo, createResource, createSignal, Show } from 'solid-js';
+import { createMemo, createResource, createSignal, For, Show } from 'solid-js';
 import { money } from '../components/order-parts';
-import { priceCents } from '../core/orders-model';
-import { useCheckoutMutation } from '../queries/orders';
+import { type OrderErrorKey, orderErrorKey } from '../core/orders-model';
+import { useCheckoutMutation, useQuoteQuery } from '../queries/orders';
 
 /**
  * /app/checkout/:store/:listing: pick a package, size the script, write the
- * brief, then pay on PayPal. The total shown mirrors the server's price; the
- * server prices the order itself.
+ * brief, then pay on PayPal. The listing's copy (titles, word steps) comes
+ * from the public listing data; every price shown is the server's quote, the
+ * same price checkout charges.
  */
 export function CheckoutPage(props: {
   store: string;
@@ -41,20 +42,25 @@ export function CheckoutPage(props: {
   const [typedWords, setWords] = createSignal<number | null>(props.words);
   const words = () => typedWords() ?? pack()?.wordPricing?.includedWords ?? 0;
   const [brief, setBrief] = createSignal('');
-  const [failed, setFailed] = createSignal(false);
+  const [failed, setFailed] = createSignal<OrderErrorKey | null>(null);
   const checkout = useCheckoutMutation();
   const wordsUsed = () => (pack()?.wordPricing ? words() : null);
-  const total = () => {
+  const quote = useQuoteQuery(() => {
     const current = pack();
     return current
-      ? priceCents(current.priceCents, words(), current.wordPricing)
-      : 0;
-  };
-  const currency = () => listing()?.currency ?? 'USD';
+      ? {
+          storeSlug: props.store,
+          listingSlug: props.listing,
+          packageKey: current.key,
+          words: wordsUsed(),
+        }
+      : null;
+  });
+  const currency = () => quote.data?.currency ?? listing()?.currency ?? 'USD';
   const startCheckout = async () => {
     const current = pack();
     if (!current) return;
-    setFailed(false);
+    setFailed(null);
     const result = await catchToResult(() =>
       checkout.mutateAsync({
         storeSlug: props.store,
@@ -66,7 +72,7 @@ export function CheckoutPage(props: {
       })
     );
     if (result.isErr()) {
-      setFailed(true);
+      setFailed(orderErrorKey(result.error));
       return;
     }
     // PayPal's page; it returns to /app/orders/<id>?paypal=return.
@@ -103,25 +109,33 @@ export function CheckoutPage(props: {
                   </span>
                   <span class="text-ink-muted text-xs">
                     {t('orders.checkout_delivery', {
-                      days: pack()?.deliveryDays ?? 0,
+                      days: quote.data?.deliveryDays ?? pack()?.deliveryDays ?? 0,
                     })}
                   </span>
                 </div>
                 <Show when={(listing()?.packages.length ?? 0) > 1}>
-                  <Tabs
-                    aria-label={t('orders.checkout_package')}
-                    fullWidth
-                    touch="segmented"
-                    options={(listing()?.packages ?? []).map((entry) => ({
-                      value: entry.key,
-                      label: entry.title.split(' — ')[0] ?? entry.title,
-                    }))}
+                  <RadioGroup
                     value={pack()?.key ?? ''}
                     onChange={setSelected}
-                  />
+                    aria-label={t('orders.checkout_package')}
+                    class="gap-2 text-ink text-sm"
+                    data-testid="checkout-packages"
+                  >
+                    <For each={listing()?.packages ?? []}>
+                      {(entry) => (
+                        <RadioGroup.Item
+                          value={entry.key}
+                          class="rounded-lg border border-edge-muted px-3 py-2.5"
+                        >
+                          <RadioGroup.ItemControl />
+                          <RadioGroup.ItemLabel>{entry.title}</RadioGroup.ItemLabel>
+                        </RadioGroup.Item>
+                      )}
+                    </For>
+                  </RadioGroup>
                 </Show>
                 <Show when={pack()?.wordPricing}>
-                  {(pricing) => (
+                  {(_pricing) => (
                     <TextField
                       value={String(words())}
                       onChange={(value) =>
@@ -137,16 +151,20 @@ export function CheckoutPage(props: {
                         min={0}
                         data-testid="checkout-words"
                       />
-                      <TextField.Description>
-                        {t('orders.checkout_wordsHint', {
-                          included: pricing().includedWords,
-                          step: pricing().wordsPerIncrement,
-                          price: money(
-                            pricing().pricePerIncrementCents,
-                            currency()
-                          ),
-                        })}
-                      </TextField.Description>
+                      <Show when={quote.data?.wordPricing}>
+                        {(priced) => (
+                          <TextField.Description>
+                            {t('orders.checkout_wordsHint', {
+                              included: priced().includedWords,
+                              step: priced().wordsPerIncrement,
+                              price: money(
+                                priced().pricePerIncrementCents,
+                                currency()
+                              ),
+                            })}
+                          </TextField.Description>
+                        )}
+                      </Show>
                     </TextField>
                   )}
                 </Show>
@@ -169,14 +187,26 @@ export function CheckoutPage(props: {
                     class="font-semibold text-ink text-xl tabular-nums"
                     data-testid="checkout-total"
                   >
-                    {money(total(), currency())}
+                    <Show
+                      when={quote.data}
+                      fallback={
+                        <Show
+                          when={quote.isPending}
+                          fallback={t('orders.checkout_priceUnavailable')}
+                        >
+                          <span class="skeleton-shimmer inline-block h-6 w-20 rounded bg-skeleton" />
+                        </Show>
+                      }
+                    >
+                      {(priced) => money(priced().amountCents, priced().currency)}
+                    </Show>
                   </span>
                 </div>
                 <Button
                   variant="accent"
                   size="lg"
                   fullWidth
-                  disabled={checkout.isPending}
+                  disabled={checkout.isPending || !quote.data}
                   onClick={() =>
                     fireAndForget(startCheckout(), 'orders.checkout')
                   }
@@ -187,9 +217,13 @@ export function CheckoutPage(props: {
                     : t('orders.checkout_pay')}
                 </Button>
                 <Show when={failed()}>
-                  <p class="text-danger text-sm" role="alert">
-                    {t('orders.checkout_failed')}
-                  </p>
+                  {(key) => (
+                    <p class="text-danger text-sm" role="alert">
+                      {key() === 'actionFailed'
+                        ? t('orders.checkout_failed')
+                        : t(`orders.${key()}`)}
+                    </p>
+                  )}
                 </Show>
                 <p class="text-ink-muted text-xs">
                   {t('orders.checkout_note')}

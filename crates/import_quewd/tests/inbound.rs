@@ -64,7 +64,7 @@ async fn app(connected: bool, r2: bool) -> (Router, sqlx::PgPool) {
     let db = sqlx::PgPool::connect(&url).await.unwrap();
     let mut fake = FakeConnectors::new().with_overlay("quewd", "https://quewd.com/mcp");
     if connected {
-        for who in ["ann", "bob"] {
+        for who in ["ann", "bob", "fay"] {
             let user = MacroUserIdStr::parse_from_str(&uid(who))
                 .unwrap()
                 .into_owned();
@@ -236,29 +236,30 @@ async fn file_url_signs_without_a_quewd_connection() {
 
 /// Without the R2 settings nothing breaks: file-url goes through quewd.com
 /// as before (owner check first; the fake answers text, so a made call is a 502).
+/// Its own person, so the R2 test's link for Bob can't race it.
 #[tokio::test]
 async fn without_r2_file_url_falls_back_to_quewd() {
     let (router, db) = app(true, false).await;
-    clear(&db, &[uid("ann"), uid("bob")]).await;
+    clear(&db, &[uid("fay")]).await;
     link(
         &db,
-        "bob",
+        "fay",
         "file",
-        "bobs-file",
+        "fays-file",
         r#"{"name":"x.mp4","bucket":"media","key":"org/clips/x.mp4"}"#,
     )
     .await;
-    let url = "/quewd/file-url?fileId=bobs-file";
+    let url = "/quewd/file-url?fileId=fays-file";
     assert_eq!(
-        get(&router, url, Some("ann")).await.0,
+        get(&router, url, Some("carol")).await.0,
         StatusCode::BAD_REQUEST
     );
     assert_eq!(
-        get(&router, url, Some("bob")).await.0,
+        get(&router, url, Some("fay")).await.0,
         StatusCode::BAD_GATEWAY
     );
     let (router, _) = app(false, false).await;
-    assert_eq!(get(&router, url, Some("bob")).await.0, StatusCode::CONFLICT);
+    assert_eq!(get(&router, url, Some("fay")).await.0, StatusCode::CONFLICT);
 }
 
 async fn share(db: &sqlx::PgPool, token: &str, files: &[&str], expired: bool) {
@@ -340,4 +341,51 @@ async fn without_r2_share_links_fall_back_to_quewd() {
         get(&router, "/quewd/share/tok-fallback", None).await.0,
         StatusCode::NOT_FOUND
     );
+}
+
+async fn person(db: &sqlx::PgPool, who: &str, n: u128) {
+    let id = uuid::Uuid::from_u128(0x5eed_0000 + n);
+    let email = format!("{who}@example.com");
+    sqlx::query!(
+        "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING",
+        id, id.to_string(), &email, format!("cus_{id}"),
+    ).execute(db).await.unwrap();
+    sqlx::query!(
+        r#"INSERT INTO "User" (id, email, macro_user_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING"#,
+        uid(who), &email, id,
+    ).execute(db).await.unwrap();
+}
+
+/// A file delivered in an order opens for its buyer and seller only, signed
+/// by V2 from the R2 key on the seller's (the importer's) link row; a file
+/// the order never delivered, or anyone else, is a 404. Own people, so other
+/// tests' link cleanup can't race it.
+#[tokio::test]
+async fn order_files_open_for_the_orders_parties_only() {
+    let (router, db) = app(true, true).await;
+    person(&db, "dan", 1).await;
+    person(&db, "eve", 2).await;
+    clear(&db, &[uid("dan"), uid("eve")]).await;
+    link(&db, "eve", "file", "order-cut", r#"{"name":"cut.mp4","bucket":"media","key":"orders/cut.mp4"}"#).await;
+    let order = uuid::Uuid::from_u128(0x0de0_0001);
+    sqlx::query!("DELETE FROM marketplace_order WHERE id = $1", order).execute(&db).await.unwrap();
+    sqlx::query!(
+        "INSERT INTO marketplace_order (id, store_slug, listing_slug, title, package_key, package_title, amount_cents, currency, buyer_user_id, buyer_name, seller_user_id, seller_name, status, legacy_id) VALUES ($1, 'reelroom', 'spot', 'Spot', 'tier-1', 'Basic', 100, 'USD', $2, 'Dan', $3, 'Eve', 'delivered', 'inbound-test-1')",
+        order, uid("dan"), uid("eve"),
+    ).execute(&db).await.unwrap();
+    sqlx::query!(
+        r#"INSERT INTO marketplace_order_delivery (id, order_id, sequence, files) VALUES ($1, $2, 1, '[{"kind":"quewd_file","refId":"order-cut","name":"cut.mp4","linked":true}]')"#,
+        uuid::Uuid::from_u128(0x0de0_0002), order,
+    ).execute(&db).await.unwrap();
+
+    let url = |file: &str| format!("/quewd/order-file-url?orderId={order}&fileId={file}");
+    assert_eq!(get(&router, &url("order-cut"), None).await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(get(&router, &url("order-cut"), Some("carol")).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(get(&router, &url("other-file"), Some("dan")).await.0, StatusCode::NOT_FOUND);
+    // Dan (buyer) never linked it; both parties get a V2-signed URL.
+    for who in ["dan", "eve"] {
+        let (status, body) = get(&router, &url("order-cut"), Some(who)).await;
+        assert_eq!(status, StatusCode::OK, "{who}");
+        assert!(body["url"].as_str().unwrap().starts_with("http://127.0.0.1:9/media/orders/cut.mp4?"), "{who}");
+    }
 }

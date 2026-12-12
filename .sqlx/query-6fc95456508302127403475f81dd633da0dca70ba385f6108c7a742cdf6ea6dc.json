@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT 1::bigint AS \"found!\" FROM marketplace_order o\n         JOIN marketplace_order_delivery d ON d.order_id = o.id\n         WHERE o.id = $1 AND (o.buyer_user_id = $2 OR o.seller_user_id = $2)\n           AND d.files @> jsonb_build_array(jsonb_build_object('kind', 'quewd_file', 'refId', $3::text))\n         LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "found!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6fc95456508302127403475f81dd633da0dca70ba385f6108c7a742cdf6ea6dc"
+}

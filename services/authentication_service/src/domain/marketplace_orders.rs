@@ -16,11 +16,13 @@
 //! | in_revision       | deliver           | seller | delivered         |
 //! | delivered         | request revision  | buyer  | in_revision       |
 //! | delivered         | accept            | buyer  | complete          |
+//! | any paid status   | refund (PayPal)   | PayPal | refunded          |
 //!
 //! Always true: an order is past `awaiting_payment` only through a verified
 //! completed capture of exactly its amount (or the one-time import of an order
 //! the old site already took payment for); revisions used never exceed the
-//! package's allowance; `complete` and `canceled` are final.
+//! package's allowance; `canceled` and `refunded` are final, and `complete`
+//! leaves only through a refund.
 
 use serde::{Deserialize, Serialize};
 
@@ -43,6 +45,8 @@ pub enum OrderStatus {
     Complete,
     /// Cancelled before payment. Final.
     Canceled,
+    /// PayPal returned the buyer's money. Final.
+    Refunded,
 }
 
 impl OrderStatus {
@@ -55,6 +59,7 @@ impl OrderStatus {
             Self::InRevision => "in_revision",
             Self::Complete => "complete",
             Self::Canceled => "canceled",
+            Self::Refunded => "refunded",
         }
     }
 
@@ -67,6 +72,7 @@ impl OrderStatus {
             "in_revision" => Self::InRevision,
             "complete" => Self::Complete,
             "canceled" => Self::Canceled,
+            "refunded" => Self::Refunded,
             _ => return None,
         })
     }
@@ -80,6 +86,27 @@ pub enum Role {
     Buyer,
     /// Sells the listing.
     Seller,
+}
+
+/// Who wrote a message in an order's thread.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Author {
+    /// The buyer.
+    Buyer,
+    /// The seller.
+    Seller,
+    /// The site itself (a notice, e.g. from the old site's order history).
+    System,
+}
+
+impl From<Role> for Author {
+    fn from(role: Role) -> Self {
+        match role {
+            Role::Buyer => Self::Buyer,
+            Role::Seller => Self::Seller,
+        }
+    }
 }
 
 /// A step a party asks for.
@@ -140,7 +167,7 @@ pub fn step(state: OrderState, role: Role, action: Action) -> Result<OrderStatus
     };
     match action {
         A::Message => match state.status {
-            S::Canceled => Err(StepRefused::WrongStatus),
+            S::Canceled | S::Refunded => Err(StepRefused::WrongStatus),
             status => Ok(status),
         },
         A::Pay => {
@@ -415,6 +442,17 @@ pub fn paid_capture<'f>(
         return Err(NotPaid::WrongAmount);
     }
     Ok(completed)
+}
+
+/// Whether PayPal returned the money of capture `capture_id`: the capture is
+/// fully refunded or reversed. `None` when the order has no such capture.
+/// A partial refund leaves the order as it is.
+pub fn capture_refunded(facts: &PayPalOrderFacts, capture_id: &str) -> Option<bool> {
+    facts
+        .captures
+        .iter()
+        .find(|capture| capture.id == capture_id)
+        .map(|capture| matches!(capture.status.as_str(), "REFUNDED" | "REVERSED"))
 }
 
 /// The old site's workflow state as a V2 status (one-time import).

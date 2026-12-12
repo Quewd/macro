@@ -170,6 +170,10 @@ const NAV_BACK_ONLY: Readonly<Record<string, string>> = {
   // Routines sit in the Quew workspace; a routine goes Back to the list.
   routines: 'agents',
   routine: 'routines',
+  // An order goes Back to the order list; checkout to Explore, where
+  // listings are found.
+  order: 'orders',
+  checkout: 'explore',
 };
 
 /** Where Back goes from a page with nothing behind it. */

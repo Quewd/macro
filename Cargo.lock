@@ -2508,6 +2508,7 @@ dependencies = [
  "email_db_client",
  "email_validator",
  "entity_access",
+ "entity_access_db_utils",
  "entity_registry",
  "favorites",
  "feature_flags",

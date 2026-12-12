@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id AS \"id!\", store_slug AS \"store_slug!\", listing_slug AS \"listing_slug!\",\n                title AS \"title!\", package_key AS \"package_key!\", package_title AS \"package_title!\",\n                words, amount_cents AS \"amount_cents!\", currency AS \"currency!\", buyer_user_id,\n                buyer_email, buyer_name AS \"buyer_name!\", seller_user_id, seller_name AS \"seller_name!\",\n                brief AS \"brief!\", status AS \"status!\", delivery_days AS \"delivery_days!\",\n                revisions_allowed AS \"revisions_allowed!\", revisions_used AS \"revisions_used!\",\n                paypal_order_id, due_at, paid_at, created_at AS \"created_at!\"\n            FROM (\n                (SELECT * FROM marketplace_order WHERE buyer_user_id = $1\n                    ORDER BY created_at DESC LIMIT $3)\n                UNION\n                (SELECT * FROM marketplace_order WHERE seller_user_id = $1\n                    ORDER BY created_at DESC LIMIT $3)\n                UNION\n                (SELECT * FROM marketplace_order\n                    WHERE buyer_user_id IS NULL AND lower(buyer_email) = lower($2)\n                    ORDER BY created_at DESC LIMIT $3)\n            ) mine\n            ORDER BY created_at DESC, id DESC\n            LIMIT $3",
+  "query": "SELECT id AS \"id!\", store_slug AS \"store_slug!\", listing_slug AS \"listing_slug!\",\n                title AS \"title!\", package_key AS \"package_key!\", package_title AS \"package_title!\",\n                words, amount_cents AS \"amount_cents!\", currency AS \"currency!\", buyer_user_id,\n                buyer_email, buyer_name AS \"buyer_name!\", seller_user_id, seller_name AS \"seller_name!\",\n                brief AS \"brief!\", status AS \"status!\", delivery_days AS \"delivery_days!\",\n                revisions_allowed AS \"revisions_allowed!\", revisions_used AS \"revisions_used!\",\n                paypal_order_id, paypal_approve_url, paypal_capture_id, due_at, paid_at,\n                created_at AS \"created_at!\"\n            FROM (\n                (SELECT * FROM marketplace_order WHERE buyer_user_id = $1\n                    ORDER BY created_at DESC LIMIT $2)\n                UNION\n                (SELECT * FROM marketplace_order WHERE seller_user_id = $1\n                    ORDER BY created_at DESC LIMIT $2)\n            ) mine\n            ORDER BY created_at DESC, id DESC\n            LIMIT $2",
   "describe": {
     "columns": [
       {
@@ -105,23 +105,32 @@
       },
       {
         "ordinal": 20,
+        "name": "paypal_approve_url",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 21,
+        "name": "paypal_capture_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 22,
         "name": "due_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 21,
+        "ordinal": 23,
         "name": "paid_at",
         "type_info": "Timestamptz"
       },
       {
-        "ordinal": 22,
+        "ordinal": 24,
         "name": "created_at!",
         "type_info": "Timestamptz"
       }
     ],
     "parameters": {
       "Left": [
-        "Text",
         "Text",
         "Int8"
       ]
@@ -149,8 +158,10 @@
       null,
       null,
       null,
+      null,
+      null,
       null
     ]
   },
-  "hash": "c39a707a875f9e361244874fca25d0db64aa8e0c12ad493d9663dbe8128b3d06"
+  "hash": "9f6cfd86bbc97b508a90cfe50596e9ae88608ac35c0952124c1411150b14e29f"
 }

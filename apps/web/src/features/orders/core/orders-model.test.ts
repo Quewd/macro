@@ -1,31 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   countWords,
+  confirmPollMs,
   formatMoney,
+  isOpen,
+  orderErrorKey,
   paypalReturn,
-  priceCents,
   sortOrders,
 } from './orders-model';
-
-const BASIC = {
-  includedWords: 150,
-  wordsPerIncrement: 25,
-  pricePerIncrementCents: 2_500,
-};
-
-describe('priceCents', () => {
-  it('matches the server for the listing example', () => {
-    expect(priceCents(15_000, 400, BASIC)).toBe(40_000);
-    expect(priceCents(15_000, 151, BASIC)).toBe(17_500);
-    expect(priceCents(15_000, 175, BASIC)).toBe(17_500);
-    expect(priceCents(15_000, 150, BASIC)).toBe(15_000);
-    expect(priceCents(15_000, 0, BASIC)).toBe(15_000);
-  });
-
-  it('is the base price without word pricing', () => {
-    expect(priceCents(9_900, 5_000, null)).toBe(9_900);
-  });
-});
 
 describe('formatMoney', () => {
   it('drops zero cents', () => {
@@ -62,5 +44,40 @@ describe('paypalReturn', () => {
     expect(paypalReturn('?paypal=cancel')).toBe('cancel');
     expect(paypalReturn('?paypal=other')).toBeNull();
     expect(paypalReturn('')).toBeNull();
+  });
+});
+
+describe('orderErrorKey', () => {
+  it('names why an order request failed', () => {
+    expect(orderErrorKey({ code: 'CONFLICT', message: 'x' })).toBe(
+      'error_changed'
+    );
+    expect(orderErrorKey([{ code: 'NOT_FOUND', message: 'x' }])).toBe(
+      'error_notFound'
+    );
+    expect(
+      orderErrorKey({ code: 'HTTP_ERROR', message: 'HTTP error! status: 400' })
+    ).toBe('error_invalid');
+    expect(
+      orderErrorKey({ code: 'HTTP_ERROR', message: 'HTTP error! status: 502' })
+    ).toBe('error_paypal');
+    expect(orderErrorKey(new Error('offline'))).toBe('actionFailed');
+    expect(orderErrorKey(undefined)).toBe('actionFailed');
+  });
+});
+
+describe('confirmPollMs', () => {
+  it('rereads only an unpaid order the buyer just paid for', () => {
+    expect(confirmPollMs('awaiting_payment', true)).toBe(3_000);
+    expect(confirmPollMs('awaiting_payment', false)).toBe(false);
+    expect(confirmPollMs('in_progress', true)).toBe(false);
+    expect(confirmPollMs(undefined, true)).toBe(false);
+  });
+});
+
+describe('isOpen', () => {
+  it('treats refunded like the other final statuses', () => {
+    expect(isOpen('refunded')).toBe(false);
+    expect(isOpen('in_progress')).toBe(true);
   });
 });

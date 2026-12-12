@@ -1,5 +1,5 @@
 import { uploadAttachmentDocuments } from '@app/features/email-compose/upload-documents';
-import { quewdFileUrl } from '@app/features/quewd-data/api';
+import { quewdOrderFileUrl } from '@app/features/quewd-data/api';
 import { t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
@@ -9,7 +9,6 @@ import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
 import { openExternalUrl } from '@core/util/url';
-import { updateEntitySharePolicy } from '@queries/storage/entity-mutations';
 import { Button } from '@ui/components/Button';
 import { TextField } from '@ui/components/TextField';
 import {
@@ -29,10 +28,11 @@ import {
   OrderStatusBadge,
   orderPrice,
 } from '../components/order-parts';
-import type {
-  DeliveryFile,
-  OrderAction,
-  OrderDetail,
+import {
+  type DeliveryFile,
+  type OrderAction,
+  type OrderDetail,
+  orderErrorKey,
 } from '../core/orders-model';
 import {
   ordersApi,
@@ -47,7 +47,11 @@ const can = (order: OrderDetail, action: OrderAction) =>
 
 const extension = (name: string) => name.split('.').pop()?.toLowerCase();
 
-function FileLink(props: { file: DeliveryFile }) {
+/** Tell the person why an order request failed. */
+const alertFailure = (error: unknown) =>
+  toast.alert(t(`orders.${orderErrorKey(error)}`));
+
+function FileLink(props: { orderId: string; file: DeliveryFile }) {
   const layout = useSplitLayout();
   const open = async () => {
     if (props.file.kind === 'document') {
@@ -55,7 +59,8 @@ function FileLink(props: { file: DeliveryFile }) {
       if (block) layout.openWithSplit({ type: block, id: props.file.refId });
       return;
     }
-    const result = await quewdFileUrl(props.file.refId);
+    // An old-site file opens through the order, for buyer and seller alike.
+    const result = await quewdOrderFileUrl(props.orderId, props.file.refId);
     if (result.isErr()) {
       toast.alert(t('orders.fileUnavailable'));
       return;
@@ -84,17 +89,12 @@ function Section(props: ParentProps<{ title: string }>) {
   );
 }
 
-/** Upload the seller's files as documents anyone with the link can view. */
+/**
+ * Upload the seller's files as their own private documents. The server
+ * shares them with the buyer (view only) once the delivery is stored.
+ */
 async function uploadDeliveryFiles(files: File[]): Promise<DeliveryFile[]> {
   const uploaded = await uploadAttachmentDocuments(files);
-  await Promise.all(
-    uploaded.map((doc) =>
-      updateEntitySharePolicy('document', doc.documentId, {
-        linkShare: 'PUBLIC',
-        linkShareAccessLevel: 'view',
-      })
-    )
-  );
   return uploaded.map((doc) => ({
     kind: 'document',
     refId: doc.documentId,
@@ -112,7 +112,7 @@ function Actions(props: { order: OrderDetail }) {
   const id = () => props.order.id;
   const run = async (call: () => ReturnType<typeof ordersApi.accept>) => {
     const result = await catchToResult(() => step.mutateAsync(call));
-    if (result.isErr()) toast.alert(t('orders.actionFailed'));
+    if (result.isErr()) alertFailure(result.error);
     else {
       setNote('');
       setFiles([]);
@@ -251,7 +251,7 @@ function Thread(props: { order: OrderDetail }) {
       step.mutateAsync(() => ordersApi.message(props.order.id, body))
     );
     if (result.isOk()) setDraft('');
-    else toast.alert(t('orders.actionFailed'));
+    else alertFailure(result.error);
   };
   return (
     <Section title={t('orders.messages')}>
@@ -264,17 +264,29 @@ function Thread(props: { order: OrderDetail }) {
         <ol class="flex flex-col gap-3">
           <For each={props.order.messages}>
             {(message) => (
-              <li class="flex flex-col gap-0.5" data-testid="order-message">
-                <span class="text-ink-muted text-xs">
-                  {message.authorRole === props.order.role
-                    ? t('orders.you')
-                    : message.authorName}{' '}
-                  · {formatDateTime(message.createdAt)}
-                </span>
-                <p class="whitespace-pre-wrap text-ink text-sm">
-                  {message.body}
-                </p>
-              </li>
+              <Show
+                when={message.authorRole !== 'system'}
+                fallback={
+                  <li
+                    class="whitespace-pre-wrap text-center text-ink-muted text-xs"
+                    data-testid="order-notice"
+                  >
+                    {message.body} · {formatDateTime(message.createdAt)}
+                  </li>
+                }
+              >
+                <li class="flex flex-col gap-0.5" data-testid="order-message">
+                  <span class="text-ink-muted text-xs">
+                    {message.authorRole === props.order.role
+                      ? t('orders.you')
+                      : message.authorName}{' '}
+                    · {formatDateTime(message.createdAt)}
+                  </span>
+                  <p class="whitespace-pre-wrap text-ink text-sm">
+                    {message.body}
+                  </p>
+                </li>
+              </Show>
             )}
           </For>
         </ol>
@@ -325,7 +337,7 @@ function Deliveries(props: { order: OrderDetail }) {
               </Show>
               <div class="flex flex-wrap gap-2">
                 <For each={delivery.files}>
-                  {(file) => <FileLink file={file} />}
+                  {(file) => <FileLink orderId={props.order.id} file={file} />}
                 </For>
               </div>
             </div>
@@ -358,7 +370,10 @@ function PayBanner(props: { order: OrderDetail; returned: boolean }) {
       resume.mutateAsync(props.order.id)
     );
     if (result.isErr()) {
-      toast.alert(t('orders.pay_unavailable'));
+      // Conflict: paid meanwhile, or PayPal no longer takes this payment.
+      if (orderErrorKey(result.error) === 'error_changed')
+        toast.alert(t('orders.pay_unavailable'));
+      else alertFailure(result.error);
       return;
     }
     window.location.assign(result.value.approveUrl);
@@ -397,7 +412,11 @@ export function OrderPage(props: {
   id: string;
   paypal: 'return' | 'cancel' | null;
 }) {
-  const order = useOrderQuery(() => props.id);
+  // Back from PayPal: reread until PayPal's confirmation lands.
+  const order = useOrderQuery(
+    () => props.id,
+    () => props.paypal === 'return'
+  );
   const pay = usePayMutation();
   const loaded = () => (!order.isPending && order.data ? order.data : null);
   useSplitDisplayName(() => loaded()?.title ?? t('orders.title'));

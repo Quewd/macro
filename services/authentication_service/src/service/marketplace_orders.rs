@@ -17,8 +17,8 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use crate::domain::marketplace_orders::{
-    self, Action, Expected, NotPaid, OrderState, OrderStatus, Package, PayPalOrderFacts,
-    PayPalOrderStatus, PriceError, Role, StepRefused,
+    self, Action, Author, Expected, NotPaid, OrderState, OrderStatus, Package,
+    PayPalOrderFacts, PayPalOrderStatus, PriceError, Role, StepRefused,
 };
 use crate::service::paypal_billing::WebhookSignature;
 
@@ -154,6 +154,12 @@ pub struct Order {
     /// PayPal's order id.
     #[serde(skip)]
     pub paypal_order_id: Option<String>,
+    /// PayPal's approval page while the order is unpaid.
+    #[serde(skip)]
+    pub paypal_approve_url: Option<String>,
+    /// The capture that paid it.
+    #[serde(skip)]
+    pub paypal_capture_id: Option<String>,
     /// Due date, set on payment.
     pub due_at: Option<DateTime<Utc>>,
     /// When it was paid.
@@ -171,18 +177,15 @@ impl Order {
         }
     }
 
-    /// Which side `caller` is on, if any. A buyer is the stored account, or
-    /// (imported orders with no account yet) the account with the order's email.
-    pub fn role(&self, caller: &str, caller_email: Option<&str>) -> Option<Role> {
+    /// Which side `caller` is on, if any. An imported order whose buyer had
+    /// no account is the buyer's only once claimed ([`OrderStore::claim`]).
+    pub fn role(&self, caller: &str) -> Option<Role> {
         if self.seller_user_id.as_deref() == Some(caller) {
-            return Some(Role::Seller);
-        }
-        match (&self.buyer_user_id, &self.buyer_email, caller_email) {
-            (Some(buyer), _, _) if buyer == caller => Some(Role::Buyer),
-            (None, Some(email), Some(mine)) if email.eq_ignore_ascii_case(mine) => {
-                Some(Role::Buyer)
-            }
-            _ => None,
+            Some(Role::Seller)
+        } else if self.buyer_user_id.as_deref() == Some(caller) {
+            Some(Role::Buyer)
+        } else {
+            None
         }
     }
 }
@@ -194,7 +197,7 @@ pub struct Message {
     /// Id.
     pub id: Uuid,
     /// Who wrote it.
-    pub author_role: Role,
+    pub author_role: Author,
     /// Shown name.
     pub author_name: String,
     /// Text.
@@ -278,18 +281,26 @@ pub trait OrderStore: Send + Sync + 'static {
         store_slug: &str,
         listing_slug: &str,
     ) -> impl Future<Output = Result<Option<Listing>, Self::Error>> + Send;
-    /// An account's email and shown name.
+    /// An account's email, shown name and whether it proved the email.
     fn person(
         &self,
         user_id: &str,
-    ) -> impl Future<Output = Result<Option<(String, String)>, Self::Error>> + Send;
+    ) -> impl Future<Output = Result<Option<Person>, Self::Error>> + Send;
+    /// Give `user_id` the imported orders bought under `email` that no
+    /// account holds yet; how many it took.
+    fn claim(
+        &self,
+        user_id: &str,
+        email: &str,
+    ) -> impl Future<Output = Result<u64, Self::Error>> + Send;
     /// Store a new order awaiting payment.
     fn insert(&self, order: &Order) -> impl Future<Output = Result<(), Self::Error>> + Send;
-    /// Remember the PayPal order created for an order.
+    /// Remember the PayPal order created for an order and its approval page.
     fn set_paypal_order(
         &self,
         id: Uuid,
         paypal_order_id: &str,
+        approve_url: &str,
     ) -> impl Future<Output = Result<(), Self::Error>> + Send;
     /// One order.
     fn order(&self, id: Uuid) -> impl Future<Output = Result<Option<Order>, Self::Error>> + Send;
@@ -298,6 +309,18 @@ pub trait OrderStore: Send + Sync + 'static {
         &self,
         paypal_order_id: &str,
     ) -> impl Future<Output = Result<Option<Order>, Self::Error>> + Send;
+    /// The order a PayPal capture paid.
+    fn by_capture(
+        &self,
+        capture_id: &str,
+    ) -> impl Future<Output = Result<Option<Order>, Self::Error>> + Send;
+    /// Mark refunded, once, a paid order; `false` when it was not paid or is
+    /// refunded already.
+    fn mark_refunded(
+        &self,
+        id: Uuid,
+        now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
     /// Mark paid, once: from `awaiting_payment`, or from `canceled` when a
     /// cancel raced a capture PayPal completed (the money wins). `false`
     /// when it was already paid.
@@ -307,12 +330,10 @@ pub trait OrderStore: Send + Sync + 'static {
         capture_id: &str,
         now: DateTime<Utc>,
     ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
-    /// Orders where the account is buyer or seller (or the buyer's email for
-    /// imported orders), newest first.
+    /// Orders where the account is buyer or seller, newest first.
     fn for_person(
         &self,
         user_id: &str,
-        email: Option<&str>,
     ) -> impl Future<Output = Result<Vec<Order>, Self::Error>> + Send;
     /// The thread of an order.
     fn thread(&self, id: Uuid) -> impl Future<Output = Result<Thread, Self::Error>> + Send;
@@ -323,15 +344,18 @@ pub trait OrderStore: Send + Sync + 'static {
         author_user_id: &str,
         message: &Message,
     ) -> impl Future<Output = Result<(), Self::Error>> + Send;
-    /// Add a delivery and move the order `from` -> delivered; `false` (and
-    /// nothing written) when the order is no longer in `from`.
+    /// In one transaction: add a delivery, move the order `from` ->
+    /// delivered and let `buyer_user_id` view its documents. Nothing is
+    /// written unless the order is still in `from` and the seller owns every
+    /// document.
     fn deliver(
         &self,
         id: Uuid,
         from: OrderStatus,
         by_user_id: &str,
+        buyer_user_id: &str,
         delivery: &Delivery,
-    ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+    ) -> impl Future<Output = Result<Delivered, Self::Error>> + Send;
     /// Add a revision request, count it and move delivered -> in_revision,
     /// only while revisions are left; `false` (nothing written) otherwise.
     fn request_revision(
@@ -348,6 +372,28 @@ pub trait OrderStore: Send + Sync + 'static {
         to: OrderStatus,
         now: DateTime<Utc>,
     ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+}
+
+/// An account as orders see it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Person {
+    /// Its email.
+    pub email: String,
+    /// Shown name.
+    pub name: String,
+    /// The account proved it receives mail at `email`.
+    pub email_verified: bool,
+}
+
+/// What a delivery write did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Delivered {
+    /// Stored and shared with the buyer.
+    Done,
+    /// The order moved meanwhile; nothing written.
+    StatusChanged,
+    /// A document is not the seller's; nothing written.
+    NotSellersFiles,
 }
 
 /// An order failure.
@@ -413,6 +459,24 @@ struct Settled {
     approve_url: Option<String>,
 }
 
+/// The server's price of a package.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Quote {
+    /// Package title.
+    pub package_title: String,
+    /// Price in cents.
+    pub amount_cents: i64,
+    /// ISO currency.
+    pub currency: String,
+    /// Days to deliver after payment.
+    pub delivery_days: i32,
+    /// Revisions included.
+    pub revisions: i32,
+    /// Extra-word pricing, for the page's hint.
+    pub word_pricing: Option<marketplace_orders::WordPricing>,
+}
+
 /// A started checkout.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -458,19 +522,56 @@ struct WebhookEvent {
     resource: serde_json::Value,
 }
 
+/// What a webhook event names.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Target {
+    /// A PayPal checkout order.
+    Order(String),
+    /// A capture (a refund names only the capture it returns).
+    Capture(String),
+}
+
 impl WebhookEvent {
-    /// The PayPal order id the event is about.
-    fn paypal_order_id(&self) -> Option<String> {
+    /// Whether PayPal returned money: a refund or a reversal of a capture.
+    fn is_refund(&self) -> bool {
+        matches!(
+            self.event_type.as_str(),
+            "PAYMENT.CAPTURE.REFUNDED" | "PAYMENT.CAPTURE.REVERSED"
+        )
+    }
+
+    /// The order (or capture) the event is about.
+    fn target(&self) -> Option<Target> {
         let resource = &self.resource;
-        let id = if self.event_type.starts_with("CHECKOUT.ORDER.") {
-            resource.get("id")
-        } else {
-            resource
-                .get("supplementary_data")
-                .and_then(|data| data.get("related_ids"))
-                .and_then(|ids| ids.get("order_id"))
+        let text = |value: Option<&serde_json::Value>| {
+            value.and_then(serde_json::Value::as_str).map(str::to_owned)
         };
-        id.and_then(serde_json::Value::as_str).map(str::to_owned)
+        if self.event_type.starts_with("CHECKOUT.ORDER.") {
+            return text(resource.get("id")).map(Target::Order);
+        }
+        let related = resource
+            .get("supplementary_data")
+            .and_then(|data| data.get("related_ids"));
+        if let Some(order) = text(related.and_then(|ids| ids.get("order_id"))) {
+            return Some(Target::Order(order));
+        }
+        if let Some(capture) = text(related.and_then(|ids| ids.get("capture_id"))) {
+            return Some(Target::Capture(capture));
+        }
+        if self.event_type == "PAYMENT.CAPTURE.REFUNDED" {
+            // A refund links up to the capture it returns.
+            return resource
+                .get("links")
+                .and_then(serde_json::Value::as_array)?
+                .iter()
+                .find(|link| link.get("rel").and_then(serde_json::Value::as_str) == Some("up"))
+                .and_then(|link| link.get("href").and_then(serde_json::Value::as_str))
+                .and_then(|href| href.split_once("/captures/"))
+                .map(|(_, rest)| rest.split(['/', '?']).next().unwrap_or_default().to_owned())
+                .filter(|capture| !capture.is_empty())
+                .map(Target::Capture);
+        }
+        text(resource.get("id")).map(Target::Capture)
     }
 }
 
@@ -503,6 +604,47 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         Self { api, store }
     }
 
+    /// The listing, package, words and price a request buys.
+    async fn priced(
+        &self,
+        request: &CheckoutRequest,
+    ) -> Result<(Listing, Package, u32, i64), OrderError> {
+        let listing = self
+            .store
+            .listing(&request.store_slug, &request.listing_slug)
+            .await
+            .map_err(internal)?
+            .ok_or(OrderError::NotFound)?;
+        let package = listing
+            .packages
+            .iter()
+            .find(|package| package.key == request.package_key)
+            .cloned()
+            .ok_or(OrderError::NotFound)?;
+        let words = request.words.unwrap_or(0);
+        let amount_cents = marketplace_orders::price_cents(&package, words).map_err(|error| {
+            OrderError::Invalid(match error {
+                PriceError::NoPrice => "This package has no price",
+                PriceError::TooManyWords => "Too many words",
+            })
+        })?;
+        Ok((listing, package, words, amount_cents))
+    }
+
+    /// What `request` would cost: the one price the checkout page shows.
+    #[tracing::instrument(name = "orders.quote", skip_all, err)]
+    pub async fn quote(&self, request: &CheckoutRequest) -> Result<Quote, OrderError> {
+        let (listing, package, _, amount_cents) = self.priced(request).await?;
+        Ok(Quote {
+            package_title: package.title,
+            amount_cents,
+            currency: listing.currency,
+            delivery_days: package.delivery_days,
+            revisions: package.revision_count.max(0),
+            word_pricing: package.word_pricing,
+        })
+    }
+
     /// Price the package on the server, store the order and create its PayPal
     /// order. `app_origin` is this app's origin (already checked by the caller).
     #[tracing::instrument(name = "orders.checkout", skip_all, fields(order_id = tracing::field::Empty), err)]
@@ -513,29 +655,12 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         app_origin: &str,
         now: DateTime<Utc>,
     ) -> Result<CheckoutStarted, OrderError> {
-        let listing = self
-            .store
-            .listing(&request.store_slug, &request.listing_slug)
-            .await
-            .map_err(internal)?
-            .ok_or(OrderError::NotFound)?;
+        let (listing, package, words, amount_cents) = self.priced(request).await?;
         if listing.seller_user_id == buyer {
             return Err(OrderError::Invalid("You can't order your own listing"));
         }
-        let package = listing
-            .packages
-            .iter()
-            .find(|package| package.key == request.package_key)
-            .ok_or(OrderError::NotFound)?;
-        let words = request.words.unwrap_or(0);
-        let amount_cents = marketplace_orders::price_cents(package, words).map_err(|error| {
-            OrderError::Invalid(match error {
-                PriceError::NoPrice => "This package has no price",
-                PriceError::TooManyWords => "Too many words",
-            })
-        })?;
         let brief = bounded(&request.brief, "The brief is too long")?;
-        let (email, name) = self
+        let Person { email, name, .. } = self
             .store
             .person(buyer)
             .await
@@ -564,6 +689,8 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             revisions_allowed: package.revision_count.max(0),
             revisions_used: 0,
             paypal_order_id: None,
+            paypal_approve_url: None,
+            paypal_capture_id: None,
             due_at: None,
             paid_at: None,
             created_at: now,
@@ -598,7 +725,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             }
         };
         self.store
-            .set_paypal_order(order.id, &created.id)
+            .set_paypal_order(order.id, &created.id, &created.approve_url)
             .await
             .map_err(internal)?;
         Ok(CheckoutStarted {
@@ -669,7 +796,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
                 approve_url: facts.approve_url.clone(),
             }),
             Err(refusal) => {
-                tracing::error!(order_id = %order.id, refusal = %refusal, "paypal order does not match the stored order; not marked paid");
+                tracing::error!(alert = "marketplace_payment_mismatch", order_id = %order.id, refusal = %refusal, "paypal order does not match the stored order; not marked paid");
                 Err(OrderError::Invalid("PayPal's payment does not match this order"))
             }
         }
@@ -711,7 +838,10 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         if settled.status != OrderStatus::AwaitingPayment || settled.money_taken {
             return Err(OrderError::Conflict);
         }
-        settled.approve_url.ok_or(OrderError::Conflict)
+        settled
+            .approve_url
+            .or(order.paypal_approve_url)
+            .ok_or(OrderError::Conflict)
     }
 
     /// A verified PayPal webhook about a one-time order.
@@ -730,31 +860,69 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         {
             return Err(OrderError::InvalidSignature);
         }
-        let Some(paypal_order_id) = serde_json::from_str::<WebhookEvent>(body)
-            .ok()
-            .and_then(|event| event.paypal_order_id())
-        else {
+        let Ok(event) = serde_json::from_str::<WebhookEvent>(body) else {
             return Ok(());
         };
+        let order = match event.target() {
+            Some(Target::Order(id)) => self.store.by_paypal_order(&id).await,
+            Some(Target::Capture(id)) => self.store.by_capture(&id).await,
+            None => return Ok(()),
+        }
+        .map_err(internal)?;
         // Not one of ours (another app on the same PayPal account): done.
-        let Some(order) = self
-            .store
-            .by_paypal_order(&paypal_order_id)
-            .await
-            .map_err(internal)?
-        else {
+        let Some(order) = order else {
             return Ok(());
         };
+        if event.is_refund() {
+            return self.refund(&order, now).await;
+        }
         self.settle(&order, now).await.map(|_| ())
     }
 
-    async fn caller_email(&self, caller: &str) -> Result<Option<String>, OrderError> {
-        Ok(self
+    /// PayPal says it returned money: read the order back and mark it
+    /// refunded only when PayPal shows the paying capture fully refunded.
+    async fn refund(&self, order: &Order, now: DateTime<Utc>) -> Result<(), OrderError> {
+        let (Some(paypal_order_id), Some(capture_id)) = (
+            order.paypal_order_id.as_deref(),
+            order.paypal_capture_id.as_deref(),
+        ) else {
+            return Ok(());
+        };
+        let Some(facts) = self.api.order(paypal_order_id).await.map_err(upstream)? else {
+            return Ok(());
+        };
+        match marketplace_orders::capture_refunded(&facts, capture_id) {
+            Some(true) => {
+                if self.store.mark_refunded(order.id, now).await.map_err(internal)? {
+                    tracing::info!(order_id = %order.id, "marketplace order refunded");
+                }
+            }
+            Some(false) => {
+                tracing::warn!(alert = "marketplace_partial_refund", order_id = %order.id, "paypal returned part of an order's payment; the order is unchanged");
+            }
+            None => {}
+        }
+        Ok(())
+    }
+
+    /// Give the caller the imported orders bought under their email, once
+    /// they proved they receive mail there. An unproven email claims nothing.
+    async fn claim(&self, caller: &str) -> Result<(), OrderError> {
+        let Some(person) = self.store.person(caller).await.map_err(internal)? else {
+            return Ok(());
+        };
+        if !person.email_verified {
+            return Ok(());
+        }
+        let claimed = self
             .store
-            .person(caller)
+            .claim(caller, &person.email)
             .await
-            .map_err(internal)?
-            .map(|(email, _)| email))
+            .map_err(internal)?;
+        if claimed > 0 {
+            tracing::info!(claimed, "claimed imported marketplace orders");
+        }
+        Ok(())
     }
 
     /// An order the caller is on, and their side; `NotFound` otherwise.
@@ -765,11 +933,23 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             .await
             .map_err(internal)?
             .ok_or(OrderError::NotFound)?;
-        let email = self.caller_email(caller).await?;
-        let role = order
-            .role(caller, email.as_deref())
-            .ok_or(OrderError::NotFound)?;
-        Ok((order, role))
+        if let Some(role) = order.role(caller) {
+            return Ok((order, role));
+        }
+        // An imported order may be the caller's once claimed.
+        if order.buyer_user_id.is_none() {
+            self.claim(caller).await?;
+            let order = self
+                .store
+                .order(id)
+                .await
+                .map_err(internal)?
+                .ok_or(OrderError::NotFound)?;
+            if let Some(role) = order.role(caller) {
+                return Ok((order, role));
+            }
+        }
+        Err(OrderError::NotFound)
     }
 
     fn view(order: Order, role: Role) -> OrderView {
@@ -784,16 +964,12 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
     /// The caller's orders as buyer and seller, newest first.
     #[tracing::instrument(name = "orders.list", skip_all, fields(count = tracing::field::Empty), err)]
     pub async fn list(&self, caller: &str) -> Result<Vec<OrderView>, OrderError> {
-        let email = self.caller_email(caller).await?;
-        let orders = self
-            .store
-            .for_person(caller, email.as_deref())
-            .await
-            .map_err(internal)?;
+        self.claim(caller).await?;
+        let orders = self.store.for_person(caller).await.map_err(internal)?;
         let views: Vec<OrderView> = orders
             .into_iter()
             .filter_map(|order| {
-                let role = order.role(caller, email.as_deref())?;
+                let role = order.role(caller)?;
                 Some(Self::view(order, role))
             })
             .collect();
@@ -839,7 +1015,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
                 caller,
                 &Message {
                     id: Uuid::now_v7(),
-                    author_role: role,
+                    author_role: role.into(),
                     author_name,
                     body,
                     created_at: now,
@@ -884,12 +1060,17 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             .max()
             .unwrap_or(0)
             + 1;
+        let buyer = order
+            .buyer_user_id
+            .as_deref()
+            .ok_or(OrderError::Invalid("The buyer has no Quewd account yet"))?;
         let delivered = self
             .store
             .deliver(
                 id,
                 order.status,
                 caller,
+                buyer,
                 &Delivery {
                     id: Uuid::now_v7(),
                     sequence,
@@ -906,10 +1087,13 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             )
             .await
             .map_err(internal)?;
-        if !delivered {
-            return Err(OrderError::Conflict);
+        match delivered {
+            Delivered::Done => self.get(caller, id).await,
+            Delivered::StatusChanged => Err(OrderError::Conflict),
+            Delivered::NotSellersFiles => {
+                Err(OrderError::Invalid("Deliver only files you own"))
+            }
         }
-        self.get(caller, id).await
     }
 
     /// The buyer asks for a revision.
