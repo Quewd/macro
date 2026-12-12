@@ -144,7 +144,7 @@ describe('sending the list', () => {
 });
 
 describe('chats imported from ChatGPT, claude.ai and grok.com', () => {
-  it('are named for their assistant and stay on this Mac', () => {
+  it('are named for their assistant and go to the cloud list too', () => {
     const imported: TerminalSession = {
       ...mac,
       source: 'chatGpt',
@@ -156,6 +156,9 @@ describe('chats imported from ChatGPT, claude.ai and grok.com', () => {
     expect(agentName({ ...imported, source: 'claudeAi' })).toBe('Claude');
     expect(agentName({ ...imported, source: 'grokChat' })).toBe('Grok');
     expect(resumeCommand(imported)).toBeUndefined();
-    expect(toCloud([mac, imported]).map((s) => s.source)).toEqual(['codex']);
+    expect(toCloud([mac, imported]).map((s) => s.source)).toEqual([
+      'codex',
+      'chatGpt',
+    ]);
   });
 });

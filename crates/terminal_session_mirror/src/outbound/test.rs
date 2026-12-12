@@ -146,3 +146,24 @@ async fn lists_sent_at_the_same_moment_both_land_whole(pool: PgPool) {
         assert_eq!(repo.list(&user(ERIC), 500).await.unwrap().len(), 50);
     }
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn chats_imported_from_chatgpt_claude_and_grok_are_kept_too(pool: PgPool) {
+    insert_user(&pool, ERIC).await;
+    let repo = PgMirrorRepo::new(pool);
+    let mac = ComputerName::try_from("Mac Studio".to_owned()).unwrap();
+    let imported = [
+        session(SessionSource::ChatGpt, "6a1f0c2e-1111-4222-8333-444455556666", 1),
+        session(SessionSource::ClaudeAi, "0b6e4a90-2222-4333-8444-555566667777", 2),
+        session(SessionSource::GrokChat, "9c2d1e00-3333-4444-8555-666677778888", 3),
+    ];
+    repo.replace(&user(ERIC), &mac, &imported, limits()).await.unwrap();
+    let sources: Vec<String> = repo
+        .list(&user(ERIC), 10)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|row| row.session.source.to_string())
+        .collect();
+    assert_eq!(sources, ["grokChat", "claudeAi", "chatGpt"]);
+}
