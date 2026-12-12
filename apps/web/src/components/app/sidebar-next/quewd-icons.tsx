@@ -170,24 +170,68 @@ export const QuewdSwirlIcon = (props: IconProps) => (
 );
 
 /**
+ * iQ's no-fill icon, as Eric drew it (QUEWD Mascot Finals, "White icon",
+ * outline): the helmet as a stroke, the ear nub, the two slit eyes. In the
+ * current color; it goes in front of the iQ wordmark.
+ */
+export const IQOutlineIcon = (props: IconProps) => (
+  <svg
+    viewBox="0 0 104 92"
+    fill="none"
+    aria-hidden="true"
+    data-iq-icon="outline"
+    {...props}
+  >
+    <rect
+      x="8"
+      y="10"
+      width="80"
+      height="72"
+      rx="21"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="7"
+    />
+    <path
+      d="M88 40a6 6 0 0 1 0 12"
+      stroke="currentColor"
+      stroke-width="6"
+      stroke-linecap="round"
+    />
+    <path
+      d="M-15 1L15-8Q15 17 0 17Q-15 17-15 1Z"
+      transform="translate(32 42) scale(-.95 .95)"
+      fill="currentColor"
+    />
+    <path
+      d="M-15 1L15-8Q15 17 0 17Q-15 17-15 1Z"
+      transform="translate(64 42) scale(.95)"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+/**
  * A white wordmark in the face of quewd.com's `Logo` (bold, -1.5px tracking at
- * 28px), the word then its dot: "Q." names the assistant, "quewd." the task
+ * 28px): "iQ" names the assistant; "quewd." (the word then its dot) the task
  * list. Size it with a text size on `class`.
  */
 export const QuewdWordmark = (props: {
-  word: 'Q' | 'quewd';
+  word: 'iQ' | 'quewd';
   class?: string;
-}) => (
-  <span
-    role="img"
-    aria-label={`${props.word}.`}
-    data-quewd-wordmark={props.word}
-    class={cn(
-      'inline-flex shrink-0 items-baseline font-bold leading-none tracking-[-0.054em] whitespace-nowrap text-ink',
-      props.class
-    )}
-  >
-    <span aria-hidden="true">{props.word}</span>
-    <span aria-hidden="true">.</span>
-  </span>
-);
+}) => {
+  const text = () => (props.word === 'quewd' ? 'quewd.' : 'iQ');
+  return (
+    <span
+      role="img"
+      aria-label={text()}
+      data-quewd-wordmark={props.word}
+      class={cn(
+        'inline-flex shrink-0 items-baseline font-bold leading-none tracking-[-0.054em] whitespace-nowrap text-ink',
+        props.class
+      )}
+    >
+      <span aria-hidden="true">{text()}</span>
+    </span>
+  );
+};

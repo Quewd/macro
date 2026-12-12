@@ -139,7 +139,7 @@ export function useMarkdownDocumentTools() {
       action: () => setMarkdownWideMode((wide) => !wide),
     },
     askMacro: {
-      label: 'Ask Q.',
+      label: 'Ask iQ',
       icon: ChatWithAgentIcon,
       action: () => openChatWithAgent(chatEntity()),
     },

@@ -51,7 +51,7 @@ export function QHero() {
         </div>
       </div>
       <QuewdWordmark
-        word="Q"
+        word="iQ"
         class="relative mt-1 text-[28px] touch:text-2xl"
       />
     </section>
