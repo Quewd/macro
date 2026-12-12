@@ -6,6 +6,7 @@ use axum::http::{Request, StatusCode};
 use axum::Router;
 use connectors::fake::{FakeConnection, FakeConnectors};
 use import_quewd::inbound::{quewd_router, QuewdRouterState};
+use import_quewd::media::MediaSigner;
 use import_quewd::ids::{foreign_id, link_id};
 use quewd_authorization::{
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
@@ -54,8 +55,14 @@ async fn app(connected: bool) -> (Router, sqlx::PgPool) {
         connections: Arc::new(fake.build()),
         db: db.clone(),
         authorization_state: MacroAuthorizationState::new(Arc::new(NameIsToken)),
+        media: Some(signer()),
     };
     (quewd_router(state), db)
+}
+
+/// Signs offline; the integration test (`tests/media.rs`) fetches real bytes.
+fn signer() -> MediaSigner {
+    MediaSigner::new("http://127.0.0.1:9", "test-key", "test-secret", "media")
 }
 
 async fn get(router: &Router, uri: &str, token: Option<&str>) -> (StatusCode, Value) {
@@ -100,20 +107,31 @@ async fn file_url_signs_only_files_the_person_has_linked() {
     let (router, db) = app(true).await;
     sqlx::query("DELETE FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id = ANY($1)")
         .bind(vec![uid("ann"), uid("bob")]).execute(&db).await.unwrap();
-    link(&db, "bob", "file", "bobs-file", r#"{"name":"x.mp4"}"#).await;
-    // Ann never linked it (it is Bob's): refused before any call to quewd.com.
+    link(&db, "bob", "file", "bobs-file", r#"{"name":"x.mp4","bucket":"media","key":"org/clips/bobs file.mp4"}"#).await;
+    // Ann never linked it (it is Bob's): refused, nothing signed.
     assert_eq!(get(&router, "/quewd/file-url?fileId=bobs-file", Some("ann")).await.0, StatusCode::BAD_REQUEST);
     assert_eq!(get(&router, "/quewd/file-url?fileId=missing", Some("bob")).await.0, StatusCode::BAD_REQUEST);
-    // Bob linked it and is connected: the call is made; the fake answers text, not JSON, so it is a clean 502.
-    assert_eq!(get(&router, "/quewd/file-url?fileId=bobs-file", Some("bob")).await.0, StatusCode::BAD_GATEWAY);
+    // Bob linked it: a presigned GET for the row's own R2 key, signed by V2.
+    let (s, body) = get(&router, "/quewd/file-url?fileId=bobs-file", Some("bob")).await;
+    assert_eq!(s, StatusCode::OK);
+    let url = body["url"].as_str().unwrap();
+    assert!(url.starts_with("http://127.0.0.1:9/media/org/clips/bobs%20file.mp4?"), "{url}");
+    assert!(url.contains("X-Amz-Signature="), "{url}");
+    assert!(!url.contains("quewd.com"), "{url}");
 }
 
+/// Imported files no longer ask quewd.com: no Quewd connection is needed.
 #[tokio::test]
-async fn file_url_says_not_connected_when_quewd_is_not_connected() {
+async fn file_url_signs_without_a_quewd_connection() {
     let (router, db) = app(false).await;
     sqlx::query("DELETE FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id = $1").bind(uid("ann")).execute(&db).await.unwrap();
-    link(&db, "ann", "file", "f1", r#"{"name":"a.mp4"}"#).await;
-    assert_eq!(get(&router, "/quewd/file-url?fileId=f1", Some("ann")).await.0, StatusCode::CONFLICT);
+    link(&db, "ann", "file", "f1", r#"{"name":"a.mp4","bucket":"media","key":"k/a.mp4"}"#).await;
+    link(&db, "ann", "file", "no-key", r#"{"name":"b.mp4"}"#).await;
+    link(&db, "ann", "file", "other-bucket", r#"{"name":"c.mp4","bucket":"secrets","key":"c.mp4"}"#).await;
+    assert_eq!(get(&router, "/quewd/file-url?fileId=f1", Some("ann")).await.0, StatusCode::OK);
+    // A row with no stored key, or a bucket V2 does not serve, is never signed.
+    assert_eq!(get(&router, "/quewd/file-url?fileId=no-key", Some("ann")).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(get(&router, "/quewd/file-url?fileId=other-bucket", Some("ann")).await.0, StatusCode::NOT_FOUND);
 }
 
 async fn share(db: &sqlx::PgPool, token: &str, files: &[&str], expired: bool) {
@@ -133,7 +151,7 @@ async fn share_links_open_signed_out_and_unknown_ones_are_404() {
     let (router, db) = app(true).await;
     sqlx::query("DELETE FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id = ANY($1)")
         .bind(vec![uid("ann"), uid("bob")]).execute(&db).await.unwrap();
-    link(&db, "bob", "file", "shared-cut", r#"{"name":"cut.mp4","mime":"video/mp4"}"#).await;
+    link(&db, "bob", "file", "shared-cut", r#"{"name":"cut.mp4","mime":"video/mp4","bucket":"media","key":"cuts/cut.mp4"}"#).await;
     share(&db, "tok-live", &["shared-cut"], false).await;
     share(&db, "tok-old", &["shared-cut"], true).await;
     share(&db, "tok-unimported", &["never-linked"], false).await;
@@ -141,7 +159,8 @@ async fn share_links_open_signed_out_and_unknown_ones_are_404() {
     assert_eq!(get(&router, "/quewd/share/no-such-token", None).await.0, StatusCode::NOT_FOUND);
     assert_eq!(get(&router, "/quewd/share/tok-old", None).await.0, StatusCode::NOT_FOUND);
     assert_eq!(get(&router, "/quewd/share/tok-unimported", None).await.0, StatusCode::NOT_FOUND);
-    // Known and imported: signed with Bob's connection, no caller sign-in. The
-    // fake answers text, not JSON, so the call is made and is a clean 502.
-    assert_eq!(get(&router, "/quewd/share/tok-live", None).await.0, StatusCode::BAD_GATEWAY);
+    // Known and imported: signed by V2 from the stored key, no caller sign-in.
+    let (s, body) = get(&router, "/quewd/share/tok-live", None).await;
+    assert_eq!(s, StatusCode::OK);
+    assert!(body["files"][0]["url"].as_str().unwrap().starts_with("http://127.0.0.1:9/media/cuts/cut.mp4?"));
 }

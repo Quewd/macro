@@ -1,0 +1,56 @@
+//! Signs short-lived GET links for imported files straight from R2, using the
+//! bucket and key stored on the person's link row. No call to quewd.com.
+
+use aws_sdk_s3::config::{BehaviorVersion, Credentials, Region};
+use aws_sdk_s3::presigning::PresigningConfig;
+use std::time::Duration;
+
+/// How long a signed link works.
+pub const LINK_LIFETIME: Duration = Duration::from_secs(60 * 60);
+
+/// One R2 (S3-compatible) bucket V2 may sign links for.
+#[derive(Clone, Debug)]
+pub struct MediaSigner {
+    client: aws_sdk_s3::Client,
+    bucket: String,
+}
+
+impl MediaSigner {
+    pub fn new(endpoint: &str, access_key_id: &str, secret_access_key: &str, bucket: &str) -> Self {
+        let config = aws_sdk_s3::Config::builder()
+            .behavior_version(BehaviorVersion::latest())
+            .region(Region::new("auto"))
+            .endpoint_url(endpoint)
+            .credentials_provider(Credentials::new(access_key_id, secret_access_key, None, None, "quewd-r2"))
+            .force_path_style(true)
+            .build();
+        Self { client: aws_sdk_s3::Client::from_conf(config), bucket: bucket.to_owned() }
+    }
+
+    /// Reads `QUEWD_R2_ENDPOINT`, `QUEWD_R2_ACCESS_KEY_ID`,
+    /// `QUEWD_R2_SECRET_ACCESS_KEY` and `QUEWD_R2_MEDIA_BUCKET`; `None` when any is unset.
+    pub fn from_env() -> Option<Self> {
+        let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
+        Some(Self::new(
+            &var("QUEWD_R2_ENDPOINT")?,
+            &var("QUEWD_R2_ACCESS_KEY_ID")?,
+            &var("QUEWD_R2_SECRET_ACCESS_KEY")?,
+            &var("QUEWD_R2_MEDIA_BUCKET")?,
+        ))
+    }
+
+    /// A signed GET for `key` in `bucket`; `None` for any other bucket.
+    pub async fn sign(&self, bucket: &str, key: &str) -> Option<String> {
+        if bucket != self.bucket || key.is_empty() {
+            return None;
+        }
+        let config = PresigningConfig::expires_in(LINK_LIFETIME).ok()?;
+        let signed = self.client.get_object().bucket(bucket).key(key).presigned(config).await.ok()?;
+        Some(signed.uri().to_owned())
+    }
+
+    /// Signs the file a link row's metadata points at.
+    pub async fn sign_row(&self, metadata: &serde_json::Value) -> Option<String> {
+        self.sign(metadata["bucket"].as_str()?, metadata["key"].as_str()?).await
+    }
+}
