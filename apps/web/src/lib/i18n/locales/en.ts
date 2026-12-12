@@ -43,6 +43,7 @@ import messageActions from './en/message-actions';
 import mobile from './en/mobile';
 import nav from './en/nav';
 import notificationsInbox from './en/notifications-inbox';
+import orders from './en/orders';
 import passwords from './en/passwords';
 import planRaise from './en/plan-raise';
 import promptBlock from './en/prompt-block';
@@ -125,6 +126,7 @@ export default {
   entityIcons,
   explore,
   publicSite,
+  orders,
   importJobs,
   suggestions,
   localRuntime,

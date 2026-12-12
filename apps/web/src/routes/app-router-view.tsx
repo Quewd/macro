@@ -54,6 +54,7 @@ import {
   CallsRouteView,
   ChannelDetailRouteView,
   ChannelsRouteView,
+  CheckoutRouteView,
   CompaniesRouteView,
   DriveCallRouteView,
   DriveDetailView,
@@ -72,6 +73,8 @@ import {
   NotFound,
   NotificationsCalendarRouteView,
   NotificationsRouteView,
+  OrderRouteView,
+  OrdersRouteView,
   PasswordsRouteView,
   PrDetailRouteView,
   ProjectDetailRouteView,
@@ -135,6 +138,7 @@ import {
   channelDetailRoute,
   channelInviteRoute,
   channelsSplitRoute,
+  checkoutRoute,
   codersRoute,
   companiesRoute,
   crmItemRoute,
@@ -189,6 +193,8 @@ import {
   notificationsCalendarRoute,
   notificationsRoute,
   onboardingRoute,
+  orderDetailRoute,
+  ordersRoute,
   passwordsRoute,
   portfolioRoute,
   prDetailRoute,
@@ -515,6 +521,9 @@ export function appRouteElements(): JSX.Element {
           definition={bookingLinksRoute}
           component={BookingLinksRouteView}
         />
+        <Route definition={ordersRoute} component={OrdersRouteView} />
+        <Route definition={orderDetailRoute} component={OrderRouteView} />
+        <Route definition={checkoutRoute} component={CheckoutRouteView} />
         <Route
           definition={externalRoute}
           component={ExternalRouteView}

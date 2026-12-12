@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO marketplace_order_revision\n                (id, order_id, note, requested_by_user_id, created_at)\n            VALUES ($1, $2, $3, $4, $5)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a7cf70ca59b78b4b6d7ae06de90275b128d4421dc2312a11aaa96a543dd13ec6"
+}

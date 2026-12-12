@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order\n            SET status = 'in_revision', revisions_used = revisions_used + 1, updated_at = $2\n            WHERE id = $1 AND status = 'delivered' AND revisions_used < revisions_allowed",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0879da387d9d80fb8216160d7e10c55bde31cb6d8703f11a47311647654f6f16"
+}

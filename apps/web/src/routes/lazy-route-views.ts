@@ -18,6 +18,18 @@ export const BookingLinksRouteView = lazyNamed(
   () => import('@app/features/scheduling/route-views'),
   'BookingLinksRouteView'
 );
+export const OrdersRouteView = lazyNamed(
+  () => import('@app/features/orders/route-views'),
+  'OrdersRouteView'
+);
+export const OrderRouteView = lazyNamed(
+  () => import('@app/features/orders/route-views'),
+  'OrderRouteView'
+);
+export const CheckoutRouteView = lazyNamed(
+  () => import('@app/features/orders/route-views'),
+  'CheckoutRouteView'
+);
 export const ExternalRouteView = lazyNamed(
   () => import('@app/features/external-view/route-views'),
   'ExternalRouteView'
@@ -221,6 +233,9 @@ export const OTHER_APP_VIEWS = [
   CompaniesRouteView,
   SettingsRouteView,
   BookingLinksRouteView,
+  OrdersRouteView,
+  OrderRouteView,
+  CheckoutRouteView,
   ExternalRouteView,
   ExternalChatRouteView,
   PasswordsRouteView,

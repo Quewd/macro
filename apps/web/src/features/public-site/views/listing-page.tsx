@@ -57,6 +57,8 @@ function Stars(props: { rating: number; class?: string }) {
 }
 
 function TierCard(props: {
+  store: string;
+  listing: string;
   tiers: ListingTier[];
   seller: string;
   summary: ReviewSummary;
@@ -175,9 +177,17 @@ function TierCard(props: {
           </A>
         }
       >
-        <p class="text-center text-ink-muted text-sm">
-          {t('publicSite.listing_orderSoon')}
-        </p>
+        <A
+          href={`/app/checkout/${encodeURIComponent(props.store)}/${encodeURIComponent(props.listing)}?package=${encodeURIComponent(tier()?.key ?? '')}`}
+          class={buttonClasses({
+            variant: 'accent',
+            size: 'lg',
+            class: 'quewd-send-blue w-full',
+          })}
+          data-testid="listing-continue"
+        >
+          {t('publicSite.listing_continue')}
+        </A>
       </Show>
     </section>
   );
@@ -186,7 +196,7 @@ function TierCard(props: {
 /**
  * quewd.com/services/<store>/<listing> in V2: the listing's video, its
  * packages, description, license rights, reviews and portfolio, from V2's
- * own data. Ordering waits for V2 checkout (sign-up for now).
+ * own data. Continue opens checkout (sign-up when signed out).
  */
 export function ListingRoutePage(props: { store: string; listing: string }) {
   const [data] = createResource(async () => {
@@ -264,6 +274,8 @@ export function ListingRoutePage(props: { store: string; listing: string }) {
                       <Show when={loaded()?.reviews.summary}>
                         {(summary) => (
                           <TierCard
+                            store={props.store}
+                            listing={props.listing}
                             tiers={tiers()}
                             seller={loaded()?.seller ?? ''}
                             summary={summary()}
