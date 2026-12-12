@@ -1,26 +1,24 @@
 // list_recordings: the call recordings you can see.
 type Input = { kind?: 'QAPTURE' | 'QONNECT'; search?: string; cursor?: string };
 
+const RECORDING_PAGE = 50;
+
 export async function main({ macro }: CodeContext) {
   const input = {} as Input;
   const search = input.search?.trim();
-  const calls = [];
-  if (search) {
-    for await (const call of macro.calls.search(search, { maxItems: 50 })) calls.push(call);
-  } else {
-    for await (const item of macro.workspace.list({ includeTypes: ['call'], maxItems: 50 })) {
-      if (item.type === 'call') calls.push(item.entity);
-    }
-  }
-  const recordings = [];
-  for (const call of calls) {
-    recordings.push({
-      id: call.id,
-      name: (await call.name()) ?? (await call.channelName()) ?? null,
-      startedAt: await call.startedAt(),
-      durationMs: (await call.durationMs()) ?? null,
-      url: call.webUrl(),
-    });
-  }
-  return { data: { recordings, nextCursor: null } };
+  const calls = search
+    ? await collect(macro.calls.search(search, { maxItems: RECORDING_PAGE }))
+    : (await collect(macro.workspace.list({ includeTypes: ['call'], maxItems: RECORDING_PAGE }))).flatMap((item) =>
+        item.type === 'call' ? [item.entity] : [],
+      );
+  const recordings = await mapLimit(calls, async (call) => {
+    const [name, channelName, startedAt, durationMs] = await Promise.all([
+      call.name(),
+      call.channelName(),
+      call.startedAt(),
+      call.durationMs(),
+    ]);
+    return { id: call.id, name: name ?? channelName ?? null, startedAt, durationMs: durationMs ?? null, url: call.webUrl() };
+  });
+  return { data: { recordings, nextCursor: null, ...truncation(calls.length, RECORDING_PAGE, 'recordings') } };
 }

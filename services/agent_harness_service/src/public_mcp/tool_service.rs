@@ -159,8 +159,8 @@ impl<Context> AuthenticatedToolService<Context> {
     }
 
     /// Tools listed for a mode. Code mode lists only its own tools
-    /// (`ExecuteCode`, `DescribeCodeTools`, `ReadCodeDocs`), and only those
-    /// can be called in it.
+    /// (`ExecuteCode`, `DescribeCodeTools`, `ReadCodeDocs` and the old Quewd
+    /// connector's named tools), and only those can be called in it.
     fn tool_definitions_for(&self, mode: ToolMode) -> Vec<Tool> {
         let mut tools = match (mode, &self.code_mode) {
             (ToolMode::Code, Some(code_mode)) => definitions(&code_mode.tools).collect(),

@@ -5,8 +5,9 @@ export async function main({ macro }: CodeContext) {
   const input = {} as Input;
   void input;
   const now = Date.now();
-  const rows = await macro.tasks.list({ open: true, maxItems: 500 });
-  const late = rows.filter((row) => row.dueDate && Date.parse(row.dueDate) < now);
+  const all = await macro.tasks.list({ maxItems: TASK_PAGE });
+  const rows = all.filter((row) => !isDone(row.status));
+  const isLate = (due?: string) => Boolean(due && Date.parse(due) < now);
   const items = [...rows]
     .sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'))
     .slice(0, 20)
@@ -16,15 +17,22 @@ export async function main({ macro }: CodeContext) {
       title: row.name,
       state: row.status ?? null,
       dueAt: row.dueDate ?? null,
-      late: Boolean(row.dueDate && Date.parse(row.dueDate) < now),
+      late: isLate(row.dueDate),
       url: row.task.webUrl(),
     }));
+  const page = truncation(all.length, TASK_PAGE, 'tasks');
   return {
     data: {
       open: rows.length,
-      late: late.length,
+      late: rows.filter((row) => isLate(row.dueDate)).length,
       items,
-      note: 'Orders and generations are not in Quewd V2 yet; this Quew lists tasks.',
+      truncated: page.truncated,
+      note: [
+        'Orders and generations are not in Quewd V2 yet; this Quew lists tasks.',
+        page.truncated ? `${page.note} Counts cover those only.` : null,
+      ]
+        .filter(Boolean)
+        .join(' '),
     },
   };
 }
