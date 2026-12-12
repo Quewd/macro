@@ -15,6 +15,9 @@ mod test;
 /// Items not seen for this long are forgotten; one seen again then counts
 /// as new.
 const FORGET_AFTER_DAYS: i32 = 30;
+/// How long a replica holds an app it claimed: under the 5 minute round, so
+/// the next round can always claim it again.
+const CLAIM_LEASE_SECONDS: f64 = 240.0;
 
 pub struct PgAppPollStore {
     pool: PgPool,
@@ -54,13 +57,31 @@ impl AppPollStore for PgAppPollStore {
             .collect())
     }
 
+    async fn claim(&self, owner: &MacroUserIdStr<'static>, app: &str) -> Result<bool, Report> {
+        Ok(sqlx::query_scalar!(
+            r#"
+            INSERT INTO app_poll_looks (owner, app, claimed_at) VALUES ($1, $2, NOW())
+            ON CONFLICT (owner, app) DO UPDATE SET claimed_at = NOW()
+            WHERE app_poll_looks.claimed_at < NOW() - make_interval(secs => $3)
+            RETURNING 1 AS "one!"
+            "#,
+            owner.as_ref(),
+            app,
+            CLAIM_LEASE_SECONDS,
+        )
+        .fetch_optional(&self.pool)
+        .await?
+        .is_some())
+    }
+
     async fn seen(
         &self,
         owner: &MacroUserIdStr<'static>,
         app: &str,
     ) -> Result<Option<SeenItems>, Report> {
         let looked = sqlx::query_scalar!(
-            "SELECT 1 AS \"one!\" FROM app_poll_looks WHERE owner = $1 AND app = $2",
+            r#"SELECT 1 AS "one!" FROM app_poll_looks
+               WHERE owner = $1 AND app = $2 AND looked_at IS NOT NULL"#,
             owner.as_ref(),
             app,
         )
@@ -95,7 +116,7 @@ impl AppPollStore for PgAppPollStore {
         let mut tx = self.pool.begin().await?;
         sqlx::query!(
             r#"
-            INSERT INTO app_poll_looks (owner, app) VALUES ($1, $2)
+            INSERT INTO app_poll_looks (owner, app, looked_at) VALUES ($1, $2, NOW())
             ON CONFLICT (owner, app) DO UPDATE SET looked_at = NOW()
             "#,
             owner.as_ref(),

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO app_poll_looks (owner, app, claimed_at) VALUES ($1, $2, NOW())\n            ON CONFLICT (owner, app) DO UPDATE SET claimed_at = NOW()\n            WHERE app_poll_looks.claimed_at < NOW() - make_interval(secs => $3)\n            RETURNING 1 AS \"one!\"\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "one!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "d0cad623f11aebd9170179c34b92426c7b659df2685dc1a6f3b4cb58a74cd185"
+}

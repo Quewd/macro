@@ -1,12 +1,14 @@
 -- Routines' `app` trigger.
 --
 -- Polling: what each look at an owner's app saw, so the next look admits
--- only what is new or changed. A row in app_poll_looks means the app was
--- looked at once already: its first look only remembers.
+-- only what is new or changed. looked_at is set once the app was looked at:
+-- its first look only remembers. claimed_at is the replica lease: one
+-- replica looks at an app per round.
 CREATE TABLE IF NOT EXISTS app_poll_looks (
     owner TEXT NOT NULL,
     app TEXT NOT NULL,
-    looked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    looked_at TIMESTAMPTZ,
+    claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (owner, app)
 );
 

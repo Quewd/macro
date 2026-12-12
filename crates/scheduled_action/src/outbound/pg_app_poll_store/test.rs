@@ -87,3 +87,28 @@ async fn looks_are_remembered_per_owner_and_app(pool: PgPool) {
     assert_eq!(seen.get("b"), Some(&None));
     assert_eq!(store.seen(&owner, "notion").await.unwrap(), None);
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn one_replica_at_a_time_claims_an_app_and_a_claim_is_not_a_look(pool: PgPool) {
+    let store = PgAppPollStore::new(pool.clone());
+    let owner = MacroUserIdStr::parse_from_str(USER).unwrap().into_owned();
+    assert!(store.claim(&owner, "linear").await.unwrap());
+    // Another replica in the same round is refused.
+    assert!(!store.claim(&owner, "linear").await.unwrap());
+    // Another app is its own claim.
+    assert!(store.claim(&owner, "notion").await.unwrap());
+    // Claimed but never looked at: the next look is still the first.
+    assert_eq!(store.seen(&owner, "linear").await.unwrap(), None);
+    store.record(&owner, "linear", &[]).await.unwrap();
+    assert_eq!(store.seen(&owner, "linear").await.unwrap(), Some(SeenItems::new()));
+    assert!(!store.claim(&owner, "linear").await.unwrap());
+
+    // Once the lease has run out, the next round may claim it again.
+    sqlx::query!(
+        "UPDATE app_poll_looks SET claimed_at = NOW() - INTERVAL '10 minutes' WHERE app = 'linear'"
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert!(store.claim(&owner, "linear").await.unwrap());
+}

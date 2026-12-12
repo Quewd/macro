@@ -25,6 +25,10 @@ impl AppPollStore for Store {
         ])
     }
 
+    async fn claim(&self, _: &MacroUserIdStr<'static>, _: &str) -> Result<bool, Report> {
+        Ok(true)
+    }
+
     async fn seen(
         &self,
         owner: &MacroUserIdStr<'static>,
@@ -174,3 +178,4 @@ async fn the_first_look_remembers_and_later_looks_admit_changes_once() {
     // Each admits as an event routines can take.
     assert!(events.iter().all(|event| event.normalize().is_ok()));
 }
+

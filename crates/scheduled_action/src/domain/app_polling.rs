@@ -130,6 +130,14 @@ pub trait AppPollStore: Send + Sync + 'static {
         &self,
     ) -> impl Future<Output = Result<Vec<(MacroUserIdStr<'static>, String)>, Report>> + Send;
 
+    /// Take `owner`'s `app` for this round; `false` when another replica
+    /// has it, so two never look at once and admit one change twice.
+    fn claim(
+        &self,
+        owner: &MacroUserIdStr<'static>,
+        app: &str,
+    ) -> impl Future<Output = Result<bool, Report>> + Send;
+
     /// What the last look saw, or `None` before the first.
     fn seen(
         &self,
@@ -202,6 +210,9 @@ impl<S: AppPollStore, L: AppLister, I: EventIngestion> AppPoller<S, L, I> {
     }
 
     async fn poll(&self, owner: &MacroUserIdStr<'static>, app: &str) -> Result<usize, Report> {
+        if !self.store.claim(owner, app).await? {
+            return Ok(0);
+        }
         let Some(output) = self.lister.list(owner, app).await? else {
             return Ok(0);
         };

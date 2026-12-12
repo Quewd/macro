@@ -409,6 +409,21 @@ impl<St: AppWebhookStore, C: McpConnectionsService> AppWebhooks<St, C> {
         Ok(endpoint.secret.is_some())
     }
 
+    /// What routines' polling reads for `owner`'s `app`: its recent items
+    /// through their connection, or `None` for an app that pushes instead
+    /// (whose webhook this makes sure of) or one that cannot be read.
+    pub async fn poll(
+        &self,
+        owner: &MacroUserIdStr<'static>,
+        app: &str,
+    ) -> Result<Option<Value>, Report> {
+        if app == STRIPE {
+            self.ensure(owner, app).await?;
+            return Ok(None);
+        }
+        list_items(self.connectors.as_ref(), owner, app).await
+    }
+
     /// Verify and keep one delivery to endpoint `endpoint_id`.
     pub async fn deliver(
         &self,

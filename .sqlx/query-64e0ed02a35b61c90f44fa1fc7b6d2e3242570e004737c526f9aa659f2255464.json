@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO app_poll_looks (owner, app, looked_at) VALUES ($1, $2, NOW())\n            ON CONFLICT (owner, app) DO UPDATE SET looked_at = NOW()\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "64e0ed02a35b61c90f44fa1fc7b6d2e3242570e004737c526f9aa659f2255464"
+}
