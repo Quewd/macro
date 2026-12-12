@@ -101,6 +101,8 @@ import {
   PrivacyRoutePage,
   ProfileRoutePage,
   PublicBookingRoutePage,
+  ShareNamedRoutePage,
+  ShareRoutePage,
   SignupPage,
   SupportRoutePage,
   TaskSlugPage,
@@ -207,6 +209,8 @@ import {
   routinesRoute,
   searchRoute,
   settingsRoute,
+  shareNamedRoute,
+  shareRoute,
   signupRoute,
   supportRoute,
   taskDetailRoute,
@@ -292,6 +296,8 @@ export function appRouteElements(): JSX.Element {
         <Route definition={portfolioRoute} component={PortfolioRoutePage} />
         <Route definition={profileRoute} component={ProfileRoutePage} />
         <Route definition={listingRoute} component={ListingRoutePage} />
+        <Route definition={shareRoute} component={ShareRoutePage} />
+        <Route definition={shareNamedRoute} component={ShareNamedRoutePage} />
         <Route definition={authVerifyRoute} component={OldAuthLinkRedirect} />
         <Route
           definition={authResetPasswordRoute}
