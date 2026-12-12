@@ -8,6 +8,9 @@ use crate::models::*;
 use crate::source::{QuewdSource, ReadOnlySource, SourceError};
 use serde_json::{json, Value};
 
+/// Files per `list_library_files` call: quewd.com's own cap.
+pub const FILE_PAGE: u64 = 200;
+
 /// Reads quewd.com.
 pub struct QuewdReader<S> {
     src: ReadOnlySource<S>,
@@ -43,23 +46,68 @@ impl<S: QuewdSource> QuewdReader<S> {
         parse_list(&self.src.call("list_projects", json!({})).await?, None, Project::parse)
     }
 
-    /// Every folder, from the top level down.
+    /// Every folder, from the top level down, walked by folder id (two folders
+    /// with the same name are still two folders). A folder seen twice, or a
+    /// child listing that answers for the top level (a quewd.com that ignores
+    /// `parent_id`), fails the read instead of looping or guessing.
     pub async fn folders(&self) -> Result<Vec<Folder>, SourceError> {
         let mut out = Vec::new();
-        let mut stack = vec![String::new()];
+        let mut seen = std::collections::HashSet::new();
+        let mut stack: Vec<Option<String>> = vec![None];
         while let Some(parent) = stack.pop() {
-            let v = self.src.call("list_library_folders", json!({ "parent_path": parent })).await?;
+            let args = match &parent {
+                None => json!({}),
+                Some(id) => json!({ "parent_id": id }),
+            };
+            let v = self.src.call("list_library_folders", args).await?;
+            if parent.is_some() && v.get("parentPath").is_none_or(Value::is_null) {
+                return Err(SourceError::Incomplete);
+            }
             for f in parse_list(&v, Some("folders"), Folder::parse)? {
-                stack.push(f.path.clone());
+                if !seen.insert(f.id.clone()) {
+                    return Err(SourceError::Incomplete);
+                }
+                stack.push(Some(f.id.clone()));
                 out.push(f);
             }
         }
         Ok(out)
     }
 
+    /// Every file directly in `folder`, page by page (quewd.com answers at most
+    /// [`FILE_PAGE`] per call). Ends only when quewd.com says there is no next
+    /// page and the count read equals its `totalCount`; anything else is
+    /// [`SourceError::Incomplete`], never a short list.
     pub async fn files_in(&self, folder: &Folder) -> Result<Vec<LibraryFile>, SourceError> {
-        let v = self.src.call("list_library_files", json!({ "folderId": folder.id })).await?;
-        parse_list(&v, Some("files"), LibraryFile::parse)
+        let mut out: Vec<LibraryFile> = Vec::new();
+        let mut offset: u64 = 0;
+        let mut total: u64;
+        loop {
+            let v = self
+                .src
+                .call("list_library_files", json!({ "parent_id": folder.id, "limit": FILE_PAGE, "offset": offset }))
+                .await?;
+            let page = parse_list(&v, Some("items"), LibraryFile::parse)?;
+            total = v.get("totalCount").and_then(Value::as_u64).ok_or(SourceError::BadShape)?;
+            let got = page.len() as u64;
+            out.extend(page);
+            match v.get("nextOffset") {
+                Some(Value::Number(n)) => {
+                    let next = n.as_u64().ok_or(SourceError::BadShape)?;
+                    // Must move forward, or a bad answer would loop forever.
+                    if got == 0 || next <= offset {
+                        return Err(SourceError::Incomplete);
+                    }
+                    offset = next;
+                }
+                // Last page, or no paging in the answer at all (an older quewd.com).
+                _ => break,
+            }
+        }
+        if (out.len() as u64) < total {
+            return Err(SourceError::Incomplete);
+        }
+        Ok(out)
     }
 
     pub async fn tasks(&self) -> Result<Vec<QuewdTask>, SourceError> {
