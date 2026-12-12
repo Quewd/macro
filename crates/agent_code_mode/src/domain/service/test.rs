@@ -658,12 +658,12 @@ async fn persists_live_activity_and_marks_unfinished_requests_unknown() {
     });
     tokio::time::timeout(std::time::Duration::from_secs(2), async {
         loop {
-            if let Ok(record) = store.get(session_id, id).await {
-                if !record.activity.is_empty() {
-                    assert_eq!(record.status, ExecutionStatus::Running);
-                    assert_eq!(record.activity[0].status, RecordedCallStatus::Running);
-                    break;
-                }
+            if let Ok(record) = store.get(session_id, id).await
+                && !record.activity.is_empty()
+            {
+                assert_eq!(record.status, ExecutionStatus::Running);
+                assert_eq!(record.activity[0].status, RecordedCallStatus::Running);
+                break;
             }
             tokio::time::sleep(std::time::Duration::from_millis(10)).await;
         }

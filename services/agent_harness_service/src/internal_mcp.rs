@@ -378,7 +378,7 @@ impl InternalTools {
                     // MCP errors discard structured content in some runtimes.
                     Ok(value) => code_result(value),
                     Err(error) => {
-                        self.learn(&owner, &request.name, &arguments, &error.description)
+                        self.learn(owner, &request.name, &arguments, &error.description)
                             .await;
                         CallToolResult::error(vec![ContentBlock::text(error.description)])
                     }
@@ -414,13 +414,8 @@ impl InternalTools {
         let result = match result {
             Ok(value) => CallToolResult::success(vec![ContentBlock::text(value.to_string())]),
             Err(error) => {
-                self.learn(
-                    &owner,
-                    &request.name,
-                    &session_arguments,
-                    &error.description,
-                )
-                .await;
+                self.learn(owner, &request.name, &session_arguments, &error.description)
+                    .await;
                 CallToolResult::error(vec![ContentBlock::text(error.description)])
             }
         };

@@ -684,7 +684,11 @@ mod code_mode {
         ),
         ("add_task_comment", &["taskId", "body", "visibility"]),
         ("send_chat_message", &["channelId", "body"]),
-        ("update_task_status", &["taskId", "stageId", "note"]),
+        // One addition: `visibility`, optional, so an old call is unchanged.
+        (
+            "update_task_status",
+            &["taskId", "stageId", "note", "visibility"],
+        ),
         (
             "create_booking_link",
             &["title", "slug", "durationMinutes", "description"],

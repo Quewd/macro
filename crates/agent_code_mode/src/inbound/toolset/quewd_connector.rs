@@ -834,7 +834,7 @@ program_tool!(
 #[serde(rename_all = "camelCase")]
 #[schemars(
     title = "update_task_status",
-    description = "Move a task to any stage (see list_stages), as you. A note is added as a comment that everyone who can open the task sees, like the old delivery or revision note; if the move succeeds but the note fails, the result says so."
+    description = "Move a task to any stage (see list_stages), as you. A note is added as a comment that everyone who can open the task sees, like the old delivery or revision note; with visibility INTERNAL it is refused, and nothing moves, unless only your team can open the task. If the move succeeds but the note fails, the result says so."
 )]
 pub struct UpdateTaskStatus {
     /// The task.
@@ -844,6 +844,11 @@ pub struct UpdateTaskStatus {
     /// Added to the task as a comment, up to 10,000 characters.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// Who the note is for. INTERNAL: posted only when no one outside your
+    /// team can open the task, otherwise nothing changes and the call fails.
+    /// Left out or CLIENT: everyone who can open the task sees it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub visibility: Option<CommentVisibility>,
 }
 impl Bounded for UpdateTaskStatus {
     fn check(&self) -> Result<(), String> {
