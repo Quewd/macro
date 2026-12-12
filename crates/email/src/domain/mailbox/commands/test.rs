@@ -94,6 +94,9 @@ struct State {
     record_attempts: u32,
     recorded: Option<(String, String)>,
     released: Option<u32>,
+    /// The provider answers a write under a new id.
+    renames: bool,
+    rebound: Option<String>,
 }
 
 fn mailbox() -> MailboxKey {
@@ -171,6 +174,15 @@ impl MailboxCommandRepository for Harness {
     ) -> Result<(), MailboxError> {
         Ok(())
     }
+    async fn rebind_target(
+        &self,
+        _: &CommandLease,
+        _: &CommandTarget,
+        renamed: &ProviderId,
+    ) -> Result<(), MailboxError> {
+        self.0.lock().unwrap().rebound = Some(renamed.as_str().to_owned());
+        Ok(())
+    }
     async fn release_command(&self, _: &CommandLease, seconds: u32) -> Result<(), MailboxError> {
         self.0.lock().unwrap().released = Some(seconds);
         Ok(())
@@ -238,9 +250,14 @@ impl MailboxCommandGateway for Harness {
         _: &MessageAction,
         _: Option<&str>,
     ) -> Result<MessageWriteReceipt, EmailApiError> {
-        self.0.lock().unwrap().applies += 1;
+        let mut s = self.0.lock().unwrap();
+        s.applies += 1;
         Ok(MessageWriteReceipt {
-            id: message.clone(),
+            id: if s.renames {
+                ProviderId::try_from("moved".to_string()).unwrap()
+            } else {
+                message.clone()
+            },
             version: Some("v2".into()),
         })
     }
@@ -280,4 +297,87 @@ async fn a_write_version_that_stays_locked_gives_up_inside_the_lease() {
     assert_eq!(s.applies, 1);
     assert_eq!(s.recorded, None);
     assert_eq!(s.released, Some(30));
+}
+
+/// An IMAP-style provider: a move names the message's new id.
+#[derive(Clone, Default)]
+struct Renaming(Harness);
+
+impl MailboxGateway for Renaming {
+    async fn folders(&self, key: MailboxKey) -> Result<MailFolderCatalog, EmailApiError> {
+        self.0.folders(key).await
+    }
+    async fn changes(
+        &self,
+        key: MailboxKey,
+        stream: &ProviderId,
+        token: Option<&StreamToken>,
+        start: RoundStart,
+    ) -> Result<MailboxChangePage, EmailApiError> {
+        self.0.changes(key, stream, token, start).await
+    }
+    async fn message(
+        &self,
+        key: MailboxKey,
+        id: &ProviderId,
+        folders: &[MailFolder],
+    ) -> Result<Option<MailboxMessage>, EmailApiError> {
+        self.0.message(key, id, folders).await
+    }
+    async fn admitted_requests(&self, key: MailboxKey) -> Option<u64> {
+        self.0.admitted_requests(key).await
+    }
+}
+
+impl MailboxCommandGateway for Renaming {
+    const MOVES_RENAME_MESSAGES: bool = true;
+
+    async fn organization(
+        &self,
+        key: MailboxKey,
+        id: &ProviderId,
+        folders: &[MailFolder],
+    ) -> Result<Option<MailboxOrganization>, EmailApiError> {
+        self.0.organization(key, id, folders).await
+    }
+    async fn apply(
+        &self,
+        key: MailboxKey,
+        id: &ProviderId,
+        action: &MessageAction,
+        version: Option<&str>,
+    ) -> Result<MessageWriteReceipt, EmailApiError> {
+        self.0.apply(key, id, action, version).await
+    }
+}
+
+#[tokio::test]
+async fn a_message_the_provider_renamed_is_followed_to_its_new_id() {
+    let h = Harness::default();
+    h.0.lock().unwrap().renames = true;
+    assert!(
+        MailboxCommandService::new(h.clone(), Renaming(h.clone()))
+            .execute_once()
+            .await
+            .unwrap()
+    );
+    let s = h.0.lock().unwrap();
+    assert_eq!(s.applies, 1);
+    assert_eq!(s.rebound.as_deref(), Some("moved"));
+    assert_eq!(s.released, Some(0));
+}
+
+#[tokio::test]
+async fn an_immutable_id_provider_that_renames_a_message_is_a_conflict() {
+    let h = Harness::default();
+    h.0.lock().unwrap().renames = true;
+    assert!(
+        MailboxCommandService::new(h.clone(), h.clone())
+            .execute_once()
+            .await
+            .unwrap()
+    );
+    let s = h.0.lock().unwrap();
+    assert_eq!(s.rebound, None);
+    assert_eq!(s.released, Some(2));
 }
