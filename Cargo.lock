@@ -11861,6 +11861,7 @@ version = "0.1.0"
 dependencies = [
  "agent_correlation",
  "anyhow",
+ "aws-sdk-s3",
  "aws-sdk-secretsmanager",
  "axum",
  "bytes",

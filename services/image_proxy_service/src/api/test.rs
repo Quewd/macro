@@ -581,7 +581,7 @@ async fn a_scoped_credential_is_refused_every_fetch() {
 /// Explore's media signatures are public (a signed-out visitor's page asks),
 /// on both mounts, and answer 503 rather than unsigned data without a key.
 #[tokio::test]
-async fn explore_media_tokens_are_public_and_need_the_key() {
+async fn explore_media_urls_are_public_presigned_and_need_storage() {
     for path in ["/public-media/explore", "/image-proxy/public-media/explore"] {
         let response = app(test_context())
             .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
@@ -590,9 +590,7 @@ async fn explore_media_tokens_are_public_and_need_the_key() {
         assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE, "{path}");
 
         let context = ApiContext {
-            explore_media: Some(
-                crate::api::public_media::ExploreMediaSigner::new("test-signing-key").unwrap(),
-            ),
+            explore_media: Some(crate::api::public_media::test_signer()),
             ..test_context()
         };
         let response = app(context)
@@ -608,11 +606,18 @@ async fn explore_media_tokens_are_public_and_need_the_key() {
             serde_json::from_slice(&response.into_body().collect().await.unwrap().to_bytes())
                 .unwrap();
         let expires = body["expires"].as_u64().unwrap();
-        let tokens = body["tokens"].as_object().unwrap();
-        assert!(tokens.len() > 100);
-        assert!(tokens.values().all(|token| token
-            .as_str()
+        let urls = body["urls"].as_object().unwrap();
+        assert!(urls.len() > 100);
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
-            .starts_with(&format!("{expires}.guest."))));
+            .as_secs();
+        assert!(expires > now + 6 * 24 * 3600 && expires <= now + 7 * 24 * 3600);
+        assert!(urls.values().all(|url| {
+            let url = url.as_str().unwrap();
+            url.starts_with("https://account.r2.cloudflarestorage.com/media/cms/")
+                && url.contains("X-Amz-Expires=604800")
+                && url.contains("X-Amz-Signature=")
+        }));
     }
 }

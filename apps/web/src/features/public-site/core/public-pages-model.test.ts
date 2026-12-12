@@ -7,6 +7,7 @@ import {
   loadReviews,
 } from '../data/public-data';
 import { signMedia } from './media-tokens';
+import { presignedFixture } from './presigned-fixture';
 import {
   creatorHandle,
   findListing,
@@ -22,12 +23,10 @@ import {
 /** A day before the signed addresses below expire. */
 const NOW = 1801440000 - 86400;
 /** The portfolio as the page has it: signed by the image proxy service. */
-const portfolio = signMedia(await loadPublicPortfolio(), {
-  expires: NOW + 86400,
-  tokens: Object.fromEntries(
-    subjectList.map((subject) => [subject, `${NOW + 86400}.guest.sig`])
-  ),
-});
+const portfolio = signMedia(
+  await loadPublicPortfolio(),
+  presignedFixture(subjectList, NOW + 86400)
+);
 const listings = await loadListings();
 const reviews = await loadReviews();
 const profiles = await loadProfiles();
@@ -70,7 +69,7 @@ describe('/portfolio', () => {
   it('plays nothing when the service signed nothing', async () => {
     const unsigned = signMedia(await loadPublicPortfolio(), {
       expires: 0,
-      tokens: {},
+      urls: {},
     });
     expect(unsigned.every((item) => viewerSource(item, NOW) === null)).toBe(
       true

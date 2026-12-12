@@ -15,9 +15,15 @@ pub struct Config {
     pub environment: Environment,
     /// The internal API key used to authorize service requests.
     pub internal_api_key: InternalApiKey,
-    /// The media CDN's signing key, for Explore's public media
-    /// (`/public-media/explore`). Unset, that route answers 503.
-    pub explore_media_cdn_signing_key: Option<String>,
+    /// S3-compatible endpoint (R2) holding Explore's public media, for
+    /// `/public-media/explore`. Unset (or its keys unset), that route answers 503.
+    pub explore_media_s3_endpoint: Option<String>,
+    /// Access key for `EXPLORE_MEDIA_S3_ENDPOINT` (read-only on the bucket).
+    pub explore_media_s3_access_key_id: Option<String>,
+    /// Secret for `EXPLORE_MEDIA_S3_ENDPOINT`.
+    pub explore_media_s3_secret_access_key: Option<String>,
+    /// Bucket of Explore's media; default `media`.
+    pub explore_media_s3_bucket: Option<String>,
 }
 
 impl Config {

@@ -1,3 +1,4 @@
+import { presignedFixture } from '@app/features/public-site/core/presigned-fixture';
 import { MEDIA_TOKENS_URL } from '@app/features/public-site/queries/media-tokens';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import subjects from '../../../../../../services/image_proxy_service/data/explore-media-subjects.json';
@@ -17,12 +18,10 @@ describe('Explore data source', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('asks only V2 for media signatures and fills the page with them', async () => {
-    const tokens = Object.fromEntries(
-      subjects.map((subject) => [subject, `${EXPIRES}.guest.sig`])
-    );
+    const signed = presignedFixture(subjects, EXPIRES);
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(
       async () =>
-        new Response(JSON.stringify({ expires: EXPIRES, tokens }), {
+        new Response(JSON.stringify(signed), {
           headers: { 'content-type': 'application/json' },
         })
     );
@@ -35,7 +34,7 @@ describe('Explore data source', () => {
     expect(content.shorts.length).toBeGreaterThan(5);
     expect(content.content.length).toBeGreaterThan(5);
     for (const tile of [...content.top, ...content.shorts]) {
-      expect(tile.media.src).toContain(`t=${EXPIRES}.guest.sig`);
+      expect(tile.media.src).toContain('X-Amz-Signature=sig');
     }
   });
 

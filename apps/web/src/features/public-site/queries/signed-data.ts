@@ -2,7 +2,7 @@ import { type MediaTokens, signMedia } from '../core/media-tokens';
 import { loadPublicCatalog, loadPublicPortfolio } from '../data/public-data';
 import { readMediaTokens } from './media-tokens';
 
-const NO_TOKENS: MediaTokens = { expires: 0, tokens: {} };
+const NO_TOKENS: MediaTokens = { expires: 0, urls: {} };
 
 /**
  * The portfolio with playable (signed) media addresses. Without tokens the
