@@ -37,12 +37,15 @@ export async function fetchSignInProviders(
 /**
  * A local stack stands emulators in for Google and Microsoft. Their hosted
  * pages answer on the stack's own machine only, so a browser there gets both
- * buttons; anywhere else they follow the auth service.
+ * buttons; anywhere else they follow the auth service. The desktop and phone
+ * apps load from a `localhost` origin of their own, so they always follow it.
  */
 export function offeredSignInProviders(
   configured: SignInProviders,
-  hostname: string
+  hostname: string,
+  insideApp = false
 ): SignInProviders {
+  if (insideApp) return configured;
   const sameMachine =
     hostname === 'localhost' ||
     hostname === '127.0.0.1' ||

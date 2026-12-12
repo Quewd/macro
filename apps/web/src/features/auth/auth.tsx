@@ -9,7 +9,7 @@ import { enableMicrosoftSignup } from '@core/constant/featureFlags';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { deepEqual } from '@core/util/compareUtils';
-import { getNativeMobilePlatform } from '@core/util/platform';
+import { getNativeMobilePlatform, isTauri } from '@core/util/platform';
 import { useNavigate, useSearchParams } from '@solidjs/router';
 import { SERVER_HOSTS } from '@core/constant/servers';
 import { createMemo, createSignal, onMount } from 'solid-js';
@@ -50,7 +50,11 @@ export function Login(props: { signupMode?: boolean }) {
     );
   });
   const providers = () =>
-    offeredSignInProviders(configuredProviders(), window.location.hostname);
+    offeredSignInProviders(
+      configuredProviders(),
+      window.location.hostname,
+      isTauri() || isNativeMobilePlatform()
+    );
   const webSignup = () =>
     props.signupMode === true && !isNativeMobilePlatform();
   return (
