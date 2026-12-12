@@ -19,13 +19,6 @@ export type TerminalSource =
   | 'chatGpt'
   | 'claudeAi'
   | 'grokChat';
-
-/** Chats read from an assistant's data export: kept on this Mac only. */
-export const IMPORTED_SOURCES: readonly TerminalSource[] = [
-  'chatGpt',
-  'claudeAi',
-  'grokChat',
-];
 export type StartedIn =
   | 'terminal'
   | 'claude-app'

@@ -42,6 +42,12 @@ pub enum SessionSource {
     Codex,
     /// Grok's desktop agent.
     Grok,
+    /// A ChatGPT (or Atlas) chat, imported from its data export.
+    ChatGpt,
+    /// A claude.ai chat, imported from its data export.
+    ClaudeAi,
+    /// A grok.com chat, imported from its data export.
+    GrokChat,
 }
 
 /// Why a value naming a computer or session was refused.
