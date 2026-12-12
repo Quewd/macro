@@ -45,7 +45,7 @@ async fn app(connected: bool) -> (Router, sqlx::PgPool) {
     let db = sqlx::PgPool::connect(&url).await.unwrap();
     let mut fake = FakeConnectors::new().with_overlay("quewd", "https://quewd.com/mcp");
     if connected {
-        for who in ["ann", "bob"] {
+        for who in ["ann", "bob", "dan", "eve"] {
             let user = MacroUserIdStr::parse_from_str(&uid(who)).unwrap().into_owned();
             fake = fake.with_connection(&user, FakeConnection::server("https://quewd.com/mcp").named("Quewd").with_tools(&["get_library_file_url"]));
         }
@@ -156,29 +156,30 @@ async fn person(db: &sqlx::PgPool, who: &str, n: u128) {
 }
 
 /// A file delivered in an order opens for its buyer and seller only, and is
-/// signed through the seller's (the importer's) connection; a file the order
+/// signed through the seller's (the importer's) connection (own people, so
+/// the share-link test's link cleanup can't race it); a file the order
 /// never delivered, or anyone else, is a 404 before any call to quewd.com.
 #[tokio::test]
 async fn order_files_open_for_the_orders_parties_only() {
     let (router, db) = app(true).await;
-    person(&db, "ann", 1).await;
-    person(&db, "bob", 2).await;
+    person(&db, "dan", 1).await;
+    person(&db, "eve", 2).await;
     sqlx::query("DELETE FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id = ANY($1)")
-        .bind(vec![uid("ann"), uid("bob")]).execute(&db).await.unwrap();
-    link(&db, "bob", "file", "order-cut", r#"{"name":"cut.mp4"}"#).await;
+        .bind(vec![uid("dan"), uid("eve")]).execute(&db).await.unwrap();
+    link(&db, "eve", "file", "order-cut", r#"{"name":"cut.mp4"}"#).await;
     let order = uuid::Uuid::from_u128(0x0de0_0001);
     sqlx::query("DELETE FROM marketplace_order WHERE id = $1").bind(order).execute(&db).await.unwrap();
     sqlx::query("INSERT INTO marketplace_order (id, store_slug, listing_slug, title, package_key, package_title, amount_cents, currency, buyer_user_id, buyer_name, seller_user_id, seller_name, status, legacy_id) VALUES ($1, 'reelroom', 'spot', 'Spot', 'tier-1', 'Basic', 100, 'USD', $2, 'Ann', $3, 'Bob', 'delivered', 'inbound-test-1')")
-        .bind(order).bind(uid("ann")).bind(uid("bob")).execute(&db).await.unwrap();
+        .bind(order).bind(uid("dan")).bind(uid("eve")).execute(&db).await.unwrap();
     sqlx::query(r#"INSERT INTO marketplace_order_delivery (id, order_id, sequence, files) VALUES ($1, $2, 1, '[{"kind":"quewd_file","refId":"order-cut","name":"cut.mp4","linked":true}]')"#)
         .bind(uuid::Uuid::from_u128(0x0de0_0002)).bind(order).execute(&db).await.unwrap();
 
     let url = |file: &str| format!("/quewd/order-file-url?orderId={order}&fileId={file}");
     assert_eq!(get(&router, &url("order-cut"), None).await.0, StatusCode::UNAUTHORIZED);
     assert_eq!(get(&router, &url("order-cut"), Some("carol")).await.0, StatusCode::NOT_FOUND);
-    assert_eq!(get(&router, &url("other-file"), Some("ann")).await.0, StatusCode::NOT_FOUND);
-    // Ann (buyer) never linked it; it is signed through Bob's connection. The
+    assert_eq!(get(&router, &url("other-file"), Some("dan")).await.0, StatusCode::NOT_FOUND);
+    // Dan (buyer) never linked it; it is signed through Eve's connection. The
     // fake answers text, not JSON, so the call is made and is a clean 502.
-    assert_eq!(get(&router, &url("order-cut"), Some("ann")).await.0, StatusCode::BAD_GATEWAY);
-    assert_eq!(get(&router, &url("order-cut"), Some("bob")).await.0, StatusCode::BAD_GATEWAY);
+    assert_eq!(get(&router, &url("order-cut"), Some("dan")).await.0, StatusCode::BAD_GATEWAY);
+    assert_eq!(get(&router, &url("order-cut"), Some("eve")).await.0, StatusCode::BAD_GATEWAY);
 }

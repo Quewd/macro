@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order\n            SET status = 'refunded', refunded_at = $2, updated_at = $2\n            WHERE id = $1 AND paypal_capture_id IS NOT NULL AND status <> 'refunded'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "38657ee65826cfc49bb8ebc592833076d6c416e5a34ecee01d3f28dd303b84d5"
+}

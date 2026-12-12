@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order\n            SET paypal_order_id = $2, paypal_approve_url = $3, updated_at = now()\n            WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "db4f3c0fc079c85b562b1615470d97176f332a0ee2ee7b48047424290a2e86cb"
+}

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order\n            SET status = $3,\n                completed_at = CASE WHEN $3 = 'complete' THEN $4 ELSE completed_at END,\n                updated_at = $4\n            WHERE id = $1 AND status = $2\n                AND ($3 <> 'canceled' OR paypal_capture_id IS NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f7c0944051c7ed3ae5804847ca61897fe2aea141a1bb44ffc51a79de50ff62f4"
+}
