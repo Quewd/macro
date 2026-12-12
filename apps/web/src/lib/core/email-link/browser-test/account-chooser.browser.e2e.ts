@@ -1,6 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
 
 const FIXTURE = '/src/lib/core/email-link/browser-test/account-chooser.html';
+const ICLOUD_ATTEMPT = '0193a0b0-0000-7000-8000-000000000001';
+// Proof runs save screenshots at a chosen width: `CONNECT_ACCOUNTS_SHOTS=<path
+// prefix> CONNECT_ACCOUNTS_WIDTH=390`.
+const SHOTS = process.env.CONNECT_ACCOUNTS_SHOTS;
+const WIDTH = Number(process.env.CONNECT_ACCOUNTS_WIDTH ?? 0);
 
 // A bearer token the client reads as unexpired; the fake auth service accepts it.
 const TOKEN = [
@@ -13,7 +18,7 @@ const TOKEN = [
  * Opens the fixture over a fake auth service that offers Gmail and Outlook,
  * and returns the consent starts the page asked for.
  */
-async function open(page: Page) {
+async function open(page: Page, options: { icloud?: boolean } = {}) {
   const consentStarts: string[] = [];
   await page.routeWebSocket('**', (socket) => socket.close());
   await page.route('**/*', async (route) => {
@@ -34,8 +39,24 @@ async function open(page: Page) {
     if (url.pathname.endsWith('/link/email/providers')) {
       await route.fulfill({
         headers: cors,
-        json: { gmail: true, outlook: true },
+        json: { gmail: true, outlook: true, icloud: options.icloud === true },
       });
+      return;
+    }
+    if (url.pathname.endsWith('/link/icloud')) {
+      consentStarts.push('/link/icloud');
+      const body = route.request().postDataJSON() as { app_password: string };
+      // The fake Apple accepts only the password the test types second.
+      if (body.app_password !== 'abcd-efgh-ijkl-mnop') {
+        await route.fulfill({ status: 422, headers: cors, json: {} });
+        return;
+      }
+      await route.fulfill({ headers: cors, json: { link_id: ICLOUD_ATTEMPT } });
+      return;
+    }
+    if (url.pathname.endsWith('/email/init')) {
+      consentStarts.push(`/email/init?${url.searchParams.toString()}`);
+      await route.fulfill({ headers: cors, json: { link_id: ICLOUD_ATTEMPT } });
       return;
     }
     if (/\/link\/(gmail|outlook)$/.test(url.pathname))
@@ -128,4 +149,38 @@ test('explains iCloud without starting a consent or asking for anything', async 
     chooser.getByRole('button', { name: 'iCloud', exact: true })
   ).toBeFocused();
   expect(consentStarts).toEqual([]);
+});
+
+test('connects iCloud with an app-specific password once the server offers it', async ({
+  page,
+}) => {
+  if (WIDTH) await page.setViewportSize({ width: WIDTH, height: 844 });
+  const starts = await open(page, { icloud: true });
+  await page.getByRole('button', { name: 'Add an inbox' }).click();
+  const chooser = page.getByRole('dialog');
+  await expect(
+    chooser.getByRole('button', { name: 'iCloud', exact: true })
+  ).toBeVisible();
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}-chooser.png` });
+
+  await chooser.getByRole('button', { name: 'iCloud', exact: true }).click();
+  const form = page.getByRole('dialog');
+  await expect(form.getByRole('heading')).toHaveText('Connect iCloud Mail');
+  await form.getByLabel('iCloud Mail address').fill('someone@example.com');
+  await form.getByLabel('App-specific password').fill('wxyz-wxyz-wxyz-wxyz');
+  await form.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(form.getByRole('alert')).toContainText('didn’t accept');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}-refused.png` });
+  expect(starts).toEqual(['/link/icloud']);
+
+  await form.getByLabel('App-specific password').fill('abcd-efgh-ijkl-mnop');
+  await form.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect
+    .poll(() => starts)
+    .toEqual([
+      '/link/icloud',
+      '/link/icloud',
+      `/email/init?link_id=${ICLOUD_ATTEMPT}`,
+    ]);
 });

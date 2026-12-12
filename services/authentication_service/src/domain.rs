@@ -1,6 +1,7 @@
 //! Authentication use cases and the ports they require.
 
 pub mod google_identity_links;
+pub mod icloud;
 pub mod microsoft;
 pub mod paypal_subscriptions;
 pub mod shown_emails;

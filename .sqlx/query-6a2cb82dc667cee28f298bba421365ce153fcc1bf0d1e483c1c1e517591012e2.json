@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE email_links SET provider = 'ICLOUD'::email_user_provider_enum WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6a2cb82dc667cee28f298bba421365ce153fcc1bf0d1e483c1c1e517591012e2"
+}

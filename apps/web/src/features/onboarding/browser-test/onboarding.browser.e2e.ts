@@ -1034,3 +1034,17 @@ test.describe('a phone browser finishing onboarding', () => {
     await expectLanded(page, 'Entered Quewd at /home');
   });
 });
+
+test('the work step offers Apple once the server connects iCloud Mail', async ({
+  page,
+}) => {
+  const width = Number(process.env.CONNECT_ACCOUNTS_WIDTH ?? 0);
+  if (width) await page.setViewportSize({ width, height: 900 });
+  await openFixture(page, '/?view=flow&step=work', { icloudAvailable: true });
+  await expect(heading(page, /Continue with your work/)).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Continue with Apple' })
+  ).toBeVisible();
+  const shots = process.env.CONNECT_ACCOUNTS_SHOTS;
+  if (shots) await page.screenshot({ path: `${shots}-onboarding.png` });
+});

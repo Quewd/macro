@@ -28,9 +28,14 @@ fn an_inbox_records_its_contacts_in_its_owners_list_for_its_provider() {
         (UserProvider::Outlook, ContactList::Outlook),
     ] {
         let link = link(provider);
-        let source = inbox_source(&link);
+        let source = inbox_source(&link).expect("Gmail and Outlook inboxes fill a list");
         assert_eq!(source.owner, link.macro_id);
         assert_eq!(source.link_id, link.id);
         assert_eq!(ContactList::from(source.provider), list);
     }
+}
+
+#[test]
+fn an_icloud_inbox_records_no_inbox_contacts_list() {
+    assert!(inbox_source(&link(UserProvider::Icloud)).is_none());
 }

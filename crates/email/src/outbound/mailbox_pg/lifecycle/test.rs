@@ -909,6 +909,11 @@ fn every_effect_kind_is_understood() {
             generation: 1,
             owner: "owner".into(),
         },
+        InboxLifecycleEffect::RevokeIcloudGrant {
+            grant_id: Uuid::nil(),
+            generation: 1,
+            owner: "owner".into(),
+        },
         InboxLifecycleEffect::DeleteMailbox {
             reason: DeletionReason::ManuallyDisabled,
         },
@@ -926,6 +931,7 @@ fn every_effect_kind_is_understood() {
             InboxLifecycleEffect::GmailHistory { .. } => "gmail_history",
             InboxLifecycleEffect::CleanupMicrosoftWatches { .. } => "cleanup_microsoft_watches",
             InboxLifecycleEffect::RevokeMicrosoftGrant { .. } => "revoke_microsoft_grant",
+            InboxLifecycleEffect::RevokeIcloudGrant { .. } => "revoke_icloud_grant",
             InboxLifecycleEffect::DeleteMailbox { .. } => "delete_mailbox",
             InboxLifecycleEffect::GmailBackfill { .. } => "gmail_backfill",
             InboxLifecycleEffect::AccessRemoved { .. } => "access_removed",
@@ -1130,4 +1136,38 @@ async fn a_disconnect_behind_a_share_locked_link_fails_fast_then_disconnects(db:
     .unwrap();
     assert!(!row.is_sync_active);
     assert!(row.disconnect_requested_at.is_some());
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn deleting_an_icloud_owner_disconnects_and_deletes_their_password(db: PgPool) {
+    let (repo, link) = super::super::test::fixture(&db).await;
+    let owner = user(&db, "self").await.to_string();
+    let grant = Uuid::now_v7();
+    sqlx::query!(
+        "UPDATE email_links SET provider = 'ICLOUD'::email_user_provider_enum,macro_id = 'macro|self@example.com',fusionauth_user_id = $3,grant_id = $2 WHERE id = $1",
+        link,
+        grant,
+        owner
+    )
+    .execute(&db)
+    .await
+    .unwrap();
+    assert_eq!(
+        repo.snapshot(link).await.unwrap().provider,
+        UserProvider::Icloud
+    );
+    let bindings = repo.bindings_for_deleted_user(&owner).await.unwrap();
+    assert_eq!(bindings.len(), 1, "the iCloud inbox must be found");
+    InboxLifecycleService::new(repo, Effects)
+        .deleted_user(&owner)
+        .await
+        .unwrap();
+    let kinds = sqlx::query_scalar!(
+        r#"SELECT payload->>'kind' AS "kind!" FROM email_mailbox_lifecycle_outbox WHERE link_id = $1 AND payload->>'kind' LIKE 'revoke_%'"#,
+        link
+    )
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    assert_eq!(kinds, vec!["revoke_icloud_grant".to_owned()]);
 }

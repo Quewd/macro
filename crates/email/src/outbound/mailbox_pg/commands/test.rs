@@ -721,3 +721,45 @@ async fn a_mailbox_action_gives_up_behind_a_population(db: PgPool) {
         .unwrap();
     assert_eq!(commands().await, 1);
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn icloud_takes_only_flag_commands_and_only_its_own_engine_runs_them(db: PgPool) {
+    let (sync, repo, work, thread) = setup(&db).await;
+    let link = work.mailbox.link_id;
+    sqlx::query!(
+        "UPDATE email_links SET provider = 'ICLOUD'::email_user_provider_enum WHERE id = $1",
+        link
+    )
+    .execute(&db)
+    .await
+    .unwrap();
+    let messages = repo.mailbox_action_messages(link, thread).await.unwrap();
+    let archive = MailboxAction::Archived(true);
+    assert!(
+        repo.enqueue_mailbox_action(link, owner(), &archive, &archive.targets(&messages))
+            .await
+            .is_err(),
+        "a move must not be queued for an iCloud inbox"
+    );
+    let read = MailboxAction::Read(true);
+    let queued = repo
+        .enqueue_mailbox_action(link, owner(), &read, &read.targets(&messages))
+        .await
+        .unwrap();
+    assert!(
+        sync.claim_command(quewd_uuid::generate_uuid_v7())
+            .await
+            .unwrap()
+            .is_none(),
+        "the Outlook engine must not run iCloud commands"
+    );
+    let icloud = sync
+        .clone()
+        .for_provider(crate::domain::models::UserProvider::Icloud);
+    let lease = icloud
+        .claim_command(quewd_uuid::generate_uuid_v7())
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(lease.id, queued);
+}

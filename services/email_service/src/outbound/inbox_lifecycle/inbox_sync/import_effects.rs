@@ -133,8 +133,11 @@ impl InboxSyncContacts for InboxSyncEffects {
                 .enqueue_contact_connections(connections)
                 .await
                 .map_err(|e| anyhow::anyhow!("{e:?}"))?;
+            let Some(source) = inbox_source(link) else {
+                return Ok(());
+            };
             self.contacts_ingress
-                .record_inbox_contacts(inbox_source(link), contacts)
+                .record_inbox_contacts(source, contacts)
                 .await
                 .map_err(|e| anyhow::anyhow!("{e:?}"))
         })

@@ -23,6 +23,14 @@ pub enum MailboxAction {
     Category { name: String, present: bool },
 }
 
+impl MailboxAction {
+    /// Whether an iCloud inbox can carry this out: flags only. A move
+    /// renames the message under its IMAP id, which sync cannot follow yet.
+    pub fn icloud_supported(&self) -> bool {
+        matches!(self, Self::Read(_) | Self::Flagged(_))
+    }
+}
+
 /// Durable outcome of an accepted organization action.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[cfg_attr(feature = "axum", derive(utoipa::ToSchema))]

@@ -30,7 +30,7 @@ impl MailboxCredentialHealthRepository for PgMailboxSync {
                 AND s.granted_scopes IS NOT DISTINCT FROM $4) AS "scopes_stored!",
             NOT EXISTS(SELECT 1 FROM email_mailbox_custodians c WHERE c.link_id = l.id AND c.grant_id = l.grant_id
                 AND c.grant_generation = $2 AND c.granted_scopes IS DISTINCT FROM $4) AS "custodians_stored!"
-            FROM email_links l WHERE l.id = $1 AND l.grant_generation = $2 AND l.is_sync_active AND l.provider = 'OUTLOOK' AND l.sync_generation = $3"#,
+            FROM email_links l WHERE l.id = $1 AND l.grant_generation = $2 AND l.is_sync_active AND l.provider IN ('OUTLOOK','ICLOUD') AND l.sync_generation = $3"#,
             mailbox.link_id,mailbox.grant_generation,mailbox.sync_generation,scopes)
             .fetch_optional(&self.db).await.map_err(failed)?.ok_or(TokenError::ReauthRequired)?;
         let unchanged = match &health {
@@ -43,7 +43,7 @@ impl MailboxCredentialHealthRepository for PgMailboxSync {
             return Ok(());
         }
         let mut tx = self.begin().await.map_err(failed)?;
-        let current = sqlx::query!("SELECT sync_generation,needs_reauth FROM email_links WHERE id = $1 AND grant_generation = $2 AND is_sync_active AND provider = 'OUTLOOK' AND sync_generation = $3 FOR UPDATE",mailbox.link_id,mailbox.grant_generation,mailbox.sync_generation)
+        let current = sqlx::query!("SELECT sync_generation,needs_reauth FROM email_links WHERE id = $1 AND grant_generation = $2 AND is_sync_active AND provider IN ('OUTLOOK','ICLOUD') AND sync_generation = $3 FOR UPDATE",mailbox.link_id,mailbox.grant_generation,mailbox.sync_generation)
             .fetch_optional(&mut *tx).await.map_err(failed)?.ok_or(TokenError::ReauthRequired)?;
         let reauth = matches!(health, CredentialHealth::ReauthorizationRequired);
         if let CredentialHealth::Available(scopes) = &health {

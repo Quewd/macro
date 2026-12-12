@@ -680,6 +680,7 @@ fn mutation_error(error: &EmailErr) -> async_graphql::Error {
             "thread has no received messages and cannot be unarchived"
         }
         EmailErr::Unauthorized => "not authorized to update email thread",
+        EmailErr::UnsupportedByProvider => "this inbox can't do that yet",
         EmailErr::TooManyThreads(_) => "too many email threads in one request",
         _ => "email thread mutation failed",
     };

@@ -10,6 +10,7 @@ chrono = { workspace = true }
 model = { path = "../model" }
 reqwest = { workspace = true }
 serde = { workspace = true }
+zeroize = { workspace = true, features = ["serde"] }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 uuid = { workspace = true }

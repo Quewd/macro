@@ -41,6 +41,11 @@ use gtm_invite::{
     domain::service::GtmInviteServiceImpl, outbound::pg_gtm_invite_repo::PgGtmInviteRepo,
 };
 use loops_client::LoopsClient;
+use native_app_service::{domain::service::NativeAppServiceImpl, outbound::DefaultBundleFetcher};
+use notification::outbound::queue::SqsQueue;
+use notification::{
+    domain::service::SqsNotificationIngress, outbound::rate_limit::RedisRateLimitAdapter,
+};
 use quewd_auth::{InternalApiKey, middleware::decode_jwt::JwtValidationArgs};
 use quewd_authorization::{
     MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
@@ -49,11 +54,6 @@ use quewd_cache_client::MacroCache;
 use quewd_env::Environment;
 use quewd_env_var::env_var;
 use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
-use native_app_service::{domain::service::NativeAppServiceImpl, outbound::DefaultBundleFetcher};
-use notification::outbound::queue::SqsQueue;
-use notification::{
-    domain::service::SqsNotificationIngress, outbound::rate_limit::RedisRateLimitAdapter,
-};
 use rate_limit::domain::service::RateLimitServiceImpl;
 use referral::{domain::service::ReferralServiceImpl, outbound::pg_referral_repo::PgReferralRepo};
 use remote_env_var::LocalOrRemoteSecret;
@@ -301,6 +301,8 @@ pub(crate) struct ApiContext {
     pub github_link_service: Arc<GithubLinkServiceType>,
     pub auth_client: Arc<fusionauth::FusionAuthClient>,
     pub microsoft_auth: Option<Arc<dyn MicrosoftAuth>>,
+    /// iCloud Mail connections; absent without a mailbox-credential KMS key.
+    pub icloud_auth: Option<Arc<dyn crate::domain::icloud::IcloudAuth>>,
     /// Encrypts users' Cursor API keys.
     pub cursor_api_key_cipher: Arc<dyn CursorApiKeyCipher>,
     /// Agents' own Anthropic and OpenAI API keys.

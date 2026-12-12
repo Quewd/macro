@@ -8,15 +8,15 @@ use email_service::outbound::email_api::{
     EmailServiceTokenSource, GmailApi, RateBudget, RedisGmailRequestGate,
 };
 use email_service::util::redis::RedisClient;
+use models_email::email::service::pubsub::LinkManagerLane;
+use notification::domain::service::SqsNotificationIngress;
+use notification::outbound::queue::SqsQueue;
 use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
 use quewd_env::Environment;
 use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use quewd_service_urls::{
     AuthServiceUrl, ConnectionGatewayUrl, DocumentStorageServiceUrl, StaticFileServiceUrl,
 };
-use models_email::email::service::pubsub::LinkManagerLane;
-use notification::domain::service::SqsNotificationIngress;
-use notification::outbound::queue::SqsQueue;
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
 use static_file_service_client::StaticFileServiceClient;
@@ -380,6 +380,38 @@ async fn main() -> anyhow::Result<()> {
             worker_cancellation_token.clone(),
         ));
     }
+    // iCloud has no push: its folders are polled. With no iCloud mailbox
+    // connected the engine finds nothing to claim. Sync and sends share the
+    // mailbox sessions.
+    let icloud_gateway = email_service::outbound::icloud_mailbox::IcloudMailboxGateway::new(
+        email_service::outbound::icloud_mailbox::IcloudLoginClient(
+            auth_service_client.clone(),
+            email::outbound::mailbox_pg::PgMailboxSync::new(db.clone())
+                .for_provider(email::domain::models::UserProvider::Icloud),
+        ),
+    );
+    {
+        let icloud_repository = email::outbound::mailbox_pg::PgMailboxSync::new(db.clone())
+            .for_provider(email::domain::models::UserProvider::Icloud);
+        let icloud_gateway = icloud_gateway.clone();
+        worker_tracker.spawn(email_service::mailbox_sync_worker::run(
+            email::domain::mailbox::MailboxSyncService::new(
+                icloud_repository.clone(),
+                icloud_gateway.clone(),
+                icloud_gateway.clone(),
+                icloud_repository.clone(),
+            ),
+            worker_cancellation_token.clone(),
+        ));
+        // Read and star write back as IMAP flags; moves are refused upstream.
+        worker_tracker.spawn(email_service::mailbox_sync_worker::run_commands(
+            email::domain::mailbox::commands::MailboxCommandService::new(
+                icloud_repository,
+                icloud_gateway,
+            ),
+            worker_cancellation_token.clone(),
+        ));
+    }
     let email_api_backfill = compose_email_api(
         db_backfill.clone(),
         config.gmail_gcp_queue.to_string(),
@@ -518,6 +550,10 @@ async fn main() -> anyhow::Result<()> {
                     gmail: email_api_live.clone(),
                     outlook: email_service::outbound::email_api::ProviderMailboxGateway(
                         outlook_api.clone(),
+                    ),
+                    icloud: email_service::outbound::icloud_mailbox::IcloudMailboxes::connect(
+                        auth_service_client.clone(),
+                        db.clone(),
                     ),
                 },
                 s3: s3_client.clone(),
@@ -815,6 +851,11 @@ async fn main() -> anyhow::Result<()> {
     let macro_event_broker_scheduled = macro_event_broker.clone();
     let sqs_client_scheduled = sqs_client.clone();
     let cancellation_token = worker_cancellation_token.clone();
+    let icloud_sender = email_service::outbound::icloud_send::IcloudSender::new(
+        icloud_gateway,
+        icloud_mail::smtp::SmtpEndpoint::icloud(),
+        db.clone(),
+    );
     // send scheduled emails
     worker_tracker.spawn(async move {
         email_service::pubsub::scheduled::worker::run_worker_with_cancellation(
@@ -828,6 +869,7 @@ async fn main() -> anyhow::Result<()> {
                 macro_event_broker_scheduled,
                 read_receipts,
                 sqs_client_scheduled,
+                icloud_sender,
             ),
             cancellation_token,
         )

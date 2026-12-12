@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT g.grant_id, g.generation, g.email_address\n            FROM in_progress_user_link p\n            JOIN icloud_app_password_grants g ON g.attempt_id = p.id\n                AND g.fusionauth_user_id = p.macro_user_id::text AND g.email_address = p.linked_email\n            WHERE p.id = $1 AND p.macro_user_id = $2 AND p.email_provider = 'ICLOUD'\n                AND p.created_at > now() - interval '24 hours' AND g.revoked_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "grant_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "generation",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "email_address",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "d966a3fef8bb311b840cc2c23d7ed0e6d84d415b27a4ed2e9a38612acae84bff"
+}
