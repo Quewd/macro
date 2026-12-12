@@ -137,6 +137,21 @@ describe('useSsoLogin', () => {
     }
   );
 
+  it('brings a Sign up from an Explore item back with next=/explore', async () => {
+    // The public landing sends an account item to /signup?next=/explore; the
+    // hosted Google callback returns to this address, where PostAuthGate reads
+    // next and opens Explore at the parked item.
+    const signupUrl = 'https://localhost:3003/app/signup?next=%2Fexplore';
+    window.location.href = signupUrl;
+
+    await useSsoLogin({ signupMode: true })('google');
+
+    const redirect = new URL(window.location.href);
+    const back = new URL(redirect.searchParams.get('original_url') ?? '');
+    expect(back.pathname).toBe('/app/signup');
+    expect(back.searchParams.get('next')).toBe('/explore');
+  });
+
   it('preserves the original browser destination through proxy SSO', async () => {
     window.location.href = 'https://localhost:3003/app/login';
     mocks.location.state = {

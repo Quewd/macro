@@ -48,3 +48,8 @@ it('builds iQ from every choice in Eric’s panel', () => {
     39
   );
 });
+
+it('leaves the title to the dialog header (no second title in the preview)', () => {
+  render(() => <IQMascotPicker mascot={DEFAULT_MASCOT} onChange={() => {}} />);
+  expect(screen.queryByText('Customize iQ')).toBeNull();
+});

@@ -8,7 +8,7 @@ import {
   loopOf,
   type PortfolioItem,
   portfolioGroupTiles,
-  QUEWD_ORIGIN,
+  STUDIO_HREF,
   serviceTiles,
   TOP_ROW_SERVICES,
   topRowTiles,
@@ -19,10 +19,9 @@ import {
 const PORTFOLIO = sample.portfolio as PortfolioItem[];
 const CATALOG = sample.catalog as CatalogProduct[];
 
-const isLiveUrl = (href: string) => {
-  const url = new URL(href);
-  return url.origin === QUEWD_ORIGIN && url.pathname.length > 1;
-};
+/** One of V2's own public pages (portfolio, service listings), opened in place. */
+const isSitePage = (href: string) =>
+  /^\/(portfolio|services\/reelroom\/[a-z0-9-]+)(\?|$)/.test(href);
 
 const item = (over: Partial<PortfolioItem>): PortfolioItem => ({
   id: over.slug ?? 'id',
@@ -52,18 +51,18 @@ describe('Explore: every tile plays a real video and goes somewhere (must not br
     expect(content.offers).toHaveLength(12);
   });
 
-  it('gives each video tile a loop, a poster and a live quewd.com link', () => {
+  it('gives each video tile a loop, a poster and a V2 page', () => {
     for (const tile of videoTiles) {
       expect(tile.media.src, tile.key).toMatch(/^https:\/\/.+\.mp4$/);
       expect(tile.media.poster, tile.key).toMatch(/^https:\/\//);
-      expect(isLiveUrl(tile.href), tile.href).toBe(true);
+      expect(isSitePage(tile.href), tile.href).toBe(true);
     }
   });
 
   it('gives every offer poster its art, a price and its live gig', () => {
     for (const poster of content.offers) {
       expect(poster.art).toMatch(/\.webp$/); // V2's own copy, not quewd.com
-      expect(isLiveUrl(poster.href)).toBe(true);
+      expect(isSitePage(poster.href), poster.href).toBe(true);
       expect(poster.href).toContain('/services/reelroom/');
       expect(poster.priceCents).toBe(15000);
     }
@@ -83,8 +82,10 @@ describe('top row', () => {
     );
     expect(tiles[0]?.client).toBe('Voltana Charging');
     for (const [index, tile] of tiles.entries())
-      expect(tile.href).toBe(
-        `${QUEWD_ORIGIN}/portfolio?video=${TOP_ROW_SERVICES[index]!.slug}&from=explore`
+      expect(tile.href).toMatch(
+        new RegExp(
+          `^/portfolio\\?video=${TOP_ROW_SERVICES[index]!.slug}&group=(shorts|content)$`
+        )
       );
   });
 
@@ -107,7 +108,7 @@ describe('top row', () => {
 });
 
 describe('service tiles', () => {
-  it('opens each service offer on quewd.com and Editing in Studio', () => {
+  it('opens each service offer and Editing on its V2 listing', () => {
     const tiles = serviceTiles(PORTFOLIO, CATALOG);
     expect(tiles.map((t) => t.key)).toEqual([
       'ugc',
@@ -117,8 +118,8 @@ describe('service tiles', () => {
       'organic',
       'editing',
     ]);
-    expect(tiles[0]?.href).toBe(`${QUEWD_ORIGIN}/actors/offer?type=ugc`);
-    expect(tiles[5]?.href).toBe(`${QUEWD_ORIGIN}/studio`);
+    expect(tiles[0]?.href).toBe('/services/reelroom/actors-offer');
+    expect(tiles[5]?.href).toBe(STUDIO_HREF);
     expect(tiles.map((t) => t.priceCents)).toEqual([
       15000,
       15000,
@@ -150,7 +151,7 @@ describe('portfolio groups', () => {
       'content'
     );
     expect(tiles.map((t) => t.href)).toEqual([
-      `${QUEWD_ORIGIN}/portfolio?video=a&from=explore`,
+      '/portfolio?video=a&group=content',
     ]);
   });
 });

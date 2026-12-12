@@ -77,6 +77,14 @@ pub trait MailboxCommandRepository: Send + Sync + 'static {
         target: &CommandTarget,
         conflict: bool,
     ) -> impl Future<Output = Result<(), MailboxError>> + Send;
+    /// Follows a message the provider renamed while carrying out this
+    /// command (an IMAP move), so its next attempt reads it under the new id.
+    fn rebind_target(
+        &self,
+        lease: &CommandLease,
+        target: &CommandTarget,
+        renamed: &ProviderId,
+    ) -> impl Future<Output = Result<(), MailboxError>> + Send;
     fn release_command(
         &self,
         lease: &CommandLease,
@@ -90,6 +98,10 @@ pub trait MailboxCommandRepository: Send + Sync + 'static {
 }
 
 pub trait MailboxCommandGateway: MailboxGateway {
+    /// Whether a move gives a message a new id that the write receipt names
+    /// (IMAP), rather than keeping an immutable one (Outlook).
+    const MOVES_RENAME_MESSAGES: bool = false;
+
     fn organization(
         &self,
         mailbox: MailboxKey,
@@ -225,9 +237,17 @@ impl<R: MailboxCommandRepository, G: MailboxCommandGateway> MailboxCommandServic
                 .apply(lease.mailbox, id, &action, snapshot.version.as_deref())
                 .await?;
             if &receipt.id != id {
-                // Public-cloud immutable IDs must survive supported folder moves.
-                // Keep the pending intent visible instead of rebinding by guesswork.
-                return Err(EmailApiError::Conflict.into());
+                if !G::MOVES_RENAME_MESSAGES {
+                    // Public-cloud immutable IDs must survive supported folder moves.
+                    // Keep the pending intent visible instead of rebinding by guesswork.
+                    return Err(EmailApiError::Conflict.into());
+                }
+                // The provider named the new id itself; the next attempt
+                // reads the message there and confirms.
+                return super::record_after_provider("commands", || {
+                    self.repo.rebind_target(lease, target, &receipt.id)
+                })
+                .await;
             }
             if let (Some(previous), Some(current)) =
                 (snapshot.version.as_deref(), receipt.version.as_deref())

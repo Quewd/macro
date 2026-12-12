@@ -39,6 +39,8 @@ export type SignupJourneySlots = {
 export function AuthView(props: {
   intent: AuthIntent;
   showApple: boolean;
+  /** Continue with Google, shown unless false (Google is not set up). */
+  showGoogle?: boolean;
   /** Continue with Microsoft, behind `enable-microsoft-signup`. */
   showMicrosoft?: boolean;
   /** The header yields to the on-screen keyboard on phones. */
@@ -124,6 +126,7 @@ export function AuthView(props: {
             <Stepper.Step>
               <LoginPicker
                 showApple={props.showApple}
+                showGoogle={props.showGoogle !== false}
                 showMicrosoft={props.showMicrosoft === true}
                 onGoogle={() =>
                   fireAndForget(

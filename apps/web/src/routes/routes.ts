@@ -181,6 +181,22 @@ export const authResetPasswordRoute = defineRoute({
   externalSearch: '*',
 });
 
+/**
+ * Old quewd.com review links (`/share/<token>` and the named form
+ * `/share/<token>/<title>/<shareId>`, whose last part is the token).
+ */
+export const shareRoute = defineRoute({
+  id: 'public-share',
+  path: 'share/:token',
+  externalSearch: '*',
+});
+
+export const shareNamedRoute = defineRoute({
+  id: 'public-share-named',
+  path: 'share/:token/:title/:shareId',
+  externalSearch: '*',
+});
+
 export const meetRoute = defineRoute({
   id: 'meet',
   path: 'meet/*path',

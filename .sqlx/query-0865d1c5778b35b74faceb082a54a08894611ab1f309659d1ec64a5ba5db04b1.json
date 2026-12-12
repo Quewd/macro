@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO email_messages (id,link_id,thread_id,provider_id)\n           SELECT $1,link_id,thread_id,$2 FROM email_messages WHERE id = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0865d1c5778b35b74faceb082a54a08894611ab1f309659d1ec64a5ba5db04b1"
+}

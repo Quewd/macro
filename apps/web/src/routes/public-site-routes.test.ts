@@ -36,3 +36,12 @@ it('serves portfolio, creator, listing and old auth-link addresses', async () =>
     'auth/reset-password',
   ]);
 });
+
+// Old quewd.com review links (v2-pages, 12-12): /share/<token> and the named
+// form, which carries the token last.
+it('serves old review links at their quewd.com addresses', async () => {
+  const routes = await import('./routes');
+  expect(
+    [routes.shareRoute, routes.shareNamedRoute].map((route) => route.path)
+  ).toEqual(['share/:token', 'share/:token/:title/:shareId']);
+});

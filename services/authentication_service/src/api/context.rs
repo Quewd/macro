@@ -293,6 +293,8 @@ pub(crate) type BotsServiceType = bots::domain::service::BotServiceImpl<
     >,
 >;
 
+pub(crate) use super::login::providers::SignInProviders;
+
 #[derive(Clone, FromRef)]
 pub(crate) struct ApiContext {
     pub db: PgPool,
@@ -389,6 +391,8 @@ pub(crate) struct ApiContext {
     pub ai_payment_gateway: Arc<ai_billing::outbound::StripePaymentGateway>,
     /// Whether Gmail link consent requests the Google Calendar scope.
     pub calendar_scope_enabled: bool,
+    /// Which provider buttons the sign-in page offers.
+    pub sign_in_providers: SignInProviders,
     /// Google's OAuth authorization endpoint, where a Gmail link sends the browser.
     pub google_authorization_url: url::Url,
     /// Signs and verifies the `state` on account-link OAuth round trips.

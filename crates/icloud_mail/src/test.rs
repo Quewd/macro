@@ -123,3 +123,18 @@ fn only_a_refused_credential_asks_to_reconnect() {
         );
     }
 }
+
+#[test]
+fn a_moved_message_is_found_again_by_its_message_id() {
+    use crate::mailbox::message_id_header;
+    assert_eq!(
+        message_id_header(b"Message-ID: <msg-0@example.com>\r\n\r\n").as_deref(),
+        Some("msg-0@example.com")
+    );
+    assert_eq!(
+        message_id_header(b"message-id:\r\n <folded@example.com>\r\n\r\n").as_deref(),
+        Some("folded@example.com")
+    );
+    assert_eq!(message_id_header(b"\r\n"), None);
+    assert_eq!(message_id_header(b"Message-ID: <a\"b@example.com>\r\n"), None);
+}

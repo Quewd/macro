@@ -302,19 +302,28 @@ async fn a_revoked_app_password_asks_for_reauthorization() {
 }
 
 #[test]
-fn commands_write_only_read_and_star() {
+fn commands_write_flags_and_folder_moves_but_no_categories() {
     assert_eq!(
-        stored_flag(&MessageAction::SetRead(true)).unwrap(),
-        (StoredFlag::Seen, true)
+        imap_write(&MessageAction::SetRead(true)).unwrap(),
+        ImapWrite::Flag(StoredFlag::Seen, true)
     );
     assert_eq!(
-        stored_flag(&MessageAction::SetFlagged(false)).unwrap(),
-        (StoredFlag::Flagged, false)
+        imap_write(&MessageAction::SetFlagged(false)).unwrap(),
+        ImapWrite::Flag(StoredFlag::Flagged, false)
     );
-    assert!(matches!(
-        stored_flag(&MessageAction::Archive),
-        Err(EmailApiError::Permanent { .. })
-    ));
+    assert_eq!(
+        imap_write(&MessageAction::MoveToFolder(
+            ProviderId::new("Archive".to_owned()).unwrap()
+        ))
+        .unwrap(),
+        ImapWrite::Move("Archive".into())
+    );
+    for refused in [MessageAction::Archive, MessageAction::SetTags(vec!["Red".into()])] {
+        assert!(matches!(
+            imap_write(&refused),
+            Err(EmailApiError::Permanent { .. })
+        ));
+    }
 }
 
 #[test]
@@ -414,10 +423,6 @@ async fn read_and_star_write_back_as_imap_flags() {
         .expect("present");
     assert_eq!(after.state.is_read, !before.state.is_read);
     assert_eq!(after.state.is_flagged, !before.state.is_flagged);
-    assert!(matches!(
-        set(MessageAction::Archive).await,
-        Err(EmailApiError::Permanent { .. })
-    ));
     set(MessageAction::SetRead(before.state.is_read))
         .await
         .expect("restore read");
@@ -474,6 +479,90 @@ async fn a_star_made_elsewhere_reaches_the_next_round() {
         .expect("restore star");
     assert_eq!(third.changed, vec![id]);
     assert!(third.removed.is_empty());
+}
+
+#[tokio::test]
+#[ignore = "needs the local GreenMail IMAP server on port 3143"]
+async fn an_archived_message_is_found_again_in_the_archive_folder() {
+    let login = IcloudLogin::new(ADDRESS, LOCAL_PASSWORD).expect("login");
+    let endpoint = ImapEndpoint::plain("127.0.0.1", LOCAL_IMAP_PORT);
+    let mut session = icloud_mail::open(&endpoint, &login).await.expect("session");
+    // GreenMail starts with an inbox only; iCloud has an Archive folder.
+    let _ = session.create("Archive").await;
+    let source = "From: Ada Example <ada@example.com>\r\nTo: someone@example.com\r\n\
+        Subject: Archive me\r\nMessage-ID: <archive-me@example.com>\r\n\r\nDone.\r\n";
+    mailbox::append_seen(&mut session, "INBOX", source.as_bytes())
+        .await
+        .expect("append");
+    let state = mailbox::examine(&mut session, "INBOX").await.expect("inbox");
+    let uid = mailbox::find_by_message_id(&mut session, "archive-me@example.com")
+        .await
+        .expect("search")
+        .expect("appended");
+    let id = MessageRef {
+        folder: "INBOX".into(),
+        uid_validity: state.uid_validity,
+        uid,
+    }
+    .encode()
+    .expect("id");
+
+    let gateway = IcloudMailboxGateway::with_endpoint(FixedLogin(LOCAL_PASSWORD), endpoint);
+    let mailbox = key();
+    let MailFolderCatalog::Folders(folders) = gateway.folders(mailbox).await.expect("folders")
+    else {
+        panic!("no mailbox");
+    };
+    let archive = folders
+        .iter()
+        .find(|folder| folder.name == "Archive")
+        .expect("the archive folder")
+        .id
+        .clone();
+    let receipt = gateway
+        .apply(mailbox, &id, &MessageAction::MoveToFolder(archive.clone()), None)
+        .await
+        .expect("move");
+    assert_ne!(receipt.id, id);
+    let moved = MessageRef::decode(&receipt.id).expect("an IMAP id");
+    assert_eq!(moved.folder, "Archive");
+    assert!(
+        gateway
+            .organization(mailbox, &id, &folders)
+            .await
+            .expect("old")
+            .is_none(),
+        "the inbox copy is gone"
+    );
+    let there = gateway
+        .organization(mailbox, &receipt.id, &folders)
+        .await
+        .expect("new")
+        .expect("found in the archive");
+    assert_eq!(there.folder_id, Some(archive.clone()));
+    assert!(!there.state.in_inbox && there.state.is_read);
+    // A move of a message that is already gone finds nothing to move.
+    assert_eq!(
+        gateway
+            .apply(mailbox, &id, &MessageAction::MoveToFolder(archive), None)
+            .await
+            .err(),
+        Some(EmailApiError::NotFound)
+    );
+
+    // Leave the mailbox as the other live tests expect it: two inbox messages.
+    mailbox::select(&mut session, "Archive").await.expect("archive");
+    let _: Vec<_> = futures::TryStreamExt::try_collect(
+        session
+            .uid_store(moved.uid.to_string(), "+FLAGS.SILENT (\\Deleted)")
+            .await
+            .expect("delete"),
+    )
+    .await
+    .expect("deleted");
+    let _: Vec<_> = futures::TryStreamExt::try_collect(session.expunge().await.expect("expunge"))
+        .await
+        .expect("expunged");
 }
 
 mod engine {

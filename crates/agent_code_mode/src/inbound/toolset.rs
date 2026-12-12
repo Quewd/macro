@@ -70,14 +70,18 @@ enum CodeHost {
     User,
 }
 
-/// What a session program is and how to read the SDK before writing one.
+/// What a session program is.
 const SESSION_EXECUTE_CODE: &str = include_str!("toolset/session/execute_code.md");
+/// How to read the SDK before writing a program. The code-mode prompt says
+/// it to every watched session; only a session nobody watches reads it here.
+const SESSION_READ_THE_SDK: &str = include_str!("toolset/session/read_the_sdk.md");
 /// Reviews and views: how a program shows the person what it drafted, made
 /// or found.
 const SESSION_PRESENT: &str = include_str!("toolset/session/present.md");
 /// Checking back later without waiting in a program.
 const SESSION_CHECK_BACK: &str = include_str!("toolset/session/check_back.md");
-/// Read the SDK instead of guessing it; both hosts' ExecuteCode carry it.
+/// Read the SDK instead of guessing it. The user host's ExecuteCode and an
+/// unseen session's carry it; the code-mode prompt says it to the rest.
 const NEVER_GUESS: &str = include_str!("toolset/shared/never_guess.md");
 const PROGRAM: &str = include_str!("toolset/shared/program.md");
 const RUNTIME: &str = include_str!("toolset/shared/runtime.md");
@@ -91,18 +95,22 @@ const REVIEWS_RESULT: &str = " Optional reviews: [{kind: \"email\" | \"calendar\
 /// full description.
 pub fn unseen_execute_code_description() -> String {
     let running = SESSION_EXECUTE_CODE.replacen(REVIEWS_RESULT, "", 1);
-    format!("{running}\n{NEVER_GUESS}\n{SESSION_CHECK_BACK}\n{PROGRAM}\n{RUNTIME}")
+    format!(
+        "{running}\n{SESSION_READ_THE_SDK}\n{NEVER_GUESS}\n{SESSION_CHECK_BACK}\n{PROGRAM}\n{RUNTIME}"
+    )
 }
 
 /// Execute a type-checked TypeScript module with the real Quewd SDK.
+///
+/// Declared on every turn, so it says only what nothing else does: reading
+/// the SDK, never guessing it and checking back later are the code-mode
+/// prompt's, and how to write a program ([`PROGRAM`]) comes with the SDK
+/// documentation of a turn that writes one.
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(
     title = "ExecuteCode",
-    description = format!(
-        "{SESSION_EXECUTE_CODE}\n{NEVER_GUESS}\n{} {SESSION_CHECK_BACK}\n{PROGRAM}\n{RUNTIME}\n",
-        SESSION_PRESENT.trim_end(),
-    )
+    description = format!("{SESSION_EXECUTE_CODE}\n{SESSION_PRESENT}\n{RUNTIME}\n")
 )]
 pub struct ExecuteCode {
     /// Optional caller-chosen ID, recorded in the tool input so a call whose
@@ -470,7 +478,7 @@ impl DescribeCodeTools {
                     include_str!("toolset/session/overview.md"),
                     include_str!("toolset/shared/entities.md")
                 ),
-                include_str!("toolset/session/discovery.md"),
+                SESSION_DISCOVERY.as_str(),
             ),
             CodeHost::User => (
                 concat!(
@@ -496,6 +504,15 @@ impl DescribeCodeTools {
         })
     }
 }
+
+/// How to discover the SDK, then how to write a program: what a session's
+/// ExecuteCode leaves to the documentation it reads first.
+static SESSION_DISCOVERY: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    format!(
+        "{}\n{PROGRAM}",
+        include_str!("toolset/session/discovery.md").trim_end()
+    )
+});
 
 /// Read the references of SDK symbols an entity index or reference names.
 #[derive(Deserialize, JsonSchema)]

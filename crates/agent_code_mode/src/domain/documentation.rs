@@ -193,13 +193,27 @@ pub enum GuideHost {
 /// cannot do; those hosts keep their own tool guidance for them.
 const SDK_ONLY_GUIDES: [&str; 2] = ["agentSessions", "tasks"];
 
+/// How to write a Quewd program well: one execution, batched searches,
+/// compact evidence. It comes with the SDK documentation a turn reads before
+/// writing one, not on ExecuteCode, which every turn declares.
+const PROGRAM: &str = include_str!("../inbound/toolset/shared/program.md");
+
+/// [`PROGRAM`] as a documentation section.
+fn program_section() -> String {
+    format!("\n# Writing a Quewd program\n{PROGRAM}")
+}
+
 /// Every area's guidance as one prompt section, for prompts that do not route
 /// entities per turn. The search guide stays a `DescribeCodeTools` topic, as
 /// it is SDK how-to rather than how an area works. Each guide comes with its
 /// attached skill, in the form that host can follow.
 pub fn inline_guides(host: GuideHost) -> &'static str {
     fn render(host: GuideHost) -> String {
-        sdk_documentation()
+        let program = match host {
+            GuideHost::Code => program_section(),
+            GuideHost::Direct => String::new(),
+        };
+        let guides: String = sdk_documentation()
             .iter()
             .filter(|doc| doc.name != SEARCH_ENTITY)
             .filter(|doc| host == GuideHost::Code || !SDK_ONLY_GUIDES.contains(&doc.name.as_str()))
@@ -207,7 +221,8 @@ pub fn inline_guides(host: GuideHost) -> &'static str {
                 guide_with_skill(doc, host)
                     .map(|guide| format!("\n# Quewd {}\n{guide}\n", doc.name))
             })
-            .collect()
+            .collect();
+        format!("{program}{guides}")
     }
     static CODE: LazyLock<String> = LazyLock::new(|| render(GuideHost::Code));
     static DIRECT: LazyLock<String> = LazyLock::new(|| render(GuideHost::Direct));
@@ -367,9 +382,10 @@ pub(crate) const ROUTED_DOCUMENTATION_BYTES: usize = 50 * 1024;
 
 /// Load the entities a request needs, ranked by Jev, at most four, within [`ROUTED_DOCUMENTATION_BYTES`]: their
 /// indexes, and with [`Guidance::Selected`] their guidance too, each guide
-/// followed by its attached skill. Failures retain the compact catalog. The
-/// byte cap bounds prompt growth and leaves out an attached skill; it is not
-/// an exact tokenizer count.
+/// followed by its attached skill, after how to write a program when any
+/// entity is selected. Failures retain the compact catalog. The byte cap
+/// bounds prompt growth and leaves out an attached skill and the program
+/// guide; it is not an exact tokenizer count.
 #[tracing::instrument(skip_all, fields(guidance = ?guidance, batches = tracing::field::Empty, selected = tracing::field::Empty, bytes = tracing::field::Empty, selection_status = tracing::field::Empty, selected_entities = tracing::field::Empty))]
 pub async fn select_documentation(
     user: &MacroUserIdStr<'static>,
@@ -418,6 +434,12 @@ pub async fn select_documentation(
             entities.push(section);
             selected_entities.push(doc.name.as_str());
         }
+    }
+    // A turn that routes entities writes a program with them, so how to
+    // write one comes first. Like an attached skill it has a fixed size and
+    // no entity's budget counts it.
+    if !entities.is_empty() {
+        entities.insert(0, program_section());
     }
     let bytes = SDK_OPEN.len() + catalog.len() + entities.iter().map(String::len).sum::<usize>();
     let span = tracing::Span::current();

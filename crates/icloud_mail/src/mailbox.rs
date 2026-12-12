@@ -318,3 +318,100 @@ pub async fn set_flag(
         .map_err(unavailable)?;
     Ok(())
 }
+
+/// Where a moved message landed: its new folder's UID epoch and its UID there.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Moved {
+    /// The destination's UIDVALIDITY.
+    pub uid_validity: u32,
+    /// The message's UID in the destination.
+    pub uid: u32,
+}
+
+/// Moves one message of the folder opened with [`select`] to `destination`
+/// and finds it there, or `None` when the message is already gone.
+///
+/// IMAP gives a moved message a new UID. It is read back from the
+/// destination: the UIDs from the destination's `UIDNEXT` before the move,
+/// narrowed by the message's `Message-ID` when it has one. A move whose copy
+/// cannot be told apart from mail that arrived at the same moment fails as
+/// unavailable rather than guessing.
+pub async fn move_message(
+    session: &mut ImapSession,
+    uid: u32,
+    destination: &str,
+) -> Result<Option<Moved>, ImapError> {
+    let header: Vec<_> = session
+        .uid_fetch(uid.to_string(), "(UID BODY.PEEK[HEADER])")
+        .await
+        .map_err(unavailable)?
+        .try_collect()
+        .await
+        .map_err(unavailable)?;
+    let Some(found) = header.iter().find(|message| message.uid == Some(uid)) else {
+        return Ok(None);
+    };
+    let message_id = found.header().and_then(message_id_header);
+    let before = session
+        .status(destination, "(UIDNEXT UIDVALIDITY)")
+        .await
+        .map_err(unavailable)?;
+    let next = before
+        .uid_next
+        .ok_or_else(|| ImapError::Unavailable("no UIDNEXT".into()))?;
+    session
+        .uid_mv(uid.to_string(), destination)
+        .await
+        .map_err(unavailable)?;
+    let state = examine(session, destination).await?;
+    let mut query = format!("UID {next}:*");
+    if let Some(id) = &message_id {
+        query.push_str(&format!(" HEADER Message-ID \"<{id}>\""));
+    }
+    let arrived: HashSet<u32> = session.uid_search(query).await.map_err(unavailable)?;
+    let mut arrived: Vec<u32> = arrived.into_iter().filter(|found| *found >= next).collect();
+    arrived.sort_unstable();
+    let uid = match (arrived.as_slice(), &message_id) {
+        ([only], _) => *only,
+        ([first, ..], Some(_)) => *first,
+        _ => {
+            return Err(ImapError::Unavailable(
+                "the moved message could not be found in its new folder".into(),
+            ));
+        }
+    };
+    Ok(Some(Moved {
+        uid_validity: state.uid_validity,
+        uid,
+    }))
+}
+
+/// The `Message-ID` of a header block, without angle brackets, when it is
+/// safe to search for.
+pub fn message_id_header(header: &[u8]) -> Option<String> {
+    let text = String::from_utf8_lossy(header);
+    let mut value: Option<String> = None;
+    for line in text.split("\r\n").flat_map(|line| line.split('\n')) {
+        match &mut value {
+            Some(folded) if line.starts_with([' ', '\t']) => folded.push_str(line.trim()),
+            Some(_) => break,
+            None => {
+                if let Some((name, rest)) = line.split_once(':')
+                    && name.trim().eq_ignore_ascii_case("message-id")
+                {
+                    value = Some(rest.trim().to_owned());
+                }
+            }
+        }
+    }
+    let id = value?
+        .trim()
+        .trim_start_matches('<')
+        .trim_end_matches('>')
+        .to_owned();
+    let searchable = !id.is_empty()
+        && !id
+            .chars()
+            .any(|c| c.is_control() || c == '"' || c == '\\' || c.is_whitespace());
+    searchable.then_some(id)
+}

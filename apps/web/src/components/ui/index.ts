@@ -25,6 +25,7 @@ export {
 export type {
   ButtonClassOptions,
   ButtonFinish,
+  ButtonKeySize,
   ButtonProps,
   ButtonSize,
   ButtonTooltip,

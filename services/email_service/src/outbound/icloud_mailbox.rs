@@ -11,8 +11,9 @@
 //! another device (a move is a deletion here) reaches Quewd; older mail is not
 //! rechecked.
 //!
-//! Commands write read and star back with IMAP flags. Moves change a
-//! message's id, so the command queue does not accept them for iCloud yet.
+//! Commands write read and star back with IMAP flags and archive, trash and
+//! junk as IMAP moves. A move gives the message a new UID in its new folder;
+//! the write receipt names it, and the command queue follows it there.
 
 use std::{collections::HashMap, sync::Arc};
 
@@ -394,6 +395,9 @@ impl<L: IcloudLogins> IcloudMailboxGateway<L> {
 }
 
 impl<L: IcloudLogins> MailboxCommandGateway for IcloudMailboxGateway<L> {
+    /// An IMAP move gives the message a new UID in its new folder.
+    const MOVES_RENAME_MESSAGES: bool = true;
+
     async fn organization(
         &self,
         mailbox: MailboxKey,
@@ -434,28 +438,45 @@ impl<L: IcloudLogins> MailboxCommandGateway for IcloudMailboxGateway<L> {
         _expected_version: Option<&str>,
     ) -> Result<MessageWriteReceipt, EmailApiError> {
         let reference = MessageRef::decode(message).ok_or(EmailApiError::NotFound)?;
-        let (flag, on) = stored_flag(action)?;
+        let write = imap_write(action)?;
         let span = tracing::info_span!("icloud.mailbox.apply", mailbox.link_id = %mailbox.link_id);
-        let found = async {
+        let written = async {
             let mut pooled = self.checkout(mailbox).await?;
             let result = async {
                 let state = mailbox::select(&mut pooled.session, &reference.folder).await?;
                 if state.uid_validity != reference.uid_validity {
-                    return Ok(false);
+                    return Ok(None);
                 }
-                mailbox::set_flag(&mut pooled.session, reference.uid, flag, on).await?;
-                Ok(true)
+                match &write {
+                    ImapWrite::Flag(flag, on) => {
+                        mailbox::set_flag(&mut pooled.session, reference.uid, *flag, *on).await?;
+                        Ok(Some(reference.clone()))
+                    }
+                    ImapWrite::Move(destination) => Ok(mailbox::move_message(
+                        &mut pooled.session,
+                        reference.uid,
+                        destination,
+                    )
+                    .await?
+                    .map(|moved| MessageRef {
+                        folder: destination.clone(),
+                        uid_validity: moved.uid_validity,
+                        uid: moved.uid,
+                    })),
+                }
             }
             .await;
             self.finish(mailbox, pooled, result).await
         }
         .instrument(span)
         .await?;
-        if !found {
-            return Err(EmailApiError::NotFound);
-        }
+        let written = written.ok_or(EmailApiError::NotFound)?;
         Ok(MessageWriteReceipt {
-            id: message.clone(),
+            id: if written == reference {
+                message.clone()
+            } else {
+                written.encode()?
+            },
             version: None,
         })
     }
@@ -485,15 +506,25 @@ pub(crate) fn organization(
     }
 }
 
-/// The IMAP flag a command writes. Moves and categories are refused before
-/// they are queued; one reaching here fails rather than guessing.
-pub(crate) fn stored_flag(action: &MessageAction) -> Result<(StoredFlag, bool), EmailApiError> {
+/// What a command writes over IMAP.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum ImapWrite {
+    /// Sets or clears a flag: read or star.
+    Flag(StoredFlag, bool),
+    /// Moves the message to the named folder: archive, trash, junk, restore.
+    Move(String),
+}
+
+/// The IMAP write for a command. Categories are refused before they are
+/// queued, and an inbox with no archive folder cannot archive; either
+/// reaching here fails rather than guessing.
+pub(crate) fn imap_write(action: &MessageAction) -> Result<ImapWrite, EmailApiError> {
     match action {
-        MessageAction::SetRead(on) => Ok((StoredFlag::Seen, *on)),
-        MessageAction::SetFlagged(on) => Ok((StoredFlag::Flagged, *on)),
-        MessageAction::MoveToFolder(_) | MessageAction::Archive | MessageAction::SetTags(_) => {
-            Err(permanent("iCloud Mail moves and categories are not supported yet"))
-        }
+        MessageAction::SetRead(on) => Ok(ImapWrite::Flag(StoredFlag::Seen, *on)),
+        MessageAction::SetFlagged(on) => Ok(ImapWrite::Flag(StoredFlag::Flagged, *on)),
+        MessageAction::MoveToFolder(folder) => Ok(ImapWrite::Move(folder.as_str().to_owned())),
+        MessageAction::Archive => Err(permanent("this iCloud Mail inbox has no archive folder")),
+        MessageAction::SetTags(_) => Err(permanent("iCloud Mail has no categories")),
     }
 }
 
