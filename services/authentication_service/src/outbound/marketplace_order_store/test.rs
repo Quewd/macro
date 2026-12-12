@@ -156,6 +156,7 @@ async fn the_database_refuses_a_paid_status_without_a_capture(pool: PgPool) {
 async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
     account(&pool, BUYER, 1).await;
     account(&pool, SELLER, 2).await;
+    document(&pool, DOC, SELLER).await;
     let store = PgOrderStore::new(pool);
     let id = Uuid::from_u128(10);
     store.insert(&order(10)).await.unwrap();

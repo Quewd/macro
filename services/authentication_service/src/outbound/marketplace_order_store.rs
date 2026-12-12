@@ -513,7 +513,7 @@ impl OrderStore for PgOrderStore {
             let entity_id = quewd_uuid::string_to_uuid(document)
                 .map_err(|_| OrderStoreError::Corrupt("document id"))?;
             entity_access_db_utils::upsert_user_entity_access_bulk(
-                &mut *tx,
+                &mut tx,
                 std::slice::from_ref(&buyer),
                 &entity_id,
                 entity_access_db_utils::EntityType::Document,
