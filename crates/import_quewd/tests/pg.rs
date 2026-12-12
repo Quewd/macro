@@ -13,7 +13,7 @@ fn fx(n: &str) -> Value {
 }
 #[async_trait]
 impl QuewdSource for Fx {
-    async fn call(&self, tool: &str, a: Value) -> Result<Value, SourceError> {
+    async fn call(&self, tool: &str, _a: Value) -> Result<Value, SourceError> {
         Ok(match tool {
             "list_brands" => fx("list_brands"),
             "list_projects" => json!([]),

@@ -464,13 +464,15 @@ async fn rate_limited_calls_wait_and_retry_instead_of_failing_the_sync() {
     #[async_trait]
     impl QuewdSource for Limited {
         async fn call(&self, tool: &str, args: Value) -> Result<Value, SourceError> {
-            let mut n = self.hits.lock().unwrap();
-            *n += 1;
+            let n = {
+                let mut n = self.hits.lock().unwrap();
+                *n += 1;
+                *n
+            };
             // every third call is refused once
-            if *n % 3 == 0 {
+            if n % 3 == 0 {
                 return Err(SourceError::RateLimited);
             }
-            drop(n);
             self.inner.call(tool, args).await
         }
     }
