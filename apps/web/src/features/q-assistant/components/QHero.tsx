@@ -3,7 +3,7 @@ import {
   QuewdWordmark,
 } from '@components/app/sidebar-next/quewd-icons';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
-import { type JSX, onCleanup, onMount, Show } from 'solid-js';
+import { createSignal, type JSX, onCleanup, onMount, Show } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import { startTumble, stepTumble, tumbleMatrix } from '../core/tumble';
 
@@ -39,6 +39,31 @@ function useThreadBehindHeader() {
   return panel;
 }
 
+interface Span {
+  left: number;
+  width: number;
+}
+
+/** Where the thread sits across its split: the side list may be beside it. */
+function createThreadSpan(root: () => HTMLElement | null | undefined) {
+  const [span, setSpan] = createSignal<Span>();
+  const follow = (thread: HTMLElement) =>
+    onMount(() => {
+      const split = root();
+      if (!split) return;
+      const measure = () => {
+        const { left, width } = thread.getBoundingClientRect();
+        setSpan({ left: left - split.getBoundingClientRect().left, width });
+      };
+      measure();
+      const observer = new ResizeObserver(measure);
+      observer.observe(thread);
+      observer.observe(split);
+      onCleanup(() => observer.disconnect());
+    });
+  return { span, follow };
+}
+
 /**
  * The top of iQ's own thread, floating over the conversation like ChatGPT's
  * Atlas: the black wash, and over the title bar the swirl tumbling slowly in
@@ -47,9 +72,11 @@ function useThreadBehindHeader() {
  */
 export function QHero(props: { mark?: JSX.Element }) {
   const panel = useThreadBehindHeader();
+  const { span, follow } = createThreadSpan(() => panel?.panelRef());
   return (
     <>
       <div
+        ref={follow}
         data-q-wash=""
         aria-hidden="true"
         class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b from-black/60 to-transparent"
@@ -58,7 +85,7 @@ export function QHero(props: { mark?: JSX.Element }) {
       <Show when={panel?.panelRef()} fallback={<Hero mark={props.mark} />}>
         {(root) => (
           <Portal mount={root()}>
-            <Hero mark={props.mark} />
+            <Hero mark={props.mark} span={span()} />
           </Portal>
         )}
       </Show>
@@ -66,10 +93,16 @@ export function QHero(props: { mark?: JSX.Element }) {
   );
 }
 
-function Hero(props: { mark?: JSX.Element }) {
+function Hero(props: { mark?: JSX.Element; span?: Span }) {
   return (
     <section
       data-q-hero=""
+      style={
+        props.span && {
+          left: `${props.span.left}px`,
+          width: `${props.span.width}px`,
+        }
+      }
       class="pointer-events-none absolute inset-x-0 top-1.5 z-[calc(var(--z-index-split-panel-chrome)+1)] flex flex-col items-center touch:top-[calc(var(--safe-top,0px)+0.375rem)]"
     >
       <Show when={props.mark === undefined} fallback={props.mark}>

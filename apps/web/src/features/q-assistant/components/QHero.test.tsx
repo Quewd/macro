@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const split = vi.hoisted(() => ({ panel: undefined as unknown }));
 vi.mock('@components/app/split-layout/layoutUtils', () => ({
@@ -8,6 +8,17 @@ vi.mock('@components/app/split-layout/layoutUtils', () => ({
 }));
 
 import { QHero } from './QHero';
+
+// jsdom has no ResizeObserver.
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    }
+  );
+});
 
 afterEach(() => {
   cleanup();
@@ -83,5 +94,25 @@ it('runs the thread behind the title bar and floats iQ over it, until it leaves'
   expect(root.querySelector('[data-mark]')).not.toBeNull();
   view.unmount();
   expect(contentBehindHeader[0]()).toBe(false);
+  root.remove();
+});
+
+it('centers iQ over the conversation, not the side list beside it', () => {
+  motion(false);
+  const root = document.createElement('div');
+  document.body.append(root);
+  root.getBoundingClientRect = () => new DOMRect(56, 0, 1384, 900);
+  const rect = vi
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockReturnValue(new DOMRect(417, 0, 1023, 96));
+  split.panel = {
+    panelRef: () => root,
+    contentBehindHeader: createSignal(false),
+  };
+  render(() => <QHero mark={<span data-mark>iQ</span>} />);
+  const hero = root.querySelector<HTMLElement>('[data-q-hero]');
+  expect(hero?.style.left).toBe('361px');
+  expect(hero?.style.width).toBe('1023px');
+  rect.mockRestore();
   root.remove();
 });
