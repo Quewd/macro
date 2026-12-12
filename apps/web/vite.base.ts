@@ -15,9 +15,9 @@ import { devCompression } from './scripts/dev-compression';
 import { devHttps } from './scripts/dev-https';
 import { devExternalSourcemaps } from './scripts/dev-sourcemaps';
 import { hostedDevProxy } from './scripts/hosted-dev-proxy';
-import { quewdPublicProxy } from './scripts/quewd-public-proxy';
 import { keepImportMetaDev } from './scripts/keep-import-meta-dev';
 import { localDevServer } from './scripts/local-dev-server';
+import { quewdPublicProxy } from './scripts/quewd-public-proxy';
 import { sandboxedFrameBundle } from './scripts/sandboxed-frame-bundle';
 import { reviewMiddleware } from './src/features/review-mode/review-endpoint.ts';
 
