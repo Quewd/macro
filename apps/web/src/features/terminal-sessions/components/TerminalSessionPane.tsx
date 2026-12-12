@@ -56,7 +56,9 @@ export function TerminalSessionPane(props: {
       data-terminal-mirror={session().id}
     >
       <Topbar title={session().title} onBack={props.onBack}>
-        <CopyResumeButton session={session()} />
+        <Show when={resumeCommand(session())}>
+          {(command) => <CopyResumeButton command={command()} />}
+        </Show>
         {props.continueAction?.(session())}
       </Topbar>
       <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-edge-muted px-4 py-2 text-xs text-ink-muted">
@@ -130,10 +132,10 @@ export function TerminalSessionPane(props: {
 }
 
 /** Copies the Terminal command that reopens the session where it ran. */
-function CopyResumeButton(props: { session: TerminalSession }) {
+function CopyResumeButton(props: { command: string }) {
   const [copied, setCopied] = createSignal(false);
   const copy = async () => {
-    await navigator.clipboard.writeText(resumeCommand(props.session));
+    await navigator.clipboard.writeText(props.command);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -141,7 +143,7 @@ function CopyResumeButton(props: { session: TerminalSession }) {
     <button
       type="button"
       class="shrink-0 rounded-md px-2 py-1 text-xs text-ink-muted hover:bg-hover hover:text-ink"
-      title={resumeCommand(props.session)}
+      title={props.command}
       data-terminal-resume
       onClick={() => fireAndForget(copy(), 'terminal-sessions.resume')}
     >

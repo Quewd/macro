@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  agentName,
   appendPage,
   createBridgeClient,
   EMPTY_MIRROR,
   hermesTitle,
   resumeCommand,
+  sourceSegment,
   type TerminalPage,
   type TerminalSession,
   visibleSessions,
@@ -236,5 +238,22 @@ describe('resumeCommand', () => {
     expect(resumeCommand({ ...session, cwd: "/Users/me/Eric's App" })).toBe(
       "cd '/Users/me/Eric'\\''s App' && claude --resume abc"
     );
+  });
+});
+
+describe('grok sessions', () => {
+  const grok: TerminalSession = {
+    ...session,
+    source: 'grok',
+    startedIn: 'grok-app',
+  };
+
+  it('reads from the grok route and is named Grok', () => {
+    expect(sourceSegment('grok')).toBe('grok');
+    expect(agentName(grok)).toBe('Grok');
+  });
+
+  it('has no Terminal command, since Grok resumes only in its own app', () => {
+    expect(resumeCommand(grok)).toBeUndefined();
   });
 });
