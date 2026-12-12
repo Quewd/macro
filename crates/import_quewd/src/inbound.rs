@@ -20,8 +20,6 @@ use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use serde::{Deserialize, Serialize};
-use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
 use sqlx::{PgPool, Row};
 use std::sync::Arc;
@@ -31,6 +29,8 @@ pub struct QuewdRouterState<S, Auth> {
     pub connections: Arc<S>,
     pub db: PgPool,
     pub authorization_state: MacroAuthorizationState<Auth>,
+    /// Signs imported files from R2; `None` when the R2 settings are unset.
+    pub media: Option<crate::media::MediaSigner>,
 }
 
 impl<S, Auth> Clone for QuewdRouterState<S, Auth> {
@@ -39,6 +39,7 @@ impl<S, Auth> Clone for QuewdRouterState<S, Auth> {
             connections: self.connections.clone(),
             db: self.db.clone(),
             authorization_state: self.authorization_state.clone(),
+            media: self.media.clone(),
         }
     }
 }
@@ -97,6 +98,8 @@ enum Error {
     Busy,
     Failed,
     BadKind,
+    NoStorage,
+    NotStored,
 }
 
 impl IntoResponse for Error {
@@ -106,6 +109,8 @@ impl IntoResponse for Error {
             Error::Busy => (StatusCode::TOO_MANY_REQUESTS, "quewd is rate limiting; try again shortly"),
             Error::Failed => (StatusCode::BAD_GATEWAY, "quewd could not be read; nothing was changed"),
             Error::BadKind => (StatusCode::BAD_REQUEST, "unknown kind"),
+            Error::NoStorage => (StatusCode::SERVICE_UNAVAILABLE, "file storage is not configured"),
+            Error::NotStored => (StatusCode::NOT_FOUND, "this file has no stored copy"),
         };
         (code, text).into_response()
     }
@@ -182,8 +187,9 @@ pub struct FileUrlResponse {
     pub url: String,
 }
 
-/// A fresh signed URL for one linked file. Only files this person's link rows
-/// hold are signed; quewd.com still checks the person's own access.
+/// A fresh signed URL for one linked file, signed by V2 from the R2 key on
+/// the person's own link row. Only the row's owner gets a URL; quewd.com is
+/// not asked.
 #[tracing::instrument(skip_all)]
 async fn file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
@@ -191,8 +197,8 @@ async fn file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationServ
     Query(q): Query<FileUrlQuery>,
 ) -> Result<Json<FileUrlResponse>, Error> {
     let owner = user_key(&authorization);
-    let linked: Option<i64> = sqlx::query_scalar(
-        "SELECT 1::bigint FROM foreign_entity WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND foreign_entity_id = $3",
+    let metadata: Option<Value> = sqlx::query_scalar(
+        "SELECT metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND foreign_entity_id = $3",
     )
     .bind(SOURCE)
     .bind(&owner)
@@ -200,16 +206,15 @@ async fn file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationServ
     .fetch_optional(&state.db)
     .await
     .map_err(|_| Error::Failed)?;
-    if linked.is_none() {
+    let Some(metadata) = metadata else {
         return Err(Error::BadKind);
-    }
-    let user = authorization.authorization.user.macro_user_id.clone();
-    let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user));
-    match reader.signed_url(&q.file_id).await {
-        Ok(url) => Ok(Json(FileUrlResponse { url })),
-        Err(SourceError::NotConnected) => Err(Error::NotConnected),
-        Err(SourceError::RateLimited) => Err(Error::Busy),
-        Err(_) => Err(Error::Failed),
+    };
+    let Some(media) = state.media.as_ref() else {
+        return Err(Error::NoStorage);
+    };
+    match media.sign_row(&metadata).await {
+        Some(url) => Ok(Json(FileUrlResponse { url })),
+        None => Err(Error::NotStored),
     }
 }
 
@@ -235,8 +240,8 @@ pub struct ShareResponse {
 
 /// An old quewd.com review link (`/share/<token>`), opened by anyone holding
 /// it: no sign-in, as on quewd.com. The token is looked up by its SHA-256
-/// (`quewd_share_link`); each file plays through the person who imported it,
-/// with their own Quewd connection. Unknown, expired or not-imported links
+/// (`quewd_share_link`); each file is signed by V2 from the R2 key on the
+/// importer's link row. Unknown, expired or not-imported links
 /// are a 404: the page says the link has moved.
 #[tracing::instrument(skip_all, fields(files = tracing::field::Empty))]
 async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
@@ -279,17 +284,17 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
                 continue;
             }
         };
-        let Some((owner, metadata)) = owner else { continue };
-        let Ok(user) = MacroUserIdStr::parse_from_str(&owner) else { continue };
-        let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user.into_owned()));
-        match reader.signed_url(file_id).await {
-            Ok(url) => files.push(SharedFile {
+        let Some((_owner, metadata)) = owner else { continue };
+        let Some(media) = state.media.as_ref() else {
+            failed = true;
+            continue;
+        };
+        if let Some(url) = media.sign_row(&metadata).await {
+            files.push(SharedFile {
                 name: metadata["name"].as_str().unwrap_or_default().to_owned(),
                 mime: metadata["mime"].as_str().map(str::to_owned),
                 url,
-            }),
-            Err(SourceError::NotConnected) => {}
-            Err(_) => failed = true,
+            });
         }
     }
     tracing::Span::current().record("files", files.len());
