@@ -110,7 +110,7 @@ export function createVoiceMode(options: {
       sendOnEnd = false;
       options.onError?.(
         event.error === 'not-allowed'
-          ? 'Allow the microphone to talk to Q.'
+          ? 'Allow the microphone to talk to iQ'
           : 'Voice stopped. Try again.'
       );
     };

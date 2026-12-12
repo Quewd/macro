@@ -1,4 +1,5 @@
 import { UnifiedModelSelector } from '@app/features/agents-view/model-selector';
+import { reportComposerDraft } from '@app/features/q-assistant/mascot/composer-draft';
 import {
   catalogModelLabel,
   modelLabel,
@@ -34,7 +35,14 @@ import { uploadFile } from '@core/util/upload';
 import { useAgentCapabilitiesQuery } from '@queries/agents/capabilities';
 import type { AgentAction } from '@service-agent-harness/generated/schemas';
 import { isNoRuntimeAccessError } from '@service-agent-harness/no-runtime-access';
-import { type Component, createMemo, createSignal, For, Show } from 'solid-js';
+import {
+  type Component,
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  Show,
+} from 'solid-js';
 import { useAgentSession } from '../context/AgentSessionContext';
 import { lastCodeBlock, lastReplyText } from '../core/chat-copy';
 import {
@@ -102,11 +110,15 @@ export function AgentComposer(props: {
     sessionId,
     () => initialInput
   );
+  // iQ watches what is typed in its thread (its mascot reacts to it).
+  createEffect(() =>
+    reportComposerDraft(sessionId(), persistedDraft.draft() ?? '')
+  );
   const changes = useOptionalChanges();
-  // The built-in assistant is "Q." in the product; other bots keep their name.
+  // The built-in assistant is "iQ" in the product; other bots keep their name.
   const assistantName = () => {
     const name = bot()?.name;
-    return !name || ['q', 'q.', 'quewd'].includes(name.toLowerCase())
+    return !name || ['q', 'q.', 'iq', 'quewd'].includes(name.toLowerCase())
       ? MACRO_AGENT_NAME
       : name;
   };

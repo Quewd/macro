@@ -36,7 +36,7 @@ import {
 } from '../sidebar-next/nav-items';
 import { navSectionForRailId, navSectionOf } from '../sidebar-next/nav-map';
 import { ProfileSheet } from '../sidebar-next/profile-menu';
-import { QuewdWordmark } from '../sidebar-next/quewd-icons';
+import { IQOutlineIcon, QuewdWordmark } from '../sidebar-next/quewd-icons';
 import { useNavItemGates } from '../sidebar-next/use-nav-item-gates';
 import { useNavigationUnread } from '../use-navigation-unread';
 import { MobileDrawer } from './MobileDrawer';
@@ -50,11 +50,6 @@ import { MobileWebMenuState } from './mobile-web-menu-state';
  * 40px tall on a 44px pitch, a 22px icon, 17px text. Pixel sizes, so a large
  * iOS text size does not blow the menu up.
  */
-/** Holds an icon's place, so a row without one lines up with the rest. */
-const BlankIcon = (props: { class?: string }) => (
-  <span aria-hidden="true" class={props.class} />
-);
-
 function MenuRow(props: {
   icon?: (props: { class?: string }) => JSX.Element;
   label: string;
@@ -283,12 +278,12 @@ export function MobileWebMenu() {
                   <SidebarNewIcon />
                   <span class="truncate">{t('nav.newItem')}</span>
                 </Button>
-                {/* Q.: the person's one ongoing thread, apart from New chat. Its
-                    wordmark is its mark; the swirl belongs to quewd, the tasks. */}
+                {/* iQ: the person's one ongoing thread, apart from New chat. Its
+                    no-fill icon then its wordmark; the swirl belongs to quewd. */}
                 <MenuRow
-                  icon={BlankIcon}
+                  icon={IQOutlineIcon}
                   label={t('nav.quewAgent')}
-                  mark={<QuewdWordmark word="Q" class="text-[19px]" />}
+                  mark={<QuewdWordmark word="iQ" class="text-[19px]" />}
                   onClick={openQ}
                   attributes={{ 'data-mobile-web-menu-q': '' }}
                 />

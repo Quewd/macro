@@ -440,3 +440,40 @@ async fn every_documented_example_type_checks() {
     assert_eq!(examples, 9);
     service.shutdown().await;
 }
+
+/// ExecuteCode is declared on every first turn, so it carries how to run a
+/// program and leaves the PresentView format (about 23 KB) to the `views`
+/// guide, read when a program presents a view.
+#[tokio::test]
+async fn execute_code_leaves_the_view_format_to_the_views_guide() {
+    let session = toolset().tools["ExecuteCode"].description.clone();
+    let schema = dynamic_ui::present_view_schema();
+    assert!(!session.contains(schema.trim()));
+    assert!(session.len() < 12_000, "{} bytes", session.len());
+    assert!(session.contains("execution.views.present"));
+    assert!(session.contains("topics [\"views\"]"));
+
+    let response = describe(
+        DescribeCodeTools {
+            task: None,
+            names: vec![],
+            topics: vec![CodeGuideTopic::Views],
+        },
+        CodeHost::Session,
+    )
+    .await
+    .unwrap();
+    assert!(response.guides[0].markdown.contains(schema.trim()));
+    assert!(
+        describe(
+            DescribeCodeTools {
+                task: None,
+                names: vec![],
+                topics: vec![CodeGuideTopic::Views],
+            },
+            CodeHost::User,
+        )
+        .await
+        .is_err()
+    );
+}

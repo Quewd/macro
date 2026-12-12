@@ -196,7 +196,7 @@ export default {
   filterScopeAll: 'All files',
   filterScopeAttachments: 'Email attachments',
   askAi: 'Ask AI',
-  askAiTooltip: 'Ask Q. about this view or selection',
+  askAiTooltip: 'Ask iQ about this view or selection',
 
   // Bulk & item actions
   move: 'Move',

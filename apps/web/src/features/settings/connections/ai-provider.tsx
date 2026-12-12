@@ -111,7 +111,7 @@ export function AiProviderPage(props: {
       onBack={view.closeProvider}
       backLabel="Integrations"
     >
-      <SettingsSection title="Q.">
+      <SettingsSection title="iQ">
         <SettingsCard>
           <IntegrationRow
             icon={providerIcon(props.provider)}
