@@ -1,5 +1,6 @@
 mod account;
 mod gemini_usage;
+mod request_shape;
 mod review;
 mod tracking;
 
