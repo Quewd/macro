@@ -76,3 +76,82 @@ export async function loadPublicCatalog(): Promise<PublicCatalogProduct[]> {
   return (data.default as unknown as { products: PublicCatalogProduct[] })
     .products;
 }
+
+/** One package of a listing (quewd.com `GET /api/commerce/store/<store>/<slug>`). */
+export interface PublicPackage {
+  key: string;
+  title: string;
+  description?: string | null;
+  priceCents: number;
+  deliverables: string[];
+  deliveryDays?: number | null;
+  revisionCount?: number | null;
+  usageRights?: string | null;
+  wordPricing?: {
+    includedWords: number;
+    wordsPerIncrement: number;
+    pricePerIncrementCents: number;
+  } | null;
+}
+
+/** A public listing page's data: the product, its packages, the videos it features. */
+export interface PublicListing {
+  organizationName: string;
+  organizationSlug: string;
+  listingId: string;
+  listingSlug: string;
+  kind: string;
+  title: string;
+  description: string;
+  amountCents: number;
+  currency: string;
+  packages: PublicPackage[];
+  /** Portfolio slugs, in the order quewd.com features them. */
+  featured: string[];
+}
+
+export interface PublicReview {
+  name: string;
+  rating: number;
+  excerpt: string;
+  /** The listings the review was left on. */
+  listings: string[];
+}
+
+/** The seller's imported rating, always shown with its source. */
+export interface ReviewSummary {
+  source: string;
+  rating: number;
+  reviewCount: number;
+  verifiedAt: string;
+  topRated: boolean;
+}
+
+export interface PublicProfile {
+  handle: string;
+  name: string;
+  verified: boolean;
+  /** `avatars/<avatar>.jpg` in V2's build. */
+  avatar: string | null;
+}
+
+export async function loadListings(): Promise<PublicListing[]> {
+  const data = await import('./listings.json');
+  return (data.default as unknown as { listings: PublicListing[] }).listings;
+}
+
+export async function loadReviews(): Promise<{
+  summary: ReviewSummary;
+  reviews: PublicReview[];
+}> {
+  const data = await import('./reviews.json');
+  return data.default as unknown as {
+    summary: ReviewSummary;
+    reviews: PublicReview[];
+  };
+}
+
+export async function loadProfiles(): Promise<PublicProfile[]> {
+  const data = await import('./profiles.json');
+  return (data.default as unknown as { profiles: PublicProfile[] }).profiles;
+}

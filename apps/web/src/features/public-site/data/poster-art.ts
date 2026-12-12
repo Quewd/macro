@@ -12,3 +12,14 @@ const FILES = import.meta.glob<string>('./posters/*.webp', {
 export function posterFile(name: string): string | null {
   return FILES[`./posters/${name}.webp`] ?? null;
 }
+
+const AVATARS = import.meta.glob<string>('./avatars/*.jpg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+/** The built address of a creator's `avatars/<name>.jpg`, or null. */
+export function avatarFile(name: string): string | null {
+  return AVATARS[`./avatars/${name}.jpg`] ?? null;
+}
