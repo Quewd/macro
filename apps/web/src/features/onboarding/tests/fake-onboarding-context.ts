@@ -41,6 +41,7 @@ export type FakeOnboardingWorld = {
   inboxesToConnect: string[];
   /** Whether the server lets this user connect an Outlook inbox. */
   outlookAvailable: boolean;
+  icloudAvailable: boolean;
   record: OnboardingRecord;
   teams: Team[];
   invites: TeamInvite[];
@@ -108,6 +109,7 @@ export function defaultFakeWorld(): FakeOnboardingWorld {
     emailAccounts: [],
     inboxesToConnect: ['ada@acme.com', 'ada.personal@gmail.com'],
     outlookAvailable: false,
+    icloudAvailable: false,
     record: { status: 'active', suggestedTeamDomain: 'acme.com' },
     teams: [],
     invites: [],
@@ -276,6 +278,7 @@ export function createFakeOnboarding(
       );
     },
     createOutlookAvailability: () => () => world.outlookAvailable,
+    createIcloudAvailability: () => () => world.icloudAvailable,
     createToolCatalog: () => {
       const [search, setSearch] = createSignal('');
       return {

@@ -42,7 +42,7 @@ export type OnboardingRecord = {
   suggestedTeamDomain: string | undefined;
 };
 
-export type InboxProvider = 'google' | 'microsoft';
+export type InboxProvider = 'google' | 'microsoft' | 'apple';
 
 export type EmailAccountsSource = {
   accounts: Accessor<Loadable<readonly EmailAccount[]>>;
@@ -128,6 +128,8 @@ export type OnboardingContext = {
    * user may connect an Outlook inbox. False until both are known.
    */
   createOutlookAvailability(): Accessor<boolean>;
+  /** Whether the server connects iCloud Mail. False until it is known. */
+  createIcloudAvailability(): Accessor<boolean>;
   createToolCatalog(): ToolCatalogSource;
   /**
    * Independent provider states. `poll` re-checks while connections change.

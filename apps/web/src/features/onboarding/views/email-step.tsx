@@ -18,6 +18,8 @@ export function EmailStep(props: {
   const inboxes = createEmailAccounts(context, context.createEmailAccounts());
   const outlookAvailable = context.createOutlookAvailability();
   const offerOutlook = () => props.mode === 'work' && outlookAvailable();
+  const icloudAvailable = context.createIcloudAvailability();
+  const offerApple = () => props.mode === 'work' && icloudAvailable();
 
   // A Microsoft sign-up continues straight into Outlook consent, as Google
   // sign-up already connects Gmail. Declining or a blocked tenant lands back
@@ -46,6 +48,7 @@ export function EmailStep(props: {
       personalEmail={inboxes.secondary()?.address}
       connecting={inboxes.connecting()}
       microsoftConnecting={inboxes.connectingProvider() === 'microsoft'}
+      appleConnecting={inboxes.connectingProvider() === 'apple'}
       loading={inboxes.accounts().t === 'loading'}
       error={
         inboxes.accounts().t === 'error'
@@ -55,7 +58,10 @@ export function EmailStep(props: {
       onRetry={inboxes.retry}
       onConnectWork={() =>
         fireAndForget(
-          inboxes.connect('work', offerOutlook() ? 'google' : undefined),
+          inboxes.connect(
+            'work',
+            offerOutlook() || offerApple() ? 'google' : undefined
+          ),
           'onboarding'
         )
       }
@@ -63,6 +69,11 @@ export function EmailStep(props: {
         offerOutlook()
           ? () =>
               fireAndForget(inboxes.connect('work', 'microsoft'), 'onboarding')
+          : undefined
+      }
+      onConnectApple={
+        offerApple()
+          ? () => fireAndForget(inboxes.connect('work', 'apple'), 'onboarding')
           : undefined
       }
       onConnectPersonal={() =>

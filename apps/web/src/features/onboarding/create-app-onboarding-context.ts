@@ -57,7 +57,10 @@ import {
   onboardingToolState,
 } from './queries/connected-tools';
 import { loadableQuery } from './queries/loadable-query';
-import { createAppOutlookAvailability } from './queries/outlook-availability';
+import {
+  createAppIcloudAvailability,
+  createAppOutlookAvailability,
+} from './queries/outlook-availability';
 import {
   createAppRoutinesStep,
   seedRoutineSuggestions,
@@ -258,9 +261,11 @@ export function createAppOnboardingContext(): OnboardingContext {
         .with('microsoft', () =>
           startAddInbox({ provider: 'OUTLOOK', scopes: 'gmail_and_calendar' })
         )
+        .with('apple', () => startAddInbox({ provider: 'ICLOUD' }))
         .exhaustive();
     },
     createOutlookAvailability: createAppOutlookAvailability,
+    createIcloudAvailability: createAppIcloudAvailability,
 
     createToolCatalog: createOnboardingToolCatalog,
     createConnectedTools: ({ poll }) => {
