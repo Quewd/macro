@@ -392,9 +392,10 @@ export const ENABLE_SVG_PREVIEW = defineFlag({
   default: true,
 }).enabled;
 
+// A debug readout of the time to first token under replies: dev only.
 export const ENABLE_TTFT = defineFlag({
   env: 'ENABLE_TTFT',
-  default: ON_IN_APP,
+  default: DEV_MODE_ENV,
 }).enabled;
 
 export const ENABLE_INBOX_RESYNC = defineFlag({

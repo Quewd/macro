@@ -21,6 +21,8 @@ const DEV_ONLY = new Set([
   'enableCalendarInvitationForward',
   // "On in dev only until a real Google import has passed on dev."
   'enableCalendarAddSharedEvent',
+  // A debug readout of the time to first token.
+  'ENABLE_TTFT',
 ]);
 
 const MODE_CONSTANTS = new Set(['LOCAL_ONLY', 'DEV_MODE_ENV', 'PROD_MODE_ENV']);
