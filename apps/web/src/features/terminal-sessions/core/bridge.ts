@@ -12,8 +12,13 @@ export const BRIDGE_ORIGIN = 'http://127.0.0.1:47616';
 /** Gives the caller's Quewd token; the bridge lets in only Quewd. */
 export type TokenSource = () => Promise<string | undefined>;
 
-export type TerminalSource = 'claudeCode' | 'codex';
-export type StartedIn = 'terminal' | 'claude-app' | 'codex-app' | 'program';
+export type TerminalSource = 'claudeCode' | 'codex' | 'grok';
+export type StartedIn =
+  | 'terminal'
+  | 'claude-app'
+  | 'codex-app'
+  | 'grok-app'
+  | 'program';
 
 export type TerminalSession = {
   source: TerminalSource;
@@ -113,7 +118,11 @@ export function hermesPlatformLabel(platform: string): string {
 }
 
 export function sourceSegment(source: TerminalSource): string {
-  return source === 'claudeCode' ? 'claude-code' : 'codex';
+  return match(source)
+    .with('claudeCode', () => 'claude-code')
+    .with('codex', () => 'codex')
+    .with('grok', () => 'grok')
+    .exhaustive();
 }
 
 export function createBridgeClient(
@@ -258,17 +267,22 @@ export function visibleSessions(
  */
 export function resumeCommand(
   session: Pick<TerminalSession, 'source' | 'id' | 'cwd'>
-): string {
+): string | undefined {
   const folder = `'${session.cwd.replaceAll("'", "'\\''")}'`;
-  const resume =
-    session.source === 'claudeCode'
-      ? `claude --resume ${session.id}`
-      : `codex resume ${session.id}`;
-  return `cd ${folder} && ${resume}`;
+  const resume = match(session.source)
+    .with('claudeCode', () => `claude --resume ${session.id}`)
+    .with('codex', () => `codex resume ${session.id}`)
+    .with('grok', () => undefined)
+    .exhaustive();
+  return resume && `cd ${folder} && ${resume}`;
 }
 
 export function agentName(session: TerminalSession): string {
-  return session.source === 'claudeCode' ? 'Claude Code' : 'Codex';
+  return match(session.source)
+    .with('claudeCode', () => 'Claude Code')
+    .with('codex', () => 'Codex')
+    .with('grok', () => 'Grok')
+    .exhaustive();
 }
 
 export function startedInLabel(session: TerminalSession): string {
@@ -277,6 +291,7 @@ export function startedInLabel(session: TerminalSession): string {
     .with('terminal', () => t('agentWork.startedInTerminal', { agent }))
     .with('claude-app', () => t('agentWork.startedInClaudeApp'))
     .with('codex-app', () => t('agentWork.startedInCodexApp'))
+    .with('grok-app', () => agent)
     .with('program', () => agent)
     .exhaustive(() => agent);
 }
