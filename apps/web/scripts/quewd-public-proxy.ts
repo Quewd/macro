@@ -5,7 +5,8 @@ import {
   QUEWD_PUBLIC_READS,
 } from '../src/features/explore/core/public-proxy';
 
-const UPSTREAM = 'https://quewd.com';
+// The old app keeps answering on legacy.quewd.com; quewd.com itself moves to V2 at cutover.
+const UPSTREAM = 'https://legacy.quewd.com';
 
 export type PublicProxyDecision =
   | { kind: 'pass' }

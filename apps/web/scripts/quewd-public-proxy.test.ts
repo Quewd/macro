@@ -7,18 +7,18 @@ describe('quewd public proxy', () => {
     expect(decidePublicProxy(undefined, 'GET')).toEqual({ kind: 'pass' });
   });
 
-  it('forwards only the two exact allow-listed reads to quewd.com', () => {
+  it('forwards only the two exact allow-listed reads to legacy.quewd.com', () => {
     expect(
       decidePublicProxy('/__quewd_public/api/commerce/portfolio?scope=all', 'GET')
     ).toEqual({
       kind: 'forward',
-      upstream: 'https://quewd.com/api/commerce/portfolio?scope=all',
+      upstream: 'https://legacy.quewd.com/api/commerce/portfolio?scope=all',
     });
     expect(
       decidePublicProxy('/__quewd_public/api/commerce/catalog', 'GET')
     ).toEqual({
       kind: 'forward',
-      upstream: 'https://quewd.com/api/commerce/catalog',
+      upstream: 'https://legacy.quewd.com/api/commerce/catalog',
     });
   });
 
