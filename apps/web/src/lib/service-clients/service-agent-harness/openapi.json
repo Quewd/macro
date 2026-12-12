@@ -408,6 +408,106 @@
         ]
       }
     },
+    "/agent-iq-character": {
+      "get": {
+        "tags": [
+          "agent-sessions"
+        ],
+        "summary": "Read the caller's iQ character, so every device shows the same one.",
+        "operationId": "get_agent_iq_character",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IqCharacterResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "agent-sessions"
+        ],
+        "summary": "Save the caller's iQ character for every device.",
+        "operationId": "put_agent_iq_character",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IqCharacterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IqCharacterResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/agent-mode-choice": {
       "post": {
         "tags": ["agent-mode-choice"],
@@ -8165,6 +8265,32 @@
             "type": "number",
             "format": "float",
             "description": "Independent probability between zero and one."
+          }
+        }
+      },
+      "IqCharacterRequest": {
+        "type": "object",
+        "description": "A new iQ character for the caller.",
+        "required": [
+          "character"
+        ],
+        "properties": {
+          "character": {
+            "type": "object",
+            "description": "The character to keep: a JSON object of at most 2 KB."
+          }
+        }
+      },
+      "IqCharacterResponse": {
+        "type": "object",
+        "description": "The caller's iQ character.",
+        "properties": {
+          "character": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The character, form, face, gear and animal the caller picked, or `null` before they pick one."
           }
         }
       },

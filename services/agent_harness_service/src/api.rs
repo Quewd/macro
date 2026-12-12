@@ -94,6 +94,7 @@ pub struct ApiStates<T, R, Opener, Bots, Requests, Access, Auth, Models, Changes
     updates: Router,
     auto_archive: Router,
     q_thread: Router,
+    iq_character: Router,
     tool_approvals: Router,
     app_connections: Router,
     teammates: Router,
@@ -163,6 +164,7 @@ impl<T, R, Opener, Bots, Requests, Access, Auth, Models, Changes>
             updates: Router::new(),
             auto_archive: Router::new(),
             q_thread: Router::new(),
+            iq_character: Router::new(),
             tool_approvals: Router::new(),
             app_connections: Router::new(),
             teammates: Router::new(),
@@ -339,6 +341,12 @@ impl<T, R, Opener, Bots, Requests, Access, Auth, Models, Changes>
         self
     }
 
+    /// Attach the routes reading and saving the caller's iQ character.
+    pub fn with_iq_character(mut self, router: Router) -> Self {
+        self.iq_character = router;
+        self
+    }
+
     /// Attach the routes answering tool calls held for the owner's approval.
     pub fn with_tool_approvals(mut self, router: Router) -> Self {
         self.tool_approvals = router;
@@ -509,6 +517,7 @@ where
         .merge(agent_coding_preferences_router(states.read))
         .merge(states.auto_archive)
         .merge(states.q_thread)
+        .merge(states.iq_character)
         .merge(agent_models_router(states.models))
         .merge(agent_repositories_router(states.repositories))
         .merge(states.routine_sessions)

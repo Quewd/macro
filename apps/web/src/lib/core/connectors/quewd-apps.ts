@@ -10,9 +10,12 @@ export const NEEDS_QUEWD_APP = {
   outlook: 'a Microsoft Entra app with the Mail and Calendar scopes',
   github: 'a GitHub OAuth app and a GitHub App (pull request sync)',
   slack: 'a Pipedream Connect project (or a Slack app)',
-  linear: 'a Pipedream Connect project (or a Linear OAuth app)',
-  notion: 'a Pipedream Connect project (or a Notion integration)',
-  granola: 'a Pipedream Connect project',
+  linear:
+    'a Pipedream Connect project, or none for tools only (Linear MCP; imports need Pipedream)',
+  notion:
+    'a Pipedream Connect project, or none for tools only (Notion MCP; imports need Pipedream)',
+  granola:
+    'a Pipedream Connect project, or none for tools only (Granola MCP; meetings sync needs Pipedream)',
   catalog: 'a Pipedream Connect project (the app directory)',
 } as const;
 
@@ -46,7 +49,7 @@ export type ServerAvailability = {
 
 /**
  * Integrations the server answers for: GitHub through its account link,
- * the rest through Pipedream. A build switch cannot turn these on, because
+ * the rest through Pipedream or their vendor's MCP server. A build switch cannot turn these on, because
  * a Connect the server has no credentials for only fails.
  */
 const SERVER_GATED: Partial<Record<string, 'apps' | 'github'>> = {
@@ -94,4 +97,14 @@ export function canConnectApp(
   if (slug in NEEDS_QUEWD_APP) return isIntegrationReady(slug, raw, server);
   if (!server) return false;
   return server.apps || server.directApps.includes(slug);
+}
+
+/**
+ * Whether Quewd's importers (Linear, Notion, Jira, ClickUp) can read an
+ * app here. They read its API through a Pipedream grant; an app connected
+ * straight to its vendor's MCP server gives Q its tools only. Unknown
+ * (`server` not loaded yet) reads as reachable.
+ */
+export function importsReachable(server?: ServerAvailability): boolean {
+  return server?.apps ?? true;
 }

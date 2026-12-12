@@ -72,6 +72,18 @@ export interface TaskSummary {
   completed: boolean;
 }
 
+/** A task as `macro.tasks.list` gives it: its state from the listing, without its content. */
+export interface TaskRow {
+  task: Task;
+  name: string;
+  /** Not set when the task has no Status. */
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  /** The Due Date as stored: a whole day is that date at 00:00 UTC. */
+  dueDate?: string;
+  assignees: User[];
+}
+
 /** The `owner/repo/pull/number` key of a GitHub pull request URL. */
 function pullRequestKey(url: string): string {
   const match = url.match(
@@ -212,6 +224,56 @@ export class Task extends Document {
         },
       ];
     });
+  }
+
+  /**
+   * The row of a listed task, read from the properties its listing carries.
+   *
+   * @internal
+   */
+  static row(
+    client: MacroClient,
+    id: string,
+    name: string,
+    properties: readonly {
+      definition: { id: string };
+      value?: { type: string; value: unknown } | null;
+    }[],
+  ): TaskRow {
+    const value = (definition: string) =>
+      properties.find((p) => p.definition.id === definition)?.value ??
+      undefined;
+    const options = (definition: string): string[] => {
+      const v = value(definition);
+      return v?.type === 'SelectOption' && Array.isArray(v.value)
+        ? (v.value as string[])
+        : [];
+    };
+    const status = (
+      Object.entries(STATUS_OPTION_IDS) as [TaskStatus, string][]
+    ).find(([, option]) => options(STATUS_PROPERTY_ID).includes(option))?.[0];
+    const priority = TASK_PRIORITIES.find((p) =>
+      options(PRIORITY_PROPERTY_ID).includes(PRIORITY_OPTION_IDS[p]),
+    );
+    const due = value(DUE_DATE_PROPERTY_ID);
+    const assigned = value(ASSIGNEES_PROPERTY_ID);
+    const assignees =
+      assigned?.type === 'EntityReference' && Array.isArray(assigned.value)
+        ? (assigned.value as { entity_id: string; entity_type: string }[])
+            .filter((ref) => ref.entity_type === 'USER')
+            .map((ref) => User.byId(client, ref.entity_id))
+        : [];
+    return {
+      task: Task.byId(client, id),
+      name,
+      status,
+      priority,
+      dueDate:
+        due?.type === 'Date' && typeof due.value === 'string'
+          ? due.value
+          : undefined,
+      assignees,
+    };
   }
 
   /**

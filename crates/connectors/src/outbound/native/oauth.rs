@@ -26,6 +26,20 @@ pub struct OAuthService<S, R> {
     pre_registered: PreRegisteredProviders,
 }
 
+/// Whether `body` (plain JSON or a server-sent event stream) holds a
+/// JSON-RPC response with a `result`.
+fn answers_initialize(body: &str) -> bool {
+    let has_result = |text: &str| {
+        serde_json::from_str::<serde_json::Value>(text)
+            .is_ok_and(|message| message.get("result").is_some())
+    };
+    has_result(body.trim())
+        || body
+            .lines()
+            .filter_map(|line| line.strip_prefix("data:"))
+            .any(|data| has_result(data.trim()))
+}
+
 impl<S, R> OAuthService<S, R> {
     /// Create a new OAuth service with pre-registered provider credentials.
     #[cfg(feature = "providers")]
@@ -207,8 +221,10 @@ impl<S, R> OAuthService<S, R> {
 }
 
 impl<S, R> OAuthService<S, R> {
-    /// Whether `server_url` answers an anonymous MCP `initialize` with
-    /// success. Refused (401, 403) or unreachable counts as no.
+    /// Whether `server_url` answers an anonymous MCP `initialize` with a
+    /// result. Refused (401, 403), a JSON-RPC error or unreachable counts as
+    /// no. Servers that refuse only later calls (`tools/list`) still read as
+    /// open here; their calls then fail with the server's own error.
     async fn takes_anonymous_requests(&self, server_url: &str) -> bool {
         let Ok(url) = url::Url::parse(server_url) else {
             return false;
@@ -236,8 +252,11 @@ impl<S, R> OAuthService<S, R> {
             .send()
             .await
         {
-            Ok(response) => response.status().is_success(),
-            Err(_) => false,
+            Ok(response) if response.status().is_success() => response
+                .text()
+                .await
+                .is_ok_and(|body| answers_initialize(&body)),
+            Ok(_) | Err(_) => false,
         }
     }
 }

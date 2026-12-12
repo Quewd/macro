@@ -49,7 +49,8 @@ export function SearchAskAiButton() {
       variant="ghost"
       size="md"
       tooltip={t('entityActions.askMacro')}
-      class="shrink-0"
+      // A narrow header gives its room to the search field; Cmd+Enter still asks.
+      class="shrink-0 hidden @min-[560px]/split-header:inline-flex"
       disabled={isAsking()}
       onClick={askAi}
     >

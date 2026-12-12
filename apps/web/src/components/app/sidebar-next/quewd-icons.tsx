@@ -52,9 +52,17 @@ export const QuewdQuewIcon = (props: IconProps) => (
   </Filled>
 );
 
-/** Explore: a white planet, Phosphor's Planet (MIT), fill weight. */
+/**
+ * Explore: a pure white planet (Eric), Phosphor's Planet (MIT), fill weight
+ * when selected; never tinted by the button. The theme has no white token
+ * (`--color-*: initial`), so the colour is named.
+ */
 export const QuewdExploreIcon = (props: IconProps) => (
-  <PlanetFillIcon aria-hidden="true" {...props} />
+  <PlanetFillIcon
+    aria-hidden="true"
+    {...props}
+    class={cn(props.class, 'text-[white]')}
+  />
 );
 
 export const QuewdMessagesIcon = (props: IconProps) => (
@@ -138,9 +146,13 @@ export const QuewdQuewOutlineIcon = (props: IconProps) => (
   </Outlined>
 );
 
-/** Explore: a white planet, Phosphor's Planet (MIT), regular weight. */
+/** Explore at rest: the same pure white planet, regular weight. */
 export const QuewdExploreOutlineIcon = (props: IconProps) => (
-  <PlanetIcon aria-hidden="true" {...props} />
+  <PlanetIcon
+    aria-hidden="true"
+    {...props}
+    class={cn(props.class, 'text-[white]')}
+  />
 );
 
 export const QuewdMessagesOutlineIcon = (props: IconProps) => (

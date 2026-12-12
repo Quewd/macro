@@ -348,3 +348,76 @@ async fn a_server_that_refuses_anonymous_requests_keeps_the_legacy_sign_in() {
     assert_eq!(registrations.load(Ordering::SeqCst), 1);
     task.abort();
 }
+
+/// A 200 that carries a JSON-RPC error is not an anonymous answer: the
+/// server may still want a sign-in, so starting one is not refused as
+/// "no sign-in".
+#[tokio::test]
+async fn a_json_rpc_error_is_not_an_anonymous_answer() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind server");
+    let base_url = format!("http://{}", listener.local_addr().expect("address"));
+    let app = Router::new().route(
+        "/mcp",
+        post(|| async {
+            Json(serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": 0,
+                "error": {"code": -32001, "message": "authentication required"},
+            }))
+        }),
+    );
+    let task = tokio::spawn(async move {
+        axum::serve(listener, app).await.expect("server runs");
+    });
+
+    let error = oauth_service()
+        .start_authorization(&test_user_id(), &format!("{base_url}/mcp"), "Guarded")
+        .await
+        .expect_err("its legacy /register is not served");
+
+    assert!(
+        !error.chain().any(|cause| matches!(
+            cause.downcast_ref::<AuthError>(),
+            Some(AuthError::NoAuthorizationSupport)
+        )),
+        "{error:?}"
+    );
+    task.abort();
+}
+
+/// An anonymous answer over SSE (the streamable HTTP transport) counts too.
+#[tokio::test]
+async fn an_anonymous_answer_over_sse_offers_no_sign_in() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind server");
+    let base_url = format!("http://{}", listener.local_addr().expect("address"));
+    let app = Router::new().route(
+        "/mcp",
+        post(|| async {
+            (
+                [(axum::http::header::CONTENT_TYPE, "text/event-stream")],
+                "event: message\ndata: {\"jsonrpc\":\"2.0\",\"id\":0,\"result\":{}}\n\n",
+            )
+        }),
+    );
+    let task = tokio::spawn(async move {
+        axum::serve(listener, app).await.expect("server runs");
+    });
+
+    let error = oauth_service()
+        .start_authorization(&test_user_id(), &format!("{base_url}/mcp"), "Open")
+        .await
+        .expect_err("no sign-in to start");
+
+    assert!(
+        error.chain().any(|cause| matches!(
+            cause.downcast_ref::<AuthError>(),
+            Some(AuthError::NoAuthorizationSupport)
+        )),
+        "{error:?}"
+    );
+    task.abort();
+}

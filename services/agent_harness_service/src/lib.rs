@@ -1111,8 +1111,17 @@ pub async fn run() -> anyhow::Result<()> {
     // Both are read before every turn's model call, so they share a per-user
     // cache: a turn costs no flag round trip, and an unreachable provider
     // costs one per user per half minute, not one per turn.
-    if let Some(flags) = &feature_flags {
-        let flags = feature_flags::outbound::cached::CachedFeatureFlags::new(flags.clone());
+    // It is on in a local stack, and wherever PostHog is missing or fails to
+    // answer: the routed prompt is the smaller one, and a turn that needs an
+    // area or a skill loads it.
+    {
+        let flags = feature_flags::outbound::local_defaults::LocalDefaults::or_when_unavailable(
+            config.environment,
+            &[agent_inmem::domain::entity_routing::AUTO_SKILLS],
+            feature_flags
+                .clone()
+                .map(feature_flags::outbound::cached::CachedFeatureFlags::new),
+        );
         inmem_engine = inmem_engine
             .with_skill_routing(Arc::new(
                 agent_inmem::domain::skill_routing::FlaggedSkillRouting::new(flags.clone()),
@@ -2516,6 +2525,13 @@ pub async fn run() -> anyhow::Result<()> {
             MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
+    let iq_character = agent_session::inbound::axum_router::iq_character::agent_iq_character_router(
+        AgentSessionRouterState::new(
+            agent_session::domain::iq_character::IqCharacterService::new(session_repo.clone()),
+            entity_access.clone(),
+            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        ),
+    );
     let code_executions = agent_code_mode::inbound::axum_router::code_execution_router(
         agent_code_mode::inbound::axum_router::CodeExecutionRouterState::new(
             code_mode,
@@ -2712,6 +2728,7 @@ pub async fn run() -> anyhow::Result<()> {
             .with_updates(updates)
             .with_auto_archive(auto_archive)
             .with_q_thread(q_thread)
+            .with_iq_character(iq_character)
             .with_tool_approvals(tool_approval_answers)
             .with_app_connections(app_connections)
             .with_code_executions(code_executions)

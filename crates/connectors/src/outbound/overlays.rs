@@ -140,13 +140,15 @@ impl DirectAppDirectory {
     }
 }
 
+/// A direct app as the catalog lists it. No icon: the app shows its own by
+/// slug.
 fn catalog_app((id, name): (ConnectorId, String)) -> CatalogApp {
     CatalogApp {
         id,
+        description: Some(format!("Let Q work in {name} for you.")),
         name,
-        description: None,
         icon_url: None,
-        categories: Vec::new(),
+        categories: vec!["Agent tools".to_owned()],
     }
 }
 
