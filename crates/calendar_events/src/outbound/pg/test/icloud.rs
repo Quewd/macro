@@ -115,17 +115,19 @@ impl IcloudCalendarReader for FakeCaldav {
         let resources = {
             let state = self.0.lock().unwrap();
             urls.iter()
-                .filter_map(|url| {
-                    state.events.get(url).map(|(_, ics)| icloud_calendar::EventResource {
-                        url: url.clone(),
+                .map(|url| match state.events.get(url) {
+                    Some((_, ics)) => icloud_calendar::Fetched::Found(icloud_calendar::EventResource {
+                        // The server may encode an href another way.
+                        url: url.replace('@', "%40"),
                         etag: Some("\"1\"".into()),
                         ics: ics.clone(),
-                    })
+                    }),
+                    None => icloud_calendar::Fetched::Gone { url: url.clone() },
                 })
                 .collect()
         };
         let zone = calendar_zone.and_then(|z| z.parse().ok());
-        Ok(reads(target, zone, urls, resources))
+        reads(target, zone, urls, resources)
     }
 }
 
@@ -210,6 +212,11 @@ impl Fixture {
             }
         }
         panic!("iCloud sync never settled");
+    }
+    /// Every row due now, the discovery too, backoffs skipped.
+    async fn all_due(&self) {
+        sqlx::query!("UPDATE calendar_icloud_work SET next_run_at=now()")
+            .execute(&self.pool).await.unwrap();
     }
     async fn due_again(&self) {
         sqlx::query!("UPDATE calendar_icloud_work SET next_run_at=now() WHERE calendar_id IS NOT NULL")
@@ -313,7 +320,12 @@ async fn a_refused_password_asks_for_reconnection_and_a_disconnect_removes_the_c
     f.caldav.0.lock().unwrap().refuse_password = true;
     f.due_again().await;
     f.settle().await;
-    assert_eq!(f.account_status().await, "reauth_required");
+    assert_eq!(f.account_status().await, "ready", "one refusal can be Apple's blip");
+    for _ in 0..3 {
+        f.all_due().await;
+        f.settle().await;
+    }
+    assert_eq!(f.account_status().await, "reauth_required", "refusals in a row ask for a reconnect");
     assert_eq!(f.events().await.len(), 1, "a refused password keeps what was imported");
 
     // A new password (a reconnect advances the link's grant generation).
@@ -360,4 +372,27 @@ async fn a_lease_from_an_old_password_cannot_write(pool: PgPool) {
         token: "1".into(),
     });
     assert!(f.repo.checkpoint_icloud_calendar(&lease, listed).await.is_err());
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_large_calendar_imports_over_several_claims_and_keeps_every_event(pool: PgPool) {
+    let f = fixture(pool).await;
+    let count = BATCHES_PER_CLAIM * IMPORT_BATCH + 7;
+    for n in 0..count {
+        // An '@' in the name: iCloud may answer with it percent-encoded.
+        f.caldav.put(HOME, &format!("e{n}@example.com"), zoned_event(&format!("e{n}@example.com"), &format!("Event {n:04}"), 9));
+    }
+    f.settle().await;
+    assert_eq!(f.events().await.len(), count, "a yielded first import resumes and retires nothing");
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn an_empty_calendar_listing_keeps_the_calendars(pool: PgPool) {
+    let f = fixture(pool).await;
+    f.caldav.put(HOME, "dentist", zoned_event("dentist@example.com", "Dentist", 9));
+    f.settle().await;
+    f.caldav.0.lock().unwrap().calendars.clear();
+    f.all_due().await;
+    f.settle().await;
+    assert_eq!(f.events().await.len(), 1, "an empty listing is a fault, not a deletion");
 }

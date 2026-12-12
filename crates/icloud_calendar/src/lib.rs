@@ -98,6 +98,9 @@ pub struct SyncPage {
     pub removed: Vec<String>,
     /// The token to ask from next time.
     pub token: String,
+    /// The server listed only part of the changes (`507` on the collection):
+    /// ask again from `token` for the rest.
+    pub truncated: bool,
 }
 
 /// One event resource's iCalendar text.
@@ -109,6 +112,25 @@ pub struct EventResource {
     pub etag: Option<String>,
     /// The `VCALENDAR` text.
     pub ics: String,
+}
+
+/// What a `calendar-multiget` said of one requested event.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Fetched {
+    /// The event, with its text.
+    Found(EventResource),
+    /// The server says it is gone (`404`).
+    Gone {
+        /// Its URL, absolute.
+        url: String,
+    },
+}
+
+/// The form two hrefs of one resource share however each was encoded: the
+/// percent-decoded path.
+pub fn resource_key(url: &str) -> Option<String> {
+    let url = Url::parse(url).ok()?;
+    urlencoding::decode(url.path()).ok().map(|path| path.into_owned())
 }
 
 /// A CalDAV client. Cheap to clone; one per process.
@@ -165,7 +187,9 @@ impl CaldavClient {
 <d:sync-collection xmlns:d="DAV:"><d:sync-token>{}</d:sync-token><d:sync-level>1</d:sync-level><d:prop><d:getetag/></d:prop></d:sync-collection>"#,
             quick_xml::escape::escape(token.unwrap_or(""))
         );
-        let response = self.send(login, "REPORT", &url, "1", body).await;
+        // RFC 6578 defines sync-collection at depth 0; the body's
+        // sync-level says how deep it lists.
+        let response = self.send(login, "REPORT", &url, "0", body).await;
         let text = match response {
             // A server that no longer knows the token says so with 403, 409
             // or 410 and a `valid-sync-token` precondition.
@@ -178,13 +202,14 @@ impl CaldavClient {
     }
 
     /// The iCalendar text of the events at `urls`, in the calendar at
-    /// `calendar`; at most [`MULTIGET_LIMIT`] at a time. A gone event is left out.
+    /// `calendar`; at most [`MULTIGET_LIMIT`] at a time. An event the server
+    /// neither returned nor called gone is left out.
     pub async fn multiget(
         &self,
         login: &IcloudLogin,
         calendar: &str,
         urls: &[String],
-    ) -> Result<Vec<EventResource>, CaldavError> {
+    ) -> Result<Vec<Fetched>, CaldavError> {
         let url = parse_url(calendar)?;
         let mut hrefs = String::new();
         for event in urls.iter().take(MULTIGET_LIMIT) {
@@ -289,7 +314,11 @@ pub fn calendars_in(home: &Url, listing: &xml::Element) -> Result<Vec<Calendar>,
             .filter(|propstat| ok_status(propstat))
             .find_map(|propstat| propstat.child("prop"))
         else {
-            continue;
+            // A collection the server could not describe may be a calendar:
+            // calling it gone would delete its events.
+            return Err(CaldavError::Unavailable(
+                "a calendar listing entry has no readable properties".into(),
+            ));
         };
         let is_calendar = props
             .child("resourcetype")
@@ -362,12 +391,18 @@ pub fn sync_page_in(calendar: &Url, document: &str) -> Result<SyncPage, CaldavEr
         .to_owned();
     let mut changed = Vec::new();
     let mut removed = Vec::new();
+    let mut truncated = false;
     for response in multistatus.all("response") {
         let Some(href) = response.child_text("href") else {
             continue;
         };
         let url = join(calendar, href)?;
         if url.path().trim_end_matches('/') == calendar.path().trim_end_matches('/') {
+            // RFC 6578 3.6: the collection itself with 507 means the server
+            // listed only part of the changes.
+            truncated |= response
+                .child_text("status")
+                .is_some_and(|status| status.split_whitespace().nth(1) == Some("507"));
             continue;
         }
         let gone = response
@@ -391,18 +426,31 @@ pub fn sync_page_in(calendar: &Url, document: &str) -> Result<SyncPage, CaldavEr
         changed,
         removed,
         token,
+        truncated,
     })
 }
 
 /// The events a `calendar-multiget` report returns.
-pub fn resources_in(calendar: &Url, document: &str) -> Result<Vec<EventResource>, CaldavError> {
+pub fn resources_in(calendar: &Url, document: &str) -> Result<Vec<Fetched>, CaldavError> {
     let multistatus =
         xml::parse(document).map_err(|error| CaldavError::Malformed(error.0))?;
-    let mut resources = Vec::new();
+    let mut fetched = Vec::new();
     for response in multistatus.all("response") {
         let Some(href) = response.child_text("href") else {
             continue;
         };
+        let url = join(calendar, href)?.to_string();
+        // A gone event is a 404 on the response or on its only propstat.
+        let gone = response
+            .child_text("status")
+            .into_iter()
+            .chain(response.all("propstat").filter_map(|p| p.child_text("status")))
+            .any(|status| status.split_whitespace().nth(1) == Some("404"))
+            && !response.all("propstat").any(ok_status);
+        if gone {
+            fetched.push(Fetched::Gone { url });
+            continue;
+        }
         let Some(props) = response
             .all("propstat")
             .filter(|propstat| ok_status(propstat))
@@ -413,11 +461,11 @@ pub fn resources_in(calendar: &Url, document: &str) -> Result<Vec<EventResource>
         let Some(ics) = props.child("calendar-data").map(|data| data.text.clone()) else {
             continue;
         };
-        resources.push(EventResource {
-            url: join(calendar, href)?.to_string(),
+        fetched.push(Fetched::Found(EventResource {
+            url,
             etag: props.child_text("getetag").map(str::to_owned),
             ics,
-        });
+        }));
     }
-    Ok(resources)
+    Ok(fetched)
 }

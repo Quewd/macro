@@ -27,7 +27,9 @@ impl IcloudLogins for AuthServiceIcloudLogins {
             .await
             .map_err(|error| match error {
                 // The password was revoked or replaced: only a reconnect helps.
-                AuthServiceClientError::Unauthorized | AuthServiceClientError::NotFound => {
+                // A 404 means only that the service cannot serve iCloud now
+                // (its key is not configured): retried, never a reconnect.
+                AuthServiceClientError::Unauthorized => {
                     CalendarProviderError::new(
                         CalendarProviderErrorKind::ReauthRequired,
                         "the iCloud login is no longer valid",

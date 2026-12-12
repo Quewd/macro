@@ -9,6 +9,9 @@ use crate::domain::ports::CalendarProviderErrorKind;
 /// Links whose calendar accounts one claim creates at most.
 const NEW_ACCOUNTS_PER_CLAIM: i64 = 20;
 
+/// Refusals of the password in a row before the owner is asked to reconnect.
+const REAUTH_AFTER_REFUSALS: i32 = 3;
+
 pub(super) async fn fence(
     tx: &mut Transaction<'_, Postgres>,
     lease: &IcloudCalendarLease,
@@ -19,6 +22,7 @@ pub(super) async fn fence(
         WHERE w.id=$1 AND w.lease_id=$2 AND w.lease_until>now() AND w.sync_generation=$3 AND w.grant_generation=$4
           AND a.id=$5 AND a.email_link_id=$6 AND a.provider='icloud' AND a.sync_status NOT IN ('disabled','reauth_required')
           AND l.provider='ICLOUD' AND l.is_sync_active AND l.sync_generation=$3 AND l.grant_generation=$4
+          AND(w.calendar_id IS NULL OR EXISTS(SELECT 1 FROM calendars c WHERE c.id=w.calendar_id AND NOT c.is_deleted))
         FOR UPDATE OF w,l"#,
         lease.id,
         lease.lease_id,
@@ -179,7 +183,8 @@ impl IcloudCalendarRepository for PgCalendarRepository {
         .await
         .map_err(report)?;
         // One leased row per account, so an account's calendars are read
-        // one after another, never in parallel against Apple.
+        // one after another, never in parallel against Apple. Locking the
+        // account too stops two workers each leasing one of its calendars.
         let row = sqlx::query!(
             r#"WITH candidate AS(SELECT w.id FROM calendar_icloud_work w JOIN calendar_accounts a ON a.id=w.account_id
                 JOIN email_links l ON l.id=a.email_link_id LEFT JOIN calendars c ON c.id=w.calendar_id
@@ -189,7 +194,7 @@ impl IcloudCalendarRepository for PgCalendarRepository {
                   AND l.provider='ICLOUD' AND l.is_sync_active
                   AND w.sync_generation=l.sync_generation AND w.grant_generation=l.grant_generation
                   AND NOT EXISTS(SELECT 1 FROM calendar_icloud_work y WHERE y.account_id=a.id AND y.lease_until>=now())
-                ORDER BY w.next_run_at,w.calendar_id NULLS FIRST LIMIT 1 FOR UPDATE OF w SKIP LOCKED)
+                ORDER BY w.next_run_at,w.calendar_id NULLS FIRST LIMIT 1 FOR UPDATE OF w,a SKIP LOCKED)
             UPDATE calendar_icloud_work w SET lease_id=$1,lease_until=now()+interval '3 minutes'
             FROM candidate,calendar_accounts a WHERE w.id=candidate.id AND a.id=w.account_id
             RETURNING w.id,w.account_id,w.calendar_id,w.sync_generation,w.grant_generation,w.sync_token,w.listed,w.pending_urls,
@@ -417,6 +422,18 @@ impl IcloudCalendarRepository for PgCalendarRepository {
                 .await
                 .map_err(report)?;
             }
+            IcloudProgress::Yield => {
+                if !state.listed {
+                    return Err(rootcause::report!("iCloud calendar round was not listed"));
+                }
+                sqlx::query!(
+                    "UPDATE calendar_icloud_work SET lease_id=NULL,lease_until=NULL,next_run_at=now() WHERE id=$1",
+                    lease.id
+                )
+                .execute(&mut *tx)
+                .await
+                .map_err(report)?;
+            }
             IcloudProgress::Listed(changes) => {
                 if state.listed {
                     return Err(rootcause::report!("iCloud calendar round was listed already"));
@@ -536,13 +553,14 @@ impl IcloudCalendarRepository for PgCalendarRepository {
         if fence(&mut tx, lease).await.is_err() {
             return Ok(false);
         }
-        sqlx::query!(
+        let attempts = sqlx::query_scalar!(
             r#"UPDATE calendar_icloud_work SET lease_id=NULL,lease_until=NULL,last_error=$2,attempts=attempts+1,
-                next_run_at=now()+make_interval(secs=>LEAST(900,30*power(2,LEAST(attempts,5)))::int) WHERE id=$1"#,
+                next_run_at=now()+make_interval(secs=>LEAST(900,30*power(2,LEAST(attempts,5)))::int) WHERE id=$1
+                RETURNING attempts"#,
             lease.id,
             message
         )
-        .execute(&mut *tx)
+        .fetch_one(&mut *tx)
         .await
         .map_err(report)?;
         let mut badge_changed = false;
@@ -567,16 +585,23 @@ impl IcloudCalendarRepository for PgCalendarRepository {
                 );
             }
         }
-        let reauth = kind == CalendarProviderErrorKind::ReauthRequired;
-        sqlx::query!(
-            "UPDATE calendar_accounts SET sync_status=$2,last_sync_error=$3 WHERE id=$1",
-            lease.account_id,
-            if reauth { "reauth_required" } else { "error" },
-            message
-        )
-        .execute(&mut *tx)
-        .await
-        .map_err(report)?;
+        // Apple answers a sound password with a stray 401 now and then: only
+        // refusals in a row ask the owner to reconnect, which stops syncing
+        // until they do.
+        let reauth = kind == CalendarProviderErrorKind::ReauthRequired
+            && attempts >= REAUTH_AFTER_REFUSALS;
+        // A passing fault on one calendar says nothing of the account.
+        if reauth || kind == CalendarProviderErrorKind::Permanent {
+            sqlx::query!(
+                "UPDATE calendar_accounts SET sync_status=$2,last_sync_error=$3 WHERE id=$1",
+                lease.account_id,
+                if reauth { "reauth_required" } else { "error" },
+                message
+            )
+            .execute(&mut *tx)
+            .await
+            .map_err(report)?;
+        }
         log.commit(tx).await?;
         Ok(badge_changed || reauth)
     }

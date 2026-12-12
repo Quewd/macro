@@ -91,8 +91,23 @@ fn a_sync_report_lists_changes_removals_and_the_next_token() {
             }],
             removed: vec!["https://p01-caldav.icloud.com/123/calendars/home/gone%20one.ics".into()],
             token: "https://example.com/sync/42".into(),
+            truncated: false,
         }
     );
+}
+
+#[test]
+fn a_truncated_sync_report_says_so() {
+    let calendar = home().join("home/").expect("url");
+    let partial = r#"<d:multistatus xmlns:d="DAV:">
+ <d:response><d:href>/123/calendars/home/a.ics</d:href>
+  <d:propstat><d:prop><d:getetag>"e1"</d:getetag></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+ <d:response><d:href>/123/calendars/home/</d:href><d:status>HTTP/1.1 507 Insufficient Storage</d:status></d:response>
+ <d:sync-token>https://example.com/sync/7</d:sync-token>
+</d:multistatus>"#;
+    let page = sync_page_in(&calendar, partial).expect("page");
+    assert!(page.truncated, "507 on the collection means more to list");
+    assert_eq!(page.changed.len(), 1);
 }
 
 #[test]
@@ -116,19 +131,52 @@ END:VEVENT
 END:VCALENDAR
 ]]></C:calendar-data></prop><status>HTTP/1.1 200 OK</status></propstat></response>
  <response><href>/123/calendars/home/b.ics</href><status>HTTP/1.1 404 Not Found</status></response>
+ <response><href>/123/calendars/home/c.ics</href>
+  <propstat><prop><C:calendar-data/></prop><status>HTTP/1.1 500 Internal Server Error</status></propstat></response>
 </multistatus>"#;
 
 #[test]
-fn a_multiget_returns_each_event_text_and_leaves_out_gone_ones() {
+fn a_multiget_returns_each_event_text_names_gone_ones_and_skips_failed_ones() {
     let calendar = home().join("home/").expect("url");
-    let resources = resources_in(&calendar, MULTIGET).expect("resources");
-    assert_eq!(resources.len(), 1);
+    let fetched = resources_in(&calendar, MULTIGET).expect("resources");
+    assert_eq!(fetched.len(), 2, "the failed one is neither found nor gone");
+    let Fetched::Found(found) = &fetched[0] else {
+        panic!("first is found: {fetched:?}");
+    };
+    assert_eq!(found.url, "https://p01-caldav.icloud.com/123/calendars/home/a.ics");
+    assert_eq!(found.etag.as_deref(), Some("\"e1\""));
+    assert!(found.ics.contains("SUMMARY:Tea & cake"));
     assert_eq!(
-        resources[0].url,
-        "https://p01-caldav.icloud.com/123/calendars/home/a.ics"
+        fetched[1],
+        Fetched::Gone {
+            url: "https://p01-caldav.icloud.com/123/calendars/home/b.ics".into()
+        }
     );
-    assert_eq!(resources[0].etag.as_deref(), Some("\"e1\""));
-    assert!(resources[0].ics.contains("SUMMARY:Tea & cake"));
+}
+
+#[test]
+fn one_resource_has_one_key_however_its_href_is_encoded() {
+    assert_eq!(
+        resource_key("https://p01-caldav.icloud.com/1/home/a%40example.com/1.ics"),
+        resource_key("https://p01-caldav.icloud.com/1/home/a@example.com/1.ics"),
+    );
+    assert_ne!(
+        resource_key("https://p01-caldav.icloud.com/1/home/a.ics"),
+        resource_key("https://p01-caldav.icloud.com/1/home/b.ics"),
+    );
+}
+
+#[test]
+fn a_listing_entry_without_readable_properties_fails_the_discovery() {
+    let listing = xml::parse(
+        r#"<multistatus xmlns="DAV:"><response><href>/123/calendars/home/</href>
+        <propstat><prop><displayname/></prop><status>HTTP/1.1 500 Internal Server Error</status></propstat></response></multistatus>"#,
+    )
+    .expect("xml");
+    assert!(matches!(
+        calendars_in(&home(), &listing),
+        Err(CaldavError::Unavailable(_))
+    ));
 }
 
 #[test]

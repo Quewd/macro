@@ -10,6 +10,8 @@ use uuid::Uuid;
 
 /// Most event resources imported per step.
 pub const IMPORT_BATCH: usize = 50;
+/// Most import batches one claim takes before it lets other accounts run.
+pub const BATCHES_PER_CLAIM: usize = 10;
 /// How soon a calendar's next round starts after one finishes.
 pub const ICLOUD_ROUND_INTERVAL: chrono::Duration = chrono::Duration::seconds(300);
 /// How soon an account's calendars are discovered again.
@@ -124,6 +126,8 @@ pub enum IcloudProgress {
     Finish,
     /// The token expired: list everything again.
     Reset,
+    /// The claim used its share: release the lease, due again at once.
+    Yield,
 }
 
 /// Calendar-owned persistence for iCloud sync.
@@ -235,6 +239,14 @@ impl<R: IcloudCalendarRepository, P: IcloudCalendarReader, N: CalendarRefreshNot
     async fn run_claim(&self, mut lease: IcloudCalendarLease) -> Result<bool, Failure> {
         let Some(target) = lease.target.clone() else {
             let calendars = self.provider.calendars(lease.binding).await?;
+            // Every iCloud account has a calendar: an empty listing is a
+            // server fault, and storing it would delete every calendar.
+            if calendars.is_empty() {
+                return Err(Failure::Provider(CalendarProviderError::new(
+                    CalendarProviderErrorKind::Transient,
+                    "iCloud listed no calendars",
+                )));
+            }
             return Ok(self
                 .repository
                 .commit_icloud_calendars(&lease, calendars)
@@ -271,7 +283,17 @@ impl<R: IcloudCalendarRepository, P: IcloudCalendarReader, N: CalendarRefreshNot
                 return Ok(false);
             }
         }
+        let mut batches = 0;
         while !lease.pending.is_empty() {
+            if batches == BATCHES_PER_CLAIM {
+                // A large first import resumes on a later claim, so one
+                // calendar never holds the loop every account shares.
+                self.repository
+                    .checkpoint_icloud_calendar(&lease, IcloudProgress::Yield)
+                    .await?;
+                return Ok(true);
+            }
+            batches += 1;
             self.repository.renew_icloud_calendar(&lease).await?;
             let batch: Vec<String> = lease.pending.iter().take(IMPORT_BATCH).cloned().collect();
             let reads = self

@@ -38,6 +38,16 @@ pub struct Unreadable {
     pub field: String,
 }
 
+/// The IANA zone a `TZID` names, also behind a Mozilla-style
+/// `/mozilla.org/20050126_1/Europe/Berlin` prefix.
+fn iana(tzid: &str) -> Option<Tz> {
+    let tzid = tzid.trim();
+    tzid.trim_start_matches('/').parse().ok().or_else(|| {
+        tzid.match_indices('/')
+            .find_map(|(at, _)| tzid.get(at + 1..)?.parse().ok())
+    })
+}
+
 fn unreadable(field: &str) -> Unreadable {
     Unreadable {
         field: field.to_owned(),
@@ -172,14 +182,13 @@ pub fn project(
     for instance in moved {
         let props = &instance.properties;
         let raw_id = property(props, "RECURRENCE-ID").map(raw_property).unwrap_or_default();
-        let Ok(original) = property(props, "RECURRENCE-ID")
+        // Which occurrence moved must be known: otherwise the series would
+        // still show it at its old time.
+        let original = property(props, "RECURRENCE-ID")
             .ok_or_else(|| unreadable("RECURRENCE-ID"))
             .and_then(|p| zone.start(p))
             .map(|start| start.event_start())
-        else {
-            skipped.push(raw_id);
-            continue;
-        };
+            .map_err(|_| unreadable("RECURRENCE-ID"))?;
         let key = original.occurrence_key();
         occurrences.remove(&key);
         if status(props) == Some(EventStatus::Cancelled) {
@@ -279,11 +288,12 @@ impl Zones {
         }
         // Never guess an unknown zone, or one side of a daylight-saving gap.
         let zone = match parameter(p, "TZID") {
-            Some(tzid) => tzid.trim_start_matches('/').parse::<Tz>().map_err(|_| field())?,
+            Some(tzid) => iana(tzid).ok_or_else(field)?,
             None => self.calendar.ok_or_else(field)?,
         };
+        // RFC 5545 3.3.5: a time daylight saving repeats is its first instance.
         zone.from_local_datetime(&local)
-            .single()
+            .earliest()
             .map(|instant| Start::Instant(instant.with_timezone(&Utc), Some(zone)))
             .ok_or_else(field)
     }
@@ -350,6 +360,11 @@ impl Zones {
             ),
             Start::Instant(instant, None) => format!("DTSTART:{}", instant.format("%Y%m%dT%H%M%SZ")),
         };
+        let zone = match &first {
+            Start::Instant(_, zone) => *zone,
+            Start::Date(_) => None,
+        };
+        let lines: Vec<String> = lines.iter().map(|line| utc_until(line, zone)).collect();
         let mut rules: RRuleSet = format!("{start_line}\n{}", lines.join("\n"))
             .parse()
             .map_err(|_| unreadable("RRULE"))?;
@@ -376,6 +391,41 @@ impl Zones {
             })
             .collect())
     }
+}
+
+/// A rule whose `UNTIL` some clients write in local time, given in UTC as
+/// RFC 5545 asks of a zoned series: a local date ends at its last second.
+fn utc_until(line: &str, zone: Option<Tz>) -> String {
+    let Some(zone) = zone else {
+        return line.to_owned();
+    };
+    let Some(rule) = line.strip_prefix("RRULE:") else {
+        return line.to_owned();
+    };
+    let parts: Vec<String> = rule
+        .split(';')
+        .map(|part| {
+            let Some(until) = part.strip_prefix("UNTIL=") else {
+                return part.to_owned();
+            };
+            if until.ends_with('Z') {
+                return part.to_owned();
+            }
+            let local = NaiveDateTime::parse_from_str(until, "%Y%m%dT%H%M%S").ok().or_else(|| {
+                NaiveDate::parse_from_str(until, "%Y%m%d")
+                    .ok()
+                    .and_then(|date| date.and_hms_opt(23, 59, 59))
+            });
+            match local.and_then(|local| zone.from_local_datetime(&local).earliest()) {
+                Some(instant) => format!(
+                    "UNTIL={}",
+                    instant.with_timezone(&Utc).format("%Y%m%dT%H%M%SZ")
+                ),
+                None => part.to_owned(),
+            }
+        })
+        .collect();
+    format!("RRULE:{}", parts.join(";"))
 }
 
 /// The series' time moved to start at `start`, keeping its length.

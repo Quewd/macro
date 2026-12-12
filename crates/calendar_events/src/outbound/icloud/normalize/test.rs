@@ -296,3 +296,93 @@ END:VEVENT
     let projection = project(&target(), None, RESOURCE, None, &text).expect("event");
     assert!(projection.upsert.occurrences.is_empty());
 }
+
+#[test]
+fn a_mozilla_zone_name_and_a_repeated_hour_are_placed() {
+    let text = ics("BEGIN:VEVENT
+UID:moz@example.com
+DTSTART;TZID=/mozilla.org/20050126_1/Europe/Berlin:20260310T093000
+DTEND;TZID=/mozilla.org/20050126_1/Europe/Berlin:20260310T101500
+END:VEVENT
+");
+    let projection = project(&target(), None, RESOURCE, None, &text).expect("mozilla zone");
+    assert_eq!(starts(&projection)[0].1, at("2026-03-10T08:30:00Z"));
+    // New York repeats 01:30 on 2026-11-01: the first one is meant.
+    let mut late = target();
+    late.range.starts_at = at("2026-10-01T00:00:00Z");
+    late.range.ends_at = at("2026-12-01T00:00:00Z");
+    let fold = ics("BEGIN:VEVENT
+UID:fold@example.com
+DTSTART;TZID=America/New_York:20261101T013000
+DTEND;TZID=America/New_York:20261101T020000
+END:VEVENT
+");
+    let projection = project(&late, None, RESOURCE, None, &fold).expect("repeated hour");
+    assert_eq!(starts(&projection)[0].1, at("2026-11-01T05:30:00Z"));
+}
+
+#[test]
+fn an_all_day_series_repeats_by_date() {
+    let text = ics("BEGIN:VEVENT
+UID:bins@example.com
+DTSTART;VALUE=DATE:20260302
+DTEND;VALUE=DATE:20260303
+RRULE:FREQ=WEEKLY;COUNT=3
+SUMMARY:Bins
+END:VEVENT
+");
+    let projection = project(&target(), None, RESOURCE, None, &text).expect("all-day series");
+    let days: Vec<_> = projection
+        .upsert
+        .occurrences
+        .iter()
+        .map(|o| match &o.time {
+            EventTime::AllDay { start_date, end_date } => (*start_date, *end_date),
+            EventTime::Timed { .. } => panic!("all-day expected"),
+        })
+        .collect();
+    assert_eq!(
+        days,
+        vec![
+            (date("2026-03-02"), date("2026-03-03")),
+            (date("2026-03-09"), date("2026-03-10")),
+            (date("2026-03-16"), date("2026-03-17")),
+        ]
+    );
+}
+
+#[test]
+fn a_series_ending_on_a_local_until_keeps_its_last_occurrence() {
+    for until in ["20260316T090000", "20260316"] {
+        let text = ics(&format!("BEGIN:VEVENT
+UID:until@example.com
+DTSTART;TZID=America/New_York:20260302T090000
+DTEND;TZID=America/New_York:20260302T091500
+RRULE:FREQ=WEEKLY;UNTIL={until}
+END:VEVENT
+"));
+        let projection = project(&target(), None, RESOURCE, None, &text).expect("local until");
+        assert_eq!(starts(&projection).len(), 3, "UNTIL={until}");
+    }
+}
+
+#[test]
+fn a_moved_occurrence_quewd_cannot_place_makes_the_series_unreadable() {
+    let text = ics("BEGIN:VEVENT
+UID:move@example.com
+DTSTART;TZID=Europe/Berlin:20260302T090000
+DTEND;TZID=Europe/Berlin:20260302T100000
+RRULE:FREQ=WEEKLY;COUNT=3
+END:VEVENT
+BEGIN:VEVENT
+UID:move@example.com
+RECURRENCE-ID;TZID=Nowhere/Land:20260309T090000
+DTSTART;TZID=Europe/Berlin:20260309T110000
+DTEND;TZID=Europe/Berlin:20260309T120000
+END:VEVENT
+");
+    assert_eq!(
+        project(&target(), None, RESOURCE, None, &text),
+        Err(unreadable("RECURRENCE-ID"))
+    );
+}
