@@ -94,6 +94,12 @@ vi.mock('@core/context/user', () => ({
   useHasPermission: () => () => false,
 }));
 vi.mock('@queries/connectors', () => ({
+  // The real composer's add menu can add a connector server.
+  useAddConnectorServerMutation: () => ({
+    mutate: vi.fn(),
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
   useConnectors: () => ({
     list: () => [],
     ready: () => true,
