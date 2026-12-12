@@ -399,6 +399,31 @@ async fn the_personal_mirror_root_and_paths_survive_two_runs(pool: PgPool) -> an
 }
 
 #[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+async fn an_imported_folder_whose_name_is_taken_is_numbered(pool: PgPool) -> anyhow::Result<()> {
+    let users = users(&pool).await?;
+    let host = host::host(&pool).await;
+    let mut ids = Vec::new();
+    for _ in 0..3 {
+        ids.push(
+            host.creator
+                .create_folder(&users.owner, "Notes", None, ImportVisibility::Personal)
+                .await?,
+        );
+    }
+    let mut names = Vec::new();
+    for id in &ids {
+        names.push(
+            sqlx::query_scalar::<_, String>(r#"SELECT name FROM "Project" WHERE id = $1"#)
+                .bind(id.to_string())
+                .fetch_one(&pool)
+                .await?,
+        );
+    }
+    assert_eq!(names, ["Notes", "Notes (2)", "Notes (3)"]);
+    Ok(())
+}
+
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn teamless_shared_imports_keep_markdown_defaults(pool: PgPool) -> anyhow::Result<()> {
     let users = users(&pool).await?;
     sqlx::query!(
@@ -763,6 +788,12 @@ async fn an_imported_task_keeps_user_emails_out_of_traces(pool: PgPool) -> anyho
         .with_ansi(false)
         .finish();
     let _guard = tracing::subscriber::set_default(subscriber);
+    // With a single dispatcher registered, tracing-core takes a newly reached
+    // callsite's interest from the default of whichever thread reaches it
+    // first. Parallel tests reach this test's callsites on threads with no
+    // subscriber and would cache them as never enabled. A second, idle
+    // dispatcher makes it consult every live dispatcher instead.
+    let _idle = tracing::Dispatch::new(tracing::subscriber::NoSubscriber::default());
     // An Asana tag may name a person, or carry an address.
     let tag = format!("Ada Lovelace {}", users.teammate.email_str());
     let project = host

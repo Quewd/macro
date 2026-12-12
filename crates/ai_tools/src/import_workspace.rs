@@ -290,18 +290,32 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
                 .await
                 .map_err(|_| DatabaseWriteFailure::FolderUnavailable)?;
         }
-        let project = self
-            .project_service
-            .create_project_dated_by_contents(
-                &Self::creation_principal(user),
-                CreateProjectRequest {
-                    name: name.to_string(),
-                    project_parent_id: parent,
-                },
-                crate::tool_context::imported_link_share(visibility),
-            )
-            .await
-            .map_err(|_| DatabaseWriteFailure::FolderUnavailable)?;
+        // Folder names are unique per parent, so an imported folder whose
+        // name is already used there (including a mirror branch replaced
+        // after it was shared) is filed as "Name (2)", "Name (3)", ...
+        let mut attempt = 1;
+        let project = loop {
+            match self
+                .project_service
+                .create_project_dated_by_contents(
+                    &Self::creation_principal(user),
+                    CreateProjectRequest {
+                        name: imported_folder_name(name, attempt),
+                        project_parent_id: parent,
+                    },
+                    crate::tool_context::imported_link_share(visibility),
+                )
+                .await
+            {
+                Ok(project) => break project,
+                Err(projects::domain::models::ProjectError::Conflict(_))
+                    if attempt < IMPORTED_FOLDER_NAME_ATTEMPTS =>
+                {
+                    attempt += 1;
+                }
+                Err(_) => return Err(DatabaseWriteFailure::FolderUnavailable.into()),
+            }
+        };
         Ok(project
             .id
             .parse()
@@ -903,6 +917,20 @@ impl ToolEntityCreator {
             .get_database(receipt)
             .await
             .map_err(database_write_failure)?)
+    }
+}
+
+/// How many names an imported folder tries before the import reports the
+/// folder unavailable.
+const IMPORTED_FOLDER_NAME_ATTEMPTS: u32 = 50;
+
+/// The name an imported folder takes on its `attempt`th try: its own name,
+/// then "Name (2)", "Name (3)", ...
+pub(crate) fn imported_folder_name(name: &str, attempt: u32) -> String {
+    if attempt <= 1 {
+        name.to_string()
+    } else {
+        format!("{} ({attempt})", name.trim())
     }
 }
 

@@ -53,7 +53,9 @@ impl MacroAuthorizationService for NameIsToken {
     }
 }
 
-async fn app(connected: bool) -> (Router, sqlx::PgPool) {
+/// `r2`: the R2 settings are present (direct signing); otherwise the old
+/// path through quewd.com is the fallback.
+async fn app(connected: bool, r2: bool) -> (Router, sqlx::PgPool) {
     #[expect(
         clippy::disallowed_methods,
         reason = "the test runner sets the database URL"
@@ -78,7 +80,7 @@ async fn app(connected: bool) -> (Router, sqlx::PgPool) {
         connections: Arc::new(fake.build()),
         db: db.clone(),
         authorization_state: MacroAuthorizationState::new(Arc::new(NameIsToken)),
-        media: Some(signer()),
+        media: r2.then(signer),
     };
     (quewd_router(state), db)
 }
@@ -121,7 +123,7 @@ async fn link(db: &sqlx::PgPool, who: &str, kind: &str, id: &str, meta: &str) {
 
 #[tokio::test]
 async fn routes_refuse_strangers_and_scope_items_to_the_person() {
-    let (router, db) = app(true).await;
+    let (router, db) = app(true, true).await;
     clear(&db, &[uid("ann"), uid("bob")]).await;
     link(&db, "ann", "brand", "b-ann", r#"{"name":"Ann Co"}"#).await;
     link(&db, "bob", "brand", "b-bob", r#"{"name":"Bob Co"}"#).await;
@@ -153,7 +155,7 @@ async fn routes_refuse_strangers_and_scope_items_to_the_person() {
 
 #[tokio::test]
 async fn file_url_signs_only_files_the_person_has_linked() {
-    let (router, db) = app(true).await;
+    let (router, db) = app(true, true).await;
     clear(&db, &[uid("ann"), uid("bob")]).await;
     link(
         &db,
@@ -191,7 +193,7 @@ async fn file_url_signs_only_files_the_person_has_linked() {
 /// Imported files no longer ask quewd.com: no Quewd connection is needed.
 #[tokio::test]
 async fn file_url_signs_without_a_quewd_connection() {
-    let (router, db) = app(false).await;
+    let (router, db) = app(false, true).await;
     clear(&db, &[uid("ann")]).await;
     link(
         &db,
@@ -216,19 +218,47 @@ async fn file_url_signs_without_a_quewd_connection() {
             .0,
         StatusCode::OK
     );
-    // A row with no stored key, or a bucket V2 does not serve, is never signed.
-    assert_eq!(
-        get(&router, "/quewd/file-url?fileId=no-key", Some("ann"))
-            .await
-            .0,
-        StatusCode::NOT_FOUND
-    );
+    // A bucket V2 does not serve is never signed.
     assert_eq!(
         get(&router, "/quewd/file-url?fileId=other-bucket", Some("ann"))
             .await
             .0,
         StatusCode::NOT_FOUND
     );
+    // A row with no stored key falls back to quewd.com (here: not connected).
+    assert_eq!(
+        get(&router, "/quewd/file-url?fileId=no-key", Some("ann"))
+            .await
+            .0,
+        StatusCode::CONFLICT
+    );
+}
+
+/// Without the R2 settings nothing breaks: file-url goes through quewd.com
+/// as before (owner check first; the fake answers text, so a made call is a 502).
+#[tokio::test]
+async fn without_r2_file_url_falls_back_to_quewd() {
+    let (router, db) = app(true, false).await;
+    clear(&db, &[uid("ann"), uid("bob")]).await;
+    link(
+        &db,
+        "bob",
+        "file",
+        "bobs-file",
+        r#"{"name":"x.mp4","bucket":"media","key":"org/clips/x.mp4"}"#,
+    )
+    .await;
+    let url = "/quewd/file-url?fileId=bobs-file";
+    assert_eq!(
+        get(&router, url, Some("ann")).await.0,
+        StatusCode::BAD_REQUEST
+    );
+    assert_eq!(
+        get(&router, url, Some("bob")).await.0,
+        StatusCode::BAD_GATEWAY
+    );
+    let (router, _) = app(false, false).await;
+    assert_eq!(get(&router, url, Some("bob")).await.0, StatusCode::CONFLICT);
 }
 
 async fn share(db: &sqlx::PgPool, token: &str, files: &[&str], expired: bool) {
@@ -248,7 +278,7 @@ async fn share(db: &sqlx::PgPool, token: &str, files: &[&str], expired: bool) {
 /// known file is signed through its importer's connection.
 #[tokio::test]
 async fn share_links_open_signed_out_and_unknown_ones_are_404() {
-    let (router, db) = app(true).await;
+    let (router, db) = app(true, true).await;
     clear(&db, &[uid("ann"), uid("bob")]).await;
     link(
         &db,
@@ -285,6 +315,33 @@ async fn share_links_open_signed_out_and_unknown_ones_are_404() {
     );
 }
 
+/// Without the R2 settings a share link is signed through the importer's
+/// Quewd connection, as before (the fake answers text: a clean 502).
+#[tokio::test]
+async fn without_r2_share_links_fall_back_to_quewd() {
+    let (router, db) = app(true, false).await;
+    clear(&db, &[uid("bob")]).await;
+    link(
+        &db,
+        "bob",
+        "file",
+        "shared-fallback",
+        r#"{"name":"cut.mp4","bucket":"media","key":"cuts/cut.mp4"}"#,
+    )
+    .await;
+    share(&db, "tok-fallback", &["shared-fallback"], false).await;
+    assert_eq!(
+        get(&router, "/quewd/share/tok-fallback", None).await.0,
+        StatusCode::BAD_GATEWAY
+    );
+    // The importer is not connected: as before, the link reads as moved (404).
+    let (router, _) = app(false, false).await;
+    assert_eq!(
+        get(&router, "/quewd/share/tok-fallback", None).await.0,
+        StatusCode::NOT_FOUND
+    );
+}
+
 async fn person(db: &sqlx::PgPool, who: &str, n: u128) {
     let id = uuid::Uuid::from_u128(0x5eed_0000 + n);
     let email = format!("{who}@example.com");
@@ -304,7 +361,7 @@ async fn person(db: &sqlx::PgPool, who: &str, n: u128) {
 /// tests' link cleanup can't race it.
 #[tokio::test]
 async fn order_files_open_for_the_orders_parties_only() {
-    let (router, db) = app(true).await;
+    let (router, db) = app(true, true).await;
     person(&db, "dan", 1).await;
     person(&db, "eve", 2).await;
     clear(&db, &[uid("dan"), uid("eve")]).await;
