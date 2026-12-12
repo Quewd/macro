@@ -1,4 +1,4 @@
-//! End to end on a real S3 store (MinIO): a person who owns a link row gets a
+//! End to end on a real S3 store (SeaweedFS, SigV4 enforced): a person who owns a link row gets a
 //! URL from /quewd/file-url, and that URL serves the exact stored bytes.
 //! `QUEWD_TEST_DATABASE_URL=... QUEWD_TEST_S3_ENDPOINT=http://127.0.0.1:9000 \
 //!  cargo test -p import_quewd --features "axum mcp-test" --test media`
@@ -83,5 +83,8 @@ async fn owner_gets_a_url_that_serves_the_stored_bytes() {
     let got = got.bytes().await.unwrap();
     assert_eq!(got.len(), bytes.len());
     assert!(got[..] == bytes[..], "bytes differ");
+    // The store checks the signature: a changed one is refused.
+    let tampered = url.replace("X-Amz-Signature=", "X-Amz-Signature=0");
+    assert_eq!(reqwest::get(&tampered).await.unwrap().status().as_u16(), 403);
     println!("fixture bytes match: {} bytes", got.len());
 }
