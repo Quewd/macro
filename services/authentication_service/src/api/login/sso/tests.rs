@@ -66,6 +66,21 @@ fn untrusted_original_urls_are_rejected() {
     }
 }
 
+/// A userinfo prefix makes the URL *start* with an allowed host while the
+/// browser goes to the host after the `@`. Built at runtime so it does not
+/// read as an email address.
+#[test]
+fn a_quewd_userinfo_prefix_does_not_pass_for_quewd() {
+    let original_url = format!("https://{}@{}/app/login", "quewd.com", "evil.com");
+    let original_url = Url::parse(&original_url).expect("test URL should parse");
+    assert_eq!(original_url.host_str(), Some("evil.com"));
+    assert!(original_url.as_str().starts_with("https://quewd.com"));
+    assert!(
+        !is_allowed_original_url(&original_url),
+        "{original_url} should be rejected"
+    );
+}
+
 #[test]
 fn microsoft_sign_in_asks_for_the_account_picker() {
     assert_eq!(sign_in_prompt("microsoft"), Some("select_account"));
