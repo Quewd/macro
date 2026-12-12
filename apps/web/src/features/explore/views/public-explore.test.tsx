@@ -35,6 +35,16 @@ afterEach(() => {
 });
 
 describe('PublicExplorePage', () => {
+  it('takes over from the boot shell', () => {
+    const boot = document.createElement('div');
+    boot.id = 'boot-shell';
+    document.body.appendChild(boot);
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    render(() => <PublicExplorePage />, container);
+    expect(boot.dataset.leaving).toBe('');
+  });
+
   it('shows Log in and Sign up', () => {
     const container = document.createElement('div');
     document.body.appendChild(container);

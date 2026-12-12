@@ -1,7 +1,9 @@
 import { QuewdMarkIcon } from '@app/features/onboarding/components/quewd-mark-icon';
 import { t } from '@app/lib/i18n';
+import { dismissBootShell } from '@components/app/boot-shell';
 import { A, useNavigate } from '@solidjs/router';
 import { buttonClasses } from '@ui';
+import { onMount } from 'solid-js';
 import { parkExploreReturn } from '../core/explore-access';
 import { ExploreAccessProvider } from '../explore-access-context';
 import { ExploreView } from './explore-home';
@@ -16,6 +18,8 @@ const SIGNUP_THEN_EXPLORE = `/signup?next=${encodeURIComponent('/explore')}`;
  */
 export function PublicExplorePage() {
   const navigate = useNavigate();
+  // The root renders no route shell, so this page takes over from index.html's.
+  onMount(dismissBootShell);
   const requireAccount = (href: string) => {
     parkExploreReturn(href);
     navigate(SIGNUP_THEN_EXPLORE);
