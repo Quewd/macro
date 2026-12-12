@@ -16,7 +16,7 @@ use routine_program::{
 };
 use serde_json::{Map, Value, json};
 use trigger_context::{
-    ContextPerson, GithubWatch, RoutineContext, RoutineFiring, RoutineTrigger as ContextTrigger,
+    AppWatch, ContextPerson, GithubWatch, RoutineContext, RoutineFiring, RoutineTrigger as ContextTrigger,
     TriggerContext,
 };
 
@@ -597,6 +597,10 @@ fn triggers(trigger: &ActionTrigger) -> Vec<ContextTrigger> {
                     actions: selector.actions().to_vec(),
                     repositories: selector.repositories().to_vec(),
                     include_bots: selector.include_bots(),
+                }),
+                app: filter.app().map(|selector| AppWatch {
+                    app: selector.app().to_owned(),
+                    kinds: selector.kinds().to_vec(),
                 }),
                 payload_match: filter
                     .payload()

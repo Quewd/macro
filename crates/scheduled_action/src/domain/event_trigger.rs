@@ -17,8 +17,6 @@ use email::domain::events::EmailTopicEvent;
 use github::broker::GithubWebhookTopicEvent;
 use github::domain::models::GithubWebhookReceived;
 use jev::domain::YesNoQuestion;
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_uuid::Uuid;
 use messages::domain::{
     events::{
         MessageAttachmentCreatedMetadata, MessageMentionedMetadata, MessagePatchedMetadata,
@@ -29,6 +27,8 @@ use messages::domain::{
 use models_properties::EntityType as PropertyEntityType;
 use models_properties::service::property_change_source::PropertyChangeSource;
 use properties::domain::events::PropertyTopicEvent;
+use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use system_properties::SystemPropertyKey;
@@ -37,12 +37,14 @@ use utoipa::ToSchema;
 
 use super::models::Schedule;
 
+mod app_selector;
 mod describe;
 mod github_selector;
 mod label_selector;
 mod payload_match;
 mod property_selector;
 
+pub use app_selector::{AppEventReceived, AppSelector, AppSelectorError, AppSelectorInput};
 pub use github_selector::{GithubSelector, GithubSelectorError, GithubSelectorInput};
 pub use label_selector::{LabelCountError, LabelSelector};
 pub use payload_match::{
@@ -301,6 +303,10 @@ pub enum EventName {
     /// A delivery from Quewd's GitHub App; the filter's `github` selector narrows it.
     #[serde(rename = "github")]
     Github,
+    /// Something new or changed in one of the owner's connected apps; the
+    /// filter's `app` selector names the app.
+    #[serde(rename = "app")]
+    App,
 }
 
 impl EventName {
@@ -325,6 +331,7 @@ impl EventName {
             Self::CallStarted => "call.started",
             Self::CallEnded => "call.ended",
             Self::Github => "github",
+            Self::App => "app",
         }
     }
 
@@ -347,13 +354,14 @@ impl EventName {
             | Self::ChannelMessagePatched
             | Self::ChannelMessageAttachmentCreated => EventEntityType::Channel,
             Self::Github => EventEntityType::GithubInstallation,
+            Self::App => EventEntityType::AppConnection,
         }
     }
 
     /// Events from outside Quewd: they carry their payload, take a payload
     /// match, and stand alone in their filter.
     const fn is_external(self) -> bool {
-        matches!(self, Self::Github)
+        matches!(self, Self::Github | Self::App)
     }
 
     const fn has_message(self) -> bool {
@@ -392,6 +400,8 @@ pub enum EventEntityType {
     Call,
     /// The GitHub App installation a delivery came through.
     GithubInstallation,
+    /// The owner's connection to an app.
+    AppConnection,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -406,8 +416,10 @@ pub enum FilterValidationError {
     ExternalEventMix,
     #[error("a github filter needs a github selector, and only it takes one")]
     GithubSelector,
-    #[error("only github filters take a payload match")]
+    #[error("only github and app filters take a payload match")]
     PayloadMatch,
+    #[error("an app filter needs an app selector, and only it takes one")]
+    AppSelector,
     #[error("a property selector needs task property change events that report its property")]
     PropertyEvents,
     #[error(
@@ -424,6 +436,8 @@ pub enum FilterValidationError {
     PropertyValues(#[from] PropertyValuesError),
     #[error(transparent)]
     Github(#[from] GithubSelectorError),
+    #[error(transparent)]
+    App(#[from] AppSelectorError),
     #[error(transparent)]
     Payload(#[from] PayloadMatchError),
 }
@@ -446,6 +460,10 @@ pub struct EventFilter {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<GithubSelectorInput>)]
     github: Option<GithubSelector>,
+    /// Which app events match; required for, and only for, `app`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<AppSelectorInput>)]
+    app: Option<AppSelector>,
     /// Exact tests on the payload, all of which must pass.
     #[serde(rename = "match", skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<Vec<PayloadConditionInput>>)]
@@ -479,6 +497,8 @@ struct FilterInput {
     ids: Option<Vec<Uuid>>,
     #[serde(default)]
     github: Option<GithubSelector>,
+    #[serde(default)]
+    app: Option<AppSelector>,
     #[serde(default, rename = "match")]
     payload: Option<PayloadConditions>,
     #[serde(default)]
@@ -500,7 +520,8 @@ impl TryFrom<FilterInput> for EventFilter {
             .with_property(input.property)?
             .with_inboxes(input.inboxes)?
             .with_labels(input.labels)?
-            .with_external(input.github, input.payload)
+            .with_external(input.github, input.payload)?
+            .with_app(input.app)
     }
 }
 
@@ -531,6 +552,7 @@ impl EventFilter {
             events,
             ids,
             github: None,
+            app: None,
             payload: None,
             property: None,
             inboxes: None,
@@ -619,6 +641,15 @@ impl EventFilter {
         Ok(self)
     }
 
+    /// Attach the app selector an `app` filter takes.
+    pub fn with_app(mut self, app: Option<AppSelector>) -> Result<Self, FilterValidationError> {
+        if (self.events == [EventName::App]) != app.is_some() {
+            return Err(FilterValidationError::AppSelector);
+        }
+        self.app = app;
+        Ok(self)
+    }
+
     pub fn events(&self) -> &[EventName] {
         &self.events
     }
@@ -630,6 +661,10 @@ impl EventFilter {
 
     pub fn github(&self) -> Option<&GithubSelector> {
         self.github.as_ref()
+    }
+
+    pub fn app(&self) -> Option<&AppSelector> {
+        self.app.as_ref()
     }
 
     pub fn payload(&self) -> Option<&PayloadConditions> {
@@ -689,6 +724,12 @@ impl EventFilter {
                         .as_ref()
                         .is_some_and(|selector| selector.accepts(delivery))
                         && self.payload_accepts(delivery.payload.as_ref())
+                }
+                EventSource::App(event) => {
+                    self.app
+                        .as_ref()
+                        .is_some_and(|selector| selector.accepts(event))
+                        && self.payload_accepts(event.payload.as_ref())
                 }
             }
     }
@@ -939,6 +980,8 @@ pub enum EventSource {
     },
     /// A delivery from Quewd's GitHub App. Boxed: it carries its payload.
     Github(Box<GithubWebhookReceived>),
+    /// Something in one user's connected app. Boxed: it carries its payload.
+    App(Box<AppEventReceived>),
 }
 
 #[derive(Serialize, Deserialize)]
@@ -953,6 +996,8 @@ struct EventReferenceInput {
     message_id: Option<Option<Uuid>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     github: Option<Box<GithubWebhookReceived>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    app: Option<Box<AppEventReceived>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     change_source: Option<PropertyChangeSource>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -975,8 +1020,11 @@ impl TryFrom<EventReferenceInput> for EventReference {
 
     fn try_from(input: EventReferenceInput) -> Result<Self, Self::Error> {
         let name = input.event_name;
-        let source = match (input.entity_id, input.github) {
-            (Some(entity_id), None) if !name.is_external() => {
+        let external_context = input.change_source.is_none()
+            && input.property_change.is_none()
+            && input.labels_gained.is_empty();
+        let source = match (input.entity_id, input.github, input.app) {
+            (Some(entity_id), None, None) if !name.is_external() => {
                 let message_id = input.message_id.flatten();
                 if !name.may_have_message() && name.has_message() != message_id.is_some() {
                     return Err(EventRejection::InvalidContext);
@@ -997,13 +1045,11 @@ impl TryFrom<EventReferenceInput> for EventReference {
                     labels_gained: input.labels_gained,
                 }
             }
-            (None, Some(delivery))
-                if name == EventName::Github
-                    && input.change_source.is_none()
-                    && input.property_change.is_none()
-                    && input.labels_gained.is_empty() =>
-            {
+            (None, Some(delivery), None) if name == EventName::Github && external_context => {
                 EventSource::Github(delivery)
+            }
+            (None, None, Some(event)) if name == EventName::App && external_context => {
+                EventSource::App(event)
             }
             _ => return Err(EventRejection::InvalidContext),
         };
@@ -1023,6 +1069,7 @@ impl From<EventReference> for EventReferenceInput {
             entity_id: None,
             message_id: None,
             github: None,
+            app: None,
             change_source: None,
             property_change: None,
             labels_gained: Vec::new(),
@@ -1047,6 +1094,7 @@ impl From<EventReference> for EventReferenceInput {
                 input.labels_gained = labels_gained;
             }
             EventSource::Github(delivery) => input.github = Some(delivery),
+            EventSource::App(event) => input.app = Some(event),
         }
         input
     }
@@ -1069,19 +1117,19 @@ impl EventReference {
     pub fn entity_id(&self) -> Option<Uuid> {
         match self.source {
             EventSource::Entity { entity_id, .. } => Some(entity_id),
-            EventSource::Github(_) => None,
+            EventSource::Github(_) | EventSource::App(_) => None,
         }
     }
     pub fn message_id(&self) -> Option<Uuid> {
         match self.source {
             EventSource::Entity { message_id, .. } => message_id,
-            EventSource::Github(_) => None,
+            EventSource::Github(_) | EventSource::App(_) => None,
         }
     }
     pub fn change_source(&self) -> Option<&PropertyChangeSource> {
         match &self.source {
             EventSource::Entity { change_source, .. } => change_source.as_ref(),
-            EventSource::Github(_) => None,
+            EventSource::Github(_) | EventSource::App(_) => None,
         }
     }
     pub fn published_at(&self) -> DateTime<Utc> {
@@ -1091,7 +1139,7 @@ impl EventReference {
     pub fn labels_gained(&self) -> &[Uuid] {
         match &self.source {
             EventSource::Entity { labels_gained, .. } => labels_gained,
-            EventSource::Github(_) => &[],
+            EventSource::Github(_) | EventSource::App(_) => &[],
         }
     }
     /// The same event without the labels its thread gained. It keeps its
@@ -1130,6 +1178,8 @@ pub enum EventPayload {
     Email(EmailTopicEvent),
     Call(CallTopicEvent),
     Github(GithubWebhookTopicEvent),
+    /// Something in one user's connected app, from polling or a vendor webhook.
+    App(AppEventReceived),
     /// A task date arriving, from the task date timer.
     TaskDate(TaskDateArrived),
 }
@@ -1229,6 +1279,7 @@ impl IncomingEvent {
             EventPayload::Call(CallTopicEvent::RecordArchived(data)) => {
                 data.participants.contains(owner)
             }
+            EventPayload::App(event) => &event.owner == owner,
             _ => true,
         }
     }
@@ -1422,6 +1473,18 @@ impl IncomingEvent {
                     event_id,
                     event_name: EventName::Github,
                     source: EventSource::Github(Box::new(delivery.clone())),
+                });
+            }
+            EventPayload::App(event) => {
+                // Polled or pushed for one owner; the owner is checked by
+                // audience (`is_for_owner`) and access, like mail.
+                if !app_selector::valid_event(event) {
+                    return Err(EventRejection::UnsupportedEvent);
+                }
+                return Ok(EventReference {
+                    event_id,
+                    event_name: EventName::App,
+                    source: EventSource::App(Box::new(event.clone())),
                 });
             }
         };

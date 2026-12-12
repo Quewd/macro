@@ -1,3 +1,4 @@
+pub mod app_polling;
 pub mod appearance;
 pub mod catalog;
 pub mod code_check;

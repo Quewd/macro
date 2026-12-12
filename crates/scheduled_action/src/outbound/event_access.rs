@@ -64,6 +64,14 @@ impl<S: EntityAccessService, G: GithubInstallationClaims> CurrentOwnerAccess
                     installation_id: delivery.installation_id,
                 }));
             }
+            // Polled through, or pushed to, this owner's own connection.
+            EventSource::App(event) => {
+                return Ok(
+                    (&event.owner == owner).then(|| EventAccessCapability::AppConnection {
+                        owner: owner.clone(),
+                    }),
+                );
+            }
         };
         let id = &entity_id;
         let result = match event.entity_type() {
@@ -102,7 +110,7 @@ impl<S: EntityAccessService, G: GithubInstallationClaims> CurrentOwnerAccess
                 )
                 .await
                 .map(EventAccessCapability::Call),
-            EventEntityType::GithubInstallation => {
+            EventEntityType::GithubInstallation | EventEntityType::AppConnection => {
                 return Err(rootcause::report!(
                     "an entity event named an external source"
                 ));

@@ -6,9 +6,9 @@ use chrono::{DateTime, Utc};
 use entity_access::domain::models::{
     EntityAccessReceipt, EntityType, RequiredPermission, ViewAccessLevel, ViewOnly,
 };
+use model_owner::Owner;
 use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::{Uuid, generate_uuid_v7};
-use model_owner::Owner;
 use rootcause::Report;
 use serde::{Deserialize, Serialize};
 
@@ -225,6 +225,10 @@ pub enum EventAccessCapability {
         owner: MacroUserIdStr<'static>,
         installation_id: u64,
     },
+    /// The event came from the owner's own app connection or webhook.
+    AppConnection {
+        owner: MacroUserIdStr<'static>,
+    },
 }
 
 impl EventAccessCapability {
@@ -256,6 +260,10 @@ impl EventAccessCapability {
                         event.source(),
                         EventSource::Github(delivery) if delivery.installation_id == *installation_id
                     )
+            }
+            (Self::AppConnection { owner: claimant }, EventEntityType::AppConnection) => {
+                claimant == owner
+                    && matches!(event.source(), EventSource::App(app) if &app.owner == owner)
             }
             _ => false,
         }

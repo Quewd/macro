@@ -4,9 +4,9 @@
 //! configuration changes and manual/event claims without locking other actions.
 
 use chrono::{DateTime, Utc};
-use quewd_uuid::{Uuid, generate_uuid_v7};
 use model_entity::EntityAppearance;
 use model_owner::Owner;
+use quewd_uuid::{Uuid, generate_uuid_v7};
 use rootcause::{Report, bail};
 use serde_json::{Value, json};
 use sqlx::types::Json;
@@ -109,7 +109,16 @@ impl TryFrom<PendingRow> for PendingEventRun {
 fn github_event(event: &EventReference) -> Option<&str> {
     match event.source() {
         EventSource::Github(delivery) => Some(delivery.event.as_str()),
-        EventSource::Entity { .. } => None,
+        EventSource::Entity { .. } | EventSource::App(_) => None,
+    }
+}
+
+/// The app and owner an app event's filters narrow on, if it is one: only
+/// its owner's routines that watch its app can take it.
+fn app_event(event: &EventReference) -> (Option<&str>, Option<&str>) {
+    match event.source() {
+        EventSource::App(app) => (Some(app.app.as_str()), Some(app.owner.as_ref())),
+        EventSource::Entity { .. } | EventSource::Github(_) => (None, None),
     }
 }
 
@@ -144,9 +153,10 @@ impl EventRunRepository for PgEventRunRepo {
               AND event_activated_at <= $2
               AND (event_filters @> jsonb_build_array(jsonb_build_object('events', jsonb_build_array($3::text)))
                 OR ($6::text IS NOT NULL AND event_filters @> jsonb_build_array(jsonb_build_object('events', jsonb_build_array($6::text)))))
+              AND ($9::text IS NULL OR owner = $9)
               AND jsonb_path_exists(event_filters,
-                  '$[*] ? ((@.events[*] == $event || @.events[*] == $general) && (!exists (@.ids) || @.ids == null || @.ids[*] == $id) && (!exists (@.github.events) || @.github.events[*] == $github_event))',
-                  jsonb_build_object('event', $3::text, 'general', $6::text, 'id', $4::text, 'github_event', $7::text))
+                  '$[*] ? ((@.events[*] == $event || @.events[*] == $general) && (!exists (@.ids) || @.ids == null || @.ids[*] == $id) && (!exists (@.github.events) || @.github.events[*] == $github_event) && (!exists (@.app) || @.app.app == $app))',
+                  jsonb_build_object('event', $3::text, 'general', $6::text, 'id', $4::text, 'github_event', $7::text, 'app', $8::text))
             ORDER BY id
             LIMIT $5
             "#,
@@ -157,6 +167,8 @@ impl EventRunRepository for PgEventRunRepo {
             i64::from(limit.get()),
             event.general_event().map(|name| name.as_str()),
             github_event(event),
+            app_event(event).0,
+            app_event(event).1,
         )
         .fetch_all(&self.pool)
         .await?;

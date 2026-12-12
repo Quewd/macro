@@ -353,6 +353,7 @@ fn calls_show_who_joined_and_what_they_said() {
         },
         call_id: Uuid::nil(),
         channel_id: None,
+        imported: false,
         room_name: Some("room".into()),
         created_by: "macro|owner@example.com".into(),
         started_at: at,

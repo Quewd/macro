@@ -214,6 +214,8 @@ export type RoutineTrigger =
       entity_ids?: string[];
       /** Which GitHub deliveries, for the `github` event. */
       github?: GithubWatch;
+      /** Which connected app's events, for the `app` event. */
+      app?: AppWatch;
       /** Exact payload tests, as a reader would state them. */
       payload_match?: string[];
       condition?: string;
@@ -226,6 +228,14 @@ export type GithubWatch = {
   /** As `owner/name`. */
   repositories?: string[];
   include_bots: boolean;
+};
+
+/** The connected app events a routine watches. */
+export type AppWatch = {
+  /** The app's slug, such as `linear`. */
+  app: string;
+  /** Every kind when absent. */
+  kinds?: string[];
 };
 
 /** What made a routine fire. */
@@ -279,7 +289,21 @@ export type RoutineEvent =
     }
   | { event: 'call_started'; call: CallStartedSnapshot }
   | { event: 'call_ended'; call: CallSnapshot }
-  | { event: 'github'; delivery: GithubDelivery };
+  | { event: 'github'; delivery: GithubDelivery }
+  /** Something new or changed in one of the owner's connected apps. */
+  | { event: 'app'; item: AppItemEvent };
+
+/** An item seen new or changed in a connected app, or an event its vendor pushed. */
+export type AppItemEvent = {
+  app: string;
+  /** `created` or `updated`, or the vendor's event type. */
+  kind: string;
+  item_id: string;
+  title?: string;
+  updated_at?: string;
+  /** The item as the app returned it. Untrusted. */
+  payload?: unknown;
+};
 
 /** A delivery from Quewd's GitHub App. */
 export type GithubDelivery = {
@@ -1478,6 +1502,25 @@ function routineEventChildren(event: RoutineEvent): FxpNode[] {
         })
       ),
     ])
+    .with({ event: 'app' }, ({ item }) => [
+      el(
+        'app_item',
+        [
+          item.payload === undefined
+            ? note(
+                'The item was too large to carry; read it with the app\'s tools.'
+              )
+            : el('payload', [text(JSON.stringify(item.payload))]),
+        ],
+        present({
+          app: item.app,
+          kind: item.kind,
+          id: item.item_id,
+          title: item.title,
+          updated_at: item.updated_at,
+        })
+      ),
+    ])
     .exhaustive();
 }
 
@@ -1522,7 +1565,7 @@ function routineTriggerNode(trigger: RoutineTrigger): FxpNode {
     .with({ type: 'once' }, ({ at }) => el('once', [], { at }))
     .with(
       { type: 'events' },
-      ({ events, entity_ids, github, payload_match, condition }) =>
+      ({ events, entity_ids, github, app, payload_match, condition }) =>
         el(
           'events',
           [
@@ -1538,6 +1581,15 @@ function routineTriggerNode(trigger: RoutineTrigger): FxpNode {
                       repositories: github.repositories?.join(', '),
                       bots: github.include_bots ? 'included' : 'ignored',
                     })
+                  ),
+                ]),
+            ...(app === undefined
+              ? []
+              : [
+                  el(
+                    'app',
+                    [],
+                    present({ app: app.app, kinds: app.kinds?.join(', ') })
                   ),
                 ]),
             ...(payload_match ?? []).map((test) => el('match', [text(test)])),

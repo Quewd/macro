@@ -329,6 +329,17 @@ const routineEvent = z.discriminatedUnion('event', [
       payload: z.unknown().optional(),
     }),
   }),
+  z.object({
+    event: z.literal('app'),
+    item: z.object({
+      app: z.string().min(1),
+      kind: z.string().min(1),
+      item_id: z.string().min(1),
+      title: z.string().optional(),
+      updated_at: z.string().optional(),
+      payload: z.unknown().optional(),
+    }),
+  }),
 ]);
 
 const routineFiring = z.discriminatedUnion('type', [
@@ -368,6 +379,12 @@ const routineTrigger = z.discriminatedUnion('type', [
         actions: z.array(z.string().min(1)).optional(),
         repositories: z.array(z.string().min(1)).optional(),
         include_bots: z.boolean(),
+      })
+      .optional(),
+    app: z
+      .object({
+        app: z.string().min(1),
+        kinds: z.array(z.string().min(1)).optional(),
       })
       .optional(),
     payload_match: z.array(z.string().min(1)).optional(),

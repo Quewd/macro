@@ -71,6 +71,59 @@ describe('composeAgentContextPrompt with an external routine event', () => {
     );
   });
 
+  it('renders a connected app item with the app it was watched in', () => {
+    const markdown = composeAgentContextPrompt({
+      promptMarkdown: 'Triage it.',
+      trigger: {
+        kind: 'routine',
+        routine_id: 'r-11',
+        name: 'New issues',
+        owner: { id: 'macro|julia@example.com', name: 'Julia' },
+        instructions: 'Triage new Linear issues.',
+        triggers: [
+          {
+            type: 'events',
+            events: ['app'],
+            app: { app: 'linear', kinds: ['created'] },
+          },
+        ],
+        firing: {
+          type: 'event',
+          event: {
+            event: 'app',
+            item: {
+              app: 'linear',
+              kind: 'created',
+              item_id: 'ISS-1',
+              title: 'Checkout fails',
+              payload: { id: 'ISS-1' },
+            },
+          },
+        },
+      },
+    });
+
+    expect(hiddenContext(markdown)).toBe(
+      [
+        '<trigger kind="routine">',
+        '  <note>The routine New issues, owned by Julia, fired. The prompt is what the routine asks you to do.</note>',
+        '  <routine id="r-11" name="New issues" owner="Julia" owner_id="macro|julia@example.com"/>',
+        '  <instructions>Triage new Linear issues.</instructions>',
+        '  <triggers>',
+        '    <events names="app">',
+        '      <app app="linear" kinds="created"/>',
+        '    </events>',
+        '  </triggers>',
+        '  <event type="app">',
+        '    <app_item app="linear" kind="created" id="ISS-1" title="Checkout fails">',
+        '      <payload>{&quot;id&quot;:&quot;ISS-1&quot;}</payload>',
+        '    </app_item>',
+        '  </event>',
+        '</trigger>',
+      ].join('\n')
+    );
+  });
+
   it('says when a GitHub payload was too large to carry', () => {
     const markdown = composeAgentContextPrompt({
       promptMarkdown: 'Look.',

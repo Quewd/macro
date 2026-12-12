@@ -1,8 +1,8 @@
 use anyhow::Result;
 use chrono::{DateTime, Utc};
-use quewd_uuid::Uuid;
 use model_entity::EntityAppearance;
 use model_owner::Owner;
+use quewd_uuid::Uuid;
 use serde_json::Value;
 use sqlx::PgPool;
 

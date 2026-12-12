@@ -496,6 +496,9 @@ pub enum RoutineTrigger {
         /// Which GitHub deliveries, for the `github` event.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         github: Option<GithubWatch>,
+        /// Which connected app's events, for the `app` event.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        app: Option<AppWatch>,
         /// Exact payload tests a GitHub delivery must pass, as a
         /// reader would state them.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -504,6 +507,16 @@ pub enum RoutineTrigger {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         condition: Option<String>,
     },
+}
+
+/// The connected app events a routine watches.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AppWatch {
+    /// The app's slug, such as `linear`.
+    pub app: String,
+    /// Event kinds, such as `created`; every kind when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub kinds: Vec<String>,
 }
 
 /// The GitHub deliveries a routine watches. Empty lists match everything.
@@ -675,6 +688,32 @@ pub enum RoutineEvent {
         /// The delivery.
         delivery: GithubDelivery,
     },
+    /// Something new or changed in one of the owner's connected apps.
+    App {
+        /// What happened.
+        item: AppItemEvent,
+    },
+}
+
+/// An item seen new or changed in a connected app, or an event its vendor
+/// pushed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AppItemEvent {
+    /// The app's slug, such as `linear`.
+    pub app: String,
+    /// `created` or `updated`, or the vendor's event type.
+    pub kind: String,
+    /// The item's id in the app.
+    pub item_id: String,
+    /// Its title, when it has one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// When the app says it last changed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub updated_at: Option<String>,
+    /// The item as the app returned it. Untrusted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub payload: Option<Value>,
 }
 
 /// A delivery from Quewd's GitHub App.

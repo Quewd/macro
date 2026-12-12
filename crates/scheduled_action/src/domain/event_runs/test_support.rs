@@ -66,6 +66,7 @@ pub fn capability(owner: MacroUserIdStr<'static>, event: &EventReference) -> Eve
                 installation_id: delivery.installation_id,
             };
         }
+        EventSource::App(_) => return EventAccessCapability::AppConnection { owner },
         EventSource::Entity { .. } => {}
     }
     let entity = Entity {
@@ -75,7 +76,7 @@ pub fn capability(owner: MacroUserIdStr<'static>, event: &EventReference) -> Eve
             EventEntityType::Channel => EntityType::Channel,
             EventEntityType::EmailThread => EntityType::EmailThread,
             EventEntityType::Call => EntityType::Call,
-            EventEntityType::GithubInstallation => {
+            EventEntityType::GithubInstallation | EventEntityType::AppConnection => {
                 unreachable!("external events returned above")
             }
         },
@@ -119,7 +120,7 @@ pub fn capability(owner: MacroUserIdStr<'static>, event: &EventReference) -> Eve
             )
             .unwrap(),
         ),
-        EventEntityType::GithubInstallation => {
+        EventEntityType::GithubInstallation | EventEntityType::AppConnection => {
             unreachable!("external events returned above")
         }
     }

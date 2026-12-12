@@ -1,7 +1,7 @@
 use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
+use model_entity::EntityType;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_user_id::user_id::MacroUserIdStr;
-use model_entity::EntityType;
 
 use super::*;
 use crate::domain::event_runs::EventExecutionResult;

@@ -379,6 +379,7 @@ fn github_events_have_a_stable_wire_shape() {
             repositories: vec!["macro-inc/macro".into()],
             include_bots: false,
         }),
+        app: None,
         payload_match: vec!["workflow_run.conclusion in [\"failure\"]".into()],
         condition: None,
     };
@@ -409,6 +410,52 @@ fn github_events_have_a_stable_wire_shape() {
                 "include_bots": false,
             },
             "payload_match": ["workflow_run.conclusion in [\"failure\"]"],
+        })
+    );
+}
+
+#[test]
+fn app_events_have_a_stable_wire_shape() {
+    let event = RoutineEvent::App {
+        item: AppItemEvent {
+            app: "linear".into(),
+            kind: "created".into(),
+            item_id: "ISS-1".into(),
+            title: Some("Checkout fails".into()),
+            updated_at: None,
+            payload: Some(json!({ "id": "ISS-1" })),
+        },
+    };
+    let trigger = RoutineTrigger::Events {
+        events: vec!["app".into()],
+        entity_ids: Vec::new(),
+        github: None,
+        app: Some(AppWatch {
+            app: "linear".into(),
+            kinds: vec!["created".into()],
+        }),
+        payload_match: Vec::new(),
+        condition: None,
+    };
+    assert_eq!(
+        serde_json::to_value(&event).unwrap(),
+        json!({
+            "event": "app",
+            "item": {
+                "app": "linear",
+                "kind": "created",
+                "item_id": "ISS-1",
+                "title": "Checkout fails",
+                "payload": { "id": "ISS-1" },
+            },
+        })
+    );
+    assert_eq!(
+        serde_json::to_value(&trigger).unwrap(),
+        json!({
+            "type": "events",
+            "events": ["app"],
+            "app": { "app": "linear", "kinds": ["created"] },
         })
     );
 }

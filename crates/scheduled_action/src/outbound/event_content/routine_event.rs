@@ -7,8 +7,6 @@ use call::domain::models::CallRecord;
 use channel_sender::ChannelSender;
 use channels::domain::models::{ChannelMetadata, ChannelType as ChannelKind};
 use email::domain::models::{ContactInfo, ParsedMessage};
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_uuid::Uuid;
 use messages::domain::models::{Message, MessageThread};
 use model::document::DocumentBasic;
 use models_properties::service::{
@@ -16,13 +14,15 @@ use models_properties::service::{
     property_value::PropertyValue,
 };
 use properties::EntityPropertyInfo;
+use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_uuid::Uuid;
 use rootcause::Report;
 use system_properties::SystemPropertyKey;
 use trigger_context::{
-    CallSnapshot, CallStartedSnapshot, ChannelType, ContextAttachment, ContextMessage,
-    ContextPerson, ContextThread, DiscussionContext, DiscussionSurface, DocumentSnapshot,
-    EmailSnapshot, GithubDelivery, PullRequestChange, ReplyTarget, RoutineEvent, TaskSnapshot,
-    TranscriptLine,
+    AppItemEvent, CallSnapshot, CallStartedSnapshot, ChannelType, ContextAttachment,
+    ContextMessage, ContextPerson, ContextThread, DiscussionContext, DiscussionSurface,
+    DocumentSnapshot, EmailSnapshot, GithubDelivery, PullRequestChange, ReplyTarget, RoutineEvent,
+    TaskSnapshot, TranscriptLine,
 };
 
 use super::{
@@ -91,6 +91,16 @@ pub(super) fn routine_event(
                 repository: delivery.repository.map(|repository| repository.full_name),
                 sender: delivery.sender.map(|sender| sender.login),
                 payload: delivery.payload,
+            },
+        }),
+        EventContent::App(app) => Ok(RoutineEvent::App {
+            item: AppItemEvent {
+                app: app.app,
+                kind: app.kind,
+                item_id: app.item_id,
+                title: app.title,
+                updated_at: app.updated_at,
+                payload: app.payload,
             },
         }),
     }

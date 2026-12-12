@@ -1159,3 +1159,62 @@ fn no_run_keeps_the_inbox_and_a_run_of_a_routine_that_picks_one_still_starts() {
 }
 
 mod email_labels;
+
+/// A connected app's item, seen new or changed by polling or pushed by its
+/// vendor, is its owner's alone and matches by app and kind.
+#[test]
+fn app_events_reach_their_owner_and_match_by_app_and_kind() {
+    let owner = MacroUserIdStr::parse_from_str(HUMAN).unwrap();
+    let other = MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap();
+    let incoming = IncomingEvent {
+        event_id: quewd_uuid::generate_uuid_v7(),
+        schema_version: 1,
+        routine_id: None,
+        payload: EventPayload::App(AppEventReceived {
+            owner: owner.clone(),
+            app: "linear".to_owned(),
+            kind: "created".to_owned(),
+            item_id: "ISS-1".to_owned(),
+            title: Some("Checkout fails".to_owned()),
+            updated_at: Some("2026-12-11T10:00:00Z".to_owned()),
+            payload: Some(json!({ "id": "ISS-1", "state": "Todo" })),
+        }),
+    };
+    assert!(incoming.is_for_owner(&owner));
+    assert!(!incoming.is_for_owner(&other));
+
+    let event = incoming.normalize().unwrap();
+    assert_eq!(event.event_name(), EventName::App);
+    assert_eq!(event.entity_id(), None);
+    let stored = serde_json::to_value(&event).unwrap();
+    assert_eq!(
+        serde_json::from_value::<EventReference>(stored).unwrap(),
+        event
+    );
+
+    let parse = |filter: Value| serde_json::from_value::<EventFilter>(filter);
+    let accepts = |filter: Value| parse(filter).unwrap().accepts(&event);
+    assert!(accepts(
+        json!({ "events": ["app"], "app": { "app": "linear" } })
+    ));
+    assert!(accepts(
+        json!({ "events": ["app"], "app": { "app": "linear", "kinds": ["created"] } })
+    ));
+    assert!(accepts(json!({
+        "events": ["app"],
+        "app": { "app": "linear" },
+        "match": [{ "path": ["state"], "equals": "Todo" }],
+    })));
+    assert!(!accepts(
+        json!({ "events": ["app"], "app": { "app": "linear", "kinds": ["updated"] } })
+    ));
+    assert!(!accepts(
+        json!({ "events": ["app"], "app": { "app": "notion" } })
+    ));
+
+    // An app filter names its app, stands alone, and only it takes `app`.
+    assert!(parse(json!({ "events": ["app"] })).is_err());
+    assert!(parse(json!({ "events": ["app", "github"], "app": { "app": "linear" } })).is_err());
+    assert!(parse(json!({ "events": ["document.created"], "app": { "app": "linear" } })).is_err());
+    assert!(parse(json!({ "events": ["app"], "app": { "app": "Not An App" } })).is_err());
+}

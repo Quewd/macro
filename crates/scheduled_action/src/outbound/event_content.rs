@@ -22,8 +22,6 @@ use email::domain::{
 use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel, ViewOnly};
 use github::domain::models::GithubWebhookReceived;
 use lexical_client::{LexicalClient, parse_markdown::MarkdownTarget};
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_uuid::Uuid;
 use mention_utils::parse::{ParsedXmlText, PlainTextFormatter, XmlFormatter};
 use messages::domain::{
     api::MessageReader,
@@ -36,13 +34,15 @@ use models_properties::service::{
     property_option::PropertyOptionValue, property_value::PropertyValue,
 };
 use properties::{EntityPropertyInfo, PropertiesService};
+use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_uuid::Uuid;
 use rootcause::{Report, compat::IntoRootcause};
 use serde_json::{Map, Value, json};
 use trigger_context::RoutineEvent;
 
 use crate::domain::{
     event_runs::{AuthorizedEventRun, EventAccessCapability, condition::EventContentReader},
-    event_trigger::{EventName, EventReference, EventSource},
+    event_trigger::{AppEventReceived, EventName, EventReference, EventSource},
     ports::RoutineEventReader,
 };
 
@@ -155,6 +155,8 @@ enum EventContent {
     Call(Option<CallRecord>),
     /// A GitHub delivery, as it was received.
     Github(Box<GithubWebhookReceived>),
+    /// A connected app's event, as it was received.
+    App(Box<AppEventReceived>),
 }
 
 struct ChannelMessage {
@@ -192,8 +194,14 @@ where
             // External deliveries carry their own content; there is nothing to read.
             EventAccessCapability::GithubInstallation { .. } => match event.source() {
                 EventSource::Github(delivery) => Ok(EventContent::Github(delivery.clone())),
-                EventSource::Entity { .. } => Err(rootcause::report!(
-                    "an external capability was minted for a Quewd event"
+                _ => Err(rootcause::report!(
+                    "a GitHub capability was minted for another event"
+                )),
+            },
+            EventAccessCapability::AppConnection { .. } => match event.source() {
+                EventSource::App(app) => Ok(EventContent::App(app.clone())),
+                _ => Err(rootcause::report!(
+                    "an app capability was minted for another event"
                 )),
             },
         }
@@ -384,6 +392,17 @@ fn content_json(event: &EventReference, content: &EventContent) -> Value {
             ),
         }),
         EventContent::Github(delivery) => json!({ "github": github_json(delivery) }),
+        EventContent::App(app) => json!({ "app": {
+            "app": app.app,
+            "kind": app.kind,
+            "item_id": app.item_id,
+            "title": app.title,
+            "updated_at": app.updated_at,
+            "payload": app
+                .payload
+                .clone()
+                .unwrap_or_else(|| unavailable("the item was too large to carry")),
+        } }),
     }
 }
 

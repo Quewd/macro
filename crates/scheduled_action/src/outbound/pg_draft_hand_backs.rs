@@ -4,9 +4,9 @@
 
 use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
+use model_entity::EntityAppearance;
 use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
-use model_entity::EntityAppearance;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 

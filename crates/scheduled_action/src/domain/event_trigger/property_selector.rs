@@ -1,7 +1,7 @@
 //! Which task property changes a routine watches, without asking a model.
 
-use quewd_uuid::Uuid;
 use models_properties::service::property_value::PropertyValue;
+use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 

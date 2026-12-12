@@ -6,8 +6,6 @@ use channels::domain::models::{ChannelMetadata, ChannelType as ChannelKind};
 use chrono::{DateTime, TimeZone, Utc};
 use document_sub_type::DocumentSubType;
 use email::domain::models::{ContactInfo, ParsedLabel, ParsedMessage};
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_uuid::Uuid;
 use messages::domain::models::{Message, MessageParent, MessageThread, ThreadState};
 use model::document::DocumentBasic;
 use model_owner::Owner;
@@ -17,6 +15,8 @@ use models_properties::{
     shared::EntityReference,
 };
 use properties::{EntityPropertyInfo, PropertyOptionInfo};
+use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_uuid::Uuid;
 use serde_json::json;
 use system_properties::SystemPropertyKey;
 use trigger_context::{
@@ -75,6 +75,7 @@ fn ended_call(transcript: Vec<CallRecordTranscriptSegment>) -> CallRecord {
         },
         call_id: Uuid::parse_str(CALL_ID).unwrap(),
         channel_id: Some(Uuid::parse_str("01928f3e-6a2b-7c3d-8e4f-0000000c4a77").unwrap()),
+        imported: false,
         room_name: Some("room".into()),
         created_by: "macro|ana@example.com".into(),
         started_at: at(0),
