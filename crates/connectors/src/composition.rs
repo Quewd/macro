@@ -11,20 +11,20 @@ use crate::domain::discovery::{AppDirectory, Catalog};
 use crate::domain::policy::CachedMacroConnectEnabledFlag;
 use crate::domain::ports::{OverlayCatalog, ServerDirectory, Source};
 use crate::domain::service::Connectors;
-use crate::outbound::app_directory::{HostedAppDirectory, NoAppDirectory};
+use crate::outbound::app_directory::HostedAppDirectory;
 use crate::outbound::github_link::GithubLinkSource;
 use crate::outbound::github_link::auth_service::{AuthServiceGithubLink, DeploymentAvailability};
 use crate::outbound::guarded_http::{AddressPolicy, McpHttp};
 use crate::outbound::hosted_connections::{HostedRepo, Provider, RevokeGrant};
-use crate::outbound::quewd_connect::{ConnectSource, ConnectVendorClient};
 use crate::outbound::native::oauth::OAuthService;
 use crate::outbound::native::pg_server_repo::PgServerRepo;
 use crate::outbound::native::redis_state_store::RedisOAuthStateStore;
 use crate::outbound::native::sign_in::OAuthSignIn;
 use crate::outbound::native::source::NativeSource;
-use crate::outbound::overlays::PgOverlayCatalog;
+use crate::outbound::overlays::{DirectAppDirectory, PgOverlayCatalog, Pipedream};
 use crate::outbound::pipedream::api::PipedreamClient;
 use crate::outbound::pipedream::source::PipedreamSource;
+use crate::outbound::quewd_connect::{ConnectSource, ConnectVendorClient};
 use authentication_service_client::AuthServiceClient;
 use feature_flags::outbound::posthog::PostHogFeatureFlags;
 use quewd_env::Environment;
@@ -40,7 +40,6 @@ mod test;
 
 // The types a process fills [`ConnectorsConfig`] with, named here so the
 // composition root never reaches into a source's module.
-pub use crate::outbound::quewd_connect::ConnectConfig;
 pub use crate::outbound::native::models::{AesKey, OAuthClientMetadata};
 #[cfg(feature = "providers")]
 pub use crate::outbound::native::provider_registry::PreRegisteredProviders;
@@ -48,6 +47,7 @@ pub use crate::outbound::pipedream::api::{
     DEFAULT_API_URL as PIPEDREAM_DEFAULT_API_URL, DEFAULT_MCP_URL as PIPEDREAM_DEFAULT_MCP_URL,
     PipedreamConfig,
 };
+pub use crate::outbound::quewd_connect::ConnectConfig;
 
 /// How long one read of the rollout flag may take before it counts as off.
 const FLAG_READ_TIMEOUT: Duration = Duration::from_secs(3);
@@ -150,10 +150,20 @@ pub fn compose(
     redis: Arc<redis::Client>,
     auth_service: AuthServiceClient,
 ) -> Result<Composed, Report> {
-    let availability: Arc<dyn AvailabilityReader> = Arc::new(DeploymentAvailability::new(
-        catalog_apps_available(&config),
-        auth_service.clone(),
-    ));
+    let pipedream_apps = catalog_apps_available(&config);
+    // Every host (document storage, the agent harness) derives this from
+    // the same Pipedream credentials (ai_tools::connectors_config::
+    // pipedream_settings), so their overlays agree; logged to check it.
+    tracing::info!(
+        pipedream = pipedream_apps,
+        overlays = if pipedream_apps {
+            "apps marked only_without_pipedream stay Pipedream's"
+        } else {
+            "every overlaid app connects to its vendor directly"
+        },
+        "connectors overlay mode"
+    );
+    let availability_client = auth_service.clone();
     let http =
         McpHttp::new(AddressPolicy::for_environment(config.environment)).map_err(Report::new)?;
 
@@ -234,12 +244,28 @@ pub fn compose(
         })
         .transpose()?;
 
+    // Without Pipedream every overlay applies, and the catalog is the apps
+    // verified to connect to their vendor's MCP server directly.
+    let table = Arc::new(PgOverlayCatalog::new(
+        pool,
+        if pipedream_apps {
+            Pipedream::Configured
+        } else {
+            Pipedream::Unset
+        },
+    ));
+    let direct = Arc::new(DirectAppDirectory::new(Arc::clone(&table)));
     let directory: Arc<dyn AppDirectory> = match &pipedream {
         Some(client) => Arc::new(HostedAppDirectory::new(client.clone())),
-        None => Arc::new(NoAppDirectory),
+        None => direct.clone(),
     };
+    let availability: Arc<dyn AvailabilityReader> = Arc::new(DeploymentAvailability::new(
+        pipedream_apps,
+        availability_client,
+        direct,
+    ));
 
-    let overlays = SharedOverlays(Arc::new(PgOverlayCatalog::new(pool)));
+    let overlays = SharedOverlays(table);
     let connectors = Connectors::new(
         sources,
         Some(native as Arc<dyn ServerDirectory>),

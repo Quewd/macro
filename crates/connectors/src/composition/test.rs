@@ -78,13 +78,37 @@ async fn the_routes_get_a_catalog_and_sign_ins_over_the_same_services(pool: PgPo
     let composed = compose(config, pool, redis, auth_service).unwrap();
     let owner = MacroUserIdStr::parse_from_str(OWNER).unwrap();
 
-    // Without Pipedream the catalog is empty, not an error.
+    // Without Pipedream the catalog is the apps that connect to their
+    // vendor's MCP server directly.
     let page = composed
         .catalog
         .search(&owner, Some("linear"), None, None)
         .await
         .unwrap();
-    assert!(page.apps.is_empty());
+    assert_eq!(
+        page.apps
+            .iter()
+            .map(|app| app.id.as_str())
+            .collect::<Vec<_>>(),
+        vec!["linear"]
+    );
+    let slack = composed
+        .catalog
+        .search(&owner, Some("slack"), None, None)
+        .await
+        .unwrap();
+    assert!(
+        slack.apps.is_empty(),
+        "Slack needs Pipedream or a registered client"
+    );
+    let offered = composed.availability.availability().await;
+    assert!(!offered.apps);
+    assert!(
+        offered
+            .direct_apps
+            .iter()
+            .any(|app| app.as_str() == "notion")
+    );
 
     assert_eq!(
         composed.sign_ins.client_metadata()["client_id"],

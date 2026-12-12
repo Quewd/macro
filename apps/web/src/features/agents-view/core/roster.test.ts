@@ -94,7 +94,7 @@ describe('buildAgentRoster', () => {
       'coder',
     ]);
     expect(saved[0]?.runtime).toEqual({
-      label: 'Q.',
+      label: 'iQ',
       connected: true,
     });
     expect(saved[0]?.unavailableReason).toBeUndefined();
@@ -211,19 +211,19 @@ describe('rosterForAgentPicker and kindForBot', () => {
       persisted({ harness: 'future-runtime' }),
       persisted({
         harness: 'in-memory',
-        bot: { id: MACRO_AGENT_BOT_ID, name: 'Q.', handle: 'macro' },
+        bot: { id: MACRO_AGENT_BOT_ID, name: 'iQ', handle: 'macro' },
       }),
       persisted({
         harness: 'in-memory',
         bot: {
           id: `bot|${MACRO_AGENT_BOT_ID}`,
-          name: 'Q.',
+          name: 'iQ',
           handle: 'macro',
         },
       }),
       persisted({
         harness: 'in-memory',
-        bot: { id: 'saved-macro-name', name: 'Q.', handle: 'my-macro' },
+        bot: { id: 'saved-macro-name', name: 'iQ', handle: 'my-macro' },
       }),
     ],
   });

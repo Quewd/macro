@@ -9,8 +9,8 @@ use crate::domain::ports::{ApiConnection, McpConnection};
 use ai_toolset::{
     RequestContext, RequestSchema, SearchableTool, ToolCallFuture, ToolInfo, ToolSet,
 };
-use quewd_user_id::user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr};
 use mcp_toolset::RemoteMcpToolSet;
+use quewd_user_id::user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr};
 use std::fmt;
 use std::sync::Arc;
 use url::Url;
@@ -220,6 +220,9 @@ pub enum ConnectStep {
         /// A page that opens the same flow in a browser tab.
         link: Url,
     },
+    /// Nothing to do: the connection is usable as it is (a server that
+    /// takes anonymous requests has no sign-in).
+    Connected,
 }
 
 /// Whose connection is being made: the signed-in account's own, or a managed
@@ -928,10 +931,13 @@ impl<Context: Send + Sync + 'static> ToolSet<Context> for UserMcpTools {
 
 /// What users can connect on this process, whatever they hold: an app or
 /// GitHub this process has no working client for is not offered.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Availability {
-    /// Catalog apps: Pipedream or Quewd Connect is configured.
+    /// Every catalog app: Pipedream is configured.
     pub apps: bool,
     /// GitHub, through the account link.
     pub github: bool,
+    /// Apps that connect to their vendor's own MCP server, with or without
+    /// Pipedream.
+    pub direct_apps: Vec<ConnectorId>,
 }

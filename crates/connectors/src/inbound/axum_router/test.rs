@@ -583,6 +583,7 @@ async fn availability_offers_only_what_this_deployment_can_connect() {
             .with_availability(Arc::new(Availability {
                 apps: false,
                 github: true,
+                direct_apps: Vec::new(),
             })),
     );
     let harness = Harness {
@@ -596,7 +597,10 @@ async fn availability_offers_only_what_this_deployment_can_connect() {
         .await;
 
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body, json!({ "apps": false, "github": true }));
+    assert_eq!(
+        body,
+        json!({ "apps": false, "github": true, "directApps": [] })
+    );
 }
 
 #[tokio::test]
@@ -608,5 +612,8 @@ async fn availability_offers_nothing_until_the_host_says_so() {
         .await;
 
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body, json!({ "apps": false, "github": false }));
+    assert_eq!(
+        body,
+        json!({ "apps": false, "github": false, "directApps": [] })
+    );
 }

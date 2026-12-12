@@ -300,6 +300,14 @@ pub trait AvailabilityReader: Send + Sync {
 #[async_trait::async_trait]
 impl AvailabilityReader for crate::domain::models::Availability {
     async fn availability(&self) -> crate::domain::models::Availability {
-        *self
+        self.clone()
     }
+}
+
+/// The apps that connect to their vendor's own MCP server, verified to
+/// accept Quewd's client: offered whether or not Pipedream is configured.
+#[async_trait::async_trait]
+pub(crate) trait DirectApps: Send + Sync {
+    /// Those apps, by slug.
+    async fn direct_apps(&self) -> Result<Vec<ConnectorId>, rootcause::Report>;
 }

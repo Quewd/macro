@@ -542,6 +542,38 @@ async fn a_server_with_no_sign_in_stays_usable() {
     );
 }
 
+/// Connecting a server with nothing to sign in to succeeds: it is usable
+/// as it is, so there is no page to open (not an error).
+#[tokio::test]
+async fn connecting_a_server_with_no_sign_in_is_done_at_once() {
+    let fixture = answering(vec![row(WIKI, true)], Answer::NoSignIn);
+    let step = fixture
+        .source
+        .start_connect(&user(), &server(WIKI))
+        .await
+        .expect("nothing to sign in to is not an error");
+    assert_eq!(step, ConnectStep::Connected);
+}
+
+/// A server first taken for one that signs in (an attempt that never got a
+/// token) is usable again once it turns out to take anonymous requests.
+#[tokio::test]
+async fn an_unfinished_attempt_clears_when_the_server_needs_no_sign_in() {
+    let held = McpServerRecord {
+        credentials: Some(StoredCredentials::new(
+            String::new(),
+            None,
+            Vec::new(),
+            None,
+        )),
+        ..row(WIKI, true)
+    };
+    assert_eq!(
+        status_after_connecting(Answer::NoSignIn, held).await,
+        GrantState::Missing
+    );
+}
+
 /// Signing in again to a server already granted keeps its grant until the
 /// new one arrives.
 #[tokio::test]

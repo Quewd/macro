@@ -50,6 +50,14 @@ pub trait McpServerStore: Send + Sync + 'static {
         server_url: &str,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
+    /// Forget a server's stored credentials (a sign-in that never finished),
+    /// keeping the row. Saving a record without credentials keeps them.
+    fn clear_credentials(
+        &self,
+        user_id: &MacroUserIdStr<'static>,
+        server_url: &str,
+    ) -> impl Future<Output = Result<(), Self::Err>> + Send;
+
     /// List all stored server records for a user.
     fn list(
         &self,

@@ -231,6 +231,17 @@ describe('connecting on a page', () => {
     }
   );
 
+  it('is done at once when a server has nothing to sign in to', async () => {
+    mocks.start.mockResolvedValue(ok({ type: 'connected' }));
+    expect(await connectConnector({ key: 'server/aHR0cHM6Ly94' })).toBe(
+      'connected'
+    );
+    expect(mocks.closeTab).toHaveBeenCalled();
+    expect(mocks.assignUrl).not.toHaveBeenCalled();
+    expect(mocks.complete).not.toHaveBeenCalled();
+    expect(mocks.invalidate).toHaveBeenCalled();
+  });
+
   it('closes the reserved tab when another user signs in meanwhile', async () => {
     mocks.start.mockImplementation(async () => {
       mocks.userId = 'user-two';

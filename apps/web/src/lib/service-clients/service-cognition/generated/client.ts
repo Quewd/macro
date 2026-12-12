@@ -19,6 +19,7 @@ import type {
   ChatMessageError,
   CompleteOnboardingRequest,
   Connector,
+  ConnectorAvailability,
   ConnectorKind,
   ConnectorOauthCallbackParams,
   ConnectStep,
@@ -1413,6 +1414,57 @@ export const addConnectorServer = async (
 };
 
 /**
+ * @summary What the user can connect here at all: whether this deployment has a
+working client for catalog apps and for GitHub.
+ */
+export type connectorAvailabilityResponse200 = {
+  data: ConnectorAvailability;
+  status: 200;
+};
+
+export type connectorAvailabilityResponse401 = {
+  data: string;
+  status: 401;
+};
+
+export type connectorAvailabilityResponseSuccess =
+  connectorAvailabilityResponse200 & {
+    headers: Headers;
+  };
+export type connectorAvailabilityResponseError =
+  connectorAvailabilityResponse401 & {
+    headers: Headers;
+  };
+
+export type connectorAvailabilityResponse =
+  | connectorAvailabilityResponseSuccess
+  | connectorAvailabilityResponseError;
+
+export const getConnectorAvailabilityUrl = () => {
+  return `/connectors/availability`;
+};
+
+export const connectorAvailability = async (
+  options?: RequestInit
+): Promise<connectorAvailabilityResponse> => {
+  const res = await fetch(getConnectorAvailabilityUrl(), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: connectorAvailabilityResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as connectorAvailabilityResponse;
+};
+
+/**
  * @summary Browse or search the apps the user can connect, most popular first.
  */
 export type browseConnectorCatalogResponse200 = {
@@ -2322,7 +2374,7 @@ export const listImportEntities = async (
 
 /**
  * @summary Track an external item in the ledger: stage it as a candidate, or record a
-Quewd entity already created from it. Says when the item was already
+Macro entity already created from it. Says when the item was already
 imported, so callers do not create a duplicate.
  */
 export type trackImportEntityResponse200 = {

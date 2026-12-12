@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE mcp_servers SET credentials = NULL, updated_at = NOW() WHERE user_id = $1 AND url = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "885b042e2f117d66e617d7600bad28d1f5772f758c1aa193dc80e8eb2dd4857a"
+}

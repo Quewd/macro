@@ -18,5 +18,9 @@ export function createOnboardingToolAvailability(): Accessor<
     staleTime: 5 * 60 * 1000,
   }));
   return () =>
-    loadableQuery(query, (data) => ({ apps: data.apps, github: data.github }));
+    loadableQuery(query, (data) => ({
+      apps: data.apps,
+      github: data.github,
+      directApps: data.directApps ?? [],
+    }));
 }

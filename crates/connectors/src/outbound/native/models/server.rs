@@ -1,7 +1,7 @@
 use crate::outbound::native::persisting_credential_store::PersistingCredentialStore;
 use crate::outbound::native::ports::{McpConnector, McpServerHttp, McpServerStore};
-use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_toolset::{McpServer, client_info};
+use quewd_user_id::user_id::MacroUserIdStr;
 use rmcp::service::{ClientInitializeError, ServiceExt};
 use rmcp::transport::StreamableHttpClientTransport;
 use rmcp::transport::auth::{AuthClient, StoredCredentials};

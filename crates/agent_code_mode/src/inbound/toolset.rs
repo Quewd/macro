@@ -100,9 +100,8 @@ pub fn unseen_execute_code_description() -> String {
 #[schemars(
     title = "ExecuteCode",
     description = format!(
-        "{SESSION_EXECUTE_CODE}\n{NEVER_GUESS}\n{} {SESSION_CHECK_BACK}\n{PROGRAM}\n{RUNTIME}\nPresentView schema; execution.views.present(view) takes its view property:\n{}\n",
+        "{SESSION_EXECUTE_CODE}\n{NEVER_GUESS}\n{} {SESSION_CHECK_BACK}\n{PROGRAM}\n{RUNTIME}\n",
         SESSION_PRESENT.trim_end(),
-        dynamic_ui::present_view_schema(),
     )
 )]
 pub struct ExecuteCode {
@@ -298,7 +297,19 @@ pub enum CodeGuideTopic {
     Templates,
     /// Worked examples: check-then-create in one execution, email triage, extraction.
     Examples,
+    /// When to present a view, and the PresentView format.
+    Views,
 }
+
+/// The `views` guide: when to present a view and the PresentView schema. It
+/// is read on demand, so ExecuteCode, declared on every turn, stays small.
+static VIEWS_GUIDE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
+    format!(
+        "{}\nPresentView schema; execution.views.present(view) takes its view property:\n{}\n",
+        include_str!("toolset/guides/views.md").trim_end(),
+        dynamic_ui::present_view_schema(),
+    )
+});
 
 impl CodeGuideTopic {
     fn markdown(self) -> &'static str {
@@ -308,6 +319,7 @@ impl CodeGuideTopic {
             Self::Ai => include_str!("toolset/guides/ai.md"),
             Self::Templates => include_str!("toolset/guides/templates.md"),
             Self::Examples => include_str!("../../SKILL.md"),
+            Self::Views => VIEWS_GUIDE.as_str(),
         }
     }
 }
@@ -404,10 +416,12 @@ impl DescribeCodeTools {
             ));
         }
         if host == CodeHost::User
-            && self
-                .topics
-                .iter()
-                .any(|topic| matches!(topic, CodeGuideTopic::Templates | CodeGuideTopic::Examples))
+            && self.topics.iter().any(|topic| {
+                matches!(
+                    topic,
+                    CodeGuideTopic::Templates | CodeGuideTopic::Examples | CodeGuideTopic::Views
+                )
+            })
         {
             return Err(CodeModeError::Invalid(
                 "Only the search and ai guides are available here.".into(),

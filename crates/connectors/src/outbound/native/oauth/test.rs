@@ -5,6 +5,7 @@ use axum::{
     http::{HeaderMap, HeaderValue, StatusCode, header::WWW_AUTHENTICATE},
     routing::{get, post},
 };
+use rmcp::transport::auth::AuthError;
 use std::{
     collections::HashMap,
     sync::{
@@ -36,6 +37,14 @@ impl McpServerStore for FakeServerStore {
     }
 
     async fn delete(
+        &self,
+        _user_id: &MacroUserIdStr<'static>,
+        _server_url: &str,
+    ) -> Result<(), Self::Err> {
+        Ok(())
+    }
+
+    async fn clear_credentials(
         &self,
         _user_id: &MacroUserIdStr<'static>,
         _server_url: &str,
@@ -260,4 +269,82 @@ fn only_a_public_https_metadata_url_is_used() {
     ] {
         assert!(!is_valid_client_metadata_url(local), "{local}");
     }
+}
+
+/// A server that publishes no OAuth metadata and answers anonymous requests
+/// (DeepWiki's) has nothing to sign in to: starting a sign-in says so,
+/// rather than registering at the legacy `/register` it never served.
+#[tokio::test]
+async fn a_server_that_takes_anonymous_requests_offers_no_sign_in() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind open server");
+    let base_url = format!("http://{}", listener.local_addr().expect("address"));
+    let app = Router::new().route(
+        "/mcp",
+        post(|| async { Json(serde_json::json!({"jsonrpc": "2.0", "id": 1, "result": {}})) }),
+    );
+    let task = tokio::spawn(async move {
+        axum::serve(listener, app).await.expect("open server runs");
+    });
+
+    let error = oauth_service()
+        .start_authorization(&test_user_id(), &format!("{base_url}/mcp"), "Open")
+        .await
+        .expect_err("no sign-in to start");
+
+    assert!(
+        error.chain().any(|cause| matches!(
+            cause.downcast_ref::<AuthError>(),
+            Some(AuthError::NoAuthorizationSupport)
+        )),
+        "{error:?}"
+    );
+    task.abort();
+}
+
+/// A server with no metadata that still refuses anonymous requests keeps
+/// the legacy default endpoints (the 2025-03-26 spec's fallback).
+#[tokio::test]
+async fn a_server_that_refuses_anonymous_requests_keeps_the_legacy_sign_in() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind legacy server");
+    let base_url = format!("http://{}", listener.local_addr().expect("address"));
+    let registrations = Arc::new(AtomicUsize::new(0));
+    let counted = registrations.clone();
+    let app = Router::new()
+        .route("/mcp", post(|| async { StatusCode::UNAUTHORIZED }))
+        .route(
+            "/register",
+            post(move || {
+                counted.fetch_add(1, Ordering::SeqCst);
+                async {
+                    (
+                        StatusCode::CREATED,
+                        Json(serde_json::json!({
+                            "client_id": "legacy-client",
+                            "redirect_uris": [REDIRECT_URI],
+                        })),
+                    )
+                }
+            }),
+        );
+    let task = tokio::spawn(async move {
+        axum::serve(listener, app)
+            .await
+            .expect("legacy server runs");
+    });
+
+    let authorization_url = oauth_service()
+        .start_authorization(&test_user_id(), &format!("{base_url}/mcp"), "Legacy")
+        .await
+        .expect("legacy sign-in starts");
+
+    assert_eq!(
+        query_parameter(&authorization_url, "client_id").as_deref(),
+        Some("legacy-client")
+    );
+    assert_eq!(registrations.load(Ordering::SeqCst), 1);
+    task.abort();
 }

@@ -316,7 +316,7 @@ vi.mock('@queries/connectors', async () => {
     useIntegrationGate: () => {
       const server = () => {
         const all = import.meta.env.VITE_QUEWD_INTEGRATIONS_READY === 'all';
-        return { apps: all, github: all };
+        return { apps: all, github: all, directApps: [] };
       };
       return {
         ready: (id: string) => apps.isIntegrationReady(id, undefined, server()),

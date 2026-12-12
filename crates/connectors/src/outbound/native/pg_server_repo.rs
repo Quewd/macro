@@ -96,6 +96,22 @@ impl McpServerStore for PgServerRepo {
     }
 
     #[tracing::instrument(skip_all, err)]
+    async fn clear_credentials(
+        &self,
+        user_id: &MacroUserIdStr<'static>,
+        server_url: &str,
+    ) -> Result<(), Self::Err> {
+        sqlx::query!(
+            "UPDATE mcp_servers SET credentials = NULL, updated_at = NOW() WHERE user_id = $1 AND url = $2",
+            user_id.as_ref(),
+            server_url,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    #[tracing::instrument(skip_all, err)]
     async fn load(
         &self,
         user_id: &MacroUserIdStr<'static>,

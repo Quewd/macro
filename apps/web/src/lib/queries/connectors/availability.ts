@@ -19,7 +19,10 @@ export function useConnectorAvailability(): Accessor<
       throwOnErr(() => cognitionApiServiceClient.connectorAvailability()),
     staleTime: 5 * 60 * 1000,
   }));
-  return () => (query.isSuccess ? query.data : undefined);
+  return () =>
+    query.isSuccess
+      ? { ...query.data, directApps: query.data.directApps ?? [] }
+      : undefined;
 }
 
 /**

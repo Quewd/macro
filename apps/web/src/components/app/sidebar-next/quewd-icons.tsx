@@ -1,3 +1,5 @@
+import PlanetIcon from '@phosphor/planet.svg';
+import PlanetFillIcon from '@phosphor-fill/planet-fill.svg';
 import { cn } from '@ui';
 import type { JSX } from 'solid-js';
 
@@ -50,11 +52,9 @@ export const QuewdQuewIcon = (props: IconProps) => (
   </Filled>
 );
 
-/** Explore: Phosphor's Compass (MIT), fill weight. */
+/** Explore: a white planet, Phosphor's Planet (MIT), fill weight. */
 export const QuewdExploreIcon = (props: IconProps) => (
-  <Filled viewBox="0 0 256 256" {...props}>
-    <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm51.58,57.79-32,64a4.08,4.08,0,0,1-1.79,1.79l-64,32a4,4,0,0,1-5.37-5.37l32-64a4.08,4.08,0,0,1,1.79-1.79l64-32A4,4,0,0,1,179.58,81.79Z" />
-  </Filled>
+  <PlanetFillIcon aria-hidden="true" {...props} />
 );
 
 export const QuewdMessagesIcon = (props: IconProps) => (
@@ -138,11 +138,9 @@ export const QuewdQuewOutlineIcon = (props: IconProps) => (
   </Outlined>
 );
 
-/** Explore: Phosphor's Compass (MIT), regular weight. */
+/** Explore: a white planet, Phosphor's Planet (MIT), regular weight. */
 export const QuewdExploreOutlineIcon = (props: IconProps) => (
-  <Filled viewBox="0 0 256 256" {...props}>
-    <path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM172.42,72.84l-64,32a8.05,8.05,0,0,0-3.58,3.58l-32,64A8,8,0,0,0,80,184a8.1,8.1,0,0,0,3.58-.84l64-32a8.05,8.05,0,0,0,3.58-3.58l32-64a8,8,0,0,0-10.74-10.74ZM138,138,97.89,158.11,118,118l40.15-20.07Z" />
-  </Filled>
+  <PlanetIcon aria-hidden="true" {...props} />
 );
 
 export const QuewdMessagesOutlineIcon = (props: IconProps) => (
@@ -172,24 +170,68 @@ export const QuewdSwirlIcon = (props: IconProps) => (
 );
 
 /**
+ * iQ's no-fill icon, as Eric drew it (QUEWD Mascot Finals, "White icon",
+ * outline): the helmet as a stroke, the ear nub, the two slit eyes. In the
+ * current color; it goes in front of the iQ wordmark.
+ */
+export const IQOutlineIcon = (props: IconProps) => (
+  <svg
+    viewBox="0 0 104 92"
+    fill="none"
+    aria-hidden="true"
+    data-iq-icon="outline"
+    {...props}
+  >
+    <rect
+      x="8"
+      y="10"
+      width="80"
+      height="72"
+      rx="21"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="7"
+    />
+    <path
+      d="M88 40a6 6 0 0 1 0 12"
+      stroke="currentColor"
+      stroke-width="6"
+      stroke-linecap="round"
+    />
+    <path
+      d="M-15 1L15-8Q15 17 0 17Q-15 17-15 1Z"
+      transform="translate(32 42) scale(-.95 .95)"
+      fill="currentColor"
+    />
+    <path
+      d="M-15 1L15-8Q15 17 0 17Q-15 17-15 1Z"
+      transform="translate(64 42) scale(.95)"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+/**
  * A white wordmark in the face of quewd.com's `Logo` (bold, -1.5px tracking at
- * 28px), the word then its dot: "Q." names the assistant, "quewd." the task
+ * 28px): "iQ" names the assistant; "quewd." (the word then its dot) the task
  * list. Size it with a text size on `class`.
  */
 export const QuewdWordmark = (props: {
-  word: 'Q' | 'quewd';
+  word: 'iQ' | 'quewd';
   class?: string;
-}) => (
-  <span
-    role="img"
-    aria-label={`${props.word}.`}
-    data-quewd-wordmark={props.word}
-    class={cn(
-      'inline-flex shrink-0 items-baseline font-bold leading-none tracking-[-0.054em] whitespace-nowrap text-ink',
-      props.class
-    )}
-  >
-    <span aria-hidden="true">{props.word}</span>
-    <span aria-hidden="true">.</span>
-  </span>
-);
+}) => {
+  const text = () => (props.word === 'quewd' ? 'quewd.' : 'iQ');
+  return (
+    <span
+      role="img"
+      aria-label={text()}
+      data-quewd-wordmark={props.word}
+      class={cn(
+        'inline-flex shrink-0 items-baseline font-bold leading-none tracking-[-0.054em] whitespace-nowrap text-ink',
+        props.class
+      )}
+    >
+      <span aria-hidden="true">{text()}</span>
+    </span>
+  );
+};

@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT app_slug, server_url, display_name FROM mcp_overlays WHERE $1 OR NOT only_without_pipedream ORDER BY app_slug",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "app_slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "server_url",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "display_name",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "62169e2a9e0df23922db3181c754545783804446d2452053a610443fddecba76"
+}

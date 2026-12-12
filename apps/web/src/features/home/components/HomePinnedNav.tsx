@@ -1,14 +1,15 @@
 import { ViewSidebar } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
 import {
+  IQOutlineIcon,
   QuewdSwirlIcon,
   QuewdWordmark,
 } from '@components/app/sidebar-next/quewd-icons';
 
 /**
- * Home's fixed rows under New, as ChatGPT keeps Codex there: Q., the person's
- * assistant, then quewd, their tasks. Each is its white wordmark; quewd carries
- * the swirl, and Q.'s icon place stays empty so the words line up.
+ * Home's fixed rows under New, as ChatGPT keeps Codex there: iQ, the person's
+ * assistant, then quewd, their tasks. Each is its white wordmark after its
+ * icon: iQ's no-fill helmet (Eric's), quewd's swirl.
  */
 export function HomePinnedNav(props: {
   /** Opens Q.'s thread beside the list. */
@@ -30,12 +31,11 @@ export function HomePinnedNav(props: {
           active={props.agentActive}
           onClick={() => props.onOpenAgent()}
         >
-          <span
+          <IQOutlineIcon
             data-sidebar-row-icon=""
-            aria-hidden="true"
-            class="size-4 shrink-0"
+            class="size-4 shrink-0 text-ink"
           />
-          <QuewdWordmark word="Q" class="text-[15px]" />
+          <QuewdWordmark word="iQ" class="text-[15px]" />
         </ViewSidebar.Item>
         <ViewSidebar.Item
           data-home-pinned-item="tasks"

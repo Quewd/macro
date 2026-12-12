@@ -11,8 +11,11 @@ deployment has no working client for is not offered, rather than
 offered and failing.
  */
 export interface ConnectorAvailability {
-  /** Catalog apps can be connected. */
+  /** Every catalog app can be connected. */
   apps: boolean;
   /** GitHub can be connected. */
   github: boolean;
+  /** Apps that connect to their vendor's own MCP server, by slug: offered
+without Pipedream. */
+  directApps: string[];
 }

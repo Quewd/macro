@@ -68,10 +68,9 @@ mod measure_prompt_cache;
 /// slow consumer from buffering a whole turn.
 const PART_BUFFER: usize = 256;
 
+/// The internal tools declared on every turn: code mode and its discovery.
+/// The rest, the review tools among them, load by name when a turn needs them.
 const EAGER_INTERNAL_MCP_TOOLS: &[&str] = &[
-    "mcp__macro_internal__PresentReview",
-    "mcp__macro_internal__GetReview",
-    "mcp__macro_internal__DecideReview",
     "mcp__macro_internal__ExecuteCode",
     "mcp__macro_internal__DescribeCodeTools",
     "mcp__macro_internal__ReadCodeDocs",

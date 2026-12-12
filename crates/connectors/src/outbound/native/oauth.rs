@@ -10,8 +10,9 @@ use crate::outbound::native::provider_registry::PreRegisteredProviders;
 use mcp_toolset::MCP_CLIENT_NAME;
 use quewd_user_id::cowlike::CowLike;
 use rmcp::transport::auth::{
-    AuthorizationManager, AuthorizationMetadata, CredentialStore as _, InMemoryCredentialStore,
-    InMemoryStateStore, OAuthClientConfig, StateStore as _, StoredAuthorizationState,
+    AuthError, AuthorizationManager, AuthorizationMetadata, AuthorizationMetadataSource,
+    CredentialStore as _, InMemoryCredentialStore, InMemoryStateStore, OAuthClientConfig,
+    StateStore as _, StoredAuthorizationState,
 };
 
 /// Drives the OAuth authorization-code flow, storing ephemeral state in an
@@ -205,6 +206,42 @@ impl<S, R> OAuthService<S, R> {
     }
 }
 
+impl<S, R> OAuthService<S, R> {
+    /// Whether `server_url` answers an anonymous MCP `initialize` with
+    /// success. Refused (401, 403) or unreachable counts as no.
+    async fn takes_anonymous_requests(&self, server_url: &str) -> bool {
+        let Ok(url) = url::Url::parse(server_url) else {
+            return false;
+        };
+        if self.http.check_url(&url).is_err() {
+            return false;
+        }
+        let initialize = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 0,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": MCP_CLIENT_NAME, "version": "1"},
+            },
+        });
+        match self
+            .http
+            .transport()
+            .post(url)
+            .header("accept", "application/json, text/event-stream")
+            .json(&initialize)
+            .timeout(std::time::Duration::from_secs(10))
+            .send()
+            .await
+        {
+            Ok(response) => response.status().is_success(),
+            Err(_) => false,
+        }
+    }
+}
+
 impl<S, R> OAuthClient for OAuthService<S, R>
 where
     S: McpServerStore,
@@ -219,7 +256,15 @@ where
         server_name: &str,
     ) -> anyhow::Result<String> {
         let mut auth_manager = self.http.authorization_manager(server_url).await?;
-        let metadata = auth_manager.resolve_metadata().await?.metadata;
+        let resolution = auth_manager.resolve_metadata().await?;
+        // No OAuth metadata published: only the legacy default endpoints are
+        // left, which a server that takes anonymous requests never serves.
+        if resolution.source == AuthorizationMetadataSource::LegacyEndpointFallback
+            && self.takes_anonymous_requests(server_url).await
+        {
+            return Err(AuthError::NoAuthorizationSupport.into());
+        }
+        let metadata = resolution.metadata;
         let supports_client_metadata = supports_client_id_metadata(&metadata);
         auth_manager.set_metadata(metadata);
 

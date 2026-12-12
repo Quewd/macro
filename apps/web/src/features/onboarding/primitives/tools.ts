@@ -27,7 +27,12 @@ export function orderOnboardingTools<T extends { slug: string }>(
 }
 
 /** What this deployment can connect at all (`GET /connectors/availability`). */
-export type ToolAvailability = { apps: boolean; github: boolean };
+/** What the deployment can connect: see `ServerAvailability`. */
+export type ToolAvailability = {
+  apps: boolean;
+  github: boolean;
+  directApps: readonly string[];
+};
 
 /**
  * Whether a tile is offered. GitHub follows the account link, every other
@@ -46,7 +51,7 @@ export function onboardingToolOffer(
 ): ToolOffer {
   if (availability.t === 'loading') return 'checking';
   if (availability.t === 'error') return 'comingSoon';
-  const can =
-    slug === 'github' ? availability.value.github : availability.value.apps;
+  const { apps, github, directApps } = availability.value;
+  const can = slug === 'github' ? github : apps || directApps.includes(slug);
   return can ? 'offered' : 'comingSoon';
 }

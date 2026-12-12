@@ -19,12 +19,12 @@ const motion = (reduce: boolean) =>
       }) as unknown as MediaQueryList
   );
 
-it('names Q. under the swirl, close, with no buttons of its own', () => {
+it('names iQ under the swirl, close, with no buttons of its own', () => {
   motion(false);
   const view = render(() => <QHero />);
-  expect(screen.getByRole('img', { name: 'Q.' }).textContent).toBe('Q.');
+  expect(screen.getByRole('img', { name: 'iQ' }).textContent).toBe('iQ');
   expect(view.container.querySelectorAll('button').length).toBe(0);
-  const word = view.container.querySelector('[data-quewd-wordmark="Q"]');
+  const word = view.container.querySelector('[data-quewd-wordmark="iQ"]');
   expect(word?.getAttribute('class')).toContain('mt-1');
 });
 
@@ -53,4 +53,13 @@ it('holds the swirl still under reduced motion', async () => {
   const spin = view.container.querySelector<HTMLElement>('[data-q-swirl-spin]');
   await new Promise((resolve) => setTimeout(resolve, 120));
   expect(spin?.style.transform ?? '').toBe('');
+});
+
+it('puts iQ itself where the swirl and word were, keeping the wash', () => {
+  motion(false);
+  const view = render(() => <QHero mark={<span data-mark>iQ</span>} />);
+  expect(view.container.querySelector('[data-q-swirl]')).toBeNull();
+  expect(view.container.querySelector('[data-quewd-wordmark]')).toBeNull();
+  expect(view.container.querySelector('[data-mark]')).not.toBeNull();
+  expect(view.container.querySelector('[data-q-wash]')).not.toBeNull();
 });
