@@ -721,9 +721,9 @@ impl FakeProvider {
         let mut upsert = echo_upsert(&target.owner_id);
         if target.provider == CalendarProvider::Outlook {
             upsert.source = match upsert.source {
-                CalendarEventSource::Google(source) | CalendarEventSource::Outlook(source) => {
-                    CalendarEventSource::Outlook(source)
-                }
+                CalendarEventSource::Google(source)
+                | CalendarEventSource::Outlook(source)
+                | CalendarEventSource::Icloud(source) => CalendarEventSource::Outlook(source),
             };
         }
         upsert.source.details_mut().email_link_id = target.email_link_id;

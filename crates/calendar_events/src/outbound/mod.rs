@@ -12,6 +12,9 @@ pub mod gateway_refresh;
 /// Google Calendar API adapter.
 #[cfg(feature = "google")]
 pub mod google;
+/// iCloud Calendar over CalDAV.
+#[cfg(feature = "icloud")]
+pub mod icloud;
 /// Notification-service calendar reminder notifier.
 #[cfg(feature = "notify")]
 pub mod notification_notifier;

@@ -1276,6 +1276,8 @@ pub enum CalendarEventSource {
     Google(ProviderEventSource),
     /// Event fetched from Microsoft Outlook Calendar.
     Outlook(ProviderEventSource),
+    /// Event read from iCloud Calendar over CalDAV.
+    Icloud(ProviderEventSource),
 }
 
 impl CalendarEventSource {
@@ -1284,18 +1286,19 @@ impl CalendarEventSource {
         match self {
             Self::Google(_) => "google",
             Self::Outlook(_) => "outlook",
+            Self::Icloud(_) => "icloud",
         }
     }
     /// Provider identity and raw source facts, independent of its transport.
     pub fn details(&self) -> &ProviderEventSource {
         match self {
-            Self::Google(source) | Self::Outlook(source) => source,
+            Self::Google(source) | Self::Outlook(source) | Self::Icloud(source) => source,
         }
     }
     /// Mutable source facts used when constructing a normalized projection.
     pub fn details_mut(&mut self) -> &mut ProviderEventSource {
         match self {
-            Self::Google(source) | Self::Outlook(source) => source,
+            Self::Google(source) | Self::Outlook(source) | Self::Icloud(source) => source,
         }
     }
 }
@@ -1310,6 +1313,9 @@ pub enum CalendarProvider {
     Google,
     /// Microsoft Graph calendar attached to an Outlook grant.
     Outlook,
+    /// iCloud Calendar over CalDAV, with the app-specific password of an
+    /// iCloud Mail inbox. Read-only in Quewd for now.
+    Icloud,
 }
 impl CalendarProvider {
     /// Parse the owning email domain's stored provider discriminator.
@@ -1317,6 +1323,7 @@ impl CalendarProvider {
         match value {
             "GMAIL" => Some(Self::Google),
             "OUTLOOK" => Some(Self::Outlook),
+            "ICLOUD" => Some(Self::Icloud),
             _ => None,
         }
     }
@@ -1325,6 +1332,7 @@ impl CalendarProvider {
         match self {
             Self::Google => "GMAIL",
             Self::Outlook => "OUTLOOK",
+            Self::Icloud => "ICLOUD",
         }
     }
 }

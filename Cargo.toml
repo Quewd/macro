@@ -77,6 +77,7 @@ members = [
   "crates/cowlike",
   "crates/crm",
   "crates/cursor_api_key",
+  "crates/icloud_calendar",
   "crates/icloud_mail",
   "crates/cursor_cloud_agents",
   "crates/jev",
@@ -447,7 +448,9 @@ miniz_oxide = { version = "0.8", features = ["with-alloc"] }
 zlib-rs = { version = "0.6.3", default-features = false, features = ["rust-allocator"] }
 mockall = "0.13"
 nutype = { version = "0.8.0", features = ["serde", "derive_unchecked"] }
+ical = { version = "0.11", default-features = false, features = ["ical"] }
 nom = "8"
+quick-xml = "0.41"
 openssl-sys = "0.9"
 opus-pure = "0.2.1"
 opentelemetry = { version = "0.31.0", default-features = false }
