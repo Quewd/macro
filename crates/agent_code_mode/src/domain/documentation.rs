@@ -360,7 +360,12 @@ impl SelectedDocumentation {
     }
 }
 
-/// Load the entities a request needs, ranked by Jev, at most four: their
+/// The routed prompt's cap on SDK documentation, the attached skill aside:
+/// room for the routines, tasks and channels guides together, as a request
+/// like "when a task is done, post it in #sales" needs, with some to spare.
+pub(crate) const ROUTED_DOCUMENTATION_BYTES: usize = 50 * 1024;
+
+/// Load the entities a request needs, ranked by Jev, at most four, within [`ROUTED_DOCUMENTATION_BYTES`]: their
 /// indexes, and with [`Guidance::Selected`] their guidance too, each guide
 /// followed by its attached skill. Failures retain the compact catalog. The
 /// byte cap bounds prompt growth and leaves out an attached skill; it is not
@@ -405,7 +410,7 @@ pub async fn select_documentation(
             Some(guide) => format!("\n{index}\n{guide}\n"),
             None => format!("\n{index}"),
         };
-        if counted + section.len() <= 48 * 1024 {
+        if counted + section.len() <= ROUTED_DOCUMENTATION_BYTES {
             counted += section.len();
             if let (Some(_), Some(skill)) = (guide, attached_skill(&doc.name, GuideHost::Code)) {
                 section.push_str(&format!("\n{skill}\n"));

@@ -74,7 +74,7 @@ async fn one_bounded_request_expands_only_selected_entities() {
     assert!(result.contains("\n## documents\n"));
     assert!(!result.contains("\n## email\n"));
     assert!(result.contains("email:"));
-    assert!(result.len() <= 48 * 1024);
+    assert!(result.len() <= ROUTED_DOCUMENTATION_BYTES);
     let requests = classifier.requests.lock().unwrap();
     for request in requests.iter() {
         assert_eq!(request.input["userRequest"].as_str().unwrap().len(), 8000);
@@ -321,7 +321,7 @@ async fn routed_turns_bring_each_selected_entitys_guidance_with_its_index() {
     assert!(result.contains("\n## databases\n"));
     assert!(result.contains(entity_guide("databases").unwrap()));
     assert!(!result.contains(entity_guide("crm").unwrap()));
-    assert!(result.len() <= 48 * 1024);
+    assert!(result.len() <= ROUTED_DOCUMENTATION_BYTES);
 }
 
 #[test]
@@ -520,9 +520,9 @@ async fn the_attached_skill_leaves_byte_budgets_to_the_entities() {
         .count();
     assert_eq!(loaded, 3, "only {loaded} entities fit beside the skill");
     let without_skill = routed.replacen(&format!("\n{skill}\n"), "", 1);
-    assert!(without_skill.len() <= 48 * 1024 + "</macro_sdk>\n".len());
+    assert!(without_skill.len() <= ROUTED_DOCUMENTATION_BYTES + "</macro_sdk>\n".len());
     assert!(
-        without_skill.len() + skill.len() > 48 * 1024,
+        without_skill.len() + skill.len() > ROUTED_DOCUMENTATION_BYTES,
         "fixture no longer proves the skill is uncounted"
     );
     let classifier: Arc<dyn Cognition> = Arc::new(Classifier {

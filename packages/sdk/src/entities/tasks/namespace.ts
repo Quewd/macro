@@ -1,10 +1,12 @@
 import type { MacroClient } from '../../utils/client';
+import { rejectUnknownOptions } from '../../utils/options';
 import type { Initiative } from '../initiatives/initiative';
 import type { Project } from '../projects/project';
 import type { SearchOpts } from '../search/options';
 import type { Team } from '../teams/team';
 import type { User } from '../users/user';
-import { type SimilarTask, Task, type TaskSummary } from './task';
+import { WorkspaceNamespace } from '../workspace/namespace';
+import { type SimilarTask, Task, type TaskRow, type TaskSummary } from './task';
 
 /**
  * Tasks: one `create` call sets initiative, assignees and due date; one
@@ -88,6 +90,39 @@ export class TaskNamespace {
    */
   summaries(tasks: Task[]): Promise<TaskSummary[]> {
     return Task.summaries(this.client, tasks);
+  }
+
+  /**
+   * Your tasks with status, priority, due date and assignees, in one call; `open` skips done ones.
+   *
+   * @readonly
+   */
+  async list(
+    opts: { open?: boolean; maxItems?: number } = {},
+  ): Promise<TaskRow[]> {
+    rejectUnknownOptions('tasks.list', opts, { open: true, maxItems: true });
+    const rows: TaskRow[] = [];
+    for await (const item of new WorkspaceNamespace(this.client).list({
+      includeTypes: ['document'],
+      df: { l: { dst: 'task' } },
+      maxItems: opts.maxItems ?? 100,
+    })) {
+      if (item.type !== 'document' || item.snapshot.tag !== 'document')
+        continue;
+      const row = Task.row(
+        this.client,
+        item.id,
+        item.name,
+        item.snapshot.data.properties ?? [],
+      );
+      if (
+        opts.open &&
+        (row.status === 'completed' || row.status === 'canceled')
+      )
+        continue;
+      rows.push(row);
+    }
+    return rows;
   }
 
   /**

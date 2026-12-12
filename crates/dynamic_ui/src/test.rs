@@ -397,3 +397,16 @@ fn the_present_view_schema_is_pinned() {
         insta::assert_json_snapshot!(schema);
     });
 }
+
+/// A table the user asks for is written in the reply: no widget draws one, so
+/// the turn must not weigh a view against the table it was asked for.
+#[test]
+fn an_asked_for_table_is_a_markdown_table_in_the_reply() {
+    let schema: serde_json::Value =
+        serde_json::from_str(&present_view_schema()).expect("the schema is JSON");
+    let description = schema["description"].as_str().expect("a description");
+    assert!(
+        description.contains("When the user asks for a table, write it as a Markdown table in your reply and present no view"),
+        "{description}"
+    );
+}
