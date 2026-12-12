@@ -354,7 +354,7 @@ function HeroStage(props: {
       <Button
         variant="accent"
         finish="key"
-        class="stage-arrow"
+        class="stage-arrow absolute"
         keySize="round"
         data-side="previous"
         aria-label={t('explore.hero_previous')}
@@ -367,7 +367,7 @@ function HeroStage(props: {
       <Button
         variant="accent"
         finish="key"
-        class="stage-arrow"
+        class="stage-arrow absolute"
         keySize="round"
         data-side="next"
         aria-label={t('explore.hero_next')}

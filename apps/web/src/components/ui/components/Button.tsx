@@ -156,8 +156,9 @@ export type ButtonFinish =
   | 'island'
   | 'brand'
   | 'key'
-  | 'key-brand';
-export type ButtonKeySize = 'round' | 'icon' | 'sm' | 'xs';
+  | 'key-brand'
+  | 'key-white';
+export type ButtonKeySize = 'round' | 'icon' | 'sm' | 'xs' | 'lg';
 export type ButtonClassOptions = {
   variant?: ButtonVariant;
   /** Composed rows own their surface states without layering a second button face. */
@@ -165,6 +166,8 @@ export type ButtonClassOptions = {
   /** Outline is always flat; other framed variants adapt to desktop and touch. */
   finish?: ButtonFinish;
   size?: ButtonSize;
+  /** A key finish's size (index.css `.quewd-key-*`); the 40px label key when unset. */
+  keySize?: ButtonKeySize;
   fullWidth?: boolean;
   class?: string;
 };
@@ -175,6 +178,7 @@ function buttonFinishClasses(variant: ButtonVariant, finish?: ButtonFinish) {
   if (finish === 'key') return 'quewd-glass-blue quewd-key border-0';
   if (finish === 'key-brand')
     return 'quewd-glass-blue quewd-send-blue quewd-key quewd-key-brand border-0';
+  if (finish === 'key-white') return 'quewd-key quewd-key-white border-0';
   if (finish === 'flat' || variant === 'outline' || variant === 'value') {
     return 'shadow-none';
   }
@@ -208,6 +212,7 @@ export function buttonClasses(options: ButtonClassOptions = {}) {
     isBare && 'border-transparent bg-transparent shadow-none',
     !isBare && buttonFinishClasses(variant, finish),
     !isBare && finish === 'island' && islandFinishClasses(options.size),
+    !isBare && options.keySize && `quewd-key-${options.keySize}`,
     options.fullWidth && 'w-full',
     controlCorners(options.class)
   );
@@ -299,8 +304,6 @@ export type ButtonProps<T extends ValidComponent = 'button'> = PolymorphicProps<
     ButtonClassOptions & {
       /** Plain text or tooltip options; accessible naming stays in aria-label. */
       tooltip?: ButtonTooltip;
-      /** A `key` / `key-brand` finish's size (index.css `.quewd-key`); 40px label key when unset. */
-      keySize?: ButtonKeySize;
       loading?: boolean;
       children?: JSX.Element;
     }
@@ -366,7 +369,6 @@ export function Button<T extends ValidComponent = 'button'>(
         data-slot="button"
         data-size={size()}
         data-variant={variant()}
-        data-key-size={local.keySize}
         data-appearance={local.appearance ?? 'default'}
         disabled={unavailable()}
         {...tabIndexProps()}
@@ -374,6 +376,7 @@ export function Button<T extends ValidComponent = 'button'>(
         class={buttonClasses({
           appearance: local.appearance,
           finish: local.finish,
+          keySize: local.keySize,
           fullWidth: local.fullWidth,
           variant: variant(),
           size: size(),
