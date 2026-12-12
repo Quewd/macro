@@ -4,7 +4,7 @@ import { openExternalUrl } from '@core/util/url';
 import PlanetIcon from '@phosphor/planet.svg';
 import { useQuery } from '@tanstack/solid-query';
 import { EmptyStatePanel } from '@ui';
-import { For, Match, Suspense, Switch } from 'solid-js';
+import { For, Match, onMount, Suspense, Switch } from 'solid-js';
 import {
   ExploreAskBand,
   ExploreBand,
@@ -14,6 +14,7 @@ import {
   ExploreServices,
   ExploreTopRow,
 } from '../components/explore-sections';
+import { takeExploreReturn } from '../core/explore-access';
 import {
   type ExploreContent,
   groupViewAllHref,
@@ -28,12 +29,16 @@ import { exploreQueryOptions } from '../queries/explore-query';
  */
 export function ExploreView() {
   const query = useQuery(() => exploreQueryOptions());
+  // A visitor sent to Sign up from an item comes back to that item.
+  const returnTo = takeExploreReturn();
   return (
     <div class="@container h-full min-h-0 overflow-y-auto bg-panel">
       <Suspense fallback={<ExploreSkeleton />}>
         <Switch>
           <Match when={query.data}>
-            {(content) => <ExploreHome content={content()} />}
+            {(content) => (
+              <ExploreHome content={content()} returnTo={returnTo} />
+            )}
           </Match>
           <Match when={query.isPending}>
             <ExploreSkeleton />
@@ -66,9 +71,28 @@ export function ExploreView() {
   );
 }
 
-function ExploreHome(props: { content: ExploreContent }) {
+/** Scrolls to and focuses the item a visitor picked before signing up. */
+export function revealExploreItem(root: ParentNode, href: string): boolean {
+  const item = Array.from(
+    root.querySelectorAll<HTMLElement>('[data-explore-href]')
+  ).find((element) => element.dataset.exploreHref === href);
+  if (!item) return false;
+  item.scrollIntoView({ block: 'center' });
+  item.focus({ preventScroll: true });
+  return true;
+}
+
+function ExploreHome(props: {
+  content: ExploreContent;
+  returnTo?: string | null;
+}) {
+  let main!: HTMLElement;
+  onMount(() => {
+    if (props.returnTo) revealExploreItem(main, props.returnTo);
+  });
   return (
     <main
+      ref={main}
       class="mx-auto flex w-full max-w-[1600px] flex-col gap-12 px-4 py-5 touch:px-(--mobile-chrome-gutter) @3xl:px-6 @3xl:py-6"
       data-testid="explore-home"
     >

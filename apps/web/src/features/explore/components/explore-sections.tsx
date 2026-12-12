@@ -6,6 +6,7 @@ import CaretRightIcon from '@phosphor/caret-right.svg';
 import { Button } from '@ui/components/Button';
 import { cn } from '@ui/utils/classname';
 import { For, type JSXElement, Show } from 'solid-js';
+import { needsAccount } from '../core/explore-access';
 import {
   ASK_PROMPTS,
   type AskKey,
@@ -15,16 +16,21 @@ import {
   type ServiceTile,
   type TopRowTile,
 } from '../core/explore-model';
+import { useExploreAccess } from '../explore-access-context';
 import { LoopVideo } from './loop-video';
 
-/** Opens a live quewd.com page in a new tab, or the system browser in the app. */
-function LiveLink(props: {
+/**
+ * Opens a live quewd.com page in a new tab, or the system browser in the app.
+ * On the public landing, a page that needs an account opens Sign up instead.
+ */
+export function LiveLink(props: {
   href: string;
   class?: string;
   label?: string;
   testId?: string;
   children: JSXElement;
 }) {
+  const access = useExploreAccess();
   return (
     <a
       href={props.href}
@@ -33,7 +39,14 @@ function LiveLink(props: {
       class={props.class}
       aria-label={props.label}
       data-testid={props.testId}
+      data-explore-href={props.href}
       onClick={(event) => {
+        const requireAccount = access.requireAccount;
+        if (requireAccount && needsAccount(props.href)) {
+          event.preventDefault();
+          requireAccount(props.href);
+          return;
+        }
         if (
           event.metaKey ||
           event.ctrlKey ||
