@@ -23,6 +23,15 @@ use model::authentication::login::{
     response::{PasswordlessStartedResponse, SsoRequiredResponse},
 };
 
+#[cfg(test)]
+mod test;
+
+/// Whether a code sign-in may return to `redirect_uri`: the same addresses a
+/// provider sign-in may return to (see `sso::is_allowed_original_url`).
+pub(super) fn allowed_redirect_uri(redirect_uri: &str) -> bool {
+    url::Url::parse(redirect_uri).is_ok_and(|url| super::sso::is_allowed_original_url(&url))
+}
+
 /// Initiates a passwordless login
 #[utoipa::path(
         post,
@@ -48,6 +57,14 @@ pub async fn handler(
     if !email_validator::is_valid_email(&req.email) {
         tracing::error!(email=%req.email, "invalid email");
         return Err((StatusCode::BAD_REQUEST, "invalid email").into_response());
+    }
+
+    if !allowed_redirect_uri(&req.redirect_uri) {
+        tracing::error!(
+            auth_handoff_failure = "redirect_uri_rejected",
+            "passwordless redirect_uri is not allowed"
+        );
+        return Err((StatusCode::BAD_REQUEST, "redirect_uri is not allowed").into_response());
     }
 
     let lowercase_email = req.email.to_lowercase();

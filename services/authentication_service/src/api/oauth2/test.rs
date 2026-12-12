@@ -6,9 +6,9 @@ fn callback_original_url_allows_trusted_destinations() {
         "macro://login",
         "tauri://localhost/app/login",
         "http://localhost/app/login",
-        "https://dev.macro.com/app/login",
-        "https://macro.com/app/login",
-        "https://www.macro.com/app/inbox-link-callback",
+        "https://quewd.com/app/login",
+        "https://www.quewd.com/app/inbox-link-callback",
+        "https://v2.quewd.com/app/inbox-link-callback",
     ] {
         assert!(
             validate_original_url(Some(original_url)).is_ok(),
@@ -25,6 +25,9 @@ fn callback_original_url_rejects_untrusted_destinations() {
         "https://www.macro.com.example.com/phish",
         "http://macro.com/phish",
         "http://www.macro.com/phish",
+        "https://macro.com/app/login",
+        "https://quewd.com.example.com/phish",
+        "http://quewd.com/phish",
         "javascript:alert('redirected')",
     ] {
         assert!(
@@ -39,7 +42,7 @@ fn callback_original_url_rejects_untrusted_destinations() {
 
 #[test]
 fn callback_original_url_validates_decoded_destination() {
-    let trusted_url = urlencoding::encode("https://www.macro.com/app/inbox-link-callback");
+    let trusted_url = urlencoding::encode("https://www.quewd.com/app/inbox-link-callback");
     assert!(validate_original_url(Some(&trusted_url)).is_ok());
 
     let encoded_url = urlencoding::encode("https://evil.example.com/phish");
@@ -77,7 +80,7 @@ fn link_state(provider: LinkProvider, exp: i64) -> AccountLinkState {
         identity_provider_id: "idp-for-linking".into(),
         link_id: Uuid::parse_str("0192b8a0-6a2e-7c3e-9b1f-4d5e6f708192").unwrap(),
         fusion_user_id: Uuid::parse_str("8c06ab3e-693c-45a7-8f92-1b5a5bf876ac").unwrap(),
-        original_url: Some("https://macro.com/app/inbox-link-callback".into()),
+        original_url: Some("https://quewd.com/app/inbox-link-callback".into()),
         exp,
     }
 }

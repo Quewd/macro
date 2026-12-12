@@ -238,6 +238,9 @@ async fn run_server() -> anyhow::Result<()> {
         .value()
         .unwrap_or(config.fusionauth_base_url.as_ref())
         .to_owned();
+    // Where a provider sign-in sends the browser; providers behind an address
+    // visitors cannot reach are not offered (see `SignInProviders`).
+    let sign_in_url = fusionauth_public_url.clone();
     let auth_client = fusionauth::FusionAuthClient::new(
         fusionauth_api_key,
         config.fusionauth_client_id.to_string().clone(),
@@ -1162,7 +1165,8 @@ async fn run_server() -> anyhow::Result<()> {
             rate_limit_service: rate_limit,
             event_broker: macro_event_broker.clone(),
             calendar_scope_enabled: config.calendar_scope_enabled,
-            sign_in_providers: crate::api::context::SignInProviders::from_client_ids(
+            sign_in_providers: crate::api::context::SignInProviders::new(
+                &sign_in_url,
                 Some(&config.google_client_id.to_string()),
                 config.microsoft_client_id.value(),
             ),
