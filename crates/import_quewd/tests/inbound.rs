@@ -192,4 +192,7 @@ async fn without_r2_share_links_fall_back_to_quewd() {
     share(&db, "tok-fallback", &["shared-fallback"], false).await;
     assert_eq!(get(&router, "/quewd/share/tok-fallback", None).await.0, StatusCode::BAD_GATEWAY);
     assert_eq!(get(&router, "/quewd/share/no-such-token", None).await.0, StatusCode::NOT_FOUND);
+    // The importer is not connected: as before, the link reads as moved (404).
+    let (router, _) = app(false, false).await;
+    assert_eq!(get(&router, "/quewd/share/tok-fallback", None).await.0, StatusCode::NOT_FOUND);
 }
