@@ -1096,3 +1096,18 @@ async fn a_tool_that_uses_nobodys_access_still_asks_the_gate() {
     assert_eq!(*gate.asked.lock().unwrap(), ["WebFetch", "WebSearch"]);
     assert_eq!(*inner.0.lock().unwrap(), [("WebSearch".to_owned(), search)]);
 }
+
+/// The first turn declares only the internal tools a reply may need at once:
+/// code mode and its discovery. The review tools (about 36 KB of schema) act
+/// on a review a program already made, so the model loads them by name.
+#[test]
+fn the_first_turn_declares_only_the_core_internal_tools() {
+    assert_eq!(
+        EAGER_INTERNAL_MCP_TOOLS,
+        &[
+            "mcp__macro_internal__ExecuteCode",
+            "mcp__macro_internal__DescribeCodeTools",
+            "mcp__macro_internal__ReadCodeDocs",
+        ]
+    );
+}
