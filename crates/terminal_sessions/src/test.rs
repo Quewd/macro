@@ -309,3 +309,41 @@ fn a_replaced_transcript_says_it_starts_again() {
     assert!(again.reset, "an offset past the end restarts from the top");
     assert_eq!(again.items.len(), first.items.len());
 }
+
+#[test]
+fn archived_codex_threads_are_listed_and_readable() {
+    let home = home();
+    let archived = home.path().join(".codex/archived_sessions");
+    std::fs::create_dir_all(&archived).unwrap();
+    let id = "01a25baf-8e4e-72d0-8684-614cba217116";
+    std::fs::write(
+        archived.join(format!("rollout-2026-11-01T09-00-00-{id}.jsonl")),
+        codex_transcript(),
+    )
+    .unwrap();
+    let sessions = discover(home.path(), SystemTime::now());
+    assert!(
+        sessions.iter().any(|s| s.source == Source::Codex && s.id == id),
+        "{sessions:?}"
+    );
+    assert!(find(home.path(), Source::Codex, id, SystemTime::now()).is_some());
+}
+
+#[test]
+fn grok_sessions_are_listed_beside_claude_and_codex() {
+    let home = home();
+    let dir = home
+        .path()
+        .join(grok::SESSIONS_DIR)
+        .join("76370934-d6e9-4df1-b579-be673f68449f");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join("meta.json"),
+        r#"{"sessionId":"76370934-d6e9-4df1-b579-be673f68449f","updatedAtMs":1,"title":"Swarm","workspacePaths":["/w/q"]}"#,
+    )
+    .unwrap();
+    let sessions = discover(home.path(), SystemTime::now());
+    assert!(sessions.iter().any(|s| s.source == Source::Grok && s.title == "Swarm"));
+    assert!(find(home.path(), Source::Grok, "76370934-d6e9-4df1-b579-be673f68449f", SystemTime::now()).is_some());
+    assert!(find(home.path(), Source::Grok, "../x", SystemTime::now()).is_none());
+}

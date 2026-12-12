@@ -1,4 +1,4 @@
-//! Claude Code and Codex sessions on this machine, read-only.
+//! Claude Code, Codex and Grok sessions on this machine, read-only.
 //!
 //! Lists the sessions Claude Code (`~/.claude/projects/<project>/<id>.jsonl`)
 //! and Codex (`~/.codex/sessions/**/rollout-*.jsonl`) record, wherever they
@@ -22,6 +22,7 @@ use serde::Serialize;
 pub mod alive;
 pub mod auth;
 pub mod computer;
+pub mod grok;
 pub mod hermes;
 pub mod http;
 pub mod sends;
@@ -49,6 +50,8 @@ pub enum Source {
     ClaudeCode,
     /// Codex.
     Codex,
+    /// Grok's desktop agent.
+    Grok,
 }
 
 impl Source {
@@ -57,6 +60,7 @@ impl Source {
         match text {
             "claude-code" => Some(Self::ClaudeCode),
             "codex" => Some(Self::Codex),
+            "grok" => Some(Self::Grok),
             _ => None,
         }
     }
@@ -157,6 +161,7 @@ pub fn discover(home: &Path, now: SystemTime) -> Vec<SessionSummary> {
             sessions.push(summary);
         }
     }
+    sessions.extend(grok::sessions(home, now));
     let listed: HashSet<&Path> = sessions.iter().map(|s| s.path.as_path()).collect();
     if let Ok(mut cache) = SUMMARIES.lock() {
         cache.retain(|path, _| listed.contains(path.as_path()));
@@ -183,6 +188,11 @@ pub fn find(home: &Path, source: Source, id: &str, now: SystemTime) -> Option<Se
     let files = match source {
         Source::ClaudeCode => claude_files(home),
         Source::Codex => codex_files(home),
+        Source::Grok => {
+            return grok::sessions(home, now)
+                .into_iter()
+                .find(|session| session.id == id);
+        }
     };
     files
         .into_iter()
@@ -192,6 +202,9 @@ pub fn find(home: &Path, source: Source, id: &str, now: SystemTime) -> Option<Se
 
 /// Reads the transcript from `offset`, up to its last complete line.
 pub fn read_page(session: &SessionSummary, offset: u64) -> Result<Page, ReadError> {
+    if session.source == Source::Grok {
+        return grok::read_page(session, offset);
+    }
     let mut file = File::open(&session.path).map_err(|error| match error.kind() {
         std::io::ErrorKind::NotFound => ReadError::NotFound,
         _ => ReadError::Io(error),
@@ -210,6 +223,7 @@ pub fn read_page(session: &SessionSummary, offset: u64) -> Result<Page, ReadErro
     let items = match session.source {
         Source::ClaudeCode => claude_items(&text),
         Source::Codex => codex_items(&text),
+        Source::Grok => Vec::new(),
     };
     Ok(Page {
         items,
@@ -262,7 +276,7 @@ fn codex_names(home: &Path) -> std::collections::HashMap<String, String> {
     names
 }
 
-fn is_session_id(id: &str) -> bool {
+pub(crate) fn is_session_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 64 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
 }
 
@@ -287,7 +301,11 @@ fn claude_files(home: &Path) -> Vec<PathBuf> {
 
 fn codex_files(home: &Path) -> Vec<PathBuf> {
     let mut files = Vec::new();
-    let mut dirs = vec![home.join(".codex/sessions")];
+    // Archived threads keep their rollouts in a flat folder of their own.
+    let mut dirs = vec![
+        home.join(".codex/sessions"),
+        home.join(".codex/archived_sessions"),
+    ];
     while let Some(dir) = dirs.pop() {
         let Ok(entries) = std::fs::read_dir(&dir) else {
             continue;
@@ -319,6 +337,7 @@ fn file_id(source: Source, path: &Path) -> Option<String> {
     let stem = path.file_stem()?.to_str()?;
     match source {
         Source::ClaudeCode => Some(stem.to_owned()),
+        Source::Grok => None,
         Source::Codex => {
             // A uuid is the last five dash-separated groups.
             let parts: Vec<&str> = stem.rsplitn(6, '-').collect();
@@ -368,6 +387,7 @@ fn read_summary(
     let info = match source {
         Source::ClaudeCode => claude_info(&head, &tail),
         Source::Codex => codex_info(&head, &tail),
+        Source::Grok => None,
     }?;
     let project = Path::new(&info.cwd)
         .file_name()
@@ -769,7 +789,7 @@ fn first_line(text: &str) -> String {
 
 /// Trims, masks secrets (a transcript quotes tool output, which can hold
 /// tokens) and shortens to `limit` characters.
-fn clip(text: &str, limit: usize) -> String {
+pub(crate) fn clip(text: &str, limit: usize) -> String {
     let masked = secret_masking::Masker::default()
         .mask(text.trim())
         .text
