@@ -13,6 +13,10 @@ pub const MAX_CWD_LEN: usize = 1024;
 pub const MAX_STARTED_IN_LEN: usize = 32;
 /// Most sessions one computer may mirror at once.
 pub const MAX_SESSIONS: usize = 5000;
+/// Most computers one person may mirror from.
+pub const MAX_COMPUTERS: u32 = 10;
+/// A computer that has not sent its list for this many days drops out.
+pub const STALE_AFTER_DAYS: u32 = 30;
 
 /// The agent a session belongs to.
 #[derive(
@@ -144,6 +148,9 @@ pub enum MirrorError {
     /// More sessions than one computer may mirror.
     #[error("at most {MAX_SESSIONS} sessions per computer")]
     TooMany,
+    /// Another computer would pass the per-person cap.
+    #[error("at most {MAX_COMPUTERS} computers")]
+    TooManyComputers,
     /// Storage failed.
     #[error("internal error")]
     Internal(rootcause::Report),

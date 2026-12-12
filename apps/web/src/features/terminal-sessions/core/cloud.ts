@@ -98,3 +98,41 @@ export function computerName(store: Store): string {
   }
   return name;
 }
+
+/**
+ * Sends the list to the cloud: one send at a time, a changed list at most
+ * every 30 s, and after a failed send the same wait before the next try.
+ */
+export function createCloudSender(
+  replace: (sessions: TerminalSession[]) => Promise<boolean>,
+  now: () => number = Date.now
+) {
+  const last = { sent: undefined as string | undefined, at: 0 };
+  let busy = false;
+  return async (sessions: TerminalSession[]) => {
+    if (busy) return;
+    const signature = JSON.stringify(toCloud(sessions));
+    if (!pushDue(last, signature, now())) return;
+    busy = true;
+    try {
+      const ok = await replace(sessions);
+      last.at = now();
+      // A failure keeps the old signature, so the retry waits the gap.
+      if (ok) last.sent = signature;
+      else last.sent ??= '';
+    } finally {
+      busy = false;
+    }
+  };
+}
+
+/** Saves the offline copy, skipping the write when nothing changed. */
+export function createCacheWriter(store: Store) {
+  let saved: string | undefined;
+  return (sessions: TerminalSession[]) => {
+    const next = JSON.stringify(sessions);
+    if (next === saved) return;
+    saved = next;
+    writeCache(store, sessions);
+  };
+}

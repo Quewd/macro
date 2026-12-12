@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { TerminalSession } from './bridge';
 import {
   type CloudSession,
+  createCacheWriter,
+  createCloudSender,
   fromCloud,
   pickSessions,
   pushDue,
@@ -94,5 +96,49 @@ describe('cloud session list', () => {
     expect(pushDue({ sent: 'a', at: 1000 }, 'b', 6000)).toBe(false);
     expect(pushDue({ sent: 'a', at: 1000 }, 'b', 31_000)).toBe(true);
     expect(pushDue({ sent: 'a', at: 0 }, 'a', 5 * 60_000)).toBe(true);
+  });
+});
+
+describe('sending the list', () => {
+  it('sends one list at a time and waits after a failure before trying again', async () => {
+    let now = 0;
+    const calls: string[] = [];
+    let release: (ok: boolean) => void = () => {};
+    const send = createCloudSender(
+      (sessions) =>
+        new Promise<boolean>((resolve) => {
+          calls.push(sessions[0]?.title ?? '');
+          release = resolve;
+        }),
+      () => now
+    );
+    const first = send([mac]);
+    await send([{ ...mac, title: 'while busy' }]);
+    expect(calls).toEqual(['Blue header']);
+    release(false);
+    await first;
+
+    now = 5000;
+    await send([{ ...mac, title: 'right after failing' }]);
+    expect(calls).toHaveLength(1);
+
+    now = 31_000;
+    const retry = send([mac]);
+    release(true);
+    await retry;
+    expect(calls).toHaveLength(2);
+  });
+
+  it('saves the offline copy only when the list changed', () => {
+    const writes: string[] = [];
+    const store = {
+      getItem: () => null,
+      setItem: (_key: string, value: string) => void writes.push(value),
+    };
+    const save = createCacheWriter(store);
+    save([mac]);
+    save([mac]);
+    save([{ ...mac, title: 'renamed' }]);
+    expect(writes).toHaveLength(2);
   });
 });

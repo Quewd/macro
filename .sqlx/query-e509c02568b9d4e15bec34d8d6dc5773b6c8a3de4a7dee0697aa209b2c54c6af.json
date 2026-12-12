@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(DISTINCT computer) AS \"count!\" FROM terminal_session_mirror WHERE user_id = $1 AND computer <> $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e509c02568b9d4e15bec34d8d6dc5773b6c8a3de4a7dee0697aa209b2c54c6af"
+}
