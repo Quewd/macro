@@ -9,7 +9,7 @@ import CaretRightIcon from '@phosphor/caret-right.svg';
 import StarIcon from '@phosphor-fill/star-fill.svg';
 import { Button } from '@ui/components/Button';
 import { For, type JSXElement, Show } from 'solid-js';
-import { needsAccount } from '../core/explore-access';
+import { exploreItemKey, needsAccount } from '../core/explore-access';
 import type {
   OfferPoster,
   PortfolioTile,
@@ -38,6 +38,18 @@ export function LiveLink(props: {
   children: JSXElement;
 }) {
   const access = useExploreAccess();
+  /** Sends a signed-out visitor to Sign up for an item that needs an account. */
+  const gate = (event: MouseEvent & { currentTarget: HTMLAnchorElement }) => {
+    const requireAccount = access.requireAccount;
+    if (!requireAccount || !needsAccount(props.href)) return false;
+    const nth = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-explore-href]')
+    )
+      .filter((element) => element.dataset.exploreHref === props.href)
+      .indexOf(event.currentTarget);
+    requireAccount(exploreItemKey(props.href, Math.max(nth, 0)));
+    return true;
+  };
   return (
     <a
       href={props.href}
@@ -47,11 +59,13 @@ export function LiveLink(props: {
       aria-label={props.label}
       data-testid={props.testId}
       data-explore-href={props.href}
+      onAuxClick={(event) => {
+        // A middle click on an item that needs an account opens Sign up too.
+        if (event.button === 1 && gate(event)) event.preventDefault();
+      }}
       onClick={(event) => {
-        const requireAccount = access.requireAccount;
-        if (requireAccount && needsAccount(props.href)) {
+        if (gate(event)) {
           event.preventDefault();
-          requireAccount(props.href);
           return;
         }
         if (

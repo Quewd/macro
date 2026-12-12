@@ -19,8 +19,8 @@ export function PublicExplorePage() {
   const navigate = useNavigate();
   // The root renders no route shell, so this page takes over from index.html's.
   onMount(dismissBootShell);
-  const requireAccount = (href: string) => {
-    parkExploreReturn(href);
+  const requireAccount = (itemKey: string) => {
+    parkExploreReturn(itemKey);
     navigate(SIGNUP_THEN_EXPLORE);
   };
   const focusPrompt = () =>

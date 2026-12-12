@@ -403,6 +403,52 @@ describe('BasePathComponent', () => {
     expect(mocks.confirmSessionExpired).not.toHaveBeenCalled();
   });
 
+  it('sends a signed-out web visitor with a referral link to welcome', async () => {
+    mocks.hasLoginCookie = false;
+    window.history.replaceState({}, '', '/app/?referral_code=x');
+    mocks.fetchUserInfo.mockResolvedValue({ authenticated: false });
+
+    const container = renderRoute();
+
+    await vi.waitFor(() => {
+      expect(mocks.navigate).toHaveBeenCalledWith('/welcome?referral_code=x', {
+        replace: true,
+      });
+    });
+    expect(
+      container.querySelector('[data-testid="public-explore"]')
+    ).toBeNull();
+  });
+
+  it('keeps a signed-out web visitor from an ad on the public landing', async () => {
+    mocks.hasLoginCookie = false;
+    window.history.replaceState({}, '', '/app/?utm_source=x');
+    mocks.fetchUserInfo.mockResolvedValue({ authenticated: false });
+
+    const container = renderRoute();
+
+    await vi.waitFor(() => {
+      expect(
+        container.querySelector('[data-testid="public-explore"]')
+      ).not.toBeNull();
+    });
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
+
+  it('waits for a just-signed-in session instead of flashing the landing', async () => {
+    // The signed-out answer from before sign-in is still cached while the
+    // refetch that sees the new session is in flight.
+    queryClient.setQueryData(['auth', 'userInfo'], { authenticated: false });
+    mocks.fetchUserInfo.mockReturnValue(new Promise(() => {}));
+
+    const container = renderRoute();
+    await flush();
+
+    expect(
+      container.querySelector('[data-testid="public-explore"]')
+    ).toBeNull();
+  });
+
   it('keeps a signed-in user out of the public landing', async () => {
     mocks.fetchUserInfo.mockResolvedValue({
       authenticated: true,

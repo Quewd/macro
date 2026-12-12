@@ -26,7 +26,7 @@ vi.mock('./explore-home', async () => {
   };
 });
 
-import { takeExploreReturn } from '../core/explore-access';
+import { exploreItemKey, takeExploreReturn } from '../core/explore-access';
 import { PublicExplorePage } from './public-explore';
 
 afterEach(() => {
@@ -72,6 +72,8 @@ describe('PublicExplorePage', () => {
       .click();
     expect(mocks.navigate).toHaveBeenCalledWith('/signup?next=%2Fexplore');
     expect(mocks.openExternalUrl).not.toHaveBeenCalled();
-    expect(takeExploreReturn()).toBe('https://quewd.com/studio');
+    expect(takeExploreReturn()).toBe(
+      exploreItemKey('https://quewd.com/studio', 0)
+    );
   });
 });

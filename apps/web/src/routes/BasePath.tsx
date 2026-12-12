@@ -31,6 +31,7 @@ import {
   Suspense,
   Switch,
 } from 'solid-js';
+import { goesToWelcome } from './public-landing';
 
 /** Explore loads only for a signed-out web visitor, off the startup path. */
 const PublicExplorePage = lazy(async () => ({
@@ -183,14 +184,16 @@ export function BasePathComponent() {
           (a definitive UNAUTHORIZED is handled above). Keep the local session
           and wait for a retry instead of bouncing to login. */}
       <Match when={hasLoginCookie() && userInfoQuery.isError}>{null}</Match>
+      {/* A session that just signed in may still read the signed-out answer
+          from before: wait for the refetch rather than flash the landing. */}
+      <Match when={hasLoginCookie() && userInfoQuery.isFetching}>{null}</Match>
       {/* quewd.com's front door: a signed-out web visitor lands on Explore.
-          Invite and referral links (any query) keep the welcome page, and the
-          desktop and phone apps keep their own sign-in screens. */}
+          Invite and referral links keep the welcome page, and the desktop and
+          phone apps keep their own sign-in screens. */}
       <Match
         when={
-          !userInfoQuery.isLoading &&
           !userInfoQuery.data?.authenticated &&
-          queryString() === '' &&
+          !goesToWelcome(queryString()) &&
           !isDesktopPlatform() &&
           !isNativeMobilePlatform()
         }

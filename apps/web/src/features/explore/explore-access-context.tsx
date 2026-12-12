@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'solid-js';
+import type { exploreItemKey } from './core/explore-access';
 
 /**
  * How Explore treats links that need an account. Inside the app the visitor is
@@ -6,7 +7,8 @@ import { createContext, useContext } from 'solid-js';
  * which sends a signed-out visitor to Sign up instead.
  */
 export interface ExploreAccess {
-  requireAccount?: (href: string) => void;
+  /** Takes the item's key ({@link exploreItemKey}). */
+  requireAccount?: (itemKey: string) => void;
 }
 
 const ExploreAccessContext = createContext<ExploreAccess>({});

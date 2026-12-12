@@ -18,7 +18,12 @@ import {
   ExploreStudio,
   ExploreTalentBand,
 } from '../components/explore-sections';
-import { needsAccount, takeExploreReturn } from '../core/explore-access';
+import {
+  exploreItemKey,
+  needsAccount,
+  parseExploreItemKey,
+  takeExploreReturn,
+} from '../core/explore-access';
 import { useExploreAccess } from '../explore-access-context';
 import '../explore.css';
 import {
@@ -42,7 +47,7 @@ export function ExploreView() {
   /** A live quewd.com page; on the public landing, Sign up first when it needs an account. */
   const openLive = (href: string) => {
     if (access.requireAccount && needsAccount(href)) {
-      access.requireAccount(href);
+      access.requireAccount(exploreItemKey(href, 0));
       return;
     }
     openExternalUrl(href);
@@ -103,10 +108,14 @@ export function ExploreView() {
 }
 
 /** Scrolls to and focuses the item a visitor picked before signing up. */
-export function revealExploreItem(root: ParentNode, href: string): boolean {
+export function revealExploreItem(root: ParentNode, key: string): boolean {
+  const parsed = parseExploreItemKey(key);
+  if (!parsed) return false;
   const item = Array.from(
     root.querySelectorAll<HTMLElement>('[data-explore-href]')
-  ).find((element) => element.dataset.exploreHref === href);
+  ).filter((element) => element.dataset.exploreHref === parsed.href)[
+    parsed.nth
+  ];
   if (!item) return false;
   item.scrollIntoView({ block: 'center' });
   item.focus({ preventScroll: true });

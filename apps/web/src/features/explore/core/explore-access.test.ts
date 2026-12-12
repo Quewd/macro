@@ -3,8 +3,11 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  exploreItemKey,
   needsAccount,
   parkExploreReturn,
+  parseExploreItemKey,
+  RETURN_TTL_MS,
   takeExploreReturn,
 } from './explore-access';
 import { liveHref } from './explore-model';
@@ -40,9 +43,23 @@ describe('explore return', () => {
   beforeEach(() => sessionStorage.clear());
 
   it('hands back the parked item once', () => {
-    parkExploreReturn(liveHref('/studio'));
-    expect(takeExploreReturn()).toBe(liveHref('/studio'));
+    const key = exploreItemKey(liveHref('/studio'), 1);
+    parkExploreReturn(key);
+    expect(takeExploreReturn()).toBe(key);
     expect(takeExploreReturn()).toBeNull();
+  });
+
+  it('drops an item parked too long ago', () => {
+    parkExploreReturn(exploreItemKey(liveHref('/studio'), 0), 1000);
+    expect(takeExploreReturn(1000 + RETURN_TTL_MS + 1)).toBeNull();
+  });
+
+  it('packs and unpacks an item key', () => {
+    expect(parseExploreItemKey(exploreItemKey('https://a.b/c|d', 2))).toEqual({
+      href: 'https://a.b/c|d',
+      nth: 2,
+    });
+    expect(parseExploreItemKey('https://quewd.com/studio')).toBeNull();
   });
 
   it('is empty when nothing was parked', () => {
