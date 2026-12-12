@@ -86,6 +86,8 @@ const CHANNEL_TABS_WITH_THREADS: TabOption<ChannelsTab>[] = [
   { value: 'threads', label: 'Threads' },
 ];
 
+import { InboxFilterMenu } from './InboxFilterMenu';
+
 type ChannelRailSearch = {
   isOpen: Accessor<boolean>;
   query: Accessor<string>;
@@ -161,6 +163,7 @@ function ExpandedHeader(props: { search: ChannelRailSearch }) {
     <div class="flex shrink-0 flex-col">
       <ViewSidebar.Header
         searchLabel="Search conversations"
+        actions={<InboxFilterMenu />}
         searchOpen={props.search.isOpen()}
         onSearchOpenChange={(open) =>
           open ? props.search.open() : props.search.close()

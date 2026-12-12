@@ -426,23 +426,59 @@ export function portfolioGroupTiles(
       (item) => groupOf(item) === group && !without.includes(item.slug)
     )
   )
-    .flatMap((item) => {
-      const media = tileMedia(item);
-      return media
-        ? [
-            {
-              key: item.id,
-              slug: item.slug,
-              title: item.title,
-              client: item.client ?? '',
-              kind: kindOf(item),
-              media,
-              href: portfolioViewerHref(item.slug, group),
-            },
-          ]
-        : [];
-    })
+    .flatMap((item) => portfolioTile(item, group) ?? [])
     .slice(0, GROUP_TILE_COUNT[group]);
+}
+
+function portfolioTile(
+  item: PortfolioItem,
+  group: PortfolioGroup
+): PortfolioTile | null {
+  const media = tileMedia(item);
+  return (
+    media && {
+      key: item.id,
+      slug: item.slug,
+      title: item.title,
+      client: item.client ?? '',
+      kind: kindOf(item),
+      media,
+      href: portfolioViewerHref(item.slug, group),
+    }
+  );
+}
+
+/** The kinds the portfolio holds. */
+export function portfolioKinds(
+  portfolio: readonly PortfolioItem[]
+): ReadonlySet<string> {
+  return new Set(portfolio.map(kindOf));
+}
+
+/** Every video whose title, client or kind holds the text, of the chosen kinds. */
+export function searchPortfolio(
+  portfolio: readonly PortfolioItem[],
+  search: {
+    query: string;
+    kinds: readonly string[];
+    kindLabel: (kind: string) => string;
+  }
+): Record<PortfolioGroup, PortfolioTile[]> {
+  const query = search.query.trim().toLowerCase();
+  const found: Record<PortfolioGroup, PortfolioTile[]> = {
+    shorts: [],
+    content: [],
+  };
+  for (const item of portfolio) {
+    const kind = kindOf(item);
+    if (search.kinds.length > 0 && !search.kinds.includes(kind)) continue;
+    const text = [item.title, item.client ?? '', search.kindLabel(kind)];
+    if (!text.join(' ').toLowerCase().includes(query)) continue;
+    const group = groupOf(item) ?? 'shorts';
+    const tile = portfolioTile(item, group);
+    if (tile) found[group].push(tile);
+  }
+  return found;
 }
 
 export function groupViewAllHref(group: PortfolioGroup): string {

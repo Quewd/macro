@@ -117,6 +117,7 @@ export default {
 
   // Filters
   filter: 'Filter notifications',
+  search: 'Search notifications',
   filters: 'Notification filters',
   resetFilters: 'Reset filters',
   selectAll: 'Select all',

@@ -13,7 +13,7 @@ import { TasksCreateMenu } from './components/TasksCreateMenu';
 
 /** Task and project composers plus the shared tag editor, owned by this view. */
 export function TasksCreateAction(props: {
-  presentation: 'sidebar' | 'toolbar';
+  presentation: 'sidebar' | 'toolbar' | 'panel';
 }) {
   const layout = useSplitLayout();
   const team = useCurrentTeamQuery();

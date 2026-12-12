@@ -542,6 +542,17 @@
 		grid-template-columns: repeat(var(--studio-cols), minmax(0, 1fr));
 		gap: var(--studio-gap);
 	}
+	.explore-home .home-studio[data-results] {
+		display: grid;
+		gap: var(--studio-gap);
+		padding-top: 72px;
+	}
+	.explore-home .home-studio ul[data-wide] {
+		--studio-cols: 3;
+	}
+	.explore-home .home-studio ul[data-wide] li {
+		aspect-ratio: 16 / 9;
+	}
 	.explore-home .home-studio li {
 		aspect-ratio: 9 / 16;
 		border-radius: 12px;

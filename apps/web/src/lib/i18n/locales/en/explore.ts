@@ -171,6 +171,12 @@ export default {
   faq_feedback_a:
     'You can review drafts and leave feedback in Quewd. We’ll do everything we can to make sure the edits match your vision and brand and accurately represent you online. You can change anything you don’t like in the edit. We edit for conversions and watch time, so we’ll make recommendations on what will be best for the video’s performance.',
   more: 'Explore more',
+  filterVideos: 'Filter videos',
+  filterKind: 'Type',
+  searchVideos: 'Search Explore',
+  searchResults: 'Matching videos',
+  noMatches: 'No videos match.',
+  clearSearch: 'Clear',
   kind_ad: 'Ad',
   kind_ugc: 'UGC Ad',
   kind_vsl: 'VSL',

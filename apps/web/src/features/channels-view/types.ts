@@ -1,3 +1,5 @@
+import type { InboxFilter } from './core/inbox-filter';
+
 export type ChannelsTab = 'browse' | 'recents' | 'threads';
 
 /** The All tab's conversation lists, each its own paginated query. */
@@ -41,6 +43,8 @@ export type ChannelsViewState = {
   sectionPreferences: Partial<
     Record<ChannelSectionKey, ChannelSectionPreferences>
   >;
+  /** Which conversations the side panel's one-list inbox shows. */
+  inboxFilter: InboxFilter;
   /** Personal display order, independent of shared section membership. */
   sectionOrder: ChannelSectionKey[];
 };

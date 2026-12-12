@@ -19,14 +19,15 @@ import {
   splitProps,
   useContext,
 } from 'solid-js';
-import { Dynamic, Portal } from 'solid-js/web';
+import { Dynamic } from 'solid-js/web';
 import {
   QuewdFilterIcon,
   QuewdSearchIcon,
 } from '../app/sidebar-next/quewd-icons';
 import { useChosenDestination } from './chosen-destination';
 import { useListSearchKeys } from './list-search-keys';
-import { navigationPanel } from './navigation-panel';
+import { NavigationPanelActions } from './NavigationPanelSlots';
+import { useNavigationPanelSearch } from './navigation-panel';
 import { SearchBar } from './SearchBar';
 import { SidebarSection } from './SidebarSection';
 import { SidebarSectionHeader } from './SidebarSectionHeader';
@@ -145,7 +146,7 @@ function Header(
   const ListControls = () => (
     <>
       {local.actions}
-      <Show when={!isTouchDevice() && !local.actions && pageFilter?.()}>
+      <Show when={!isTouchDevice() && !('actions' in props) && pageFilter?.()}>
         {(open) => (
           <Control
             aria-label={t('viewMenus.filterList')}
@@ -161,18 +162,22 @@ function Header(
   // The window's panel has the title and search: only the list's controls
   // join them there.
   const PanelActions = () => (
-    <Show when={navigationPanel.actions()}>
-      {(mount) => (
-        <Portal
-          mount={mount()}
-          ref={(element) => {
-            element.className = 'flex items-center gap-1 empty:hidden';
-          }}
-        >
-          <ListControls />
-        </Portal>
-      )}
-    </Show>
+    <NavigationPanelActions>
+      <ListControls />
+    </NavigationPanelActions>
+  );
+  // The panel's search button opens this list's own field, and closes it
+  // again while it is empty.
+  useNavigationPanelSearch(
+    {
+      label: () => local.searchLabel ?? t('nav.search'),
+      open: () => {
+        const field = searchArea?.querySelector('input');
+        if (searchOpen() && field?.value === '') closeSearch();
+        else openSearch();
+      },
+    },
+    () => inPanel() && Boolean(local.search)
   );
   return (
     <Show

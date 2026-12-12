@@ -1,7 +1,7 @@
 import PlanetIcon from '@phosphor/planet.svg';
 import PlanetFillIcon from '@phosphor-fill/planet-fill.svg';
 import { cn } from '@ui';
-import type { JSX } from 'solid-js';
+import type { JSX, ParentProps } from 'solid-js';
 
 /**
  * The Quewd icon family, from quewd.com's video review pages
@@ -219,6 +219,13 @@ export const IQOutlineIcon = (props: IconProps) => (
       fill="currentColor"
     />
   </svg>
+);
+
+/** A panel row's name, set as the wordmarks beside it. */
+export const QuewdRowName = (props: ParentProps) => (
+  <span class="truncate text-[15px] font-bold tracking-[-0.054em] text-ink">
+    {props.children}
+  </span>
 );
 
 /**

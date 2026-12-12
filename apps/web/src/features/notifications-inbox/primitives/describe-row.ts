@@ -609,3 +609,16 @@ export function describeStackItem(
     at: new Date(notification.created_at),
   };
 }
+
+/** Whether what a row says, or whom it is from, holds the searched text. */
+export function inboxRowMatches(
+  row: NotificationInboxRow,
+  names: Names,
+  query: string
+) {
+  const card = describeInboxCard(row, names);
+  const line = describeInboxRow(row, names);
+  return join(card.who, card.what, card.body, line.action, line.subject)
+    .toLowerCase()
+    .includes(query.trim().toLowerCase());
+}

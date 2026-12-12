@@ -1,3 +1,11 @@
+import { ListFilterDropdown } from '@app/components/view-shell';
+import {
+  NavigationPanelActions,
+  NavigationPanelSearch,
+} from '@app/components/view-shell/NavigationPanelSlots';
+import { useNavigationPanelHost } from '@app/components/view-shell/navigation-panel';
+import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
+import { ViewCreateButton } from '@app/components/view-shell/ViewCreateButton';
 import { openAgentComposer } from '@app/features/agents-view/primitives/open-composer';
 import { VideoViewer } from '@app/features/public-site/components/video-viewer';
 import {
@@ -18,6 +26,7 @@ import { useQuery } from '@tanstack/solid-query';
 import { EmptyStatePanel } from '@ui';
 import { Button } from '@ui/components/Button';
 import {
+  createMemo,
   createSignal,
   For,
   Match,
@@ -26,6 +35,7 @@ import {
   Suspense,
   Switch,
 } from 'solid-js';
+import { createStore } from 'solid-js/store';
 import { ExploreFableBand } from '../components/claude-band';
 import { ExploreHero, heroAsset } from '../components/explore-hero';
 import {
@@ -34,8 +44,10 @@ import {
   ExploreFunnel,
   ExploreLogos,
   ExploreMore,
+  ExploreResults,
   ExploreReviews,
   ExploreStudio,
+  kindTag,
 } from '../components/explore-sections';
 import { ExploreOffers } from '../components/offer-posters';
 import { ExploreTalentBand } from '../components/talent-band';
@@ -56,11 +68,14 @@ import {
   groupViewAllHref,
   isSitePath,
   liveHref,
+  portfolioKinds,
   STUDIO_HREF,
+  searchPortfolio,
   type TileMedia,
   tileMedia,
 } from '../core/explore-model';
 import { clipKey, type HeroClip } from '../core/hero-catalog';
+import { KIND_TAGS } from '../core/home-content';
 import { exploreQueryOptions } from '../queries/explore-query';
 
 /** The composer's item key: after Sign up, Explore returns to the composer. */
@@ -159,61 +174,101 @@ export function ExploreView() {
     const manager = globalSplitManager();
     if (manager) openAgentComposer(manager, false, { draft: prompt });
   };
+  const hosted = useNavigationPanelHost();
+  const [search, setSearch] = createStore<{ query: string; kinds: string[] }>({
+    query: '',
+    kinds: [],
+  });
+  const searching = () =>
+    hosted() && (search.query.trim() !== '' || search.kinds.length > 0);
+  const clearSearch = () => setSearch({ query: '', kinds: [] });
+  const results = createMemo(() =>
+    searchPortfolio(portfolio(), {
+      query: search.query,
+      kinds: search.kinds,
+      kindLabel: kindTag,
+    })
+  );
   return (
     <ExploreVideoProvider
       value={{ open: openVideo, isOpen: () => video() !== null }}
     >
+      <Show when={hosted()}>
+        <ExplorePanelControls
+          portfolio={portfolio()}
+          query={search.query}
+          kinds={search.kinds}
+          onQueryChange={(query) => setSearch('query', query)}
+          onKindsChange={(kinds) => setSearch('kinds', kinds)}
+          focusResults={() => page.focus({ preventScroll: true })}
+          onNew={() => {
+            clearSearch();
+            page.scrollTo({ top: 0 });
+            page
+              .querySelector<HTMLElement>('[data-testid="explore-hero-prompt"]')
+              ?.focus();
+          }}
+        />
+      </Show>
       <div
         ref={page}
-        class="explore-page @container h-full min-h-0 overflow-y-auto"
+        tabindex="-1"
+        class="explore-page @container h-full min-h-0 overflow-y-auto outline-none"
         data-explore-scroll=""
       >
-        <ExploreHero
-          onGenerate={generate}
-          onRecreate={() => openLive(STUDIO_HREF)}
-          onOpen={openClip}
-          mediaOf={heroMedia}
-          onMore={() =>
-            page
-              .querySelector('[data-testid="explore-portfolio-shorts"]')
-              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          }
-        />
-        <Suspense fallback={<ExploreSkeleton />}>
-          <Switch>
-            <Match when={query.data}>
-              {(content) => (
-                <ExploreHome content={content()} returnTo={returnTo} />
-              )}
-            </Match>
-            <Match when={query.isPending}>
-              <ExploreSkeleton />
-            </Match>
-            <Match when={query.isError}>
-              <EmptyStatePanel
-                centered
-                graphic={PlanetIcon}
-                graphicClass="size-14 text-ink-muted"
-                title={t('explore.errorTitle')}
-                description={t('explore.errorBody')}
-                descriptionClass="mt-1 text-balance"
-                actionsClass="mt-5 flex-row @max-sm:flex-row"
-                primaryAction={{
-                  label: query.isFetching
-                    ? t('explore.retrying')
-                    : t('explore.retry'),
-                  onClick: () =>
-                    fireAndForget(query.refetch(), 'explore-retry'),
-                }}
-                secondaryAction={{
-                  label: t('explore.openOnQuewd'),
-                  onClick: () => openExternalUrl(liveHref('/explore')),
-                }}
-                class="px-4 touch:px-(--mobile-chrome-gutter) @4xl:px-4"
-              />
-            </Match>
-          </Switch>
-        </Suspense>
+        <Show when={searching()}>
+          <div class="explore-home">
+            <ExploreResults tiles={results()} onClear={clearSearch} />
+          </div>
+        </Show>
+        <div class={searching() ? 'hidden' : 'contents'}>
+          <ExploreHero
+            onGenerate={generate}
+            onRecreate={() => openLive(STUDIO_HREF)}
+            onOpen={openClip}
+            mediaOf={heroMedia}
+            onMore={() =>
+              page
+                .querySelector('[data-testid="explore-portfolio-shorts"]')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+          />
+          <Suspense fallback={<ExploreSkeleton />}>
+            <Switch>
+              <Match when={query.data}>
+                {(content) => (
+                  <ExploreHome content={content()} returnTo={returnTo} />
+                )}
+              </Match>
+              <Match when={query.isPending}>
+                <ExploreSkeleton />
+              </Match>
+              <Match when={query.isError}>
+                <EmptyStatePanel
+                  centered
+                  graphic={PlanetIcon}
+                  graphicClass="size-14 text-ink-muted"
+                  title={t('explore.errorTitle')}
+                  description={t('explore.errorBody')}
+                  descriptionClass="mt-1 text-balance"
+                  actionsClass="mt-5 flex-row @max-sm:flex-row"
+                  primaryAction={{
+                    label: query.isFetching
+                      ? t('explore.retrying')
+                      : t('explore.retry'),
+                    onClick: () =>
+                      fireAndForget(query.refetch(), 'explore-retry'),
+                  }}
+                  secondaryAction={{
+                    label: t('explore.openOnQuewd'),
+                    onClick: () => openExternalUrl(liveHref('/explore')),
+                  }}
+                  class="px-4 touch:px-(--mobile-chrome-gutter) @4xl:px-4"
+                />
+              </Match>
+            </Switch>
+          </Suspense>
+        </div>
       </div>
       <Show when={video()}>
         {(open) => (
@@ -237,6 +292,62 @@ export function ExploreView() {
         )}
       </Show>
     </ExploreVideoProvider>
+  );
+}
+
+/** The side panel's Filter, Search and New while Explore is open. */
+function ExplorePanelControls(props: {
+  portfolio: readonly PublicPortfolioItem[];
+  query: string;
+  kinds: readonly string[];
+  onQueryChange: (query: string) => void;
+  onKindsChange: (kinds: string[]) => void;
+  focusResults: () => void;
+  onNew: () => void;
+}) {
+  const options = createMemo(() => {
+    const held = portfolioKinds(props.portfolio);
+    return Object.keys(KIND_TAGS)
+      .filter((kind) => held.has(kind))
+      .map((kind) => ({ id: kind, label: kindTag(kind) }));
+  });
+  return (
+    <>
+      <NavigationPanelActions>
+        <ListFilterDropdown
+          label={t('explore.filterVideos')}
+          customTrigger={
+            <PanelFilterTrigger
+              label={t('explore.filterVideos')}
+              activeCount={props.kinds.length}
+            />
+          }
+          groups={[
+            {
+              id: 'kind',
+              label: t('explore.filterKind'),
+              options: options(),
+              preserveOrder: true,
+            },
+          ]}
+          isSelected={(_, kind) => props.kinds.includes(kind)}
+          selectedIds={() => props.kinds}
+          onSelectionChange={(_, kind, selected) => {
+            const others = props.kinds.filter((other) => other !== kind);
+            props.onKindsChange(selected ? [...others, kind] : others);
+          }}
+          onClear={() => props.onKindsChange([])}
+        />
+      </NavigationPanelActions>
+      <NavigationPanelSearch
+        label={t('explore.searchVideos')}
+        value={props.query}
+        onValueChange={props.onQueryChange}
+        focusResults={props.focusResults}
+        hasResults={() => true}
+      />
+      <ViewCreateButton presentation="panel" onClick={props.onNew} />
+    </>
   );
 }
 

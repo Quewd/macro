@@ -8,6 +8,7 @@ import {
   describeStackItem,
   groupChatId,
   inboxCardKind,
+  inboxRowMatches,
   isGroupChatRow,
 } from './describe-row';
 
@@ -1035,5 +1036,23 @@ describe('inboxCardKind', () => {
 
   it('keeps a kind this build doesn’t know generic', () => {
     expect(kindOf('other', 'something_new')).toBe('other');
+  });
+});
+
+describe('inboxRowMatches', () => {
+  const found = (query: string) =>
+    inboxRowMatches(
+      row({ kind: 'user', id: 'macro|ana@example.com' }),
+      names,
+      query
+    );
+
+  it('finds a row by its sender or subject, whatever the case', () => {
+    expect(found('ANA')).toBe(true);
+    expect(found(' ship the ')).toBe(true);
+  });
+
+  it('leaves out a row that holds no such text', () => {
+    expect(found('quarterly')).toBe(false);
   });
 });

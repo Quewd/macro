@@ -9,6 +9,7 @@ import type { ChannelLabelScopeSelection } from '@service-storage/generated/sche
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import type { ContextProviderProps } from '@solid-primitives/context';
 import type { Accessor } from 'solid-js';
+import type { InboxFilter } from '../../core/inbox-filter';
 import type { ChannelsSourceScope, ChannelsSources } from '../../queries';
 import type {
   ChannelListSort,
@@ -153,6 +154,9 @@ export type ChannelsRailContext = {
   tab: Accessor<ChannelsTab>;
   selectTab: (tab: ChannelsTab) => void;
   sources: ChannelsSources;
+  /** Which conversations the side panel's inbox lists; all outside it. */
+  inboxFilter: Accessor<InboxFilter>;
+  setInboxFilter: (filter: InboxFilter) => void;
   favorites: Accessor<readonly Favorite[]>;
   /** A channel available from loaded pages, normalized cache, or a by-ID lookup. */
   channelById: (channelId: string) => ChannelEntity | undefined;

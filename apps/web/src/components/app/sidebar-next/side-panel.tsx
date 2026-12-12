@@ -2,6 +2,7 @@ import { DEFAULT_ASIDE_LAYOUT, ViewSidebar } from '@app/components/view-shell';
 import { navigationPanel } from '@app/components/view-shell/navigation-panel';
 import { useCalendarPreferences } from '@app/features/calendar/utils/preferences';
 import { useHasActiveChannelsCall } from '@app/features/channels-view/use-has-active-call';
+import { APP_TOUR } from '@app/features/command/sidebar/tour';
 import { QaptureRailButton } from '@app/features/screen-recorder/components/qapture-rail-button';
 import { createChatUsage } from '@app/features/usage/chat-usage';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
@@ -19,12 +20,14 @@ import { onElementConnect } from '@core/util/onElementConnect';
 import { hasOverlayTitleBar } from '@core/util/platform';
 import NotePencilIcon from '@icon/system/regular/note-pencil.svg';
 import { Button, cn } from '@ui';
+import { tourTarget } from '@ui/components/Tour';
 import {
   createMemo,
   createSignal,
   For,
   Match,
   onCleanup,
+  onMount,
   Show,
   Suspense,
   Switch,
@@ -44,6 +47,11 @@ import {
   visibleNavItems,
 } from './nav-items';
 import { navSectionForRailId } from './nav-map';
+import {
+  createPanelHandover,
+  hasPanelControls,
+  hasPanelRows,
+} from './panel-handover';
 import { useNextMeetingBadge } from './queries/use-next-meeting-badge';
 import { IQOutlineIcon, QuewdPanelIcon, QuewdSearchIcon } from './quewd-icons';
 import { ReturnToCallButton } from './return-to-call-button';
@@ -102,6 +110,103 @@ async function openSearchPalette() {
   CommandState.open();
 }
 
+/**
+ * The panel's search: the open page's own search, or the search palette on a
+ * page with none.
+ */
+function SearchControl() {
+  const search = () => navigationPanel.search();
+  const label = () => search()?.label() ?? t('nav.search');
+  const tooltip = () =>
+    search()
+      ? { content: label() }
+      : { content: label(), hotkey: TOKENS.global.commandMenu };
+  return (
+    <ViewSidebar.Control
+      aria-label={label()}
+      tooltip={tooltip()}
+      data-view-sidebar-search=""
+      onClick={() => {
+        const own = search();
+        if (own) own.open();
+        else fireAndForget(openSearchPalette(), 'side-panel-search');
+      }}
+    >
+      <QuewdSearchIcon class="size-4" />
+    </ViewSidebar.Control>
+  );
+}
+
+/** The open page's list controls; the last page's stay until they arrive. */
+function PageActions() {
+  let slot!: HTMLDivElement;
+  let layer!: HTMLDivElement;
+  onMount(() =>
+    onCleanup(
+      createPanelHandover({
+        slot,
+        layer,
+        hasContent: hasPanelControls,
+        settleFrames: 0,
+        maxMs: 500,
+        fadeMs: 0,
+      })
+    )
+  );
+  return (
+    <>
+      <div ref={layer} class="contents" />
+      <div
+        ref={(element) => {
+          slot = element;
+          navigationPanel.setActions(element);
+        }}
+        class="contents"
+        data-side-panel-actions=""
+      />
+    </>
+  );
+}
+
+/**
+ * The open page's own navigation (ViewShell.Aside), or Pinned and Recents on
+ * a page with none. What the last page listed stays until the new list is
+ * ready, then fades out over it.
+ */
+function PageNavigation() {
+  let slot!: HTMLDivElement;
+  let layer!: HTMLDivElement;
+  onMount(() =>
+    onCleanup(
+      createPanelHandover({
+        slot,
+        layer,
+        hasContent: hasPanelRows,
+        settleFrames: 2,
+        maxMs: 900,
+        fadeMs: 140,
+      })
+    )
+  );
+  return (
+    <div class="relative min-h-0 flex-1">
+      <div
+        ref={(element) => {
+          slot = element;
+          navigationPanel.setSlot(element);
+        }}
+        class="absolute inset-0 isolate"
+        data-side-panel-page=""
+      />
+      <div
+        ref={layer}
+        class="pointer-events-none absolute inset-0 bg-page empty:hidden data-holding:pointer-events-auto"
+        data-side-panel-handover=""
+      />
+    </div>
+  );
+}
+
 /** The line between the panel and the page, dragged to size the panel. */
 function ResizeHandle(props: { onDrag: (dragging: boolean) => void }) {
   let pointer: number | undefined;
@@ -154,6 +259,8 @@ export function SidePanel() {
     navigationPanel.setElement(undefined);
     navigationPanel.setSlot(undefined);
     navigationPanel.setActions(undefined);
+    navigationPanel.setCreateSlot(undefined);
+    navigationPanel.setSearchSlot(undefined);
   });
 
   return (
@@ -191,24 +298,8 @@ export function SidePanel() {
               <div class="flex min-w-0 flex-1">
                 <ViewSwitcher items={items()} />
               </div>
-              <div
-                ref={(element) => navigationPanel.setActions(element)}
-                class="contents"
-                data-side-panel-actions=""
-              />
-              <ViewSidebar.Control
-                aria-label={t('nav.search')}
-                tooltip={{
-                  content: t('nav.search'),
-                  hotkey: TOKENS.global.commandMenu,
-                }}
-                data-view-sidebar-search=""
-                onClick={() =>
-                  fireAndForget(openSearchPalette(), 'side-panel-search')
-                }
-              >
-                <QuewdSearchIcon class="size-4" />
-              </ViewSidebar.Control>
+              <PageActions />
+              <SearchControl />
             </div>
             <nav
               {...appNavigationAttribute}
@@ -216,8 +307,15 @@ export function SidePanel() {
               class="px-(--sidebar-gutter) pt-1 pb-2"
             >
               <ul class="flex flex-col gap-(--sidebar-row-gap)">
-                <li>
-                  <CreateRow />
+                {/* The open page's own New takes this row's place. */}
+                <li ref={tourTarget(APP_TOUR.createMenu)}>
+                  <div
+                    ref={(element) => navigationPanel.setCreateSlot(element)}
+                    class="contents"
+                  />
+                  <Show when={!navigationPanel.hasCreate()}>
+                    <CreateRow />
+                  </Show>
                 </li>
                 <For each={items()}>
                   {(item) => (
@@ -273,13 +371,11 @@ export function SidePanel() {
             </nav>
           </div>
 
-          {/* The open page's own navigation (ViewShell.Aside), or Pinned and
-            Recents on a page with none. */}
           <div
-            ref={(element) => navigationPanel.setSlot(element)}
-            class="relative min-h-0 flex-1"
-            data-side-panel-page=""
+            ref={(element) => navigationPanel.setSearchSlot(element)}
+            class="shrink-0 empty:hidden"
           />
+          <PageNavigation />
 
           {/* Qapture's options dialog stays mounted; it opens from More and
             the create palette. */}

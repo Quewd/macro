@@ -6,6 +6,11 @@ import {
   ListHeader,
   ListHeaderSearch,
 } from '@app/components/view-shell/ListHeader';
+import {
+  NavigationPanelActions,
+  NavigationPanelSearch,
+} from '@app/components/view-shell/NavigationPanelSlots';
+import { useNavigationPanelHost } from '@app/components/view-shell/navigation-panel';
 import { useProjectSavedViews } from '@app/features/projects/context/project-saved-views-context';
 import { t } from '@app/lib/i18n';
 import {
@@ -29,7 +34,7 @@ import {
   TaskSaveViewButton,
 } from '../views/task-saved-views';
 import { QuewFilterMenu } from './QuewFilterMenu';
-import { TasksControls } from './TasksControls';
+import { TasksControls, TasksPanelFilter } from './TasksControls';
 
 /** What the header gives up, in order, when its actions would overflow it. */
 const HEADER_COLLAPSE_ORDER = ['layout', 'viewOptions'] as const;
@@ -127,6 +132,25 @@ export function TaskViewBreadcrumbItem() {
   );
 }
 
+/** The side panel's Filter, Search and New while the task list is open. */
+function TasksPanelControls(props: TasksHeaderProps) {
+  const { state, setState } = useTasksView();
+  return (
+    <>
+      <NavigationPanelActions>
+        <TasksPanelFilter />
+      </NavigationPanelActions>
+      <NavigationPanelSearch
+        label="Search Quews"
+        value={state.search}
+        onValueChange={(search) => setState('search', search)}
+        focusResults={props.focusSearchResults}
+      />
+      <TasksCreateAction presentation="panel" />
+    </>
+  );
+}
+
 export function TasksHeader(props: TasksHeaderProps) {
   const panel = useSplitPanelOrThrow();
   const { state, setState } = useTasksView();
@@ -135,6 +159,7 @@ export function TasksHeader(props: TasksHeaderProps) {
   // switch, then sort and group, rather than push New and Search past the
   // header's edge. Each comes back once there is room.
   const [actions, setActions] = createSignal<HTMLDivElement>();
+  const hosted = useNavigationPanelHost();
   const collapsed = createLabelCollapse(actions, () => HEADER_COLLAPSE_ORDER, {
     watchContent: true,
   });
@@ -152,6 +177,9 @@ export function TasksHeader(props: TasksHeaderProps) {
 
   return (
     <Show when={!isTouchDevice()}>
+      <Show when={hosted()}>
+        <TasksPanelControls focusSearchResults={props.focusSearchResults} />
+      </Show>
       <ListHeader
         actionsRef={setActions}
         title={

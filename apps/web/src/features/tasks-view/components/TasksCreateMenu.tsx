@@ -9,7 +9,7 @@ import { Dropdown } from '@ui';
 import { Show } from 'solid-js';
 
 export function TasksCreateMenu(props: {
-  presentation: 'sidebar' | 'toolbar';
+  presentation: 'sidebar' | 'toolbar' | 'panel';
   onCreateTask: () => void;
   onCreateSubtask: () => void;
   onCreateProject?: () => void;
@@ -19,7 +19,7 @@ export function TasksCreateMenu(props: {
   return (
     <Dropdown
       placement={
-        props.presentation === 'sidebar' ? 'bottom-start' : 'bottom-end'
+        props.presentation === 'toolbar' ? 'bottom-end' : 'bottom-start'
       }
     >
       <Dropdown.Trigger

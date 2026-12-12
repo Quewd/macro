@@ -37,6 +37,7 @@ import {
   useChannelRailScopeState,
   useChannelRailVirtualizer,
 } from './hooks/useChannelRailState';
+import { InboxFilterEmpty } from './InboxFilterMenu';
 
 export function RecentConversationCard(props: { channel: ChannelEntity }) {
   const rail = useChannelsRail();
@@ -77,6 +78,7 @@ export function RecentConversationCard(props: { channel: ChannelEntity }) {
 }
 
 export function ExpandedRecents() {
+  const rail = useChannelsRail();
   const [scrollRoot, setScrollRoot] = createSignal<HTMLDivElement>();
   createScrollTopFade(scrollRoot);
   const scope = useChannelRailScopeState(() => 'recents');
@@ -104,6 +106,24 @@ export function ExpandedRecents() {
         }
       >
         <RailListError retry={scope().source.refresh} />
+      </Match>
+      <Match
+        when={
+          !forceEmptyState() &&
+          scope().items.length === 0 &&
+          scope().source.hasMore()
+        }
+      >
+        <RailListLoading />
+      </Match>
+      <Match
+        when={
+          !forceEmptyState() &&
+          scope().items.length === 0 &&
+          rail.inboxFilter() !== 'all'
+        }
+      >
+        <InboxFilterEmpty />
       </Match>
       <Match when={forceEmptyState() || scope().items.length === 0}>
         <ChannelsEmptyState scope="recents" topAligned />

@@ -10,6 +10,7 @@ import {
   type PortfolioItem,
   portfolioGroupTiles,
   STUDIO_HREF,
+  searchPortfolio,
   serviceTiles,
   TOP_ROW_SERVICES,
   topRowTiles,
@@ -205,5 +206,32 @@ describe('offers', () => {
   it('formats prices in whole dollars', () => {
     expect(formatUsd(15000)).toBe('$150');
     expect(formatUsd(15050)).toBe('$150.50');
+  });
+});
+
+describe('searchPortfolio', () => {
+  const kindLabel = (kind: string) => kind;
+  const titles = (query: string, kinds: string[] = []) => {
+    const found = searchPortfolio(PORTFOLIO, { query, kinds, kindLabel });
+    return [...found.shorts, ...found.content];
+  };
+
+  it('finds videos by title, whatever the case', () => {
+    const [first] = titles('');
+    expect(first).toBeDefined();
+    const found = titles(` ${first.title.toUpperCase()} `);
+    expect(found.map((tile) => tile.key)).toContain(first.key);
+  });
+
+  it('keeps only the chosen kinds', () => {
+    const [first] = titles('');
+    const found = titles('', [first.kind]);
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.every((tile) => tile.kind === first.kind)).toBe(true);
+    expect(found.length).toBeLessThan(titles('').length);
+  });
+
+  it('finds nothing for text no video holds', () => {
+    expect(titles('zzzzzz')).toEqual([]);
   });
 });

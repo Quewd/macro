@@ -13,6 +13,7 @@ import { exploreItemKey, needsAccount } from '../core/explore-access';
 import {
   type FunnelMedia,
   isSitePath,
+  type PortfolioGroup,
   type PortfolioTile,
   type TopRowTile,
 } from '../core/explore-model';
@@ -216,7 +217,7 @@ export function ExploreFormatRow(props: {
   );
 }
 
-const kindTag = (kind: string) => {
+export const kindTag = (kind: string) => {
   const tag = kindTagOf(kind);
   return tag ? t(`explore.kind_${tag}`) : '';
 };
@@ -260,6 +261,57 @@ export function ExploreStudio(props: {
           arrow
         />
       </div>
+    </section>
+  );
+}
+
+/** The videos a search or filter found: the vertical ones, then the wide. */
+export function ExploreResults(props: {
+  tiles: Record<PortfolioGroup, readonly PortfolioTile[]>;
+  onClear: () => void;
+}) {
+  const Tiles = (group: {
+    tiles: readonly PortfolioTile[];
+    wide?: boolean;
+  }) => (
+    <Show when={group.tiles.length > 0}>
+      <ul data-wide={group.wide ? '' : undefined}>
+        <For each={group.tiles}>
+          {(tile) => (
+            <li>
+              <ExploreVideoTile
+                tile={tile}
+                label={tile.title}
+                testId="explore-result-tile"
+                tag={kindTag(tile.kind)}
+              />
+            </li>
+          )}
+        </For>
+      </ul>
+    </Show>
+  );
+  return (
+    <section
+      class="home-studio"
+      data-results=""
+      aria-label={t('explore.searchResults')}
+      data-testid="explore-results"
+    >
+      <Show
+        when={props.tiles.shorts.length + props.tiles.content.length > 0}
+        fallback={
+          <div class="flex flex-col items-center gap-3 py-24 text-center text-sm text-ink-muted">
+            <span>{t('explore.noMatches')}</span>
+            <Button variant="secondary" size="sm" onClick={props.onClear}>
+              {t('explore.clearSearch')}
+            </Button>
+          </div>
+        }
+      >
+        <Tiles tiles={props.tiles.shorts} />
+        <Tiles tiles={props.tiles.content} wide />
+      </Show>
     </section>
   );
 }

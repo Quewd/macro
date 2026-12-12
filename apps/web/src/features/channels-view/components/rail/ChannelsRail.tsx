@@ -8,6 +8,7 @@ import {
   useViewControlHotkeys,
   useViewShell,
 } from '@app/components/view-shell';
+import { useNavigationPanelHost } from '@app/components/view-shell/navigation-panel';
 import {
   type ChannelPreviewSelection,
   channelPreviewSelection,
@@ -71,6 +72,11 @@ import {
   filterChannelLabelMembers,
 } from '../../core/channel-label-eligibility';
 import {
+  filterInbox,
+  type InboxFilter,
+  pagesRecents,
+} from '../../core/inbox-filter';
+import {
   advanceMemberDiscovery,
   keepDiscoveredRecords,
   type MemberDiscovery,
@@ -80,6 +86,7 @@ import {
 } from '../../core/member-discovery';
 import { resolveChannelLabelMemberships } from '../../core/smart-tags';
 import {
+  type ChannelsDataSource,
   type ChannelsSourceScope,
   type ChannelsSources,
   deduplicateChannels,
@@ -136,6 +143,8 @@ const BROWSE_QUERY_SCOPES = [
   'direct_messages',
 ] as const;
 const DM_LOADING_PREVIEW_OFFSET = 80;
+/** Rows that fill the inbox; a filter leaving fewer reads the next page. */
+const INBOX_FILTER_FILL_ROWS = 20;
 
 /** The channel a section row shows, or an empty ID for a row that shows none. */
 const sectionRowChannelId = (row: ChannelRailRow) => {
@@ -179,6 +188,7 @@ export function ChannelsRail(props: ChannelsRailProps) {
     setSortBy,
     setSectionPreferences,
     setSectionOrder,
+    setInboxFilter,
     setTab,
     tab,
     threadsEnabled,
@@ -187,6 +197,11 @@ export function ChannelsRail(props: ChannelsRailProps) {
     registerRailRowFocus,
   } = useChannelsView();
   const userId = useUserId();
+  const hosted = useNavigationPanelHost();
+  const inboxFilter = () => (hosted() ? state.inboxFilter : 'all');
+  // Unread and Mentions list every unread conversation, loaded or not.
+  const listsUnread = () =>
+    inboxFilter() === 'unread' || inboxFilter() === 'mentions';
 
   // Dispose label dialogs when the account or rollout switches their owning UI.
   // Memo recomputation runs these cleanups even when the owner identity is unchanged.
@@ -541,9 +556,11 @@ export function ChannelsRail(props: ChannelsRailProps) {
   // section counts read. It reads further pages only while one of those
   // sections is on screen. Rows on screen also carry it in their own records.
   const unreadChannels = useCollapsedUnreadChannels(
-    () => builtInSectionCollapsed() || hasReferences(),
-    () => sectionsShown() && sectionsListingEveryUnread().length > 0,
-    () => sectionsListingEveryUnread().some(isSectionOnScreen)
+    () => builtInSectionCollapsed() || hasReferences() || listsUnread(),
+    () =>
+      listsUnread() ||
+      (sectionsShown() && sectionsListingEveryUnread().length > 0),
+    () => listsUnread() || sectionsListingEveryUnread().some(isSectionOnScreen)
   );
   const collapsedUnread = () =>
     builtInSectionCollapsed() ? unreadChannels() : [];
@@ -624,7 +641,11 @@ export function ChannelsRail(props: ChannelsRailProps) {
   });
 
   const allChannels = createMemo(() =>
-    deduplicateChannels([channels(), labelledChannels(), collapsedUnread()])
+    deduplicateChannels([
+      channels(),
+      labelledChannels(),
+      listsUnread() ? unreadChannels() : collapsedUnread(),
+    ])
   );
   // Every channel a row can show: loaded records first, then pool stand-ins.
   const membersById = createMemo(() => {
@@ -730,6 +751,58 @@ export function ChannelsRail(props: ChannelsRailProps) {
     channelCalls,
     favoriteChannels
   );
+
+  // The inbox under its filter. A conversation read while open stays until
+  // another opens, so the list doesn't move under the reader.
+  const filteredRecents = createMemo<{
+    filter: InboxFilter;
+    items: ChannelEntity[];
+  }>((previous) => {
+    const filter = inboxFilter();
+    const openId = selectedChannel()?.id;
+    const wasListed =
+      previous?.filter === filter &&
+      previous.items.some((channel) => channel.id === openId);
+    return {
+      filter,
+      items: filterInbox(filter, {
+        recents: props.sources.recents.items(),
+        unread: listsUnread()
+          ? unreadChannels().filter(
+              (channel) => props.listedInChat?.(channel) ?? true
+            )
+          : [],
+        starred: filter === 'starred' ? favoriteChannels() : [],
+        isUnread: (id) => channelActivity.unreadOrMentionedChannelIds().has(id),
+        isMentioned: (id) => channelActivity.mentionCount(id) > 0,
+        keptId: wasListed ? openId : undefined,
+      }),
+    };
+  });
+  const recents: ChannelsDataSource = {
+    items: () => filteredRecents().items,
+    isLoading: () => props.sources.recents.isLoading(),
+    isFetching: () => props.sources.recents.isFetching(),
+    error: () => props.sources.recents.error(),
+    hasMore: () =>
+      pagesRecents(inboxFilter()) && props.sources.recents.hasMore(),
+    isLoadingMore: () => props.sources.recents.isLoadingMore(),
+    loadMore: () => props.sources.recents.loadMore(),
+    refresh: () => props.sources.recents.refresh(),
+  };
+  const sourceFor = (scope: ChannelsSourceScope) =>
+    scope === 'recents' ? recents : props.sources[scope];
+  createEffect(() => {
+    if (
+      inboxFilter() === 'all' ||
+      recents.items().length >= INBOX_FILTER_FILL_ROWS ||
+      !recents.hasMore() ||
+      recents.isLoadingMore() ||
+      recents.error()
+    )
+      return;
+    fireAndForget(recents.loadMore(), 'channels-inbox-filter');
+  });
 
   // Each open section walks its unknown members once, from a cursor that
   // only moves forward, and waits for Load more after a run of misses; a
@@ -896,7 +969,7 @@ export function ChannelsRail(props: ChannelsRailProps) {
             (props.listedInChat?.(channel) ?? true)
         ),
       ]),
-      recents: props.sources.recents.items(),
+      recents: recents.items(),
       threads: props.sources.threads.items(),
     };
     if (!sectionsEnabled()) {
@@ -1059,7 +1132,9 @@ export function ChannelsRail(props: ChannelsRailProps) {
         ? channelSectionRows().map((row) =>
             row.kind === 'conversation' ? row.channel.id : undefined
           )
-        : props.sources[scope].items().map((channel) => channel.id);
+        : sourceFor(scope)
+            .items()
+            .map((channel) => channel.id);
 
     const selectedIndex = rendered.indexOf(selectedChannel()?.id ?? '');
 
@@ -1224,7 +1299,7 @@ export function ChannelsRail(props: ChannelsRailProps) {
             const sourceLength =
               row.scope === 'team_channels'
                 ? channelSectionRows().length
-                : props.sources[row.scope].items().length;
+                : sourceFor(row.scope).items().length;
 
             if (row.localIndex >= sourceLength - 1) {
               scope = row.scope;
@@ -1235,7 +1310,7 @@ export function ChannelsRail(props: ChannelsRailProps) {
             return true;
           }
 
-          const source = props.sources[scope];
+          const source = sourceFor(scope);
 
           if (!source.isLoadingMore()) {
             if (!source.hasMore()) return true;
@@ -1689,7 +1764,9 @@ export function ChannelsRail(props: ChannelsRailProps) {
     sectionsEnabled,
     tab,
     selectTab,
-    sources: props.sources,
+    sources: { ...props.sources, recents },
+    inboxFilter,
+    setInboxFilter,
     favorites,
     channelById,
     selectedChannel,

@@ -1,10 +1,13 @@
 import { createDragAutoScroll } from '@app/components/drag-drop/create-drag-auto-scroll';
 import {
   CollapsibleSection,
+  ListFilterDropdown,
   SearchBar,
   ViewSidebar,
 } from '@app/components/view-shell';
 import { SIDEBAR_SECTION_DRAG_TYPE } from '@app/components/view-shell/core/section-order';
+import { NavigationPanelSearch } from '@app/components/view-shell/NavigationPanelSlots';
+import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
 import { useInNavigationPanel } from '@app/components/view-shell/view-shell-context';
 import { ConnectorImportSidebar } from '@app/features/connector-import/connector-import';
 import { FavoriteContextMenu } from '@app/features/favorites/FavoriteContextMenu';
@@ -83,6 +86,7 @@ import { buildFolderTree, filterFolderTree } from '../../core/folder-tree';
 import type { DriveFolderNode, DriveTab } from '../../core/types';
 import { DriveLocationMenu } from '../../drive-location-menu';
 import { DriveRedesignCreateMenu } from '../../drive-redesign-create-menu';
+import { useDriveFilters } from '../../filters/use-drive-filters';
 import {
   rememberClientsRoot,
   rememberedClientsRoot,
@@ -960,9 +964,44 @@ function DriveTutorials() {
   );
 }
 
+/** The Assets filters, under the sidebar's Filter icon. */
+function DriveSidebarFilter() {
+  const { state } = useDriveView();
+  const filters = useDriveFilters();
+  const filterable = () => {
+    const { location } = state.value();
+    return !(
+      location.kind === 'tab' &&
+      (location.tab === 'trash' || location.tab === 'starred')
+    );
+  };
+  return (
+    <Show when={filterable()}>
+      <ListFilterDropdown
+        label={t('drive.filterFiles')}
+        customTrigger={
+          <PanelFilterTrigger
+            label={t('drive.filterFiles')}
+            activeCount={filters.activeCount()}
+          />
+        }
+        groups={filters.groups()}
+        isSelected={filters.isSelected}
+        selectedIds={filters.selectedIds}
+        onSelectionChange={filters.setSelected}
+        onGroupSelectionChange={filters.setGroupSelection}
+        onClear={filters.clear}
+        clearLabel={t('drive.clearAllFilters')}
+      />
+    </Show>
+  );
+}
+
 export function DriveRedesignSidebar(props: {
   onStartInlineFolder: () => void;
 }) {
+  const { state } = useDriveView();
+  const panel = useSplitPanel();
   const [content, setContent] = createSignal<HTMLDivElement>();
   const drag = useDragDropContext();
   if (drag) {
@@ -983,7 +1022,13 @@ export function DriveRedesignSidebar(props: {
 
   return (
     <ViewSidebar.Root reorderId="drive" aria-label="Assets navigation">
-      <ViewSidebar.Header>
+      <NavigationPanelSearch
+        label={t('drive.searchDrivePlaceholder')}
+        value={state.value().search}
+        onValueChange={state.setSearch}
+        focusResults={() => panel?.panelRef()?.focus()}
+      />
+      <ViewSidebar.Header actions={<DriveSidebarFilter />}>
         <div class="flex min-w-0 items-center gap-1">
           <ViewSidebar.CloseButton />
           <ViewSidebar.Title>{t('drive.driveRoot')}</ViewSidebar.Title>

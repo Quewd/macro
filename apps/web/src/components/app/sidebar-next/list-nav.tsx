@@ -22,7 +22,7 @@ import { unreadDescription } from '../unread-description';
 import { NavGlyph } from './nav-glyph';
 import { SIDEBAR_NEXT_NAV_ITEMS, type SidebarNextNavItem } from './nav-items';
 import { isNavBell, navSectionForRailId, navSectionOf } from './nav-map';
-import { QuewdWordmark } from './quewd-icons';
+import { QuewdRowName, QuewdWordmark } from './quewd-icons';
 import { useSidebarPrefs } from './use-sidebar-prefs';
 
 async function returnAfter(cancelled: Promise<unknown>, then: () => void) {
@@ -44,7 +44,10 @@ export type ListNavProps = {
 /** A destination's name; the assistant and tasks wear their wordmarks. */
 function RowName(props: { item: SidebarNextNavItem }) {
   return (
-    <Show when={props.item.wordmark} fallback={props.item.label}>
+    <Show
+      when={props.item.wordmark}
+      fallback={<QuewdRowName>{props.item.label}</QuewdRowName>}
+    >
       {(word) => <QuewdWordmark word={word()} class="text-[15px]" />}
     </Show>
   );

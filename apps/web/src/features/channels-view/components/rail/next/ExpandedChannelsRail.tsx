@@ -48,6 +48,7 @@ import {
   useChannelsRail,
 } from '../ChannelsRailContext';
 import { RailListError, RailListLoadingMore } from '../ChannelsRailSection';
+import { InboxFilterMenu } from '../InboxFilterMenu';
 import {
   type ChannelRailSectionRows,
   groupChannelRailSections,
@@ -98,6 +99,7 @@ function ExpandedHeader(props: { search: ChannelRailSearch }) {
     <div class="flex shrink-0 flex-col">
       <ViewSidebar.Header
         searchLabel={t('channelSections.search')}
+        actions={<InboxFilterMenu />}
         searchOpen={props.search.isOpen()}
         onSearchOpenChange={(open) => {
           if (open) {

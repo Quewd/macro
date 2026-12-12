@@ -35,6 +35,7 @@ import {
 import { createStore, type Store } from 'solid-js/store';
 import { channelsSearch, channelsSearchCodec } from './channels-route';
 import { CHANNELS_DEFAULT_SORT_BY } from './constants';
+import type { InboxFilter } from './core/inbox-filter';
 import { createChannelsViewPersistence } from './persistence';
 import type {
   ChannelListSort,
@@ -106,6 +107,7 @@ export type ChannelsViewContext = {
     preferences: ChannelSectionPreferences
   ) => void;
   setSectionOrder: (sections: ChannelSectionKey[]) => void;
+  setInboxFilter: (filter: InboxFilter) => void;
 };
 
 function createInitialState(
@@ -131,6 +133,7 @@ function createInitialState(
       threads: initial.sortBy?.threads ?? CHANNELS_DEFAULT_SORT_BY.threads,
     },
     sectionPreferences: { ...initial.sectionPreferences },
+    inboxFilter: initial.inboxFilter ?? 'all',
     sectionOrder: initial.sectionOrder ?? [],
   };
 }
@@ -335,6 +338,7 @@ export const [ChannelsViewProvider, useChannelsView] =
             [section]: { ...current[section], ...preferences },
           })),
         setSectionOrder: (sections) => setState('sectionOrder', sections),
+        setInboxFilter: (filter) => setState('inboxFilter', filter),
       };
     }
   );

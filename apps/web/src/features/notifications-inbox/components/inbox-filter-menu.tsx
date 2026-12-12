@@ -1,8 +1,9 @@
+import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
 import { t } from '@app/lib/i18n';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
-import { CountBadge, Dropdown } from '@ui';
+import CheckIcon from '@icon/system/regular/check.svg';
+import { Dropdown } from '@ui';
 import { For } from 'solid-js';
-import type { InboxCategory } from '../core/inbox-filters';
+import type { InboxCategory, InboxStatus } from '../core/inbox-filters';
 import { INBOX_FILTER_GROUPS } from './inbox-filter-groups';
 
 export type InboxFilterProps = {
@@ -18,24 +19,57 @@ export type InboxFilterProps = {
   onReset: () => void;
 };
 
-/** Checkmarks describe the visible kinds; Only and All replace the selection. */
-export function InboxFilterMenu(props: InboxFilterProps) {
+const STATUSES: readonly InboxStatus[] = ['all', 'unread'];
+
+/**
+ * All or Unread, then the kinds: checkmarks describe the visible ones; Only
+ * and All replace the selection.
+ */
+export function InboxFilterMenu(
+  props: InboxFilterProps & {
+    status: InboxStatus;
+    onStatusChange: (status: InboxStatus) => void;
+    /** Shows every kind again, and read notifications too. */
+    onResetAll: () => void;
+  }
+) {
+  const activeCount = () =>
+    props.activeCount + (props.status === 'unread' ? 1 : 0);
   return (
     <Dropdown
       placement="bottom-end"
       open={props.open}
       onOpenChange={props.onOpenChange}
     >
-      <Dropdown.Trigger
-        variant="ghost"
-        size={props.activeCount ? 'xs' : 'icon-xs'}
-        aria-label={t('notificationsInbox.filter')}
-        tooltip={t('notificationsInbox.filter')}
-      >
-        <FilterIcon class="size-4 shrink-0" />
-        <CountBadge count={props.activeCount} />
-      </Dropdown.Trigger>
+      <PanelFilterTrigger
+        label={t('notificationsInbox.filter')}
+        activeCount={activeCount()}
+      />
       <Dropdown.Content class="min-w-64 max-w-80">
+        <Dropdown.RadioGroup
+          aria-label={t('notificationsInbox.status')}
+          value={props.status}
+          onChange={(value) => {
+            const status = STATUSES.find((option) => option === value);
+            if (status) props.onStatusChange(status);
+          }}
+        >
+          <For each={STATUSES}>
+            {(status) => (
+              <Dropdown.RadioItem value={status} closeOnSelect>
+                <span class="flex-1">
+                  {status === 'all'
+                    ? t('notificationsInbox.statusAll')
+                    : t('notificationsInbox.statusUnread')}
+                </span>
+                <Dropdown.ItemIndicator>
+                  <CheckIcon class="size-3.5 text-accent" />
+                </Dropdown.ItemIndicator>
+              </Dropdown.RadioItem>
+            )}
+          </For>
+        </Dropdown.RadioGroup>
+        <Dropdown.Separator class="my-1 border-t border-edge-divider" />
         <div class="flex items-center justify-between gap-2 px-1">
           <Dropdown.Item
             class="w-auto"
@@ -88,8 +122,8 @@ export function InboxFilterMenu(props: InboxFilterProps) {
         <Dropdown.Separator class="my-1 border-t border-edge-divider" />
         <Dropdown.Item
           closeOnSelect={false}
-          disabled={!props.hasTypeFilter}
-          onSelect={props.onReset}
+          disabled={!props.hasTypeFilter && props.status === 'all'}
+          onSelect={props.onResetAll}
         >
           {t('notificationsInbox.resetFilters')}
         </Dropdown.Item>

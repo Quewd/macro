@@ -3,6 +3,7 @@ import { SplitPanelContext } from '@components/app/split-layout/context';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import {
   type Accessor,
+  createEffect,
   createRoot,
   createSignal,
   onCleanup,
@@ -20,6 +21,12 @@ export type NavigationRowAction = {
   open: () => void;
   /** Whether the row is lit; the panel decides when this is left out. */
   isActive?: Accessor<boolean>;
+};
+
+/** The open page's search, run by the panel's search button. */
+export type NavigationPanelSearch = {
+  label: Accessor<string>;
+  open: () => void;
 };
 
 /**
@@ -42,6 +49,12 @@ const state = createRoot(() => {
   const [element, setElement] = createSignal<HTMLElement>();
   const [slot, setSlot] = createSignal<HTMLElement>();
   const [actions, setActions] = createSignal<HTMLElement>();
+  const [createSlot, setCreateSlot] = createSignal<HTMLElement>();
+  const [searchSlot, setSearchSlot] = createSignal<HTMLElement>();
+  const [createCount, setCreateCount] = createSignal(0);
+  const [searches, setSearches] = createSignal<
+    readonly NavigationPanelSearch[]
+  >([]);
   const [pageCount, setPageCount] = createSignal(0);
   const [rows, setRows] = createSignal<
     ReadonlyMap<string, NavigationRowAction>
@@ -57,6 +70,14 @@ const state = createRoot(() => {
     setSlot,
     actions,
     setActions,
+    createSlot,
+    setCreateSlot,
+    searchSlot,
+    setSearchSlot,
+    createCount,
+    setCreateCount,
+    searches,
+    setSearches,
     pageCount,
     setPageCount,
     rows,
@@ -94,6 +115,22 @@ export const navigationPanel = {
   /** Where a page's list controls go, beside the panel's search. */
   actions: state.actions,
   setActions: state.setActions,
+  /** Where a page's New goes, in place of the panel's own. */
+  createSlot: state.createSlot,
+  setCreateSlot: state.setCreateSlot,
+  hasCreate: () => state.createCount() > 0,
+  /** Counts a page's New in; returns its removal. */
+  addCreate: () => {
+    state.setCreateCount((count) => count + 1);
+    return () => {
+      state.setCreateCount((count) => count - 1);
+    };
+  },
+  /** Where a page's search field goes, above what the page lists. */
+  searchSlot: state.searchSlot,
+  setSearchSlot: state.setSearchSlot,
+  /** The open page's search, if it has one. */
+  search: () => state.searches().at(-1),
   /** Whether the first split's page brings its own navigation. */
   hasPage: () => state.pageCount() > 0,
   /** Counts a page's navigation in; returns its removal. */
@@ -150,4 +187,21 @@ export function useNavigationRow(id: string, action: NavigationRowAction) {
       return next;
     })
   );
+}
+
+/** Gives the panel's search button this page's search while it is shown. */
+export function useNavigationPanelSearch(
+  search: NavigationPanelSearch,
+  enabled: Accessor<boolean> = () => true
+) {
+  const hosted = useNavigationPanelHost();
+  createEffect(() => {
+    if (!hosted() || !enabled()) return;
+    state.setSearches((searches) => [...searches, search]);
+    onCleanup(() =>
+      state.setSearches((searches) =>
+        searches.filter((other) => other !== search)
+      )
+    );
+  });
 }

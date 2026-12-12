@@ -3,11 +3,8 @@ import {
   createListController,
   useListInteractions,
 } from '@app/components/list';
-import {
-  useViewControlHotkeys,
-  useViewTabHotkeys,
-  ViewShell,
-} from '@app/components/view-shell';
+import { useViewControlHotkeys, ViewShell } from '@app/components/view-shell';
+import { NavigationPanelSearch } from '@app/components/view-shell/NavigationPanelSlots';
 import { HomeDateGroupHeader } from '@app/features/home/components/HomeDateGroupHeader';
 import type { CalendarPreviewSelection } from '@app/features/next-soup/utils';
 import { projectClaim } from '@app/features/projects/project-content';
@@ -79,10 +76,7 @@ import {
 } from '../components/inbox-list-header';
 import { InboxListSkeleton } from '../components/inbox-list-skeleton';
 import { InboxSenderAvatar } from '../components/inbox-sender-avatar';
-import {
-  InboxStatusPills,
-  InboxStatusTabs,
-} from '../components/inbox-status-tabs';
+import { InboxStatusPills } from '../components/inbox-status-tabs';
 import { NotificationRow } from '../components/notification-row';
 import { NotificationStackItem } from '../components/notification-stack-item';
 import { RowActionButtons } from '../components/row-action-buttons';
@@ -95,12 +89,12 @@ import {
   clearFor,
   clearIncludes,
   type InboxClearChoice,
-  type InboxStatus,
 } from '../core/inbox-filters';
 import {
   describeInboxCard,
   describeStackItem,
   inboxCardKind,
+  inboxRowMatches,
 } from '../primitives/describe-row';
 import {
   createInboxListItems,
@@ -114,7 +108,7 @@ import {
 } from '../primitives/inbox-date-headers';
 import { createCondensedPreference } from '../primitives/inbox-display';
 import { createInboxFilters } from '../primitives/inbox-filters';
-import { createInboxList } from '../primitives/inbox-list';
+import { createInboxList, type InboxListView } from '../primitives/inbox-list';
 import {
   createInboxSelection,
   type InboxShownRow,
@@ -176,7 +170,6 @@ export type NotificationsViewProps = {
 
 /** Distance from the end of the list, in pixels, that loads the next page. */
 const LOAD_MORE_DISTANCE_PX = 300;
-const INBOX_STATUSES: readonly InboxStatus[] = ['all', 'unread'];
 /** Frames a visible row is held in place after a live change above it. */
 const ANCHOR_HOLD_FRAMES = 12;
 
@@ -208,20 +201,6 @@ export function NotificationsView(props: NotificationsViewProps) {
   // options to turn it off, always shows full rows.
   const condensed = () => !isTouchDevice() && display.condensed();
 
-  const [statusTabs, setStatusTabs] = createSignal<HTMLElement>();
-  useViewTabHotkeys<InboxStatus>({
-    scopeId: panel.splitHotkeyScope,
-    enabled: panel.isPanelActive,
-    tabs: statusTabs,
-    ids: () => INBOX_STATUSES,
-    activeId: () => filters.filters().status,
-    setActiveId: filters.setStatus,
-    label: (status) =>
-      status === 'all'
-        ? t('notificationsInbox.statusAll')
-        : t('notificationsInbox.statusUnread'),
-  });
-
   const [filterOpen, setFilterOpen] = createSignal(false);
   useViewControlHotkeys({
     scopeId: panel.splitHotkeyScope,
@@ -234,7 +213,22 @@ export function NotificationsView(props: NotificationsViewProps) {
     },
   });
 
-  const view = createMemo(inbox.view);
+  const [search, setSearch] = createSignal('');
+  const view = createMemo((): InboxListView => {
+    const current = inbox.view();
+    const query = search().trim();
+    if (current.t !== 'ready' || query === '') return current;
+    const found = current.rows.filter((row) =>
+      inboxRowMatches(row, context, query)
+    );
+    // Later pages may still hold a match.
+    if (found.length === 0 && !current.hasMore) return { t: 'empty' };
+    return { ...current, rows: found };
+  });
+  const resetFilters = () => {
+    filters.reset();
+    setSearch('');
+  };
   const rows = (): readonly NotificationInboxRow[] => {
     const current = view();
     return current.t === 'ready' ? current.rows : [];
@@ -977,10 +971,15 @@ export function NotificationsView(props: NotificationsViewProps) {
           </Button>
         </InboxListStatus>
       </Match>
-      <Match when={view().t === 'empty' && filters.activeCount() > 0}>
+      <Match
+        when={
+          view().t === 'empty' &&
+          (filters.activeCount() > 0 || search().trim() !== '')
+        }
+      >
         <InboxListStatus>
           <span>{t('notificationsInbox.noMatches')}</span>
-          <Button variant="secondary" size="sm" onClick={filters.reset}>
+          <Button variant="secondary" size="sm" onClick={resetFilters}>
             {t('notificationsInbox.resetFilters')}
           </Button>
         </InboxListStatus>
@@ -1123,12 +1122,9 @@ export function NotificationsView(props: NotificationsViewProps) {
     onReset: filters.reset,
   };
 
-  /** Filter and Clear, at the desktop header's right. */
+  /** Clear, then Filter beside the panel's search. */
   const listActions = () => (
     <>
-      <div class="relative">
-        <InboxFilterMenu {...filterControls} />
-      </div>
       <InboxClearMenu
         unreadOnly={filters.filters().status === 'unread'}
         filteredKinds={
@@ -1137,6 +1133,17 @@ export function NotificationsView(props: NotificationsViewProps) {
         disabled={filters.rowTypes().length === 0}
         onClear={clear}
       />
+      <div class="relative">
+        <InboxFilterMenu
+          {...filterControls}
+          status={filters.filters().status}
+          onStatusChange={filters.setStatus}
+          onResetAll={() => {
+            filters.reset();
+            filters.setStatus('all');
+          }}
+        />
+      </div>
     </>
   );
 
@@ -1243,25 +1250,24 @@ export function NotificationsView(props: NotificationsViewProps) {
                 resizable
               >
                 <ViewShell.Aside class="flex flex-col bg-panel">
+                  <NavigationPanelSearch
+                    label={t('notificationsInbox.search')}
+                    value={search()}
+                    onValueChange={setSearch}
+                    focusResults={focusList}
+                  />
                   <InboxListHeader
                     actions={
                       <>
-                        {listActions()}
                         <InboxDisplayMenu
                           condensed={condensed()}
                           onCondensedChange={display.setCondensed}
                           onOpenSettings={() => props.onOpenSettings()}
                         />
+                        {listActions()}
                       </>
                     }
                   />
-                  <div class="shrink-0 px-3 pb-1">
-                    <InboxStatusTabs
-                      ref={setStatusTabs}
-                      status={filters.filters().status}
-                      onChange={filters.setStatus}
-                    />
-                  </div>
                   <div
                     ref={listRoot}
                     role="grid"

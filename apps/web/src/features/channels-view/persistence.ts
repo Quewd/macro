@@ -13,6 +13,7 @@ import {
   CHANNELS_DEFAULT_SORT_BY,
   clampChannelSectionHeight,
 } from './constants';
+import { INBOX_FILTERS } from './core/inbox-filter';
 import type { ChannelsViewState } from './types';
 
 const CHANNELS_ENTRY_STATE_KEY = 'channels.view';
@@ -108,6 +109,7 @@ const channelsPreferencesSchema = z.object({
         .optional()
     )
     .default({}),
+  inboxFilter: z.enum(INBOX_FILTERS).default('all').catch('all'),
   sectionOrder: z
     .array(
       z.union([
@@ -126,6 +128,7 @@ const DEFAULT_CHANNELS_PREFERENCES = {
   version: 1,
   sortBy: CHANNELS_DEFAULT_SORT_BY,
   sectionPreferences: {},
+  inboxFilter: 'all',
   sectionOrder: [],
 } satisfies ChannelsPreferences;
 
@@ -222,6 +225,7 @@ function createChannelsPreferencesStorage(options: {
       version: 1,
       sortBy: state.sortBy,
       sectionPreferences: state.sectionPreferences,
+      inboxFilter: state.inboxFilter,
       sectionOrder: state.sectionOrder,
     } satisfies ChannelsPreferences);
 
@@ -245,6 +249,7 @@ function createChannelsPreferencesStorage(options: {
           ...current,
           sortBy: restored.sortBy,
           sectionPreferences: restored.sectionPreferences,
+          inboxFilter: restored.inboxFilter,
           sectionOrder: options.restoreSectionOrder
             ? restored.sectionOrder
             : current.sectionOrder,
@@ -254,6 +259,7 @@ function createChannelsPreferencesStorage(options: {
           ...current,
           sortBy: DEFAULT_CHANNELS_PREFERENCES.sortBy,
           sectionPreferences: DEFAULT_CHANNELS_PREFERENCES.sectionPreferences,
+          inboxFilter: DEFAULT_CHANNELS_PREFERENCES.inboxFilter,
           sectionOrder: options.restoreSectionOrder
             ? DEFAULT_CHANNELS_PREFERENCES.sectionOrder
             : current.sectionOrder,

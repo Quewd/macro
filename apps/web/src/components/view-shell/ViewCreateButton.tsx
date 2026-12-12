@@ -4,7 +4,19 @@ import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, type ButtonProps, cn } from '@ui';
-import { createSignal, Show, splitProps } from 'solid-js';
+import {
+  createSignal,
+  type JSX,
+  Match,
+  onCleanup,
+  Show,
+  Switch,
+  splitProps,
+} from 'solid-js';
+import { Portal } from 'solid-js/web';
+import { QuewdRowName } from '../app/sidebar-next/quewd-icons';
+import { navigationPanel, useNavigationPanelHost } from './navigation-panel';
+import { ViewSidebar } from './ViewSidebar';
 import { useInNavigationPanel } from './view-shell-context';
 
 /**
@@ -25,6 +37,56 @@ export function SidebarNewIcon() {
   );
 }
 
+/** The New row of the window's side panel: the panel's own, or a page's. */
+export function PanelNewRow(
+  props: JSX.ButtonHTMLAttributes<HTMLButtonElement>
+) {
+  return (
+    <ViewSidebar.Item {...props} data-sidebar-next-item="new">
+      <span
+        aria-hidden="true"
+        class="flex size-[18px] shrink-0 items-center justify-center text-ink"
+      >
+        <SidebarNewIcon />
+      </span>
+      <QuewdRowName>{t('nav.newItem')}</QuewdRowName>
+    </ViewSidebar.Item>
+  );
+}
+
+/** A page's New in the panel, in place of the panel's own. */
+function PagePanelNew(props: ButtonProps) {
+  onCleanup(navigationPanel.addCreate());
+  const [, rest] = splitProps(props, [
+    'variant',
+    'appearance',
+    'finish',
+    'keySize',
+    'size',
+    'loading',
+    'fullWidth',
+    'tooltip',
+    'class',
+    'children',
+  ]);
+  return (
+    <Show when={navigationPanel.createSlot()}>
+      {(mount) => (
+        <Portal
+          mount={mount()}
+          ref={(element) => {
+            element.className = 'contents';
+          }}
+        >
+          <PanelNewRow
+            {...(rest as JSX.ButtonHTMLAttributes<HTMLButtonElement>)}
+          />
+        </Portal>
+      )}
+    </Show>
+  );
+}
+
 async function openCreatePalette() {
   const { setCreateMenuOpen } = await import('@app/features/command/Launcher');
   setCreateMenuOpen(true);
@@ -37,7 +99,8 @@ async function openCreatePalette() {
  */
 export function ViewCreateButton(
   props: ButtonProps & {
-    presentation?: 'sidebar' | 'toolbar';
+    /** `panel`: only the window's side panel's New, for a page without a sidebar. */
+    presentation?: 'sidebar' | 'toolbar' | 'panel';
     menu?: boolean;
     iconOnly?: boolean;
   }
@@ -52,7 +115,10 @@ export function ViewCreateButton(
     'tooltip',
   ]);
   const sidebar = () => local.presentation === 'sidebar';
-  const inPanel = useInNavigationPanel();
+  const inNavigation = useInNavigationPanel();
+  const hosted = useNavigationPanelHost();
+  const inPanel = () =>
+    local.presentation === 'panel' ? hosted() : sidebar() && inNavigation();
   const label = () => local['aria-label'] ?? t('create.new');
   const [labelElement, setLabelElement] = createSignal<HTMLSpanElement>();
   const labelSize = createElementSize(labelElement);
@@ -92,52 +158,57 @@ export function ViewCreateButton(
     return others;
   };
 
-  // The window's panel has the one New, above every page's navigation.
+  // The window's panel has the one New, and it creates what this page lists.
   return (
-    <Show when={!(sidebar() && inPanel())}>
-      <Button
-        {...(sidebar() ? sidebarRest() : rest)}
-        onClick={
-          sidebar()
-            ? () => fireAndForget(openCreatePalette(), 'view-sidebar-new')
-            : (rest.onClick as ButtonProps['onClick'])
-        }
-        aria-haspopup={sidebar() ? 'dialog' : rest['aria-haspopup']}
-        // The navigation's New is the matte black button with a fat +, as
-        // Drive's "+ New"; views keep the primary New in their title rows.
-        variant={sidebar() ? 'secondary' : 'primary'}
-        size={local.iconOnly ? 'icon-md' : 'md'}
-        aria-label={label()}
-        tooltip={tooltip()}
-        class={cn(
-          sidebar() && SIDEBAR_NEW_BUTTON_CLASS,
-          !sidebar() &&
-            local.iconOnly === undefined &&
-            !local.menu &&
-            '@max-[600px]/split-header:w-8 @max-[600px]/split-header:px-0',
-          local.class
-        )}
-      >
-        <Show when={sidebar()} fallback={<PlusIcon class="size-4" />}>
-          <SidebarNewIcon />
-        </Show>
-        <Show when={!local.iconOnly}>
-          <span
-            ref={setLabelElement}
-            class={cn(
-              'truncate',
-              !sidebar() &&
-                local.iconOnly === undefined &&
-                '@max-[600px]/split-header:hidden'
-            )}
-          >
-            {t('create.new')}
-          </span>
-        </Show>
-        <Show when={local.menu && !local.iconOnly && !sidebar()}>
-          <CaretDownIcon class="size-3" />
-        </Show>
-      </Button>
-    </Show>
+    <Switch>
+      <Match when={inPanel()}>
+        <PagePanelNew {...rest} aria-label={label()} />
+      </Match>
+      <Match when={local.presentation !== 'panel'}>
+        <Button
+          {...(sidebar() ? sidebarRest() : rest)}
+          onClick={
+            sidebar()
+              ? () => fireAndForget(openCreatePalette(), 'view-sidebar-new')
+              : (rest.onClick as ButtonProps['onClick'])
+          }
+          aria-haspopup={sidebar() ? 'dialog' : rest['aria-haspopup']}
+          // The navigation's New is the matte black button with a fat +, as
+          // Drive's "+ New"; views keep the primary New in their title rows.
+          variant={sidebar() ? 'secondary' : 'primary'}
+          size={local.iconOnly ? 'icon-md' : 'md'}
+          aria-label={label()}
+          tooltip={tooltip()}
+          class={cn(
+            sidebar() && SIDEBAR_NEW_BUTTON_CLASS,
+            !sidebar() &&
+              local.iconOnly === undefined &&
+              !local.menu &&
+              '@max-[600px]/split-header:w-8 @max-[600px]/split-header:px-0',
+            local.class
+          )}
+        >
+          <Show when={sidebar()} fallback={<PlusIcon class="size-4" />}>
+            <SidebarNewIcon />
+          </Show>
+          <Show when={!local.iconOnly}>
+            <span
+              ref={setLabelElement}
+              class={cn(
+                'truncate',
+                !sidebar() &&
+                  local.iconOnly === undefined &&
+                  '@max-[600px]/split-header:hidden'
+              )}
+            >
+              {t('create.new')}
+            </span>
+          </Show>
+          <Show when={local.menu && !local.iconOnly && !sidebar()}>
+            <CaretDownIcon class="size-3" />
+          </Show>
+        </Button>
+      </Match>
+    </Switch>
   );
 }

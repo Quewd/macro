@@ -4,6 +4,7 @@ import {
   ListSortDropdown,
   useViewControlHotkeys,
 } from '@app/components/view-shell';
+import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -42,6 +43,38 @@ export function TasksControls(props: TasksControlsProps) {
         hideViewOptions={props.hideViewOptions}
       />
     </Show>
+  );
+}
+
+/** The task filters, under the side panel's Filter icon. */
+export function TasksPanelFilter() {
+  const filters = useTaskFilters();
+  return (
+    <>
+      <ListFilterDropdown
+        label="Filter tasks"
+        customTrigger={
+          <PanelFilterTrigger
+            label="Filter tasks"
+            activeCount={filters.activeCount()}
+          />
+        }
+        groups={filters.groups()}
+        isSelected={filters.isSelected}
+        selectedIds={filters.selectedIds}
+        onSelectionChange={filters.setSelected}
+        onClear={filters.clear}
+        aiFilter={{
+          placeholder: 'Filter with AI…',
+          onSubmit: filters.applyDescription,
+        }}
+      />
+      <TaskDueDateRangeDialog
+        value={filters.customRange()}
+        onChange={filters.setCustomRange}
+        onApply={filters.applyCustomRange}
+      />
+    </>
   );
 }
 
