@@ -25,6 +25,13 @@ writes "via <client>". Its protected-resource metadata advertises
 `McpPublicUrl/mcp`; a token request without a `resource`, or with any value
 other than the ChatGPT server's, gets the FusionAuth token as before.
 
+Beside code mode's three tools it serves the old quewd.com connector's tools
+(`list_tasks`, `create_task`, ...) under their old names and argument names,
+so agents set up against that connector keep working. Each is a fixed SDK
+program run through the same user code-mode service
+(`crates/agent_code_mode/src/inbound/toolset/quewd_connector/`); the call's
+arguments fill the program's `{} as Input` slot.
+
 ## ChatGPT MCP server (Worker)
 
 ChatGPT's directory review requires each operation as its own tool, so this
