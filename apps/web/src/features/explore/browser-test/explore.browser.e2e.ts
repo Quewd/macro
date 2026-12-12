@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('shows the design's sections in its order', async ({ page }) => {
+test('shows the sections in the design order', async ({ page }) => {
   const order = await page.evaluate(() =>
     [...document.querySelectorAll('[data-testid^="explore-"]')]
       .map((el) => el.getAttribute('data-testid'))
