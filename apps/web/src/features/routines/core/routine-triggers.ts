@@ -34,6 +34,11 @@ export const githubSelectorSchema = z.object({
   includeBots: z.boolean(),
 });
 export type GithubSelectorDraft = z.infer<typeof githubSelectorSchema>;
+/** A connected app an `app` trigger watches, and which change kinds. */
+export const appSelectorSchema = z.object({
+  app: z.string(),
+  kinds: z.array(z.string()),
+});
 
 /** The repositories a GitHub trigger can choose from. */
 export type GithubRepositoryOptions = {
@@ -78,12 +83,15 @@ export const routineTriggerSchema = z.discriminatedUnion('kind', [
           'call.started',
           'call.ended',
           'github',
+          'app',
         ])
       )
       .min(1),
     ids: z.array(z.string().uuid()).optional(),
     /** Only for `github`. */
     github: githubSelectorSchema.optional(),
+    /** Only for `app`: the connected app and the change kinds it watches. */
+    app: appSelectorSchema.optional(),
     /** Only for `github`: payload tests that must all pass. */
     match: z.array(payloadTestSchema).optional(),
     /** Only for task property change events. */

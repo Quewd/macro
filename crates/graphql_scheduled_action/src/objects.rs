@@ -86,6 +86,8 @@ pub(crate) struct GraphqlScheduledActionEventFilter {
     entity_ids: Option<Vec<ID>>,
     /// Which GitHub App deliveries satisfy a `GITHUB` filter.
     github: Option<GraphqlScheduledActionGithubSelector>,
+    /// Which connected app's changes satisfy an `APP` filter.
+    app: Option<GraphqlScheduledActionAppSelector>,
     /// Exact payload tests a GitHub delivery must pass, as a reader would state them.
     payload_match: Vec<String>,
     /// The task property that must have changed, and the values it must gain.
@@ -116,6 +118,15 @@ pub(crate) struct GraphqlScheduledActionGithubSelector {
     repositories: Vec<String>,
     /// Whether deliveries caused by bots also match.
     include_bots: bool,
+}
+
+/// A connected app a filter watches.
+#[derive(SimpleObject)]
+pub(crate) struct GraphqlScheduledActionAppSelector {
+    /// The app's slug, such as `linear`.
+    app: String,
+    /// Change kinds, such as `created` or a vendor event type. Empty matches every kind.
+    kinds: Vec<String>,
 }
 
 /// The agent task a routine runs.
@@ -179,6 +190,8 @@ pub(crate) enum GraphqlScheduledActionEventName {
     CallEnded,
     /// Quewd's GitHub App received a delivery.
     Github,
+    /// Something new or changed in one of the owner's connected apps.
+    App,
 }
 
 impl From<EventName> for GraphqlScheduledActionEventName {
@@ -203,6 +216,7 @@ impl From<EventName> for GraphqlScheduledActionEventName {
             EventName::CallStarted => Self::CallStarted,
             EventName::CallEnded => Self::CallEnded,
             EventName::Github => Self::Github,
+            EventName::App => Self::App,
         }
     }
 }
@@ -333,6 +347,12 @@ fn event_filters(
                         actions: selector.actions().to_vec(),
                         repositories: selector.repositories().to_vec(),
                         include_bots: selector.include_bots(),
+                    }),
+                app: filter
+                    .app()
+                    .map(|selector| GraphqlScheduledActionAppSelector {
+                        app: selector.app().to_owned(),
+                        kinds: selector.kinds().to_vec(),
                     }),
                 payload_match: filter
                     .payload()

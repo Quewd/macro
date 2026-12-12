@@ -19,6 +19,21 @@ import {
 
 // Conversion must preserve independently authored schedules and API expressions.
 describe('routine trigger mapping', () => {
+  it('round trips an app trigger with its app and kinds', () => {
+    const config = {
+      type: 'events' as const,
+      filters: [
+        {
+          events: ['app' as const],
+          app: { app: 'linear', kinds: ['created'] },
+        },
+      ],
+    };
+    const triggers = parseRoutineTriggers(config)!;
+    expect(routineTriggerSchema.safeParse(triggers[0]).success).toBe(true);
+    expect(serializeTriggers(triggers)).toEqual(config);
+  });
+
   it.each(routineEvents)(
     'round trips $value without confusing its scope',
     (event) => {

@@ -33,4 +33,5 @@ export const EventName = {
   callstarted: 'call.started',
   callended: 'call.ended',
   github: 'github',
+  app: 'app',
 } as const;

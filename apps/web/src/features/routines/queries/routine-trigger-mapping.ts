@@ -62,6 +62,7 @@ function serializeFilter(trigger: EventTriggerDraft): EventFilter {
     events: trigger.events,
     ...(trigger.ids === undefined ? {} : { ids: trigger.ids }),
     ...(trigger.github ? { github: trigger.github } : {}),
+    ...(trigger.app ? { app: trigger.app } : {}),
     ...(trigger.match?.length
       ? { match: trigger.match.map(serializePayloadTest) }
       : {}),
@@ -144,6 +145,9 @@ export function parseRoutineTriggers(
               repositories: filter.github.repositories ?? [],
               includeBots: filter.github.includeBots ?? false,
             }
+          : undefined,
+        app: filter.app
+          ? { app: filter.app.app, kinds: filter.app.kinds ?? [] }
           : undefined,
         match: filter.match?.map(parsePayloadTest),
         property: filter.property

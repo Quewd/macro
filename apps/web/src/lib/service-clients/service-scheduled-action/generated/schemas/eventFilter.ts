@@ -5,6 +5,7 @@
  * API for managing scheduled actions
  * OpenAPI spec version: 0.1.0
  */
+import type { EventFilterApp } from './eventFilterApp';
 import type { EventFilterCondition } from './eventFilterCondition';
 import type { EventFilterGithub } from './eventFilterGithub';
 import type { EventFilterIds } from './eventFilterIds';
@@ -24,6 +25,7 @@ exact payload values with `match`. A `github` filter narrows deliveries
 with its `github` selector.
  */
 export interface EventFilter {
+  app?: EventFilterApp;
   /**
    * Yes/no question about the triggering content, e.g. "Is this email an
 invoice?". The routine runs only when the answer is yes.

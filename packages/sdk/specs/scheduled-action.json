@@ -3,7 +3,7 @@
   "info": {
     "title": "scheduled_action",
     "description": "API for managing scheduled actions",
-    "termsOfService": "https://macro.com/terms",
+    "termsOfService": "https://quewd.com/terms",
     "license": {
       "name": ""
     },
@@ -3923,6 +3923,25 @@
           }
         }
       },
+      "AppSelector": {
+        "type": "object",
+        "description": "Which app events match.",
+        "required": ["app"],
+        "properties": {
+          "app": {
+            "type": "string",
+            "description": "The connected app's slug, such as `linear`, `notion` or `stripe`."
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Event kinds: `created` and `updated` for items, or a vendor event\ntype such as `charge.succeeded`; any when empty."
+          }
+        },
+        "additionalProperties": false
+      },
       "AppearanceColor": {
         "type": "string",
         "description": "Named tint keys from the shared tag color palette.",
@@ -4962,6 +4981,17 @@
         "description": "An event name AND an entity ID must match within the same filter. A\ncondition further requires the event's content to answer it with yes.\n\n`github` comes from outside Quewd and carries its payload: it stands\nalone in its filter, takes no ids, and may require\nexact payload values with `match`. A `github` filter narrows deliveries\nwith its `github` selector.",
         "required": ["events"],
         "properties": {
+          "app": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AppSelector",
+                "description": "Which app events match; required for, and only for, `app`."
+              }
+            ]
+          },
           "condition": {
             "type": ["string", "null"],
             "description": "Yes/no question about the triggering content, e.g. \"Is this email an\ninvoice?\". The routine runs only when the answer is yes.",
@@ -5053,7 +5083,8 @@
           "channel.message_attachment_created",
           "call.started",
           "call.ended",
-          "github"
+          "github",
+          "app"
         ]
       },
       "ExecutionRecordResponse": {
@@ -6410,7 +6441,7 @@
               "keepProbability": {
                 "type": ["number", "null"],
                 "format": "float",
-                "description": "AI's estimate, from 0 to 1, that the person keeps it on; absent on\nMacro's templates."
+                "description": "AI's estimate, from 0 to 1, that the person keeps it on; absent on\nQuewd's templates."
               },
               "onByDefault": {
                 "type": "boolean",
@@ -6430,7 +6461,7 @@
             }
           }
         ],
-        "description": "A routine offered to one person: one AI suggested for them, or one of\nMacro's catalog routines filling a surface."
+        "description": "A routine offered to one person: one AI suggested for them, or one of\nQuewd's catalog routines filling a surface."
       },
       "RoutineSuggestionCard": {
         "type": "object",

@@ -188,6 +188,21 @@ export type AiAdmissionErrorBody = {
 };
 
 /**
+ * Which app events match.
+ */
+export type AppSelector = {
+    /**
+     * The connected app's slug, such as `linear`, `notion` or `stripe`.
+     */
+    app: string;
+    /**
+     * Event kinds: `created` and `updated` for items, or a vendor event
+     * type such as `charge.succeeded`; any when empty.
+     */
+    kinds?: Array<string>;
+};
+
+/**
  * Named tint keys from the shared tag color palette.
  */
 export type AppearanceColor = 'gray' | 'red' | 'tomato' | 'orange' | 'amber' | 'yellow' | 'green' | 'teal' | 'blue' | 'indigo' | 'purple' | 'pink';
@@ -749,6 +764,7 @@ export type EntityType = 'user' | 'chat' | 'channel' | 'channel_message' | 'docu
  * with its `github` selector.
  */
 export type EventFilter = {
+    app?: null | AppSelector;
     /**
      * Yes/no question about the triggering content, e.g. "Is this email an
      * invoice?". The routine runs only when the answer is yes.
@@ -784,7 +800,7 @@ export type EventFilters = Array<EventFilter>;
  * Closed allowlist: unknown names, deletions and ambiguous attribution are not
  * selectors. Adding a broker variant does not automatically enable routines.
  */
-export type EventName = 'document.created' | 'document.updated' | 'document.deleted' | 'task.created' | 'task.status_changed' | 'task.priority_changed' | 'task.property_changed' | 'task.due' | 'task.starting' | 'email.message_received' | 'email.labeled' | 'channel.created' | 'channel.message_posted' | 'channel.mentioned' | 'channel.message_patched' | 'channel.message_attachment_created' | 'call.started' | 'call.ended' | 'github';
+export type EventName = 'document.created' | 'document.updated' | 'document.deleted' | 'task.created' | 'task.status_changed' | 'task.priority_changed' | 'task.property_changed' | 'task.due' | 'task.starting' | 'email.message_received' | 'email.labeled' | 'channel.created' | 'channel.message_posted' | 'channel.mentioned' | 'channel.message_patched' | 'channel.message_attachment_created' | 'call.started' | 'call.ended' | 'github' | 'app';
 
 /**
  * A finished run, with the routines it created.
