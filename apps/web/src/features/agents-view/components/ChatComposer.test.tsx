@@ -866,6 +866,51 @@ describe('attachments in the shared composer', () => {
     expect(stop).not.toHaveBeenCalled();
   });
 
+  it('sends a prompt entered while the composer is still loading once it is ready', () => {
+    const send = vi.fn();
+    const [blockedReason, setBlockedReason] = createSignal<string | undefined>(
+      'Loading your agents…'
+    );
+    render(() => (
+      <ChatComposer
+        draft="Show me my tasks"
+        onDraftChange={vi.fn()}
+        selector={null}
+        blockedReason={blockedReason()}
+        blockedWhileLoading
+        onSend={send}
+      />
+    ));
+    type('Show me my tasks');
+    editor.readMarkdown = () => editor.text;
+    editor.enter?.(undefined, 'Show me my tasks');
+    expect(send).not.toHaveBeenCalled();
+
+    setBlockedReason(undefined);
+    expect(send).toHaveBeenCalledWith('Show me my tasks', []);
+  });
+
+  it('does not send later for a prompt entered while the agent is unavailable', () => {
+    const send = vi.fn();
+    const [blockedReason, setBlockedReason] = createSignal<string | undefined>(
+      'This agent is offline'
+    );
+    render(() => (
+      <ChatComposer
+        draft="Show me my tasks"
+        onDraftChange={vi.fn()}
+        selector={null}
+        blockedReason={blockedReason()}
+        onSend={send}
+      />
+    ));
+    type('Show me my tasks');
+    editor.readMarkdown = () => editor.text;
+    editor.enter?.(undefined, 'Show me my tasks');
+    setBlockedReason(undefined);
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('sends attachments and text from a new conversation', () => {
     const send = vi.fn();
     render(() => (
