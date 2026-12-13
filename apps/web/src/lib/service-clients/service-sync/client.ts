@@ -5,6 +5,7 @@ import {
   fetchWithToken,
 } from '@core/util/fetchWithToken';
 import { isTauri } from '@core/util/platform';
+import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 import { platformFetch } from '@core/util/platformFetch';
 import type { ObjectLike, ResultError } from '@core/util/result';
 import type { SafeFetchInit } from '@core/util/safeFetch';
@@ -15,10 +16,7 @@ import type { BlameRow, DocumentMetadata } from './generated/http/schemas';
 
 const SYNC_SERVICE_WORKER_URL = `${SYNC_SERVICE_HOSTS['worker']}`;
 
-const SYNC_ORIGIN =
-  import.meta.env.MODE === 'development'
-    ? 'https://dev.macro.com'
-    : 'https://macro.com';
+const SYNC_ORIGIN = QUEWD_WEB_ORIGIN;
 
 const WAKEUP_TTL = 55 * 1000;
 const WAKEUP_DEBOUNCE_MS = 200;

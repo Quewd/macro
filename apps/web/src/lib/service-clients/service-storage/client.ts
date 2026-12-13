@@ -23,6 +23,7 @@ import {
 } from '@core/util/fetchWithToken';
 import { registerClient } from '@core/util/mockClient';
 import { isTauri } from '@core/util/platform';
+import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 import { platformFetch } from '@core/util/platformFetch';
 import type { ResultError } from '@core/util/result';
 import { type SafeFetchInit, statusError } from '@core/util/safeFetch';
@@ -229,10 +230,7 @@ const MINUTES_BEFORE_PRESIGNED_EXPIRES = 14;
 
 const dssHost = SERVER_HOSTS['document-storage-service'];
 const syncServiceWorkerHost = SYNC_SERVICE_HOSTS.worker;
-const syncOrigin =
-  import.meta.env.MODE === 'development'
-    ? 'https://dev.macro.com'
-    : 'https://macro.com';
+const syncOrigin = QUEWD_WEB_ORIGIN;
 
 export function dssFetch(
   url: string,
