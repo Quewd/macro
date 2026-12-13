@@ -1,4 +1,8 @@
 import { ViewSidebar } from '@app/components/view-shell';
+import { awaitsReply } from '@app/features/agents-view/core/conversation-reply';
+import { conversationStart } from '@app/features/agents-view/core/conversation-start';
+import { datedConversationTitle } from '@app/features/agents-view/primitives/dated-title';
+import { useMinuteNow } from '@app/features/agents-view/primitives/minute-now';
 import { AgentSessionListItem } from '@app/features/agents-view/views/AgentSessionListItem';
 import { ChannelMutedIndicator } from '@channel/components/ChannelMutedIndicator';
 import { groupChatName, isNamedForPeople } from '@channel/group-chat-name';
@@ -23,11 +27,7 @@ import { getBotDisplayName } from '@queries/messages/message-sender';
 import { cn, pressHandlers } from '@ui';
 import { children, type JSX, Match, Show, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
-import { waitingSince } from '../core/waiting';
-import { homeTimestamp } from '../queries/home-date-buckets';
-import { homeSortTimestamp } from '../queries/home-results';
 import { HomeEntityIcon } from './HomeEntityIcon';
-import { WaitingClock } from './WaitingClock';
 
 type HomeListEntityProps = BaseListEntityProps & {
   occurrenceKey: string;
@@ -41,7 +41,7 @@ type HomeListEntityProps = BaseListEntityProps & {
    * inbox row about a thread does: it reads as Home's thread row.
    */
   thread?: boolean;
-  /** One line: title and unread dot only, no time or session details. */
+  /** One line: the title, and a session's start time; no other details. */
   compact?: boolean;
 };
 
@@ -60,15 +60,15 @@ export function HomeListEntity(props: HomeListEntityProps) {
   const joinRequestNotification = () =>
     getCalendarJoinRequestNotification(props.entity);
   const unread = () => props.unread ?? unreadFilterFn(props.entity);
-  // An unread row reads in Quewd blue with how long it has waited, as a
-  // phone's messages list, instead of a dot.
-  const waitingFrom = () => {
-    if (!unread()) return undefined;
-    const attached = props.entity.notifications;
-    return waitingSince(
-      typeof attached === 'function' ? attached() : undefined,
-      homeTimestamp(homeSortTimestamp(props.entity))
-    );
+  // A chat with an agent is named and colored as a session row is.
+  const now = useMinuteNow();
+  const chat = () =>
+    props.entity.type === 'chat' && !props.channelName
+      ? props.entity
+      : undefined;
+  const highlighted = () => {
+    const current = chat();
+    return current ? awaitsReply(current, now()) : unread();
   };
   // Resolved once: each read of a JSX prop would build the button again.
   const hoverAction = children(() => props.hoverAction);
@@ -114,10 +114,12 @@ export function HomeListEntity(props: HomeListEntityProps) {
                   </ViewSidebar.Icon>
                 </Match>
               </Switch>
+              {/* An unread row, or a chat waiting for a reply, reads in Quewd
+                  blue instead of a dot. */}
               <span
                 class={cn(
                   'block min-w-0 flex-1 truncate font-normal',
-                  unread() && 'text-accent'
+                  highlighted() && 'text-accent'
                 )}
               >
                 <Switch
@@ -138,6 +140,9 @@ export function HomeListEntity(props: HomeListEntityProps) {
                       />
                     )}
                   </Match>
+                  <Match when={chat()}>
+                    {(current) => datedConversationTitle(current())}
+                  </Match>
                   <Match
                     when={commentNotification() ?? joinRequestNotification()}
                   >
@@ -150,24 +155,28 @@ export function HomeListEntity(props: HomeListEntityProps) {
                   </Match>
                 </Switch>
               </span>
-              <Show when={waitingFrom()}>
-                {(since) => <WaitingClock since={since()} />}
-              </Show>
               <ChannelMutedIndicator
                 muted={muted()}
                 mentionsOnly={mentionsOnly()}
                 class="size-3.5"
               />
-              <Show when={!props.compact}>
+              <Show when={!props.compact || chat()}>
                 <span
                   data-home-timestamp
                   // Every row shows its time, as the session rows do.
                   class="shrink-0 text-xs font-normal text-ink-extra-muted"
                 >
-                  <Entity.Timestamp
-                    entity={props.entity}
-                    overrideTimeStamp={props.timestamp ?? undefined}
-                  />
+                  <Show
+                    when={chat() && conversationStart(chat()?.createdAt)}
+                    fallback={
+                      <Entity.Timestamp
+                        entity={props.entity}
+                        overrideTimeStamp={props.timestamp ?? undefined}
+                      />
+                    }
+                  >
+                    {(start) => start().time}
+                  </Show>
                 </span>
               </Show>
               <Show when={hoverAction()}>
@@ -193,7 +202,6 @@ export function HomeListEntity(props: HomeListEntityProps) {
               compact={props.compact}
               active={props.checked || props.highlighted}
               unread={unread()}
-              waitingSince={waitingFrom()}
               hoverAction={hoverAction()}
               onOpen={(event) => {
                 event.preventDefault();

@@ -43,6 +43,7 @@ export default {
   rowUnread: 'Unread',
   untitledChat: 'Untitled chat',
   untitledConversation: 'Untitled conversation',
+  datedTitle: '{{date}} {{title}}',
   routineRun: 'Routine run',
   copyBranch: 'Copy branch name',
   openOnGithub: 'Open on GitHub',

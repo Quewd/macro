@@ -875,40 +875,45 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
     expect(view.container.querySelector('[data-kind="code"]')).toBeTruthy();
   });
 
-  it('shows unread as a waiting clock with no dot on every surface, and only the working spinner beside the time', () => {
-    unreadFilter.mockReturnValue(true);
+  it('draws the title blue while the chat spoke last, read or not, and keeps the marks for working and blocked', () => {
     const { view, setEntity } = setup();
-    const indicators = () =>
-      view.container.querySelectorAll('[data-agent-status-indicator]');
-
-    const clock = () => view.container.querySelector('[data-waiting-clock]');
-    for (const turnState of ['running', 'blocked', 'idle']) {
-      // The clock counts from the session's last activity.
+    const indicators = () => [
+      ...view.container.querySelectorAll('[data-agent-status-indicator]'),
+    ];
+    const blue = () => view.container.querySelector('.text-accent') !== null;
+    const show = (turnState: string, updatedAt = new Date()) =>
       setEntity({
         ...conversation,
+        status: 'ready',
         turnState,
-        updatedAt: new Date().toISOString(),
+        updatedAt: updatedAt.toISOString(),
       });
-      // Every surface shows unread as a wait clock beside a blue title, no dot.
-      expect(screen.queryByLabelText('Unread')).toBeNull();
-      expect(clock()).not.toBeNull();
-      expect(indicators()).toHaveLength(
-        surface === 'sidebar' && turnState === 'running' ? 1 : 0
-      );
-      for (const indicator of indicators()) {
+    for (const unread of [true, false]) {
+      unreadFilter.mockReturnValue(unread);
+      show('idle');
+      expect(blue()).toBe(true);
+      expect(indicators()).toHaveLength(0);
+
+      show('running');
+      expect(blue()).toBe(false);
+      expect(indicators()).toHaveLength(surface === 'sidebar' ? 1 : 0);
+      for (const indicator of indicators())
         expect(indicator.classList.contains('motion-safe:animate-spin')).toBe(
           true
         );
-      }
-    }
 
+      show('blocked');
+      expect(blue()).toBe(false);
+      expect(
+        indicators().some((mark) => mark.classList.contains('ring-2'))
+      ).toBe(true);
+
+      show('idle', new Date(Date.now() - 25 * 60 * 60_000));
+      expect(blue()).toBe(false);
+      expect(screen.queryByLabelText('Unread')).toBeNull();
+      expect(view.container.querySelector('[data-waiting-clock]')).toBeNull();
+    }
     unreadFilter.mockReturnValue(false);
-    setEntity({ ...conversation, turnState: 'running' });
-    expect(screen.queryByLabelText('Unread')).toBeNull();
-    expect(clock()).toBeNull();
-    expect(indicators()).toHaveLength(surface === 'sidebar' ? 1 : 0);
-    setEntity({ ...conversation, turnState: 'idle' });
-    expect(indicators()).toHaveLength(0);
   });
 
   it('opens a synced PR on GitHub without activating its session', () => {

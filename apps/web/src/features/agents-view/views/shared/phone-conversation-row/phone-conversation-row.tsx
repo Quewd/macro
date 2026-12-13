@@ -1,5 +1,3 @@
-import { WaitingClock } from '@app/features/home/components/WaitingClock';
-import { t } from '@app/lib/i18n';
 import { unreadFilterFn } from '@entity/utils/filter';
 import ArchiveIcon from '@icon/system/regular/archive.svg';
 import { Button, cn } from '@ui';
@@ -7,15 +5,18 @@ import { Show } from 'solid-js';
 import { PhoneListLeading } from '../../../components/phone-list-leading';
 import { SessionStatusGlyph } from '../../../components/session-status-glyph/session-status-glyph';
 import type { ConversationActions } from '../../../context/conversation-actions';
-import { conversationState } from '../../../core/conversation-state';
 import {
-  conversationWaitingSince,
+  awaitsReply,
   withoutUnreadDot,
-} from '../../../core/conversation-waiting';
+} from '../../../core/conversation-reply';
+import { conversationStart } from '../../../core/conversation-start';
+import { conversationState } from '../../../core/conversation-state';
 import type { AgentsMode } from '../../../core/mode';
 import type { AgentConversationEntity } from '../../../core/recent-conversations';
 import { literalSearchRange } from '../../../core/search-match';
 import { sessionRowStatus } from '../../../core/session-status';
+import { datedConversationTitle } from '../../../primitives/dated-title';
+import { useMinuteNow } from '../../../primitives/minute-now';
 import { conversationCodeDetails } from '../../../queries/conversation-code-details';
 import { CodeDetailsContent } from '../code-details-drawer/content';
 import { CodeDetailsRoot } from '../code-details-drawer/root';
@@ -30,6 +31,7 @@ export function PhoneConversationRow(props: {
   actions: ConversationActions;
   onOpen: (event: MouseEvent) => void;
 }) {
+  const now = useMinuteNow();
   const code = () => {
     if (props.conversation.type !== 'agent_session' || props.mode !== 'code')
       return undefined;
@@ -43,29 +45,23 @@ export function PhoneConversationRow(props: {
           props.conversation.turnState
         )
       : 'dormant';
-  const since = () =>
-    props.archived
-      ? undefined
-      : conversationWaitingSince(
-          props.conversation,
-          !!props.waiting || state() === 'waiting'
-        );
+  const awaitingReply = () =>
+    !props.archived && awaitsReply(props.conversation, now());
   const status = () =>
-    withoutUnreadDot(
-      sessionRowStatus(
-        state(),
-        props.conversation.type === 'agent_session' &&
-          props.conversation.turnState === 'failed',
-        unreadFilterFn(props.conversation),
-        !!props.waiting
-      ),
-      since() !== undefined
-    );
-  const title = () =>
-    props.conversation.name ||
-    (props.conversation.type === 'agent_session'
-      ? t('agentWork.untitledConversation')
-      : t('agentWork.untitledChat'));
+    state() === 'waiting'
+      ? 'waiting'
+      : withoutUnreadDot(
+          sessionRowStatus(
+            state(),
+            props.conversation.type === 'agent_session' &&
+              props.conversation.turnState === 'failed',
+            unreadFilterFn(props.conversation),
+            !!props.waiting
+          ),
+          awaitingReply()
+        );
+  const start = () => conversationStart(props.conversation.createdAt);
+  const title = () => datedConversationTitle(props.conversation);
   const match = () => literalSearchRange(title(), props.search);
   return (
     <div
@@ -88,7 +84,7 @@ export function PhoneConversationRow(props: {
         <span
           class={cn(
             'min-w-0 flex-1 truncate text-base font-normal',
-            since() !== undefined && 'text-accent'
+            awaitingReply() && 'text-accent'
           )}
         >
           <Show when={match()} fallback={title()}>
@@ -103,9 +99,11 @@ export function PhoneConversationRow(props: {
             )}
           </Show>
         </span>
-        <Show when={since()}>{(from) => <WaitingClock since={from()} />}</Show>
+        <Show when={!code() && start()}>
+          {(at) => <PhoneRowStartTime time={at().time} />}
+        </Show>
       </Button>
-      <Show when={code()} fallback={<span class="w-11 shrink-0" />}>
+      <Show when={code()}>
         {(details) => (
           <CodeDetailsRoot details={details()} actions={props.actions}>
             <CodeDetailsTrigger class="size-11" />
@@ -113,6 +111,18 @@ export function PhoneConversationRow(props: {
           </CodeDetailsRoot>
         )}
       </Show>
+      <Show when={code() && start()}>
+        {(at) => <PhoneRowStartTime time={at().time} />}
+      </Show>
     </div>
+  );
+}
+
+/** When the chat started, at the row's far right. */
+function PhoneRowStartTime(props: { time: string }) {
+  return (
+    <span class="shrink-0 whitespace-nowrap text-xs text-ink-extra-muted tabular-nums">
+      {props.time}
+    </span>
   );
 }

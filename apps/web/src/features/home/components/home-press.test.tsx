@@ -223,6 +223,31 @@ describe('Home recent press', () => {
     return { activate, item };
   }
 
+  it('names a chat by its start date, its start time, and who spoke last', () => {
+    const start = new Date(2026, 11, 12, 13, 0).toISOString();
+    const row = (hoursQuiet: number) =>
+      render(() => (
+        <HomeListEntity
+          entity={{
+            type: 'chat',
+            id: `chat-${hoursQuiet}`,
+            name: 'Header spacing',
+            ownerId: 'test-user',
+            createdAt: start,
+            updatedAt: new Date(
+              Date.now() - hoursQuiet * 3_600_000
+            ).toISOString(),
+          }}
+          occurrenceKey="chat"
+          compact
+        />
+      )).container;
+    expect(row(1).textContent).toBe('12.12.26 Header spacing1:00PM');
+    expect(row(1).querySelector('.text-accent')).not.toBeNull();
+    // Quiet for over a day, it is a past chat.
+    expect(row(25).querySelector('.text-accent')).toBeNull();
+  });
+
   it('activates on primary press exactly once and preserves modifiers', () => {
     const { activate, item } = setup();
     fireEvent.mouseDown(item, { button: 0, detail: 1, ctrlKey: true });
@@ -302,10 +327,11 @@ describe('Home document comment row', () => {
       const row = renderRow(state, '2026-10-01T17:02:49Z');
       expect(row.textContent).toContain('Recent chat');
       expect(row.textContent).not.toContain('Peter mentioned');
-      // Unread reads as a waiting clock beside the title, not a dot.
-      expect(row.querySelector('[data-waiting-clock]') !== null).toBe(
+      // Unread reads as a blue title, with no dot and no wait clock.
+      expect(row.querySelector('.text-accent') !== null).toBe(
         state === 'unseen'
       );
+      expect(row.querySelector('[data-waiting-clock]')).toBeNull();
     }
   );
 

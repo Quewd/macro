@@ -34,7 +34,20 @@ test('sections order by activity and each row shows its one state', async ({
     'working',
     'stopped-new',
     'done',
+    'past',
   ]);
+
+  // Blue while the chat spoke last; not while working, blocked or long idle.
+  const title = (id: string) =>
+    page.locator(`[data-agent-session-row="${id}"] .truncate.text-accent`);
+  await expect(title('done')).toContainText(/^\d\d\.\d\d\.\d\d Site look/);
+  for (const id of ['working', 'permission', 'past'])
+    await expect(title(id)).toHaveCount(0);
+  const start = (id: string) =>
+    page.locator(
+      `[data-agent-session-row="${id}"] [data-conversation-start-time]`
+    );
+  await expect(start('done')).toHaveText(/^\d{1,2}:\d\d[AP]M$/);
 
   const attention = (id: string) =>
     page.locator(`[data-agent-session-row="${id}"] [data-attention]`);
@@ -60,6 +73,8 @@ test('sections order by activity and each row shows its one state', async ({
     .poll(() => sectionRows(page, 'Waiting on you'))
     .toEqual(['permission', 'question']);
   await expect(attention('stopped-old')).toHaveCount(0);
+  // Opening it is not replying: it stays blue.
+  await expect(title('stopped-old')).toHaveCount(1);
   await page.screenshot({ path: `${SHOTS}/desktop-opened-is-done.png` });
 });
 

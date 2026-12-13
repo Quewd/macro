@@ -1,14 +1,18 @@
 import { createListController } from '@app/components/list';
+import { AgentSessionStatusIndicator } from '@app/features/agents-view/components/AgentSessionRow';
+import { awaitsReply } from '@app/features/agents-view/core/conversation-reply';
+import { conversationStart } from '@app/features/agents-view/core/conversation-start';
 import { conversationState } from '@app/features/agents-view/core/conversation-state';
 import {
   type AgentConversationEntity,
   conversationTimestamp,
   selectRecentAgentConversations,
 } from '@app/features/agents-view/core/recent-conversations';
+import { datedConversationTitle } from '@app/features/agents-view/primitives/dated-title';
+import { useMinuteNow } from '@app/features/agents-view/primitives/minute-now';
 import { agentConversationsSoupInput } from '@app/features/agents-view/queries/agent-conversations-query';
 import { ConversationContextMenu } from '@app/features/agents-view/views/shared/conversation-context-menu/conversation-context-menu';
-import { WaitingClock } from '@app/features/home/components/WaitingClock';
-import { unreadFirst, waitingSince } from '@app/features/home/core/waiting';
+import { unreadFirst } from '@app/features/home/core/unread-first';
 import { toEntityActionListState } from '@app/features/next-soup/actions';
 import { qThreadId } from '@app/features/q-assistant/primitives/q-thread';
 import { MaybeSoupEntityActionDrawerManager } from '@app/features/soup';
@@ -43,24 +47,16 @@ export function MobileWebRecents(props: { onPick: () => void }) {
     () => ({ enabled: Boolean(userId()), keepPreviousData: true })
   );
   const notificationSource = useGlobalNotificationSource();
-  // When each conversation started waiting for the person, or undefined
-  // when nothing new happened since they last opened it. Same unread test as
-  // Home's rows (its notifications, or a session that needs an answer).
-  const waitingFrom = (conversation: AgentConversationEntity) => {
-    const withNotifications = withEntityNotifications(
-      conversation,
-      notificationSource
-    );
-    const needsAnswer =
-      conversation.type === 'agent_session' &&
-      conversationState(conversation.status, conversation.turnState) ===
-        'waiting';
-    if (!unreadFilterFn(withNotifications) && !needsAnswer) return undefined;
-    return waitingSince(
-      withNotifications.notifications?.(),
-      conversationTimestamp(conversation)
-    );
-  };
+  const now = useMinuteNow();
+  const needsAnswer = (conversation: AgentConversationEntity) =>
+    conversation.type === 'agent_session' &&
+    conversationState(conversation.status, conversation.turnState) ===
+      'waiting';
+  // New since the person last opened it, or waiting on an answer. Same unread
+  // test as Home's rows.
+  const isNew = (conversation: AgentConversationEntity) =>
+    unreadFilterFn(withEntityNotifications(conversation, notificationSource)) ||
+    needsAnswer(conversation);
   const recents = createMemo(() => {
     const conversations = selectRecentAgentConversations(
       // A pending query's data read would suspend the menu.
@@ -69,21 +65,13 @@ export function MobileWebRecents(props: { onPick: () => void }) {
       ''
     )
       // Q's thread has its own row above.
-      .filter((conversation) => conversation.id !== qThreadId(userId()))
-      .map((conversation) => ({
-        conversation,
-        since: waitingFrom(conversation),
-      }));
+      .filter((conversation) => conversation.id !== qThreadId(userId()));
     // Unread rows jump to the top, newest first, as on a phone's messages.
-    return unreadFirst(
-      conversations,
-      (row) => row.since !== undefined,
-      (row) => conversationTimestamp(row.conversation)
-    ).slice(0, RECENTS_LIMIT);
+    return unreadFirst(conversations, isNew, conversationTimestamp).slice(
+      0,
+      RECENTS_LIMIT
+    );
   });
-  const recentConversations = createMemo(() =>
-    recents().map((row) => row.conversation)
-  );
   const open = (conversation: AgentConversationEntity) => {
     props.onPick();
     layout.openWithSplit(
@@ -96,7 +84,7 @@ export function MobileWebRecents(props: { onPick: () => void }) {
   };
   // The row menu acts on a list; the menu's own list is the Recents rows.
   const list = createListController<AgentConversationEntity>({
-    items: recentConversations,
+    items: recents,
     getKey: (conversation) => conversation.id,
     isSelectable: () => false,
     onActivate: ({ item }) => open(item),
@@ -120,7 +108,7 @@ export function MobileWebRecents(props: { onPick: () => void }) {
         <MobileWebMenuPanel>
           <MaybeSoupEntityActionDrawerManager>
             <For each={recents()}>
-              {({ conversation, since }) => (
+              {(conversation) => (
                 <ConversationContextMenu
                   conversation={conversation}
                   focusKey={conversation.id}
@@ -136,16 +124,25 @@ export function MobileWebRecents(props: { onPick: () => void }) {
                     <span
                       class={cn(
                         'min-w-0 flex-1 truncate',
-                        since !== undefined && 'text-accent'
+                        awaitsReply(conversation, now()) && 'text-accent'
                       )}
                     >
-                      {conversation.name ||
-                        (conversation.type === 'agent_session'
-                          ? t('agentWork.untitledConversation')
-                          : t('agentWork.untitledChat'))}
+                      {datedConversationTitle(conversation)}
                     </span>
-                    <Show when={since}>
-                      {(from) => <WaitingClock since={from()} class="ml-2" />}
+                    <Show when={needsAnswer(conversation)}>
+                      <span class="ml-2 flex">
+                        <AgentSessionStatusIndicator state="waiting" />
+                      </span>
+                    </Show>
+                    <Show when={conversationStart(conversation.createdAt)}>
+                      {(start) => (
+                        <span
+                          data-conversation-start-time=""
+                          class="ml-2 shrink-0 text-xs text-ink-extra-muted tabular-nums"
+                        >
+                          {start().time}
+                        </span>
+                      )}
                     </Show>
                   </button>
                 </ConversationContextMenu>

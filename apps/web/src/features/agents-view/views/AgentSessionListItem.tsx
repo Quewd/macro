@@ -1,6 +1,6 @@
 import { TextShimmer } from '@app/features/block-agent/ui';
-import { WaitingClock } from '@app/features/home/components/WaitingClock';
 import { useSessionActivity } from '@core/agent-session/session-activity';
+import { useUserId } from '@core/context/user';
 import { openExternalUrl } from '@core/util/url';
 import type { AgentSessionEntity } from '@entity';
 import FilledSparkleIcon from '@icon/system/fill/sparkle-fill.svg?component-solid';
@@ -13,10 +13,12 @@ import {
   AgentSessionStatusIndicator,
 } from '../components/AgentSessionRow';
 import { kindForHarness, modeForKind, systemBotKind } from '../core/agent-kind';
+import { awaitsReply } from '../core/conversation-reply';
+import { conversationStart } from '../core/conversation-start';
 import { conversationState } from '../core/conversation-state';
-import { compactAge } from '../core/format-age';
 import type { AgentsMode } from '../core/mode';
-import { conversationTimestamp } from '../core/recent-conversations';
+import { datedConversationTitle } from '../primitives/dated-title';
+import { useMinuteNow } from '../primitives/minute-now';
 import { conversationCodeDetails } from '../queries/conversation-code-details';
 
 type Props = {
@@ -31,13 +33,8 @@ type Props = {
   onOpen?: (event: MouseEvent) => void;
   /** Takes the unread dot's place on hover, as a notification's Mark done. */
   hoverAction?: JSX.Element;
-  /** One line: title and dot only, no time, activity, or repo line. */
+  /** One line: title, dot and start time only, no activity or repo line. */
   compact?: boolean;
-  /**
-   * Home shows an unread row as a blue title with how long it has waited,
-   * not a dot; set when the row is unread there.
-   */
-  waitingSince?: number;
 };
 
 /** Persisted list metadata stays fresh through the session update events. */
@@ -56,17 +53,15 @@ export function AgentSessionListItem(props: Props) {
   const details = () =>
     mode() === 'code' ? conversationCodeDetails(props.entity) : undefined;
 
-  // One dot per row, in the leading slot: failed, or unread / needs you.
-  const waitingFrom = () =>
-    props.unread || state() === 'waiting'
-      ? (props.waitingSince ?? conversationTimestamp(props.entity))
-      : undefined;
-  const leadingDot = () =>
-    failed()
-      ? ('failed' as const)
-      : waitingFrom() === undefined && (props.unread || state() === 'waiting')
-        ? ('unread' as const)
-        : undefined;
+  const now = useMinuteNow();
+  const userId = useUserId();
+  // A teammate's shared session waits for them: here it is blue when new.
+  const highlighted = () =>
+    userId() && props.entity.ownerId !== userId()
+      ? !!props.unread
+      : awaitsReply(props.entity, now());
+  // The leading slot marks a failed turn; a blue title says the rest.
+  const leadingDot = () => (failed() ? ('failed' as const) : undefined);
   const hideLeading = () => props.surface === 'agents';
   const codeStatusIndicator = () =>
     props.surface === 'agents' && mode() === 'code' ? (
@@ -91,21 +86,19 @@ export function AgentSessionListItem(props: Props) {
     <AgentSessionRow
       id={props.entity.id}
       domId={props.domId}
-      title={props.entity.name || 'Untitled conversation'}
+      title={datedConversationTitle(props.entity)}
       kind={mode()}
       state={state()}
       failed={failed()}
       active={props.active}
       focused={props.focused}
       unread={props.unread}
-      highlightTitle={waitingFrom() !== undefined}
+      highlightTitle={highlighted()}
       leadingDot={leadingDot()}
       hideLeading={hideLeading()}
       onOpen={props.onOpen}
       hoverAction={hoverAction()}
-      timestamp={
-        props.compact ? '' : compactAge(conversationTimestamp(props.entity))
-      }
+      timestamp={conversationStart(props.entity.createdAt)?.time ?? ''}
       leading={
         <Show
           when={props.surface === 'home'}
@@ -132,8 +125,9 @@ export function AgentSessionListItem(props: Props) {
               class="size-3.5 shrink-0 text-ink-extra-muted"
             />
           </Show>
-          <Show when={waitingFrom()}>
-            {(since) => <WaitingClock since={since()} />}
+          {/* Blocked on a permission or an answer: its own ringed dot. */}
+          <Show when={state() === 'waiting'}>
+            <AgentSessionStatusIndicator state="waiting" />
           </Show>
           {workStatusIndicator()}
         </>
