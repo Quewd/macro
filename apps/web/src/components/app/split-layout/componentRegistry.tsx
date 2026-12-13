@@ -380,7 +380,7 @@ registerComponent(
 registerComponent(
   'notifications',
   () => <NotificationsRouteView />,
-  () => composableLayout()
+  () => composableLayout(true)
 );
 registerComponent('routines', () => <AgentsRouteView />, {
   splitPanelLayout: 'composable',
