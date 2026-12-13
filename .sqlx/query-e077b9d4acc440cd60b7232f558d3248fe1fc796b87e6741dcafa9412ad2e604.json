@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO agent_session_merge_suggestion\n                (id, session_id, past_id, past_modified_at, summary)\n            VALUES ($1, $2, $3, $4, $5)\n            ON CONFLICT (session_id) WHERE accepted IS NULL DO NOTHING\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e077b9d4acc440cd60b7232f558d3248fe1fc796b87e6741dcafa9412ad2e604"
+}

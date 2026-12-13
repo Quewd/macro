@@ -10,12 +10,12 @@ function sessionMergesQueryOptions(sessionId: string | undefined) {
     queryFn: async () =>
       throwOnErr(() => agentHarnessServiceClient.getSessionMerges(sessionId!)),
     enabled: Boolean(sessionId),
-    // The server merges past chats on its own while the record is cached.
+    // The server suggests past chats on its own while the record is cached.
     staleTime: 0,
   });
 }
 
-/** The past chats merged into a session, and the one it went into. Owner only. */
+/** The past chats merged into a session, the one it went into, and the one suggested. Owner only. */
 export function useSessionMergesQuery(sessionId: Accessor<string | undefined>) {
   return useQuery(() => sessionMergesQueryOptions(sessionId()));
 }

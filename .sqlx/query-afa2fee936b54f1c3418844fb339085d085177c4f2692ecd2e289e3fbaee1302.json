@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM agent_session_merge_suggestion WHERE id = $1 AND accepted IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "afa2fee936b54f1c3418844fb339085d085177c4f2692ecd2e289e3fbaee1302"
+}

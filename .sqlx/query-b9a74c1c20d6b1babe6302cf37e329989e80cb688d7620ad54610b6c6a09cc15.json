@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE agent_session_merge_check\n            SET model_calls = model_calls + 1\n            WHERE agent_session_id = $1 AND model_calls < $2\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b9a74c1c20d6b1babe6302cf37e329989e80cb688d7620ad54610b6c6a09cc15"
+}

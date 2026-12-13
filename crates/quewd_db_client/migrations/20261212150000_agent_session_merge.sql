@@ -1,6 +1,6 @@
--- Past chats on the same topic, merged into the most recent one. A merged chat
--- is archived, never deleted; this row links it to the chat it went into and
--- lets one action put it back.
+-- Past chats on the same topic, merged into the chat the person is working in
+-- when they say yes. A merged chat is archived, never deleted; this row links it
+-- to the chat it went into and lets one action put it back.
 SET LOCAL lock_timeout = '5s';
 
 CREATE TABLE agent_session_merge (
@@ -23,11 +23,39 @@ CREATE UNIQUE INDEX agent_session_merge_live_merged_idx
 CREATE INDEX agent_session_merge_merged_idx ON agent_session_merge (merged_id);
 CREATE INDEX agent_session_merge_survivor_idx ON agent_session_merge (survivor_id, merged_at);
 
--- The activity a chat was last compared with the owner's other chats at: it is
--- compared again only after it changes.
-CREATE TABLE agent_session_merge_judgement (
+-- A past chat the person is asked about in the chat they are working in, and
+-- their answer. A no is kept, so the two are never suggested to each other again.
+CREATE TABLE agent_session_merge_suggestion (
+    id UUID PRIMARY KEY,
+    session_id UUID NOT NULL REFERENCES agent_session (id) ON DELETE CASCADE,
+    past_id UUID NOT NULL REFERENCES agent_session (id) ON DELETE CASCADE,
+    -- The past chat's activity when it was compared: it stands only until that moves.
+    past_modified_at TIMESTAMPTZ NOT NULL,
+    -- What the past chat covered, for the agent once merged.
+    summary TEXT NOT NULL,
+    suggested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    -- The answer: null while waiting.
+    accepted BOOLEAN,
+    answered_at TIMESTAMPTZ,
+    CONSTRAINT agent_session_merge_suggestion_not_itself CHECK (session_id <> past_id)
+);
+
+-- One question at a time in a chat.
+CREATE UNIQUE INDEX agent_session_merge_suggestion_waiting_idx
+    ON agent_session_merge_suggestion (session_id) WHERE accepted IS NULL;
+CREATE INDEX agent_session_merge_suggestion_session_idx
+    ON agent_session_merge_suggestion (session_id, past_id);
+CREATE INDEX agent_session_merge_suggestion_past_idx
+    ON agent_session_merge_suggestion (past_id, session_id);
+
+-- What a chat looked like when it was last compared with past chats, so it is
+-- compared again only once that changed, and the model calls it has used.
+CREATE TABLE agent_session_merge_check (
     agent_session_id UUID PRIMARY KEY REFERENCES agent_session (id) ON DELETE CASCADE,
-    judged_modified_at TIMESTAMPTZ NOT NULL
+    name TEXT NOT NULL,
+    prompts INTEGER NOT NULL,
+    checked_at TIMESTAMPTZ NOT NULL,
+    model_calls INTEGER NOT NULL DEFAULT 0
 );
 
 -- Everyone who can open a chat, as one comparable value: its link and team

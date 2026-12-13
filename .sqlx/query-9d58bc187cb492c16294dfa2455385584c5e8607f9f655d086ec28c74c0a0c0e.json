@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            UPDATE agent_session\n            SET archived_by = 'user', archived_at = NOW()\n            WHERE id = $1\n            RETURNING modified_at\n            ",
+  "query": "\n        UPDATE agent_session\n        SET archived_by = 'user', archived_at = NOW()\n        WHERE id = $1\n        RETURNING modified_at\n        ",
   "describe": {
     "columns": [
       {
@@ -18,5 +18,5 @@
       false
     ]
   },
-  "hash": "781b01652f7f027ab37b66c81c14ce9471b4992efd5c92dafc41d3706fe3e421"
+  "hash": "9d58bc187cb492c16294dfa2455385584c5e8607f9f655d086ec28c74c0a0c0e"
 }

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE agent_session_merge_check SET prompts = 0 WHERE agent_session_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "810323fe25f93b96563ccee3912e2fb1ea74031fef7743f1dffc40745bdddd1e"
+}

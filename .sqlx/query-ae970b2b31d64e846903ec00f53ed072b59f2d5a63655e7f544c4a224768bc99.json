@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO agent_session_merge_check AS checked\n                (agent_session_id, name, prompts, checked_at)\n            VALUES ($1, $2, $3, NOW())\n            ON CONFLICT (agent_session_id) DO UPDATE\n            SET name = EXCLUDED.name, prompts = EXCLUDED.prompts, checked_at = NOW()\n            WHERE checked.checked_at = $4\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ae970b2b31d64e846903ec00f53ed072b59f2d5a63655e7f544c4a224768bc99"
+}
