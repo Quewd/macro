@@ -1,0 +1,7 @@
+# Ask the real fast model about the labelled chats in tests/merge_judgement:
+# how often the chat merge check would suggest a wrong one, or miss a right one.
+# `held_out` (default) scores it; tune the prompts on `tuning` only. Costs a few
+# cents. Reads OPENROUTER_API_KEY or ANTHROPIC_API_KEY from the environment, or
+# from the dotenv file named by AI_KEYS_FILE.
+eval-merge-suggestions set="held_out":
+    tests/merge_judgement/run.sh {{ set }}

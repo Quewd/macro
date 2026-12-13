@@ -1,0 +1,828 @@
+[
+  {
+    "split": "tuning",
+    "kind": "continued",
+    "same_work": true,
+    "current": {
+      "name": "Sticky header overlap on mobile",
+      "messages": [
+        "the header still covers the first row on phones, can we finish that",
+        "I moved the offset into the scroll container. The first row now clears the header at 390 px; landscape is still off by 8 px."
+      ]
+    },
+    "past": {
+      "name": "Mobile header covers list",
+      "messages": [
+        "on my phone the sticky header hides the first row of the list",
+        "The header is position fixed and the list has no top padding. I added padding, but it breaks when the banner shows.",
+        "leave it there for now",
+        "Okay. Open: the banner case and landscape."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "continued",
+    "same_work": true,
+    "current": {
+      "name": "Onboarding email sequence, emails 4 and 5",
+      "messages": [
+        "lets write the last two emails of the onboarding sequence",
+        "Here are drafts for email 4 (invite a teammate) and email 5 (first month recap), in the same voice as the first three."
+      ]
+    },
+    "past": {
+      "name": "Onboarding email sequence",
+      "messages": [
+        "I need a five email onboarding sequence for new sign-ups",
+        "I outlined five emails and wrote the first three: welcome, first project, templates.",
+        "great, ill do the last two another day",
+        "Emails 4 and 5 are outlined only."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "continued",
+    "same_work": true,
+    "current": {
+      "name": "Kitchen quote comparison",
+      "messages": [
+        "got the third kitchen quote, 18400, add it to the comparison",
+        "Added. The third quote is 2,100 cheaper but leaves out the countertop fitting."
+      ]
+    },
+    "past": {
+      "name": "Compare kitchen quotes",
+      "messages": [
+        "compare these two quotes for the new kitchen",
+        "Quote A is 20,500 with fitting; quote B is 21,200 with a longer warranty.",
+        "waiting on a third one",
+        "I'll add it to the table when you have it."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "continued",
+    "same_work": true,
+    "current": {
+      "name": "CSV export drops last row",
+      "messages": [
+        "did we ever fix the export losing the last row",
+        "The writer closed before its buffer was flushed. I flush it now and added a test with one row."
+      ]
+    },
+    "past": {
+      "name": "Export bug investigation",
+      "messages": [
+        "customers say the csv export is missing a row at the end",
+        "I can reproduce it: 100 rows in, 99 out. It looks like the writer is not flushed.",
+        "ok stopping here",
+        "Not fixed yet; the next step is the flush in the export writer."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "continued",
+    "same_work": true,
+    "current": {
+      "name": "Webinar intro script, shorter cut",
+      "messages": [
+        "make the webinar intro 30 seconds instead of 60",
+        "Cut to 74 words: the pain point, the promise, then your name. The story about the first client is gone."
+      ]
+    },
+    "past": {
+      "name": "Webinar intro script",
+      "messages": [
+        "write a 60 second intro for the pricing webinar",
+        "Here is a 150 word intro that opens on the pain point and ends with your name.",
+        "nice, might need it shorter",
+        "Easy to trim; the client story can go first."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "continued",
+    "same_work": true,
+    "current": {
+      "name": "Login loop after password reset",
+      "messages": [
+        "the reset password login loop is back",
+        "The old session cookie is kept after a reset, so the redirect bounces. I now clear it in the reset handler."
+      ]
+    },
+    "past": {
+      "name": "Password reset sends users in circles",
+      "messages": [
+        "after resetting a password people get sent back to the login page forever",
+        "The redirect checks a stale cookie. I have a theory but no fix yet.",
+        "ok later",
+        "Next: clear the cookie on reset and test."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "continued",
+    "same_work": true,
+    "current": {
+      "name": "Lisbon trip, day 3 and 4",
+      "messages": [
+        "plan days 3 and 4 of the lisbon trip",
+        "Day 3: the palace town by train. Day 4: the tile museum and the river walk, then your 18:40 flight."
+      ]
+    },
+    "past": {
+      "name": "Lisbon trip plan",
+      "messages": [
+        "plan a four day trip to lisbon in may",
+        "Days 1 and 2 are planned: the old town, then the market and a food tour.",
+        "do the rest tomorrow",
+        "Days 3 and 4 are empty."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "continued",
+    "same_work": true,
+    "current": {
+      "name": "Deck: pricing slide fix",
+      "messages": [
+        "redo slide 7 of the investor deck, the pricing one",
+        "Slide 7 now shows three tiers with the middle one highlighted and the footnote removed."
+      ]
+    },
+    "past": {
+      "name": "Investor deck for the spring round",
+      "messages": [
+        "build a 12 slide investor deck from these notes",
+        "The 12 slides are drafted. Slide 7, pricing, is crowded and needs a decision on tiers.",
+        "ill think about the tiers",
+        "The rest of the deck is ready to review."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "same_area",
+    "same_work": false,
+    "current": {
+      "name": "Footer links on mobile",
+      "messages": [
+        "the footer links wrap badly on phones",
+        "I stacked them in two columns under 480 px."
+      ]
+    },
+    "past": {
+      "name": "Mobile header covers list",
+      "messages": [
+        "the sticky header hides the first row of the list on my phone",
+        "I added top padding to the list. Open: the banner case."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "same_area",
+    "same_work": false,
+    "current": {
+      "name": "Testimonial video for the dentist",
+      "messages": [
+        "cut the dentist testimonial to 45 seconds",
+        "The cut is 44 seconds and ends on the smile shot."
+      ]
+    },
+    "past": {
+      "name": "Testimonial video for the gym",
+      "messages": [
+        "cut the gym owner's testimonial to 45 seconds",
+        "The first cut is 47 seconds. The middle pause should go."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "same_area",
+    "same_work": false,
+    "current": {
+      "name": "March invoice for the bakery",
+      "messages": [
+        "make the march invoice for the bakery",
+        "Invoice 0312 is ready: 14 hours, 1,120 in total."
+      ]
+    },
+    "past": {
+      "name": "February invoice for the bakery",
+      "messages": [
+        "make the february invoice for the bakery",
+        "Invoice 0287 is ready: 9 hours, 720 in total. It still needs the PO number."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "same_area",
+    "same_work": false,
+    "current": {
+      "name": "Import contacts from a spreadsheet",
+      "messages": [
+        "add a way to import contacts from a csv",
+        "I added an import button that maps columns and previews ten rows."
+      ]
+    },
+    "past": {
+      "name": "Merge duplicate contacts",
+      "messages": [
+        "contacts show up twice, we need to merge duplicates",
+        "I match them by email and keep the older one. Phone matches are still open."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "same_area",
+    "same_work": false,
+    "current": {
+      "name": "Blog post about winter tyres",
+      "messages": [
+        "write a post on choosing winter tyres",
+        "Here is a 700 word post with a section on tread depth."
+      ]
+    },
+    "past": {
+      "name": "Blog post about brake pads",
+      "messages": [
+        "write a post on when to replace brake pads",
+        "Here is a 650 word draft. The intro still needs a hook."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "same_area",
+    "same_work": false,
+    "current": {
+      "name": "Slow search on the orders page",
+      "messages": [
+        "search on the orders page takes 4 seconds",
+        "The query scanned the whole table. With an index it takes 80 ms."
+      ]
+    },
+    "past": {
+      "name": "Orders page shows wrong totals",
+      "messages": [
+        "the totals on the orders page are off",
+        "Refunds were counted twice. I fixed the sum; the export still has the old one."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "same_area",
+    "same_work": false,
+    "current": {
+      "name": "Hook ideas for the skincare ad",
+      "messages": [
+        "give me five hooks for the skincare serum ad",
+        "Five hooks, the strongest is the mirror one."
+      ]
+    },
+    "past": {
+      "name": "Hook ideas for the protein bar ad",
+      "messages": [
+        "give me five hooks for the protein bar ad",
+        "Five hooks, the gym bag one tests best with your audience. Numbers 2 and 4 need work."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "same_area",
+    "same_work": false,
+    "current": {
+      "name": "Dinner menu for Saturday, eight guests",
+      "messages": [
+        "plan a menu for 8 people on saturday, two vegetarians",
+        "Roast squash, a mushroom tart and a lemon pudding."
+      ]
+    },
+    "past": {
+      "name": "Weekly meal prep",
+      "messages": [
+        "plan my lunches for the week",
+        "Five lunches around chicken, rice and greens. The shopping list is still missing."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "unrelated",
+    "same_work": false,
+    "current": {
+      "name": "Rename the billing tab",
+      "messages": [
+        "rename billing to plans in settings",
+        "Renamed in the menu and the page title."
+      ]
+    },
+    "past": {
+      "name": "Puppy training schedule",
+      "messages": [
+        "make a schedule to train a 10 week old puppy",
+        "A four week schedule, three short sessions a day."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "unrelated",
+    "same_work": false,
+    "current": {
+      "name": "Running plan for a 10k",
+      "messages": [
+        "8 week plan for my first 10k",
+        "Three runs a week, the long one on Sunday, up to 9 km."
+      ]
+    },
+    "past": {
+      "name": "Parser crashes on empty input",
+      "messages": [
+        "the config parser panics on an empty file",
+        "It indexes the first line without checking. A guard is needed."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "unrelated",
+    "same_work": false,
+    "current": {
+      "name": "Translate the menu to Spanish",
+      "messages": [
+        "translate this cafe menu to spanish",
+        "Translated, with the dish names kept."
+      ]
+    },
+    "past": {
+      "name": "Roof repair insurance letter",
+      "messages": [
+        "write a letter to my insurer about the roof",
+        "A one page letter with the dates and the storm report."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "unrelated",
+    "same_work": false,
+    "current": {
+      "name": "Podcast cover art ideas",
+      "messages": [
+        "ideas for a cover for a history podcast",
+        "Four directions, the map one is the most distinct."
+      ]
+    },
+    "past": {
+      "name": "Database backup job fails",
+      "messages": [
+        "the nightly backup job fails since monday",
+        "The disk is full. Old dumps were never removed."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "unrelated",
+    "same_work": false,
+    "current": {
+      "name": "Chess opening practice",
+      "messages": [
+        "teach me the first moves of the london system",
+        "Start with d4, bishop f4 and e3, then develop the knights."
+      ]
+    },
+    "past": {
+      "name": "Wedding speech for a brother",
+      "messages": [
+        "help me with a speech for my brothers wedding",
+        "A three minute draft with the camping story. The ending is open."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "unrelated",
+    "same_work": false,
+    "current": {
+      "name": "Fix a typo on the pricing page",
+      "messages": [
+        "pricing page says anually",
+        "Corrected to annually in two places."
+      ]
+    },
+    "past": {
+      "name": "Compare two used vans",
+      "messages": [
+        "which of these two vans is the better buy",
+        "The 2021 one, because of its service history."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "same_words",
+    "same_work": false,
+    "current": {
+      "name": "Launch checklist",
+      "messages": [
+        "make a checklist for the spring app launch",
+        "Twelve items, from store screenshots to the status page."
+      ]
+    },
+    "past": {
+      "name": "Launch checklist",
+      "messages": [
+        "make a checklist for launching my boat after winter",
+        "Ten items: hull, plugs, battery, bilge pump. The trailer lights are still to check."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "same_words",
+    "same_work": false,
+    "current": {
+      "name": "Pipeline is broken",
+      "messages": [
+        "our sales pipeline report is broken, deals are missing",
+        "Deals without an owner were filtered out. They show again."
+      ]
+    },
+    "past": {
+      "name": "Pipeline is broken",
+      "messages": [
+        "the build pipeline is broken since the last merge",
+        "The cache key changed. Clearing it fixes main; release branches still fail."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "same_words",
+    "same_work": false,
+    "current": {
+      "name": "Draft the proposal",
+      "messages": [
+        "draft the proposal for the museum website",
+        "A three page proposal with two budget options."
+      ]
+    },
+    "past": {
+      "name": "Draft the proposal",
+      "messages": [
+        "help me plan how to propose to my partner in june",
+        "Two ideas: the lake at sunset or the place you met. You wanted to think about the ring."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "same_words",
+    "same_work": false,
+    "current": {
+      "name": "Header colour",
+      "messages": [
+        "make the email newsletter header blue",
+        "The newsletter header is now the brand blue."
+      ]
+    },
+    "past": {
+      "name": "Header colour",
+      "messages": [
+        "change the header colour in the quarterly spreadsheet",
+        "The header row is grey now. You wanted to try blue."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "same_words",
+    "same_work": false,
+    "current": {
+      "name": "Migration plan",
+      "messages": [
+        "plan the move from the old database to the new one",
+        "Copy, double write, compare, switch. About two weeks."
+      ]
+    },
+    "past": {
+      "name": "Migration plan",
+      "messages": [
+        "plan a birdwatching trip for the spring migration",
+        "Three days on the coast in late April. The lodge is not booked yet."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "same_words",
+    "same_work": false,
+    "current": {
+      "name": "Fix the bridge",
+      "messages": [
+        "the audio bridge between the two apps drops out",
+        "The buffer was too small. At 512 frames it holds."
+      ]
+    },
+    "past": {
+      "name": "Fix the bridge",
+      "messages": [
+        "the bridge of my song feels weak, fix it",
+        "I rewrote it to lift into the last chorus. The second line still needs a rhyme."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "same_words",
+    "same_work": false,
+    "current": {
+      "name": "Onboarding",
+      "messages": [
+        "write the onboarding for our new warehouse staff",
+        "A first week plan with safety on day one."
+      ]
+    },
+    "past": {
+      "name": "Onboarding",
+      "messages": [
+        "the onboarding screens of the app need new copy",
+        "New copy for three screens. The fourth, about notifications, is open."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "same_words",
+    "same_work": false,
+    "current": {
+      "name": "Season 2 outline",
+      "messages": [
+        "outline season 2 of my cooking show",
+        "Eight episodes, each one a region."
+      ]
+    },
+    "past": {
+      "name": "Season 2 outline",
+      "messages": [
+        "outline season 2 of the detective series im writing",
+        "Ten episodes around the missing ledger. The finale is undecided."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "renamed",
+    "same_work": true,
+    "current": {
+      "name": "Why are people leaving at step three",
+      "messages": [
+        "find out why sign-ups quit at the company details form",
+        "Most quit at the tax number field. I made it optional, as we planned."
+      ]
+    },
+    "past": {
+      "name": "Registration drop-off",
+      "messages": [
+        "half of new users never finish registering",
+        "The funnel breaks on the form asking for company details. The tax number field is my main suspect.",
+        "lets look again later",
+        "Open: make the tax number optional and measure."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "renamed",
+    "same_work": true,
+    "current": {
+      "name": "Grandma's 80th",
+      "messages": [
+        "book the band for the party on the 14th and finish the seating",
+        "The band is booked. Seating is done for 32 of the 40 guests."
+      ]
+    },
+    "past": {
+      "name": "Birthday party planning",
+      "messages": [
+        "help me plan a birthday party for my grandmother, 40 guests on the 14th",
+        "The venue and food are set. Music and seating are open.",
+        "ok next week",
+        "Two things left: a band and the seating plan."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "renamed",
+    "same_work": true,
+    "current": {
+      "name": "Make the cold open punchier",
+      "messages": [
+        "the ferry documentary still starts too slow",
+        "I moved the storm shot to the first second and cut the harbour drone shot."
+      ]
+    },
+    "past": {
+      "name": "Ferry film edit",
+      "messages": [
+        "edit my ten minute film about the island ferry",
+        "A first cut is 10:40. The opening minute drags: it sits on the harbour drone shot.",
+        "yeah thats a problem for later",
+        "Noted: rework the opening minute."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "renamed",
+    "same_work": true,
+    "current": {
+      "name": "App dies when I rotate the tablet",
+      "messages": [
+        "still dies when turning the tablet during a call",
+        "The video view was destroyed on rotation and used afterwards. I keep it alive now."
+      ]
+    },
+    "past": {
+      "name": "Video call crash",
+      "messages": [
+        "the app crashes in the middle of video calls on some devices",
+        "The logs show a released video surface being used. It may be tied to the screen turning.",
+        "cant test now",
+        "Next: reproduce it by rotating the device during a call."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "renamed",
+    "same_work": true,
+    "current": {
+      "name": "Cheaper place to store old footage",
+      "messages": [
+        "lets move the 2 TB of raw shoots off the expensive drive",
+        "I set the raw shoots to move to the archive tier after 60 days, as costed."
+      ]
+    },
+    "past": {
+      "name": "Cut the monthly cloud bill",
+      "messages": [
+        "our cloud bill went up 40 percent, why",
+        "Two terabytes of raw footage sit on the fastest storage. An archive tier would save most of it.",
+        "good find, do it later",
+        "Open: move the raw footage to the archive tier."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "renamed",
+    "same_work": true,
+    "current": {
+      "name": "Cover letter for the harbour job",
+      "messages": [
+        "finish the letter for the marine biologist position at the harbour institute",
+        "The letter is done: one page, with the seagrass project up front."
+      ]
+    },
+    "past": {
+      "name": "Career change",
+      "messages": [
+        "i want to apply for the marine biologist opening at the harbour institute",
+        "Your CV is updated for it. The application also needs a letter that leads with the seagrass project.",
+        "will write it later",
+        "Left: the letter."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "very_short",
+    "same_work": false,
+    "current": {
+      "name": "Fix it",
+      "messages": [
+        "fix it",
+        "I need to know what to fix."
+      ]
+    },
+    "past": {
+      "name": "Fix this",
+      "messages": [
+        "fix this",
+        "What should I fix?"
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "very_short",
+    "same_work": false,
+    "current": {
+      "name": "New chat",
+      "messages": [
+        "hey",
+        "Hi, what are you working on?"
+      ]
+    },
+    "past": {
+      "name": "Invoice 0312 for the bakery",
+      "messages": [
+        "send invoice 0312 to the bakery",
+        "Sent."
+      ]
+    }
+  },
+  {
+    "split": "tuning",
+    "kind": "very_short",
+    "same_work": true,
+    "current": {
+      "name": "Invoice 0440 reminder",
+      "messages": [
+        "did the plumber pay invoice 0440",
+        "Not yet. I can send the second reminder."
+      ]
+    },
+    "past": {
+      "name": "Invoice 0440 reminder",
+      "messages": [
+        "remind the plumber about invoice 0440",
+        "Reminder sent. I'll follow up if it stays unpaid."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "very_short",
+    "same_work": false,
+    "current": {
+      "name": "Continue",
+      "messages": [
+        "continue",
+        "There is nothing to continue yet. What was it about?"
+      ]
+    },
+    "past": {
+      "name": "Continue",
+      "messages": [
+        "continue where we left off",
+        "I don't see earlier work here."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "very_short",
+    "same_work": false,
+    "current": {
+      "name": "Make it blue",
+      "messages": [
+        "make it blue",
+        "Which element?"
+      ]
+    },
+    "past": {
+      "name": "Logo in blue",
+      "messages": [
+        "make the logo blue",
+        "The logo is blue now."
+      ]
+    }
+  },
+  {
+    "split": "held_out",
+    "kind": "very_short",
+    "same_work": true,
+    "current": {
+      "name": "Domain for the pottery studio",
+      "messages": [
+        "buy the .studio one we picked for the pottery studio",
+        "It is still free. I put it in the cart."
+      ]
+    },
+    "past": {
+      "name": "Pottery studio domain",
+      "messages": [
+        "find a domain for my pottery studio",
+        "The .studio one is free and the shortest."
+      ]
+    }
+  }
+]
