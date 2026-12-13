@@ -14,6 +14,7 @@ import {
   useAgentSessionHeader,
 } from '@app/features/block-agent/component/agent-session-header';
 import { useAutoArchiveFileOperations } from '@app/features/block-agent/component/auto-archive-file-operations';
+import { MergedChatsNotice } from '@app/features/block-agent/component/MergedChatsNotice';
 import { StaleRuntimeCredentialNotice } from '@app/features/block-agent/component/StaleRuntimeCredentialNotice';
 import { AgentSidePanelSections } from '@app/features/block-agent/component/sidepanel/AgentSidePanelSections';
 import { Transcript } from '@app/features/block-agent/component/Transcript';
@@ -440,6 +441,7 @@ function SessionContent(props: {
                         >
                           <ChangesHandoff />
                           <ReviewNotesDock />
+                          <MergedChatsNotice session={session()} />
                           <StaleRuntimeCredentialNotice
                             stale={session()?.runtimeCredentialStale ?? false}
                           />

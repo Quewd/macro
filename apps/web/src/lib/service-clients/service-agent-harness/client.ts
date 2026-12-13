@@ -41,6 +41,7 @@ import type {
   ScreenTicket,
   ScreenTicketRequest,
   SessionAutoArchiveResponse,
+  SessionMergesResponse,
   SessionPullRequestsResponse,
   SharePermissionV2,
   ToolApprovalAnswerDto,
@@ -63,6 +64,7 @@ export type {
   SandboxSize,
   SandboxSizeBody,
   SessionAutoArchiveResponse,
+  SessionMergesResponse,
 };
 
 const agentHarnessHost = SERVER_HOSTS['agent-harness'];
@@ -550,6 +552,22 @@ export const agentHarnessServiceClient = {
     return fetchWithToken<SessionAutoArchiveResponse>(
       `${agentHarnessHost}/agent-sessions/${sessionId}/auto-archive`,
       { method: 'GET', errorResponseHandler: sessionError }
+    );
+  },
+
+  /** Owner only. The past chats merged into the session, and the one it went into. */
+  getSessionMerges(sessionId: string) {
+    return fetchWithToken<SessionMergesResponse>(
+      `${agentHarnessHost}/agent-sessions/${sessionId}/merges`,
+      { method: 'GET', errorResponseHandler: sessionError }
+    );
+  },
+
+  /** Owner only. Puts every past chat merged into the session back. */
+  undoSessionMerges(sessionId: string) {
+    return fetchWithToken<SessionMergesResponse>(
+      `${agentHarnessHost}/agent-sessions/${sessionId}/merges`,
+      { method: 'DELETE', errorResponseHandler: sessionError }
     );
   },
 

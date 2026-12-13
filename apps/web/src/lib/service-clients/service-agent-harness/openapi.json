@@ -2540,6 +2540,126 @@
         }
       }
     },
+    "/agent-sessions/{session_id}/merges": {
+      "get": {
+        "tags": ["agent-sessions"],
+        "summary": "Read which past chats were merged into a session, and where it went itself. Owner only:\nthe titles are of the owner's other chats.",
+        "operationId": "get_agent_session_merges",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "description": "ID of the agent session",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionMergesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["agent-sessions"],
+        "summary": "Put back every past chat merged into a session. Owner only. Safe to repeat. Answers with\nthe merges left.",
+        "operationId": "undo_agent_session_merges",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "description": "ID of the agent session",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionMergesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/agent-sessions/{session_id}/name": {
       "put": {
         "tags": ["agent-sessions"],
@@ -5162,7 +5282,7 @@
       },
       "ActivityWireRow": {
         "type": "object",
-        "description": "One activity row on the wire \u2014 the realtime projection of an inserted\n`activity_events` row.",
+        "description": "One activity row on the wire — the realtime projection of an inserted\n`activity_events` row.",
         "required": [
           "id",
           "actor_id",
@@ -5182,7 +5302,7 @@
           },
           "actor_id": {
             "type": "string",
-            "description": "Who mechanically acted, as a principal string (`macro|\u2026` / `bot|\u2026`)."
+            "description": "Who mechanically acted, as a principal string (`macro|…` / `bot|…`)."
           },
           "agent_correlation_id": {
             "type": ["string", "null"],
@@ -7411,7 +7531,7 @@
           },
           "repoUrl": {
             "type": ["string", "null"],
-            "description": "Explicit GitHub repository for a managed Cursor session, as one of the\nurls `GET /agent-repositories` lists for the caller. Access is checked\nfor the session owner. On a managed request that names no `botId`,\nthis starts the session as Cursor \u2014 the only managed persona that\nhonors a repository. For external sessions this is informational:\ncloning it is the runtime operator's job."
+            "description": "Explicit GitHub repository for a managed Cursor session, as one of the\nurls `GET /agent-repositories` lists for the caller. Access is checked\nfor the session owner. On a managed request that names no `botId`,\nthis starts the session as Cursor — the only managed persona that\nhonors a repository. For external sessions this is informational:\ncloning it is the runtime operator's job."
           },
           "resumeSessionId": {
             "type": ["string", "null"],
@@ -7449,7 +7569,7 @@
         "allOf": [
           {
             "type": "object",
-            "description": "The review's kind (email, calendar, import) and its drafts: 1\u2013100\nSendEmail or CreateCalendarEvent arguments, or exactly one import\nplan selection."
+            "description": "The review's kind (email, calendar, import) and its drafts: 1–100\nSendEmail or CreateCalendarEvent arguments, or exactly one import\nplan selection."
           },
           {
             "type": "object",
@@ -8537,6 +8657,27 @@
       },
       "MacroUserIdStr": {
         "type": "string"
+      },
+      "MergedSessionResponse": {
+        "type": "object",
+        "description": "A chat on the other side of a merge.",
+        "required": ["sessionId", "name", "mergedAt"],
+        "properties": {
+          "mergedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the two were merged."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its title."
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The chat."
+          }
+        }
       },
       "MessageParent": {
         "oneOf": [
@@ -9894,6 +10035,31 @@
       "SessionId": {
         "type": "string",
         "description": "A session's id at its agent (a uuid for all three today)."
+      },
+      "SessionMergesResponse": {
+        "type": "object",
+        "description": "The live merges around a session.",
+        "required": ["mergedIn"],
+        "properties": {
+          "mergedIn": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MergedSessionResponse"
+            },
+            "description": "Past chats merged into this one, oldest merge first."
+          },
+          "mergedInto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MergedSessionResponse",
+                "description": "The chat this one was merged into, while it is put away."
+              }
+            ]
+          }
+        }
       },
       "SessionPullRequestLink": {
         "type": "object",

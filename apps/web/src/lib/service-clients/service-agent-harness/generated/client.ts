@@ -92,6 +92,7 @@ import type {
   SearchConnectedAppToolsParams,
   SearchOwnConnectedAppToolsParams,
   SessionAutoArchiveResponse,
+  SessionMergesResponse,
   SessionPullRequestsResponse,
   SetAgentSessionArchivedRequest,
   SharePermissionV2,
@@ -3112,6 +3113,136 @@ export const getAgentSessionFoldedLog = async (
     status: res.status,
     headers: res.headers,
   } as getAgentSessionFoldedLogResponse;
+};
+
+/**
+ * @summary Read which past chats were merged into a session, and where it went itself. Owner only:
+the titles are of the owner's other chats.
+ */
+export type getAgentSessionMergesResponse200 = {
+  data: SessionMergesResponse;
+  status: 200;
+};
+
+export type getAgentSessionMergesResponse401 = {
+  data: string;
+  status: 401;
+};
+
+export type getAgentSessionMergesResponse403 = {
+  data: string;
+  status: 403;
+};
+
+export type getAgentSessionMergesResponse500 = {
+  data: string;
+  status: 500;
+};
+
+export type getAgentSessionMergesResponseSuccess =
+  getAgentSessionMergesResponse200 & {
+    headers: Headers;
+  };
+export type getAgentSessionMergesResponseError = (
+  | getAgentSessionMergesResponse401
+  | getAgentSessionMergesResponse403
+  | getAgentSessionMergesResponse500
+) & {
+  headers: Headers;
+};
+
+export type getAgentSessionMergesResponse =
+  | getAgentSessionMergesResponseSuccess
+  | getAgentSessionMergesResponseError;
+
+export const getGetAgentSessionMergesUrl = (sessionId: string) => {
+  return `/agent-sessions/${sessionId}/merges`;
+};
+
+export const getAgentSessionMerges = async (
+  sessionId: string,
+  options?: RequestInit
+): Promise<getAgentSessionMergesResponse> => {
+  const res = await fetch(getGetAgentSessionMergesUrl(sessionId), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getAgentSessionMergesResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getAgentSessionMergesResponse;
+};
+
+/**
+ * @summary Put back every past chat merged into a session. Owner only. Safe to repeat. Answers with
+the merges left.
+ */
+export type undoAgentSessionMergesResponse200 = {
+  data: SessionMergesResponse;
+  status: 200;
+};
+
+export type undoAgentSessionMergesResponse401 = {
+  data: string;
+  status: 401;
+};
+
+export type undoAgentSessionMergesResponse403 = {
+  data: string;
+  status: 403;
+};
+
+export type undoAgentSessionMergesResponse500 = {
+  data: string;
+  status: 500;
+};
+
+export type undoAgentSessionMergesResponseSuccess =
+  undoAgentSessionMergesResponse200 & {
+    headers: Headers;
+  };
+export type undoAgentSessionMergesResponseError = (
+  | undoAgentSessionMergesResponse401
+  | undoAgentSessionMergesResponse403
+  | undoAgentSessionMergesResponse500
+) & {
+  headers: Headers;
+};
+
+export type undoAgentSessionMergesResponse =
+  | undoAgentSessionMergesResponseSuccess
+  | undoAgentSessionMergesResponseError;
+
+export const getUndoAgentSessionMergesUrl = (sessionId: string) => {
+  return `/agent-sessions/${sessionId}/merges`;
+};
+
+export const undoAgentSessionMerges = async (
+  sessionId: string,
+  options?: RequestInit
+): Promise<undoAgentSessionMergesResponse> => {
+  const res = await fetch(getUndoAgentSessionMergesUrl(sessionId), {
+    ...options,
+    method: 'DELETE',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: undoAgentSessionMergesResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as undoAgentSessionMergesResponse;
 };
 
 /**

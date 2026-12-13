@@ -42,6 +42,11 @@ export const agentCodeExecutionKeys = createQueryKeys('agentCodeExecution', {
   }),
 });
 
+/** The past chats merged into a session, and the one it went into. */
+export const agentSessionMergesKeys = createQueryKeys('agentSessionMerges', {
+  detail: (sessionId: string) => ({ queryKey: [sessionId] }),
+});
+
 /** A session's auto-archive choices, its owner's defaults, and the archive a trigger made. */
 export const agentSessionAutoArchiveKeys = createQueryKeys(
   'agentSessionAutoArchive',

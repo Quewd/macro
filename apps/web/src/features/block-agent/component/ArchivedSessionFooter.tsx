@@ -6,6 +6,7 @@ import { Button } from '@ui';
 import { createSignal, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { changeSessionArchiveState } from '../queries/change-session-archive-state';
+import { MergedChatLink, useSessionMerges } from './MergedChatsNotice';
 
 const archivedTitle = (cause: ArchiveCause | null | undefined) =>
   match(cause)
@@ -20,8 +21,12 @@ const archivedTitle = (cause: ArchiveCause | null | undefined) =>
 
 /** Rendered only while the session is archived. */
 export function ArchivedSessionFooter(props: {
-  session: Pick<AgentSessionResponse, 'id' | 'archivedBy' | 'archivedAt'>;
+  session: Pick<
+    AgentSessionResponse,
+    'id' | 'ownerId' | 'archivedBy' | 'archivedAt'
+  >;
 }) {
+  const merges = useSessionMerges(() => props.session);
   const [pending, setPending] = createSignal(false);
 
   const unarchive = async () => {
@@ -37,7 +42,17 @@ export function ArchivedSessionFooter(props: {
     <div class="flex items-center justify-between gap-4 rounded-xl border border-edge-muted bg-panel px-4 py-3">
       <div class="min-w-0">
         <p class="text-sm font-medium text-ink">
-          {archivedTitle(props.session.archivedBy)}
+          <Show
+            when={merges()?.mergedInto}
+            fallback={archivedTitle(props.session.archivedBy)}
+          >
+            {(survivor) => (
+              <>
+                {t('agentMerge.mergedInto')}{' '}
+                <MergedChatLink chat={survivor()} />
+              </>
+            )}
+          </Show>
           <Show when={props.session.archivedAt}>
             {(archivedAt) => (
               <span class="font-normal text-ink-muted">
@@ -50,7 +65,9 @@ export function ArchivedSessionFooter(props: {
           </Show>
         </p>
         <p class="text-xs text-ink-muted">
-          {t('agentAutoArchive.unarchiveToContinue')}
+          {merges()?.mergedInto
+            ? t('agentMerge.unarchiveToSeparate')
+            : t('agentAutoArchive.unarchiveToContinue')}
         </p>
       </div>
       <Button

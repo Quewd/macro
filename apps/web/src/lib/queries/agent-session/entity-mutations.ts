@@ -6,13 +6,15 @@ import { queryClient } from '../client';
 import { refreshActiveGraphqlPreviewQueries } from '../preview/active-queries';
 import { previewKeys } from '../preview/keys';
 import { invalidateAllSoup } from '../soup/cache';
-import { agentSessionKeys } from './keys';
+import { agentSessionKeys, agentSessionMergesKeys } from './keys';
 import { handleAgentSessionRenamed } from './session-metadata-sync';
 
 function refreshSessionEntity(id: string) {
   fireAndForget(refreshActiveGraphqlPreviewQueries(id), 'agent-session-lists');
   invalidateAllSoup();
   queryClient.invalidateQueries({ queryKey: agentSessionKeys._def });
+  // Unarchiving a merged chat ends its merge.
+  queryClient.invalidateQueries({ queryKey: agentSessionMergesKeys._def });
   queryClient.invalidateQueries({
     queryKey: previewKeys.item(id).queryKey,
   });
@@ -32,6 +34,12 @@ export async function renameAgentSession(id: string, name: string) {
 
 export async function setAgentSessionArchived(id: string, archived: boolean) {
   await throwOnErr(() => agentHarnessServiceClient.setArchived(id, archived));
+  refreshSessionEntity(id);
+}
+
+/** Puts every past chat merged into this one back in the list. */
+export async function undoAgentSessionMerges(id: string) {
+  await throwOnErr(() => agentHarnessServiceClient.undoSessionMerges(id));
   refreshSessionEntity(id);
 }
 
