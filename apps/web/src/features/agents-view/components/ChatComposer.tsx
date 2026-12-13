@@ -755,6 +755,10 @@ export function ChatSessionInput(props: AgentInputProps) {
     <ChatComposer
       draft={draft()}
       onDraftChange={setDraft}
+      // On phones the ongoing thread uses the same mobile composer as the new
+      // chat screen; without this it fell through to the desktop composer,
+      // whose send button is a touch-transparent outline that looked doubled.
+      phoneLayout={isTouchDevice()}
       selector={props.modelControl}
       onSend={props.onSend}
       session={props}
