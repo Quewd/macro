@@ -36,7 +36,7 @@ import {
 } from '../sidebar-next/nav-items';
 import { navSectionForRailId, navSectionOf } from '../sidebar-next/nav-map';
 import { ProfileSheet } from '../sidebar-next/profile-menu';
-import { IQOutlineIcon, QuewdWordmark } from '../sidebar-next/quewd-icons';
+import { IQOutlineIcon } from '../sidebar-next/quewd-icons';
 import { useNavItemGates } from '../sidebar-next/use-nav-item-gates';
 import { useNavigationUnread } from '../use-navigation-unread';
 import { MobileDrawer } from './MobileDrawer';
@@ -78,7 +78,12 @@ function MenuRow(props: {
       {...props.attributes}
     >
       <Show when={props.icon}>
-        {(icon) => <Dynamic component={icon()} class="size-[22px] shrink-0" />}
+        {(icon) => (
+          <Dynamic
+            component={icon()}
+            class={cn('size-[22px] shrink-0', props.current && 'text-accent')}
+          />
+        )}
       </Show>
       <Show
         when={props.mark}
@@ -238,7 +243,7 @@ export function MobileWebMenu() {
             aria-label={t('nav.sidebar')}
             opaque
             data-mobile-web-menu=""
-            class="w-[min(384px,calc(100vw-48px))] border-r-0 bg-panel pt-(--safe-top) shadow-none [--color-dialog:var(--color-panel)]"
+            class="w-[min(320px,calc(100vw-84px))] border-r-0 bg-panel pt-(--safe-top) shadow-none [--color-dialog:var(--color-panel)]"
           >
             <div class="flex h-14 shrink-0 items-center justify-between pr-2 pl-4.5">
               <span class="sidebar-title font-semibold text-ink">Quewd</span>
@@ -278,30 +283,29 @@ export function MobileWebMenu() {
                   <SidebarNewIcon />
                   <span class="truncate">{t('nav.newItem')}</span>
                 </Button>
-                {/* iQ: the person's one ongoing thread, apart from New chat. Its
-                    no-fill icon then its wordmark; the swirl belongs to quewd. */}
-                <MenuRow
-                  icon={IQOutlineIcon}
-                  label={t('nav.quewAgent')}
-                  mark={<QuewdWordmark word="iQ" class="text-[19px]" />}
-                  onClick={openQ}
-                  attributes={{ 'data-mobile-web-menu-q': '' }}
-                />
+                {/* Home, then iQ, then the rest. iQ and quewd read as plain
+                    rows like the others (no special wordmark), and iQ sits
+                    right after Home. */}
                 <For each={sections()}>
                   {(item) => (
-                    <MenuRow
-                      icon={item.icon}
-                      label={item.label}
-                      mark={
-                        item.id === 'tasks' ? (
-                          <QuewdWordmark word="quewd" class="text-[19px]" />
-                        ) : undefined
-                      }
-                      current={isCurrent(item)}
-                      unread={unread.has(item.id)}
-                      onClick={() => open(item)}
-                      attributes={{ 'data-mobile-web-menu-item': item.id }}
-                    />
+                    <>
+                      <MenuRow
+                        icon={item.icon}
+                        label={item.label}
+                        current={isCurrent(item)}
+                        unread={unread.has(item.id)}
+                        onClick={() => open(item)}
+                        attributes={{ 'data-mobile-web-menu-item': item.id }}
+                      />
+                      <Show when={item.id === 'home'}>
+                        <MenuRow
+                          icon={IQOutlineIcon}
+                          label={t('nav.quewAgent')}
+                          onClick={openQ}
+                          attributes={{ 'data-mobile-web-menu-q': '' }}
+                        />
+                      </Show>
+                    </>
                   )}
                 </For>
                 <Show when={more().length > 0}>
