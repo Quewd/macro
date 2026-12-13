@@ -8,6 +8,9 @@ import { createChatUsage } from '@app/features/usage/chat-usage';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
+import { openQThread } from '@app/features/q-assistant/primitives/q-thread';
+import { useSplitLayout } from '@components/app/split-layout/layout';
+import { useUserId } from '@core/context/user';
 import { enableTimeTracking } from '@core/constant/featureFlags';
 import {
   appNavigationAttribute,
@@ -53,7 +56,13 @@ import {
   hasPanelRows,
 } from './panel-handover';
 import { useNextMeetingBadge } from './queries/use-next-meeting-badge';
-import { IQOutlineIcon, QuewdPanelIcon, QuewdSearchIcon } from './quewd-icons';
+import { NavGlyph } from './nav-glyph';
+import {
+  IQOutlineIcon,
+  QuewdPanelIcon,
+  QuewdSearchIcon,
+  QuewdWordmark,
+} from './quewd-icons';
 import { ReturnToCallButton } from './return-to-call-button';
 import { useNavItemGates } from './use-nav-item-gates';
 import { ViewSwitcher } from './view-switcher';
@@ -73,19 +82,58 @@ function CalendarListNav(props: Omit<ListNavProps, 'badge'>) {
   return <ListNav {...props} badge={badge()?.label} />;
 }
 
-/** Home's row is the assistant, and Messages' is Chat. */
+/** Tasks wears the quewd wordmark; Messages' row is Chat. Home stays Home —
+ * iQ is its own row (`IqRow`), added right after Home. */
 function panelRow(item: SidebarNextNavItem): SidebarNextNavItem {
   return match(item.id)
-    .with('home', () => ({
-      ...item,
-      icon: IQOutlineIcon,
-      iconActive: IQOutlineIcon,
-      label: t('nav.quewAgent'),
-      wordmark: 'iQ' as const,
-    }))
     .with('tasks', () => ({ ...item, wordmark: 'quewd' as const }))
     .with('channels', () => ({ ...item, label: t('nav.chat') }))
     .otherwise(() => item);
+}
+
+/** The assistant row: opens the person's one ongoing Q thread in the split,
+ * the way the phone menu's iQ row does. Home sits above it and opens the
+ * home page; iQ jumps straight into the thread. */
+function IqRow() {
+  const layout = useSplitLayout();
+  const userId = useUserId();
+  const openIq = () => {
+    const id = userId();
+    if (!id) return;
+    fireAndForget(
+      (async () =>
+        layout.openWithSplit(
+          { type: 'agent', id: await openQThread(id) },
+          { referredFrom: 'sidebar' }
+        ))(),
+      'sidebar-iq'
+    );
+  };
+  return (
+    <Button
+      aria-label={t('nav.quewAgent')}
+      variant="ghost"
+      size="md"
+      fullWidth
+      class="h-(--sidebar-row-height) min-w-0 cursor-default justify-start gap-(--sidebar-label-gap) rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-sm font-normal hover:row-plate!"
+      draggable={false}
+      data-sidebar-next-item="q-assistant"
+      onClick={openIq}
+    >
+      <NavGlyph
+        icon={IQOutlineIcon}
+        iconActive={IQOutlineIcon}
+        filled={false}
+        class="size-[18px]"
+      />
+      <span class="min-w-0 flex-1 truncate text-left">
+        <QuewdWordmark
+          word="iQ"
+          class="text-[15px] font-semibold tracking-[-0.007em] text-ink/85"
+        />
+      </span>
+    </Button>
+  );
 }
 
 /**
@@ -319,6 +367,7 @@ export function SidePanel() {
                 </li>
                 <For each={items()}>
                   {(item) => (
+                    <>
                     <li
                       data-sidebar-bell={
                         item.id === 'notifications' ? '' : undefined
@@ -362,6 +411,12 @@ export function SidePanel() {
                         </Match>
                       </Switch>
                     </li>
+                    <Show when={item.id === 'home'}>
+                      <li>
+                        <IqRow />
+                      </li>
+                    </Show>
+                    </>
                   )}
                 </For>
                 <li>
