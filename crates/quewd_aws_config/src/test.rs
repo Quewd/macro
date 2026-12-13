@@ -275,3 +275,31 @@ fn storage_shortcuts_apply_only_to_localstack_storage() {
         &ObjectStorage::Default
     ));
 }
+
+fn localstack_config() -> aws_config::SdkConfig {
+    aws_config::SdkConfig::builder()
+        .behavior_version(aws_config::BehaviorVersion::latest())
+        .endpoint_url("http://localstack:4566")
+        .build()
+}
+
+#[test]
+fn ses_endpoint_moves_only_the_email_client() {
+    let config = localstack_config();
+    let email = ses_config_at(&config, Some("http://mail:2580/")).unwrap();
+    assert_eq!(email.endpoint_url(), Some("http://mail:2580"));
+    assert_eq!(config.endpoint_url(), Some("http://localstack:4566"));
+}
+
+#[test]
+fn ses_endpoint_unset_or_blank_changes_nothing() {
+    for endpoint in [None, Some(""), Some("  ")] {
+        let email = ses_config_at(&localstack_config(), endpoint).unwrap();
+        assert_eq!(email.endpoint_url(), Some("http://localstack:4566"));
+    }
+}
+
+#[test]
+fn ses_endpoint_refuses_typos() {
+    assert!(ses_config_at(&localstack_config(), Some("mail:2580")).is_err());
+}

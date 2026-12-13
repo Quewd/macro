@@ -233,7 +233,7 @@ pub async fn main() -> anyhow::Result<()> {
         voip_bundle_id: None,
     };
 
-    let ses_client = aws_sdk_sesv2::Client::new(&aws_config);
+    let ses_client = aws_sdk_sesv2::Client::new(&quewd_aws_config::ses_config(&aws_config));
     let email_adapter = SignedUnsubscribeLinks::new(
         EmailAdapter::new(
             ses_client,

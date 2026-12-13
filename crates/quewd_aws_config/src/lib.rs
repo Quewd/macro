@@ -44,6 +44,38 @@ maybe_env_var! {
     pub struct ObjectStorageSecretAccessKey;
 }
 
+maybe_env_var! {
+    /// The one switch that moves outgoing email (SES v2 only) off LocalStack,
+    /// whose community edition has no SES v2. An http(s) URL of a server that
+    /// answers SES v2 `SendEmail`. Unset: unchanged.
+    #[derive(Clone)]
+    pub struct SesEndpoint;
+}
+
+/// `config` for an SES v2 client: at `endpoint` when one is given. Anything
+/// that is not an http(s) URL is refused, so a typo cannot silently drop mail.
+pub fn ses_config_at(
+    config: &aws_config::SdkConfig,
+    endpoint: Option<&str>,
+) -> Result<aws_config::SdkConfig, String> {
+    match endpoint.map(str::trim).filter(|v| !v.is_empty()) {
+        None => Ok(config.clone()),
+        Some(url) if url.starts_with("https://") || url.starts_with("http://") => Ok(config
+            .clone()
+            .into_builder()
+            .endpoint_url(url.trim_end_matches('/'))
+            .build()),
+        Some(other) => Err(format!("SES_ENDPOINT must be an http(s) URL, got `{other}`")),
+    }
+}
+
+/// `config` for an SES v2 client, honouring `SES_ENDPOINT`. Panics on an
+/// invalid value at startup.
+pub fn ses_config(config: &aws_config::SdkConfig) -> aws_config::SdkConfig {
+    ses_config_at(config, SesEndpoint::new().as_ref().map(|v| v.as_ref()))
+        .unwrap_or_else(|e| panic!("{e}"))
+}
+
 /// Where S3 objects live, decided by `OBJECT_STORAGE_ENDPOINT`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ObjectStorage {
