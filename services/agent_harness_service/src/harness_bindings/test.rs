@@ -623,7 +623,7 @@ async fn a_renewal_after_one_cut_off_by_a_silent_socket_extends_the_lease(pool: 
             agent_harness::domain::ports::RuntimeAccepts::default(),
         )
         .await;
-    // Opens the renewal pool's one connection.
+    // Opens the renewals' one connection.
     Arc::clone(&replica)
         .renew(vec![(harness, connection)])
         .await;
@@ -640,7 +640,7 @@ async fn a_renewal_after_one_cut_off_by_a_silent_socket_extends_the_lease(pool: 
     .await
     .unwrap();
 
-    // The silent connection must not keep the renewal pool's only slot.
+    // The silent connection must not be the one renewals go on using.
     Arc::clone(&replica)
         .renew(vec![(harness, connection)])
         .await;

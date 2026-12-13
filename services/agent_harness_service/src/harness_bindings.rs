@@ -22,9 +22,9 @@ use agent_session::domain::model::ReplicaId;
 use bot_id::BotId;
 use harness_id::HarnessId;
 use quewd_user_id::user_id::MacroUserIdStr;
-use sqlx::pool::PoolConnection;
-use sqlx::postgres::PgPoolOptions;
-use sqlx::{PgPool, Postgres};
+use sqlx::postgres::PgConnectOptions;
+use sqlx::{Connection as _, PgConnection, PgPool};
+use tokio::sync::Mutex;
 use tracing::Instrument as _;
 
 #[cfg(test)]
@@ -42,40 +42,6 @@ pub const RUNTIME_CONNECTION_RENEW_EVERY: Duration = Duration::from_secs(10);
 /// Half the renewal period, so a stalled renewal ends before the next tick
 /// and that one still lands well inside the lease.
 const RENEWAL_TIMEOUT: Duration = Duration::from_secs(5);
-
-/// A renewal's connection, closed on drop unless the renewal finished with
-/// it. Returning a connection cut off mid-query to the pool pings it first,
-/// with no bound, so a silent socket would hold the renewal pool's only
-/// connection and fail every later renewal. sqlx bounds a close to 5 s.
-struct CloseUnlessFinished {
-    connection: PoolConnection<Postgres>,
-    finished: bool,
-}
-
-impl CloseUnlessFinished {
-    fn new(connection: PoolConnection<Postgres>) -> Self {
-        Self {
-            connection,
-            finished: false,
-        }
-    }
-
-    fn as_mut(&mut self) -> &mut PoolConnection<Postgres> {
-        &mut self.connection
-    }
-
-    fn finish(&mut self) {
-        self.finished = true;
-    }
-}
-
-impl Drop for CloseUnlessFinished {
-    fn drop(&mut self) {
-        if !self.finished {
-            self.connection.close_on_drop();
-        }
-    }
-}
 
 /// [`HarnessBindings`] over the `agent_configs` table.
 #[derive(Clone)]
@@ -191,8 +157,12 @@ pub struct PgHarnessPresence {
     pool: PgPool,
     /// One connection only renewals use. A renewal that queues for the shared
     /// pool behind a burst of other work lets every lease this replica holds
-    /// lapse, and its live harnesses read offline.
-    renewal_pool: PgPool,
+    /// lapse, and its live harnesses read offline. Not a pool of one: a pool
+    /// pings a returned connection with no bound, so a socket that goes silent
+    /// there would hold the only slot and fail every later renewal. Empty until
+    /// the first renewal, and after one that failed or was cut off.
+    renewal_connection: Mutex<Option<PgConnection>>,
+    renewal_options: PgConnectOptions,
     replica: ReplicaId,
 }
 
@@ -201,18 +171,15 @@ impl PgHarnessPresence {
     /// to the same database.
     pub fn new(pool: PgPool, replica: ReplicaId) -> Self {
         let statement_timeout = format!("{}ms", RENEWAL_TIMEOUT.as_millis());
-        let renewal_pool = PgPoolOptions::new()
-            .max_connections(1)
-            .acquire_timeout(RENEWAL_TIMEOUT)
-            .connect_lazy_with(
-                pool.connect_options()
-                    .as_ref()
-                    .clone()
-                    .options([("statement_timeout", statement_timeout.as_str())]),
-            );
+        let renewal_options = pool
+            .connect_options()
+            .as_ref()
+            .clone()
+            .options([("statement_timeout", statement_timeout.as_str())]);
         Self {
             pool,
-            renewal_pool,
+            renewal_connection: Mutex::new(None),
+            renewal_options,
             replica,
         }
     }
@@ -385,13 +352,17 @@ impl HarnessPresence for PgHarnessPresence {
                 RUNTIME_CONNECTION_LEASE.as_secs_f64(),
             );
             let renewed = async {
-                let mut connection =
-                    CloseUnlessFinished::new(self.renewal_pool.acquire().await?);
-                let rows = renewal.fetch_all(&mut **connection.as_mut()).await?;
-                connection.finish();
+                let mut idle = self.renewal_connection.lock().await;
+                // Taken out, so a renewal that fails or is cut off drops it.
+                let mut connection = match idle.take() {
+                    Some(connection) => connection,
+                    None => PgConnection::connect_with(&self.renewal_options).await?,
+                };
+                let rows = renewal.fetch_all(&mut connection).await?;
+                *idle = Some(connection);
                 Ok::<_, sqlx::Error>(rows)
             };
-            // The pool's own timeouts can't bound a socket that went silent.
+            // The server's statement timeout can't bound a socket that went silent.
             let renewed = match tokio::time::timeout(RENEWAL_TIMEOUT, renewed).await {
                 Ok(Ok(renewed)) => renewed,
                 Ok(Err(error)) => {
