@@ -364,6 +364,7 @@ async fn with_the_kill_switch_on_a_kept_session_is_tried_once_and_its_worker_ret
             None,
             Some(flags),
             None,
+            None,
         );
     let id = disconnected_in_memory_session(&repo, &containers).await;
     let (prompted, ()) = tokio::join!(

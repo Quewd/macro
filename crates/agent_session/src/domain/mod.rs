@@ -70,3 +70,7 @@ pub mod notifications;
 
 /// Carries session list-field changes to viewers.
 pub mod session_list_realtime;
+
+/// Merging a person's past chats on the same topic.
+#[cfg(feature = "admission")]
+pub mod session_merge;

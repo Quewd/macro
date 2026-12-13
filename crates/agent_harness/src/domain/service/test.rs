@@ -10,6 +10,7 @@ mod external_replies;
 mod fanout;
 mod followers;
 mod idle_release;
+mod merged_chats;
 mod notifications;
 mod owned_purge;
 mod permission_refresh;
@@ -616,6 +617,7 @@ fn harness_with_ports_and_journal(
         None,
         None,
         None,
+        None,
     )
 }
 
@@ -634,6 +636,7 @@ fn harness_with_journal_and_policy(
     notifications: Option<Arc<dyn agent_session::domain::notifications::NotificationStore>>,
     idle_release_flags: Option<feature_flags::outbound::fake::FakeFeatureFlags>,
     review_origins: Option<Arc<dyn crate::domain::owner_wakes::ReviewOrigins>>,
+    merged_chats: Option<Arc<dyn agent_session::domain::session_merge::MergedChatContext>>,
 ) -> (TestBench, TurnSignals) {
     let repo = InMemoryAgentSessionRepo::new();
     let containers = MockContainerManager::new();
@@ -698,6 +701,10 @@ fn harness_with_journal_and_policy(
     };
     let service = match review_origins {
         Some(origins) => service.with_review_origins(origins),
+        None => service,
+    };
+    let service = match merged_chats {
+        Some(merged_chats) => service.with_merged_chats(merged_chats),
         None => service,
     };
     let service = service.with_idle_release_flags(idle_release_flags);

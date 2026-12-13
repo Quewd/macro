@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE agent_session_merge SET delivered_at = NOW() WHERE id = ANY($1) AND delivered_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ae71dc4dec4dc562a1b15b6c39a8a23b94483e447f52f86e3bbcede75ad5539a"
+}

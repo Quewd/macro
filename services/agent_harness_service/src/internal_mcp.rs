@@ -7,8 +7,13 @@ use tracing::Instrument as _;
 
 use agent_session::domain::ports::AgentSessionRepo;
 use agent_session::{
-    domain::{pull_request::SessionPullRequests, session_task::SessionTasks},
-    inbound::toolset::{LinkTask, SessionToolContext, SetPullRequest, TaskPullRequestsTool},
+    domain::{
+        pull_request::SessionPullRequests, session_merge::RelatedChats, session_task::SessionTasks,
+    },
+    inbound::toolset::{
+        FindRelatedChats, LinkTask, RelatedChatsContext, SessionToolContext, SetPullRequest,
+        TaskPullRequestsTool,
+    },
 };
 use ai_toolset::{AsyncToolCollection, RequestContext, ToolSet};
 use axum::{
@@ -40,6 +45,11 @@ fn toolset() -> AsyncToolCollection<SessionToolContext> {
         .add_tool::<SetPullRequest, SessionToolContext>()
         .add_tool::<LinkTask, SessionToolContext>()
         .add_tool::<TaskPullRequestsTool, SessionToolContext>()
+}
+
+/// Finding the owner's past chats; listed only where chat merging is on.
+fn past_chats_toolset() -> AsyncToolCollection<RelatedChatsContext> {
+    AsyncToolCollection::new().add_tool::<FindRelatedChats, RelatedChatsContext>()
 }
 
 /// Admit only the explicitly configured egress origins and standard gateway hosts.
@@ -95,6 +105,8 @@ pub(super) struct InternalTools {
     pub(super) cognition: Option<Arc<dyn Cognition>>,
     pub(super) reviews: Arc<OnceLock<ReviewService>>,
     pub(super) gate: Arc<dyn agent_inmem::domain::tool_gate::NativeToolGate>,
+    /// The owner's past chats, for finding earlier work on the same topic.
+    pub(super) past_chats: Arc<dyn RelatedChats>,
     /// Quewd app origin, for links back to the calling session.
     pub(super) app_url: Arc<str>,
     /// The lessons every agent shares: their tools are listed here, and a
@@ -130,7 +142,7 @@ impl ServerHandler for InternalTools {
     async fn list_tools(
         &self,
         _: Option<PaginatedRequestParams>,
-        _: rmcp::service::RequestContext<rmcp::RoleServer>,
+        context: rmcp::service::RequestContext<rmcp::RoleServer>,
     ) -> Result<ListToolsResult, rmcp::ErrorData> {
         let mut definitions: Vec<_> = toolset()
             .tools
@@ -217,6 +229,23 @@ impl ServerHandler for InternalTools {
                 }),
             );
         }
+        if self.finds_past_chats(&context).await {
+            definitions.extend(past_chats_toolset().tools.iter().map(|(name, tool)| {
+                Tool::new(
+                    name.clone(),
+                    tool.description.clone(),
+                    Arc::new(tool.input_schema.clone()),
+                )
+                .with_title(tool.annotations.title)
+                .annotate(
+                    ToolAnnotations::with_title(tool.annotations.title)
+                        .read_only(tool.annotations.kind.read_only_hint())
+                        .destructive(tool.annotations.kind.destructive_hint())
+                        .idempotent(tool.annotations.idempotent)
+                        .open_world(tool.annotations.open_world),
+                )
+            }));
+        }
         for tool in &mut definitions {
             if !matches!(
                 tool.name.as_ref(),
@@ -255,6 +284,24 @@ impl ServerHandler for InternalTools {
 }
 
 impl InternalTools {
+    /// Whether the calling session's owner has chat merging on.
+    async fn finds_past_chats(
+        &self,
+        context: &rmcp::service::RequestContext<rmcp::RoleServer>,
+    ) -> bool {
+        let Some(AuthenticatedSession(grant)) = context
+            .extensions
+            .get::<axum::http::request::Parts>()
+            .and_then(|parts| parts.extensions.get::<AuthenticatedSession>())
+        else {
+            return false;
+        };
+        match grant.owner_user() {
+            Ok(owner) => self.past_chats.enabled(owner).await,
+            Err(_) => false,
+        }
+    }
+
     async fn run_tool(
         &self,
         mut request: CallToolRequestParams,
@@ -327,6 +374,29 @@ impl InternalTools {
                 };
                 return Ok(result.into());
             }
+        }
+        let past_chats = past_chats_toolset();
+        if past_chats.tools.contains_key(request.name.as_ref())
+            && self.past_chats.enabled(owner).await
+        {
+            let result = past_chats
+                .try_tool_call(
+                    RelatedChatsContext {
+                        chats: self.past_chats.clone(),
+                        session: grant.id,
+                        app_url: self.app_url.clone(),
+                    },
+                    RequestContext::new(acting_user.clone()),
+                    &request.name,
+                    &serde_json::Value::Object(request.arguments.unwrap_or_default()),
+                )
+                .await
+                .map_err(refused_call)?;
+            let result = match result {
+                Ok(value) => CallToolResult::success(vec![ContentBlock::text(value.to_string())]),
+                Err(error) => CallToolResult::error(vec![ContentBlock::text(error.description)]),
+            };
+            return Ok(result.into());
         }
         let review_tools = agent_code_mode::inbound::reviews::toolset();
         if review_tools.tools.contains_key(request.name.as_ref()) {

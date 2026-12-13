@@ -1029,6 +1029,24 @@ pub async fn run() -> anyhow::Result<()> {
         session_repo.clone(),
         session_metadata_realtime.clone(),
     );
+    let session_merging = agent_session::domain::session_merge::SessionMergingService::new(
+        session_repo.clone(),
+        session_metadata_realtime.clone(),
+    );
+    let past_chats = Arc::new(agent_session::domain::session_merge::PastChats::new(
+        session_repo.clone(),
+        feature_flags
+            .clone()
+            .map(feature_flags::outbound::cached::CachedFeatureFlags::new),
+    ));
+    let session_merges = agent_session::domain::session_merge::SessionMergeService::new(
+        session_repo.clone(),
+        FoldedMessageService::new(session_repo.clone()),
+        agent_session::outbound::topic_judge::FastTopicJudge::new(recorder.clone()),
+        feature_flags.clone(),
+        admission.clone(),
+        session_metadata_realtime.clone(),
+    );
     let session_tasks: Arc<dyn agent_session::domain::session_task::SessionTasks> = Arc::new(
         agent_session::domain::session_task::SessionTaskService::new(
             session_repo.clone(),
@@ -1080,6 +1098,7 @@ pub async fn run() -> anyhow::Result<()> {
             cognition: tool_context.cognition_tool_context.service.clone(),
             reviews: reviews_cell.clone(),
             gate: owner_tool_gate.clone(),
+            past_chats: past_chats.clone(),
             app_url: quewd_service_urls::AppServiceUrl::new()?.as_str().into(),
             lessons: Some(tool_context.lessons_tool_context.service.clone()),
         },
@@ -2016,6 +2035,7 @@ pub async fn run() -> anyhow::Result<()> {
             )),
         )))
         .with_conversation_turns(conversation_turns)
+        .with_merged_chats(past_chats)
         // Sandboxed coders admit staff only: the admin role, never a domain.
         .with_staff(Arc::new(roles_and_permissions::outbound::pgpool::MacroDB::new(
             pool.clone(),
@@ -2519,6 +2539,14 @@ pub async fn run() -> anyhow::Result<()> {
             MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
+    let session_merge =
+        agent_session::inbound::axum_router::session_merge::agent_session_merge_router(
+            AgentSessionRouterState::new(
+                session_merging,
+                entity_access.clone(),
+                MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            ),
+        );
     let q_thread = agent_session::inbound::axum_router::q_thread::agent_q_thread_router(
         AgentSessionRouterState::new(
             agent_session::domain::q_thread::QThreadService::new(session_repo.clone()),
@@ -2728,6 +2756,7 @@ pub async fn run() -> anyhow::Result<()> {
             .with_session_tasks(session_task_links)
             .with_updates(updates)
             .with_auto_archive(auto_archive)
+            .with_session_merge(session_merge)
             .with_q_thread(q_thread)
             .with_iq_character(iq_character)
             .with_tool_approvals(tool_approval_answers)
@@ -2861,6 +2890,31 @@ pub async fn run() -> anyhow::Result<()> {
                         Ok(0) => {}
                         Ok(sent) => tracing::info!(sent, "offered agent session nudges"),
                         Err(error) => tracing::warn!(?error, "agent session nudge sweep failed"),
+                    }
+                }
+            }
+        }
+    });
+
+    // Past chats on the same topic become one, for people who have it on
+    // (agent_session::domain::session_merge). Every replica looks; a chat is
+    // claimed before it is compared, so one replica compares it.
+    let merge_stop = notification_cancel.clone();
+    notification_tasks.spawn(async move {
+        let mut ticker =
+            tokio::time::interval(agent_session::domain::session_merge::SESSION_MERGE_EVERY);
+        ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        loop {
+            tokio::select! {
+                () = merge_stop.cancelled() => break,
+                _ = ticker.tick() => {
+                    tokio::select! {
+                        () = merge_stop.cancelled() => break,
+                        result = session_merges.run_round() => {
+                            if let Err(error) = result {
+                                tracing::warn!(?error, "past chat merge round failed");
+                            }
+                        }
                     }
                 }
             }

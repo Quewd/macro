@@ -158,6 +158,8 @@ struct AgentHarnessInner<
     coding_agents: Box<dyn ErasedCodingAgentSource>,
     conversations: Option<Arc<dyn crate::domain::conversations::ConversationPolicy>>,
     conversation_turns: Option<Arc<dyn crate::domain::conversation_turns::ConversationTurnStore>>,
+    /// Summaries of past chats merged into a session, for its next prompt.
+    merged_chats: Option<Arc<dyn agent_session::domain::session_merge::MergedChatContext>>,
     external_replies: Option<Arc<dyn crate::domain::external_replies::ExternalReplyStore>>,
     notification_store: Option<Arc<dyn agent_session::domain::notifications::NotificationStore>>,
     /// Where reviews came from, so a wake the owner's review decision caused
@@ -404,6 +406,7 @@ where
                 coding_agents: Box::new(coding_agents),
                 conversations,
                 conversation_turns: None,
+                merged_chats: None,
                 external_replies: None,
                 notification_store: None,
                 review_origins: None,
@@ -444,6 +447,17 @@ where
         Arc::get_mut(&mut self.inner)
             .expect("configure journal before cloning the harness")
             .conversation_turns = Some(store);
+        self
+    }
+
+    /// Hand a session's agent the past chats merged into it.
+    pub fn with_merged_chats(
+        mut self,
+        merged_chats: Arc<dyn agent_session::domain::session_merge::MergedChatContext>,
+    ) -> Self {
+        Arc::get_mut(&mut self.inner)
+            .expect("configure merged chats before cloning the harness")
+            .merged_chats = Some(merged_chats);
         self
     }
 

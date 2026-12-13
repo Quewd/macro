@@ -25,3 +25,6 @@ pub mod notifications;
 
 /// Runtime session reconciliation lookups.
 pub mod runtime_sessions;
+
+/// The small model that decides which past chats are the same work.
+pub mod topic_judge;

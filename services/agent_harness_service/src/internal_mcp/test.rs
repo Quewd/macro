@@ -250,6 +250,36 @@ async fn rpc_host(
     (status, serde_json::from_slice(&bytes).unwrap_or_default())
 }
 
+/// Chat merging off for everyone.
+struct NoPastChats;
+
+impl agent_session::domain::session_merge::RelatedChats for NoPastChats {
+    fn enabled<'a>(
+        &'a self,
+        _owner: &'a quewd_user_id::user_id::MacroUserIdStr<'static>,
+    ) -> std::pin::Pin<Box<dyn Future<Output = bool> + Send + 'a>> {
+        Box::pin(async { false })
+    }
+
+    fn related<'a>(
+        &'a self,
+        _session: AgentSessionId,
+        _caller: &'a quewd_user_id::user_id::MacroUserIdStr<'static>,
+        _topic: Option<&'a str>,
+    ) -> std::pin::Pin<
+        Box<
+            dyn Future<
+                    Output = agent_session::domain::error::Result<
+                        Vec<agent_session::domain::session_merge::RelatedChat>,
+                    >,
+                > + Send
+                + 'a,
+        >,
+    > {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+}
+
 #[tokio::test]
 async fn each_harness_gets_only_internal_tools_and_writes_only_its_session() {
     for harness in ["cursor", "claude-code", "macrod"] {
@@ -283,6 +313,7 @@ async fn each_harness_gets_only_internal_tools_and_writes_only_its_session() {
                 cognition: None,
                 reviews: Arc::new(OnceLock::new()),
                 gate: Arc::new(agent_inmem::domain::tool_gate::UngatedNativeTools),
+                past_chats: Arc::new(NoPastChats),
                 app_url: "https://macro.com".into(),
                 lessons: None,
             },

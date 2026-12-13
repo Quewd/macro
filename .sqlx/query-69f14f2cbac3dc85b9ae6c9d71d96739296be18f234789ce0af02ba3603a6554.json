@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT session.id\n            FROM agent_session session\n            JOIN agent_session_merge link ON link.merged_id = session.id\n            WHERE link.survivor_id = $1 AND link.undone_at IS NULL\n            ORDER BY session.id\n            FOR UPDATE OF session\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "69f14f2cbac3dc85b9ae6c9d71d96739296be18f234789ce0af02ba3603a6554"
+}

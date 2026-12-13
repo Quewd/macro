@@ -36,6 +36,9 @@ use agent_session::inbound::axum_router::pull_requests::{
     SessionPullRequestsResponse,
 };
 use agent_session::inbound::axum_router::q_thread::QThreadResponse;
+use agent_session::inbound::axum_router::session_merge::{
+    MergedSessionResponse, SessionMergesResponse,
+};
 use agent_session::inbound::axum_router::task::{LinkTaskRequest, LinkedTaskResponse};
 use agent_session::inbound::axum_router::{
     self, AgentSessionFoldedLogResponse, AgentSessionLogEntryDto, AgentSessionLogResponse,
@@ -128,6 +131,8 @@ impl Modify for SecurityAddon {
         axum_router::auto_archive::put_auto_archive_preferences,
         axum_router::auto_archive::get_session_auto_archive,
         axum_router::auto_archive::put_session_auto_archive,
+        axum_router::session_merge::get_session_merges,
+        axum_router::session_merge::undo_session_merges,
         axum_router::q_thread::get_q_thread,
         axum_router::q_thread::put_q_thread,
         axum_router::iq_character::get_iq_character,
@@ -229,6 +234,8 @@ impl Modify for SecurityAddon {
         AutoArchiveOverridesBody,
         ArchiveCause,
         SessionAutoArchiveResponse,
+        SessionMergesResponse,
+        MergedSessionResponse,
         LoadAgentModelsRequest,
         LoadAgentModelsResponse,
         CredentialRejectedResponse,

@@ -4,6 +4,7 @@ mod coding_agents;
 mod context;
 mod link_task;
 mod read_agent_session;
+mod related_chats;
 mod set_pull_request;
 mod task_pull_requests;
 
@@ -14,6 +15,7 @@ pub use coding_agents::{
 pub use context::SessionToolContext;
 pub use link_task::LinkTask;
 pub use read_agent_session::{ReadAgentSession, ReadAgentSessionContext};
+pub use related_chats::{FindRelatedChats, RelatedChatsContext};
 pub use set_pull_request::{SetPullRequest, SetPullRequestOutput};
 pub use task_pull_requests::TaskPullRequestsTool;
 

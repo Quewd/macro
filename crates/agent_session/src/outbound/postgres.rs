@@ -17,6 +17,7 @@ mod pull_request;
 mod q_thread;
 mod queue;
 mod recovery;
+mod session_merge;
 mod session_task;
 mod sharing;
 mod source;
@@ -1290,6 +1291,10 @@ impl<B: BotFacts + 'static> AgentSessionRepo for PgAgentSessionRepo<B> {
         let Some(modified_at) = modified_at else {
             return Err(anyhow::anyhow!("agent session not found").into());
         };
+        if !archived {
+            // Restoring a chat that was merged into another one undoes that merge.
+            session_merge::end_merge_of(&mut transaction, id).await?;
+        }
         touch_entity_updated(&mut transaction, id, Some(modified_at)).await?;
         transaction
             .commit()
