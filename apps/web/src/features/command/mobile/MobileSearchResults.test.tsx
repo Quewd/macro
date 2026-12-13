@@ -1154,7 +1154,7 @@ it('keeps a covered native search entry independent of a new dock session', () =
   SearchState.open();
   SearchState.setQuery('type:task new search');
   // The covered entry's starters show and edit its own search.
-  expect(screen.queryByRole('button', { name: 'Quew' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'quewd' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Email' }));
   expect(SearchState.query()).toBe('type:task new search');
   mocks.setActive(true);
@@ -1185,7 +1185,7 @@ it('picks a category with its pills and searches the words as typed without type
     query: 'type:task teo',
     category: 'all',
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Quew' }));
+  fireEvent.click(screen.getByRole('button', { name: 'quewd' }));
   expect(mocks.entitySearch.at(-1)).toEqual({
     query: 'type:task teo',
     category: 'tasks',

@@ -168,7 +168,7 @@ describe('calendarDescriptionToEditorHtml', () => {
       parseMacroAppLink(`https://evil.example/app/md/${DOCUMENT_ID}`)
     ).toBeUndefined();
     expect(
-      parseMacroAppLink(`https://macro.com/app/task/${DOCUMENT_ID}`)
+      parseMacroAppLink(`https://quewd.com/app/task/${DOCUMENT_ID}`)
     ).toEqual({ blockName: 'task', documentId: DOCUMENT_ID });
     expect(parseMacroAppLink('not a url')).toBeUndefined();
   });

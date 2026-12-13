@@ -172,7 +172,7 @@ it.each([
   ['DRAFT_CONFLICT', 'This draft changed in your mailbox'],
   ['SEND_REJECTED', 'Your mail provider rejected this send'],
   ['ACCESS_REVOKED', 'Access to this inbox has changed'],
-  ['INVALID_CONTENT', 'Your mail provider could not save this draft'],
+  ['INVALID_CONTENT', 'Your mail provider couldn’t save this draft'],
 ] as const)('says why a send failed (%s)', (issue, reason) => {
   showStatus('FAILED', { issue });
   expect(screen.getByRole('status').textContent).toContain(reason);

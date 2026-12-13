@@ -217,7 +217,7 @@ describe('calendar mention preview card', () => {
   it('opens description links like the event view does', () => {
     mocks.item = calendarItem({
       description:
-        'See <a href="https://macro.com/app/md/doc-1?line=3">notes</a> and <a href="https://zoom.us/j/1">Zoom</a>',
+        'See <a href="https://quewd.com/app/md/doc-1?line=3">notes</a> and <a href="https://zoom.us/j/1">Zoom</a>',
     });
     renderCard();
 

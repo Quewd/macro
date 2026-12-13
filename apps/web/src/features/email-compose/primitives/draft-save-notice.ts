@@ -26,7 +26,7 @@ export function createDraftSaveNotice(
     onLocalError(error: unknown) {
       if (failed) return;
       failed = true;
-      notice = feedback.failure('Draft could not be saved on this device', {
+      notice = feedback.failure('Draft couldn’t be saved on this device', {
         subtext: String(error),
         persistent: !disposed,
       });

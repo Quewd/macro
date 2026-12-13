@@ -86,7 +86,7 @@ describe('voice mode', () => {
     recognition.say('hi', false);
     recognition.onerror?.({ error: 'not-allowed' });
     voice.stop();
-    expect(onError).toHaveBeenCalledWith('Allow the microphone to talk to Q.');
+    expect(onError).toHaveBeenCalledWith('Allow the microphone to talk to iQ');
     expect(onSend).not.toHaveBeenCalled();
   });
 });
