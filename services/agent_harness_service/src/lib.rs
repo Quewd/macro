@@ -76,8 +76,8 @@ use agent_egress::domain::approval::ToolApprovalService;
 use agent_egress::domain::service::EgressServiceImpl;
 use agent_egress::outbound::forwarder::ReqwestForwarder;
 use agent_egress::outbound::github_tokens::GithubAppTokens;
-use agent_egress::outbound::quewd_mcp::{MacroApiTokenSigner, WithMacroMcp};
 use agent_egress::outbound::mcp_credentials::ConnectorsMcpCredentials;
+use agent_egress::outbound::quewd_mcp::{MacroApiTokenSigner, WithMacroMcp};
 use agent_egress::outbound::session_authority::StoredTokenSessionAuthority;
 use agent_egress::outbound::tool_approvals::{PgToolApprovalSignals, PgToolApprovalStore};
 use agent_fold::domain::service::FoldedMessageService;
@@ -176,6 +176,10 @@ use harness_bindings::{PgHarnessBindings, PgHarnessPresence, RUNTIME_CONNECTION_
 use harnesses::outbound::pg_harness_repo::PgHarnessRepo;
 use kafka_util::{GroupName, KafkaEventConsumer, consumer_span, record_span_error};
 use lexical_client::LexicalClient;
+use model_providers::{
+    CursorModels, InMemoryModels, MacrodModels, PgKnownModels, VisibleHarnessAccess,
+};
+use permission_policy::PgPermissionPolicySource;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
@@ -191,10 +195,6 @@ use quewd_service_urls::{
     AgentHarnessEgressUrl, ConnectionGatewayUrl, LexicalServiceUrl, McpServiceUrl,
     StaticFilePublicUrl, StaticFileServiceUrl,
 };
-use model_providers::{
-    CursorModels, InMemoryModels, MacrodModels, PgKnownModels, VisibleHarnessAccess,
-};
-use permission_policy::PgPermissionPolicySource;
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::{BorrowedMessage, Message as _};
 use sqlx::postgres::PgPoolOptions;
@@ -2037,9 +2037,9 @@ pub async fn run() -> anyhow::Result<()> {
         .with_conversation_turns(conversation_turns)
         .with_merged_chats(past_chats)
         // Sandboxed coders admit staff only: the admin role, never a domain.
-        .with_staff(Arc::new(roles_and_permissions::outbound::pgpool::MacroDB::new(
-            pool.clone(),
-        )))
+        .with_staff(Arc::new(
+            roles_and_permissions::outbound::pgpool::MacroDB::new(pool.clone()),
+        ))
         .with_worker_idle_timeout(config.agent_session_idle_timeout()?)
         // Kill switch for retrying idle releases that kept their session.
         .with_idle_release_flags(feature_flags.clone())
@@ -2593,9 +2593,11 @@ pub async fn run() -> anyhow::Result<()> {
     let conversations = conversations.merge(
         terminal_session_mirror::inbound::terminal_session_mirror_router(
             terminal_session_mirror::inbound::MirrorRouterState::new(
-                Arc::new(terminal_session_mirror::domain::service::MirrorService::new(
-                    terminal_session_mirror::outbound::PgMirrorRepo::new(pool.clone()),
-                )),
+                Arc::new(
+                    terminal_session_mirror::domain::service::MirrorService::new(
+                        terminal_session_mirror::outbound::PgMirrorRepo::new(pool.clone()),
+                    ),
+                ),
                 MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
             ),
         ),

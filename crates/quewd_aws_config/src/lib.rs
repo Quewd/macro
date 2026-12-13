@@ -65,7 +65,9 @@ pub fn ses_config_at(
             .into_builder()
             .endpoint_url(url.trim_end_matches('/'))
             .build()),
-        Some(other) => Err(format!("SES_ENDPOINT must be an http(s) URL, got `{other}`")),
+        Some(other) => Err(format!(
+            "SES_ENDPOINT must be an http(s) URL, got `{other}`"
+        )),
     }
 }
 

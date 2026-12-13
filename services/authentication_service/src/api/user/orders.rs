@@ -108,7 +108,8 @@ pub(crate) async fn checkout(
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(body): Json<CheckoutBody>,
 ) -> Result<Json<CheckoutStarted>, OrderError> {
-    let origin = web_origin(&body.return_url).ok_or(OrderError::Invalid("returnUrl is not this app"))?;
+    let origin =
+        web_origin(&body.return_url).ok_or(OrderError::Invalid("returnUrl is not this app"))?;
     let started = orders(&ctx)?
         .checkout(
             user.authorization.user.macro_user_id.as_ref(),

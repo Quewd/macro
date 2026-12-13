@@ -36,13 +36,6 @@ use entity_access::domain::models::{EditAccessLevel, OwnerAccessLevel, ViewAcces
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::AgentSessionAccessLevelExtractor;
 use entity_registry::{NonUserOwners, resolve_creation_principal};
-use quewd_authorization::{
-    ActingUser, InternalOnly, MacroAuthorization, MacroAuthorizationExtractor,
-    MacroAuthorizationService, MacroAuthorizationState, UserBotOrHarness,
-    UserBotOrHarnessAuthorization, UserOnly,
-};
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_uuid::Uuid;
 use model_owner::Owner;
 use nom::{
     IResult, Parser,
@@ -51,6 +44,13 @@ use nom::{
     character::complete::{char, one_of, satisfy},
     combinator::{all_consuming, cut, recognize},
 };
+use quewd_authorization::{
+    ActingUser, InternalOnly, MacroAuthorization, MacroAuthorizationExtractor,
+    MacroAuthorizationService, MacroAuthorizationState, UserBotOrHarness,
+    UserBotOrHarnessAuthorization, UserOnly,
+};
+use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
