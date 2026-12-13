@@ -10,6 +10,10 @@ fn paypal_returns_only_to_this_apps_web_pages() {
         web_origin_in("https://app.quewd.com/app/orders", None).as_deref(),
         Some("https://app.quewd.com")
     );
+    assert_eq!(
+        web_origin_in("https://v2.quewd.com/app/orders", None).as_deref(),
+        Some("https://v2.quewd.com")
+    );
     // Hosts sign-in keeps for older builds are not checkout pages.
     assert_eq!(web_origin_in("https://macro.com/app", None), None);
     assert_eq!(web_origin_in("https://www.macro.com/app", None), None);

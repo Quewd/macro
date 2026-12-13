@@ -22,7 +22,12 @@ use crate::service::marketplace_orders::{
 mod test;
 
 /// The web app's public origins PayPal may send a buyer back to.
-const WEB_HOSTS: [&str; 3] = ["quewd.com", "www.quewd.com", "app.quewd.com"];
+const WEB_HOSTS: [&str; 4] = [
+    "quewd.com",
+    "www.quewd.com",
+    "app.quewd.com",
+    "v2.quewd.com",
+];
 
 /// The origin of `url` when it is one of this app's web pages PayPal can
 /// return a browser to: https on the app's public hosts, and on a local
