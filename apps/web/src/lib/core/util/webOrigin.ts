@@ -17,13 +17,9 @@ export function getWebOrigin(): string {
 /**
  * The origin the deployed web app answers on today. Only for URLs a server or
  * provider allow-lists exactly (OAuth and checkout returns, crash-frame
- * rewriting); these move with the domain change (phase C).
+ * rewriting). Since the domain cutover (phase C) this is the Quewd origin.
  */
 export function getLegacyAppOrigin(): string {
-  if (isTauri()) {
-    return import.meta.env.MODE === 'development'
-      ? 'https://dev.macro.com'
-      : 'https://macro.com';
-  }
+  if (isTauri()) return QUEWD_WEB_ORIGIN;
   return window.location.origin;
 }
