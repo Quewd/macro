@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE agent_session_merge_suggestion\n            SET accepted = FALSE, answered_at = NOW()\n            WHERE id = $1 AND session_id = $2 AND accepted IS NULL\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "40abc9d65f0fa3467851479c54b6460d24a2af975497f51fb33fd1368330eaa7"
+}

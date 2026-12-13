@@ -1,54 +1,51 @@
 use super::*;
 
-fn chat(n: u128, hour: i64, unjudged: bool, harness: &str) -> MergeableChat {
+fn past(modified_hours_ago: i64) -> MergeableChat {
+    let modified_at = Utc::now() - chrono::Duration::hours(modified_hours_ago);
     MergeableChat {
-        id: AgentSessionId::new_from_uuid(Uuid::from_u128(n)),
-        owner_id: "owner".into(),
-        name: format!("Chat {n}"),
+        id: AgentSessionId::new(),
+        owner_id: MacroUserIdStr::try_from("macro|chat-owner@example.com".to_owned()).unwrap(),
+        name: "Header colour".into(),
         scope: MergeScope {
             bot_id: BotId::new_from_uuid(Uuid::from_u128(1)),
-            harness: harness.into(),
+            harness: String::new(),
             repo_url: None,
             tools: String::new(),
             task_id: None,
             audience: String::new(),
         },
-        modified_at: DateTime::from_timestamp(hour * 3600, 0).unwrap(),
-        unjudged,
+        created_at: modified_at,
+        modified_at,
     }
 }
 
 #[test]
-fn chats_are_compared_within_one_scope_and_only_when_one_changed() {
-    let lists = comparisons(vec![
-        chat(1, 5, true, "a"),
-        chat(2, 9, false, "a"),
-        chat(3, 8, false, "b"),
-        chat(4, 7, false, "b"),
-    ]);
-    assert_eq!(lists.len(), 1);
-    let ids: Vec<_> = lists[0].iter().map(|chat| chat.name.as_str()).collect();
-    assert_eq!(ids, ["Chat 2", "Chat 1"]);
+fn a_check_is_due_only_when_the_answer_could_change() {
+    let last = LastCheck {
+        name: "Header fix".into(),
+        prompts: 3,
+        checked_at: Utc::now() - chrono::Duration::hours(1),
+    };
+    let long_past = [past(60)];
+    assert!(is_due(None, "Header fix", 1, &long_past), "never checked");
+    assert!(!is_due(Some(&last), "Header fix", 5, &long_past));
+    assert!(
+        is_due(Some(&last), "Header fix", 6, &long_past),
+        "twice as long"
+    );
+    assert!(is_due(Some(&last), "Footer fix", 4, &long_past), "renamed");
+    assert!(
+        is_due(Some(&last), "Header fix", 4, &[past(60), past(24)]),
+        "a chat became a past one since"
+    );
+    let failed = LastCheck { prompts: 0, ..last };
+    assert!(is_due(Some(&failed), "Header fix", 4, &long_past));
 }
 
 #[test]
-fn a_long_list_keeps_room_for_both_changed_and_compared_chats() {
-    let mut chats: Vec<_> = (0..20).map(|n| chat(n, n as i64, true, "a")).collect();
-    chats.extend((20..40).map(|n| chat(n, n as i64, false, "a")));
-    let lists = comparisons(chats);
-    assert_eq!(lists[0].len(), CHATS_PER_COMPARISON);
-    assert_eq!(
-        lists[0].iter().filter(|chat| chat.unjudged).count(),
-        CHATS_PER_COMPARISON / 2
-    );
-}
-
-#[test]
-fn groups_hold_valid_chats_once_each() {
-    assert_eq!(
-        disjoint_groups(vec![vec![3, 1, 9], vec![1, 2], vec![0, 0]], 4),
-        vec![vec![1, 3]]
-    );
+fn only_the_likeliest_real_chats_are_confirmed() {
+    assert_eq!(shortlist(vec![9, 2, 2, 0, 1], 4), vec![2, 0]);
+    assert!(shortlist(Vec::new(), 4).is_empty());
 }
 
 #[test]

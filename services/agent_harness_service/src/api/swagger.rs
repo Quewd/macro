@@ -37,7 +37,8 @@ use agent_session::inbound::axum_router::pull_requests::{
 };
 use agent_session::inbound::axum_router::q_thread::QThreadResponse;
 use agent_session::inbound::axum_router::session_merge::{
-    MergedSessionResponse, SessionMergesResponse,
+    AnswerMergeSuggestionRequest, MergeSuggestionResponse, MergedSessionResponse,
+    SessionMergesResponse,
 };
 use agent_session::inbound::axum_router::task::{LinkTaskRequest, LinkedTaskResponse};
 use agent_session::inbound::axum_router::{
@@ -132,6 +133,7 @@ impl Modify for SecurityAddon {
         axum_router::auto_archive::get_session_auto_archive,
         axum_router::auto_archive::put_session_auto_archive,
         axum_router::session_merge::get_session_merges,
+        axum_router::session_merge::answer_session_merge,
         axum_router::session_merge::undo_session_merges,
         axum_router::q_thread::get_q_thread,
         axum_router::q_thread::put_q_thread,
@@ -235,6 +237,8 @@ impl Modify for SecurityAddon {
         ArchiveCause,
         SessionAutoArchiveResponse,
         SessionMergesResponse,
+        AnswerMergeSuggestionRequest,
+        MergeSuggestionResponse,
         MergedSessionResponse,
         LoadAgentModelsRequest,
         LoadAgentModelsResponse,

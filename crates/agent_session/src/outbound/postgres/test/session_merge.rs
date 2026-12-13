@@ -1,8 +1,10 @@
-//! Merging past chats over a real database. Every chat here is synthetic.
+//! Suggesting and merging past chats over a real database. Every chat here is synthetic.
 
 use std::sync::{Arc, Mutex};
 
-use agent_fold::domain::model::{Author, FoldedMessage, MessagePart, TurnId};
+use agent_fold::domain::model::{
+    Author, FoldedMessage, MessagePart, StopReason as TurnStopReason, TurnId, TurnSignal,
+};
 use agent_fold::domain::ports::FoldedMessageRepo;
 use agent_runtime_protocol::domain::action::AgentActionId;
 use ai_billing::DisabledAiAdmissionService;
@@ -11,8 +13,10 @@ use feature_flags::outbound::fake::FakeFeatureFlags;
 use feature_flags::{FlagSnapshot, FlagValue};
 
 use super::*;
+use crate::domain::ports::SessionTurnObserver;
 use crate::domain::session_merge::{
-    MergeRound, SESSION_MERGE_FLAG, SessionMergeRepo, SessionMergeService, TopicChat, TopicJudge,
+    MODEL_CALLS_PER_CHAT, MergeCheck, SESSION_MERGE_FLAG, SessionMergeRepo, SessionMergeService,
+    SuggestMergesAfterReplies, TopicChat, TopicJudge,
 };
 use crate::testing::RecordingRealtime;
 
@@ -54,7 +58,7 @@ impl FoldedMessageRepo for SameConversation {
     }
 }
 
-/// Says every chat it is shown is the same, or fails.
+/// Says every past chat it is shown is the same work, or fails.
 #[derive(Clone, Default)]
 struct EagerJudge {
     shown: Arc<Mutex<Vec<Vec<String>>>>,
@@ -62,29 +66,36 @@ struct EagerJudge {
     failing: bool,
 }
 
+impl EagerJudge {
+    fn shown(&self) -> Vec<Vec<String>> {
+        self.shown.lock().unwrap().clone()
+    }
+}
+
 impl TopicJudge for EagerJudge {
     async fn propose(
         &self,
         _usage: UsageContext,
-        chats: &[TopicChat],
-    ) -> Result<Vec<Vec<usize>>, rootcause::Report> {
-        if self.failing {
-            return Err(rootcause::report!("the model is away"));
-        }
+        _current: &TopicChat,
+        past: &[TopicChat],
+    ) -> Result<Vec<usize>, rootcause::Report> {
         self.shown
             .lock()
             .unwrap()
-            .push(chats.iter().map(|chat| chat.name.clone()).collect());
-        Ok(vec![(0..chats.len()).collect()])
+            .push(past.iter().map(|chat| chat.name.clone()).collect());
+        if self.failing {
+            return Err(rootcause::report!("the model is away"));
+        }
+        Ok((0..past.len()).collect())
     }
 
     async fn confirm(
         &self,
         _usage: UsageContext,
-        _survivor: &TopicChat,
-        other: &TopicChat,
+        _current: &TopicChat,
+        past: &TopicChat,
     ) -> Result<Option<String>, rootcause::Report> {
-        Ok((!self.unsure).then(|| format!("Covered {}.", other.name)))
+        Ok((!self.unsure).then(|| format!("Covered {}.", past.name)))
     }
 }
 
@@ -102,7 +113,11 @@ fn flags(on: &[&str]) -> FakeFeatureFlags {
     flags
 }
 
-async fn run(pool: &PgPool, judge: &EagerJudge, on: &[&str]) -> MergeRound {
+fn service(
+    pool: &PgPool,
+    judge: &EagerJudge,
+    on: &[&str],
+) -> SessionMergeService<Repo, SameConversation, EagerJudge, FakeFeatureFlags, RecordingRealtime> {
     SessionMergeService::new(
         test_repo(pool),
         SameConversation,
@@ -111,9 +126,61 @@ async fn run(pool: &PgPool, judge: &EagerJudge, on: &[&str]) -> MergeRound {
         Arc::new(DisabledAiAdmissionService),
         RecordingRealtime::new(),
     )
-    .run_round()
+}
+
+/// What happens after a reply in `chat`.
+async fn check(pool: &PgPool, judge: &EagerJudge, chat: AgentSessionId) -> MergeCheck {
+    service(pool, judge, &[OWNER, OTHER])
+        .check(chat)
+        .await
+        .expect("a check")
+}
+
+/// A suggestion written straight to the store, past every rule.
+#[allow(clippy::disallowed_methods, reason = "test setup")]
+async fn plant(pool: &PgPool, session: AgentSessionId, past: AgentSessionId) -> Uuid {
+    let id = Uuid::new_v4();
+    sqlx::query(
+        "DELETE FROM agent_session_merge_suggestion WHERE session_id = $1 AND accepted IS NULL",
+    )
+    .bind(session.as_uuid())
+    .execute(pool)
     .await
-    .expect("a merge round")
+    .expect("make room for the suggestion");
+    sqlx::query(
+        "INSERT INTO agent_session_merge_suggestion (id, session_id, past_id, past_modified_at, summary)
+         SELECT $1, $2, id, modified_at, 'notes' FROM agent_session WHERE id = $3",
+    )
+    .bind(id)
+    .bind(session.as_uuid())
+    .bind(past.as_uuid())
+    .execute(pool)
+    .await
+    .expect("plant a suggestion");
+    id
+}
+
+fn turn_ended(stop: TurnStopReason, notification_noop: bool) -> TurnSignal {
+    TurnSignal::TurnEnded {
+        notification_noop,
+        turn: TurnId(1),
+        action_id: None,
+        stop,
+        last_text: None,
+    }
+}
+
+/// Say yes to the suggestion waiting in `chat`.
+async fn say_yes(repo: &Repo, chat: AgentSessionId) -> Option<AgentSessionId> {
+    let suggestion = repo.suggestion(chat).await.unwrap().expect("a suggestion");
+    repo.accept(chat, suggestion.id).await.unwrap()
+}
+
+async fn suggested(repo: &Repo, chat: AgentSessionId) -> Option<AgentSessionId> {
+    repo.suggestion(chat)
+        .await
+        .unwrap()
+        .map(|suggestion| suggestion.past_id)
 }
 
 /// A chat of `owner`, last active `hours` ago.
@@ -163,79 +230,270 @@ async fn modified_at(repo: &Repo, id: AgentSessionId) -> DateTime<Utc> {
     AgentSessionRepo::get(repo, id).await.unwrap().modified_at
 }
 
-// The one thing that must not break: a merge never touches another person's
-// chat, never touches a chat active within 24 hours, and an undo puts every
-// merged chat back.
+// What must not break: nothing merges without a yes, another person's chat is
+// never suggested or merged, and a no stays a no.
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn never_merges_another_persons_chat(pool: PgPool) {
+async fn nothing_merges_without_a_yes(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
-    insert_user(&pool, OTHER).await;
-    let mine = chat(&pool, &repo, bot, OWNER, "Header fix", 30).await;
-    let theirs = chat(&pool, &repo, bot, OTHER, "Header fix", 40).await;
-
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+    let past = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
     let judge = EagerJudge::default();
-    run(&pool, &judge, &[OWNER, OTHER]).await;
-    assert!(!archived(&repo, mine).await);
-    assert!(!archived(&repo, theirs).await);
 
-    // Even asked for directly, with everyone able to open both.
-    set(
-        &pool,
-        mine,
-        "DELETE FROM entity_access WHERE entity_id = $1",
-    )
-    .await;
-    set(
-        &pool,
-        theirs,
-        "DELETE FROM entity_access WHERE entity_id = $1",
-    )
-    .await;
-    assert!(!repo.merge(mine, theirs, "notes").await.unwrap());
-    assert!(!archived(&repo, theirs).await);
-    assert!(
-        judge.shown.lock().unwrap().is_empty(),
-        "never even compared"
+    assert_eq!(check(&pool, &judge, current).await, MergeCheck::Suggested);
+    assert_eq!(check(&pool, &judge, current).await, MergeCheck::Waiting);
+    assert!(!archived(&repo, past).await, "only asked");
+    assert!(!archived(&repo, current).await);
+    assert_eq!(repo.merges(current).await.unwrap(), Default::default());
+    assert!(repo.undelivered(current).await.unwrap().is_empty());
+
+    // Only the suggestion shown in this chat is a yes.
+    assert_eq!(repo.accept(current, Uuid::new_v4()).await.unwrap(), None);
+    let suggestion = repo.suggestion(current).await.unwrap().unwrap();
+    assert_eq!(suggestion.past_name, "Header colour");
+    assert_eq!(repo.accept(past, suggestion.id).await.unwrap(), None);
+    assert!(!archived(&repo, past).await);
+
+    assert_eq!(
+        repo.accept(current, suggestion.id).await.unwrap(),
+        Some(past)
     );
+    assert!(archived(&repo, past).await);
+    assert!(!archived(&repo, current).await);
+    assert_eq!(
+        repo.accept(current, suggestion.id).await.unwrap(),
+        None,
+        "pressed twice, merged once"
+    );
+    assert_eq!(repo.merges(current).await.unwrap().merged_in.len(), 1);
 }
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn never_touches_a_chat_active_within_a_day(pool: PgPool) {
+async fn another_persons_chat_is_never_suggested_or_merged(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
-    let active = chat(&pool, &repo, bot, OWNER, "Header fix", 23).await;
-    let past = chat(&pool, &repo, bot, OWNER, "Header fix again", 30).await;
+    insert_user(&pool, OTHER).await;
+    let mine = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+    let theirs = chat(&pool, &repo, bot, OTHER, "Header fix", 60).await;
+    // Even when everyone who can open one can open the other.
+    for id in [mine, theirs] {
+        set(&pool, id, "DELETE FROM entity_access WHERE entity_id = $1").await;
+    }
 
-    run(&pool, &EagerJudge::default(), &[OWNER]).await;
-    assert!(!archived(&repo, active).await);
+    let judge = EagerJudge::default();
+    assert_eq!(check(&pool, &judge, mine).await, MergeCheck::NoPastChats);
+    assert!(judge.shown().is_empty(), "never even compared");
+    assert_eq!(suggested(&repo, mine).await, None);
+
+    // Even if a suggestion for it got into the store.
+    let planted = plant(&pool, mine, theirs).await;
+    assert_eq!(suggested(&repo, mine).await, None);
+    assert_eq!(repo.accept(mine, planted).await.unwrap(), None);
+    assert!(!archived(&repo, theirs).await);
+    assert!(!archived(&repo, mine).await);
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_no_stays_a_no(pool: PgPool) {
+    let repo = test_repo(&pool);
+    let bot = create_test_bot(&pool).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+    let past = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
+    let judge = EagerJudge::default();
+    check(&pool, &judge, current).await;
+    let suggestion = repo.suggestion(current).await.unwrap().unwrap();
+    repo.decline(current, suggestion.id).await.unwrap();
+
+    assert_eq!(suggested(&repo, current).await, None);
     assert!(!archived(&repo, past).await);
-    // Neither into it nor from it.
-    assert!(!repo.merge(active, past, "notes").await.unwrap());
-    assert!(!repo.merge(past, active, "notes").await.unwrap());
-    assert!(!archived(&repo, active).await);
-    assert!(!archived(&repo, past).await);
+    assert_eq!(repo.accept(current, suggestion.id).await.unwrap(), None);
+    // Asked again from scratch, after both chats moved on.
+    set(
+        &pool,
+        current,
+        "DELETE FROM agent_session_merge_check WHERE agent_session_id = $1",
+    )
+    .await;
+    set(
+        &pool,
+        past,
+        "UPDATE agent_session SET modified_at = NOW() - INTERVAL '30 hours' WHERE id = $1",
+    )
+    .await;
+    assert_eq!(check(&pool, &judge, current).await, MergeCheck::NoPastChats);
+    let planted = plant(&pool, current, past).await;
+    assert_eq!(repo.accept(current, planted).await.unwrap(), None);
+
+    // Nor the other way round, once the person is back in the past chat.
+    set(
+        &pool,
+        past,
+        "UPDATE agent_session SET modified_at = NOW() WHERE id = $1",
+    )
+    .await;
+    set(
+        &pool,
+        current,
+        "UPDATE agent_session SET modified_at = NOW() - INTERVAL '60 hours' WHERE id = $1",
+    )
+    .await;
+    assert_eq!(check(&pool, &judge, past).await, MergeCheck::NoPastChats);
+    assert!(!archived(&repo, current).await);
+
+    // Another past chat may still be suggested.
+    let other = chat(&pool, &repo, bot, OWNER, "Header size", 60).await;
+    assert_eq!(check(&pool, &judge, past).await, MergeCheck::Suggested);
+    assert_eq!(suggested(&repo, past).await, Some(other));
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_reply_is_checked_on_its_own_task(pool: PgPool) {
+    let repo = test_repo(&pool);
+    let bot = create_test_bot(&pool).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+    let past = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
+    let after_reply = |stop, notification_noop| {
+        let tasks = tokio_util::task::TaskTracker::new();
+        let observer = SuggestMergesAfterReplies::new(
+            service(&pool, &EagerJudge::default(), &[OWNER]),
+            tasks.clone(),
+            tokio_util::sync::CancellationToken::new(),
+        );
+        observer.signal(current, turn_ended(stop, notification_noop));
+        async move {
+            tasks.close();
+            tasks.wait().await;
+        }
+    };
+    after_reply(TurnStopReason::Cancelled, false).await;
+    after_reply(TurnStopReason::EndTurn, true).await;
+    assert_eq!(suggested(&repo, current).await, None, "no reply yet");
+    after_reply(TurnStopReason::EndTurn, false).await;
+    assert_eq!(suggested(&repo, current).await, Some(past));
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn only_a_chat_idle_for_a_day_is_a_past_one(pool: PgPool) {
+    let repo = test_repo(&pool);
+    let bot = create_test_bot(&pool).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+    let recent = chat(&pool, &repo, bot, OWNER, "Header fix again", 23).await;
+    assert_eq!(
+        check(&pool, &EagerJudge::default(), current).await,
+        MergeCheck::NoPastChats
+    );
+    let planted = plant(&pool, current, recent).await;
+    assert_eq!(repo.accept(current, planted).await.unwrap(), None);
+    assert!(!archived(&repo, recent).await);
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_suggestion_is_dropped_once_the_past_chat_moves(pool: PgPool) {
+    let repo = test_repo(&pool);
+    let bot = create_test_bot(&pool).await;
+    for (why, sql) in [
+        (
+            "active again",
+            "UPDATE agent_session SET modified_at = NOW() WHERE id = $1",
+        ),
+        (
+            "changed since it was compared",
+            "UPDATE agent_session SET modified_at = NOW() - INTERVAL '30 hours' WHERE id = $1",
+        ),
+        (
+            "running",
+            "UPDATE agent_session SET turn_state = 'running' WHERE id = $1",
+        ),
+        (
+            "archived",
+            "UPDATE agent_session SET archived_by = 'user', archived_at = NOW() WHERE id = $1",
+        ),
+        ("deleted", "DELETE FROM agent_session WHERE id = $1"),
+    ] {
+        let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+        let past = chat(&pool, &repo, bot, OWNER, why, 60).await;
+        assert_eq!(
+            check(&pool, &EagerJudge::default(), current).await,
+            MergeCheck::Suggested,
+            "{why}"
+        );
+        let suggestion = repo.suggestion(current).await.unwrap().unwrap();
+        set(&pool, past, sql).await;
+        assert_eq!(suggested(&repo, current).await, None, "{why}");
+        assert_eq!(
+            repo.accept(current, suggestion.id).await.unwrap(),
+            None,
+            "{why}"
+        );
+        assert!(
+            repo.merges(current).await.unwrap().merged_in.is_empty(),
+            "{why}"
+        );
+        for id in [current, past] {
+            set(&pool, id, "DELETE FROM agent_session WHERE id = $1").await;
+        }
+    }
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_reply_in_the_past_chat_withdraws_the_question_elsewhere(pool: PgPool) {
+    let repo = test_repo(&pool);
+    let bot = create_test_bot(&pool).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+    let past = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
+    check(&pool, &EagerJudge::default(), current).await;
+    assert!(repo.withdraw_stale(past).await.unwrap().is_empty());
+    set(
+        &pool,
+        past,
+        "UPDATE agent_session SET modified_at = NOW() WHERE id = $1",
+    )
+    .await;
+    assert_eq!(repo.withdraw_stale(past).await.unwrap(), vec![current]);
+    assert!(repo.withdraw_stale(past).await.unwrap().is_empty());
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn asks_about_one_past_chat_at_a_time(pool: PgPool) {
+    let repo = test_repo(&pool);
+    let bot = create_test_bot(&pool).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+    let first = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
+    let second = chat(&pool, &repo, bot, OWNER, "Header size", 90).await;
+    let judge = EagerJudge::default();
+    check(&pool, &judge, current).await;
+    let candidate = repo
+        .past_chats(&repo.open_chat(current).await.unwrap().unwrap())
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|past| past.id == second)
+        .unwrap();
+    assert!(!repo.suggest(current, &candidate, "notes").await.unwrap());
+    assert_eq!(say_yes(&repo, current).await, Some(first));
+    assert!(repo.suggest(current, &candidate, "notes").await.unwrap());
+    assert_eq!(say_yes(&repo, current).await, Some(second));
 }
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn undo_puts_every_merged_chat_back(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
-    let newest = chat(&pool, &repo, bot, OWNER, "Header fix", 30).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
     let older = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
     let oldest = chat(&pool, &repo, bot, OWNER, "Header size", 90).await;
     let places = [
         modified_at(&repo, older).await,
         modified_at(&repo, oldest).await,
     ];
+    for past in [older, oldest] {
+        let planted = plant(&pool, current, past).await;
+        assert_eq!(repo.accept(current, planted).await.unwrap(), Some(past));
+        assert!(archived(&repo, past).await);
+    }
 
-    assert_eq!(run(&pool, &EagerJudge::default(), &[OWNER]).await.merged, 2);
-    assert!(!archived(&repo, newest).await, "the most recent one stays");
-    assert!(archived(&repo, older).await);
-    assert!(archived(&repo, oldest).await);
-
-    let mut restored = repo.undo_merges(newest).await.unwrap();
+    let mut restored = repo.undo_merges(current).await.unwrap();
     restored.sort_by_key(|id| id.as_uuid());
     let mut expected = vec![older, oldest];
     expected.sort_by_key(|id| id.as_uuid());
@@ -250,17 +508,14 @@ async fn undo_puts_every_merged_chat_back(pool: PgPool) {
         places,
         "each is back in its own place in the list"
     );
-    assert!(repo.merges(newest).await.unwrap().merged_in.is_empty());
-
-    // Put back by a person, so never merged again, even once changed.
-    sqlx::query!("DELETE FROM agent_session_merge_judgement")
-        .execute(&pool)
-        .await
-        .unwrap();
-    assert_eq!(run(&pool, &EagerJudge::default(), &[OWNER]).await.merged, 0);
-    assert!(!archived(&repo, older).await);
+    assert!(repo.merges(current).await.unwrap().merged_in.is_empty());
+    // Put back by a person, so never suggested again.
+    assert_eq!(
+        check(&pool, &EagerJudge::default(), current).await,
+        MergeCheck::NoPastChats
+    );
     assert!(
-        repo.undo_merges(newest).await.unwrap().is_empty(),
+        repo.undo_merges(current).await.unwrap().is_empty(),
         "safe to repeat"
     );
 }
@@ -269,56 +524,58 @@ async fn undo_puts_every_merged_chat_back(pool: PgPool) {
 async fn records_the_merge_and_hands_its_summary_over_once(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
-    let newest = chat(&pool, &repo, bot, OWNER, "Header fix", 30).await;
-    let older = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
-    let place = modified_at(&repo, newest).await;
-    run(&pool, &EagerJudge::default(), &[OWNER]).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+    let past = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
+    let place = modified_at(&repo, current).await;
+    check(&pool, &EagerJudge::default(), current).await;
+    say_yes(&repo, current).await;
 
-    let merges = repo.merges(newest).await.unwrap();
+    let merges = repo.merges(current).await.unwrap();
     assert_eq!(merges.merged_into, None);
     assert_eq!(merges.merged_in.len(), 1);
-    assert_eq!(merges.merged_in[0].merged_id, older);
+    assert_eq!(merges.merged_in[0].merged_id, past);
     assert_eq!(merges.merged_in[0].merged_name, "Header colour");
     assert_eq!(
-        repo.merges(older)
+        repo.merges(past)
             .await
             .unwrap()
             .merged_into
             .unwrap()
             .survivor_id,
-        newest
+        current
     );
     assert_eq!(
-        modified_at(&repo, newest).await,
+        modified_at(&repo, current).await,
         place,
         "the list does not move"
     );
 
-    let waiting = repo.undelivered(newest).await.unwrap();
+    let waiting = repo.undelivered(current).await.unwrap();
     assert_eq!(waiting.len(), 1);
     assert_eq!(waiting[0].summary, "Covered Header colour.");
-    assert!(repo.undelivered(older).await.unwrap().is_empty());
+    assert!(repo.undelivered(past).await.unwrap().is_empty());
     // Sharing the surviving chat keeps the private notes out of it.
-    set(&pool, newest, "INSERT INTO entity_access (entity_id, entity_type, source_id, source_type, access_level) VALUES ($1, 'agent_session', 'macro|another-chat-owner@example.com', 'user', 'view')").await;
-    assert!(repo.undelivered(newest).await.unwrap().is_empty());
-    set(&pool, newest, "DELETE FROM entity_access WHERE entity_id = $1 AND source_id = 'macro|another-chat-owner@example.com'").await;
+    set(&pool, current, "INSERT INTO entity_access (entity_id, entity_type, source_id, source_type, access_level) VALUES ($1, 'agent_session', 'macro|another-chat-owner@example.com', 'user', 'view')").await;
+    assert!(repo.undelivered(current).await.unwrap().is_empty());
+    set(&pool, current, "DELETE FROM entity_access WHERE entity_id = $1 AND source_id = 'macro|another-chat-owner@example.com'").await;
     repo.mark_delivered(&[waiting[0].id]).await.unwrap();
-    assert!(repo.undelivered(newest).await.unwrap().is_empty());
+    assert!(repo.undelivered(current).await.unwrap().is_empty());
 }
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn restoring_a_merged_chat_undoes_its_merge(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
-    let newest = chat(&pool, &repo, bot, OWNER, "Header fix", 30).await;
-    let older = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
-    run(&pool, &EagerJudge::default(), &[OWNER]).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+    let past = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
+    check(&pool, &EagerJudge::default(), current).await;
+    say_yes(&repo, current).await;
 
-    AgentSessionRepo::set_archived(&repo, older, false)
+    AgentSessionRepo::set_archived(&repo, past, false)
         .await
         .unwrap();
-    assert!(repo.merges(newest).await.unwrap().merged_in.is_empty());
-    assert!(repo.undelivered(newest).await.unwrap().is_empty());
+    assert!(repo.merges(current).await.unwrap().merged_in.is_empty());
+    assert!(repo.undelivered(current).await.unwrap().is_empty());
 }
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
@@ -326,7 +583,7 @@ async fn leaves_alone_every_chat_that_is_not_a_plain_idle_one(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
     insert_user(&pool, OTHER).await;
-    let kept = chat(&pool, &repo, bot, OWNER, "Header fix", 30).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
     for (why, sql) in [
         (
             "another repository",
@@ -386,62 +643,105 @@ async fn leaves_alone_every_chat_that_is_not_a_plain_idle_one(pool: PgPool) {
             "UPDATE agent_session SET modified_at = NOW() - INTERVAL '60 hours' WHERE id = $1",
         )
         .await;
-        assert!(!repo.merge(kept, other, "notes").await.unwrap(), "{why}");
+        assert_eq!(
+            check(&pool, &EagerJudge::default(), current).await,
+            MergeCheck::NoPastChats,
+            "{why}"
+        );
+        let planted = plant(&pool, current, other).await;
+        assert_eq!(repo.accept(current, planted).await.unwrap(), None, "{why}");
         assert!(!archived(&repo, other).await, "{why}");
         set(&pool, other, "DELETE FROM agent_session WHERE id = $1").await;
     }
-    // The same pair merges once nothing sets it apart.
+    // The same pair merges once nothing sets it apart, and a pinned chat the
+    // person is working in is still one to merge into.
+    set(&pool, current, "INSERT INTO favorite (user_id, entity_type, entity_id) SELECT owner_id, 'agent_session', id::text FROM agent_session WHERE id = $1").await;
+    set(
+        &pool,
+        current,
+        "UPDATE agent_session SET turn_state = 'running' WHERE id = $1",
+    )
+    .await;
     let plain = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
-    assert!(repo.merge(kept, plain, "notes").await.unwrap());
+    let planted = plant(&pool, current, plain).await;
+    assert_eq!(repo.accept(current, planted).await.unwrap(), Some(plain));
 }
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn off_for_everyone_until_turned_on(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
-    chat(&pool, &repo, bot, OWNER, "Header fix", 30).await;
-    let older = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+    chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
     let judge = EagerJudge::default();
-    assert_eq!(run(&pool, &judge, &[]).await, MergeRound::default());
-    assert!(!archived(&repo, older).await);
-    assert!(judge.shown.lock().unwrap().is_empty());
+    assert_eq!(
+        service(&pool, &judge, &[]).check(current).await.unwrap(),
+        MergeCheck::Off
+    );
+    assert_eq!(suggested(&repo, current).await, None);
+    assert!(judge.shown().is_empty());
 }
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn an_unsure_model_leaves_chats_alone_and_each_is_judged_once(pool: PgPool) {
+async fn asks_the_model_again_only_when_something_relevant_changed(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
-    let newest = chat(&pool, &repo, bot, OWNER, "Header fix", 30).await;
-    let older = chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
+    chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
     let judge = EagerJudge {
         unsure: true,
         ..Default::default()
     };
-    assert_eq!(run(&pool, &judge, &[OWNER]).await.comparisons, 1);
-    assert_eq!(run(&pool, &judge, &[OWNER]).await.comparisons, 0);
-    assert!(!archived(&repo, older).await);
-    // A chat that changed is compared again.
-    set(
-        &pool,
-        newest,
-        "UPDATE agent_session SET modified_at = modified_at + INTERVAL '1 hour' WHERE id = $1",
+    assert_eq!(check(&pool, &judge, current).await, MergeCheck::NoMatch);
+    assert_eq!(check(&pool, &judge, current).await, MergeCheck::Unchanged);
+    assert_eq!(judge.shown().len(), 1);
+
+    // Another chat became a past one.
+    chat(&pool, &repo, bot, OWNER, "Header size", 24).await;
+    assert_eq!(check(&pool, &judge, current).await, MergeCheck::NoMatch);
+    assert_eq!(judge.shown().len(), 2);
+
+    // The chat turned to something else.
+    for n in 0..MODEL_CALLS_PER_CHAT {
+        sqlx::query!(
+            "UPDATE agent_session SET name = $2 WHERE id = $1",
+            current.as_uuid(),
+            format!("Header {n}"),
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+        check(&pool, &judge, current).await;
+    }
+    let calls = sqlx::query_scalar!(
+        "SELECT model_calls FROM agent_session_merge_check WHERE agent_session_id = $1",
+        current.as_uuid(),
     )
-    .await;
-    assert_eq!(run(&pool, &judge, &[OWNER]).await.comparisons, 1);
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(calls, MODEL_CALLS_PER_CHAT, "never more than the limit");
+    assert!(judge.shown().len() < 8, "{:?}", judge.shown());
 }
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn a_failed_comparison_is_tried_again(pool: PgPool) {
+async fn a_failed_check_is_tried_again(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
-    chat(&pool, &repo, bot, OWNER, "Header fix", 30).await;
+    let current = chat(&pool, &repo, bot, OWNER, "Header fix", 0).await;
     chat(&pool, &repo, bot, OWNER, "Header colour", 60).await;
     let failing = EagerJudge {
         failing: true,
         ..Default::default()
     };
-    assert_eq!(run(&pool, &failing, &[OWNER]).await.merged, 0);
-    assert_eq!(run(&pool, &EagerJudge::default(), &[OWNER]).await.merged, 1);
+    service(&pool, &failing, &[OWNER])
+        .check(current)
+        .await
+        .expect_err("the model is away");
+    assert_eq!(
+        check(&pool, &EagerJudge::default(), current).await,
+        MergeCheck::Suggested
+    );
 }
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]

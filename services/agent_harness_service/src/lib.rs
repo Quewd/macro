@@ -1031,6 +1031,7 @@ pub async fn run() -> anyhow::Result<()> {
     );
     let session_merging = agent_session::domain::session_merge::SessionMergingService::new(
         session_repo.clone(),
+        feature_flags.clone(),
         session_metadata_realtime.clone(),
     );
     let past_chats = Arc::new(agent_session::domain::session_merge::PastChats::new(
@@ -2156,6 +2157,14 @@ pub async fn run() -> anyhow::Result<()> {
         activity_summary_tasks.clone(),
         service_shutdown.child_token(),
     );
+    // After a reply, a chat is compared with its owner's past ones, and the
+    // person is asked about a certain match.
+    let merge_check_tasks = tokio_util::task::TaskTracker::new();
+    let merge_checks = agent_session::domain::session_merge::SuggestMergesAfterReplies::new(
+        session_merges,
+        merge_check_tasks.clone(),
+        service_shutdown.child_token(),
+    );
     turn_observer.bind((
         harness.clone(),
         (
@@ -2165,7 +2174,7 @@ pub async fn run() -> anyhow::Result<()> {
                     runtime_close_archive,
                     auto_archive_tasks.clone(),
                 ),
-                activity_summaries,
+                (activity_summaries, merge_checks),
             ),
         ),
     ));
@@ -2898,31 +2907,6 @@ pub async fn run() -> anyhow::Result<()> {
         }
     });
 
-    // Past chats on the same topic become one, for people who have it on
-    // (agent_session::domain::session_merge). Every replica looks; a chat is
-    // claimed before it is compared, so one replica compares it.
-    let merge_stop = notification_cancel.clone();
-    notification_tasks.spawn(async move {
-        let mut ticker =
-            tokio::time::interval(agent_session::domain::session_merge::SESSION_MERGE_EVERY);
-        ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-        loop {
-            tokio::select! {
-                () = merge_stop.cancelled() => break,
-                _ = ticker.tick() => {
-                    tokio::select! {
-                        () = merge_stop.cancelled() => break,
-                        result = session_merges.run_round() => {
-                            if let Err(error) = result {
-                                tracing::warn!(?error, "past chat merge round failed");
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    });
-
     let runtime_gauge_cancel = tokio_util::sync::CancellationToken::new();
     let runtime_gauge_tasks = tokio_util::task::TaskTracker::new();
     let gauge_harness = harness.clone();
@@ -3383,6 +3367,8 @@ pub async fn run() -> anyhow::Result<()> {
     auto_archive_tasks.wait().await;
     activity_summary_tasks.close();
     activity_summary_tasks.wait().await;
+    merge_check_tasks.close();
+    merge_check_tasks.wait().await;
     session_list_tasks.close();
     session_list_tasks.wait().await;
     http.abort();
