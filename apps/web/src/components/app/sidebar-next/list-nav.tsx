@@ -48,7 +48,12 @@ function RowName(props: { item: SidebarNextNavItem }) {
       when={props.item.wordmark}
       fallback={<QuewdRowName>{props.item.label}</QuewdRowName>}
     >
-      {(word) => <QuewdWordmark word={word()} class="text-[15px]" />}
+      {(word) => (
+        <QuewdWordmark
+          word={word()}
+          class="text-[15px] font-semibold tracking-[-0.007em] text-ink/85"
+        />
+      )}
     </Show>
   );
 }

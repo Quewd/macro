@@ -221,9 +221,9 @@ export const IQOutlineIcon = (props: IconProps) => (
   </svg>
 );
 
-/** A panel row's name, set as the wordmarks beside it. */
+/** A panel row's name: bold, but softer than the white wordmark in a header. */
 export const QuewdRowName = (props: ParentProps) => (
-  <span class="truncate text-[15px] font-bold tracking-[-0.054em] text-ink">
+  <span class="truncate text-[15px] font-semibold tracking-[-0.007em] text-ink/85">
     {props.children}
   </span>
 );

@@ -35,7 +35,10 @@ export function HomePinnedNav(props: {
             data-sidebar-row-icon=""
             class="size-4 shrink-0 text-ink"
           />
-          <QuewdWordmark word="iQ" class="text-[15px]" />
+          <QuewdWordmark
+            word="iQ"
+            class="text-[15px] font-semibold tracking-[-0.007em] text-ink/85"
+          />
         </ViewSidebar.Item>
         <ViewSidebar.Item
           data-home-pinned-item="tasks"
@@ -45,7 +48,10 @@ export function HomePinnedNav(props: {
             data-sidebar-row-icon=""
             class="size-4 shrink-0 text-accent"
           />
-          <QuewdWordmark word="quewd" class="text-[15px]" />
+          <QuewdWordmark
+            word="quewd"
+            class="text-[15px] font-semibold tracking-[-0.007em] text-ink/85"
+          />
         </ViewSidebar.Item>
       </ViewSidebar.Nav>
     </div>
