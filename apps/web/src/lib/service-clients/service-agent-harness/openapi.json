@@ -2543,7 +2543,7 @@
     "/agent-sessions/{session_id}/merges": {
       "get": {
         "tags": ["agent-sessions"],
-        "summary": "Read which past chats were merged into a session, and where it went itself. Owner only:\nthe titles are of the owner's other chats.",
+        "summary": "Read which past chats were merged into a session, where it went itself, and the past chat\nsuggested for it. Owner only: the titles are of the owner's other chats.",
         "operationId": "get_agent_session_merges",
         "parameters": [
           {
@@ -2557,6 +2557,75 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionMergesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["agent-sessions"],
+        "summary": "Answer the past chat suggested for a session. Owner only. A yes merges it only while every\nrule still holds, so the answer is the merges there are now: the past chat is among them\nwhen it was merged.",
+        "operationId": "answer_agent_session_merge",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "description": "ID of the agent session",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerMergeSuggestionRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "",
@@ -6510,6 +6579,22 @@
         "description": "Editable fields for ai inference, before submission and identity resolution.",
         "additionalProperties": false
       },
+      "AnswerMergeSuggestionRequest": {
+        "type": "object",
+        "description": "The person's answer to a suggestion.",
+        "required": ["suggestionId", "merge"],
+        "properties": {
+          "merge": {
+            "type": "boolean",
+            "description": "Yes merges the past chat into this one. No keeps the two from ever being\nsuggested to each other again."
+          },
+          "suggestionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The suggestion answered."
+          }
+        }
+      },
       "AnswerToolApprovalRequest": {
         "type": "object",
         "description": "Request body for answering a held tool call.",
@@ -8658,6 +8743,32 @@
       "MacroUserIdStr": {
         "type": "string"
       },
+      "MergeSuggestionResponse": {
+        "type": "object",
+        "description": "A past chat the person is asked about.",
+        "required": ["id", "sessionId", "name", "createdAt"],
+        "properties": {
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it started."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The suggestion, to answer it with."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its title."
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The past chat."
+          }
+        }
+      },
       "MergedSessionResponse": {
         "type": "object",
         "description": "A chat on the other side of a merge.",
@@ -10038,7 +10149,7 @@
       },
       "SessionMergesResponse": {
         "type": "object",
-        "description": "The live merges around a session.",
+        "description": "The live merges around a session, and the one suggested.",
         "required": ["mergedIn"],
         "properties": {
           "mergedIn": {
@@ -10056,6 +10167,17 @@
               {
                 "$ref": "#/components/schemas/MergedSessionResponse",
                 "description": "The chat this one was merged into, while it is put away."
+              }
+            ]
+          },
+          "suggestion": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/MergeSuggestionResponse",
+                "description": "A past chat that looks like the same work, until the person answers."
               }
             ]
           }

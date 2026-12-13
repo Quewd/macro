@@ -1,7 +1,8 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { queryClient } from '@queries/client';
+import type { SessionMergesResponse } from '@service-agent-harness/generated/schemas';
 import { refreshActiveGraphqlPreviewQueries } from '../preview/active-queries';
-import { agentSessionKeys } from './keys';
+import { agentSessionKeys, agentSessionMergesKeys } from './keys';
 import { refreshAgentSessionLists } from './list-sync';
 import type {
   AgentSessionRenamedEvent,
@@ -42,6 +43,17 @@ export function subscribeAgentSessionUpdated(
   return () => updateListeners.delete(listener);
 }
 
+/** The merges of the changed session, and of any session whose suggestion names it. */
+function invalidateMergesAround(sessionId: string): Promise<void> {
+  return queryClient.invalidateQueries({
+    queryKey: agentSessionMergesKeys.detail._def,
+    predicate: ({ queryKey, state }) =>
+      queryKey.at(-1) === sessionId ||
+      (state.data as SessionMergesResponse | undefined)?.suggestion
+        ?.sessionId === sessionId,
+  });
+}
+
 /** Cancel stale snapshots before refetching the committed session metadata. */
 export async function handleAgentSessionUpdated(
   event: AgentSessionUpdatedEvent
@@ -54,6 +66,7 @@ export async function handleAgentSessionUpdated(
   await queryClient.cancelQueries(filters);
   await Promise.all([
     queryClient.invalidateQueries(filters),
+    invalidateMergesAround(event.agentSessionId),
     refreshAgentSessionLists(event.agentSessionId),
     refreshActiveGraphqlPreviewQueries(event.agentSessionId),
   ]);
@@ -65,6 +78,7 @@ export async function invalidateAgentSessionMetadata(): Promise<void> {
   await queryClient.cancelQueries(filters);
   await Promise.all([
     queryClient.invalidateQueries(filters),
+    queryClient.invalidateQueries({ queryKey: agentSessionMergesKeys._def }),
     refreshActiveGraphqlPreviewQueries(),
   ]);
 }

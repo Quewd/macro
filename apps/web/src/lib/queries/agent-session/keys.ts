@@ -42,7 +42,7 @@ export const agentCodeExecutionKeys = createQueryKeys('agentCodeExecution', {
   }),
 });
 
-/** The past chats merged into a session, and the one it went into. */
+/** The past chats merged into a session, the one it went into, and the one suggested. */
 export const agentSessionMergesKeys = createQueryKeys('agentSessionMerges', {
   detail: (sessionId: string) => ({ queryKey: [sessionId] }),
 });

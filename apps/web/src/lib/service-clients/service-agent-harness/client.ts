@@ -15,6 +15,7 @@ import type {
   AgentSessionChangesResponse,
   AgentSessionQueueResponse,
   AgentSessionResponse,
+  AnswerMergeSuggestionRequest,
   AnswerToolApprovalResponse,
   AppConnectedRequest,
   ArchiveCause,
@@ -555,11 +556,27 @@ export const agentHarnessServiceClient = {
     );
   },
 
-  /** Owner only. The past chats merged into the session, and the one it went into. */
+  /** Owner only. The past chats merged into the session, the one it went into, and the one suggested. */
   getSessionMerges(sessionId: string) {
     return fetchWithToken<SessionMergesResponse>(
       `${agentHarnessHost}/agent-sessions/${sessionId}/merges`,
       { method: 'GET', errorResponseHandler: sessionError }
+    );
+  },
+
+  /**
+   * Owner only. Yes merges the suggested past chat when that is still allowed;
+   * no keeps the two from being suggested to each other again.
+   */
+  answerSessionMerge(sessionId: string, answer: AnswerMergeSuggestionRequest) {
+    return fetchWithToken<SessionMergesResponse>(
+      `${agentHarnessHost}/agent-sessions/${sessionId}/merges`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(answer),
+        errorResponseHandler: sessionError,
+      }
     );
   },
 

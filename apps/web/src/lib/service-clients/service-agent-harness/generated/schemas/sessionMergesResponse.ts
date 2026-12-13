@@ -6,12 +6,14 @@
  */
 import type { MergedSessionResponse } from './mergedSessionResponse';
 import type { SessionMergesResponseMergedInto } from './sessionMergesResponseMergedInto';
+import type { SessionMergesResponseSuggestion } from './sessionMergesResponseSuggestion';
 
 /**
- * The live merges around a session.
+ * The live merges around a session, and the one suggested.
  */
 export interface SessionMergesResponse {
   /** Past chats merged into this one, oldest merge first. */
   mergedIn: MergedSessionResponse[];
   mergedInto?: SessionMergesResponseMergedInto;
+  suggestion?: SessionMergesResponseSuggestion;
 }

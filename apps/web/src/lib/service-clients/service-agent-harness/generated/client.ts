@@ -20,6 +20,7 @@ import type {
   AgentSessionResponse,
   AgentUpdates,
   AiAdmissionErrorBody,
+  AnswerMergeSuggestionRequest,
   AnswerToolApprovalRequest,
   AnswerToolApprovalResponse,
   AppConnectedRequest,
@@ -3116,8 +3117,8 @@ export const getAgentSessionFoldedLog = async (
 };
 
 /**
- * @summary Read which past chats were merged into a session, and where it went itself. Owner only:
-the titles are of the owner's other chats.
+ * @summary Read which past chats were merged into a session, where it went itself, and the past chat
+suggested for it. Owner only: the titles are of the owner's other chats.
  */
 export type getAgentSessionMergesResponse200 = {
   data: SessionMergesResponse;
@@ -3178,6 +3179,75 @@ export const getAgentSessionMerges = async (
     status: res.status,
     headers: res.headers,
   } as getAgentSessionMergesResponse;
+};
+
+/**
+ * @summary Answer the past chat suggested for a session. Owner only. A yes merges it only while every
+rule still holds, so the answer is the merges there are now: the past chat is among them
+when it was merged.
+ */
+export type answerAgentSessionMergeResponse200 = {
+  data: SessionMergesResponse;
+  status: 200;
+};
+
+export type answerAgentSessionMergeResponse401 = {
+  data: string;
+  status: 401;
+};
+
+export type answerAgentSessionMergeResponse403 = {
+  data: string;
+  status: 403;
+};
+
+export type answerAgentSessionMergeResponse500 = {
+  data: string;
+  status: 500;
+};
+
+export type answerAgentSessionMergeResponseSuccess =
+  answerAgentSessionMergeResponse200 & {
+    headers: Headers;
+  };
+export type answerAgentSessionMergeResponseError = (
+  | answerAgentSessionMergeResponse401
+  | answerAgentSessionMergeResponse403
+  | answerAgentSessionMergeResponse500
+) & {
+  headers: Headers;
+};
+
+export type answerAgentSessionMergeResponse =
+  | answerAgentSessionMergeResponseSuccess
+  | answerAgentSessionMergeResponseError;
+
+export const getAnswerAgentSessionMergeUrl = (sessionId: string) => {
+  return `/agent-sessions/${sessionId}/merges`;
+};
+
+export const answerAgentSessionMerge = async (
+  sessionId: string,
+  answerMergeSuggestionRequest: AnswerMergeSuggestionRequest,
+  options?: RequestInit
+): Promise<answerAgentSessionMergeResponse> => {
+  const res = await fetch(getAnswerAgentSessionMergeUrl(sessionId), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(answerMergeSuggestionRequest),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: answerAgentSessionMergeResponse['data'] = body
+    ? JSON.parse(body)
+    : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as answerAgentSessionMergeResponse;
 };
 
 /**
