@@ -141,6 +141,15 @@ const policies = {
   DeletePasswordFolder:
     'custom: subtree deletions and folder list links; unfiled items read again',
   DiscardTimer: 'authoritative: the server confirms which timer it removed',
+  StartTimerWithoutSession:
+    'authoritative: StartTimer for a server without planned sessions',
+  StopTimerWithoutSession:
+    'authoritative: StopTimer for a server without planned sessions',
+  PlanTime: 'custom: client session id and the planned list links',
+  UpdatePlannedSession: 'custom: whole-session edit',
+  DeletePlannedSession: 'custom: planned list removal',
+  LogPlannedSession:
+    'custom: the logged entry, session removal and Time logged on the task',
 } satisfies Record<
   string,
   | 'resolver'
