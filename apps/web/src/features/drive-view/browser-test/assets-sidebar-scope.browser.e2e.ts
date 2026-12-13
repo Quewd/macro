@@ -135,6 +135,9 @@ for (const [label, width, height] of [
     await expect(projects.locator('[data-quewd-folder="q1"]')).toBeVisible();
     await expect(projects.locator('[data-quewd-folder="q6"]')).toBeVisible();
     await expect(projects.locator('[data-quewd-folder="q3"]')).toHaveCount(0);
+    // Files in no folder, or in an unlisted one, sit at the foot of Projects.
+    await expect(projects.locator('[data-quewd-file="qf3"]')).toBeVisible();
+    await expect(projects.locator('[data-quewd-file="qf4"]')).toBeVisible();
     // Same name as a V2 folder: both stay.
     await expect(clients.getByText('acmeads', { exact: true })).toHaveCount(2);
     await expect(projects.getByText('Product', { exact: true })).toHaveCount(2);

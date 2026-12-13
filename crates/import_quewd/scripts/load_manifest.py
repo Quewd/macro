@@ -15,10 +15,12 @@ file gone from quewd.com stops showing. It never touches another kind (brand,
 task, ...), another source or another owner. It stops, and the whole
 transaction rolls back, when more than 25 percent of those rows would go (and
 always allows up to 5), the same rule as MASS_DELETE_PERCENT in src/sync.rs,
-unless --allow-mass-delete is given. The manifest must be one whole snapshot of
+unless --allow-mass-delete is given. It also refuses, changing nothing, when the
+owner already has linked projects and none of them is in the manifest (another
+organization's manifest); --replace-organization allows that. The manifest must be one whole snapshot of
 the organization; a partial one would remove what it leaves out.
 
-Usage: python3 load_manifest.py MANIFEST.jsonl.gz OWNER ORG [--allow-mass-delete] | psql -v ON_ERROR_STOP=1 ...
+Usage: python3 load_manifest.py MANIFEST.jsonl.gz OWNER ORG [--allow-mass-delete] [--replace-organization] | psql -v ON_ERROR_STOP=1 ...
 """
 import csv, gzip, io, json, sys, uuid
 
@@ -40,7 +42,7 @@ def kind_of(mime):
     return head if head in ("video", "image", "audio") else "document"
 
 
-def main(path, owner, org, allow_mass_delete=False):
+def main(path, owner, org, allow_mass_delete=False, replace_organization=False):
     meta, projects, folders, files = None, {}, {}, []
     with gzip.open(path, "rt", encoding="utf-8") as fh:
         for line in fh:
@@ -82,7 +84,9 @@ def main(path, owner, org, allow_mass_delete=False):
         # A project is a top-level Library folder too (as list_library_folders shows it).
         rows.append(("folder", p["id"], {"name": p["name"], "path": p["name"], "fileCount": counts.get(p["id"], 0)}))
     for fid, f in my_folders.items():
-        rows.append(("folder", fid, {"name": f["name"], "path": path_of(fid), "fileCount": counts.get(fid, 0)}))
+        # parentId lets V2 tell two same-named folders apart (paths alone cannot).
+        parent = f["parentId"] if f["parentId"] in my_folders else f["projectId"]
+        rows.append(("folder", fid, {"name": f["name"], "path": path_of(fid), "parentId": parent, "fileCount": counts.get(fid, 0)}))
     for f in my_files:
         rows.append(("file", f["id"], {
             "name": f["name"], "type": kind_of(f["mime"]), "mime": f["mime"], "size": f["size"],
@@ -110,7 +114,13 @@ def main(path, owner, org, allow_mass_delete=False):
         f"AND foreign_entity_source = {q(SOURCE)} "
         f"AND split_part(foreign_entity_id, ':', 1) IN ({q_kinds})"
     )
-    out.write(f"CREATE TEMP TABLE quewd_manifest_before ON COMMIT DROP AS SELECT count(*)::bigint AS n FROM foreign_entity WHERE {ours};\n")
+    projects = f"{ours} AND split_part(foreign_entity_id, ':', 1) = 'project'"
+    out.write(
+        "CREATE TEMP TABLE quewd_manifest_before ON COMMIT DROP AS SELECT "
+        f"(SELECT count(*) FROM foreign_entity WHERE {ours})::bigint AS n, "
+        f"(SELECT count(*) FROM foreign_entity WHERE {projects})::bigint AS projects, "
+        f"(SELECT count(*) FROM foreign_entity WHERE {projects} AND id IN (SELECT id FROM quewd_manifest_rows))::bigint AS projects_kept;\n"
+    )
     out.write(
         "INSERT INTO foreign_entity (id, foreign_entity_id, foreign_entity_source, metadata, stored_for_id, stored_for_auth_entity) "
         f"SELECT id, fid, {q(SOURCE)}, meta, {q(owner)}, 'user' FROM quewd_manifest_rows "
@@ -118,6 +128,17 @@ def main(path, owner, org, allow_mass_delete=False):
         "WHERE foreign_entity.stored_for_id = EXCLUDED.stored_for_id AND foreign_entity.foreign_entity_source = EXCLUDED.foreign_entity_source;\n"
     )
     out.write(f"CREATE TEMP TABLE quewd_manifest_gone ON COMMIT DROP AS SELECT id FROM foreign_entity WHERE {ours} AND id NOT IN (SELECT id FROM quewd_manifest_rows);\n")
+    if not replace_organization:
+        # Linked projects exist but none is in this manifest: most likely another
+        # organization's manifest, which would wipe the first one's rows.
+        out.write(
+            "DO $org$ DECLARE had bigint; kept bigint; BEGIN "
+            "SELECT projects, projects_kept INTO had, kept FROM quewd_manifest_before; "
+            "IF had > 0 AND kept = 0 THEN "
+            "RAISE EXCEPTION 'this owner already has % linked projects and none of them is in this manifest (organization %): "
+            "it looks like another organization, so nothing was changed. Re-run with --replace-organization to replace them', had, "
+            f"{q(org)}; END IF; END $org$;\n"
+        )
     if not allow_mass_delete:
         out.write(
             "DO $guard$ DECLARE gone bigint; before bigint; BEGIN "
@@ -136,7 +157,9 @@ def main(path, owner, org, allow_mass_delete=False):
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a != "--allow-mass-delete"]
+    flags = ("--allow-mass-delete", "--replace-organization")
+    args = [a for a in sys.argv[1:] if a not in flags]
     if len(args) != 3:
         sys.exit(__doc__)
-    main(*args, allow_mass_delete="--allow-mass-delete" in sys.argv[1:])
+    main(*args, allow_mass_delete="--allow-mass-delete" in sys.argv[1:],
+         replace_organization="--replace-organization" in sys.argv[1:])

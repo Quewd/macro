@@ -12,13 +12,13 @@ TABLE = """CREATE TABLE foreign_entity (id uuid PRIMARY KEY NOT NULL, foreign_en
  stored_for_auth_entity text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());"""
 
 
-def manifest(path, n_folders, n_files):
+def manifest(path, n_folders, n_files, org=ORG, pid="p1"):
     rows = [{"kind": "meta", "taken_at": "t", "files": n_files}]
-    rows.append({"kind": "project", "id": "p1", "org": ORG, "name": "Proj", "brandId": "b1"})
+    rows.append({"kind": "project", "id": pid, "org": org, "name": "Proj", "brandId": "b1"})
     for i in range(n_folders):
-        rows.append({"kind": "folder", "id": f"f{i}", "org": ORG, "projectId": "p1", "parentId": None, "name": f"F{i}"})
+        rows.append({"kind": "folder", "id": f"f{i}", "org": org, "projectId": pid, "parentId": None, "name": f"F{i}"})
     for i in range(n_files):
-        rows.append({"kind": "file", "id": f"x{i}", "org": ORG, "projectId": "p1", "folderId": "f0", "parentId": None,
+        rows.append({"kind": "file", "id": f"x{i}", "org": org, "projectId": pid, "folderId": "f0", "parentId": None,
                      "name": f"x{i}.mp4", "mime": "video/mp4", "size": 1, "bucket": "b", "key": f"k{i}"})
     with gzip.open(path, "wt") as fh:
         fh.write("\n".join(json.dumps(r) for r in rows) + "\n")
@@ -53,8 +53,8 @@ class LoadManifest(unittest.TestCase):
         self.psql(["-d", "lm", "-c", "TRUNCATE foreign_entity"])
         self.path = self.dir + "/m.jsonl.gz"
 
-    def load(self, owner=OWNER, flag=False):
-        cmd = [sys.executable, os.path.join(HERE, "load_manifest.py"), self.path, owner, ORG] + (["--allow-mass-delete"] if flag else [])
+    def load(self, owner=OWNER, flag=False, org=ORG, replace=False):
+        cmd = [sys.executable, os.path.join(HERE, "load_manifest.py"), self.path, owner, org] + (["--allow-mass-delete"] if flag else []) + (["--replace-organization"] if replace else [])
         sql = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
         return self.psql(["-d", "lm"], stdin=sql)
 
@@ -113,6 +113,24 @@ class LoadManifest(unittest.TestCase):
         n = self.count()
         self.assertEqual(self.load().returncode, 0)
         self.assertEqual(self.count(), n)
+
+    def test_refuses_a_manifest_of_another_organization(self):
+        manifest(self.path, 5, 5)
+        self.load()
+        before = self.count()
+        manifest(self.path, 5, 5, org="org2", pid="p2")
+        r = self.load(org="org2")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("another organization", r.stderr)
+        self.assertEqual(self.count(), before, "the refused run must change nothing")
+        r = self.load(org="org2", replace=True, flag=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_folder_rows_carry_their_parent_id(self):
+        manifest(self.path, 3, 3)
+        self.load()
+        out = self.psql(["-d", "lm", "-c", "SELECT metadata->>'parentId' FROM foreign_entity WHERE foreign_entity_id = 'folder:f1'"]).stdout.strip()
+        self.assertEqual(out, "p1")
 
 
 if __name__ == "__main__":

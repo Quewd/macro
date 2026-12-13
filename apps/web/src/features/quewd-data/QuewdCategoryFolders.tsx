@@ -8,13 +8,19 @@ import FolderIcon from '@icon/system/regular/folder.svg';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import { quewdFileUrl, syncQuewd } from './api';
 import {
-  buildFolderTree,
+  buildQuewdCategories,
   filterQuewdTree,
   type QuewdFile,
   type QuewdFolderNode,
-  splitQuewdCategories,
 } from './model';
 import { useQuewdItems } from './queries';
+
+function matchingFiles(files: QuewdFile[], query: string) {
+  const needle = query.trim().toLowerCase();
+  return needle
+    ? files.filter((f) => f.name.toLowerCase().includes(needle))
+    : files;
+}
 
 async function openFile(id: string) {
   // A fresh signed URL on every open; none is stored.
@@ -80,17 +86,14 @@ export function useQuewdCategories(query: () => string) {
   const folders = useQuewdItems('folder');
   const files = useQuewdItems('file');
   const split = createMemo(() =>
-    splitQuewdCategories(buildFolderTree(folders.items(), files.items()))
+    buildQuewdCategories(folders.items(), files.items())
   );
   const searching = () => Boolean(query().trim());
   return {
     clients: createMemo(() => filterQuewdTree(split().clients, query())),
-    clientFiles: createMemo(() =>
-      searching()
-        ? split().clientFiles.filter((f) =>
-            f.name.toLowerCase().includes(query().trim().toLowerCase())
-          )
-        : split().clientFiles
+    clientFiles: createMemo(() => matchingFiles(split().clientFiles, query())),
+    projectFiles: createMemo(() =>
+      matchingFiles(split().projectFiles, query())
     ),
     projects: createMemo(() => filterQuewdTree(split().projects, query())),
     searching,
@@ -117,11 +120,15 @@ export function QuewdCategoryRows(props: {
       <For each={nodes()}>
         {(node) => <FolderRow node={node} forceOpen={props.data.searching()} />}
       </For>
-      <Show when={props.category === 'clients'}>
-        <For each={props.data.clientFiles()}>
-          {(file) => <FileRow file={file} />}
-        </For>
-      </Show>
+      <For
+        each={
+          props.category === 'clients'
+            ? props.data.clientFiles()
+            : props.data.projectFiles()
+        }
+      >
+        {(file) => <FileRow file={file} />}
+      </For>
     </div>
   );
 }

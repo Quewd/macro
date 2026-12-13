@@ -503,6 +503,21 @@ function DriveRedesignFixture() {
             },
           },
           {
+            quewdId: 'qf3',
+            kind: 'file',
+            metadata: { name: 'no-folder.mp4', type: 'video', size: 2 },
+          },
+          {
+            quewdId: 'qf4',
+            kind: 'file',
+            metadata: {
+              name: 'unlisted-folder.mp4',
+              type: 'video',
+              size: 2,
+              folderId: 'not-listed',
+            },
+          },
+          {
             quewdId: 'qf2',
             kind: 'file',
             metadata: {

@@ -751,7 +751,11 @@ export function DriveRedesignSidebarContent(props: {
           icon={FolderIcon}
           label={t('drive.sidebarProjects')}
           addLabel={t('drive.newProjectFolder')}
-          count={categories().projects.length + imported.projects().length}
+          count={
+            categories().projects.length +
+            imported.projects().length +
+            imported.projectFiles().length
+          }
           active={false}
           open={projectsOpen()}
           onOpenChange={state.setRootOpen}
@@ -786,6 +790,7 @@ export function DriveRedesignSidebarContent(props: {
                 when={
                   categories().projects.length === 0 &&
                   imported.projects().length === 0 &&
+                  imported.projectFiles().length === 0 &&
                   creatingSidebarParentId() !== null
                 }
               >

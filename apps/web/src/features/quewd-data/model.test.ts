@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildFolderTree,
+  buildQuewdCategories,
   clientsFromBrands,
   filterQuewdTree,
   type QuewdItem,
@@ -138,5 +139,117 @@ describe('imported categories', () => {
     expect(sharedFolderNames(['Shipforce', 'x'], cats().clients)).toEqual([
       'shipforce',
     ]);
+  });
+});
+
+describe('every row shows exactly once', () => {
+  // Rows the sidebar must keep: nested, a file with no folder, a file whose
+  // folder is not listed, and two top-level projects of the same name.
+  const folders = [
+    item('folder', 'c', { name: 'Clients', path: 'Clients' }),
+    item('folder', 'c1', {
+      name: 'shipforce',
+      path: 'Clients/shipforce',
+      parentId: 'c',
+    }),
+    item('folder', 'ta', { name: 'Tasks', path: 'Tasks' }),
+    item('folder', 'tb', { name: 'Tasks', path: 'Tasks' }),
+    item('folder', 'ta1', { name: 'Cuts', path: 'Tasks/Cuts', parentId: 'ta' }),
+    item('folder', 'tb1', {
+      name: 'Drafts',
+      path: 'Tasks/Drafts',
+      parentId: 'tb',
+    }),
+  ];
+  const files = [
+    item('file', 'f-none', { name: 'loose.mp4', type: 'video', size: 1 }),
+    item('file', 'f-lost', {
+      name: 'lost.mp4',
+      type: 'video',
+      size: 1,
+      folderId: 'not-listed',
+    }),
+    item('file', 'f-c', { name: 'in-clients.pdf', size: 1, folderId: 'c' }),
+    item('file', 'f-c1', { name: 'a.mp4', size: 1, folderId: 'c1' }),
+    item('file', 'f-ta1', { name: 'b.mp4', size: 1, folderId: 'ta1' }),
+    item('file', 'f-tb', { name: 'c.mp4', size: 1, folderId: 'tb' }),
+    item('file', 'f-tb1', { name: 'd.mp4', size: 1, folderId: 'tb1' }),
+  ];
+  const ids = () => {
+    const cats = buildQuewdCategories(folders, files);
+    const seen: string[] = [];
+    const walk = (n: ReturnType<typeof buildFolderTree>[number]) => {
+      seen.push(n.id, ...n.files.map((f) => f.id));
+      n.children.forEach(walk);
+    };
+    [...cats.clients, ...cats.projects].forEach(walk);
+    seen.push(
+      ...cats.clientFiles.map((f) => f.id),
+      ...cats.projectFiles.map((f) => f.id)
+    );
+    return { seen, cats };
+  };
+
+  it('shows every file row once, folder-less and unlisted-folder files included', () => {
+    const { seen } = ids();
+    const fileIds = seen.filter((i) => i.startsWith('f-')).sort();
+    expect(fileIds).toEqual(files.map((f) => f.quewdId).sort());
+    expect(new Set(seen).size).toBe(seen.length);
+  });
+
+  it('puts folder-less and unlisted-folder files at the foot of Projects', () => {
+    expect(
+      ids()
+        .cats.projectFiles.map((f) => f.id)
+        .sort()
+    ).toEqual(['f-lost', 'f-none']);
+  });
+
+  it('loses no folder when two top-level projects share a name, and nests by parentId', () => {
+    const { seen, cats } = ids();
+    for (const id of ['ta', 'tb', 'ta1', 'tb1', 'c1'])
+      expect(seen).toContain(id);
+    const ta = cats.projects.find((n) => n.id === 'ta')!;
+    const tb = cats.projects.find((n) => n.id === 'tb')!;
+    expect(ta.children.map((n) => n.id)).toEqual(['ta1']);
+    expect(tb.children.map((n) => n.id)).toEqual(['tb1']);
+  });
+
+  it('loses nothing when twins have no parentId (older rows), though children may sit under either twin', () => {
+    const old = folders.map((f) => ({
+      ...f,
+      metadata: { ...f.metadata, parentId: undefined },
+    }));
+    const cats = buildQuewdCategories(old, files);
+    const all: string[] = [];
+    const walk = (n: ReturnType<typeof buildFolderTree>[number]) => {
+      all.push(n.id, ...n.files.map((f) => f.id));
+      n.children.forEach(walk);
+    };
+    [...cats.clients, ...cats.projects].forEach(walk);
+    all.push(
+      ...cats.clientFiles.map((f) => f.id),
+      ...cats.projectFiles.map((f) => f.id)
+    );
+    expect(all.filter((i) => i.startsWith('f-')).sort()).toEqual(
+      files.map((f) => f.quewdId).sort()
+    );
+    for (const id of ['ta', 'tb', 'ta1', 'tb1']) expect(all).toContain(id);
+  });
+
+  it('keeps folders whose parent ids form a cycle', () => {
+    const cyc = [
+      item('folder', 'x', { name: 'X', path: 'X', parentId: 'y' }),
+      item('folder', 'y', { name: 'Y', path: 'Y', parentId: 'x' }),
+    ];
+    const cats = buildQuewdCategories(cyc, []);
+    expect(cats.projects.length).toBeGreaterThan(0);
+    const all: string[] = [];
+    const walk = (n: ReturnType<typeof buildFolderTree>[number]) => {
+      all.push(n.id);
+      n.children.forEach(walk);
+    };
+    cats.projects.forEach(walk);
+    expect(all.sort()).toEqual(['x', 'y']);
   });
 });
