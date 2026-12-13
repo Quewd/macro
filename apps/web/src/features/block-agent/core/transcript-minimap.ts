@@ -1,7 +1,8 @@
 /**
  * The transcript minimap: one short dash per message down the chat's left
- * edge. A prompt's dash is longer than a reply's, the messages on screen are
- * the current position, and each dash names its message's first line.
+ * edge. Dashes are even at rest and swell around one place, the messages on
+ * screen are the current position, and each dash names its message's first
+ * line.
  */
 import { stripAgentContext } from '@quewd/lexical-core/utils/parsers';
 import type { FoldedMessage } from '@service-agent-fold/generated/types';
@@ -61,4 +62,24 @@ export function minimapMarks(
       ? onScreen?.has(ids[index] ?? '') === true
       : index === ordered.length - 1,
   }));
+}
+
+/** Pixel widths of a dash: away from the swell, then 0, 1, 2, and 3 from its centre. */
+const REST_WIDTH = 8;
+const SWELL_WIDTHS = [18, 15, 12, 10] as const;
+
+/**
+ * Each dash's width in pixels. All are even except a swell centred on the
+ * `hovered` dash, or on the newest message on screen while none is hovered.
+ */
+export function dashWidths(
+  marks: readonly MinimapMark[],
+  hovered: number | undefined
+): number[] {
+  const centre = hovered ?? marks.findLastIndex((mark) => mark.active);
+  return marks.map((_, index) =>
+    centre < 0
+      ? REST_WIDTH
+      : (SWELL_WIDTHS[Math.abs(index - centre)] ?? REST_WIDTH)
+  );
 }

@@ -12,7 +12,7 @@ const marks: MinimapMark[] = [
 ];
 
 describe('TranscriptMinimap', () => {
-  it('draws one dash per message; prompts longer, the current one blue', () => {
+  it('draws one dash per message, the current one blue', () => {
     const view = render(() => (
       <TranscriptMinimap marks={marks} onJump={() => {}} />
     ));
@@ -21,10 +21,26 @@ describe('TranscriptMinimap', () => {
     const [user, agent] = [...dashes].map(
       (dash) => dash.querySelector('span') as HTMLElement
     );
-    expect(user?.classList.contains('w-3')).toBe(true);
-    expect(agent?.classList.contains('w-2')).toBe(true);
     expect(agent?.classList.contains('bg-accent')).toBe(true);
     expect(user?.classList.contains('bg-accent')).toBe(false);
+  });
+
+  it('swells under the pointer and settles back when it leaves', () => {
+    const view = render(() => (
+      <TranscriptMinimap marks={marks} onJump={() => {}} />
+    ));
+    const widths = () =>
+      [...view.container.querySelectorAll('[data-minimap-dash] span')].map(
+        (dash) => (dash as HTMLElement).style.width
+      );
+    const atRest = widths();
+    const first = view.container.querySelector('[data-minimap-dash]');
+    fireEvent.pointerEnter(first as Element);
+    expect(widths()).toEqual([...atRest].reverse());
+    fireEvent.pointerLeave(
+      view.container.querySelector('[data-transcript-minimap]') as Element
+    );
+    expect(widths()).toEqual(atRest);
   });
 
   it('names each dash with its first line and jumps there on click', () => {

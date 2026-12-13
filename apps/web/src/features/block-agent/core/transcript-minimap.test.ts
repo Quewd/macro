@@ -1,6 +1,10 @@
 import type { FoldedMessage } from '@service-agent-fold/generated/types';
 import { describe, expect, it } from 'vitest';
-import { minimapMarks } from './transcript-minimap';
+import {
+  dashWidths,
+  type MinimapMark,
+  minimapMarks,
+} from './transcript-minimap';
 
 function message(
   turn: number,
@@ -83,5 +87,30 @@ describe('the transcript minimap', () => {
       false,
       true,
     ]);
+  });
+});
+
+describe('dashWidths', () => {
+  const marks = (active: number[]): MinimapMark[] =>
+    Array.from({ length: 9 }, (_, index) => ({
+      id: `${index}`,
+      kind: index % 2 === 0 ? 'user' : 'agent',
+      label: '',
+      active: active.includes(index),
+    }));
+
+  it('swells evenly on both sides of the hovered dash', () => {
+    const widths = dashWidths(marks([8]), 4);
+    expect(widths).toEqual([...widths].reverse());
+    expect(Math.max(...widths)).toBe(widths[4]);
+  });
+
+  it('follows the newest message on screen while nothing is hovered', () => {
+    const widths = dashWidths(marks([2, 3]), undefined);
+    expect(widths.indexOf(Math.max(...widths))).toBe(3);
+  });
+
+  it('keeps every dash even when nothing is current', () => {
+    expect(new Set(dashWidths(marks([]), undefined)).size).toBe(1);
   });
 });
