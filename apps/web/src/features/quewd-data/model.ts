@@ -85,6 +85,80 @@ export function buildFolderTree(
   return roots.sort(byName);
 }
 
+const isClientsRoot = (node: QuewdFolderNode) =>
+  node.path === node.name && node.name.trim().toLowerCase() === 'clients';
+
+export type QuewdCategories = {
+  /** Folders directly inside the imported top folder "Clients". */
+  clients: QuewdFolderNode[];
+  /** Files sitting directly in "Clients" (shown there so none vanish). */
+  clientFiles: QuewdFile[];
+  /** Every other imported top-level folder, including one named "Quewd". */
+  projects: QuewdFolderNode[];
+};
+
+/**
+ * Sorts the imported tree into the Assets categories, the same rule as the
+ * V2 folders (`splitAssetCategories`): children of the top folder "Clients"
+ * are client folders, every other top-level folder is a project.
+ */
+export function splitQuewdCategories(
+  roots: readonly QuewdFolderNode[]
+): QuewdCategories {
+  const clients: QuewdFolderNode[] = [];
+  const clientFiles: QuewdFile[] = [];
+  const projects: QuewdFolderNode[] = [];
+  for (const node of roots) {
+    if (isClientsRoot(node)) {
+      clients.push(...node.children);
+      clientFiles.push(...node.files);
+    } else projects.push(node);
+  }
+  const byName = (a: { name: string }, b: { name: string }) =>
+    a.name.localeCompare(b.name);
+  return {
+    clients: clients.sort(byName),
+    clientFiles: clientFiles.sort(byName),
+    projects,
+  };
+}
+
+/** Keeps folders whose name matches, or that hold a match; a match keeps its subtree. */
+export function filterQuewdTree(
+  nodes: readonly QuewdFolderNode[],
+  query: string
+): QuewdFolderNode[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return nodes as QuewdFolderNode[];
+  const out: QuewdFolderNode[] = [];
+  for (const node of nodes) {
+    if (node.name.toLowerCase().includes(needle)) out.push(node);
+    else {
+      const children = filterQuewdTree(node.children, needle);
+      const files = node.files.filter((f) =>
+        f.name.toLowerCase().includes(needle)
+      );
+      if (children.length || files.length)
+        out.push({ ...node, children, files });
+    }
+  }
+  return out;
+}
+
+/**
+ * Names that a V2 folder and an imported folder share in one category. Both
+ * are shown; this only reports the overlap.
+ */
+export function sharedFolderNames(
+  v2Names: readonly string[],
+  imported: readonly QuewdFolderNode[]
+): string[] {
+  const mine = new Set(v2Names.map((n) => n.trim().toLowerCase()));
+  return imported
+    .map((n) => n.name)
+    .filter((n) => mine.has(n.trim().toLowerCase()));
+}
+
 /** Quewd clients (brands) for the Client filter; archived brands are left out. */
 export function clientsFromBrands(brands: QuewdItem[]): QuewdClient[] {
   return brands

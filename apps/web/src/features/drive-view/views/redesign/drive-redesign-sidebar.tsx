@@ -15,7 +15,11 @@ import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
 import { FavoriteUnreadIndicator } from '@app/features/favorites/FavoriteUnreadIndicator';
 import { createFolderDropTargets } from '@app/features/next-soup/actions';
 import { useIsQuewdStaff } from '@app/features/onboarding/core/staff';
-import { QuewdSidebarSection } from '@app/features/quewd-data/QuewdSidebarSection';
+import {
+  QuewdCategoryRows,
+  QuewdRefreshRow,
+  useQuewdCategories,
+} from '@app/features/quewd-data/QuewdCategoryFolders';
 import {
   type AssetsSideView,
   assetsSideView,
@@ -401,6 +405,7 @@ export function DriveRedesignSidebarContent(props: {
         rememberClientsRoot(userId, root.id);
     })
   );
+  const imported = useQuewdCategories(() => folderSearch.query());
   const categories = createMemo(() => {
     const { clients, projects } = splitAssetCategories(
       buildFolderTree(owned()),
@@ -691,7 +696,6 @@ export function DriveRedesignSidebarContent(props: {
               />
             )}
           </For>
-          <QuewdSidebarSection />
           <DriveTutorials />
         </ViewSidebar.Branch>
 
@@ -700,7 +704,11 @@ export function DriveRedesignSidebarContent(props: {
           icon={UsersIcon}
           label={t('drive.sidebarClients')}
           addLabel={t('drive.newClientFolder')}
-          count={categories().clients.length}
+          count={
+            categories().clients.length +
+            imported.clients().length +
+            imported.clientFiles().length
+          }
           active={
             !assetsSideView() &&
             Boolean(clientsRoot()) &&
@@ -721,8 +729,14 @@ export function DriveRedesignSidebarContent(props: {
             <>
               {newFolderRow(() => clientsRoot()?.id ?? '')}
               {folderTree(() => categories().clients)}
+              <QuewdCategoryRows category="clients" data={imported} />
               <Show
-                when={categories().clients.length === 0 && !creatingInClients()}
+                when={
+                  categories().clients.length === 0 &&
+                  imported.clients().length === 0 &&
+                  imported.clientFiles().length === 0 &&
+                  !creatingInClients()
+                }
               >
                 <p class="px-3 py-1.5 text-xs text-ink-subtle">
                   {t('drive.clientsEmpty')}
@@ -737,7 +751,7 @@ export function DriveRedesignSidebarContent(props: {
           icon={FolderIcon}
           label={t('drive.sidebarProjects')}
           addLabel={t('drive.newProjectFolder')}
-          count={categories().projects.length}
+          count={categories().projects.length + imported.projects().length}
           active={false}
           open={projectsOpen()}
           onOpenChange={state.setRootOpen}
@@ -767,9 +781,11 @@ export function DriveRedesignSidebarContent(props: {
               </Show>
               {newFolderRow(() => null)}
               {folderTree(() => categories().projects)}
+              <QuewdCategoryRows category="projects" data={imported} />
               <Show
                 when={
                   categories().projects.length === 0 &&
+                  imported.projects().length === 0 &&
                   creatingSidebarParentId() !== null
                 }
               >
@@ -777,6 +793,7 @@ export function DriveRedesignSidebarContent(props: {
                   {t('drive.projectsEmpty')}
                 </p>
               </Show>
+              <QuewdRefreshRow data={imported} />
             </>
           )}
         </CategoryRow>
