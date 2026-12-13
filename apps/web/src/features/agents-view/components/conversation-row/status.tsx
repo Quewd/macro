@@ -1,4 +1,4 @@
-import { withoutUnreadDot } from '../../core/conversation-waiting';
+import { withoutUnreadDot } from '../../core/conversation-reply';
 import { attentionGlyph } from '../../core/session-attention';
 import { sessionRowStatus } from '../../core/session-status';
 import { SessionStatusGlyph } from '../session-status-glyph/session-status-glyph';
@@ -16,7 +16,7 @@ export function ConversationRowStatus() {
             !!row.unread,
             !!row.waiting
           ),
-      row.waitingSince !== undefined
+      !!row.awaitingReply
     );
   return (
     <span class="pointer-events-none relative flex size-(--sidebar-icon-slot) shrink-0 items-center justify-center">

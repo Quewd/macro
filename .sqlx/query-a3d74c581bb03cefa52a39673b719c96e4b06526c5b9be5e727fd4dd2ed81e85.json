@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE agent_session_merge\n            SET undone_at = NOW()\n            WHERE survivor_id = $1 AND merged_id = ANY($2) AND undone_at IS NULL\n            RETURNING merged_id\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "merged_id",
+        "type_info": "Uuid"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a3d74c581bb03cefa52a39673b719c96e4b06526c5b9be5e727fd4dd2ed81e85"
+}

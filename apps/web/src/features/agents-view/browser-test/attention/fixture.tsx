@@ -33,6 +33,8 @@ type Fixture = {
   name: string;
   turnState: string;
   updated: number;
+  /** Minutes since it started; 600 when left out. */
+  started?: number;
   notices: {
     tag: string;
     minutes: number;
@@ -113,6 +115,15 @@ const fixtures: Fixture[] = [
     name: 'Site look review',
     turnState: 'idle',
     updated: 30,
+    started: 3000,
+    notices: [],
+  },
+  {
+    id: 'past',
+    name: 'Header spacing on phones',
+    turnState: 'idle',
+    updated: 2000,
+    started: 9000,
     notices: [],
   },
 ];
@@ -156,7 +167,7 @@ function entity(item: Fixture): AgentConversationEntity {
     harness: 'claude-code',
     status: 'ready',
     turnState: item.turnState,
-    createdAt: ago(600),
+    createdAt: ago(item.started ?? 600),
     updatedAt: ago(updated()[item.id]),
     notifications,
   } as AgentConversationEntity;
@@ -201,7 +212,6 @@ function Section(props: {
               <ConversationRow
                 conversation={row}
                 mode="code"
-                sort="updated"
                 actions={ACTIONS}
                 onOpen={() => window.openSession(row.id)}
               />

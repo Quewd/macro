@@ -1,0 +1,133 @@
+//! Thin transport adapters for merged past chats.
+
+use axum::{Json, Router, extract::State, routing::get};
+use chrono::{DateTime, Utc};
+use entity_access::{
+    domain::{models::OwnerAccessLevel, ports::EntityAccessService},
+    inbound::axum_extractors::AgentSessionAccessLevelExtractor,
+};
+use quewd_authorization::MacroAuthorizationService;
+use serde::Serialize;
+use utoipa::ToSchema;
+
+use super::{AgentSessionApiError, AgentSessionRouterState};
+use crate::domain::session_merge::{SessionMerge, SessionMerges, SessionMerging};
+
+/// The merges around one session. Mount at the root.
+pub fn agent_session_merge_router<T, Access, Auth, S>(
+    state: AgentSessionRouterState<T, Access, Auth>,
+) -> Router<S>
+where
+    T: SessionMerging,
+    Access: EntityAccessService,
+    Auth: MacroAuthorizationService,
+    S: Clone + Send + Sync + 'static,
+{
+    Router::new()
+        .route(
+            "/agent-sessions/{session_id}/merges",
+            get(get_session_merges::<T, Access, Auth>)
+                .delete(undo_session_merges::<T, Access, Auth>),
+        )
+        .with_state(state)
+}
+
+/// A chat on the other side of a merge.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct MergedSessionResponse {
+    /// The chat.
+    pub session_id: uuid::Uuid,
+    /// Its title.
+    pub name: String,
+    /// When the two were merged.
+    pub merged_at: DateTime<Utc>,
+}
+
+/// The live merges around a session.
+#[derive(Debug, Clone, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionMergesResponse {
+    /// Past chats merged into this one, oldest merge first.
+    pub merged_in: Vec<MergedSessionResponse>,
+    /// The chat this one was merged into, while it is put away.
+    pub merged_into: Option<MergedSessionResponse>,
+}
+
+impl From<SessionMerges> for SessionMergesResponse {
+    fn from(merges: SessionMerges) -> Self {
+        let merged_in = |merge: SessionMerge| MergedSessionResponse {
+            session_id: merge.merged_id.as_uuid(),
+            name: merge.merged_name,
+            merged_at: merge.merged_at,
+        };
+        let merged_into = |merge: SessionMerge| MergedSessionResponse {
+            session_id: merge.survivor_id.as_uuid(),
+            name: merge.survivor_name,
+            merged_at: merge.merged_at,
+        };
+        Self {
+            merged_in: merges.merged_in.into_iter().map(merged_in).collect(),
+            merged_into: merges.merged_into.map(merged_into),
+        }
+    }
+}
+
+#[utoipa::path(
+    get,
+    path = "/agent-sessions/{session_id}/merges",
+    tag = "agent-sessions",
+    operation_id = "get_agent_session_merges",
+    params(("session_id" = uuid::Uuid, Path, description = "ID of the agent session")),
+    responses(
+        (status = 200, body = SessionMergesResponse),
+        (status = 401, body = String),
+        (status = 403, body = String),
+        (status = 500, body = String),
+    )
+)]
+/// Read which past chats were merged into a session, and where it went itself. Owner only:
+/// the titles are of the owner's other chats.
+#[tracing::instrument(skip_all, err(Debug))]
+pub async fn get_session_merges<
+    T: SessionMerging,
+    Access: EntityAccessService,
+    Auth: MacroAuthorizationService,
+>(
+    access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
+    State(state): State<AgentSessionRouterState<T, Access, Auth>>,
+) -> Result<Json<SessionMergesResponse>, AgentSessionApiError> {
+    let merges = state.service.merges(&access.entity_access_receipt).await?;
+    Ok(Json(merges.into()))
+}
+
+#[utoipa::path(
+    delete,
+    path = "/agent-sessions/{session_id}/merges",
+    tag = "agent-sessions",
+    operation_id = "undo_agent_session_merges",
+    params(("session_id" = uuid::Uuid, Path, description = "ID of the agent session")),
+    responses(
+        (status = 200, body = SessionMergesResponse),
+        (status = 401, body = String),
+        (status = 403, body = String),
+        (status = 500, body = String),
+    )
+)]
+/// Put back every past chat merged into a session. Owner only. Safe to repeat. Answers with
+/// the merges left.
+#[tracing::instrument(skip_all, err(Debug))]
+pub async fn undo_session_merges<
+    T: SessionMerging,
+    Access: EntityAccessService,
+    Auth: MacroAuthorizationService,
+>(
+    access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
+    State(state): State<AgentSessionRouterState<T, Access, Auth>>,
+) -> Result<Json<SessionMergesResponse>, AgentSessionApiError> {
+    state.service.undo(&access.entity_access_receipt).await?;
+    Ok(Json(SessionMergesResponse {
+        merged_in: Vec::new(),
+        merged_into: None,
+    }))
+}

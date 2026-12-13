@@ -1634,7 +1634,7 @@ where
             // and re-composes the user's text, and the chip (below) still shows
             // what they typed rather than the composed payload.
             let mut composed = entry.action.clone();
-            if let Err(error) = self
+            let merged_chats = match self
                 .compose_action(
                     session_id,
                     &mut composed,
@@ -1645,27 +1645,31 @@ where
                 )
                 .await
             {
-                // A conversation message whose origin is gone - deleted,
-                // moved, or no longer its sender's to answer - can never be
-                // composed, and put back it would hold every message behind
-                // it. Its turn fails instead, and the next message dispatches.
-                if let (HarnessError::InvalidOrigin(_), Some(store)) = (&error, conversation_store)
-                {
-                    tracing::warn!(
-                        ?error,
-                        %session_id,
-                        action_id = %entry.action_id,
-                        "dropping a conversation message whose origin is gone"
-                    );
-                    store.fail_queued(entry.action_id).await?;
-                    store
-                        .finalize_reply(entry.action_id, &ReplyOutcome::Failed)
-                        .await?;
-                    continue;
+                Ok(merged_chats) => merged_chats,
+                Err(error) => {
+                    // A conversation message whose origin is gone - deleted,
+                    // moved, or no longer its sender's to answer - can never be
+                    // composed, and put back it would hold every message behind
+                    // it. Its turn fails instead, and the next message dispatches.
+                    if let (HarnessError::InvalidOrigin(_), Some(store)) =
+                        (&error, conversation_store)
+                    {
+                        tracing::warn!(
+                            ?error,
+                            %session_id,
+                            action_id = %entry.action_id,
+                            "dropping a conversation message whose origin is gone"
+                        );
+                        store.fail_queued(entry.action_id).await?;
+                        store
+                            .finalize_reply(entry.action_id, &ReplyOutcome::Failed)
+                            .await?;
+                        continue;
+                    }
+                    self.requeue_claimed(session_id, entry).await?;
+                    return Err(error);
                 }
-                self.requeue_claimed(session_id, entry).await?;
-                return Err(error);
-            }
+            };
 
             if let Err(error) = self.admit_session_id(session_id).await {
                 self.requeue_claimed(session_id, entry).await?;
@@ -1850,6 +1854,7 @@ where
             }
             return match self.deliver(session_id, command).await {
                 Ok(()) => {
+                    self.merged_chats_delivered(session_id, merged_chats).await;
                     let turn = InFlightTurn {
                         action_id: entry.action_id,
                         turn: prompted_message_id.turn,

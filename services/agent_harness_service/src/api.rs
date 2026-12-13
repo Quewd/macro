@@ -93,6 +93,7 @@ pub struct ApiStates<T, R, Opener, Bots, Requests, Access, Auth, Models, Changes
     session_tasks: Router,
     updates: Router,
     auto_archive: Router,
+    session_merge: Router,
     q_thread: Router,
     iq_character: Router,
     tool_approvals: Router,
@@ -163,6 +164,7 @@ impl<T, R, Opener, Bots, Requests, Access, Auth, Models, Changes>
             session_tasks: Router::new(),
             updates: Router::new(),
             auto_archive: Router::new(),
+            session_merge: Router::new(),
             q_thread: Router::new(),
             iq_character: Router::new(),
             tool_approvals: Router::new(),
@@ -326,6 +328,13 @@ impl<T, R, Opener, Bots, Requests, Access, Auth, Models, Changes>
     /// Attach the route listing the caller's sessions waiting for them or stalled.
     pub fn with_updates(mut self, router: Router) -> Self {
         self.updates = router;
+        self
+    }
+
+    /// Serve reading and undoing merged past chats.
+    #[must_use]
+    pub fn with_session_merge(mut self, router: Router) -> Self {
+        self.session_merge = router;
         self
     }
 
@@ -516,6 +525,7 @@ where
         .merge(agent_sandbox_size_router(states.read.clone()))
         .merge(agent_coding_preferences_router(states.read))
         .merge(states.auto_archive)
+        .merge(states.session_merge)
         .merge(states.q_thread)
         .merge(states.iq_character)
         .merge(agent_models_router(states.models))

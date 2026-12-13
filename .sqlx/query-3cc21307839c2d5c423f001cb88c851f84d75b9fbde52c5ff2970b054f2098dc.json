@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            WITH active AS (\n                -- Any of the topic's words may match; the rank sorts the best first.\n                SELECT\n                    id,\n                    owner_id,\n                    agent_session_audience(id) AS audience,\n                    replace(\n                        plainto_tsquery('english', COALESCE($3, name))::text, '&', '|'\n                    )::tsquery AS words\n                FROM agent_session\n                WHERE id = $1 AND owner_id = $2\n            ),\n            past AS (\n                SELECT\n                    session.id,\n                    session.name,\n                    session.modified_at,\n                    session.archived_by IS NOT NULL AS archived,\n                    link.summary,\n                    to_tsvector('english', session.name || ' ' || COALESCE(link.summary, ''))\n                        AS document\n                FROM agent_session session\n                JOIN active ON session.owner_id = active.owner_id AND session.id <> active.id\n                LEFT JOIN agent_session_merge link\n                    ON link.merged_id = session.id AND link.undone_at IS NULL\n                WHERE session.modified_at <= NOW() - INTERVAL '24 hours'\n                  AND session.source = 'user'\n                  AND session.visibility = 'listed'\n                  AND NOT session.for_warming\n            )\n            SELECT\n                past.id,\n                past.name,\n                past.modified_at,\n                past.archived AS \"archived!\",\n                past.summary AS \"summary?\"\n            FROM past, active\n            WHERE past.document @@ active.words\n              AND agent_session_audience(past.id) = active.audience\n            ORDER BY ts_rank(past.document, active.words) DESC, past.modified_at DESC\n            LIMIT $4\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "modified_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 3,
+        "name": "archived!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "summary?",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "3cc21307839c2d5c423f001cb88c851f84d75b9fbde52c5ff2970b054f2098dc"
+}

@@ -7,6 +7,7 @@ mod q_thread;
 mod queue;
 mod recovery;
 mod search;
+mod session_merge;
 mod session_task;
 mod user_cleanup;
 mod working_branch;

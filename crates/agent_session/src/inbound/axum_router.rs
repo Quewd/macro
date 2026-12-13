@@ -82,6 +82,9 @@ pub mod pull_requests;
 /// Auto-archive defaults and per-session choices.
 pub mod auto_archive;
 
+/// Reading and undoing merged past chats.
+pub mod session_merge;
+
 /// Each user's iQ character.
 pub mod iq_character;
 

@@ -7,7 +7,7 @@ import {
   type SoupRow,
 } from '@app/features/soup';
 import { match } from 'ts-pattern';
-import { unreadFirst } from '../core/waiting';
+import { unreadFirst } from '../core/unread-first';
 import {
   homeDateBucket,
   homeDateBucketRank,

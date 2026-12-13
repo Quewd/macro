@@ -1,6 +1,5 @@
 import { render } from '@solidjs/testing-library';
 import { describe, expect, it } from 'vitest';
-import { withoutUnreadDot } from '../../core/conversation-waiting';
 import { ConversationRowContext, type ConversationRowProps } from './context';
 import { ConversationRowStatus } from './status';
 import { ConversationRowTitle } from './title';
@@ -8,9 +7,9 @@ import { ConversationRowTitle } from './title';
 function renderRow(overrides: Partial<ConversationRowProps>) {
   const row: ConversationRowProps = {
     id: 's',
-    title: 'Fix login',
-    kind: 'agents' as ConversationRowProps['kind'],
-    state: 'idle' as ConversationRowProps['state'],
+    title: '12.12.26 Fix login',
+    kind: 'code',
+    state: 'dormant',
     children: null,
     ...overrides,
   };
@@ -22,35 +21,26 @@ function renderRow(overrides: Partial<ConversationRowProps>) {
   ));
 }
 
-describe('an unread Agents row', () => {
-  it('reads blue with a wait clock and no unread dot, as on Home', () => {
-    const view = renderRow({
-      unread: true,
-      waitingSince: Date.now() - 2 * 60_000,
-    });
-    const title = view.getByText('Fix login');
+const glyph = (container: HTMLElement) =>
+  container.querySelector('.session-status-glyph')?.getAttribute('data-state');
+
+describe('an Agents row', () => {
+  it('reads blue with no dot and no wait clock while it waits for a reply', () => {
+    const view = renderRow({ unread: true, awaitingReply: true });
+    const title = view.getByText('12.12.26 Fix login');
     expect(title.classList.contains('text-accent')).toBe(true);
-    expect(
-      view.container.querySelector('[data-waiting-clock]')?.textContent
-    ).toBe('2m');
-    expect(view.container.querySelector('[aria-label="Unread"]')).toBeNull();
-  });
-
-  it('stays plain when nothing is new', () => {
-    const view = renderRow({});
-    expect(view.getByText('Fix login').classList.contains('text-accent')).toBe(
-      false
-    );
     expect(view.container.querySelector('[data-waiting-clock]')).toBeNull();
+    expect(glyph(view.container)).toBe('idle');
   });
-});
 
-describe('withoutUnreadDot', () => {
-  it('drops unread and needs-you dots only when the clock shows', () => {
-    expect(withoutUnreadDot('unread', true)).toBe('idle');
-    expect(withoutUnreadDot('waiting', true)).toBe('idle');
-    expect(withoutUnreadDot('working', true)).toBe('working');
-    expect(withoutUnreadDot('failed', true)).toBe('failed');
-    expect(withoutUnreadDot('unread', false)).toBe('unread');
+  it('keeps the needs-you mark and a plain title while blocked', () => {
+    const view = renderRow({
+      state: 'waiting',
+      attention: { state: 'needs_you', unread: 1, since: 0 },
+    });
+    expect(
+      view.getByText('12.12.26 Fix login').classList.contains('text-accent')
+    ).toBe(false);
+    expect(glyph(view.container)).toBe('waiting');
   });
 });

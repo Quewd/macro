@@ -172,6 +172,7 @@ fn harness_with_outbox(outbox: Arc<Outbox>) -> (TestBench, TurnSignals) {
         Some(outbox.clone()),
         None,
         Some(outbox),
+        None,
     )
 }
 async fn event(outbox: &Outbox, session: AgentSessionId, subject: &str, wake: bool) {

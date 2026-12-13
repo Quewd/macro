@@ -1,0 +1,70 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                link.id,\n                link.survivor_id,\n                survivor.name AS survivor_name,\n                link.merged_id,\n                merged.name AS merged_name,\n                merged.created_at AS merged_created_at,\n                link.summary,\n                link.merged_at,\n                -- Once either is shared differently, the notes stay out of the other.\n                (link.delivered_at IS NULL\n                    AND agent_session_audience(survivor.id) = agent_session_audience(merged.id))\n                    AS \"waiting!\"\n            FROM agent_session_merge link\n            JOIN agent_session survivor ON survivor.id = link.survivor_id\n            JOIN agent_session merged ON merged.id = link.merged_id\n            WHERE (link.survivor_id = $1 OR link.merged_id = $1)\n              AND link.undone_at IS NULL\n            ORDER BY link.merged_at, link.id\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "survivor_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 2,
+        "name": "survivor_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "merged_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "merged_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "merged_created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "summary",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "merged_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "waiting!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "bb9b046f185f9e9ef4963eba9917c5bbe1cb10f417cb98e5fcc2c6acacca33cc"
+}

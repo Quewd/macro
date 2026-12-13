@@ -699,9 +699,9 @@ where
         announce: Option<&AnnounceOrigin>,
         context: Option<&TriggerContext>,
         first_turn: bool,
-    ) -> Result<()> {
+    ) -> Result<Vec<quewd_uuid::Uuid>> {
         let AgentAction::Prompt(prompt) = action else {
-            return Ok(());
+            return Ok(Vec::new());
         };
         let session = self.sessions.get_session(session_id).await?;
         // Every prompt names the agent itself, so it can tell a message that
@@ -721,7 +721,24 @@ where
             .filter(|_| first_turn && folds_instructions)
             .and_then(|session| session.instructions.as_deref())
             .filter(|instructions| !instructions.trim().is_empty());
-        let instructions = instructions.into_iter().collect::<Vec<_>>().join("\n\n");
+        // Past chats merged into this one since its last prompt. Background
+        // only, so a failed read never holds the prompt back.
+        let merged = match &self.merged_chats {
+            Some(merged_chats) => merged_chats
+                .waiting(session_id)
+                .await
+                .inspect_err(|error| {
+                    tracing::warn!(?error, %session_id, "failed to read merged chat summaries");
+                })
+                .ok()
+                .flatten(),
+            None => None,
+        };
+        let instructions = instructions
+            .into_iter()
+            .chain(merged.as_ref().map(|merged| merged.text.as_str()))
+            .collect::<Vec<_>>()
+            .join("\n\n");
         if let Some(origin) = announce {
             self.authorize_prompt_origin(origin, actor).await?;
         }
@@ -736,7 +753,22 @@ where
             )
             .await?;
         prompt.set_name_source(raw_prompt);
-        Ok(())
+        Ok(merged.map(|merged| merged.merges).unwrap_or_default())
+    }
+
+    /// Record that the agent was given these merged chats' summaries. A failed
+    /// write only means it is told again with its next prompt.
+    pub(super) async fn merged_chats_delivered(
+        &self,
+        session_id: AgentSessionId,
+        merges: Vec<quewd_uuid::Uuid>,
+    ) {
+        if let Some(merged_chats) = &self.merged_chats
+            && !merges.is_empty()
+            && let Err(error) = merged_chats.delivered(merges).await
+        {
+            tracing::warn!(?error, %session_id, "failed to record delivered merged chats");
+        }
     }
 
     /// Recheck the actor's access to the origin. Authorization is not

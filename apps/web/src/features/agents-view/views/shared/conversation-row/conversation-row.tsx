@@ -1,23 +1,21 @@
-import { formatLocale, t } from '@app/lib/i18n';
+import { t } from '@app/lib/i18n';
 import { unreadFilterFn } from '@entity/utils/filter';
 import RoutineIcon from '@icon/system/regular/clock-clockwise.svg';
 import { Show } from 'solid-js';
 import { ConversationRowAttention } from '../../../components/conversation-row/attention';
 import { ConversationRowRoot } from '../../../components/conversation-row/root';
+import { ConversationRowStartTime } from '../../../components/conversation-row/start-time';
 import { ConversationRowStatus } from '../../../components/conversation-row/status';
 import { ConversationRowTitle } from '../../../components/conversation-row/title';
-import { ConversationRowTrailing } from '../../../components/conversation-row/trailing';
 import type { ConversationActions } from '../../../context/conversation-actions';
 import { conversationAttention } from '../../../core/conversation-filters';
-import {
-  type ConversationSort,
-  sortConversationTimestamp,
-} from '../../../core/conversation-list';
+import { awaitsReply } from '../../../core/conversation-reply';
+import { conversationStart } from '../../../core/conversation-start';
 import { conversationState } from '../../../core/conversation-state';
-import { conversationWaitingSince } from '../../../core/conversation-waiting';
-import { compactAge } from '../../../core/format-age';
 import type { AgentsMode } from '../../../core/mode';
 import type { AgentConversationEntity } from '../../../core/recent-conversations';
+import { datedConversationTitle } from '../../../primitives/dated-title';
+import { useMinuteNow } from '../../../primitives/minute-now';
 import { useLocalNotificationRead } from '../../../primitives/session-nudges';
 import { conversationCodeDetails } from '../../../queries/conversation-code-details';
 import { ConversationCodeLink } from '../conversation-code-link/conversation-code-link';
@@ -25,13 +23,13 @@ import { ConversationCodeLink } from '../conversation-code-link/conversation-cod
 export function ConversationRow(props: {
   conversation: AgentConversationEntity;
   mode: AgentsMode;
-  sort: ConversationSort;
   waiting?: boolean;
   active?: boolean;
   actions: ConversationActions;
   onOpen: (event: MouseEvent) => void;
 }) {
   const isRead = useLocalNotificationRead();
+  const now = useMinuteNow();
   const state = () =>
     props.conversation.type === 'agent_session'
       ? conversationState(
@@ -46,11 +44,8 @@ export function ConversationRow(props: {
     props.conversation.type === 'agent_session' && props.mode === 'code'
       ? conversationCodeDetails(props.conversation)
       : undefined;
-  const title = () =>
-    props.conversation.name ||
-    (props.conversation.type === 'agent_session'
-      ? t('agentWork.untitledConversation')
-      : t('agentWork.untitledChat'));
+  const start = () => conversationStart(props.conversation.createdAt);
+  const title = () => datedConversationTitle(props.conversation);
 
   return (
     <ConversationRowRoot
@@ -61,10 +56,7 @@ export function ConversationRow(props: {
       failed={failed()}
       unread={unreadFilterFn(props.conversation)}
       waiting={props.waiting}
-      waitingSince={conversationWaitingSince(
-        props.conversation,
-        !!props.waiting || state() === 'waiting'
-      )}
+      awaitingReply={awaitsReply(props.conversation, now())}
       attention={conversationAttention(props.conversation, isRead)}
       untitled={!props.conversation.name}
       active={props.active}
@@ -84,13 +76,7 @@ export function ConversationRow(props: {
           class="pointer-events-none relative size-3.5 shrink-0 text-ink-extra-muted"
         />
       </Show>
-      <ConversationRowTrailing
-        age={compactAge(
-          sortConversationTimestamp(props.conversation, props.sort),
-          Date.now(),
-          formatLocale()
-        )}
-      >
+      <ConversationRowStartTime time={start()?.time}>
         <Show when={details()}>
           {(code) => (
             <Show when={code().pullRequest || code().branch}>
@@ -102,7 +88,7 @@ export function ConversationRow(props: {
             </Show>
           )}
         </Show>
-      </ConversationRowTrailing>
+      </ConversationRowStartTime>
     </ConversationRowRoot>
   );
 }

@@ -20,7 +20,7 @@ export function AgentSessionRow(props: {
   hoverAction?: JSX.Element;
   timestamp: string;
   unread?: boolean;
-  /** Draws the title in Quewd blue: the row is waiting for the person. */
+  /** Draws the title in Quewd blue: the chat spoke last and waits for a reply. */
   highlightTitle?: boolean;
   failed?: boolean;
   active?: boolean;
@@ -90,12 +90,12 @@ export function AgentSessionRow(props: {
           >
             {props.title}
           </span>
+          {props.trailing}
           <Show when={props.timestamp}>
             <span class="shrink-0 text-xs text-ink-extra-muted tabular-nums">
               {props.timestamp}
             </span>
           </Show>
-          {props.trailing}
         </span>
         {metadata()}
       </span>

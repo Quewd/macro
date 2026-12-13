@@ -125,6 +125,7 @@ async fn authenticated_mcp_runs_javascript_and_persists_source_and_result(pool: 
             cognition: None,
             reviews: Arc::new(std::sync::OnceLock::new()),
             gate: Arc::new(agent_inmem::domain::tool_gate::UngatedNativeTools),
+            past_chats: Arc::new(NoPastChats),
             app_url: "https://macro.com".into(),
             lessons: None,
         },

@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            session.id,\n            session.owner_id,\n            session.name,\n            session.bot_id,\n            session.harness,\n            session.repo_url,\n            jsonb_build_array(session.mcp_scope, session.mcp_servers)::text AS \"tools!\",\n            session.task_id,\n            agent_session_audience(session.id) AS \"audience!\",\n            session.modified_at,\n            (judgement.judged_modified_at IS NULL\n                OR judgement.judged_modified_at < session.modified_at) AS \"unjudged!\"\n        FROM agent_session session\n        JOIN \"User\" owner ON owner.id = session.owner_id\n        LEFT JOIN agent_session_source source ON source.id = session.source_id\n        LEFT JOIN agent_session_merge_judgement judgement\n            ON judgement.agent_session_id = session.id\n        WHERE ($1::text IS NULL OR session.owner_id = $1)\n          AND ($2::uuid[] IS NULL OR session.id = ANY($2))\n          AND session.archived_by IS NULL\n          -- Idle for a day or more, in the list and in the conversation itself.\n          AND session.modified_at <= NOW() - INTERVAL '24 hours'\n          AND NOT EXISTS (\n              SELECT 1 FROM agent_session_log log\n              WHERE log.agent_session_id = session.id\n                AND log.created_at > NOW() - INTERVAL '24 hours'\n          )\n          -- A chat the person opened and sees in their list.\n          AND session.source = 'user'\n          AND session.visibility = 'listed'\n          AND NOT session.list_hidden\n          AND NOT session.for_warming\n          AND (source.kind IS NULL OR source.kind = 'requested')\n          -- Nothing running, waiting or queued.\n          AND session.turn_state IS DISTINCT FROM 'starting'\n          AND session.turn_state IS DISTINCT FROM 'running'\n          AND session.turn_state IS DISTINCT FROM 'blocked'\n          AND session.turn_state IS DISTINCT FROM 'stopping'\n          AND NOT EXISTS (\n              SELECT 1 FROM agent_session_queue queue\n              WHERE queue.agent_session_id = session.id\n                AND jsonb_array_length(queue.entries) > 0\n          )\n          -- Not bound to a conversation, and not the built-in assistant's thread.\n          AND session.thread_id IS NULL\n          AND session.originating_message_id IS NULL\n          AND NOT EXISTS (\n              SELECT 1 FROM agent_conversation_sessions conversation\n              WHERE conversation.session_id = session.id\n          )\n          AND NOT EXISTS (\n              SELECT 1 FROM user_q_thread q_thread WHERE q_thread.session_id = session.id\n          )\n          -- Not kept in sight by anyone.\n          AND NOT EXISTS (\n              SELECT 1 FROM favorite\n              WHERE favorite.entity_type = 'agent_session'\n                AND favorite.entity_id = session.id::text\n          )\n          AND NOT EXISTS (\n              SELECT 1 FROM \"Pin\" pin WHERE pin.\"pinnedItemId\" = session.id::text\n          )\n          -- A person who put a chat back wants it on its own.\n          AND NOT EXISTS (\n              SELECT 1 FROM agent_session_merge undone\n              WHERE undone.merged_id = session.id AND undone.undone_at IS NOT NULL\n          )\n        ORDER BY session.modified_at DESC, session.id DESC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "owner_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "bot_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 4,
+        "name": "harness",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "repo_url",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "tools!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "task_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "audience!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "modified_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 10,
+        "name": "unjudged!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      true,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "71feaac00758fc31a301d93de4f62406581bafefcebbc1d58a6f250d35379c4d"
+}

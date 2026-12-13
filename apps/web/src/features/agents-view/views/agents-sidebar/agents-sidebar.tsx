@@ -178,7 +178,6 @@ export function DesktopAgentsSidebar(props: DesktopAgentsSidebarProps) {
           <ConversationRow
             conversation={row()}
             mode={props.modeForConversation(row())}
-            sort={props.sort}
             waiting={waiting}
             active={props.activeConversationId === row().id}
             actions={props.actions}
