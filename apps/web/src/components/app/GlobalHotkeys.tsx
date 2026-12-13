@@ -490,8 +490,7 @@ export default function GlobalShortcuts() {
   });
 
   // Toggle the sidebar as other desktop chat apps do. Global, not on the
-  // split scope: an item's own Shift+Cmd+S (task status) eclipses keys in its
-  // scope even where it does not apply, and global is reached after it.
+  // split scope: no item or page may take this key from it.
   registerHotkey({
     hotkey: 'shift+cmd+s',
     hotkeyToken: TOKENS.workspace.toggleNavigation,

@@ -663,9 +663,9 @@ export const useBlockEntityCommands = (
       tags: [HotkeyTags.SelectionModification],
     }).withGroup(group);
 
-    // Set status - 'shift+cmd+s'
+    // Set status - 'shift+s' (shift+cmd+s is the side panel's)
     registerHotkey({
-      hotkey: ['shift+cmd+s'],
+      hotkey: ['shift+s'],
       hotkeyToken: TOKENS.entity.action.status,
       scopeId,
       description: () => t('entityActions.setStatus'),
