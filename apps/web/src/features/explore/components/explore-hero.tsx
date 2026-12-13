@@ -245,11 +245,13 @@ function HeroStage(props: {
     let target = front();
     while (count > 1 && target === front())
       target = Math.floor(Math.random() * count);
-    const steps = ((target - front() + count) % count) + count;
+    // Scroll the short way to the target: a few cards glide past (each with the
+    // ring's depth + scale parallax), easing to a stop. No motion blur.
+    const steps = (target - front() + count) % count || count;
     let done = 0;
     setSpinning(true);
     const flip = () => {
-      const gap = 55 + (done / steps) ** 2.2 * 260;
+      const gap = 300 + (done / steps) ** 2 * 240;
       step(1);
       done++;
       if (done < steps) timer = window.setTimeout(flip, gap);

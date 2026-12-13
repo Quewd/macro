@@ -297,7 +297,7 @@ export function cardPose(offset: number, spinning: boolean) {
     opacity:
       distance > 4 ? 0 : distance === 4 ? 0.45 : distance === 3 ? 0.8 : 1,
     brightness: distance ? 1 - distance * 0.18 : 1,
-    blur: spinning && distance <= 2,
+    blur: false,
     zIndex: 10 - distance,
     hidden: distance > 4,
   };
