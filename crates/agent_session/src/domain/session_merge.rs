@@ -35,7 +35,7 @@ use super::session::StopReason;
 #[cfg(test)]
 mod test;
 
-/// Suggests merging the person's past chats when on. Off unless turned on for them.
+/// Suggests merging the person's past chats when on.
 pub const SESSION_MERGE_FLAG: &str = "agent-session-merge";
 
 /// How long a past chat has been idle.

@@ -1034,17 +1034,24 @@ pub async fn run() -> anyhow::Result<()> {
         feature_flags.clone(),
         session_metadata_realtime.clone(),
     );
-    let past_chats = Arc::new(agent_session::domain::session_merge::PastChats::new(
-        session_repo.clone(),
+    // On unless the provider answers otherwise: every merge still needs the
+    // person's yes.
+    let merge_flags = feature_flags::outbound::local_defaults::LocalDefaults::or_when_unavailable(
+        config.environment,
+        &[agent_session::domain::session_merge::SESSION_MERGE_FLAG],
         feature_flags
             .clone()
             .map(feature_flags::outbound::cached::CachedFeatureFlags::new),
+    );
+    let past_chats = Arc::new(agent_session::domain::session_merge::PastChats::new(
+        session_repo.clone(),
+        Some(merge_flags.clone()),
     ));
     let session_merges = agent_session::domain::session_merge::SessionMergeService::new(
         session_repo.clone(),
         FoldedMessageService::new(session_repo.clone()),
         agent_session::outbound::topic_judge::FastTopicJudge::new(recorder.clone()),
-        feature_flags.clone(),
+        Some(merge_flags),
         admission.clone(),
         session_metadata_realtime.clone(),
     );
