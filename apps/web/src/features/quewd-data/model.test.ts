@@ -253,3 +253,14 @@ describe('every row shows exactly once', () => {
     expect(all.sort()).toEqual(['x', 'y']);
   });
 });
+
+describe('very large lists', () => {
+  it('handles 200,000 files directly inside Clients without throwing', () => {
+    const folders = [item('folder', 'c', { name: 'Clients', path: 'Clients' })];
+    const files = Array.from({ length: 200_000 }, (_, i) =>
+      item('file', `f${i}`, { name: `f${i}.mp4`, size: 1, folderId: 'c' })
+    );
+    const cats = buildQuewdCategories(folders, files);
+    expect(cats.clientFiles).toHaveLength(200_000);
+  });
+});

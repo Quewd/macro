@@ -13,12 +13,13 @@ TABLE = """CREATE TABLE foreign_entity (id uuid PRIMARY KEY NOT NULL, foreign_en
 
 
 def manifest(path, n_folders, n_files, org=ORG, pid="p1"):
+    pre = "" if pid == "p1" else pid  # ids stay distinct across organizations
     rows = [{"kind": "meta", "taken_at": "t", "files": n_files}]
     rows.append({"kind": "project", "id": pid, "org": org, "name": "Proj", "brandId": "b1"})
     for i in range(n_folders):
-        rows.append({"kind": "folder", "id": f"f{i}", "org": org, "projectId": pid, "parentId": None, "name": f"F{i}"})
+        rows.append({"kind": "folder", "id": f"{pre}f{i}", "org": org, "projectId": pid, "parentId": None, "name": f"F{i}"})
     for i in range(n_files):
-        rows.append({"kind": "file", "id": f"x{i}", "org": org, "projectId": pid, "folderId": "f0", "parentId": None,
+        rows.append({"kind": "file", "id": f"{pre}x{i}", "org": org, "projectId": pid, "folderId": f"{pre}f0", "parentId": None,
                      "name": f"x{i}.mp4", "mime": "video/mp4", "size": 1, "bucket": "b", "key": f"k{i}"})
     with gzip.open(path, "wt") as fh:
         fh.write("\n".join(json.dumps(r) for r in rows) + "\n")
@@ -50,7 +51,7 @@ class LoadManifest(unittest.TestCase):
                               input=stdin, capture_output=True, text=True)
 
     def setUp(self):
-        self.psql(["-d", "lm", "-c", "TRUNCATE foreign_entity"])
+        self.psql(["-d", "lm", "-c", "TRUNCATE foreign_entity; DROP TABLE IF EXISTS a_rows"])
         self.path = self.dir + "/m.jsonl.gz"
 
     def load(self, owner=OWNER, flag=False, org=ORG, replace=False):
@@ -131,6 +132,35 @@ class LoadManifest(unittest.TestCase):
         self.load()
         out = self.psql(["-d", "lm", "-c", "SELECT metadata->>'parentId' FROM foreign_entity WHERE foreign_entity_id = 'folder:f1'"]).stdout.strip()
         self.assertEqual(out, "p1")
+
+    def test_a_second_organizations_load_never_removes_the_first_ones_rows(self):
+        # The owner holds rows of two organizations (A: 20 rows, B: 200). Loading B
+        # again would drop A's 20 rows, only 9 percent, under the mass-delete stop.
+        manifest(self.path, 10, 8, org="orgA", pid="pa")
+        self.load(org="orgA")
+        self.psql(["-d", "lm", "-c", "CREATE TABLE a_rows AS SELECT * FROM foreign_entity"])
+        manifest(self.path, 100, 98, org="orgB", pid="pb")
+        r = self.load(org="orgB", replace=True, flag=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        # Both organizations' rows now sit under the owner (as they could from older loads).
+        self.psql(["-d", "lm", "-c", "INSERT INTO foreign_entity SELECT * FROM a_rows; DROP TABLE a_rows"])
+        total = self.count("foreign_entity_id ~ '^(project|folder|file):'")
+        self.assertEqual(total, 220)
+        r = self.load(org="orgB")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("another organization", r.stderr)
+        self.assertEqual(self.count("foreign_entity_id ~ '^(project|folder|file):'"), 220)
+
+    def test_rows_without_an_organization_need_the_flag_to_go(self):
+        manifest(self.path, 30, 30)
+        self.load()
+        # Rows written before organizations were recorded.
+        self.psql(["-d", "lm", "-c", "UPDATE foreign_entity SET metadata = metadata - 'org'"])
+        manifest(self.path, 29, 30)  # one folder gone, well under 25 percent
+        r = self.load()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("no organization recorded", r.stderr)
+        self.assertEqual(self.load(replace=True).returncode, 0)
 
 
 if __name__ == "__main__":

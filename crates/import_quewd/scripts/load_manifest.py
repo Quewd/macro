@@ -15,9 +15,11 @@ file gone from quewd.com stops showing. It never touches another kind (brand,
 task, ...), another source or another owner. It stops, and the whole
 transaction rolls back, when more than 25 percent of those rows would go (and
 always allows up to 5), the same rule as MASS_DELETE_PERCENT in src/sync.rs,
-unless --allow-mass-delete is given. It also refuses, changing nothing, when the
-owner already has linked projects and none of them is in the manifest (another
-organization's manifest); --replace-organization allows that. The manifest must be one whole snapshot of
+unless --allow-mass-delete is given. Every row records the organization
+(metadata.org) of the manifest that wrote it. It refuses, changing nothing,
+when a row to remove is not provably this organization's (another
+organization's row, or one written before org was recorded); the error says how
+many. --replace-organization allows that. The manifest must be one whole snapshot of
 the organization; a partial one would remove what it leaves out.
 
 Usage: python3 load_manifest.py MANIFEST.jsonl.gz OWNER ORG [--allow-mass-delete] [--replace-organization] | psql -v ON_ERROR_STOP=1 ...
@@ -95,6 +97,8 @@ def main(path, owner, org, allow_mass_delete=False, replace_organization=False):
             "bucket": f["bucket"], "key": f["key"],
         }))
 
+    for _kind, _qid, md in rows:
+        md["org"] = org  # which organization's manifest wrote the row (guards later removals)
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
     for kind, qid, md in rows:
@@ -114,30 +118,27 @@ def main(path, owner, org, allow_mass_delete=False, replace_organization=False):
         f"AND foreign_entity_source = {q(SOURCE)} "
         f"AND split_part(foreign_entity_id, ':', 1) IN ({q_kinds})"
     )
-    projects = f"{ours} AND split_part(foreign_entity_id, ':', 1) = 'project'"
-    out.write(
-        "CREATE TEMP TABLE quewd_manifest_before ON COMMIT DROP AS SELECT "
-        f"(SELECT count(*) FROM foreign_entity WHERE {ours})::bigint AS n, "
-        f"(SELECT count(*) FROM foreign_entity WHERE {projects})::bigint AS projects, "
-        f"(SELECT count(*) FROM foreign_entity WHERE {projects} AND id IN (SELECT id FROM quewd_manifest_rows))::bigint AS projects_kept;\n"
-    )
+    out.write(f"CREATE TEMP TABLE quewd_manifest_before ON COMMIT DROP AS SELECT count(*)::bigint AS n FROM foreign_entity WHERE {ours};\n")
     out.write(
         "INSERT INTO foreign_entity (id, foreign_entity_id, foreign_entity_source, metadata, stored_for_id, stored_for_auth_entity) "
         f"SELECT id, fid, {q(SOURCE)}, meta, {q(owner)}, 'user' FROM quewd_manifest_rows "
         "ON CONFLICT (id) DO UPDATE SET metadata = EXCLUDED.metadata, updated_at = NOW() "
         "WHERE foreign_entity.stored_for_id = EXCLUDED.stored_for_id AND foreign_entity.foreign_entity_source = EXCLUDED.foreign_entity_source;\n"
     )
-    out.write(f"CREATE TEMP TABLE quewd_manifest_gone ON COMMIT DROP AS SELECT id FROM foreign_entity WHERE {ours} AND id NOT IN (SELECT id FROM quewd_manifest_rows);\n")
+    out.write(f"CREATE TEMP TABLE quewd_manifest_gone ON COMMIT DROP AS SELECT id, metadata FROM foreign_entity WHERE {ours} AND id NOT IN (SELECT id FROM quewd_manifest_rows);\n")
     if not replace_organization:
-        # Linked projects exist but none is in this manifest: most likely another
-        # organization's manifest, which would wipe the first one's rows.
+        # A row to remove must be provably this organization's. Rows of another
+        # organization, or written before the organization was recorded, go only
+        # with --replace-organization.
         out.write(
-            "DO $org$ DECLARE had bigint; kept bigint; BEGIN "
-            "SELECT projects, projects_kept INTO had, kept FROM quewd_manifest_before; "
-            "IF had > 0 AND kept = 0 THEN "
-            "RAISE EXCEPTION 'this owner already has % linked projects and none of them is in this manifest (organization %): "
-            "it looks like another organization, so nothing was changed. Re-run with --replace-organization to replace them', had, "
-            f"{q(org)}; END IF; END $org$;\n"
+            "DO $org$ DECLARE other bigint; unknown bigint; BEGIN "
+            f"SELECT count(*) FILTER (WHERE g.metadata->>'org' IS DISTINCT FROM {q(org)}), "
+            "count(*) FILTER (WHERE g.metadata->>'org' IS NULL) INTO other, unknown "
+            "FROM quewd_manifest_gone g; "
+            "IF other > 0 THEN "
+            "RAISE EXCEPTION '% rows to remove belong to another organization or have no organization recorded (% of them lack it); "
+            f"this manifest is organization %. Nothing was changed. Re-run with --replace-organization to remove them', other, unknown, {q(org)}; "
+            "END IF; END $org$;\n"
         )
     if not allow_mass_delete:
         out.write(

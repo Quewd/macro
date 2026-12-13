@@ -164,3 +164,28 @@ for (const [label, width, height] of [
       await page.screenshot({ path: `${SHOTS}/categories-${label}.png` });
   });
 }
+
+test('a folder opened by hand stays open after a search is cleared', async ({
+  page,
+}) => {
+  await signIn(page, []);
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto(`${FIXTURE_URL}&quewd&clients`);
+  const aside = sidebar(page);
+  const clients = aside.locator('[data-assets-category="clients"]');
+  await expect(clients).toBeVisible({ timeout: 30_000 });
+  await clients
+    .getByRole('button', { name: 'Expand Clients', exact: true })
+    .click();
+  await clients
+    .getByRole('button', { name: 'Expand shipforce', exact: true })
+    .click();
+  await aside.getByRole('button', { name: 'Search folders' }).click();
+  const box = aside.getByPlaceholder('Folders');
+  await box.fill('cut');
+  await expect(clients.locator('[data-quewd-file="qf1"]')).toBeVisible();
+  await box.fill('');
+  await expect(
+    clients.getByRole('button', { name: 'Collapse shipforce', exact: true })
+  ).toBeVisible();
+});

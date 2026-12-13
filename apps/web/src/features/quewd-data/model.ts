@@ -147,8 +147,9 @@ export function splitQuewdCategories(
   const projects: QuewdFolderNode[] = [];
   for (const node of roots) {
     if (isClientsRoot(node)) {
-      clients.push(...node.children);
-      clientFiles.push(...node.files);
+      // Loops, not push(...list): a huge list would overflow the call stack.
+      for (const child of node.children) clients.push(child);
+      for (const file of node.files) clientFiles.push(file);
     } else projects.push(node);
   }
   const byName = (a: { name: string }, b: { name: string }) =>

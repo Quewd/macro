@@ -42,10 +42,12 @@ function FileRow(props: { file: QuewdFile }) {
   );
 }
 
-function FolderRow(props: { node: QuewdFolderNode; forceOpen: boolean }) {
-  const [open, setOpen] = createSignal(false);
-  const toggle = () => setOpen((value) => !value);
-  const shown = () => open() || props.forceOpen;
+function FolderRow(props: { node: QuewdFolderNode; data: QuewdCategoryData }) {
+  // Open state lives with the folder's id, not the row: a search builds new
+  // node objects, and a folder opened by hand must stay open after it.
+  const open = () => props.data.isOpen(props.node.id);
+  const toggle = () => props.data.toggleOpen(props.node.id);
+  const shown = () => open() || props.data.searching();
   // A folder's rows are built the first time it opens, not with the list: the
   // library has thousands of folders.
   const built = createMemo<boolean>((was) => was || shown(), false);
@@ -65,7 +67,7 @@ function FolderRow(props: { node: QuewdFolderNode; forceOpen: boolean }) {
       <ViewSidebar.Branch open={shown()}>
         <Show when={built()}>
           <For each={props.node.children}>
-            {(child) => <FolderRow node={child} forceOpen={props.forceOpen} />}
+            {(child) => <FolderRow node={child} data={props.data} />}
           </For>
           <For each={props.node.files}>{(file) => <FileRow file={file} />}</For>
         </Show>
@@ -89,7 +91,15 @@ export function useQuewdCategories(query: () => string) {
     buildQuewdCategories(folders.items(), files.items())
   );
   const searching = () => Boolean(query().trim());
+  const [opened, setOpened] = createSignal<ReadonlySet<string>>(new Set());
   return {
+    isOpen: (id: string) => opened().has(id),
+    toggleOpen: (id: string) =>
+      setOpened((prev) => {
+        const next = new Set(prev);
+        if (!next.delete(id)) next.add(id);
+        return next;
+      }),
     clients: createMemo(() => filterQuewdTree(split().clients, query())),
     clientFiles: createMemo(() => matchingFiles(split().clientFiles, query())),
     projectFiles: createMemo(() =>
@@ -98,7 +108,8 @@ export function useQuewdCategories(query: () => string) {
     projects: createMemo(() => filterQuewdTree(split().projects, query())),
     searching,
     ready: folders.ready,
-    error: folders.error,
+    // Either list failing leaves the sidebar short; say so.
+    error: () => folders.error() || files.error(),
     async refresh() {
       await syncQuewd();
       folders.retry();
@@ -118,7 +129,7 @@ export function QuewdCategoryRows(props: {
   return (
     <div class="min-w-0" data-quewd-category={props.category}>
       <For each={nodes()}>
-        {(node) => <FolderRow node={node} forceOpen={props.data.searching()} />}
+        {(node) => <FolderRow node={node} data={props.data} />}
       </For>
       <For
         each={
