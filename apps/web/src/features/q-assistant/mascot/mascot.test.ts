@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BODY_LOOKS,
+  asCharacter,
   DEFAULT_MASCOT,
   FACE_NAMES,
   faceIndex,
-  HEAD_LOOKS,
   mascotRefs,
   parseMascot,
   reactTo,
-  sameMascot,
 } from './mascot';
 
 // Eric 12-11: "you get to pick your character 4 kindas, the face the
@@ -23,7 +21,7 @@ describe("iQ's parts, as Eric's file wires them", () => {
       gear: [],
       animal: 'none',
     });
-    expect(FACE_NAMES).toHaveLength(39);
+    expect(FACE_NAMES).toHaveLength(47);
   });
 
   it('uses the dark face set on Q white and Crew, the lit set on Q black and Phantom', () => {
@@ -55,6 +53,27 @@ describe("iQ's parts, as Eric's file wires them", () => {
       animalFront: '#an_fox_f_C',
     });
     expect(mascotRefs(DEFAULT_MASCOT, 0).animalBack).toBe('#an_none');
+  });
+});
+
+describe('the crew’s own faces', () => {
+  it('draws them from the file’s own parts, lit on the dark helmets', () => {
+    const face = (
+      character: 'W' | 'K' | 'C' | 'P',
+      name: 'Idle' | 'Crew smirk' | 'Phantom grin'
+    ) => mascotRefs({ ...DEFAULT_MASCOT, character }, faceIndex(name)).face;
+    expect(face('W', 'Idle')).toBe('#q8fw0');
+    expect(face('K', 'Idle')).toBe('#q8fk0');
+    expect(face('C', 'Crew smirk')).toBe('#q10cD');
+    expect(face('P', 'Phantom grin')).toBe('#q10pL');
+  });
+
+  it('come with their guy, and never replace a face the person picked', () => {
+    const phantom = asCharacter(DEFAULT_MASCOT, 'P');
+    expect(phantom.face).toBe(faceIndex('Phantom grin'));
+    expect(asCharacter(phantom, 'C').face).toBe(faceIndex('Crew smirk'));
+    const party = { ...phantom, face: faceIndex('Party') };
+    expect(asCharacter(party, 'W').face).toBe(faceIndex('Party'));
   });
 });
 
@@ -115,15 +134,4 @@ describe('reactTo: the face iQ pulls at what is said', () => {
     expect(faceIndex('Loading')).toBe(29);
     expect(FACE_NAMES[faceIndex('Side-eye')]).toBe('Side-eye');
   });
-});
-
-it('offers ready-made looks that are all different and all drawable', () => {
-  const looks = [...HEAD_LOOKS, ...BODY_LOOKS];
-  for (const [index, look] of looks.entries()) {
-    expect(parseMascot(look)).toMatchObject({
-      ...look,
-      gear: expect.anything(),
-    });
-    expect(looks.findIndex((other) => sameMascot(other, look))).toBe(index);
-  }
 });

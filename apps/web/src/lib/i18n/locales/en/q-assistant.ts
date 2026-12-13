@@ -8,18 +8,13 @@ export default {
   // Q's actions, top right of its thread
   activity: 'Activity',
   settings: 'iQ settings',
-  // iQ's panel: its looks, and the editor for one
+  // iQ's panel, top to bottom
   customize: 'Customize iQ',
-  newLook: 'New look',
-  editLook: 'Edit this look',
-  bodyLooks: 'With a body',
-  partBody: 'Body',
-  face: 'Face',
+  pickGuy: 'Pick your guy',
+  pickBody: 'Body',
   accessories: 'Accessories',
-  animal: 'Animal',
-  character: 'Character',
-  back: 'Back',
-  save: 'Save',
+  wearNothing: 'None',
+  face: 'Face',
   close: 'Close',
   moreActions: 'More',
   openInNewWindow: 'Open in new window',

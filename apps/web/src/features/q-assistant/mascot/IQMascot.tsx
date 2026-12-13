@@ -32,12 +32,13 @@ function Head(props: { mascot: Mascot; face: number; alive?: boolean }) {
     props.mascot.gear.includes(gear);
   return (
     <>
-      <Show when={has('jet') && props.mascot.form !== 'full'}>
-        <use href="#acc_jetHead" />
-      </Show>
       <use href={refs().animalBack} />
       <Show when={has('hoodie')}>
         <use href={refs().hood} />
+      </Show>
+      {/* Over the hood: behind it, only the jets' flames would show. */}
+      <Show when={has('jet') && props.mascot.form !== 'full'}>
+        <use href="#acc_jetHead" />
       </Show>
       <use href={refs().head} />
       <use href={refs().animalFront} />
@@ -178,7 +179,12 @@ export function IQMascot(props: {
       </Show>
       <Show when={form() === 'full'}>
         <g style={motion('100px 226px', 'sSway', 3)}>
-          <Show when={props.mascot.gear.includes('jet')}>
+          <Show
+            when={
+              props.mascot.gear.includes('jet') &&
+              !props.mascot.gear.includes('hoodie')
+            }
+          >
             <use href="#acc_jetBody" />
           </Show>
           <Limb d="M92 138Q88 176 84 210" />
@@ -188,6 +194,10 @@ export function IQMascot(props: {
           <use href={refs().torso} />
           <Show when={props.mascot.gear.includes('hoodie')}>
             <use href={refs().hoodieBody} />
+            {/* Worn over the hoodie, which would hide the tanks. */}
+            <Show when={props.mascot.gear.includes('jet')}>
+              <use href="#acc_jetBody" />
+            </Show>
           </Show>
           <Limb d="M85 104Q62 112 70 132" />
           <use href="#g14fist" transform="translate(70 132) rotate(160)" />

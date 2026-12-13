@@ -1,8 +1,14 @@
-import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { IQMascotPicker } from './IQMascotPicker';
-import { DEFAULT_MASCOT, type Mascot } from './mascot';
+import { DEFAULT_MASCOT, faceIndex, type Mascot } from './mascot';
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -30,46 +36,62 @@ function open() {
 const press = (name: string) =>
   fireEvent.click(screen.getByRole('button', { name }));
 
-it('wears a ready-made look with one tap', () => {
-  const { mascot } = open();
-  press('Q black, Full body, Hoodie');
-  expect(mascot()).toMatchObject({
-    character: 'K',
-    form: 'full',
-    gear: ['hoodie'],
-  });
+const worn = (name: string) =>
+  screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true';
+
+it('goes guy, body, accessories, face on one page', () => {
+  open();
+  expect(
+    screen.getAllByRole('heading').map((heading) => heading.textContent)
+  ).toEqual(['Pick your guy', 'Body', 'Accessories', 'Face']);
 });
 
-it('edits body, face, accessories, animal and character, then saves', () => {
+it('dresses iQ at each tap, with nothing to save', () => {
   const { mascot } = open();
-  press('Edit this look');
-  press('Full body');
-  press('Face');
-  press('Party');
-  press('Accessories');
-  press('Cap');
-  press('Shades');
-  press('Cap');
-  press('Animal');
-  press('Panda');
   press('Phantom');
-  expect(mascot()).toEqual(DEFAULT_MASCOT);
-  press('Save');
+  press('Full body');
+  press('Cap');
+  press('Jetpack');
+  press('Panda');
+  press('Party');
   expect(mascot()).toEqual({
     character: 'P',
     form: 'full',
-    face: 23,
-    gear: ['shades'],
+    face: faceIndex('Party'),
+    gear: ['cap', 'jet'],
     animal: 'panda',
   });
+  expect(worn('Cap') && worn('Panda')).toBe(true);
 });
 
-it('drops the draft on Back and closes on X', () => {
-  const { mascot, onClose } = open();
-  press('New look');
-  press('Phantom');
-  press('Back');
-  expect(mascot()).toEqual(DEFAULT_MASCOT);
+it('takes an accessory off with a second tap, and all of them with None', () => {
+  const { mascot } = open();
+  press('Cap');
+  press('Shades');
+  press('Fox');
+  press('Cap');
+  expect(mascot()).toMatchObject({ gear: ['shades'], animal: 'fox' });
+  press('Fox');
+  expect(mascot().animal).toBe('none');
+  press('None');
+  expect(mascot().gear).toEqual([]);
+  expect(worn('None')).toBe(true);
+});
+
+it('offers the crew’s own faces first, Phantom grin and Crew smirk among them', () => {
+  const { mascot } = open();
+  const faces = within(screen.getByRole('region', { name: 'Face' }))
+    .getAllByRole('button')
+    .map((button) => button.textContent);
+  expect(faces).toHaveLength(47);
+  expect(faces.slice(0, 8)).toContain('Crew smirk');
+  expect(faces.slice(0, 8)).toContain('Phantom grin');
+  press('Phantom grin');
+  expect(mascot().face).toBe(faceIndex('Phantom grin'));
+});
+
+it('closes on X', () => {
+  const { onClose } = open();
   press('Close');
   expect(onClose).toHaveBeenCalledOnce();
 });

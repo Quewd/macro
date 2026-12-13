@@ -1,6 +1,6 @@
 /**
  * iQ's mascot, as Eric built it in "QUEWD Mascot Finals" (05 Customize): four
- * characters, four forms, five pieces of gear, ten animals and 39 faces, all
+ * characters, four forms, five pieces of gear, ten animals and 47 faces, all
  * drawn from the file's own SVG parts (`iq-mascot-defs.svg`). This module only
  * names those parts; `IQMascot` puts them together exactly as the file does.
  */
@@ -67,7 +67,13 @@ export const ANIMALS: readonly [MascotAnimal, string][] = [
   ['monkey', 'Monkey'],
 ];
 
-/** The 39 faces, in the file's order: `#em<i>d` / `#em<i>l`. */
+/** How many faces are emoji, drawn as `#em<i>d` / `#em<i>l`. */
+const EMOJI_FACES = 39;
+
+/**
+ * Every face, in the file's order: the 39 emoji, then the crew's eight own
+ * faces. Saved looks keep a face's index, so new ones go at the end.
+ */
 export const FACE_NAMES = [
   'Smirk',
   'Smile',
@@ -108,12 +114,62 @@ export const FACE_NAMES = [
   'Angel',
   'Devil',
   'Mic drop',
+  'Idle',
+  'Reviewing',
+  'Shocked',
+  'Excuse me?',
+  'Nailed it',
+  'Done with you',
+  'Crew smirk',
+  'Phantom grin',
 ] as const;
 
 export type FaceName = (typeof FACE_NAMES)[number];
 
 export function faceIndex(name: FaceName): number {
   return FACE_NAMES.indexOf(name);
+}
+
+/** The crew's own faces, by the file's part ids: dark material, then lit. */
+const CREW_FACES: readonly [string, string][] = [
+  ['#q8fw0', '#q8fk0'],
+  ['#q8fw1', '#q8fk1'],
+  ['#q8fw2', '#q8fk2'],
+  ['#q8fw3', '#q8fk3'],
+  ['#q8fw4', '#q8fk4'],
+  ['#q8fw5', '#q8fk5'],
+  ['#q10cD', '#q10cL'],
+  ['#q10pD', '#q10pL'],
+];
+
+/** Every face as the picker lists them: the crew's own first. */
+export const FACE_ORDER: readonly number[] = [
+  ...CREW_FACES.map((_, index) => EMOJI_FACES + index),
+  ...FACE_NAMES.slice(0, EMOJI_FACES).map((_, index) => index),
+];
+
+/** The face each character comes with. */
+const OWN_FACE: Record<MascotCharacter, number> = {
+  W: faceIndex('Smirk'),
+  K: faceIndex('Smirk'),
+  C: faceIndex('Crew smirk'),
+  P: faceIndex('Phantom grin'),
+};
+
+/**
+ * Switch character: one still on the face it came with gets the new
+ * character's; a face the person picked stays.
+ */
+export function asCharacter(
+  mascot: Mascot,
+  character: MascotCharacter
+): Mascot {
+  const untouched = mascot.face === OWN_FACE[mascot.character];
+  return {
+    ...mascot,
+    character,
+    face: untouched ? OWN_FACE[character] : mascot.face,
+  };
 }
 
 export const DEFAULT_MASCOT: Mascot = {
@@ -124,49 +180,8 @@ export const DEFAULT_MASCOT: Mascot = {
   animal: 'none',
 };
 
-const look = (change: Partial<Mascot>): Mascot => ({
-  ...DEFAULT_MASCOT,
-  ...change,
-});
-
-/** Ready-made looks, just the head, one tap each. */
-export const HEAD_LOOKS: readonly Mascot[] = [
-  look({ character: 'W' }),
-  look({ character: 'K' }),
-  look({ character: 'C' }),
-  look({ character: 'P' }),
-  look({ character: 'K', face: faceIndex('Cool'), gear: ['shades'] }),
-  look({ character: 'W', face: faceIndex('Grin'), gear: ['cap'] }),
-  look({ character: 'P', face: faceIndex('Wink'), gear: ['phones'] }),
-  look({ character: 'C', face: faceIndex('Smile'), animal: 'fox' }),
-  look({ character: 'W', face: faceIndex('Star struck'), animal: 'panda' }),
-];
-
-/** Ready-made looks with a body, one tap each. */
-export const BODY_LOOKS: readonly Mascot[] = [
-  look({ form: 'full' }),
-  look({ character: 'K', form: 'full', gear: ['hoodie'] }),
-  look({ character: 'C', form: 'full', gear: ['cap', 'phones'] }),
-  look({ character: 'P', form: 'full', gear: ['jet', 'shades'] }),
-  look({ character: 'W', form: 'full', animal: 'bunny' }),
-  look({ character: 'K', form: 'float', face: faceIndex('Wink') }),
-  look({ character: 'P', form: 'float', gear: ['phones'] }),
-  look({ character: 'W', form: 'tuck', face: faceIndex('Grin') }),
-  look({ character: 'C', form: 'tuck', gear: ['cap'] }),
-  look({ character: 'K', form: 'tuck', animal: 'cat' }),
-];
-
-/** Whether two choices draw the same iQ. */
-export function sameMascot(a: Mascot, b: Mascot): boolean {
-  return (
-    a.character === b.character &&
-    a.form === b.form &&
-    a.face === b.face &&
-    a.animal === b.animal &&
-    a.gear.length === b.gear.length &&
-    a.gear.every((gear) => b.gear.includes(gear))
-  );
-}
+/** A head with room for whatever it wears: ears, cap, headphones, jets. */
+export const WORN_HEAD_FRAME = '20 34 160 180';
 
 /** A frame around each form, in the file's coordinates, for a tight fit. */
 export const FORM_FRAMES: Record<MascotForm, string> = {
@@ -194,7 +209,9 @@ export function mascotRefs(mascot: Mascot, face: number) {
   const animal = mascot.animal;
   return {
     head: `#${family}head${c}`,
-    face: `#em${face}${lit ? 'l' : 'd'}`,
+    face:
+      CREW_FACES[face - EMOJI_FACES]?.[lit ? 1 : 0] ??
+      `#em${face}${lit ? 'l' : 'd'}`,
     shoe: `#g14shoe${c}`,
     torso: `#g14torso${c}`,
     hood: `#acc_hood_${c}`,
