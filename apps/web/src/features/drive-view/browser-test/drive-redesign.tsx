@@ -4,6 +4,7 @@ import type { NotificationSource } from '@notifications';
 import { MutationUndoProvider } from '@queries/undo';
 import '@fontsource-variable/inter';
 import '@app/index.css';
+import type { QuewdItem } from '@app/features/quewd-data/model';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
@@ -466,24 +467,69 @@ function DriveRedesignFixture() {
   // The real sidebar's cards read loaded queries: nothing dismissed, and a
   // linked Quewd library only with ?quewd.
   queryClient.setQueryData(['promptDismissals'], { dismissed: [] });
+  const quewdFolder = (
+    quewdId: string,
+    name: string,
+    path: string
+  ): QuewdItem => ({ quewdId, kind: 'folder', metadata: { name, path } });
   queryClient.setQueryData(
     ['quewd', 'items', 'folder'],
     params.has('quewd')
       ? [
+          quewdFolder('q1', 'Brand Films', 'Brand Films'),
+          quewdFolder('q2', 'Clients', 'Clients'),
+          quewdFolder('q3', 'shipforce', 'Clients/shipforce'),
+          quewdFolder('q4', 'Edits', 'Clients/shipforce/Edits'),
+          // Same name as a V2 client folder (?clients): both must show.
+          quewdFolder('q5', 'acmeads', 'Clients/acmeads'),
+          quewdFolder('q6', 'Quewd', 'Quewd'),
+          // Same name as a V2 project folder: both must show.
+          quewdFolder('q7', 'Product', 'Product'),
+        ]
+      : []
+  );
+  queryClient.setQueryData(
+    ['quewd', 'items', 'file'],
+    params.has('quewd')
+      ? [
           {
-            quewdId: 'q1',
-            kind: 'folder',
-            metadata: { name: 'Brand Films', path: 'Brand Films' },
+            quewdId: 'qf1',
+            kind: 'file',
+            metadata: {
+              name: 'cut.mp4',
+              type: 'video',
+              size: 5,
+              folderId: 'q4',
+            },
           },
           {
-            quewdId: 'q2',
-            kind: 'folder',
-            metadata: { name: 'Clients', path: 'Clients' },
+            quewdId: 'qf3',
+            kind: 'file',
+            metadata: { name: 'no-folder.mp4', type: 'video', size: 2 },
+          },
+          {
+            quewdId: 'qf4',
+            kind: 'file',
+            metadata: {
+              name: 'unlisted-folder.mp4',
+              type: 'video',
+              size: 2,
+              folderId: 'not-listed',
+            },
+          },
+          {
+            quewdId: 'qf2',
+            kind: 'file',
+            metadata: {
+              name: 'notes.pdf',
+              type: 'document',
+              size: 3,
+              folderId: 'q2',
+            },
           },
         ]
       : []
   );
-  queryClient.setQueryData(['quewd', 'items', 'file'], []);
   const router = createSplitRouter({
     routes: {
       definitions: [

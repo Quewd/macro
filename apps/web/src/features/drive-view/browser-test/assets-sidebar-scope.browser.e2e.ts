@@ -31,7 +31,7 @@ function sidebar(page: Page) {
   return page.locator('[data-view-shell-aside]');
 }
 
-test('an account without staff access sees the Quewd group but none of Quewd’s own library rows', async ({
+test('an account without staff access sees none of Quewd’s own library rows and no separate Quewd tree', async ({
   page,
 }) => {
   await signIn(page, []);
@@ -52,21 +52,18 @@ test('an account without staff access sees the Quewd group but none of Quewd’s
   }
   const branch = aside.locator('[data-drive-favorites-branch]');
   await expect(branch.getByText('Note')).not.toBeVisible();
-  // The Quewd group (with its refresh) is for everyone, under Favorites.
+  // The separate Quewd tree is gone: imported folders live in the categories.
   await aside
     .getByRole('button', { name: 'Expand Favorites', exact: true })
     .click();
-  await expect(branch.getByText('Quewd', { exact: true })).toBeVisible();
-  await expect(
-    branch.getByRole('button', { name: 'Refresh from Quewd' })
-  ).toBeVisible();
+  await expect(branch.getByText('Quewd', { exact: true })).toHaveCount(0);
   // Quewd reads at the same size as every other row.
   const size = (name: string) =>
     aside
       .getByText(name, { exact: true })
       .first()
       .evaluate((element) => getComputedStyle(element).fontSize);
-  expect(await size('Quewd')).toBe(await size('Recordings'));
+  expect(await size('Projects')).toBe(await size('Recordings'));
   // The lower FAVORITES section is gone; favorites sit under the Favorites row.
   await expect(aside.getByText('FAVORITES', { exact: true })).toHaveCount(0);
   await expect(
@@ -86,14 +83,6 @@ test('staff see the library rows; the import card sits just above Trash', async 
       timeout: 30_000,
     });
   }
-  await aside
-    .getByRole('button', { name: 'Expand Favorites', exact: true })
-    .click();
-  const branch = aside.locator('[data-drive-favorites-branch]');
-  await branch
-    .getByRole('button', { name: 'Expand Quewd', exact: true })
-    .click();
-  await expect(branch.getByText('Brand Films')).toBeVisible();
   // A library row with no data yet opens an empty view.
   await aside.getByText('LUTs', { exact: true }).click();
   await expect(page.locator('[data-assets-empty-view="luts"]')).toBeVisible();
@@ -106,4 +95,97 @@ test('staff see the library rows; the import card sits just above Trash', async 
   // Nothing sits between the card and Trash.
   expect(trashBox!.y - (cardBox!.y + cardBox!.height)).toBeLessThan(80);
   expect(trashBox!.y).toBeGreaterThan(cardBox!.y);
+});
+
+const SHOTS = process.env.IMPORT_SHOTS_DIR;
+
+for (const [label, width, height] of [
+  ['1440', 1440, 1100],
+  ['390', 390, 844],
+] as const) {
+  test(`imported folders sit in Clients and Projects (${label} wide)`, async ({
+    page,
+  }) => {
+    await signIn(page, []);
+    await page.setViewportSize({ width, height });
+    await page.goto(`${FIXTURE_URL}&quewd&clients`);
+    if (width < 700) {
+      // Phone size: the sidebar opens from the navigation control, if present.
+      const open = page
+        .getByRole('button', { name: /menu|navigation/i })
+        .first();
+      if (await open.isVisible().catch(() => false)) await open.click();
+    }
+    const aside = width < 700 ? page.locator('body') : sidebar(page);
+    const clients = aside.locator('[data-assets-category="clients"]');
+    const projects = aside.locator('[data-assets-category="projects"]');
+    await expect(clients).toBeVisible({ timeout: 30_000 });
+    await clients
+      .getByRole('button', { name: 'Expand Clients', exact: true })
+      .click();
+    await projects
+      .getByRole('button', { name: 'Expand Projects', exact: true })
+      .click();
+    // Folders directly inside the imported Clients are client folders.
+    await expect(clients.locator('[data-quewd-folder="q3"]')).toBeVisible();
+    await expect(clients.locator('[data-quewd-folder="q2"]')).toHaveCount(0);
+    // A file directly in imported Clients still shows (nothing vanishes).
+    await expect(clients.locator('[data-quewd-file="qf2"]')).toBeVisible();
+    // Everything else is a project, including the folder named Quewd.
+    await expect(projects.locator('[data-quewd-folder="q1"]')).toBeVisible();
+    await expect(projects.locator('[data-quewd-folder="q6"]')).toBeVisible();
+    await expect(projects.locator('[data-quewd-folder="q3"]')).toHaveCount(0);
+    // Files in no folder, or in an unlisted one, sit at the foot of Projects.
+    await expect(projects.locator('[data-quewd-file="qf3"]')).toBeVisible();
+    await expect(projects.locator('[data-quewd-file="qf4"]')).toBeVisible();
+    // Same name as a V2 folder: both stay.
+    await expect(clients.getByText('acmeads', { exact: true })).toHaveCount(2);
+    await expect(projects.getByText('Product', { exact: true })).toHaveCount(2);
+    // Subfolders and files open as before.
+    await clients
+      .getByRole('button', { name: 'Expand shipforce', exact: true })
+      .click();
+    const edits = clients.getByRole('button', {
+      name: 'Expand Edits',
+      exact: true,
+    });
+    await edits.click();
+    await expect(
+      clients.getByRole('button', { name: 'Collapse Edits', exact: true })
+    ).toHaveAttribute('aria-expanded', 'true');
+    await expect(clients.locator('[data-quewd-file="qf1"]')).toBeVisible();
+    // The old separate tree is gone; Refresh stays reachable.
+    await expect(page.locator('[data-quewd-library]')).toHaveCount(0);
+    await expect(
+      projects.getByRole('button', { name: 'Refresh from Quewd' })
+    ).toBeVisible();
+    if (SHOTS) await page.waitForTimeout(600);
+    if (SHOTS)
+      await page.screenshot({ path: `${SHOTS}/categories-${label}.png` });
+  });
+}
+
+test('a folder opened by hand stays open after a search is cleared', async ({
+  page,
+}) => {
+  await signIn(page, []);
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto(`${FIXTURE_URL}&quewd&clients`);
+  const aside = sidebar(page);
+  const clients = aside.locator('[data-assets-category="clients"]');
+  await expect(clients).toBeVisible({ timeout: 30_000 });
+  await clients
+    .getByRole('button', { name: 'Expand Clients', exact: true })
+    .click();
+  await clients
+    .getByRole('button', { name: 'Expand shipforce', exact: true })
+    .click();
+  await aside.getByRole('button', { name: 'Search folders' }).click();
+  const box = aside.getByPlaceholder('Folders');
+  await box.fill('cut');
+  await expect(clients.locator('[data-quewd-file="qf1"]')).toBeVisible();
+  await box.fill('');
+  await expect(
+    clients.getByRole('button', { name: 'Collapse shipforce', exact: true })
+  ).toBeVisible();
 });

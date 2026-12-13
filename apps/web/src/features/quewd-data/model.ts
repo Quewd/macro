@@ -44,9 +44,9 @@ export function toFile(item: QuewdItem): QuewdFile {
 }
 
 /**
- * The Library as a tree under one "Quewd" root. A folder's parent is the
- * folder whose path is its path minus the last segment; a folder with no such
- * parent is a top-level folder. Folders and files are sorted by name.
+ * The Library as a tree. A folder's parent is the folder named by its
+ * `parentId` when the row has one, else the folder whose path is its path
+ * minus the last segment; a folder with no such parent is a top-level folder. Folders and files are sorted by name.
  */
 export function buildFolderTree(
   folders: QuewdItem[],
@@ -67,10 +67,39 @@ export function buildFolderTree(
     byPath.set(path, node);
   }
   const roots: QuewdFolderNode[] = [];
-  for (const node of nodes.values()) {
+  const seenParent = new Set<string>();
+  const parentOf = new Map<QuewdFolderNode, QuewdFolderNode>();
+  for (const f of folders) {
+    const node = nodes.get(f.quewdId);
+    if (!node || seenParent.has(node.id)) continue;
+    seenParent.add(node.id);
+    // The parent's id, when the row has it, tells twins of one name apart; a
+    // row without it falls back to its path.
+    const parentId = str(f.metadata.parentId);
+    const byId = parentId ? nodes.get(parentId) : undefined;
     const cut = node.path.lastIndexOf('/');
-    const parent = cut > 0 ? byPath.get(node.path.slice(0, cut)) : undefined;
-    (parent ? parent.children : roots).push(node);
+    const viaPath = cut > 0 ? byPath.get(node.path.slice(0, cut)) : undefined;
+    const parent = byId && byId !== node ? byId : viaPath;
+    if (parent && parent !== node) {
+      parent.children.push(node);
+      parentOf.set(node, parent);
+    } else roots.push(node);
+  }
+  // A folder cycle (bad parent ids) would hang off nothing; hoist one member of
+  // each so no folder is unreachable.
+  const reached = new Set<string>();
+  const reach = (n: QuewdFolderNode) => {
+    if (reached.has(n.id)) return;
+    reached.add(n.id);
+    n.children.forEach(reach);
+  };
+  roots.forEach(reach);
+  for (const node of nodes.values()) {
+    if (reached.has(node.id)) continue;
+    const parent = parentOf.get(node);
+    if (parent) parent.children = parent.children.filter((c) => c !== node);
+    roots.push(node);
+    reach(node);
   }
   for (const item of files) {
     const file = toFile(item);
@@ -83,6 +112,90 @@ export function buildFolderTree(
     node.files.sort(byName);
   }
   return roots.sort(byName);
+}
+
+const isClientsRoot = (node: QuewdFolderNode) =>
+  node.path === node.name && node.name.trim().toLowerCase() === 'clients';
+
+export type QuewdCategories = {
+  /** Files in no listed folder (no folder at all, or one that is not listed). */
+  projectFiles: QuewdFile[];
+  /** Folders directly inside the imported top folder "Clients". */
+  clients: QuewdFolderNode[];
+  /** Files sitting directly in "Clients" (shown there so none vanish). */
+  clientFiles: QuewdFile[];
+  /** Every other imported top-level folder, including one named "Quewd". */
+  projects: QuewdFolderNode[];
+};
+
+/**
+ * Sorts the imported tree into the Assets categories, the same rule as the
+ * V2 folders (`splitAssetCategories`): children of the top folder "Clients"
+ * are client folders, every other top-level folder is a project.
+ *
+ * This is the one place imported rows are combined into category lists. A
+ * later merge of an imported file link with a native V2 document carrying the
+ * same quewd.com file id goes here (`QuewdFile.id` is that id and stays on
+ * every row, as `data-quewd-file` in the sidebar). Not built: the document
+ * field does not exist yet.
+ */
+export function splitQuewdCategories(
+  roots: readonly QuewdFolderNode[]
+): QuewdCategories {
+  const clients: QuewdFolderNode[] = [];
+  const clientFiles: QuewdFile[] = [];
+  const projects: QuewdFolderNode[] = [];
+  for (const node of roots) {
+    if (isClientsRoot(node)) {
+      // Loops, not push(...list): a huge list would overflow the call stack.
+      for (const child of node.children) clients.push(child);
+      for (const file of node.files) clientFiles.push(file);
+    } else projects.push(node);
+  }
+  const byName = (a: { name: string }, b: { name: string }) =>
+    a.name.localeCompare(b.name);
+  return {
+    clients: clients.sort(byName),
+    clientFiles: clientFiles.sort(byName),
+    projects,
+    projectFiles: [],
+  };
+}
+
+/** Keeps folders whose name matches, or that hold a match; a match keeps its subtree. */
+export function filterQuewdTree(
+  nodes: readonly QuewdFolderNode[],
+  query: string
+): QuewdFolderNode[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return nodes as QuewdFolderNode[];
+  const out: QuewdFolderNode[] = [];
+  for (const node of nodes) {
+    if (node.name.toLowerCase().includes(needle)) out.push(node);
+    else {
+      const children = filterQuewdTree(node.children, needle);
+      const files = node.files.filter((f) =>
+        f.name.toLowerCase().includes(needle)
+      );
+      if (children.length || files.length)
+        out.push({ ...node, children, files });
+    }
+  }
+  return out;
+}
+
+/**
+ * Names that a V2 folder and an imported folder share in one category. Both
+ * are shown; this only reports the overlap.
+ */
+export function sharedFolderNames(
+  v2Names: readonly string[],
+  imported: readonly QuewdFolderNode[]
+): string[] {
+  const mine = new Set(v2Names.map((n) => n.trim().toLowerCase()));
+  return imported
+    .map((n) => n.name)
+    .filter((n) => mine.has(n.trim().toLowerCase()));
 }
 
 /** Quewd clients (brands) for the Client filter; archived brands are left out. */
@@ -122,4 +235,24 @@ export function tasksForClient(
   return tasks
     .map(toTask)
     .filter((t) => clientId === undefined || t.brandId === clientId);
+}
+
+/**
+ * Folders and files as the sidebar's category lists, built from the link
+ * rows. The one place rows are combined: a future merge with native V2
+ * documents of the same quewd.com file id goes here too.
+ */
+export function buildQuewdCategories(
+  folders: QuewdItem[],
+  files: QuewdItem[]
+): QuewdCategories {
+  const roots = buildFolderTree(folders, files);
+  const listed = new Set(folders.map((f) => f.quewdId));
+  // A file in no folder, or in one that is not listed, has no row to hang on;
+  // it goes at the foot of Projects so no file row is hidden.
+  const loose = files
+    .map(toFile)
+    .filter((f) => !f.folderId || !listed.has(f.folderId))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return { ...splitQuewdCategories(roots), projectFiles: loose };
 }
