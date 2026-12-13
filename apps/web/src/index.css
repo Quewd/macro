@@ -1854,7 +1854,10 @@ a {
   max-width: 100%;
   width: 100%;
   @media (min-width: 640px) {
-    max-width: 920px;
+    /* Defaults to 920px; a surface can narrow its own column by setting
+       --message-column-max (e.g. the Messages conversation uses the 768px
+       iQ width). Email, blocks and call chat leave the default. */
+    max-width: var(--message-column-max, 920px);
     min-width: 250px;
   }
 }

@@ -31,6 +31,10 @@ export function ChannelDetailView(props: {
   };
 
   return (
+    // Narrow the Messages conversation column to the iQ width (768px) so a
+    // chat with someone reads like the assistant thread. Scoped here, so
+    // email, channel blocks and call chat keep the 920px default.
+    <div class="contents" style={{ '--message-column-max': '768px' }}>
     <ChannelDetail
       channelId={props.channel.id}
       target={props.target}
@@ -49,5 +53,6 @@ export function ChannelDetailView(props: {
         />
       )}
     </ChannelDetail>
+    </div>
   );
 }
