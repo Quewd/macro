@@ -2028,7 +2028,11 @@ html:not([data-touch-device="true"]) [data-message][data-targeted]:hover{
    long-pressed row, on later taps whose own target has none. */
 [data-press-surface],
 [data-soup-entity],
-[data-long-press]:has([data-press-surface]) {
+[data-long-press]:has([data-press-surface]),
+/* Design-system buttons carry their own press feedback (installPressFeedback),
+   so WebKit's native grey tap-highlight is redundant — and on glass buttons it
+   draws a persistent offset grey box (iOS keeps the last highlight). */
+[data-button] {
   -webkit-tap-highlight-color: transparent;
 }
 
