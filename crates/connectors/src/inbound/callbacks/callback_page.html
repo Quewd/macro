@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{{HEADING}}</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background:
+          radial-gradient(1100px 620px at 50% -12%, rgba(8, 157, 239, 0.16), transparent 60%),
+          radial-gradient(900px 520px at 50% 118%, rgba(7, 104, 217, 0.12), transparent 62%),
+          #060607;
+        color: #f4f4f5;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.5;
+      }
+      main {
+        width: 100%;
+        max-width: 408px;
+        padding: 34px 32px 30px;
+        text-align: center;
+        background: linear-gradient(180deg, #151517, #0f0f11);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        border-radius: 18px;
+        box-shadow:
+          0 1px 0 rgba(255, 255, 255, 0.05) inset,
+          0 30px 70px -28px rgba(0, 0, 0, 0.85);
+      }
+      .brand {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        background: linear-gradient(90deg, #19c2ff, #089def 55%, #0768d9);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .mark {
+        width: 52px;
+        height: 52px;
+        margin: 22px auto 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 35%, rgba(8, 157, 239, 0.22), rgba(8, 157, 239, 0.06));
+        border: 1px solid rgba(8, 157, 239, 0.4);
+      }
+      .mark svg { width: 26px; height: 26px; }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+        color: #fff;
+      }
+      p {
+        margin: 0;
+        font-size: 14px;
+        color: #9b9ba4;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="brand">Quewd</div>
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2ab6f5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      </div>
+      <h1>{{HEADING}}</h1>
+      <p>{{LEAD}}</p>
+    </main>
+    {{CLOSE}}
+  </body>
+</html>

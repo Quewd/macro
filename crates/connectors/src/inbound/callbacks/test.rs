@@ -71,7 +71,8 @@ async fn a_finished_sign_in_tells_the_hook_what_was_connected() {
     .await;
 
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body, "Authorization successful. You can close this tab.");
+    assert!(body.contains("Authorization succeeded"));
+    assert!(body.contains("Quewd"));
     assert_eq!(
         *connected.lock().unwrap(),
         [ConnectorChange {
@@ -166,9 +167,9 @@ async fn the_consent_page_says_whether_it_connected() {
     .await;
 
     assert_eq!(connected, StatusCode::OK);
-    assert!(page.contains("Connected."));
+    assert!(page.contains("return to Quewd"));
     assert_eq!(failed, StatusCode::OK);
-    assert!(failure.contains("did not finish"));
+    assert!(failure.contains("finish"));
 }
 
 async fn post_webhook(uri: &str) -> StatusCode {

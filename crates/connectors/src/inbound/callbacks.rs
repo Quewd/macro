@@ -181,7 +181,7 @@ fn callback_code(params: OAuthCallbackParams) -> Result<(String, String), Callba
 pub async fn oauth_callback<G: ServerSignInService>(
     State(state): State<CallbacksState<G>>,
     Query(params): Query<OAuthCallbackParams>,
-) -> Result<&'static str, CallbackError> {
+) -> Result<Html<String>, CallbackError> {
     let (code, csrf_state) = callback_code(params)?;
     let signed_in = state
         .sign_ins
@@ -198,7 +198,11 @@ pub async fn oauth_callback<G: ServerSignInService>(
     )
     .await;
 
-    Ok("Authorization successful. You can close this tab.")
+    Ok(callback_page(
+        "You’re connected",
+        "Authorization succeeded. You can close this tab and return to the app.",
+        true,
+    ))
 }
 
 #[utoipa::path(
@@ -224,19 +228,38 @@ struct ConsentCallbackQuery {
     status: Option<String>,
 }
 
-const CONSENT_CONNECTED: &str = "<!doctype html><meta charset=utf-8><title>Connected</title><p>Connected. You can close this window and return to Quewd.</p><script>window.close()</script>";
-const CONSENT_FAILED: &str = "<!doctype html><meta charset=utf-8><title>Not connected</title><p>The connection did not finish. Close this window and try again in Quewd.</p>";
+/// Shared branded page for the small post-auth screens a browser lands on.
+/// Headings and lead text are fixed, trusted strings, never request content.
+const CALLBACK_PAGE: &str = include_str!("callbacks/callback_page.html");
+const AUTO_CLOSE: &str = "<script>setTimeout(function(){window.close()},500)</script>";
+
+fn callback_page(heading: &str, lead: &str, auto_close: bool) -> Html<String> {
+    Html(
+        CALLBACK_PAGE
+            .replace("{{HEADING}}", heading)
+            .replace("{{LEAD}}", lead)
+            .replace("{{CLOSE}}", if auto_close { AUTO_CLOSE } else { "" }),
+    )
+}
 
 /// The page Connect sends the browser to after consent. It records nothing:
 /// the app, polling `POST /connectors/{kind}/{id}/complete`, records the
 /// connection once Connect confirms it, so nothing in this unauthenticated
 /// request is trusted.
 #[tracing::instrument(skip_all, fields(status = query.status.as_deref()))]
-async fn consent_callback(Query(query): Query<ConsentCallbackQuery>) -> Html<&'static str> {
-    Html(match query.status.as_deref() {
-        Some("connected") => CONSENT_CONNECTED,
-        _ => CONSENT_FAILED,
-    })
+async fn consent_callback(Query(query): Query<ConsentCallbackQuery>) -> Html<String> {
+    match query.status.as_deref() {
+        Some("connected") => callback_page(
+            "Connected",
+            "You can close this window and return to Quewd.",
+            true,
+        ),
+        _ => callback_page(
+            "Connection didn’t finish",
+            "Close this window and try connecting again in Quewd.",
+            false,
+        ),
+    }
 }
 
 /// The webhook's shared secret.
