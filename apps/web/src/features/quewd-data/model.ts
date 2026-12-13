@@ -101,6 +101,12 @@ export type QuewdCategories = {
  * Sorts the imported tree into the Assets categories, the same rule as the
  * V2 folders (`splitAssetCategories`): children of the top folder "Clients"
  * are client folders, every other top-level folder is a project.
+ *
+ * This is the one place imported rows are combined into category lists. A
+ * later merge of an imported file link with a native V2 document carrying the
+ * same quewd.com file id goes here (`QuewdFile.id` is that id and stays on
+ * every row, as `data-quewd-file` in the sidebar). Not built: the document
+ * field does not exist yet.
  */
 export function splitQuewdCategories(
   roots: readonly QuewdFolderNode[]
