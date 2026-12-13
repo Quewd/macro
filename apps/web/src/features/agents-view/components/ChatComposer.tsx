@@ -476,7 +476,6 @@ export function ChatComposer(props: {
           fallback={
             <SendButton
               appearance="composer"
-              class="touch:bg-transparent touch:text-ink touch:data-disabled:bg-transparent"
               aria-label="Send"
               title={props.blockedReason}
               disabled={

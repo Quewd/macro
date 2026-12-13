@@ -13,9 +13,9 @@ export function MobileComposerSend(props: MobileComposerSendProps) {
   return (
     <Button
       variant="primary"
-      finish="flat"
+      finish="brand"
       size={state.collapsed() ? 'icon-lg' : 'icon-md'}
-      class="data-disabled:opacity-80"
+      class="data-disabled:opacity-80 data-disabled:text-white!"
       aria-label="Send"
       tooltip="Send"
       title={props.blockedReason}

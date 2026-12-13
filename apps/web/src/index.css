@@ -2159,6 +2159,12 @@ input[type="number"] {
   right: 3px;
   top: 1px;
   height: 46%;
+  /* Neutralize the touch hit-slop ::before (translate/min-size), which else
+     shoves this reflection up-and-left into a visible box (as key-brand does). */
+  min-width: 0;
+  min-height: 0;
+  translate: none;
+  transform: none;
   opacity: 0.5;
   border-radius: inherit;
   border-bottom-left-radius: 40%;
