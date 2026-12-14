@@ -12,7 +12,7 @@
 use axum::{
     extract::{FromRef, Path, Query, State},
     http::StatusCode,
-    response::{IntoResponse, Redirect, Response},
+    response::{IntoResponse, Response},
     routing::get,
     Json, Router,
 };
@@ -387,14 +387,22 @@ struct FileQuery {
     role: Option<Role>,
 }
 
-/// Redirect to a fresh signed GET for one owned sound. Owner only.
+#[derive(Serialize)]
+struct FileUrlResponse {
+    /// Short-lived signed URL; fetched on open, never stored.
+    url: String,
+}
+
+/// A fresh signed GET for one owned sound, as JSON (the audio element can't
+/// carry the caller's token, so the app fetches the URL, then plays it). Owner
+/// only.
 #[tracing::instrument(skip_all, fields(sound_id = %id))]
 async fn file_handler<Auth: MacroAuthorizationService>(
     State(state): State<SoundsRouterState<Auth>>,
     authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
     Path(id): Path<String>,
     Query(q): Query<FileQuery>,
-) -> Result<Redirect, NotFound> {
+) -> Result<Json<FileUrlResponse>, NotFound> {
     let library = owned(&state, &authorization)?;
     let sound = library.get(&id).ok_or(NotFound)?;
     let asked = q.role.unwrap_or(Role::Preview);
@@ -404,7 +412,7 @@ async fn file_handler<Auth: MacroAuthorizationService>(
         .sign(&location.bucket, &location.key)
         .await
         .ok_or(NotFound)?;
-    Ok(Redirect::temporary(&url))
+    Ok(Json(FileUrlResponse { url }))
 }
 
 #[cfg(test)]

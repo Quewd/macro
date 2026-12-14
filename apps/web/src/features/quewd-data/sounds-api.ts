@@ -1,31 +1,24 @@
-/**
- * Eric's owned sound library, read by reference from the local sound server
- * (`~/code/bin/quewd-sounds-server`, 127.0.0.1 only). Nothing is copied: the
- * server lists the catalog and streams the original file. Read-only.
- */
-const DEFAULT_BASE = 'http://127.0.0.1:8761';
+import { SERVER_HOSTS } from '@core/constant/servers';
+import { fetchWithToken } from '@core/util/fetchWithToken';
 
-export function soundsBase(): string {
-  const fromWindow =
-    typeof window !== 'undefined'
-      ? (window as { __QUEWD_SOUNDS_URL__?: string }).__QUEWD_SOUNDS_URL__
-      : undefined;
-  return fromWindow ?? DEFAULT_BASE;
-}
+/**
+ * The owner's purchased SFX library, served by Quewd from its own R2 by
+ * reference: owner-only, with short-lived signed URLs fetched on play or
+ * download. Read-only — nothing is copied, and nothing touches legacy quewd.com.
+ */
+const host: string = SERVER_HOSTS['cognition-service'];
 
 export type Sound = {
-  id: number;
+  id: string;
   name: string;
-  library: string;
+  pack: string;
   folder: string;
-  role: string | null;
   sizeBytes: number | null;
   available: boolean;
 };
 
 export type SoundPack = {
   name: string;
-  tier: string | null;
   count: number;
   folders: { name: string; count: number }[];
 };
@@ -38,31 +31,41 @@ export type SoundQuery = {
   offset?: number;
 };
 
-export function soundsUrl(query: SoundQuery, base = soundsBase()): string {
+/** preview to play, original to download, waveform for its peaks JSON. */
+export type SoundRole = 'preview' | 'original' | 'waveform';
+
+function soundsPath(query: SoundQuery): string {
   const p = new URLSearchParams();
   if (query.q.trim()) p.set('q', query.q.trim());
   if (query.library) p.set('library', query.library);
   if (query.folder) p.set('folder', query.folder);
   p.set('limit', String(query.limit ?? 100));
   if (query.offset) p.set('offset', String(query.offset));
-  return `${base}/sounds?${p.toString()}`;
+  return `${host}/quewd/sounds?${p.toString()}`;
 }
 
-export function soundFileUrl(id: number, base = soundsBase()): string {
-  return `${base}/file/${id}`;
+/** One page of the owned library. Read-only. */
+export function listSounds(query: SoundQuery) {
+  return fetchWithToken<{ total: number; offset: number; items: Sound[] }>(
+    soundsPath(query),
+    { method: 'GET' }
+  );
 }
 
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`sounds ${res.status}`);
-  return (await res.json()) as T;
+/** Packs and their folders, with counts. */
+export function listPacks() {
+  return fetchWithToken<{ packs: SoundPack[] }>(`${host}/quewd/sounds/packs`, {
+    method: 'GET',
+  });
 }
 
-export const listSounds = (query: SoundQuery) =>
-  getJson<{ total: number; offset: number; items: Sound[] }>(soundsUrl(query));
-
-export const listPacks = () =>
-  getJson<{ packs: SoundPack[] }>(`${soundsBase()}/packs`);
+/** A fresh signed URL for one sound, fetched when it is played or downloaded. */
+export function soundFileUrl(id: string, role: SoundRole = 'preview') {
+  return fetchWithToken<{ url: string }>(
+    `${host}/quewd/sounds/${encodeURIComponent(id)}/file?role=${role}`,
+    { method: 'GET' }
+  );
+}
 
 export function formatSize(bytes: number | null): string {
   if (bytes == null) return '';
