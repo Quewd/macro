@@ -202,6 +202,10 @@ fn api_router(api_context: ApiContext) -> Router {
                 media: import_quewd::media::MediaSigner::from_env(),
             },
         ))
+        // The owner's purchased SFX library, signed from Quewd's own R2.
+        .merge(super::sounds::sounds_router(
+            super::sounds::SoundsRouterState::from_env(authorization_state.clone()),
+        ))
         // An agent teammate's owner connects its apps for it.
         .merge(connectors::inbound::managed::managed_connectors_router(
             api_context.connectors_state.clone(),

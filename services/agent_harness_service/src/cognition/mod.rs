@@ -6,6 +6,7 @@ mod core;
 mod model;
 mod server;
 mod service;
+mod sounds;
 mod teammate_owners;
 
 pub use api::swagger::ApiDoc;
