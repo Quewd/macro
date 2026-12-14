@@ -208,7 +208,11 @@ export function QuewdSounds() {
       <header class="flex items-center gap-3">
         <h2 class="text-base font-medium">Sounds</h2>
         <span class="text-xs text-ink-muted">
-          <Show when={results()}>{(r) => `${r().total} sounds`}</Show>
+          {/* Guard on error: reading results() in an errored resource throws,
+              which would crash the whole screen past the handled fallback. */}
+          <Show when={!results.error && results()}>
+            {(r) => `${r().total} sounds`}
+          </Show>
         </span>
         <div class="relative ml-auto w-full max-w-72">
           <MagnifyingGlassIcon class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
