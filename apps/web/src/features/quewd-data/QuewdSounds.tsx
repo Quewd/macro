@@ -214,7 +214,7 @@ export function QuewdSounds() {
   }));
   const player = createPlayer();
   const folders = () =>
-    packsQuery.data?.packs.find((p) => p.name === library())?.folders ?? [];
+    packsQuery.data?.find((p) => p.name === library())?.folders ?? [];
   return (
     <section
       data-quewd-sounds=""
@@ -246,7 +246,7 @@ export function QuewdSounds() {
             setFolder(undefined);
           }}
         />
-        <For each={packsQuery.data?.packs ?? []}>
+        <For each={packsQuery.data ?? []}>
           {(p) => (
             <Chip
               label={p.name}
