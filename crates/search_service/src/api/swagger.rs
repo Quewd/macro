@@ -47,6 +47,9 @@ use models_search::{MatchType, SearchHighlight, TermMatching};
 
                 /// /search/simple
                 search::simple::simple_unified::handler,
+
+                /// /search/media
+                search::media::handler,
         ),
         components(
             schemas(
@@ -67,6 +70,9 @@ use models_search::{MatchType, SearchHighlight, TermMatching};
 
                         // Channel
                         ChannelSearchRequest, ChannelSearchResponse, ChannelSearchResponseItem, ChannelSearchResult,
+
+                        // Media
+                        search::media::MediaSearchRequest, search::media::MediaSearchResponse,
 
                         // Unified
                         UnifiedSearchRequest, UnifiedSearchResponseItem, UnifiedSearchResponse,

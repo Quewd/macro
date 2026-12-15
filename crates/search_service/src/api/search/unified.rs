@@ -24,6 +24,9 @@ use opensearch_client::search::unified::{
 };
 use std::cmp::Ordering;
 
+/// Documents with matching images or video moments a search adds to its first page.
+const MEDIA_RESULTS_IN_SEARCH: usize = 10;
+
 /// Perform a search through all items
 #[utoipa::path(
     post,
@@ -62,6 +65,19 @@ pub async fn handler(
             (!trimmed.is_empty()).then(|| trimmed.to_string())
         }
         models_search::SearchOn::Content => None,
+    };
+
+    // What a picture shows is searched beside the words only on a first page of
+    // plain words that no document filter narrows.
+    let media_query = {
+        use non_empty::IsEmpty as _;
+        (query_params.cursor.is_none()
+            && !matches!(req.search_on, models_search::SearchOn::Name)
+            && req.filters.document_filters.is_empty()
+            && req.filters.favorites_only.is_none()
+            && super::media::enabled()
+            && crate::domain::media_search::present::is_plain_words(&req.query))
+        .then(|| req.query.trim().to_string())
     };
 
     let include_crm = req.include_crm;
@@ -170,6 +186,22 @@ pub async fn handler(
         results.extend(enriched_calendar_event_results);
 
         sort_unified_search_results(results)
+    };
+
+    let results = match media_query {
+        Some(query) => {
+            let media = super::media::media_items(
+                &ctx,
+                &user_context.user_id,
+                &query,
+                MEDIA_RESULTS_IN_SEARCH,
+            )
+            .await;
+            let mut results = results;
+            crate::domain::media_search::present::merge_media_into_results(&mut results, media);
+            results
+        }
+        None => results,
     };
 
     Ok(Json(UnifiedSearchResponse {

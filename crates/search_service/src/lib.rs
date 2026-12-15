@@ -1,6 +1,7 @@
 //! Search Service Library - exposes API routes for integration into other services
 
 pub mod api;
+pub mod media_import;
 mod domain;
 mod outbound;
 

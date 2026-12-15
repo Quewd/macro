@@ -179,3 +179,163 @@ async fn short_or_huge_queries_are_refused_before_encoding() {
         Err(MediaSearchError::QueryTooShort)
     ));
 }
+
+// ---- presenting -------------------------------------------------------------
+
+mod present {
+    use super::*;
+    use models_search::unified::UnifiedSearchResponseItem;
+    use search_service::media_search::present::*;
+    use std::collections::HashMap;
+
+    const DOC: &str = "11111111-1111-1111-1111-111111111111";
+    const OTHER: &str = "22222222-2222-2222-2222-222222222222";
+
+    fn info(deleted: bool) -> quewd_db_client::document::get_document_history::DocumentHistoryInfo {
+        quewd_db_client::document::get_document_history::DocumentHistoryInfo {
+            item_id: DOC.into(),
+            owner: "macro|a@x.com".into(),
+            file_type: Some("mp4".into()),
+            file_name: "beach.mp4".into(),
+            created_at: chrono::Utc::now(),
+            updated_at: chrono::Utc::now(),
+            deleted_at: deleted.then(chrono::Utc::now),
+            ..Default::default()
+        }
+    }
+
+    fn found(id: &str) -> MediaDocumentMatch {
+        MediaDocumentMatch {
+            document_id: id.into(),
+            similarity: 0.8,
+            segments: vec![MediaSegmentMatch { start_ms: 12000, end_ms: 14000, similarity: 0.8 }],
+        }
+    }
+
+    #[test]
+    fn a_match_becomes_a_document_result_carrying_its_time() {
+        let docs = HashMap::from([(DOC.to_string(), info(false))]);
+        let items = media_document_items(vec![found(DOC)], &docs);
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].extra.document_name, "beach.mp4");
+        let r = &items[0].extra.document_search_results[0];
+        assert_eq!((r.media_start_ms, r.media_end_ms), (Some(12000), Some(14000)));
+    }
+
+    #[test]
+    fn trashed_unknown_and_non_uuid_documents_are_left_out() {
+        let docs = HashMap::from([
+            (DOC.to_string(), info(true)),
+            ("not-a-uuid".to_string(), info(false)),
+        ]);
+        let items = media_document_items(vec![found(DOC), found(OTHER), found("not-a-uuid")], &docs);
+        assert!(items.is_empty());
+    }
+
+    #[test]
+    fn merging_adds_times_to_a_document_already_listed_and_appends_new_ones() {
+        let docs = HashMap::from([(DOC.to_string(), info(false))]);
+        let mut results: Vec<UnifiedSearchResponseItem> = media_document_items(vec![found(DOC)], &docs)
+            .into_iter()
+            .map(UnifiedSearchResponseItem::Document)
+            .collect();
+        let again = media_document_items(vec![found(DOC)], &docs);
+        merge_media_into_results(&mut results, again);
+        assert_eq!(results.len(), 1);
+        match &results[0] {
+            UnifiedSearchResponseItem::Document(d) => {
+                assert_eq!(d.extra.document_search_results.len(), 2)
+            }
+            _ => panic!("not a document"),
+        }
+        let mut other = info(false);
+        other.item_id = OTHER.into();
+        let docs2 = HashMap::from([(OTHER.to_string(), other)]);
+        merge_media_into_results(&mut results, media_document_items(vec![found(OTHER)], &docs2));
+        assert_eq!(results.len(), 2);
+    }
+
+    #[test]
+    fn only_plain_words_go_to_media_search() {
+        assert!(is_plain_words("red car on a beach"));
+        for q in ["type:pdf cat", "from:me", "-draft cat", "\"red car\"", "  "] {
+            assert!(!is_plain_words(q), "{q}");
+        }
+    }
+}
+
+// ---- importing --------------------------------------------------------------
+
+mod import {
+    use super::*;
+    use embedding::entity::MediaModel;
+    use opensearch_client::media::MediaSegmentDoc;
+    use search_service::media_import::*;
+    use std::collections::HashMap;
+
+    struct Owners(HashMap<String, String>);
+    #[async_trait]
+    impl DocumentOwners for Owners {
+        async fn owners(&self, ids: &[String]) -> anyhow::Result<HashMap<String, String>> {
+            Ok(ids.iter().filter_map(|i| self.0.get(i).map(|o| (i.clone(), o.clone()))).collect())
+        }
+    }
+
+    #[derive(Default)]
+    struct Sink(Mutex<Vec<MediaSegmentDoc>>);
+    #[async_trait]
+    impl SegmentSink for Sink {
+        async fn write(&self, docs: Vec<MediaSegmentDoc>) -> anyhow::Result<()> {
+            self.0.lock().unwrap().extend(docs);
+            Ok(())
+        }
+    }
+
+    fn model() -> MediaModel {
+        MediaModel { model_id: "m".into(), dim: 2 }
+    }
+
+    fn line(doc: &str, start: u64, end: u64, v: &str) -> String {
+        format!(
+            r#"{{"document_id":"{doc}","content_hash":"h","model_id":"m","segment_start_ms":{start},"segment_end_ms":{end},"embedding":{v}}}"#
+        )
+    }
+
+    #[tokio::test]
+    async fn imports_good_lines_with_the_owner_and_refuses_the_rest() {
+        let input = [
+            line("d1", 2000, 4000, "[0.6,0.8]"),
+            line("d1", 0, 0, "[1.0,0.0]"),
+            line("d1", 2000, 4000, "[3.0,4.0]"), // not normalised
+            line("gone", 0, 0, "[1.0,0.0]"),     // document trashed or deleted
+            "not json".to_string(),
+            String::new(),
+        ]
+        .join("\n");
+        let owners = Owners(HashMap::from([("d1".to_string(), "macro|a@x.com".to_string())]));
+        let sink = Sink::default();
+        let summary = import_jsonl(input.as_bytes(), &model(), &owners, &sink, false).await.unwrap();
+        assert_eq!(
+            (summary.read, summary.written, summary.rejected, summary.unknown_document),
+            (5, 2, 2, 1)
+        );
+        assert_eq!(summary.first_rejections[0].0, 3);
+        let written = sink.0.lock().unwrap();
+        assert_eq!(written[0].owner_id, "macro|a@x.com");
+        assert_eq!(written[0].id, "d1:m:h:2000");
+    }
+
+    #[tokio::test]
+    async fn a_dry_run_writes_nothing_and_a_rerun_uses_the_same_ids() {
+        let input = line("d1", 2000, 4000, "[0.6,0.8]");
+        let owners = Owners(HashMap::from([("d1".to_string(), "o".to_string())]));
+        let sink = Sink::default();
+        let dry = import_jsonl(input.as_bytes(), &model(), &owners, &sink, true).await.unwrap();
+        assert_eq!(dry.written, 1);
+        assert!(sink.0.lock().unwrap().is_empty());
+        import_jsonl(input.as_bytes(), &model(), &owners, &sink, false).await.unwrap();
+        import_jsonl(input.as_bytes(), &model(), &owners, &sink, false).await.unwrap();
+        let ids: Vec<String> = sink.0.lock().unwrap().iter().map(|d| d.id.clone()).collect();
+        assert_eq!(ids[0], ids[1]);
+    }
+}

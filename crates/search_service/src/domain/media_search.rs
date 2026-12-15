@@ -9,6 +9,8 @@ use std::collections::{HashMap, HashSet};
 use async_trait::async_trait;
 use opensearch_client::media::{MediaAccess, MediaKnnQuery, MediaSegmentHit};
 
+pub mod present;
+
 /// Longest query text sent to the encoder, in characters.
 pub const MAX_QUERY_CHARS: usize = 300;
 /// Fewest characters worth encoding.
@@ -95,6 +97,13 @@ pub struct EncodedQuery {
 pub trait QueryEncoder: Send + Sync {
     /// Encodes `text`.
     async fn encode(&self, text: &str) -> Result<EncodedQuery, MediaSearchError>;
+}
+
+#[async_trait]
+impl<T: QueryEncoder + ?Sized> QueryEncoder for std::sync::Arc<T> {
+    async fn encode(&self, text: &str) -> Result<EncodedQuery, MediaSearchError> {
+        (**self).encode(text).await
+    }
 }
 
 /// The nearest-neighbour index.
