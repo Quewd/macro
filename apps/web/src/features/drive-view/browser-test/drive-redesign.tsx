@@ -595,49 +595,52 @@ function DriveRedesignFixture() {
         ]
       : []
   );
-  queryClient.setQueryData(
-    ['quewd', 'items', 'file'],
-    params.has('quewd')
-      ? [
-          {
-            quewdId: 'qf1',
-            kind: 'file',
-            metadata: {
-              name: 'cut.mp4',
-              type: 'video',
-              size: 5,
-              folderId: 'q4',
+  // ?slowfiles leaves the file list to the network, so a test can delay it.
+  if (!params.has('slowfiles')) {
+    queryClient.setQueryData(
+      ['quewd', 'items', 'file'],
+      params.has('quewd')
+        ? [
+            {
+              quewdId: 'qf1',
+              kind: 'file',
+              metadata: {
+                name: 'cut.mp4',
+                type: 'video',
+                size: 5,
+                folderId: 'q4',
+              },
             },
-          },
-          {
-            quewdId: 'qf3',
-            kind: 'file',
-            metadata: { name: 'no-folder.mp4', type: 'video', size: 2 },
-          },
-          {
-            quewdId: 'qf4',
-            kind: 'file',
-            metadata: {
-              name: 'unlisted-folder.mp4',
-              type: 'video',
-              size: 2,
-              folderId: 'not-listed',
+            {
+              quewdId: 'qf3',
+              kind: 'file',
+              metadata: { name: 'no-folder.mp4', type: 'video', size: 2 },
             },
-          },
-          {
-            quewdId: 'qf2',
-            kind: 'file',
-            metadata: {
-              name: 'notes.pdf',
-              type: 'document',
-              size: 3,
-              folderId: 'q2',
+            {
+              quewdId: 'qf4',
+              kind: 'file',
+              metadata: {
+                name: 'unlisted-folder.mp4',
+                type: 'video',
+                size: 2,
+                folderId: 'not-listed',
+              },
             },
-          },
-          ...importedMediaFixture(params.get('quewd')),
-        ]
-      : []
-  );
+            {
+              quewdId: 'qf2',
+              kind: 'file',
+              metadata: {
+                name: 'notes.pdf',
+                type: 'document',
+                size: 3,
+                folderId: 'q2',
+              },
+            },
+            ...importedMediaFixture(params.get('quewd')),
+          ]
+        : []
+    );
+  }
   const router = createSplitRouter({
     routes: {
       definitions: [
@@ -882,6 +885,8 @@ function DriveRedesignFixture() {
   ];
 
   const mainItems = createMemo(() => {
+    // ?noowned: a library that is all imported, with no owned files.
+    if (params.has('noowned')) return [];
     const items = buildItemsFor(
       rawState().location,
       rawState().search,

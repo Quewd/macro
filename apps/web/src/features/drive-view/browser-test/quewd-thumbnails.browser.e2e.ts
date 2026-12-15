@@ -410,3 +410,87 @@ test('with no imported files the filtered list is the normal list and is never r
   ).toHaveAttribute('data-mark', 'same');
   await expect(page.locator('[data-quewd-imported-section]')).toHaveCount(0);
 });
+
+test('a slow imported fetch with no imported files: the list keeps its size and is not remounted', async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.route('**/quewd/items*kind=file*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await route.fulfill({ json: { items: [] } });
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${FIXTURE}?sidebar&closed&slowfiles`);
+  await page
+    .getByRole('button', { name: 'Images', exact: true })
+    .first()
+    .click({ timeout: 30_000 });
+  const row = page.getByRole('row', { name: /Brand Hero Mockup\.png/ });
+  await expect(row).toBeVisible({ timeout: 20_000 });
+  await row.evaluate((el) => {
+    el.setAttribute('data-mark', 'same');
+    const scroller = el.closest('[class*="overflow-y"]') as HTMLElement | null;
+    if (scroller) scroller.scrollTop = 1;
+  });
+  const before = await row.boundingBox();
+  await page.waitForTimeout(4500); // the fetch resolves with no files
+  const after = await page
+    .getByRole('row', { name: /Brand Hero Mockup\.png/ })
+    .boundingBox();
+  await expect(
+    page.getByRole('row', { name: /Brand Hero Mockup\.png/ })
+  ).toHaveAttribute('data-mark', 'same');
+  expect(after?.height).toBe(before?.height);
+  expect(after?.y).toBe(before?.y);
+  await expect(page.locator('[data-quewd-imported-section]')).toHaveCount(0);
+});
+
+test('a library that is all imported: the section takes the pane, no empty list above it', async ({
+  page,
+}) => {
+  await signIn(page);
+  await serveImported(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${FIXTURE}?sidebar&closed&quewd&noowned`);
+  await page
+    .getByRole('button', { name: 'Images', exact: true })
+    .first()
+    .click({ timeout: 30_000 });
+  const section = page.locator('[data-quewd-imported-section="images"]');
+  await expect(
+    section.locator('[data-quewd-tile="qm1"] [data-drive-thumbnail="ready"]')
+  ).toBeVisible({ timeout: 20_000 });
+  const box = await section.boundingBox();
+  const main = await page.locator('main').boundingBox();
+  expect((box?.height ?? 0) / (main?.height ?? 1)).toBeGreaterThan(0.7);
+  await expect(page.getByRole('row')).toHaveCount(0);
+  await expect(
+    page.getByText(/no files|nothing here/i).locator('visible=true')
+  ).toHaveCount(0);
+  await shot(page, 'imported-only-1440');
+});
+
+test.describe('imported-only on a real touch profile', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 3,
+  });
+  test('phone: the section takes the pane', async ({ page }) => {
+    await signIn(page);
+    await serveImported(page);
+    await page.goto(`${FIXTURE}?mobile=1&quewd&noowned`);
+    await expect(page.getByTestId('drive-category-media')).toBeVisible({
+      timeout: 30_000,
+    });
+    await page.evaluate(
+      "window.__driveState.setFacetValues('type', ['file-image'])"
+    );
+    const section = page.locator('[data-quewd-imported-section="images"]');
+    await expect(
+      section.locator('[data-quewd-tile="qm1"] [data-drive-thumbnail="ready"]')
+    ).toBeVisible({ timeout: 20_000 });
+    await shot(page, 'imported-only-phone-touch');
+  });
+});

@@ -228,13 +228,19 @@ function useAlbumData() {
  */
 function ImportedTypeSection(props: {
   album: DriveMediaAlbum;
+  /** No owned files of this type: the section takes the whole pane. */
+  fill: boolean;
   files: QuewdFile[];
   status: { ready: boolean; error: boolean; retry: () => void };
 }) {
   const entry = () => ALBUMS.find((a) => a.album === props.album);
   return (
     <div
-      class="max-h-[45%] shrink-0 overflow-y-auto border-t border-edge"
+      class={
+        props.fill
+          ? 'min-h-0 flex-1 overflow-y-auto'
+          : 'max-h-[45%] shrink-0 overflow-y-auto border-t border-edge'
+      }
       data-quewd-imported-section={props.album}
     >
       <MediaAlbum
@@ -258,18 +264,25 @@ function ImportedTypeFrame(props: {
   const data = useAlbumData();
   const resolved = children(() => props.children);
   const files = () => data.files(props.album);
+  const { source } = useDriveView();
+  // Nothing owned of this type (a library that is nearly all imported): hide
+  // the empty list rather than show it above the imported files. It stays
+  // mounted, so it comes back as it was if an owned file appears.
+  const ownedEmpty = () =>
+    !source.isLoading() && source.items().length === 0 && files().length > 0;
   // One fixed layout, so the list is never moved or remounted when the
   // imported list finishes loading: the list keeps `flex-1`, and the loading
   // note, a failure with its retry, or the section sits after it.
   return (
     <div class="flex size-full min-h-0 flex-col">
-      <div class="min-h-0 flex-1">{resolved()}</div>
+      <div class={ownedEmpty() ? 'hidden' : 'min-h-0 flex-1'}>{resolved()}</div>
       <Show
         when={files().length > 0}
         fallback={<ImportedLoadNote {...data.status()} />}
       >
         <ImportedTypeSection
           album={props.album}
+          fill={ownedEmpty()}
           files={files()}
           status={data.status()}
         />
