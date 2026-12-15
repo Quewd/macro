@@ -110,7 +110,7 @@ async fn link_row(pool: &PgPool, owner: &str, file_id: &str, name: &str) -> anyh
     )
     .bind(uuid::Uuid::now_v7())
     .bind(format!("file:{file_id}"))
-    .bind(serde_json::json!({ "name": name, "mime": "video/mp4", "kind": "video" }))
+    .bind(serde_json::json!({ "name": name, "mime": "video/mp4", "type": "video", "size": 1234567 }))
     .bind(owner)
     .execute(pool)
     .await?;
@@ -173,6 +173,7 @@ async fn imported_files_reach_only_their_owner_and_not_after_the_link_goes(
     let files = a["quewdFiles"].as_array().unwrap();
     assert_eq!(files[0]["fileId"], "cmfileOfA");
     assert_eq!(files[0]["name"], "dog-walk.mp4");
+    assert_eq!(files[0]["size"], 1234567);
     assert_eq!(files[0]["segments"][0]["startMs"], 12000);
 
     // B asks the same: A's file is the nearest match of all and B never sees it.

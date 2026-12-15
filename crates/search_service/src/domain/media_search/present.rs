@@ -114,6 +114,8 @@ pub struct QuewdFileMediaItem {
     pub name: String,
     /// MIME type, when known.
     pub mime: Option<String>,
+    /// Size in bytes, 0 when unknown.
+    pub size: u64,
     /// Best similarity among the matching moments.
     pub score: f32,
     /// Matching moments, best first.
@@ -157,6 +159,7 @@ pub fn quewd_file_items(
                 file_id: m.document_id.clone(),
                 name: info.name.clone(),
                 mime: info.mime.clone(),
+                size: info.size,
                 score: m.similarity,
                 segments: m.segments.iter().map(Into::into).collect(),
             })

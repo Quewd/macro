@@ -199,6 +199,8 @@ pub struct QuewdFileInfo {
     pub name: String,
     /// MIME type, when known.
     pub mime: Option<String>,
+    /// Size in bytes, 0 when unknown.
+    pub size: u64,
 }
 
 /// Of `file_ids` (legacy quewd.com file ids), the imported files filed under
@@ -260,6 +262,7 @@ async fn quewd_file_rows(
             let info = QuewdFileInfo {
                 name: metadata["name"].as_str().unwrap_or_default().to_owned(),
                 mime: metadata["mime"].as_str().map(str::to_owned),
+                size: metadata["size"].as_u64().unwrap_or(0),
             };
             Some((id, stored_for, info))
         })
