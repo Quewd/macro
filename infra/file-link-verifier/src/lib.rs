@@ -372,7 +372,12 @@ fn verify_v4(
     }
     let credential = decode(get("X-Amz-Credential")?).ok_or(Reason::Malformed)?;
     let parts: Vec<&str> = credential.split('/').collect();
-    if parts.len() != 5 || parts[3] != "s3" || parts[4] != "aws4_request" {
+    if parts.len() != 5
+        || parts[3] != "s3"
+        || parts[4] != "aws4_request"
+        || parts[1].len() != 8
+        || !parts[1].bytes().all(|b| b.is_ascii_digit())
+    {
         return Err(Reason::Malformed);
     }
     if parts[0] != cfg.access_key_id || parts[2] != cfg.region {
@@ -402,13 +407,21 @@ fn verify_v4(
     if !names.contains(&"host") {
         return Err(Reason::Malformed);
     }
+    // Every upload link the app makes signs its content type (checked at each presigning call site); one that does
+    // not would let the holder pick the type a stored file is served with.
+    if method == "PUT" && !names.contains(&"content-type") {
+        return Err(Reason::HeaderMissing);
+    }
     let mut owned: Vec<(String, String)> = Vec::new();
     for name in names.iter().filter(|n| **n != "host") {
         if name.is_empty() || *name != name.to_ascii_lowercase() {
             return Err(Reason::Malformed);
         }
+        // forward_auth never passes Content-Length on (the check is a bodiless GET); the guard hands it over as
+        // X-Original-Content-Length, set by the edge itself so a client cannot choose it.
+        let source = if *name == "content-length" { "x-original-content-length" } else { *name };
         let all: Vec<&str> = headers
-            .get_all(*name)
+            .get_all(source)
             .iter()
             .filter_map(|v| v.to_str().ok())
             .collect();

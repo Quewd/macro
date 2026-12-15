@@ -154,7 +154,7 @@ async fn an_altered_link_is_refused() {
     ] {
         assert!(matches!(run("GET", &altered, &none(), T0 + 1), Verdict::Deny(_)), "{altered}");
     }
-    assert_eq!(run("PUT", &link, &none(), T0 + 1), deny(Reason::Mismatch));
+    assert_eq!(run("PUT", &link, &none(), T0 + 1), deny(Reason::HeaderMissing), "a GET link has no content type, so it is no PUT link");
     assert_eq!(run("DELETE", &link, &none(), T0 + 1), deny(Reason::Method));
 }
 
@@ -457,4 +457,44 @@ fn hostile_input_never_panics() {
             let _ = run(method, &uri, &none(), T0);
         }
     }
+}
+
+#[tokio::test]
+async fn a_put_link_that_does_not_sign_content_type_is_refused() {
+    // The app's own upload links all sign it; a link without would let the holder choose the served type.
+    let link = sign_with_headers("doc-storage/k/1", &[("host", "localstack:4566")]);
+    assert_eq!(run("PUT", &link, &none(), T0 + 5), deny(Reason::HeaderMissing));
+    let ok = sign_with_headers("doc-storage/k/1", &[("content-type", "video/mp4"), ("host", "localstack:4566")]);
+    assert_eq!(run("PUT", &ok, &with(&none(), "content-type", "video/mp4"), T0 + 5), Verdict::Allow);
+}
+
+#[tokio::test]
+async fn the_import_upload_shape_with_length_and_if_none_match_is_allowed() {
+    // crates/slack_integration signs content-type, content-length, checksum and if-none-match.
+    let link = sign_with_headers(
+        "doc-storage/k/1",
+        &[
+            ("content-length", "0"),
+            ("content-type", "video/mp4"),
+            ("host", "localstack:4566"),
+            ("if-none-match", "*"),
+            ("x-amz-checksum-sha256", "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="),
+        ],
+    );
+    let mut h = put_headers();
+    // forward_auth drops Content-Length; the guard passes it as X-Original-Content-Length.
+    h.insert("x-original-content-length", HeaderValue::from_static("0"));
+    h.insert("if-none-match", HeaderValue::from_static("*"));
+    assert_eq!(run("PUT", &link, &h, T0 + 5), Verdict::Allow);
+    h.insert("x-original-content-length", HeaderValue::from_static("1"));
+    assert_eq!(run("PUT", &link, &h, T0 + 5), deny(Reason::Mismatch), "a different length is a different request");
+}
+
+#[tokio::test]
+async fn a_bad_credential_date_is_refused() {
+    let c = client("test", SECRET);
+    let get = get_link(&c, "doc-storage", "k/1", 300).await;
+    let bad = get.replace("%2F20", "%2F+20");
+    assert_ne!(bad, get);
+    assert_eq!(run("GET", &bad, &none(), T0 + 5), deny(Reason::Malformed));
 }

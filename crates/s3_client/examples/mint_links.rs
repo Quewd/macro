@@ -23,6 +23,18 @@ async fn main() -> anyhow::Result<()> {
     let get_short = s3.get_presigned_url(&bucket, &key, 2).await?;
     let put = s3.put_presigned_url(&bucket, &key, sha, mime).await?;
     let static_put = s3.put_presigned_url(&static_bucket, &key, sha, mime).await?;
+    // The import-upload shape (crates/slack_integration): content type, length, checksum and If-None-Match all signed.
+    let raw = quewd_aws_config::s3_client().await;
+    let slack_put = raw
+        .put_object()
+        .bucket(&bucket)
+        .key(format!("{key}.slack"))
+        .content_type(mime)
+        .content_length(0)
+        .checksum_sha256(base64_of_hex(sha))
+        .if_none_match("*")
+        .presigned(aws_sdk_s3::presigning::PresigningConfig::expires_in(std::time::Duration::from_secs(300))?)
+        .await?;
     let public = |u: &str| quewd_aws_config::transform_aws_url(u);
 
     let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
@@ -48,6 +60,7 @@ async fn main() -> anyhow::Result<()> {
             "put": public(&put),
             "put_headers": {"content-type": mime, "x-amz-checksum-sha256": base64_of_hex(sha)},
             "static_put": public(&static_put),
+            "slack_put": public(slack_put.uri()),
             "cdn_get": cdn_url(600, &urlencoding::encode(&key))?,
             "cdn_expired": cdn_url(-60, &urlencoding::encode(&key))?,
         })
