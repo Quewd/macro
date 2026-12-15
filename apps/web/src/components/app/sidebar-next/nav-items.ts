@@ -317,7 +317,7 @@ const withQuewAndExplore = (order: readonly string[]): readonly string[] => {
 };
 
 /** The Assets destination id — kept last in the nav, Google Drive style. */
-const ASSETS_NAV_ID = 'documents';
+export const ASSETS_NAV_ID = 'documents';
 
 /**
  * Assets sits at the bottom of the main nav group, below every other

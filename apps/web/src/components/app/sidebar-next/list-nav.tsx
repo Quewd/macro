@@ -1,3 +1,4 @@
+import { ViewSidebar } from '@app/components/view-shell';
 import { navigationPanel } from '@app/components/view-shell/navigation-panel';
 import { isAgentsWorkspaceRoute } from '@app/features/agents-view/core/route';
 import { NextMeetingBadgePill } from '@app/features/meetings/components/next-meeting-badge-pill';
@@ -16,6 +17,7 @@ import { useSplitLayout } from '@components/app/split-layout/layout';
 import { MenuItem, MenuSeparator } from '@core/component/ContextMenu';
 import { fireAndForget } from '@core/util/fireAndForget';
 import PhoneCallIcon from '@icon/system/fill/phone-call-fill.svg';
+import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import { Button, cn, Hotkey } from '@ui';
 import { Show } from 'solid-js';
 import { unreadDescription } from '../unread-description';
@@ -39,6 +41,10 @@ export type ListNavProps = {
   /** A short status pill at the row's end, e.g. `Now` or `12m`. */
   badge?: string;
   onContextMenuOpenChange?: (open: boolean) => void;
+  /** Shows a drop-down caret at the row's end for the rows under it. */
+  tree?: { open: boolean; onToggle: () => void };
+  /** Pressing the row again while its page is shown. */
+  onReopen?: () => void;
 };
 
 /** A destination's name; the assistant and tasks wear their wordmarks. */
@@ -146,8 +152,10 @@ export const ListNav = (props: ListNavProps) => {
       // A second press on the shown view leaves its open item for its list,
       // as the item's Back does; at the list it changes nothing. A deferred
       // cancel would abort the return, so it goes once the cancel has run.
-      const returnToList = () =>
+      const returnToList = () => {
         globalSplitManager()?.listReturns.returnToList(split.id);
+        props.onReopen?.();
+      };
       if (cancelled instanceof Promise) {
         fireAndForget(returnAfter(cancelled, returnToList), 'sidebar-nav');
         cancelled = undefined;
@@ -175,7 +183,7 @@ export const ListNav = (props: ListNavProps) => {
     navigate(event);
   };
 
-  return (
+  const row = () => (
     <SidebarOpenInSplitMenu
       content={content}
       onOpenChange={props.onContextMenuOpenChange}
@@ -200,7 +208,8 @@ export const ListNav = (props: ListNavProps) => {
           // the raised plate, its icon in Quewd blue.
           'h-(--sidebar-row-height) min-w-0 cursor-default justify-start gap-(--sidebar-label-gap) rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-sm font-normal',
           // Important: the ghost button's own background would win otherwise.
-          isActive() ? 'row-plate! text-ink!' : 'hover:row-plate!'
+          isActive() ? 'row-plate! text-ink!' : 'hover:row-plate!',
+          props.tree && 'pr-9'
         )}
         aria-description={
           [
@@ -278,5 +287,35 @@ export const ListNav = (props: ListNavProps) => {
         </Show>
       </Button>
     </SidebarOpenInSplitMenu>
+  );
+
+  return (
+    <Show when={props.tree} fallback={row()}>
+      {(tree) => (
+        <div class="relative min-w-0">
+          {row()}
+          <span class="absolute right-(--sidebar-action-inset) top-1/2 flex -translate-y-1/2">
+            <ViewSidebar.Control
+              class="rounded-md"
+              aria-label={t(
+                tree().open ? 'drive.collapseFolder' : 'drive.expandFolder',
+                {
+                  name: props.item.label,
+                }
+              )}
+              aria-expanded={tree().open}
+              onClick={tree().onToggle}
+            >
+              <CaretDownIcon
+                class={cn(
+                  'size-3 transition-transform -rotate-90',
+                  tree().open && 'rotate-0'
+                )}
+              />
+            </ViewSidebar.Control>
+          </span>
+        </div>
+      )}
+    </Show>
   );
 };

@@ -1221,7 +1221,10 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                             class="min-h-0 flex-1 overflow-y-auto overscroll-none pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]"
                             onScroll={handleContentScroll}
                           >
-                            <DriveCategoryCards cards={categoryCards()} />
+                            <DriveCategoryCards
+                              cards={categoryCards()}
+                              mode={preferences.viewMode()}
+                            />
                           </div>
                         </Match>
                         <Match

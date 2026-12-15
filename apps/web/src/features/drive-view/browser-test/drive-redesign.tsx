@@ -123,6 +123,7 @@ import { type DriveHostActions, DriveProvider } from '../context/drive-context';
 import {
   type DriveRedesignHostActions,
   DriveRedesignProvider,
+  useDriveRedesign,
 } from '../context/drive-redesign-context';
 import type {
   DriveFolderMetadata,
@@ -563,7 +564,8 @@ function makeInitialDocs(): EntityData[] {
 /** Renders the Assets category landing using the real hook (under providers). */
 function FixtureRootCategories() {
   const cards = useDriveCategoryCards();
-  return <DriveCategoryCards cards={cards()} />;
+  const { preferences } = useDriveRedesign();
+  return <DriveCategoryCards cards={cards()} mode={preferences.viewMode()} />;
 }
 
 function DriveRedesignFixture() {

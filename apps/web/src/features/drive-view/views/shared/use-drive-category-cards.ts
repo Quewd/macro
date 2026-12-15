@@ -1,12 +1,6 @@
 import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
-import ClockIcon from '@icon/system/regular/clock.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import ImagesIcon from '@icon/system/regular/images.svg';
-import RecordIcon from '@icon/system/regular/record.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import UsersIcon from '@icon/system/regular/users.svg';
-import { type Component, createMemo } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { useDriveView } from '../../context/drive-context';
 import { resolveClientsRootId } from '../../core/asset-categories';
 import {
@@ -18,7 +12,7 @@ import { useDriveFilters } from '../../filters/use-drive-filters';
 import { rememberedClientsRoot } from '../../primitives/client-folder-tasks-app';
 
 /** The Type-facet options the Media albums list: Images, Videos, Audio, Text. */
-const MEDIA_TYPE_OPTION_IDS = [
+export const MEDIA_TYPE_OPTION_IDS = [
   'file-image',
   'file-video',
   'file-audio',
@@ -34,15 +28,26 @@ export type DriveCategoryCard = {
     | 'recordings'
     | 'shared'
     | 'media'
+    | 'sounds'
     | 'luts'
     | 'overlays'
     | 'transitions';
   label: string;
-  icon: Component<{ class?: string }>;
   /** Shown as a pill when greater than zero; omit for views without a count. */
   count?: number;
   onOpen: () => void;
 };
+
+/** Opens the Media page with the owned-media query its albums read. */
+export function useOpenMedia() {
+  const { state } = useDriveView();
+  const filters = useDriveFilters();
+  return () => {
+    setAssetsSideView('media');
+    state.selectTab('owned');
+    filters.setGroupSelection('type', [...MEDIA_TYPE_OPTION_IDS]);
+  };
+}
 
 /**
  * The Assets-root landing cards: the sidebar's top-level entries, listed
@@ -54,7 +59,7 @@ export type DriveCategoryCard = {
  */
 export function useDriveCategoryCards() {
   const { state, sidebar, actions } = useDriveView();
-  const filters = useDriveFilters();
+  const openMedia = useOpenMedia();
 
   const clientsRoot = createMemo(() => {
     const owned = splitOwnedAndSharedFolders(
@@ -90,7 +95,6 @@ export function useDriveCategoryCards() {
       {
         id: 'recent',
         label: t('drive.recent'),
-        icon: ClockIcon,
         onOpen: () => {
           setAssetsSideView(undefined);
           state.selectTab('recent');
@@ -99,7 +103,6 @@ export function useDriveCategoryCards() {
       {
         id: 'favorites',
         label: t('drive.sidebarFavorites'),
-        icon: StarIcon,
         count: sidebar.favorites().length,
         onOpen: () => {
           setAssetsSideView(undefined);
@@ -109,7 +112,6 @@ export function useDriveCategoryCards() {
       {
         id: 'clients',
         label: t('drive.sidebarClients'),
-        icon: UsersIcon,
         count: clientCount(),
         onOpen: () => {
           setAssetsSideView(undefined);
@@ -121,7 +123,6 @@ export function useDriveCategoryCards() {
       {
         id: 'projects',
         label: t('drive.sidebarProjects'),
-        icon: FolderIcon,
         count: projectCount(),
         onOpen: () => {
           setAssetsSideView(undefined);
@@ -131,13 +132,11 @@ export function useDriveCategoryCards() {
       {
         id: 'recordings',
         label: t('drive.sidebarRecordings'),
-        icon: RecordIcon,
         onOpen: () => setAssetsSideView('recordings'),
       },
       {
         id: 'shared',
         label: t('drive.sidebarShared'),
-        icon: UsersIcon,
         onOpen: () => {
           setAssetsSideView(undefined);
           state.selectTab('shared');
@@ -150,12 +149,7 @@ export function useDriveCategoryCards() {
         // it by type.
         id: 'media',
         label: t('drive.sidebarMedia'),
-        icon: ImagesIcon,
-        onOpen: () => {
-          setAssetsSideView('media');
-          state.selectTab('owned');
-          filters.setGroupSelection('type', [...MEDIA_TYPE_OPTION_IDS]);
-        },
+        onOpen: openMedia,
       },
     ];
     return cards.sort((a, b) => a.label.localeCompare(b.label));

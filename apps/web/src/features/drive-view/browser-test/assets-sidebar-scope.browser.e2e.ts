@@ -71,20 +71,18 @@ test('an account without staff access sees none of Quewd’s own library rows an
   ).toBeVisible();
 });
 
-test('staff see the library rows; the import card sits just above Trash', async ({
+test('the library opens from Media, and the import card sits just above Trash', async ({
   page,
 }) => {
   await signIn(page, ['write:admin_panel']);
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto(`${FIXTURE_URL}&quewd`);
   const aside = sidebar(page);
-  for (const label of STAFF_ONLY) {
-    await expect(aside.getByText(label, { exact: true })).toBeVisible({
-      timeout: 30_000,
-    });
-  }
-  // A library row with no data yet opens an empty view.
-  await aside.getByText('LUTs', { exact: true }).click();
+  // LUTs, Overlays and Transitions open from Media, for staff too.
+  await aside.getByText('Media', { exact: true }).click({ timeout: 30_000 });
+  for (const label of STAFF_ONLY)
+    await expect(aside.getByText(label, { exact: true })).toHaveCount(0);
+  await page.getByTestId('drive-category-luts').click();
   await expect(page.locator('[data-assets-empty-view="luts"]')).toBeVisible();
   const card = aside.getByRole('button', { name: 'Import files', exact: true });
   const trash = aside.getByText('Trash', { exact: true });

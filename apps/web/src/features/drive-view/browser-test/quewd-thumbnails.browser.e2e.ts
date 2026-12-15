@@ -167,6 +167,17 @@ for (const [label, width, height] of [
   });
 }
 
+/** The images-only list, as the Type filter or an album's Load more opens it. */
+async function openImages(page: Page) {
+  await page.waitForFunction('window.__driveState', undefined, {
+    timeout: 30_000,
+  });
+  await page.evaluate(`(() => {
+    window.__driveState.selectTab('owned');
+    window.__driveState.setFacetValues('type', ['file-image']);
+  })()`);
+}
+
 test('an imported folder opens in the main area as grid cards with thumbnails, and the sidebar still expands', async ({
   page,
 }) => {
@@ -269,17 +280,14 @@ test('a 74,000-file library pages: few tiles and DOM nodes, first tiles fast', a
   ).toBeLessThan(6000);
 });
 
-test('the Images sidebar row lists imported pictures next to owned ones, and a second filter hides them', async ({
+test('the Images view lists imported pictures next to owned ones, and a second filter hides them', async ({
   page,
 }) => {
   await signIn(page);
   await serveImported(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${FIXTURE}?sidebar&closed&quewd`);
-  await page
-    .getByRole('button', { name: 'Images', exact: true })
-    .first()
-    .click({ timeout: 30_000 });
+  await openImages(page);
   const full = page.locator('[data-quewd-imported-section="images"]');
   await expect(
     full.locator('[data-quewd-tile="qm1"] [data-drive-thumbnail="ready"]')
@@ -337,10 +345,7 @@ test('with a Type filter on, owned files keep the normal list: context menu and 
   await serveImported(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${FIXTURE}?sidebar&closed&quewd`);
-  await page
-    .getByRole('button', { name: 'Images', exact: true })
-    .first()
-    .click({ timeout: 30_000 });
+  await openImages(page);
   const row = page.getByRole('row', { name: /Brand Hero Mockup\.png/ });
   await expect(row).toBeVisible({ timeout: 20_000 });
   await row.click({ button: 'right' });
@@ -371,10 +376,7 @@ test('searching or adding a second filter hides imported files', async ({
   await serveImported(page);
   await page.setViewportSize({ width: 2200, height: 1000 });
   await page.goto(`${FIXTURE}?sidebar&closed&quewd`);
-  await page
-    .getByRole('button', { name: 'Images', exact: true })
-    .first()
-    .click({ timeout: 30_000 });
+  await openImages(page);
   const section = page.locator('[data-quewd-imported-section="images"]');
   await expect(section.locator('[data-quewd-tile="qm1"]')).toBeVisible({
     timeout: 20_000,
@@ -406,10 +408,7 @@ test('with no imported files the filtered list is the normal list and is never r
   await signIn(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${FIXTURE}?sidebar&closed`);
-  await page
-    .getByRole('button', { name: 'Images', exact: true })
-    .first()
-    .click({ timeout: 30_000 });
+  await openImages(page);
   const row = page.getByRole('row', { name: /Brand Hero Mockup\.png/ });
   await expect(row).toBeVisible({ timeout: 20_000 });
   await row.evaluate((el) => el.setAttribute('data-mark', 'same'));
@@ -430,10 +429,7 @@ test('a slow imported fetch with no imported files: the list keeps its size and 
   });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${FIXTURE}?sidebar&closed&slowfiles`);
-  await page
-    .getByRole('button', { name: 'Images', exact: true })
-    .first()
-    .click({ timeout: 30_000 });
+  await openImages(page);
   const row = page.getByRole('row', { name: /Brand Hero Mockup\.png/ });
   await expect(row).toBeVisible({ timeout: 20_000 });
   await row.evaluate((el) => {
@@ -461,10 +457,7 @@ test('a library that is all imported: the section takes the pane, no empty list 
   await serveImported(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${FIXTURE}?sidebar&closed&quewd&noowned`);
-  await page
-    .getByRole('button', { name: 'Images', exact: true })
-    .first()
-    .click({ timeout: 30_000 });
+  await openImages(page);
   const section = page.locator('[data-quewd-imported-section="images"]');
   await expect(
     section.locator('[data-quewd-tile="qm1"] [data-drive-thumbnail="ready"]')

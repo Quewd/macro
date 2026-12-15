@@ -146,6 +146,7 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                     <Match when={display.showRootCategories()}>
                                       <DriveCategoryCards
                                         cards={categoryCards()}
+                                        mode={preferences.viewMode()}
                                       />
                                     </Match>
                                     <Match

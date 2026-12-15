@@ -1,4 +1,6 @@
-import { createSignal } from 'solid-js';
+import { makePersistedState } from '@app/lib/persistence';
+import { createRoot, createSignal } from 'solid-js';
+import { z } from 'zod';
 
 /**
  * Assets rows that show their own pane instead of the folder view. Sounds has
@@ -35,12 +37,39 @@ const openQuewdFolder = (id: string) => {
   setAssetsSideView('quewd-folder');
 };
 
+const FOLDERS_OPEN_KEY = 'quewd:assets-folders:open';
+const FOLDERS_OPEN_VALUE = z.enum(['true', 'false']);
+
+/** Whether the side panel's Assets row shows its folders; kept per device. */
+const [assetsFoldersOpen, setAssetsFoldersOpen] = createRoot(() =>
+  makePersistedState(createSignal(true), {
+    storages: {
+      restore: () => {
+        const parsed = FOLDERS_OPEN_VALUE.safeParse(
+          localStorage.getItem(FOLDERS_OPEN_KEY)
+        );
+        return parsed.success ? parsed.data === 'true' : undefined;
+      },
+      write: (value) => localStorage.setItem(FOLDERS_OPEN_KEY, String(value)),
+    },
+  })
+);
+
+/** The Assets page shown in the side panel, while there is one. */
+const [assetsPanel, setAssetsPanel] = createSignal<
+  { openRoot: () => void } | undefined
+>();
+
 export {
+  assetsFoldersOpen,
+  assetsPanel,
   assetsSideView,
   mediaOpen,
   openQuewdFolder,
   quewdFolderId,
   quewdFolderOpen,
+  setAssetsFoldersOpen,
+  setAssetsPanel,
   setAssetsSideView,
   setSoundsOpen,
   soundsOpen,

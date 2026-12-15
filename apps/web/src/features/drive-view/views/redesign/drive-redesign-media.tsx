@@ -10,9 +10,6 @@ import { useQuewdItems } from '@app/features/quewd-data/queries';
 import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { type EntityData, EntityRowIcon } from '@entity';
-import TransitionIcon from '@icon/system/regular/arrows-left-right.svg';
-import StackIcon from '@icon/system/regular/stack.svg';
-import SwatchesIcon from '@icon/system/regular/swatches.svg';
 import { Button, cn } from '@ui';
 import { children, createMemo, For, type JSX, Show } from 'solid-js';
 import { unwrap } from 'solid-js/store';
@@ -365,21 +362,23 @@ export function DriveRedesignMedia() {
 
   const effectsCards = createMemo<DriveCategoryCard[]>(() => [
     {
+      id: 'sounds',
+      label: t('drive.sounds'),
+      onOpen: () => setAssetsSideView('sounds'),
+    },
+    {
       id: 'luts',
       label: t('drive.sidebarLuts'),
-      icon: SwatchesIcon,
       onOpen: () => setAssetsSideView('luts'),
     },
     {
       id: 'overlays',
       label: t('drive.sidebarOverlays'),
-      icon: StackIcon,
       onOpen: () => setAssetsSideView('overlays'),
     },
     {
       id: 'transitions',
       label: t('drive.sidebarTransitions'),
-      icon: TransitionIcon,
       onOpen: () => setAssetsSideView('transitions'),
     },
   ]);
@@ -414,7 +413,7 @@ export function DriveRedesignMedia() {
           >
             {t('drive.sidebarEffects')}
           </h2>
-          <DriveCategoryCards cards={effectsCards()} />
+          <DriveCategoryCards cards={effectsCards()} mode="grid" />
         </section>
       </Show>
     </div>

@@ -14,7 +14,6 @@ import { FavoriteContextMenu } from '@app/features/favorites/FavoriteContextMenu
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
 import { FavoriteUnreadIndicator } from '@app/features/favorites/FavoriteUnreadIndicator';
 import { createFolderDropTargets } from '@app/features/next-soup/actions';
-import { useIsQuewdStaff } from '@app/features/onboarding/core/staff';
 import {
   QuewdCategoryRows,
   QuewdRefreshRow,
@@ -22,7 +21,9 @@ import {
 } from '@app/features/quewd-data/QuewdCategoryFolders';
 import {
   type AssetsSideView,
+  assetsFoldersOpen,
   assetsSideView,
+  setAssetsPanel,
   setAssetsSideView,
 } from '@app/features/quewd-data/sounds-open';
 import { SidebarRoutineSuggestions } from '@app/features/routine-suggestions/routine-suggestions';
@@ -37,24 +38,18 @@ import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isEntityDragData } from '@entity';
-import ApertureIcon from '@icon/system/regular/aperture.svg';
-import ArrowsLeftRightIcon from '@icon/system/regular/arrows-left-right.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
-import HeadphonesIcon from '@icon/system/regular/headphones.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
+import ImagesIcon from '@icon/system/regular/images.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import RecordIcon from '@icon/system/regular/record.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
-import StackIcon from '@icon/system/regular/stack.svg';
 import StarIcon from '@icon/system/regular/star.svg';
-import TextTIcon from '@icon/system/regular/text-t.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
-import VideoCameraIcon from '@icon/system/regular/video-camera.svg';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import { createDroppable, useDragDropContext } from '@thisbeyond/solid-dnd';
 import { Button, cn } from '@ui';
@@ -67,6 +62,8 @@ import {
   For,
   type JSX,
   on,
+  onCleanup,
+  onMount,
   type ParentProps,
   Show,
 } from 'solid-js';
@@ -96,6 +93,10 @@ import {
   rememberedClientsRoot,
 } from '../../primitives/client-folder-tasks-app';
 import { createDriveFolderSearch } from '../../primitives/drive-folder-search';
+import {
+  MEDIA_TYPE_OPTION_IDS,
+  useOpenMedia,
+} from '../shared/use-drive-category-cards';
 import { folderToProjectEntity } from '../shared/use-drive-display-items';
 
 function DriveSidebarFavorite(props: {
@@ -198,43 +199,14 @@ function TrashNavDropItem(props: { active: boolean; onClick: () => void }) {
   );
 }
 
-/** Quick rows for the Type facet, in the order Assets lists them. */
-const KIND_ROWS = [
-  {
-    facet: 'file-image',
-    icon: ImageIcon,
-    label: () => t('drive.filterTypeImages'),
-  },
-  {
-    facet: 'file-video',
-    icon: VideoCameraIcon,
-    label: () => t('drive.filterTypeVideos'),
-  },
-] as const;
-
-/** Rows with no backing data yet: each opens an empty view. */
-const LIBRARY_ROWS = [
-  { view: 'luts', icon: ApertureIcon, label: () => t('drive.sidebarLuts') },
-  {
-    view: 'overlays',
-    icon: StackIcon,
-    label: () => t('drive.sidebarOverlays'),
-  },
-  {
-    view: 'transitions',
-    icon: ArrowsLeftRightIcon,
-    label: () => t('drive.sidebarTransitions'),
-  },
-] as const;
-
-function SidebarDivider() {
-  return (
-    <div
-      role="separator"
-      class="mx-(--sidebar-item-inset) my-1.5 h-px bg-edge-divider"
-    />
-  );
-}
+/** The side views that open from the Media page. */
+const MEDIA_SIDE_VIEWS: readonly AssetsSideView[] = [
+  'media',
+  'sounds',
+  'luts',
+  'overlays',
+  'transitions',
+];
 
 function RowCount(props: { count: number }) {
   return (
@@ -360,9 +332,6 @@ export function DriveRedesignSidebarContent(props: {
   const { state, sidebar, actions } = useDriveView();
   const { inlineEdit, host } = useDriveRedesign();
   const panel = useSplitPanel();
-  // The library rows (LUTs, Overlays, Transitions) are Quewd's own: only staff
-  // see them. Studio lives in Settings.
-  const isStaff = useIsQuewdStaff();
 
   const createDropTarget = createFolderDropTargets({
     onMove: host.moveEntitiesWithUndo,
@@ -438,22 +407,22 @@ export function DriveRedesignSidebarContent(props: {
     props.onNavigate?.();
   };
 
-  const isKindActive = (facet: string) => {
+  const isMediaActive = () => {
+    const view = assetsSideView();
+    if (view) return MEDIA_SIDE_VIEWS.includes(view);
     const { location, facets } = state.value();
-    const kinds = facets.type ?? [];
     return (
-      !assetsSideView() &&
       location.kind === 'tab' &&
       location.tab === 'owned' &&
-      kinds.length === 1 &&
-      kinds[0] === facet
+      Boolean(facets.type?.length) &&
+      (facets.type ?? []).every((id) =>
+        MEDIA_TYPE_OPTION_IDS.some((media) => media === id)
+      )
     );
   };
-
-  const selectKind = (facet: string) => {
-    setAssetsSideView(undefined);
-    state.selectTab('owned');
-    state.setFacetValues('type', [facet]);
+  const openMedia = useOpenMedia();
+  const selectMedia = () => {
+    openMedia();
     props.onNavigate?.();
   };
 
@@ -626,7 +595,7 @@ export function DriveRedesignSidebarContent(props: {
     </Show>
   );
 
-  return (
+  const rows = () => (
     <>
       <ViewSidebar.Nav aria-label={t('viewMenus.driveViews')}>
         {/* The side panel's Assets row is All; its folders follow. */}
@@ -654,51 +623,6 @@ export function DriveRedesignSidebarContent(props: {
             </div>
           </DriveLocationMenu>
         </Show>
-        <DriveLocationMenu location={{ kind: 'tab', tab: 'recent' }}>
-          <ViewSidebar.Item
-            active={isTabActive('recent')}
-            onClick={() => navigateTab('recent')}
-          >
-            <RowIcon>
-              <ClockIcon class="size-4 shrink-0" aria-hidden="true" />
-            </RowIcon>
-            <span class="truncate">{t('drive.recent')}</span>
-          </ViewSidebar.Item>
-        </DriveLocationMenu>
-        <DriveLocationMenu location={{ kind: 'tab', tab: 'starred' }}>
-          <ViewSidebar.TreeItem
-            active={isTabActive('starred')}
-            label={t('drive.sidebarFavorites')}
-            expanded={favoritesOpen()}
-            onToggle={() => state.setFavoritesOpen(!favoritesOpen())}
-            onClick={() => navigateTab('starred')}
-          >
-            <RowIcon>
-              <StarIcon class="size-4 shrink-0" aria-hidden="true" />
-            </RowIcon>
-            <span class="min-w-0 flex-1 truncate">
-              {t('drive.sidebarFavorites')}
-            </span>
-            <RowCount count={sidebar.favorites().length} />
-          </ViewSidebar.TreeItem>
-        </DriveLocationMenu>
-        {/* The one favorites spot: the person's favorites, Quewd's library
-            and the how-to videos sit under the Favorites row. */}
-        <ViewSidebar.Branch
-          open={favoritesOpen()}
-          data-drive-favorites-branch=""
-        >
-          <For each={sidebar.favorites()}>
-            {(favorite) => (
-              <DriveSidebarFavorite
-                favorite={favorite}
-                onNavigate={props.onNavigate}
-              />
-            )}
-          </For>
-          <DriveTutorials />
-        </ViewSidebar.Branch>
-
         <CategoryRow
           category="clients"
           icon={UsersIcon}
@@ -745,7 +669,47 @@ export function DriveRedesignSidebarContent(props: {
             </>
           )}
         </CategoryRow>
-
+        <DriveLocationMenu location={{ kind: 'tab', tab: 'starred' }}>
+          <ViewSidebar.TreeItem
+            active={isTabActive('starred')}
+            label={t('drive.sidebarFavorites')}
+            expanded={favoritesOpen()}
+            onToggle={() => state.setFavoritesOpen(!favoritesOpen())}
+            onClick={() => navigateTab('starred')}
+          >
+            <RowIcon>
+              <StarIcon class="size-4 shrink-0" aria-hidden="true" />
+            </RowIcon>
+            <span class="min-w-0 flex-1 truncate">
+              {t('drive.sidebarFavorites')}
+            </span>
+            <RowCount count={sidebar.favorites().length} />
+          </ViewSidebar.TreeItem>
+        </DriveLocationMenu>
+        {/* The one favorites spot: the person's favorites, Quewd's library
+            and the how-to videos sit under the Favorites row. */}
+        <ViewSidebar.Branch
+          open={favoritesOpen()}
+          data-drive-favorites-branch=""
+        >
+          <For each={sidebar.favorites()}>
+            {(favorite) => (
+              <DriveSidebarFavorite
+                favorite={favorite}
+                onNavigate={props.onNavigate}
+              />
+            )}
+          </For>
+          <DriveTutorials />
+        </ViewSidebar.Branch>
+        {/* Images, Videos, Audio, Text, Sounds and the Effects all open from
+            the one Media page. */}
+        <ViewSidebar.Item active={isMediaActive()} onClick={selectMedia}>
+          <RowIcon>
+            <ImagesIcon class="size-4 shrink-0" aria-hidden="true" />
+          </RowIcon>
+          <span class="truncate">{t('drive.sidebarMedia')}</span>
+        </ViewSidebar.Item>
         <CategoryRow
           category="projects"
           icon={FolderIcon}
@@ -802,7 +766,17 @@ export function DriveRedesignSidebarContent(props: {
             </>
           )}
         </CategoryRow>
-
+        <DriveLocationMenu location={{ kind: 'tab', tab: 'recent' }}>
+          <ViewSidebar.Item
+            active={isTabActive('recent')}
+            onClick={() => navigateTab('recent')}
+          >
+            <RowIcon>
+              <ClockIcon class="size-4 shrink-0" aria-hidden="true" />
+            </RowIcon>
+            <span class="truncate">{t('drive.recent')}</span>
+          </ViewSidebar.Item>
+        </DriveLocationMenu>
         <ViewSidebar.Item
           active={assetsSideView() === 'recordings'}
           onClick={() => openSideView('recordings')}
@@ -823,67 +797,6 @@ export function DriveRedesignSidebarContent(props: {
             <span class="truncate">{t('drive.sidebarShared')}</span>
           </ViewSidebar.Item>
         </DriveLocationMenu>
-
-        <SidebarDivider />
-
-        <For each={KIND_ROWS}>
-          {(row) => (
-            <ViewSidebar.Item
-              active={isKindActive(row.facet)}
-              onClick={() => selectKind(row.facet)}
-            >
-              <RowIcon>
-                <Dynamic
-                  component={row.icon}
-                  class="size-4 shrink-0"
-                  aria-hidden="true"
-                />
-              </RowIcon>
-              <span class="truncate">{row.label()}</span>
-            </ViewSidebar.Item>
-          )}
-        </For>
-        <ViewSidebar.Item
-          active={assetsSideView() === 'sounds'}
-          onClick={() => openSideView('sounds')}
-          data-quewd-sounds-nav=""
-        >
-          <RowIcon>
-            <HeadphonesIcon class="size-4 shrink-0" aria-hidden="true" />
-          </RowIcon>
-          <span class="min-w-0 flex-1 truncate">{t('drive.sidebarAudio')}</span>
-        </ViewSidebar.Item>
-        <ViewSidebar.Item
-          active={isKindActive('file-text')}
-          onClick={() => selectKind('file-text')}
-        >
-          <RowIcon>
-            <TextTIcon class="size-4 shrink-0" aria-hidden="true" />
-          </RowIcon>
-          <span class="truncate">{t('drive.sidebarText')}</span>
-        </ViewSidebar.Item>
-
-        <Show when={isStaff()}>
-          <SidebarDivider />
-
-          <For each={LIBRARY_ROWS}>
-            {(row) => (
-              <ViewSidebar.Item
-                active={assetsSideView() === row.view}
-                onClick={() => openSideView(row.view)}
-              >
-                <RowIcon>
-                  <Dynamic
-                    component={row.icon}
-                    class="size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                </RowIcon>
-                <span class="truncate">{row.label()}</span>
-              </ViewSidebar.Item>
-            )}
-          </For>
-        </Show>
       </ViewSidebar.Nav>
       <Show when={split().shared.length > 0}>
         <CollapsibleSection.Root
@@ -929,6 +842,24 @@ export function DriveRedesignSidebarContent(props: {
         </CollapsibleSection.Root>
       </Show>
     </>
+  );
+
+  // In the window's panel these rows are the drop-down of its Assets row.
+  onMount(() => {
+    if (!inPanel()) return;
+    const own = { openRoot: () => navigateTab('owned') };
+    setAssetsPanel(own);
+    onCleanup(() =>
+      setAssetsPanel((current) => (current === own ? undefined : current))
+    );
+  });
+
+  return (
+    <Show when={inPanel()} fallback={rows()}>
+      <ViewSidebar.Branch open={assetsFoldersOpen()}>
+        {rows()}
+      </ViewSidebar.Branch>
+    </Show>
   );
 }
 
@@ -1024,6 +955,7 @@ export function DriveRedesignSidebar(props: {
 }) {
   const { state } = useDriveView();
   const panel = useSplitPanel();
+  const inPanel = useInNavigationPanel();
   const [content, setContent] = createSignal<HTMLDivElement>();
   const drag = useDragDropContext();
   if (drag) {
@@ -1056,15 +988,20 @@ export function DriveRedesignSidebar(props: {
           <ViewSidebar.Title>{t('drive.driveRoot')}</ViewSidebar.Title>
         </div>
       </ViewSidebar.Header>
-      <ViewSidebar.Primary>
+      {/* The panel shows New in its own slot, which leaves this one empty. */}
+      <ViewSidebar.Primary class={cn(inPanel() && 'pt-0')}>
         <DriveRedesignCreateMenu
           presentation="sidebar"
           onStartInlineFolder={props.onStartInlineFolder}
         />
       </ViewSidebar.Primary>
-      <ViewSidebar.Content ref={setContent}>
-        <SidebarRoutineSuggestions surface="files" />
+      {/* In the panel the rows follow the Assets row at the usual spacing. */}
+      <ViewSidebar.Content
+        ref={setContent}
+        class={cn(inPanel() && 'pt-(--sidebar-row-gap)')}
+      >
         <DriveRedesignSidebarContent />
+        <SidebarRoutineSuggestions surface="files" />
         <DriveSidebarFooter />
       </ViewSidebar.Content>
     </ViewSidebar.Root>

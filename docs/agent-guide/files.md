@@ -147,7 +147,10 @@ with a folder search field — rather than a date-sorted list of every folder.
 Tap a folder name to open its contents; the expand control reveals child
 folders without leaving the overview. Inside a folder, a path under the header
 controls lists Folders and each ancestor; choosing one opens it. A docked sidebar keeps
-the date-sorted folder list beside the tree. By default the sidebar contains `New file or folder`, `My Files`, `Recent`,
+the date-sorted folder list beside the tree. In the window's side panel the Assets row has a drop-down holding Clients, Favorites,
+Media, Projects, Recent, Recordings, and Shared, in that order; the Assets page lists
+the same seven as folders, and Media opens every media kind, Sounds, and the Effects.
+The legacy sidebar contains `New file or folder`, `My Files`, `Recent`,
 `Shared with me`, collapsible Favorites, a collapsible Databases section
 listing every database the viewer owns or has been shared, by name (past ten,
 it scrolls within its own height; hidden when there are none), and a

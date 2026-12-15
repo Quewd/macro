@@ -885,16 +885,13 @@ test('desktop Assets sidebar lists the quewd.com rows, with Clients and Projects
   await expect(nav.getByText('acmeads', { exact: true })).toBeVisible();
   const order = [
     'All',
-    'Recent',
-    'Favorites',
     'Clients',
+    'Favorites',
+    'Media',
     'Projects',
+    'Recent',
     'Recordings',
     'Shared',
-    'Images',
-    'Videos',
-    'Audio',
-    'Text',
   ];
   const tops = await nav.getByRole('button').allInnerTexts();
   const names = tops
@@ -915,8 +912,12 @@ test('desktop Assets sidebar lists the quewd.com rows, with Clients and Projects
   await input.press('Enter');
   await expect(clients.getByText('janedoe', { exact: true })).toBeVisible();
   await expect(projects.getByText('janedoe', { exact: true })).toHaveCount(0);
-  // Quewd's own library rows are staff-only (assets-sidebar-scope e2e).
-  await expect(nav.getByRole('button', { name: 'LUTs' })).toHaveCount(0);
+  // Every media kind opens from the one Media row.
+  for (const name of ['Images', 'Videos', 'Audio', 'Text', 'LUTs', 'Overlays'])
+    await expect(nav.getByRole('button', { name, exact: true })).toHaveCount(0);
+  await nav.getByRole('button', { name: 'Media', exact: true }).click();
+  await expect(page.locator('[data-assets-media-view]')).toBeVisible();
+  await expect(page.getByTestId('drive-category-sounds')).toBeVisible();
 });
 
 test('Media landing lists real Audio and Text albums beside Images and Videos', async ({

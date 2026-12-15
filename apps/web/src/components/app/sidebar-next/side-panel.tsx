@@ -4,11 +4,17 @@ import { useCalendarPreferences } from '@app/features/calendar/utils/preferences
 import { useHasActiveChannelsCall } from '@app/features/channels-view/use-has-active-call';
 import { APP_TOUR } from '@app/features/command/sidebar/tour';
 import { openQThread } from '@app/features/q-assistant/primitives/q-thread';
+import {
+  assetsFoldersOpen,
+  assetsPanel,
+  setAssetsFoldersOpen,
+} from '@app/features/quewd-data/sounds-open';
 import { QaptureRailButton } from '@app/features/screen-recorder/components/qapture-rail-button';
 import { createChatUsage } from '@app/features/usage/chat-usage';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
+import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { enableTimeTracking } from '@core/constant/featureFlags';
 import { useUserId } from '@core/context/user';
@@ -44,6 +50,7 @@ import { FooterActions } from './footer-actions';
 import { ListNav, type ListNavProps } from './list-nav';
 import { NavGlyph } from './nav-glyph';
 import {
+  ASSETS_NAV_ID,
   isNavItemAvailable,
   SIDEBAR_NEXT_NAV_ITEMS,
   type SidebarNextNavItem,
@@ -79,6 +86,34 @@ function ChannelsListNav(props: Omit<ListNavProps, 'activeCall'>) {
 function CalendarListNav(props: Omit<ListNavProps, 'badge'>) {
   const badge = useNextMeetingBadge();
   return <ListNav {...props} badge={badge()?.label} />;
+}
+
+/** Assets, with its folders in a drop-down right under the row. */
+function AssetsListNav(props: ListNavProps) {
+  const layout = useSplitLayout();
+  const open = () => Boolean(assetsPanel()) && assetsFoldersOpen();
+  const toggle = () => {
+    if (assetsPanel()) {
+      setAssetsFoldersOpen(!assetsFoldersOpen());
+      return;
+    }
+    // The folders belong to the Assets page: opening them goes there.
+    setAssetsFoldersOpen(true);
+    navigateToSidebarView({
+      viewId: props.item.id,
+      params: props.item.params,
+      shiftKey: false,
+      openWithSplit: layout.openWithSplit,
+      referredFrom: 'sidebar',
+    });
+  };
+  return (
+    <ListNav
+      {...props}
+      tree={{ open: open(), onToggle: toggle }}
+      onReopen={() => assetsPanel()?.openRoot()}
+    />
+  );
 }
 
 /** Tasks wears the quewd wordmark; Messages' row is Chat. Home stays Home —
@@ -351,7 +386,11 @@ export function SidePanel() {
             <nav
               {...appNavigationAttribute}
               aria-label={t('nav.main')}
-              class="px-(--sidebar-gutter) pt-1 pb-2"
+              class={cn(
+                'px-(--sidebar-gutter) pt-1 pb-2',
+                // Assets' own folders carry straight on from its row.
+                assetsPanel() && assetsFoldersOpen() && 'pb-0'
+              )}
             >
               <ul class="flex flex-col gap-(--sidebar-row-gap)">
                 {/* The open page's own New takes this row's place. */}
@@ -381,6 +420,9 @@ export function SidePanel() {
                             />
                           }
                         >
+                          <Match when={item.id === ASSETS_NAV_ID}>
+                            <AssetsListNav item={item} />
+                          </Match>
                           <Match when={item.id === 'channels'}>
                             <Suspense
                               fallback={
