@@ -1,7 +1,8 @@
 import '@fontsource-variable/inter';
 import '../../../index.css';
+import { ToastRegion } from '@core/component/Toast/ToastRegion';
 import { ok, okAsync } from 'neverthrow';
-import { createSignal, onMount } from 'solid-js';
+import { createSignal, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import { macroDarkTheme } from '../../theme/themes/quewd-dark';
 import { macroLightTheme } from '../../theme/themes/quewd-light';
@@ -15,6 +16,7 @@ declare global {
   interface Window {
     desktop: (event: DesktopEvent) => void;
     openedDisplay: string | undefined;
+    setOrders: (ids: string[]) => void;
   }
 }
 
@@ -103,6 +105,13 @@ function fakeDesktop(): DesktopPrompter {
 
 function Fixture() {
   const query = new URLSearchParams(location.search);
+  const [orders, setOrders] = createSignal(
+    query.has('later') ? ORDERS.slice(1) : ORDERS
+  );
+  window.setOrders = (ids) =>
+    setOrders(
+      ids.flatMap((id) => ORDERS.filter((order) => order.orderId === id))
+    );
   const desktop = query.has('desktop') ? fakeDesktop() : undefined;
   onMount(() => {
     const dark = query.has('dark');
@@ -117,9 +126,12 @@ function Fixture() {
     <div class="h-dvh bg-panel text-ink">
       <TeleprompterView
         userId="fixture-user"
-        orders={query.has('empty') ? [] : ORDERS}
+        orders={query.has('empty') ? [] : orders()}
         desktop={desktop}
       />
+      <Show when={query.has('toasts')}>
+        <ToastRegion />
+      </Show>
     </div>
   );
 }

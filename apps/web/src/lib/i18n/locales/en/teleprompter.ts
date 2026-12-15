@@ -27,6 +27,8 @@ export default {
   orderWithoutScript:
     'This order has no script. Paste one with Edit script when the client sends it.',
   emptyScript: 'Nothing to read yet. Paste a script with Edit script.',
+  notSaved:
+    'This device is out of space, so script changes are gone when you close Quewd.',
   delete: 'Delete script',
   deleteTitle: 'Delete this script?',
   deleteBody: 'It is only saved on this device and can’t be brought back.',

@@ -1,4 +1,5 @@
 import { isTauri } from '@core/util/platform';
+import { throwOnErr } from '@core/util/result';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { type Result, ResultAsync } from 'neverthrow';
@@ -49,22 +50,23 @@ const call = <T>(
     (error) => (error instanceof Error ? error.message : String(error))
   );
 
-async function readDisplays(): Promise<PromptDisplay[] | null> {
-  if (!isTauri()) return null;
-  const displays = await call(
-    'quewd_teleprompter_displays',
-    {},
-    z.array(Display)
+// A desktop app from before the teleprompter doesn't know the command.
+const readDisplays = () =>
+  throwOnErr(() =>
+    call('quewd_teleprompter_displays', {}, z.array(Display)).mapErr(
+      (message) => [{ code: 'UNKNOWN_ERROR' as const, message }]
+    )
   );
-  // A desktop app from before the teleprompter doesn't know the command.
-  return displays.unwrapOr(null);
-}
 
-/** The displays to choose from; null where only a normal window can open. */
+/**
+ * The displays to choose from; none where only a normal window can open. One
+ * failed read keeps the list that was there.
+ */
 export const displaysQueryOptions = () => ({
   queryKey: teleprompterKeys.displays.queryKey,
   queryFn: readDisplays,
   throwOnError: false,
+  retry: false,
   // A prompter plugged in while the page is open shows up by itself.
   refetchInterval: 3000,
   enabled: isTauri(),
@@ -92,11 +94,11 @@ async function watchDesktop(
     String
   );
   return listening.asyncAndThen((unlisten) =>
-    call('quewd_teleprompter_pedal_watch', {}, Nothing)
-      .map(() => () => {
+    call('quewd_teleprompter_pedal_watch', {}, z.number())
+      .map((watchId) => () => {
         unlisten();
         // Nobody waits for it: the app also lets go when the page reloads.
-        call('quewd_teleprompter_pedal_release', {}, Nothing).orTee(
+        call('quewd_teleprompter_pedal_release', { watchId }, Nothing).orTee(
           console.warn
         );
       })

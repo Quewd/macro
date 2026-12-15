@@ -4,7 +4,14 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import { Button, confirmDialog, TextField } from '@ui';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  onMount,
+  Show,
+} from 'solid-js';
 import { ChapterList } from '../components/chapter-list';
 import {
   PedalSettings,
@@ -14,7 +21,7 @@ import {
 import { PrompterStage } from '../components/prompter-stage';
 import { orderDay, ScriptList } from '../components/script-list';
 import { Transport } from '../components/transport';
-import { pedalAction } from '../core/controls';
+import { type Action, pedalAction } from '../core/controls';
 import { pickDisplay } from '../core/displays';
 import { countWords, hasScript, scriptTitle } from '../core/script';
 import {
@@ -40,7 +47,9 @@ export function TeleprompterView(props: {
   desktop?: DesktopPrompter;
 }) {
   let page: HTMLDivElement | undefined;
-  const saved = createSavedTeleprompter(props.userId);
+  const saved = createSavedTeleprompter(props.userId, () =>
+    toast.failure(t('teleprompter.notSaved'))
+  );
   const [selectedId, setSelectedId] = createSignal<string>();
   const [editing, setEditing] = createSignal(false);
   const [displayId, setDisplayId] = createSignal<string>();
@@ -51,11 +60,29 @@ export function TeleprompterView(props: {
       saved.setSettings((current) => ({ ...current, ...patch })),
   });
 
-  const lists = createMemo(() => listScripts(props.orders, saved.drafts()));
+  // The order on the prompter stays, also when it leaves the list.
+  const [loaded, setLoaded] = createSignal<OrderScript>();
+  const lists = createMemo(() => {
+    const kept = loaded();
+    const gone =
+      kept && !props.orders.some((order) => order.orderId === kept.orderId);
+    return listScripts(
+      gone ? [...props.orders, kept] : props.orders,
+      saved.drafts()
+    );
+  });
   const selected = createMemo<ScriptItem | undefined>(() => {
     const { orders, own } = lists();
     const all = [...orders, ...own];
     return all.find((item) => item.id === selectedId()) ?? all[0];
+  });
+  // Holds on to the first script too: a sooner order that arrives later must
+  // not take its place.
+  createEffect(() => {
+    const item = selected();
+    if (!item) return;
+    setSelectedId(item.id);
+    setLoaded(item.kind === 'order' ? item.order : undefined);
   });
   // A script never changes under someone reading it: what the server sends
   // while it plays is shown once it stops.
@@ -63,6 +90,11 @@ export function TeleprompterView(props: {
     if (prompter.playback().playing) return;
     prompter.load(selected()?.id, selected()?.text ?? '');
   });
+
+  // The text on the prompter is the one from before the edit.
+  const act = (action: Action) => {
+    if (!editing()) prompter.act(action);
+  };
 
   const link = createScreenLink({
     state: () => {
@@ -76,17 +108,34 @@ export function TeleprompterView(props: {
         playback: prompter.playback(),
       };
     },
-    onAction: prompter.act,
+    onAction: act,
     onLeave: prompter.pause,
+    closedByApp: props.desktop !== undefined,
     onExit: () => fireAndForget(closeScreen(), 'teleprompter-screen'),
   });
 
-  createPrompterKeys(() => page, prompter.act);
+  createPrompterKeys(
+    () => page,
+    act,
+    () => {
+      if (!link.open()) return false;
+      fireAndForget(closeScreen(), 'teleprompter-screen');
+      return true;
+    }
+  );
+  // Takes the keyboard from the button that opened this page, for pedals that
+  // type keys.
+  onMount(() => page?.focus({ preventScroll: true }));
+  onCleanup(() => {
+    if (link.open() && props.desktop)
+      fireAndForget(props.desktop.close(), 'teleprompter-screen');
+  });
+
   const pedalStatus = props.desktop
     ? createDesktopEvents(props.desktop, {
         press: (key) => {
           const action = pedalAction(saved.settings().pedal, key);
-          if (action) prompter.act(action);
+          if (action) act(action);
         },
         screenClosed: link.closed,
       })
@@ -111,8 +160,7 @@ export function TeleprompterView(props: {
     if (opened.isErr()) toast.failure(t('teleprompter.screenFailed'));
   };
   const closeScreen = async () => {
-    link.close();
-    if (!props.desktop) return;
+    if (!props.desktop) return link.close();
     const closed = await props.desktop.close();
     if (closed.isErr()) toast.failure(t('teleprompter.screenFailed'));
   };
@@ -160,7 +208,8 @@ export function TeleprompterView(props: {
   return (
     <div
       ref={page}
-      class="@container size-full overflow-y-auto bg-panel touch:pt-(--mobile-content-inset-top) touch:pb-(--mobile-content-inset-bottom)"
+      tabIndex={-1}
+      class="@container outline-none size-full overflow-y-auto bg-panel touch:pt-(--mobile-content-inset-top) touch:pb-(--mobile-content-inset-bottom)"
       data-testid="teleprompter"
     >
       <div class="mx-auto flex max-w-[1500px] flex-col gap-6 p-4 @4xl:grid @4xl:grid-cols-[17rem_minmax(0,1fr)] @4xl:p-6">

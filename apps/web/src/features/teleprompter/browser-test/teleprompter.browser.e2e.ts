@@ -200,15 +200,51 @@ test('drives the prompter window in step with the page', async ({ page }) => {
   await expect(page.getByTestId('open-screen')).toBeVisible();
 });
 
-test('stops the prompter when the page goes away', async ({ page }) => {
+test('closes the prompter window when the page goes away', async ({ page }) => {
   await page.goto('/');
   await noCountdown(page);
   const screen = await openScreen(page);
   await page.keyboard.press('Space');
   await expect.poll(() => drawn(screen)).toBeGreaterThan(0);
+  const closing = screen.waitForEvent('close');
   await page.goto('about:blank');
-  const stopped = await settled(screen);
-  expect(stopped).toBeGreaterThan(0);
+  await closing;
+});
+
+test('keeps the script being read when the orders change', async ({ page }) => {
+  await page.goto('/?later');
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Sample Client B');
+  // A sooner order arrives, then the one being read leaves the list.
+  await page.evaluate(() => window.setOrders(['order-1', 'order-2']));
+  await expect(page.getByTestId('script-row')).toHaveCount(2);
+  await expect(title).toHaveText('Sample Client B');
+  await page.evaluate(() => window.setOrders(['order-1', 'order-3']));
+  await expect(page.getByTestId('script-row')).toHaveCount(3);
+  await expect(title).toHaveText('Sample Client B');
+});
+
+test('the pedal does nothing while the script is edited', async ({ page }) => {
+  await page.goto('/?desktop');
+  await noCountdown(page);
+  await page.getByTestId('edit-script').click();
+  await page.evaluate(() => window.desktop({ type: 'press', key: 1 }));
+  await expect(page.getByTestId('prompter-toggle')).toHaveText('Play');
+});
+
+test('says so when a script cannot be saved', async ({ page }) => {
+  await page.goto('/?toasts');
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error('full');
+    };
+  });
+  await page.getByTestId('edit-script').click();
+  await page.getByTestId('script-text').fill('Typed on a full disk.');
+  await expect(page.getByTestId('script-text')).toHaveValue(
+    'Typed on a full disk.'
+  );
+  await expect(page.getByText('This device is out of space')).toBeVisible();
 });
 
 test('picks the prompter display and follows the pedal', async ({ page }) => {
@@ -286,6 +322,15 @@ test('Escape on the window closes it', async ({ page }) => {
   const screen = await openScreen(page);
   const closing = screen.waitForEvent('close');
   await screen.keyboard.press('Escape');
+  await closing;
+  await expect(page.getByTestId('open-screen')).toBeVisible();
+});
+
+test('Escape on the page closes the window', async ({ page }) => {
+  await page.goto('/');
+  const screen = await openScreen(page);
+  const closing = screen.waitForEvent('close');
+  await page.keyboard.press('Escape');
   await closing;
   await expect(page.getByTestId('open-screen')).toBeVisible();
 });

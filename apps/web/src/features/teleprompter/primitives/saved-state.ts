@@ -11,8 +11,19 @@ import {
 const SETTINGS = createUserScopedStorage('quewd:teleprompter-settings');
 const DRAFTS = createUserScopedStorage('quewd:teleprompter-drafts');
 
-/** The prompter's settings and the typed scripts, kept on this device. */
-export function createSavedTeleprompter(userId: string) {
+/**
+ * The prompter's settings and the typed scripts, kept on this device.
+ * `onUnsaved` runs when a script starts failing to save.
+ */
+export function createSavedTeleprompter(userId: string, onUnsaved: () => void) {
+  let unsaved = false;
+  const writeDrafts = (value: string) => {
+    DRAFTS.write(userId, value);
+    // A full or blocked storage fails silently, so look.
+    const failed = DRAFTS.read(userId) !== value;
+    if (failed && !unsaved) onUnsaved();
+    unsaved = failed;
+  };
   const [settings, setSettings] = makePersistedState(
     createSignal(DEFAULT_SETTINGS),
     {
@@ -25,7 +36,7 @@ export function createSavedTeleprompter(userId: string) {
   const [drafts, setDrafts] = makePersistedState(createSignal(NO_DRAFTS), {
     storages: {
       restore: () => parseDrafts(DRAFTS.read(userId)),
-      write: (value) => DRAFTS.write(userId, JSON.stringify(value)),
+      write: (value) => writeDrafts(JSON.stringify(value)),
     },
   });
   return { settings, setSettings, drafts, setDrafts };

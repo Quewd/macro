@@ -16,6 +16,8 @@ export function createScreenLink(options: {
   onExit: () => void;
   /** Runs before the last state is sent. */
   onLeave: () => void;
+  /** The desktop app closes the window itself. */
+  closedByApp: boolean;
 }) {
   const channel = new BroadcastChannel(CHANNEL);
   const send = (message: SyncMessage) => channel.postMessage(message);
@@ -36,11 +38,13 @@ export function createScreenLink(options: {
     const state = options.state();
     if (open()) send({ type: 'state', state });
   });
-  // Nothing can stop the window's text once this page is gone, whether it is
-  // closed, reloaded or navigated away from.
+  // The window closes with this page, whether that is closed, reloaded or
+  // navigated away from: nothing else could stop its text or take a client's
+  // script off the display. Where closing fails, it at least stops.
   const leave = () => {
     options.onLeave();
     if (open()) send({ type: 'state', state: options.state() });
+    if (!options.closedByApp) send({ type: 'close' });
   };
   makeEventListener(window, 'pagehide', leave);
   onCleanup(() => {

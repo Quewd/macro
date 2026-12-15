@@ -17,10 +17,9 @@ import { TeleprompterView } from './teleprompter-view';
 export function TeleprompterPage() {
   useSplitDisplayName(() => t('teleprompter.title'));
   const userId = useUserId();
-  const orders = useOrderScripts();
+  const orders = useOrderScripts({ live: true });
   const displays = useQuery(displaysQueryOptions);
-  const displayList = () =>
-    displays.isPending ? undefined : (displays.data ?? undefined);
+  const displayList = () => (displays.isPending ? undefined : displays.data);
   // Keeps one bridge while the list of displays changes.
   const isDesktop = createMemo(() => displayList() !== undefined);
   const desktop = createMemo(() =>

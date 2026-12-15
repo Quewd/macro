@@ -22,7 +22,9 @@ function keepsKey(target: Element, key: string, tabbed: boolean): boolean {
  */
 export function createPrompterKeys(
   page: Accessor<HTMLElement | undefined>,
-  act: (action: Action) => void
+  act: (action: Action) => void,
+  /** Escape; answers whether there was anything to leave. */
+  leave: () => boolean
 ) {
   // Whether the focus got where it is with Tab. `:focus-visible` can't tell:
   // it also matches a slider that moved the focus to itself after a click.
@@ -41,10 +43,10 @@ export function createPrompterKeys(
       if (target !== document.body && keepsKey(target, event.key, tabbed))
         return;
       const action = keyAction(event);
-      if (!action) return;
+      if (!action && !(event.key === 'Escape' && leave())) return;
       event.preventDefault();
       event.stopPropagation();
-      act(action);
+      if (action) act(action);
     },
     { capture: true }
   );

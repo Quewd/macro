@@ -1138,6 +1138,10 @@ async fn run_server() -> anyhow::Result<()> {
         ),
     ));
 
+    if config.sfx_library_owner_id.value().is_none() {
+        tracing::warn!("SFX_LIBRARY_OWNER_ID is unset; the teleprompter is off for everyone");
+    }
+
     let server_result = api::setup_and_serve(
         ApiContext {
             teleprompter: crate::service::teleprompter::Teleprompter::new(

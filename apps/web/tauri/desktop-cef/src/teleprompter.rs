@@ -8,11 +8,11 @@
 use std::{
     sync::{
         Arc, Mutex, PoisonError,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU32, Ordering},
         mpsc,
     },
     thread::JoinHandle,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use app_lib::{AppRuntime, window_state::TELEPROMPTER_SCREEN as SCREEN};
@@ -21,8 +21,8 @@ use objc2_app_kit::{NSMainMenuWindowLevel, NSScreen, NSWindow};
 use serde::Serialize;
 use stream_deck_pedal::{Elgato, Event, Status, follow};
 use tauri::{
-    AppHandle, Emitter, EventTarget, Manager, Url, Webview, WebviewUrl, WebviewWindowBuilder,
-    Window, WindowEvent, webview::PageLoadEvent,
+    AppHandle, Emitter, EventTarget, LogicalPosition, LogicalSize, Manager, Url, Webview,
+    WebviewUrl, WebviewWindowBuilder, Window, WindowEvent, webview::PageLoadEvent,
 };
 
 /// The only webview that may use these commands.
@@ -164,14 +164,18 @@ fn read_displays(main: MainThreadMarker, app: &AppHandle<AppRuntime>) -> Vec<Dis
     displays_from(frames, current)
 }
 
-/// The display the prompter window was opened on, and the pedal's watcher.
+/// The display the prompter window is on, and the pedal's watcher.
 #[derive(Default)]
 pub struct Teleprompter {
+    /// Held while the window opens, moves or closes, so one finishes before
+    /// the next starts.
     display: Mutex<Option<String>>,
     watch: Mutex<Option<Watch>>,
+    watches: AtomicU32,
 }
 
 struct Watch {
+    id: u32,
     stop: Arc<AtomicBool>,
     thread: JoinHandle<()>,
 }
@@ -180,29 +184,61 @@ fn locked<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Closes the prompter window and waits until it is gone, so that the next one
+/// can have its label. Not for the main thread, which does the closing.
 fn close_screen(app: &AppHandle<AppRuntime>) -> CommandResult {
-    *locked(&app.state::<Teleprompter>().display) = None;
-    match app.get_webview_window(SCREEN) {
-        Some(window) => window.destroy().map_err(|error| error.to_string()),
-        None => Ok(()),
+    let state = app.state::<Teleprompter>();
+    let _changing = locked(&state.display);
+    if let Some(window) = app.get_window(SCREEN) {
+        window.destroy().map_err(|error| error.to_string())?;
+    }
+    let started = Instant::now();
+    while app.get_window(SCREEN).is_some() {
+        if started.elapsed() > Duration::from_secs(3) {
+            return Err("the prompter window did not close".into());
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    Ok(())
+}
+
+/// Closes the prompter window once its display is unplugged: macOS moves it
+/// onto another one, where it would cover the app. Ends with the window.
+fn follow_display(app: &AppHandle<AppRuntime>) {
+    let state = app.state::<Teleprompter>();
+    loop {
+        std::thread::sleep(Duration::from_secs(1));
+        let used = {
+            let mut display = locked(&state.display);
+            if app.get_window(SCREEN).is_none() {
+                *display = None;
+            }
+            match &*display {
+                Some(id) => id.clone(),
+                None => return,
+            }
+        };
+        let Ok(displays) = on_main(app, read_displays) else {
+            continue;
+        };
+        if displays.iter().all(|display| display.id != used)
+            // Not when it was moved to another display meanwhile.
+            && locked(&state.display).as_ref() == Some(&used)
+            && let Err(error) = close_screen(app)
+        {
+            tracing::warn!(%error, "the prompter window stayed open without its display");
+        }
     }
 }
 
-/// The displays to choose from. Also closes the prompter window when its
-/// display was unplugged: macOS moves it onto another one, where it would
-/// cover the app.
+/// The displays to choose from.
 #[tauri::command]
 pub async fn quewd_teleprompter_displays(
     app: AppHandle<AppRuntime>,
     caller: Webview<AppRuntime>,
 ) -> CommandResult<Vec<Display>> {
     require_app(&caller)?;
-    let displays = on_main(&app, read_displays)?;
-    let used = locked(&app.state::<Teleprompter>().display).clone();
-    if used.is_some_and(|id| displays.iter().all(|display| display.id != id)) {
-        close_screen(&app)?;
-    }
-    Ok(displays)
+    on_main(&app, read_displays)
 }
 
 /// The prompter page next to the app's own page, whichever server it is on.
@@ -228,7 +264,18 @@ pub async fn quewd_teleprompter_open(
         .into_iter()
         .find(|display| display.id == display_id)
         .ok_or("that display is not connected")?;
-    close_screen(&app)?;
+    let state = app.state::<Teleprompter>();
+    let mut used = locked(&state.display);
+    let position = LogicalPosition::new(display.x, display.y);
+    let size = LogicalSize::new(display.width, display.height);
+    if let Some(window) = app.get_window(SCREEN) {
+        window
+            .set_position(position)
+            .and_then(|()| window.set_size(size))
+            .map_err(|error| error.to_string())?;
+        *used = Some(display.id);
+        return Ok(());
+    }
 
     let page = screen_url(&caller.url().map_err(|error| error.to_string())?)?;
     let url = if matches!(page.scheme(), "http" | "https") {
@@ -238,14 +285,15 @@ pub async fn quewd_teleprompter_open(
     };
     let window = WebviewWindowBuilder::new(&app, SCREEN, url)
         .title("Teleprompter")
-        .position(display.x, display.y)
-        .inner_size(display.width, display.height)
+        .position(position.x, position.y)
+        .inner_size(size.width, size.height)
         .decorations(false)
         .shadow(false)
         .resizable(false)
         .skip_taskbar(true)
-        // The keyboard stays with the page that runs the prompter.
-        .focused(false)
+        // The keyboard stays with the page that runs the prompter, unless the
+        // window covers it: then Escape must reach the window.
+        .focused(display.current)
         .background_color(tauri::window::Color(0, 0, 0, 255))
         .build()
         .map_err(|error| error.to_string())?;
@@ -255,7 +303,12 @@ pub async fn quewd_teleprompter_open(
             report(&closed, ScreenEvent::ScreenClosed);
         }
     });
-    *locked(&app.state::<Teleprompter>().display) = Some(display.id);
+    // A thread that followed the window before this one is still there.
+    if used.replace(display.id).is_none() {
+        let followed = app.clone();
+        std::thread::spawn(move || follow_display(&followed));
+    }
+    drop(used);
     // Not a macOS full screen: that would black out the other displays when
     // they share one space. The window covers the menu bar instead.
     on_main(&app, |_, app| {
@@ -275,13 +328,13 @@ pub async fn quewd_teleprompter_close(
     close_screen(&app)
 }
 
-/// Reads the pedal until it is released, taking over from a watch that a
-/// reloaded page left behind.
+/// Reads the pedal until the returned watch is released, taking over from the
+/// watch before it.
 #[tauri::command]
 pub async fn quewd_teleprompter_pedal_watch(
     app: AppHandle<AppRuntime>,
     caller: Webview<AppRuntime>,
-) -> CommandResult {
+) -> CommandResult<u32> {
     require_app(&caller)?;
     let state = app.state::<Teleprompter>();
     let mut watch = locked(&state.watch);
@@ -309,13 +362,17 @@ pub async fn quewd_teleprompter_pedal_watch(
             );
         })
         .map_err(|error| error.to_string())?;
-    *watch = Some(Watch { stop, thread });
-    Ok(())
+    let id = state.watches.fetch_add(1, Ordering::Relaxed);
+    *watch = Some(Watch { id, stop, thread });
+    Ok(id)
 }
 
-/// Lets other apps have the pedal again.
-fn release_pedal(app: &AppHandle<AppRuntime>) {
-    if let Some(watch) = &*locked(&app.state::<Teleprompter>().watch) {
+/// Lets other apps have the pedal again. With a `watch_id`, only if that watch
+/// still has it: a page that closes late must not stop the next page's pedal.
+fn release_pedal(app: &AppHandle<AppRuntime>, watch_id: Option<u32>) {
+    if let Some(watch) = &*locked(&app.state::<Teleprompter>().watch)
+        && watch_id.is_none_or(|id| id == watch.id)
+    {
         watch.stop.store(true, Ordering::Relaxed);
     }
 }
@@ -324,14 +381,15 @@ fn release_pedal(app: &AppHandle<AppRuntime>) {
 pub async fn quewd_teleprompter_pedal_release(
     app: AppHandle<AppRuntime>,
     caller: Webview<AppRuntime>,
+    watch_id: u32,
 ) -> CommandResult {
     require_app(&caller)?;
-    release_pedal(&app);
+    release_pedal(&app, Some(watch_id));
     Ok(())
 }
 
-/// Lets go of the pedal when the app's page reloads: the page that watched it
-/// is gone and could not say so.
+/// Lets go of the pedal and closes the window when the app's page reloads: the
+/// page that used them is gone and could not say so.
 pub fn plugin() -> tauri::plugin::TauriPlugin<AppRuntime> {
     tauri::plugin::Builder::new("quewd-teleprompter")
         .setup(|app, _| {
@@ -340,7 +398,14 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<AppRuntime> {
         })
         .on_page_load(|webview, payload| {
             if webview.label() == MAIN && payload.event() == PageLoadEvent::Started {
-                release_pedal(webview.app_handle());
+                let app = webview.app_handle().clone();
+                release_pedal(&app, None);
+                // Off the main thread, which this callback is on.
+                tauri::async_runtime::spawn_blocking(move || {
+                    if let Err(error) = close_screen(&app) {
+                        tracing::warn!(%error, "the prompter window outlived its page");
+                    }
+                });
             }
         })
         .build()

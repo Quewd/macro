@@ -23,14 +23,20 @@ const scriptsQueryOptions = (userId: string | undefined) => ({
     failures < 2 && !isRefused(error),
 });
 
+/** How often an open teleprompter looks for new orders. */
+const LIVE = { refetchOnMount: 'always', refetchInterval: 60_000 } as const;
+
 /**
  * The scripts of the orders to film. The server answers only the
  * teleprompter's owner and refuses everyone else, so its answer is also what
- * shows or hides the teleprompter.
+ * shows or hides the teleprompter. `live` keeps the list up to date.
  */
-export function useOrderScripts() {
+export function useOrderScripts(options: { live?: boolean } = {}) {
   const userId = useUserId();
-  const query = useQuery(() => scriptsQueryOptions(userId()));
+  const query = useQuery(() => ({
+    ...scriptsQueryOptions(userId()),
+    ...(options.live ? LIVE : {}),
+  }));
   return {
     scripts: () => (query.isPending ? undefined : query.data),
     loading: () => query.isPending,
