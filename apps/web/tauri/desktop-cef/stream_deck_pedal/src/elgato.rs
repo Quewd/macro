@@ -35,8 +35,13 @@ impl Pedals for Elgato {
             .find(|(kind, _)| *kind == Kind::Pedal)
             .ok_or(Status::Missing)?;
         let device = StreamDeck::connect(usb, kind, &serial).map_err(|error| refusal(&error))?;
+        #[expect(
+            clippy::arc_with_non_send_sync,
+            reason = "`get_reader` takes an `Arc`; the pedal stays on one thread"
+        )]
+        let device = Arc::new(device);
         Ok(ElgatoPedal {
-            reader: Arc::new(device).get_reader(),
+            reader: device.get_reader(),
         })
     }
 }
