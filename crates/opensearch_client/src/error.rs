@@ -62,6 +62,8 @@ pub enum OpensearchOperation {
     DeleteCallRecordById,
     DeleteCallRecordsByChannelId,
     DeleteAgentSession,
+    BulkUpsertMediaSegments,
+    SearchMedia,
 }
 
 /// Why a request produced no response.

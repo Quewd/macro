@@ -14,7 +14,6 @@ use axum::{
     extract::{self, State},
     response::Json,
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use models_search::unified::{
     UnifiedSearchRequest, UnifiedSearchResponse, UnifiedSearchResponseItem,
@@ -22,7 +21,11 @@ use models_search::unified::{
 use opensearch_client::search::unified::{
     SplitUnifiedSearchResponse, SplitUnifiedSearchResponseValues,
 };
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use std::cmp::Ordering;
+
+/// Documents with matching images or video moments a search adds to its first page.
+const MEDIA_RESULTS_IN_SEARCH: usize = 10;
 
 /// Perform a search through all items
 #[utoipa::path(
@@ -63,6 +66,28 @@ pub async fn handler(
         }
         models_search::SearchOn::Content => None,
     };
+
+    // What a picture shows is searched beside the words only on a first page of
+    // plain words that no document filter narrows.
+    let media_query = {
+        use non_empty::IsEmpty as _;
+        (query_params.cursor.is_none()
+            && !matches!(req.search_on, models_search::SearchOn::Name)
+            && req.filters.is_empty()
+            && super::media::enabled()
+            && crate::domain::media_search::present::is_plain_words(&req.query))
+        .then(|| req.query.trim().to_string())
+    };
+
+    // Runs beside the text search, so the encoder's time is not added to it.
+    let media_task = media_query.map(|query| {
+        let ctx = ctx.clone();
+        let user_id = user_context.user_id.clone();
+        let caller = super::caller::search_caller(user);
+        tokio::spawn(async move {
+            super::media::media_items(&ctx, caller, &user_id, &query, MEDIA_RESULTS_IN_SEARCH).await
+        })
+    });
 
     let include_crm = req.include_crm;
     let UnifiedSearchPage {
@@ -170,6 +195,21 @@ pub async fn handler(
         results.extend(enriched_calendar_event_results);
 
         sort_unified_search_results(results)
+    };
+
+    let results = match media_task {
+        Some(task) => {
+            // A failed or slow media search only means no media results.
+            let media = crate::domain::media_search::guard::ready_within(
+                task,
+                crate::domain::media_search::guard::GRACE,
+            )
+            .await;
+            let mut results = results;
+            crate::domain::media_search::present::merge_media_into_results(&mut results, media);
+            results
+        }
+        None => results,
     };
 
     Ok(Json(UnifiedSearchResponse {

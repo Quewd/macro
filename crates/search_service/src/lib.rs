@@ -1,6 +1,7 @@
 //! Search Service Library - exposes API routes for integration into other services
 
 pub mod api;
+pub mod media_import;
 mod domain;
 mod outbound;
 
@@ -14,3 +15,5 @@ pub use domain::search_lanes::{LanePolicy, SearchLanes};
 pub use domain::term_matching::TermMatchingRollout;
 pub use outbound::people_names::ContactsPeopleNames;
 pub use outbound::term_matching::{FlaggedTermMatching, LocalTermMatching};
+pub use domain::media_search;
+pub use outbound::media_search as media_search_adapters;

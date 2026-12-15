@@ -23,6 +23,14 @@ pub struct DocumentSearchResult {
     /// The score of the result
     #[serde(skip_serializing_if = "Option::is_none")]
     pub score: Option<f64>,
+    /// Where the match is in an image or video, when it came from what the
+    /// picture shows rather than from text: the start of the matching
+    /// segment, in milliseconds from the start of the video. `0` for an image.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub media_start_ms: Option<u64>,
+    /// The end of the matching segment, in milliseconds. `0` for an image.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub media_end_ms: Option<u64>,
 }
 
 /// A single response item, part of the DocumentSearchResponse object

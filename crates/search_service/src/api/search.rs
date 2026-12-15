@@ -11,6 +11,7 @@ pub(in crate::api) mod chat;
 pub(in crate::api) mod crm_company;
 pub(in crate::api) mod document;
 pub(in crate::api) mod email;
+pub mod media;
 pub(in crate::api::search) mod email_operators;
 pub(in crate::api::search) mod enrich;
 pub(in crate::api) mod project;
@@ -26,6 +27,7 @@ pub fn router() -> Router<SearchHandlerState> {
         .route("/", post(unified::handler))
         .nest("/simple", simple::router())
         .nest("/channel", channel::router())
+        .nest("/media", media::router())
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Debug)]
