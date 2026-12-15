@@ -16,6 +16,7 @@ pub mod chat;
 pub mod chat_message_repair;
 pub mod document;
 pub mod email;
+pub mod media;
 pub mod project;
 
 mod retry;
