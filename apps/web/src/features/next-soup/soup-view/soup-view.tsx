@@ -135,6 +135,8 @@ import type { CacheSnapshot } from 'virtua/unstable_core';
 import { makeMarkNotDoneAction } from '../actions/make-mark-not-done-action';
 import { SOUP_TOUR } from '../tour';
 import { createFirstRowFocus } from './first-row-focus';
+import { MediaSearchStrip } from './media-search/media-search-strip';
+import { useMediaSearchFiles } from './media-search/use-media-search-files';
 import { SearchAskAiButton } from './search-ask-ai-button';
 import { SearchFurther } from './search-further';
 import { SearchMoreChats } from './search-more-chats';
@@ -757,6 +759,12 @@ const SoupViewListContent = (props: SoupViewListProps) => {
     return isListViewID(id) ? id : undefined;
   });
   // Where Search says the next results are loading: above the rows it keeps.
+  // Imported photos and videos matching the typed words, loaded apart from
+  // the text results, which never wait for them.
+  const mediaSearchFiles = useMediaSearchFiles(
+    searchText,
+    () => currentView() === 'search'
+  );
   const searchingAtTop = () => currentView() === 'search' && !isTouchDevice();
   // Keyboard focus moves to the best match the chats fold under, where the
   // row that lists them again sits.
@@ -1398,6 +1406,7 @@ const SoupViewListContent = (props: SoupViewListProps) => {
       >
         <SoupViewFileDropzone projectId={props.uploadProjectId}>
           <div class="@container/u-list size-full unified-list-root flex flex-col relative no-select-children">
+            <MediaSearchStrip files={mediaSearchFiles} />
             <Show
               when={
                 isTouchDevice() && source.isPlaceholderData() && !source.error()

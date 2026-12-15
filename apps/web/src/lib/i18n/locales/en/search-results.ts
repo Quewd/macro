@@ -4,6 +4,8 @@ export default {
   bestMatches: 'Best Matches',
   moreResults: 'More Results',
   searching: 'Searching...',
+  // Heading of the strip of imported photos and videos whose picture matches the words.
+  inYourFiles: 'In your photos and videos',
   loadingMore: 'Loading more...',
   clearSearch: 'Clear search',
   goToResults: 'Go to results',
