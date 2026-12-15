@@ -26,10 +26,7 @@ import { useDriveDisplayItems } from '../shared/use-drive-display-items';
 import { DriveRedesignGrid } from './drive-redesign-grid';
 import { DriveRedesignHeader } from './drive-redesign-header';
 import { DriveRedesignList } from './drive-redesign-list';
-import {
-  DriveRedesignMedia,
-  DriveRedesignTypeAlbum,
-} from './drive-redesign-media';
+import { DriveRedesignMedia, TypeAlbumFrame } from './drive-redesign-media';
 import { DriveRedesignSideEmpty } from './drive-redesign-side-empty';
 import { DriveRedesignSidebar } from './drive-redesign-sidebar';
 import { DriveRedesignStarred } from './drive-redesign-starred';
@@ -54,7 +51,8 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
   );
 
   const location = () => state.value().location;
-  const typeAlbum = () => driveTypeAlbum(state.value());
+  const frameAlbum = () =>
+    assetsSideView() ? undefined : driveTypeAlbum(state.value());
   const emptySideView = () => {
     const view = assetsSideView();
     return view &&
@@ -123,50 +121,47 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                 disabled={isTrash() || isStarred()}
                                 onStartInlineFolder={startInlineFolder}
                               >
-                                <Switch>
-                                  <Match when={soundsOpen()}>
-                                    <QuewdSounds />
-                                  </Match>
-                                  <Match when={mediaOpen()}>
-                                    <DriveRedesignMedia />
-                                  </Match>
-                                  <Match when={quewdFolderOpen()}>
-                                    <QuewdFolderView />
-                                  </Match>
-                                  <Match when={typeAlbum()}>
-                                    {(album) => (
-                                      <DriveRedesignTypeAlbum album={album()} />
-                                    )}
-                                  </Match>
-                                  <Match when={emptySideView()}>
-                                    {(view) => (
-                                      <DriveRedesignSideEmpty view={view()} />
-                                    )}
-                                  </Match>
-                                  <Match when={isTrash()}>
-                                    <DriveRedesignTrash />
-                                  </Match>
-                                  <Match when={isStarred()}>
-                                    <DriveRedesignStarred />
-                                  </Match>
-                                  <Match when={display.showRootCategories()}>
-                                    <DriveCategoryCards
-                                      cards={categoryCards()}
-                                    />
-                                  </Match>
-                                  <Match
-                                    when={preferences.viewMode() === 'grid'}
-                                  >
-                                    <DriveRedesignGrid
-                                      onStartInlineFolder={startInlineFolder}
-                                    />
-                                  </Match>
-                                  <Match when={true}>
-                                    <DriveRedesignList
-                                      onStartInlineFolder={startInlineFolder}
-                                    />
-                                  </Match>
-                                </Switch>
+                                <TypeAlbumFrame album={frameAlbum()}>
+                                  <Switch>
+                                    <Match when={soundsOpen()}>
+                                      <QuewdSounds />
+                                    </Match>
+                                    <Match when={mediaOpen()}>
+                                      <DriveRedesignMedia />
+                                    </Match>
+                                    <Match when={quewdFolderOpen()}>
+                                      <QuewdFolderView />
+                                    </Match>
+                                    <Match when={emptySideView()}>
+                                      {(view) => (
+                                        <DriveRedesignSideEmpty view={view()} />
+                                      )}
+                                    </Match>
+                                    <Match when={isTrash()}>
+                                      <DriveRedesignTrash />
+                                    </Match>
+                                    <Match when={isStarred()}>
+                                      <DriveRedesignStarred />
+                                    </Match>
+                                    <Match when={display.showRootCategories()}>
+                                      <DriveCategoryCards
+                                        cards={categoryCards()}
+                                      />
+                                    </Match>
+                                    <Match
+                                      when={preferences.viewMode() === 'grid'}
+                                    >
+                                      <DriveRedesignGrid
+                                        onStartInlineFolder={startInlineFolder}
+                                      />
+                                    </Match>
+                                    <Match when={true}>
+                                      <DriveRedesignList
+                                        onStartInlineFolder={startInlineFolder}
+                                      />
+                                    </Match>
+                                  </Switch>
+                                </TypeAlbumFrame>
                               </DriveCreateContextMenu>
                             </DriveFileDropzone>
                           </FolderDropZone>

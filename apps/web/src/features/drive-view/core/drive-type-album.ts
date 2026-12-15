@@ -23,10 +23,12 @@ export const ALBUM_FACET: Record<DriveMediaAlbum, string> = {
  * rather than showing files that do not match it.
  */
 export function driveTypeAlbum(
-  state: Pick<DriveState, 'location' | 'search' | 'facets'>
+  state: Pick<DriveState, 'location' | 'search' | 'facets' | 'scope'>
 ): DriveMediaAlbum | undefined {
   const { location, search, facets } = state;
   if (location.kind !== 'tab' || location.tab !== 'owned') return undefined;
+  // A non-default scope (attachments, search all) is a filter too.
+  if (state.scope !== 'default') return undefined;
   if (search.trim()) return undefined;
   const active = Object.entries(facets).filter(
     ([, values]) => (values?.length ?? 0) > 0

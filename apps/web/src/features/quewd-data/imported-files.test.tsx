@@ -1,5 +1,5 @@
 import { cleanup, render } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createRoot, createSignal } from 'solid-js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { QuewdItem } from './model';
 
@@ -43,7 +43,11 @@ vi.mock('./queries', () => ({
   }),
 }));
 
-import { QuewdFolderView } from './imported-files';
+import {
+  createPaged,
+  IMPORTED_PAGE_SIZE,
+  QuewdFolderView,
+} from './imported-files';
 import { openQuewdFolder } from './sounds-open';
 
 beforeEach(() => {
@@ -80,4 +84,26 @@ it('shows the folder name once loaded', () => {
   ]);
   const view = render(() => <QuewdFolderView />);
   expect(view.queryByTestId('skeleton')).toBeNull();
+});
+
+it('keeps the pages already shown when the same list grows or refetches, and starts over for another subject', async () => {
+  const make = (n: number) => Array.from({ length: n }, (_, i) => i);
+  await createRoot(async (dispose) => {
+    const [list, setList] = createSignal(make(IMPORTED_PAGE_SIZE * 3));
+    const [subject, setSubject] = createSignal('a');
+    const paged = createPaged(list, subject);
+    paged.more();
+    paged.more();
+    expect(paged.shown().length).toBe(IMPORTED_PAGE_SIZE * 3);
+    setList(make(IMPORTED_PAGE_SIZE * 4)); // grew
+    await Promise.resolve();
+    expect(paged.shown().length).toBe(IMPORTED_PAGE_SIZE * 3);
+    setList(make(IMPORTED_PAGE_SIZE * 4)); // refetched, same length
+    await Promise.resolve();
+    expect(paged.shown().length).toBe(IMPORTED_PAGE_SIZE * 3);
+    setSubject('b');
+    await Promise.resolve();
+    expect(paged.shown().length).toBe(IMPORTED_PAGE_SIZE);
+    dispose();
+  });
 });

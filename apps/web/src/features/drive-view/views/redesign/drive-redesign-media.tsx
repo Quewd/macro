@@ -1,6 +1,7 @@
 import {
   createPaged,
   ImportedLoadNote,
+  PagedFooter,
   QuewdMediaTile,
 } from '@app/features/quewd-data/imported-files';
 import { groupQuewdMedia } from '@app/features/quewd-data/imported-media';
@@ -8,17 +9,16 @@ import { type QuewdFile, toFile } from '@app/features/quewd-data/model';
 import { useQuewdItems } from '@app/features/quewd-data/queries';
 import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
-import { fireAndForget } from '@core/util/fireAndForget';
 import { type EntityData, EntityRowIcon } from '@entity';
 import TransitionIcon from '@icon/system/regular/arrows-left-right.svg';
 import StackIcon from '@icon/system/regular/stack.svg';
 import SwatchesIcon from '@icon/system/regular/swatches.svg';
 import { Button, cn } from '@ui';
-import { createMemo, For, Show } from 'solid-js';
+import { children, createMemo, For, type JSX, Show } from 'solid-js';
+import { unwrap } from 'solid-js/store';
 import { AlbumGlyph, albumBadge } from '../../components/redesign/album-glyph';
 import { DriveCategoryCards } from '../../components/redesign/drive-category-cards';
 import { DriveContentSkeleton } from '../../components/redesign/drive-empty-state';
-import { DriveSectionLoadMore } from '../../components/redesign/drive-section-load-more';
 import { driveKindExtensionBadge } from '../../components/redesign/kind-label';
 import { useDriveView } from '../../context/drive-context';
 import type { DriveListItem } from '../../context/drive-source';
@@ -85,8 +85,6 @@ function MediaTile(props: {
   );
 }
 
-type AlbumTile = { row: DriveListItem } | { file: QuewdFile };
-
 /** Tiles drawn collapsed: two rows at the widest layout (6 columns). */
 const COLLAPSED_TILES = 12;
 /** Visible per layout when collapsed: 3 columns x 2, sm 4 x 2, lg 6 x 2. */
@@ -106,30 +104,33 @@ export function MediaAlbum(props: {
   /** More owned files exist than are loaded, so the count is a floor. */
   moreOwned: boolean;
   full?: boolean;
-  /** Reads the next page of owned files. */
-  loadMoreOwned?: () => void;
   onSeeAll?: () => void;
   onOpen: (entity: EntityData, event?: MouseEvent) => void;
 }) {
-  const all = createMemo<AlbumTile[]>(() => [
-    ...props.rows.map((row) => ({ row })),
-    ...props.files.map((file) => ({ file })),
-  ]);
-  const paged = createPaged(all);
-  const tiles = () =>
-    props.full ? paged.shown() : all().slice(0, COLLAPSED_TILES);
+  const total = () => props.rows.length + props.files.length;
+  // Pages the imported files directly: no per-file wrapper objects.
+  const paged = createPaged(
+    () => props.files,
+    () => props.album
+  );
+  const rowTiles = () =>
+    props.full ? props.rows : props.rows.slice(0, COLLAPSED_TILES);
+  const fileTiles = () =>
+    props.full
+      ? paged.shown()
+      : props.files.slice(0, Math.max(0, COLLAPSED_TILES - rowTiles().length));
   const exact = () => !props.moreOwned && props.imported.ready;
-  const count = () => `${all().length}${exact() ? '' : '+'}`;
+  const count = () => `${total()}${exact() ? '' : '+'}`;
   return (
     <section aria-label={props.label}>
       <header class="flex items-baseline gap-2 px-4 pt-4">
         <h2 class="text-sm font-semibold text-ink">{props.label}</h2>
-        <Show when={all().length > 0}>
+        <Show when={total() > 0}>
           <span class="text-xs tabular-nums text-ink-subtle">{count()}</span>
         </Show>
       </header>
       <Show
-        when={all().length > 0}
+        when={total() > 0}
         fallback={
           <Show
             when={props.imported.ready}
@@ -142,32 +143,35 @@ export function MediaAlbum(props: {
         }
       >
         <div class="grid grid-cols-3 gap-3 p-4 sm:grid-cols-4 lg:grid-cols-6">
-          <For each={tiles()}>
-            {(tile, index) => {
-              const cls = () =>
-                props.full ? undefined : collapsedClass(index());
-              return 'row' in tile ? (
-                <MediaTile
-                  row={tile.row}
-                  album={props.album}
-                  class={cls()}
-                  onOpen={props.onOpen}
-                />
-              ) : (
-                <QuewdMediaTile
-                  file={tile.file}
-                  album={props.album}
-                  class={cls()}
-                />
-              );
-            }}
+          <For each={rowTiles()}>
+            {(row, index) => (
+              <MediaTile
+                row={row}
+                album={props.album}
+                class={props.full ? undefined : collapsedClass(index())}
+                onOpen={props.onOpen}
+              />
+            )}
+          </For>
+          <For each={fileTiles()}>
+            {(file, index) => (
+              <QuewdMediaTile
+                file={file}
+                album={props.album}
+                class={
+                  props.full
+                    ? undefined
+                    : collapsedClass(rowTiles().length + index())
+                }
+              />
+            )}
           </For>
         </div>
         <ImportedLoadNote {...props.imported} />
         <Show
           when={props.full}
           fallback={
-            <Show when={all().length > 6 || !exact()}>
+            <Show when={total() > 6 || !exact()}>
               <div class="flex justify-center pb-2">
                 <Button
                   variant="secondary"
@@ -183,17 +187,7 @@ export function MediaAlbum(props: {
             </Show>
           }
         >
-          <Show when={paged.hasMore() || props.moreOwned} fallback={null}>
-            <DriveSectionLoadMore
-              section={props.label}
-              hasMore={true}
-              loading={false}
-              failed={false}
-              onLoadMore={() =>
-                paged.hasMore() ? paged.more() : props.loadMoreOwned?.()
-              }
-            />
-          </Show>
+          <PagedFooter section={props.label} paged={paged} />
         </Show>
       </Show>
     </section>
@@ -213,7 +207,7 @@ function useAlbumData() {
   const importedFiles = useQuewdItems('file');
   // Classified once per load, not per render.
   const imported = createMemo(() =>
-    groupQuewdMedia(importedFiles.items().map(toFile))
+    groupQuewdMedia(unwrap(importedFiles.items()).map(toFile))
   );
   return {
     source,
@@ -229,37 +223,78 @@ function useAlbumData() {
 }
 
 /**
- * One type's full view (a sidebar row such as Images): the owned files of that
- * type and the imported ones, together and paged. Shown only for the bare Type
- * filter (see `driveTypeAlbum`).
+ * The imported files of one type, as their own section under the normal My
+ * files list or grid. Only mounted for the bare Type filter (`driveTypeAlbum`).
  */
-export function DriveRedesignTypeAlbum(props: { album: DriveMediaAlbum }) {
-  const { actions } = useDriveView();
-  const data = useAlbumData();
+function ImportedTypeSection(props: {
+  album: DriveMediaAlbum;
+  files: QuewdFile[];
+  status: { ready: boolean; error: boolean; retry: () => void };
+}) {
   const entry = () => ALBUMS.find((a) => a.album === props.album);
-  const loadingEmpty = () =>
-    data.source.isLoading() && data.source.items().length === 0;
   return (
-    <div class="size-full overflow-y-auto" data-assets-type-album={props.album}>
+    <div
+      class="max-h-[45%] shrink-0 overflow-y-auto border-t border-edge"
+      data-quewd-imported-section={props.album}
+    >
+      <MediaAlbum
+        full
+        album={props.album}
+        label={entry()?.label() ?? ''}
+        rows={[]}
+        files={props.files}
+        imported={props.status}
+        moreOwned={false}
+        onOpen={() => undefined}
+      />
+    </div>
+  );
+}
+
+function ImportedTypeFrame(props: {
+  album: DriveMediaAlbum;
+  children: JSX.Element;
+}) {
+  const data = useAlbumData();
+  const resolved = children(() => props.children);
+  const files = () => data.files(props.album);
+  // One fixed layout, so the list is never moved or remounted when the
+  // imported list finishes loading: the list keeps `flex-1`, and the loading
+  // note, a failure with its retry, or the section sits after it.
+  return (
+    <div class="flex size-full min-h-0 flex-col">
+      <div class="min-h-0 flex-1">{resolved()}</div>
       <Show
-        when={!loadingEmpty()}
-        fallback={<DriveContentSkeleton mode="grid" />}
+        when={files().length > 0}
+        fallback={<ImportedLoadNote {...data.status()} />}
       >
-        <MediaAlbum
-          full
+        <ImportedTypeSection
           album={props.album}
-          label={entry()?.label() ?? ''}
-          rows={data.rows(props.album)}
-          files={data.files(props.album)}
-          imported={data.status()}
-          moreOwned={data.source.hasMore()}
-          loadMoreOwned={() =>
-            fireAndForget(data.source.loadMore(), 'drive-type-album')
-          }
-          onOpen={actions.openEntity}
+          files={files()}
+          status={data.status()}
         />
       </Show>
     </div>
+  );
+}
+
+/**
+ * Keeps the normal My files list or grid exactly as it is and, for a bare
+ * Type filter with imported files of that type, adds them as a section after
+ * it. Without that filter, or with no imported files of the type, it renders
+ * only the children.
+ */
+export function TypeAlbumFrame(props: {
+  album: DriveMediaAlbum | undefined;
+  children: JSX.Element;
+}) {
+  const resolved = children(() => props.children);
+  return (
+    <Show when={props.album} fallback={resolved()}>
+      {(album) => (
+        <ImportedTypeFrame album={album()}>{resolved()}</ImportedTypeFrame>
+      )}
+    </Show>
   );
 }
 

@@ -98,7 +98,7 @@ import { useOptionalDriveDetailNavigation } from '../../drive-detail-navigation'
 import { DriveThumbnail } from '../../thumbnails/drive-thumbnail';
 import {
   DriveRedesignMedia,
-  DriveRedesignTypeAlbum,
+  TypeAlbumFrame,
 } from '../redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
 import { driveTabTitle } from '../shared/drive-tab-title';
@@ -794,7 +794,8 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     );
 
   const location = () => state.value().location;
-  const typeAlbum = () => driveTypeAlbum(state.value());
+  const frameAlbum = () =>
+    assetsSideView() ? undefined : driveTypeAlbum(state.value());
   const emptySideView = () => {
     const view = assetsSideView();
     return view &&
@@ -1193,341 +1194,290 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                     pane and scrolls instead of growing to its content. */}
                 <ViewShell.Content class="flex flex-col">
                   <Suspense fallback={<MobileLoading />}>
-                    <Switch>
-                      <Match when={soundsOpen()}>
-                        <QuewdSounds />
-                      </Match>
-                      <Match when={mediaOpen()}>
-                        <DriveRedesignMedia />
-                      </Match>
-                      <Match when={typeAlbum()}>
-                        {(album) => <DriveRedesignTypeAlbum album={album()} />}
-                      </Match>
-                      <Match when={emptySideView()}>
-                        {(view) => <DriveRedesignSideEmpty view={view()} />}
-                      </Match>
-                      <Match when={isTrash()}>
-                        <MobileTrashView />
-                      </Match>
-                      <Match when={isStarred()}>
-                        <MobileStarredView />
-                      </Match>
-                      <Match when={display.showRootCategories()}>
-                        <div
-                          class="min-h-0 flex-1 overflow-y-auto overscroll-none pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]"
-                          onScroll={handleContentScroll}
-                        >
-                          <DriveCategoryCards cards={categoryCards()} />
-                        </div>
-                      </Match>
-                      <Match
-                        when={
-                          (source.isLoading() ||
-                            display.isAwaitingShareProvenance()) &&
-                          display.items().length === 0
-                        }
-                      >
-                        <div class="pt-(--mobile-content-inset-top)">
-                          <DriveContentSkeleton
-                            mode={isGridMode() ? 'grid' : 'list'}
-                          />
-                        </div>
-                      </Match>
-                      <Match
-                        when={
-                          display.items().length === 0 &&
-                          !isCreatingInlineHere()
-                        }
-                      >
-                        <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
-                          <DriveRedesignEmptyState
-                            reason={emptyReason()}
-                            isInFolder={Boolean(activeFolderId())}
-                            onCreateDocument={() => host.createNewItem('md')}
-                            onCreateFolder={startInlineFolder}
-                            onClearFilters={state.clearFilters}
-                            onClearSearch={() => state.setSearch('')}
-                            onSearchAllDrive={() => state.searchAllDrive()}
-                            onBackToDrive={() => state.selectTab('owned')}
-                            onRetry={() => {
-                              display.refreshShareProvenance();
-                              fireAndForget(
-                                source.refresh(),
-                                'drive-mobile-retry'
-                              );
-                            }}
-                          />
-                          <Show
-                            when={source.hasMore() && !source.isLoadingMore()}
+                    <TypeAlbumFrame album={frameAlbum()}>
+                      <Switch>
+                        <Match when={soundsOpen()}>
+                          <QuewdSounds />
+                        </Match>
+                        <Match when={mediaOpen()}>
+                          <DriveRedesignMedia />
+                        </Match>
+                        <Match when={emptySideView()}>
+                          {(view) => <DriveRedesignSideEmpty view={view()} />}
+                        </Match>
+                        <Match when={isTrash()}>
+                          <MobileTrashView />
+                        </Match>
+                        <Match when={isStarred()}>
+                          <MobileStarredView />
+                        </Match>
+                        <Match when={display.showRootCategories()}>
+                          <div
+                            class="min-h-0 flex-1 overflow-y-auto overscroll-none pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]"
+                            onScroll={handleContentScroll}
                           >
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onClick={() =>
+                            <DriveCategoryCards cards={categoryCards()} />
+                          </div>
+                        </Match>
+                        <Match
+                          when={
+                            (source.isLoading() ||
+                              display.isAwaitingShareProvenance()) &&
+                            display.items().length === 0
+                          }
+                        >
+                          <div class="pt-(--mobile-content-inset-top)">
+                            <DriveContentSkeleton
+                              mode={isGridMode() ? 'grid' : 'list'}
+                            />
+                          </div>
+                        </Match>
+                        <Match
+                          when={
+                            display.items().length === 0 &&
+                            !isCreatingInlineHere()
+                          }
+                        >
+                          <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
+                            <DriveRedesignEmptyState
+                              reason={emptyReason()}
+                              isInFolder={Boolean(activeFolderId())}
+                              onCreateDocument={() => host.createNewItem('md')}
+                              onCreateFolder={startInlineFolder}
+                              onClearFilters={state.clearFilters}
+                              onClearSearch={() => state.setSearch('')}
+                              onSearchAllDrive={() => state.searchAllDrive()}
+                              onBackToDrive={() => state.selectTab('owned')}
+                              onRetry={() => {
+                                display.refreshShareProvenance();
                                 fireAndForget(
-                                  source.loadMore(),
-                                  'drive-mobile-empty-load-more'
-                                )
-                              }
+                                  source.refresh(),
+                                  'drive-mobile-retry'
+                                );
+                              }}
+                            />
+                            <Show
+                              when={source.hasMore() && !source.isLoadingMore()}
                             >
-                              {t('drive.loadMore')}
-                            </Button>
-                          </Show>
-                          <Show
-                            when={
-                              !source.error()
-                                ? source.sharedSections?.()
-                                : undefined
-                            }
-                          >
-                            {(sections) => (
-                              <DriveSectionsLoadMore sections={sections()} />
-                            )}
-                          </Show>
-                        </div>
-                      </Match>
-                      <Match when={isGridMode()}>
-                        <div
-                          class="min-h-0 flex-1 overflow-y-auto overscroll-none px-3 pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]"
-                          onScroll={handleContentScroll}
-                        >
-                          <Show when={isCreatingInlineHere()}>
-                            <div class="mb-3 flex min-h-12 items-center gap-2 rounded-xl border border-accent bg-accent/5 px-3">
-                              <FolderPlusIcon
-                                class="size-5 shrink-0 text-accent"
-                                aria-hidden="true"
-                              />
-                              <InlineNameInput
-                                initialValue=""
-                                isFolder
-                                placeholder={t('drive.folderNamePlaceholder')}
-                                ariaLabel={t('drive.newFolderInputLabel')}
-                                disabled={inlineEdit.isPending()}
-                                onCommit={(name) =>
-                                  inlineEdit.runCommit(async () => {
-                                    return (
-                                      (await host.createFolderInline(
-                                        name,
-                                        inlineEdit.creatingFolder()?.parentId ??
-                                          null
-                                      )) !== undefined
-                                    );
-                                  })
-                                }
-                                onCancel={inlineEdit.cancelCreateFolder}
-                              />
-                            </div>
-                          </Show>
-
-                          <Show when={splitBands().folders.length > 0}>
-                            <section class="mb-5">
-                              <h2 class="mb-2 px-1 text-xs font-semibold tracking-wide text-ink-muted uppercase">
-                                {t('drive.folders')}
-                              </h2>
-                              <div class="grid grid-cols-2 gap-2.5">
-                                <Key each={splitBands().folders} by="id">
-                                  {(row) => (
-                                    <MobileDriveGridCard
-                                      row={row()}
-                                      onActivate={openEntityResetForward}
-                                      onOpenSheet={openItemSheet}
-                                    />
-                                  )}
-                                </Key>
-                              </div>
-                            </section>
-                          </Show>
-
-                          <Show when={splitBands().files.length > 0}>
-                            <section>
-                              <Show when={splitBands().folders.length > 0}>
-                                <h2 class="mb-2 px-1 text-xs font-semibold tracking-wide text-ink-muted uppercase">
-                                  {t('drive.filesSection')}
-                                </h2>
-                              </Show>
-                              <div class="grid grid-cols-2 gap-2.5">
-                                <Key each={splitBands().files} by="id">
-                                  {(row) => (
-                                    <MobileDriveGridCard
-                                      row={row()}
-                                      onActivate={openEntityResetForward}
-                                      onOpenSheet={openItemSheet}
-                                    />
-                                  )}
-                                </Key>
-                              </div>
-                            </section>
-                          </Show>
-
-                          <Show when={source.isLoadingMore()}>
-                            <div
-                              role="status"
-                              class="flex items-center justify-center gap-2 py-4 text-xs text-ink-muted"
-                            >
-                              <SpinnerIcon
-                                class="size-3.5 animate-spin"
-                                aria-hidden="true"
-                              />
-                              <span>{t('drive.loadingMore')}</span>
-                            </div>
-                          </Show>
-                          <Show
-                            when={source.hasMore() && !source.isLoadingMore()}
-                          >
-                            <div class="flex justify-center py-4">
                               <Button
                                 variant="secondary"
                                 size="sm"
                                 onClick={() =>
                                   fireAndForget(
                                     source.loadMore(),
-                                    'drive-mobile-grid-more'
+                                    'drive-mobile-empty-load-more'
                                   )
                                 }
                               >
                                 {t('drive.loadMore')}
                               </Button>
-                            </div>
-                          </Show>
-                          {/* Touch Grid draws no section headers, so each
-                              section's paging sits below the cards. */}
-                          <Show
-                            when={
-                              display.pagesBySection()
-                                ? source.sharedSections?.()
-                                : undefined
-                            }
-                          >
-                            {(sections) => (
-                              <DriveSectionsLoadMore sections={sections()} />
-                            )}
-                          </Show>
-                        </div>
-                      </Match>
-                      <Match when={true}>
-                        <div
-                          class="min-h-0 flex-1 overflow-y-auto overscroll-none pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]"
-                          onScroll={handleContentScroll}
-                        >
-                          <Show when={isCreatingInlineHere()}>
-                            <div class="flex min-h-13 items-center gap-2 bg-accent/5 px-4">
-                              <FolderPlusIcon
-                                class="size-5 shrink-0 text-accent"
-                                aria-hidden="true"
-                              />
-                              <InlineNameInput
-                                initialValue=""
-                                isFolder
-                                placeholder={t('drive.folderNamePlaceholder')}
-                                ariaLabel={t('drive.newFolderInputLabel')}
-                                disabled={inlineEdit.isPending()}
-                                onCommit={(name) =>
-                                  inlineEdit.runCommit(async () => {
-                                    return (
-                                      (await host.createFolderInline(
-                                        name,
-                                        inlineEdit.creatingFolder()?.parentId ??
-                                          null
-                                      )) !== undefined
-                                    );
-                                  })
-                                }
-                                onCancel={inlineEdit.cancelCreateFolder}
-                              />
-                            </div>
-                          </Show>
-
-                          <Switch
-                            fallback={
-                              <Key each={display.items()} by="id">
-                                {(row) => (
-                                  <MobileDriveListRow
-                                    row={row()}
-                                    onActivate={openEntityResetForward}
-                                    onOpenSheet={openItemSheet}
-                                  />
-                                )}
-                              </Key>
-                            }
-                          >
-                            <Match when={display.isRecentTab()}>
-                              <For each={recentGroups()}>
-                                {(group) => (
-                                  <section class="pt-1">
-                                    <DriveGroupHeader
-                                      title={
-                                        group.bucket === 'today'
-                                          ? t('drive.bucketToday')
-                                          : group.bucket === 'yesterday'
-                                            ? t('drive.bucketYesterday')
-                                            : group.bucket === 'this_week'
-                                              ? t('drive.bucketThisWeek')
-                                              : t('drive.bucketEarlier')
-                                      }
-                                      count={group.items.length}
-                                      expanded={isGroupExpanded(
-                                        `recent:${group.bucket}`
-                                      )}
-                                      onToggle={() =>
-                                        toggleGroup(`recent:${group.bucket}`)
-                                      }
-                                      sticky
-                                    />
-                                    <Show
-                                      when={isGroupExpanded(
-                                        `recent:${group.bucket}`
-                                      )}
-                                    >
-                                      <Key each={group.items} by="id">
-                                        {(row) => (
-                                          <MobileDriveListRow
-                                            row={row()}
-                                            onActivate={openEntityResetForward}
-                                            onOpenSheet={openItemSheet}
-                                          />
-                                        )}
-                                      </Key>
-                                    </Show>
-                                  </section>
-                                )}
-                              </For>
-                            </Match>
-                            <Match
+                            </Show>
+                            <Show
                               when={
-                                display.isSharedTab() &&
-                                display.shareScope() === 'all' &&
-                                display.sharedGroups().sectioned
+                                !source.error()
+                                  ? source.sharedSections?.()
+                                  : undefined
                               }
                             >
-                              <For each={display.sharedBuckets()}>
-                                {(bucket) => {
-                                  const groupKey = `shared:${bucket}`;
-                                  const rows = () =>
-                                    display.sharedGroup(bucket)?.items ?? [];
-                                  const section = () =>
-                                    display.sharedGroup(bucket)?.section;
-                                  const title = () =>
-                                    bucket === 'direct'
-                                      ? t('drive.sharedSectionDirectTitle')
-                                      : bucket === 'team_or_channel'
-                                        ? t(
-                                            'drive.sharedSectionTeamOrChannelTitle'
-                                          )
-                                        : t('drive.sharedSectionPendingTitle');
-                                  return (
-                                    <section
-                                      data-drive-mobile-shared-section={bucket}
-                                      class="pt-1"
-                                    >
+                              {(sections) => (
+                                <DriveSectionsLoadMore sections={sections()} />
+                              )}
+                            </Show>
+                          </div>
+                        </Match>
+                        <Match when={isGridMode()}>
+                          <div
+                            class="min-h-0 flex-1 overflow-y-auto overscroll-none px-3 pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]"
+                            onScroll={handleContentScroll}
+                          >
+                            <Show when={isCreatingInlineHere()}>
+                              <div class="mb-3 flex min-h-12 items-center gap-2 rounded-xl border border-accent bg-accent/5 px-3">
+                                <FolderPlusIcon
+                                  class="size-5 shrink-0 text-accent"
+                                  aria-hidden="true"
+                                />
+                                <InlineNameInput
+                                  initialValue=""
+                                  isFolder
+                                  placeholder={t('drive.folderNamePlaceholder')}
+                                  ariaLabel={t('drive.newFolderInputLabel')}
+                                  disabled={inlineEdit.isPending()}
+                                  onCommit={(name) =>
+                                    inlineEdit.runCommit(async () => {
+                                      return (
+                                        (await host.createFolderInline(
+                                          name,
+                                          inlineEdit.creatingFolder()
+                                            ?.parentId ?? null
+                                        )) !== undefined
+                                      );
+                                    })
+                                  }
+                                  onCancel={inlineEdit.cancelCreateFolder}
+                                />
+                              </div>
+                            </Show>
+
+                            <Show when={splitBands().folders.length > 0}>
+                              <section class="mb-5">
+                                <h2 class="mb-2 px-1 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                                  {t('drive.folders')}
+                                </h2>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                  <Key each={splitBands().folders} by="id">
+                                    {(row) => (
+                                      <MobileDriveGridCard
+                                        row={row()}
+                                        onActivate={openEntityResetForward}
+                                        onOpenSheet={openItemSheet}
+                                      />
+                                    )}
+                                  </Key>
+                                </div>
+                              </section>
+                            </Show>
+
+                            <Show when={splitBands().files.length > 0}>
+                              <section>
+                                <Show when={splitBands().folders.length > 0}>
+                                  <h2 class="mb-2 px-1 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                                    {t('drive.filesSection')}
+                                  </h2>
+                                </Show>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                  <Key each={splitBands().files} by="id">
+                                    {(row) => (
+                                      <MobileDriveGridCard
+                                        row={row()}
+                                        onActivate={openEntityResetForward}
+                                        onOpenSheet={openItemSheet}
+                                      />
+                                    )}
+                                  </Key>
+                                </div>
+                              </section>
+                            </Show>
+
+                            <Show when={source.isLoadingMore()}>
+                              <div
+                                role="status"
+                                class="flex items-center justify-center gap-2 py-4 text-xs text-ink-muted"
+                              >
+                                <SpinnerIcon
+                                  class="size-3.5 animate-spin"
+                                  aria-hidden="true"
+                                />
+                                <span>{t('drive.loadingMore')}</span>
+                              </div>
+                            </Show>
+                            <Show
+                              when={source.hasMore() && !source.isLoadingMore()}
+                            >
+                              <div class="flex justify-center py-4">
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
+                                  onClick={() =>
+                                    fireAndForget(
+                                      source.loadMore(),
+                                      'drive-mobile-grid-more'
+                                    )
+                                  }
+                                >
+                                  {t('drive.loadMore')}
+                                </Button>
+                              </div>
+                            </Show>
+                            {/* Touch Grid draws no section headers, so each
+                              section's paging sits below the cards. */}
+                            <Show
+                              when={
+                                display.pagesBySection()
+                                  ? source.sharedSections?.()
+                                  : undefined
+                              }
+                            >
+                              {(sections) => (
+                                <DriveSectionsLoadMore sections={sections()} />
+                              )}
+                            </Show>
+                          </div>
+                        </Match>
+                        <Match when={true}>
+                          <div
+                            class="min-h-0 flex-1 overflow-y-auto overscroll-none pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]"
+                            onScroll={handleContentScroll}
+                          >
+                            <Show when={isCreatingInlineHere()}>
+                              <div class="flex min-h-13 items-center gap-2 bg-accent/5 px-4">
+                                <FolderPlusIcon
+                                  class="size-5 shrink-0 text-accent"
+                                  aria-hidden="true"
+                                />
+                                <InlineNameInput
+                                  initialValue=""
+                                  isFolder
+                                  placeholder={t('drive.folderNamePlaceholder')}
+                                  ariaLabel={t('drive.newFolderInputLabel')}
+                                  disabled={inlineEdit.isPending()}
+                                  onCommit={(name) =>
+                                    inlineEdit.runCommit(async () => {
+                                      return (
+                                        (await host.createFolderInline(
+                                          name,
+                                          inlineEdit.creatingFolder()
+                                            ?.parentId ?? null
+                                        )) !== undefined
+                                      );
+                                    })
+                                  }
+                                  onCancel={inlineEdit.cancelCreateFolder}
+                                />
+                              </div>
+                            </Show>
+
+                            <Switch
+                              fallback={
+                                <Key each={display.items()} by="id">
+                                  {(row) => (
+                                    <MobileDriveListRow
+                                      row={row()}
+                                      onActivate={openEntityResetForward}
+                                      onOpenSheet={openItemSheet}
+                                    />
+                                  )}
+                                </Key>
+                              }
+                            >
+                              <Match when={display.isRecentTab()}>
+                                <For each={recentGroups()}>
+                                  {(group) => (
+                                    <section class="pt-1">
                                       <DriveGroupHeader
-                                        title={title()}
-                                        count={rows().length}
-                                        expanded={isGroupExpanded(groupKey)}
-                                        onToggle={() => toggleGroup(groupKey)}
+                                        title={
+                                          group.bucket === 'today'
+                                            ? t('drive.bucketToday')
+                                            : group.bucket === 'yesterday'
+                                              ? t('drive.bucketYesterday')
+                                              : group.bucket === 'this_week'
+                                                ? t('drive.bucketThisWeek')
+                                                : t('drive.bucketEarlier')
+                                        }
+                                        count={group.items.length}
+                                        expanded={isGroupExpanded(
+                                          `recent:${group.bucket}`
+                                        )}
+                                        onToggle={() =>
+                                          toggleGroup(`recent:${group.bucket}`)
+                                        }
                                         sticky
                                       />
-                                      <Show when={isGroupExpanded(groupKey)}>
-                                        <Key each={rows()} by="id">
+                                      <Show
+                                        when={isGroupExpanded(
+                                          `recent:${group.bucket}`
+                                        )}
+                                      >
+                                        <Key each={group.items} by="id">
                                           {(row) => (
                                             <MobileDriveListRow
                                               row={row()}
@@ -1538,55 +1488,113 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                             />
                                           )}
                                         </Key>
-                                        <Show when={section()}>
-                                          {(paged) => (
-                                            <DriveSectionLoadMore
-                                              section={title()}
-                                              hasMore={paged().hasMore()}
-                                              failed={paged().failed()}
-                                              loading={
-                                                paged().isLoadingMore() ||
-                                                (rows().length === 0 &&
-                                                  paged().isLoading())
-                                              }
-                                              onLoadMore={() =>
-                                                fireAndForget(
-                                                  paged().loadMore(),
-                                                  'drive-mobile-section-load-more'
-                                                )
-                                              }
-                                            />
-                                          )}
-                                        </Show>
                                       </Show>
                                     </section>
-                                  );
-                                }}
-                              </For>
-                            </Match>
-                          </Switch>
-
-                          <Show
-                            when={!display.pagesBySection() && source.hasMore()}
-                          >
-                            <div class="flex justify-center py-4">
-                              <Button
-                                variant="secondary"
-                                size="md"
-                                onClick={() =>
-                                  fireAndForget(
-                                    source.loadMore(),
-                                    'drive-mobile-more'
-                                  )
+                                  )}
+                                </For>
+                              </Match>
+                              <Match
+                                when={
+                                  display.isSharedTab() &&
+                                  display.shareScope() === 'all' &&
+                                  display.sharedGroups().sectioned
                                 }
                               >
-                                {t('drive.loadMore')}
-                              </Button>
-                            </div>
-                          </Show>
-                        </div>
-                      </Match>
-                    </Switch>
+                                <For each={display.sharedBuckets()}>
+                                  {(bucket) => {
+                                    const groupKey = `shared:${bucket}`;
+                                    const rows = () =>
+                                      display.sharedGroup(bucket)?.items ?? [];
+                                    const section = () =>
+                                      display.sharedGroup(bucket)?.section;
+                                    const title = () =>
+                                      bucket === 'direct'
+                                        ? t('drive.sharedSectionDirectTitle')
+                                        : bucket === 'team_or_channel'
+                                          ? t(
+                                              'drive.sharedSectionTeamOrChannelTitle'
+                                            )
+                                          : t(
+                                              'drive.sharedSectionPendingTitle'
+                                            );
+                                    return (
+                                      <section
+                                        data-drive-mobile-shared-section={
+                                          bucket
+                                        }
+                                        class="pt-1"
+                                      >
+                                        <DriveGroupHeader
+                                          title={title()}
+                                          count={rows().length}
+                                          expanded={isGroupExpanded(groupKey)}
+                                          onToggle={() => toggleGroup(groupKey)}
+                                          sticky
+                                        />
+                                        <Show when={isGroupExpanded(groupKey)}>
+                                          <Key each={rows()} by="id">
+                                            {(row) => (
+                                              <MobileDriveListRow
+                                                row={row()}
+                                                onActivate={
+                                                  openEntityResetForward
+                                                }
+                                                onOpenSheet={openItemSheet}
+                                              />
+                                            )}
+                                          </Key>
+                                          <Show when={section()}>
+                                            {(paged) => (
+                                              <DriveSectionLoadMore
+                                                section={title()}
+                                                hasMore={paged().hasMore()}
+                                                failed={paged().failed()}
+                                                loading={
+                                                  paged().isLoadingMore() ||
+                                                  (rows().length === 0 &&
+                                                    paged().isLoading())
+                                                }
+                                                onLoadMore={() =>
+                                                  fireAndForget(
+                                                    paged().loadMore(),
+                                                    'drive-mobile-section-load-more'
+                                                  )
+                                                }
+                                              />
+                                            )}
+                                          </Show>
+                                        </Show>
+                                      </section>
+                                    );
+                                  }}
+                                </For>
+                              </Match>
+                            </Switch>
+
+                            <Show
+                              when={
+                                !display.pagesBySection() && source.hasMore()
+                              }
+                            >
+                              <div class="flex justify-center py-4">
+                                <Button
+                                  variant="secondary"
+                                  size="md"
+                                  onClick={() =>
+                                    fireAndForget(
+                                      source.loadMore(),
+                                      'drive-mobile-more'
+                                    )
+                                  }
+                                >
+                                  {t('drive.loadMore')}
+                                </Button>
+                              </div>
+                            </Show>
+                          </div>
+                        </Match>
+                      </Switch>
+                    </TypeAlbumFrame>
                   </Suspense>
                 </ViewShell.Content>
 

@@ -44,10 +44,14 @@ export async function openQuewdFile(id: string) {
 }
 
 /** A page of a long list: the first `IMPORTED_PAGE_SIZE`, then more on request. */
-export function createPaged<T>(list: () => readonly T[]) {
+export function createPaged<T>(
+  list: () => readonly T[],
+  subject: () => unknown = () => undefined
+) {
   const [pages, setPages] = createSignal(1);
-  // A different list (another folder) starts again at its first page.
-  createEffect(on(list, () => setPages(1), { defer: true }));
+  // Another subject (folder or album) starts again at its first page. The
+  // same list growing or refetching keeps the pages already shown.
+  createEffect(on(subject, () => setPages(1), { defer: true }));
   const shown = createMemo(() => list().slice(0, pages() * IMPORTED_PAGE_SIZE));
   return {
     shown,
@@ -269,7 +273,7 @@ export function QuewdFolderView() {
       files: own,
     };
   });
-  const pagedFiles = createPaged(() => node()?.files ?? []);
+  const pagedFiles = createPaged(() => node()?.files ?? [], quewdFolderId);
   return (
     <div
       class="size-full overflow-y-auto p-4"

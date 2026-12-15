@@ -165,7 +165,7 @@ import { DriveRedesignHeader } from '../views/redesign/drive-redesign-header';
 import { DriveRedesignList } from '../views/redesign/drive-redesign-list';
 import {
   DriveRedesignMedia,
-  DriveRedesignTypeAlbum,
+  TypeAlbumFrame,
 } from '../views/redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../views/redesign/drive-redesign-side-empty';
 import {
@@ -963,7 +963,10 @@ function DriveRedesignFixture() {
     retryDatabases: async () => {},
   };
 
-  const fixtureTypeAlbum = () => driveTypeAlbum(state.value());
+  // Lets a browser test set a search or a second filter directly.
+  (window as unknown as { __driveState: typeof state }).__driveState = state;
+  const fixtureFrameAlbum = () =>
+    assetsSideView() ? undefined : driveTypeAlbum(state.value());
   const preferences = createDriveViewPreferences();
   const locationKey = createMemo(() =>
     driveLocationKey(state.value().location)
@@ -1338,7 +1341,10 @@ function DriveRedesignFixture() {
       loc.kind === 'tab' &&
       loc.tab === 'owned' &&
       !state.projectId() &&
-      current.rootView === 'categories'
+      current.rootView === 'categories' &&
+      // As in the app: a search or filter drops straight to results.
+      !current.search.trim() &&
+      Object.values(current.facets).every((values) => !values?.length)
     );
   };
   const startInlineFolder = () => {
@@ -1651,73 +1657,70 @@ function DriveRedesignFixture() {
                                                         startInlineFolder
                                                       }
                                                     >
-                                                      <Switch>
-                                                        <Match
-                                                          when={soundsOpen()}
-                                                        >
-                                                          <QuewdSounds />
-                                                        </Match>
-                                                        <Match
-                                                          when={mediaOpen()}
-                                                        >
-                                                          <DriveRedesignMedia />
-                                                        </Match>
-                                                        <Match
-                                                          when={quewdFolderOpen()}
-                                                        >
-                                                          <QuewdFolderView />
-                                                        </Match>
-                                                        <Match
-                                                          when={fixtureTypeAlbum()}
-                                                        >
-                                                          {(album) => (
-                                                            <DriveRedesignTypeAlbum
-                                                              album={album()}
-                                                            />
-                                                          )}
-                                                        </Match>
-                                                        <Match
-                                                          when={fixtureEmptySideView()}
-                                                        >
-                                                          {(view) => (
-                                                            <DriveRedesignSideEmpty
-                                                              view={view()}
-                                                            />
-                                                          )}
-                                                        </Match>
-                                                        <Match when={isTrash()}>
-                                                          <DriveRedesignTrash />
-                                                        </Match>
-                                                        <Match
-                                                          when={isStarred()}
-                                                        >
-                                                          <DriveRedesignStarred />
-                                                        </Match>
-                                                        <Match
-                                                          when={showRootCategories()}
-                                                        >
-                                                          <FixtureRootCategories />
-                                                        </Match>
-                                                        <Match
-                                                          when={
-                                                            preferences.viewMode() ===
-                                                            'grid'
-                                                          }
-                                                        >
-                                                          <DriveRedesignGrid
-                                                            onStartInlineFolder={
-                                                              startInlineFolder
+                                                      <TypeAlbumFrame
+                                                        album={fixtureFrameAlbum()}
+                                                      >
+                                                        <Switch>
+                                                          <Match
+                                                            when={soundsOpen()}
+                                                          >
+                                                            <QuewdSounds />
+                                                          </Match>
+                                                          <Match
+                                                            when={mediaOpen()}
+                                                          >
+                                                            <DriveRedesignMedia />
+                                                          </Match>
+                                                          <Match
+                                                            when={quewdFolderOpen()}
+                                                          >
+                                                            <QuewdFolderView />
+                                                          </Match>
+                                                          <Match
+                                                            when={fixtureEmptySideView()}
+                                                          >
+                                                            {(view) => (
+                                                              <DriveRedesignSideEmpty
+                                                                view={view()}
+                                                              />
+                                                            )}
+                                                          </Match>
+                                                          <Match
+                                                            when={isTrash()}
+                                                          >
+                                                            <DriveRedesignTrash />
+                                                          </Match>
+                                                          <Match
+                                                            when={isStarred()}
+                                                          >
+                                                            <DriveRedesignStarred />
+                                                          </Match>
+                                                          <Match
+                                                            when={showRootCategories()}
+                                                          >
+                                                            <FixtureRootCategories />
+                                                          </Match>
+                                                          <Match
+                                                            when={
+                                                              preferences.viewMode() ===
+                                                              'grid'
                                                             }
-                                                          />
-                                                        </Match>
-                                                        <Match when={true}>
-                                                          <DriveRedesignList
-                                                            onStartInlineFolder={
-                                                              startInlineFolder
-                                                            }
-                                                          />
-                                                        </Match>
-                                                      </Switch>
+                                                          >
+                                                            <DriveRedesignGrid
+                                                              onStartInlineFolder={
+                                                                startInlineFolder
+                                                              }
+                                                            />
+                                                          </Match>
+                                                          <Match when={true}>
+                                                            <DriveRedesignList
+                                                              onStartInlineFolder={
+                                                                startInlineFolder
+                                                              }
+                                                            />
+                                                          </Match>
+                                                        </Switch>
+                                                      </TypeAlbumFrame>
                                                     </DriveCreateContextMenu>
                                                   </div>
                                                 </div>

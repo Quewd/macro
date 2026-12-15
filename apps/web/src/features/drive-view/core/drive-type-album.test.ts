@@ -4,6 +4,7 @@ import { driveTypeAlbum } from './drive-type-album';
 const base = {
   location: { kind: 'tab', tab: 'owned' },
   search: '',
+  scope: 'default',
   facets: { type: ['file-image'] },
 } as never;
 const make = (over: Record<string, unknown>) =>
@@ -21,6 +22,8 @@ it('is the album only for a bare single Type filter on My files', () => {
 
 it('hides imported files for any other filter, search, second type, folder or tab', () => {
   expect(driveTypeAlbum(make({ search: 'beach' }))).toBeUndefined();
+  expect(driveTypeAlbum(make({ scope: 'attachments' }))).toBeUndefined();
+  expect(driveTypeAlbum(make({ scope: 'all' }))).toBeUndefined();
   expect(
     driveTypeAlbum(
       make({ facets: { type: ['file-image'], 'created-by': ['u1'] } })

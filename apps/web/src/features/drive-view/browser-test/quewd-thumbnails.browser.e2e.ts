@@ -145,7 +145,7 @@ for (const [label, width, height] of [
       .getByRole('region', { name: 'Text' })
       .getByRole('button', { name: /load more/i })
       .click();
-    const full = page.locator('[data-assets-type-album="text"]');
+    const full = page.locator('[data-quewd-imported-section="text"]');
     await expect(full.locator('[data-quewd-tile="qm6"]')).toBeVisible({
       timeout: 20_000,
     });
@@ -256,7 +256,7 @@ test('a 74,000-file library pages: few tiles and DOM nodes, first tiles fast', a
   // Load more adds one page, not the library.
   const images = media.getByRole('region', { name: 'Images' });
   await images.getByRole('button', { name: /load more/i }).click();
-  const full = page.locator('[data-assets-type-album="images"]');
+  const full = page.locator('[data-quewd-imported-section="images"]');
   await expect(full.locator('[data-quewd-tile]').first()).toBeVisible({
     timeout: 30_000,
   });
@@ -280,7 +280,7 @@ test('the Images sidebar row lists imported pictures next to owned ones, and a s
     .getByRole('button', { name: 'Images', exact: true })
     .first()
     .click({ timeout: 30_000 });
-  const full = page.locator('[data-assets-type-album="images"]');
+  const full = page.locator('[data-quewd-imported-section="images"]');
   await expect(
     full.locator('[data-quewd-tile="qm1"] [data-drive-thumbnail="ready"]')
   ).toBeVisible({ timeout: 20_000 });
@@ -313,8 +313,100 @@ test.describe('real touch profile', () => {
       .getByRole('button', { name: /load more/i })
       .tap();
     await expect(
-      page.locator('[data-assets-type-album="text"] [data-quewd-tile="qm6"]')
+      page.locator(
+        '[data-quewd-imported-section="text"] [data-quewd-tile="qm6"]'
+      )
     ).toBeVisible({ timeout: 20_000 });
     await shot(page, 'phone-type-text-touch');
   });
+});
+
+test('with a Type filter on, owned files keep the normal list: context menu and sorting', async ({
+  page,
+}) => {
+  await signIn(page);
+  await serveImported(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${FIXTURE}?sidebar&closed&quewd`);
+  await page
+    .getByRole('button', { name: 'Images', exact: true })
+    .first()
+    .click({ timeout: 30_000 });
+  const row = page.getByRole('row', { name: /Brand Hero Mockup\.png/ });
+  await expect(row).toBeVisible({ timeout: 20_000 });
+  await row.click({ button: 'right' });
+  await expect(page.getByRole('menuitem', { name: 'Duplicate' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  // Sorting: the Name header flips the order of the owned rows.
+  const names = () =>
+    page
+      .getByRole('row')
+      .evaluateAll((rows) => rows.map((r) => r.textContent ?? ''));
+  await page.locator('[data-drive-sort-header="name"]').click();
+  const first = await names();
+  await page.locator('[data-drive-sort-header="name"]').click();
+  const second = await names();
+  expect(second).not.toEqual(first);
+  // Imported pictures show as their own section after the list.
+  await expect(
+    page.locator(
+      '[data-quewd-imported-section="images"] [data-quewd-tile="qm1"]'
+    )
+  ).toBeVisible({ timeout: 20_000 });
+});
+
+test('searching or adding a second filter hides imported files', async ({
+  page,
+}) => {
+  await signIn(page);
+  await serveImported(page);
+  await page.setViewportSize({ width: 2200, height: 1000 });
+  await page.goto(`${FIXTURE}?sidebar&closed&quewd`);
+  await page
+    .getByRole('button', { name: 'Images', exact: true })
+    .first()
+    .click({ timeout: 30_000 });
+  const section = page.locator('[data-quewd-imported-section="images"]');
+  await expect(section.locator('[data-quewd-tile="qm1"]')).toBeVisible({
+    timeout: 20_000,
+  });
+  const drive = (script: string) =>
+    page.evaluate(`(() => { const s = window.__driveState; ${script} })()`);
+  // Search text: imported tiles never show while it is set.
+  await drive("s.setSearch('Beach')");
+  await expect(section).toHaveCount(0);
+  await drive("s.setSearch('')");
+  await expect(section.locator('[data-quewd-tile="qm1"]')).toBeVisible({
+    timeout: 20_000,
+  });
+  // A second filter (beside Type) hides them as well.
+  await drive("s.setFacetValues('created-by', ['user-1'])");
+  await expect(section).toHaveCount(0);
+  await drive("s.setFacetValues('created-by', [])");
+  await expect(section.locator('[data-quewd-tile="qm1"]')).toBeVisible({
+    timeout: 20_000,
+  });
+  // A second Type value is not the bare single-type filter either.
+  await drive("s.setFacetValues('type', ['file-image', 'file-video'])");
+  await expect(section).toHaveCount(0);
+});
+
+test('with no imported files the filtered list is the normal list and is never remounted', async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${FIXTURE}?sidebar&closed`);
+  await page
+    .getByRole('button', { name: 'Images', exact: true })
+    .first()
+    .click({ timeout: 30_000 });
+  const row = page.getByRole('row', { name: /Brand Hero Mockup\.png/ });
+  await expect(row).toBeVisible({ timeout: 20_000 });
+  await row.evaluate((el) => el.setAttribute('data-mark', 'same'));
+  await page.waitForTimeout(2500); // let any imported fetch settle
+  await expect(
+    page.getByRole('row', { name: /Brand Hero Mockup\.png/ })
+  ).toHaveAttribute('data-mark', 'same');
+  await expect(page.locator('[data-quewd-imported-section]')).toHaveCount(0);
 });
