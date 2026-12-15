@@ -2,10 +2,8 @@ import { TaskTimerCount } from '@app/features/time-tracking/task-timer-count';
 import {
   Entity,
   formatTimestamp,
-  isProjectContainedEntity,
   MultiSelectCheckbox,
   OwnerLabel,
-  ProjectBreadCrumb,
   type TaskEntityWithProperties,
   UnreadIndicator,
 } from '@entity';
@@ -16,7 +14,6 @@ import {
   soupPropertyToProperty,
 } from '@entity/extractors-property';
 import { EntityReferenceProperties } from '@entity/extractors-property/entity-reference-properties';
-import { TaskPropertyControl } from '@entity/extractors-property/task-property-control';
 import {
   getTaskDueDate,
   getTaskStartDate,
@@ -57,7 +54,6 @@ import { QuewCardCountdown, QuewTimeBar } from './QuewCardParts';
 import {
   TASK_DUE_DATE_COLUMN,
   TASK_GRID_COLUMNS,
-  TASK_PROJECT_COLUMN,
   type TaskGridColumn,
 } from './task-grid-template';
 import './quew-card.css';
@@ -321,7 +317,6 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         <Entity.Slot placement="stat" class="quew-card-stat ph-no-capture">
           <strong class="quew-card-status">{status()}</strong>
           <span class="quew-card-subline">
-            <TaskPropertyControl entity={props.entity} property="status" />
             <span class="quew-card-title">
               <Entity.Title entity={props.entity} />
             </span>
@@ -331,50 +326,25 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
                 <SharedBadgeSmall ownerId={props.entity.ownerId} />
               </span>
             </Show>
-            <span class="quew-card-subline-muted" aria-hidden="true">
-              {'•'}
-            </span>
-            <span class="quew-card-subline-rest">
-              <TaskPropertyControl entity={props.entity} property="priority" />
-              <Show when={props.showProject === true}>
-                <ListPropertyValue
-                  entityId={props.entity.id}
-                  property={
-                    propertyMap().get(TASK_PROJECT_COLUMN.defId) ??
-                    buildStubProperty(TASK_PROJECT_COLUMN)
-                  }
-                />
-              </Show>
-              <Show
-                when={isProjectContainedEntity(props.entity) && props.entity}
-              >
-                {(entity) => (
-                  <span class="ph-no-capture text-ink text-xs shrink-0">
-                    <ProjectBreadCrumb
-                      entity={entity()}
-                      onClick={props.onProjectClick}
-                      collapsed={false}
+            {/* The priority, project and creator chips are gone from the card
+                face; who is on the task reads from the person row above. Any
+                view-configured reference properties still trail the title. */}
+            <Show when={props.referencePropertyIds}>
+              {(ids) => (
+                <>
+                  <span class="quew-card-subline-muted" aria-hidden="true">
+                    {'•'}
+                  </span>
+                  <span class="quew-card-subline-rest">
+                    <EntityReferenceProperties
+                      entity={props.entity}
+                      propertyIds={ids()}
+                      compact={false}
                     />
                   </span>
-                )}
-              </Show>
-              <Show when={props.referencePropertyIds}>
-                {(ids) => (
-                  <EntityReferenceProperties
-                    entity={props.entity}
-                    propertyIds={ids()}
-                    compact={false}
-                  />
-                )}
-              </Show>
-              <span class="task-creator-cell flex items-center">
-                <OwnerLabel
-                  ownerId={props.entity.ownerId}
-                  viewerLabel="Me"
-                  iconOnly
-                />
-              </span>
-            </span>
+                </>
+              )}
+            </Show>
           </span>
         </Entity.Slot>
 

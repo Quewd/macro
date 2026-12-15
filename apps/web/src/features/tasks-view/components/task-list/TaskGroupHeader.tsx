@@ -77,7 +77,7 @@ export function TaskGroupHeader(props: {
     unnamedProjectId() ? 'INITIATIVE' : undefined
   );
   const label = createMemo(() => {
-    if (!props.row.groupId) return props.row.label || 'Not set';
+    if (!props.row.groupId) return 'Active';
 
     if (props.groupBy === 'status' || props.groupBy === 'priority') {
       return getPropertyOptionLabel(props.row.groupId) ?? props.row.label;
@@ -204,7 +204,7 @@ export function TaskGroupHeader(props: {
                 </span>
                 <span class="truncate">{label()}</span>
                 <Show when={props.row.count !== undefined}>
-                  <span class="shrink-0 rounded-full bg-ink/10 px-1.5 py-px text-xs font-medium tabular-nums text-ink-extra-muted">
+                  <span class="shrink-0 text-xs font-medium tabular-nums text-ink-extra-muted">
                     {props.row.count}
                   </span>
                 </Show>
