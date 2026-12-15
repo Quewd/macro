@@ -314,6 +314,9 @@ async fn unified_search_text_results_do_not_depend_on_the_media_search() -> anyh
         String::from_utf8_lossy(&body)
     );
     let body: serde_json::Value = serde_json::from_slice(&body)?;
+    if let Some(path) = get("SEARCH_TEST_DUMP") {
+        std::fs::write(path, serde_json::to_vec_pretty(&body)?)?;
+    }
     let results = body["results"].as_array().cloned().unwrap_or_default();
     // Which results carry a matching time, which do not.
     let with_time = |item: &serde_json::Value| item.to_string().contains("media_start_ms");
