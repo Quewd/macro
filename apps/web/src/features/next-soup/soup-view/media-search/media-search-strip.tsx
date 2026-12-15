@@ -35,7 +35,7 @@ export function MediaSearchStrip(props: {
       <section
         data-media-search-strip
         aria-label={t('searchResults.inYourFiles')}
-        class="shrink-0 border-t border-edge-muted/60 px-3 py-2"
+        class="shrink-0 px-3 py-2"
       >
         <div class="pb-1.5 text-xs font-medium text-ink-muted">
           {t('searchResults.inYourFiles')}

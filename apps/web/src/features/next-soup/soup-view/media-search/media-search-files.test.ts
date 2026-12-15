@@ -4,6 +4,7 @@ import {
   isMediaSearchText,
   matchedQuewdFile,
   matchSeconds,
+  stripAfterRow,
   urlAtSeconds,
 } from './media-search-files';
 
@@ -57,5 +58,20 @@ describe('a matched file', () => {
     expect(urlAtSeconds('https://x/y?sig=1', undefined)).toBe(
       'https://x/y?sig=1'
     );
+  });
+});
+
+describe('where the picture section goes', () => {
+  it('follows the last Best Match, else the third row, else the last row', () => {
+    expect(stripAfterRow(2, 10, true)).toBe(1);
+    expect(stripAfterRow(0, 10, true)).toBe(2);
+    expect(stripAfterRow(0, 2, true)).toBe(1);
+  });
+  it('is never before the first row, and absent without files or rows', () => {
+    for (const featured of [0, 1, 5])
+      for (const rows of [1, 3, 50])
+        expect(stripAfterRow(featured, rows, true)).toBeGreaterThanOrEqual(0);
+    expect(stripAfterRow(2, 10, false)).toBe(-1);
+    expect(stripAfterRow(0, 0, true)).toBe(-1);
   });
 });

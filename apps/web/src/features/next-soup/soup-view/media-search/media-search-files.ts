@@ -58,3 +58,21 @@ export function urlAtSeconds(url: string, seconds: number | undefined): string {
   if (!seconds) return url;
   return `${url.split('#')[0]}#t=${seconds}`;
 }
+
+/** With no Best Matches, the section follows this many text rows. */
+export const MEDIA_STRIP_AFTER_ROWS = 3;
+
+/**
+ * The text row the picture-match section follows, or -1 for none: the last
+ * Best Match, else the third row, else the last row when fewer. Never before
+ * the first row, so rows already shown never move when it arrives.
+ */
+export function stripAfterRow(
+  featured: number,
+  rowCount: number,
+  hasFiles: boolean
+): number {
+  if (!hasFiles || rowCount === 0) return -1;
+  const after = featured > 0 ? featured : MEDIA_STRIP_AFTER_ROWS;
+  return Math.min(after, rowCount) - 1;
+}
