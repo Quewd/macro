@@ -34,8 +34,8 @@ stream_deck_pedal = { path = "stream_deck_pedal" }
 tauri-runtime-cef = { git = "https://github.com/macro-inc/tauri", rev = "92842818", features = ["devtools", "unstable"] }
 # The teleprompter's display names and window level (src/teleprompter.rs).
 objc2 = "0.6"
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSResponder", "NSScreen", "NSWindow", "objc2-core-foundation"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSGeometry", "NSString", "objc2-core-foundation"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSGraphics", "NSResponder", "NSScreen", "NSWindow", "objc2-core-foundation"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSDictionary", "NSEnumerator", "NSGeometry", "NSString", "NSValue", "objc2-core-foundation"] }
 
 [dev-dependencies]
 # MockRuntime for the IPC tests (tests/channel_acl.rs).

@@ -18,6 +18,7 @@ use std::{
 use app_lib::{AppRuntime, window_state::TELEPROMPTER_SCREEN as SCREEN};
 use objc2::MainThreadMarker;
 use objc2_app_kit::{NSMainMenuWindowLevel, NSScreen, NSWindow};
+use objc2_foundation::{NSNumber, NSString};
 use serde::Serialize;
 use stream_deck_pedal::{Elgato, Event, Status, follow};
 use tauri::{
@@ -25,7 +26,8 @@ use tauri::{
     WebviewUrl, WebviewWindowBuilder, Window, WindowEvent, webview::PageLoadEvent,
 };
 
-/// The only webview that may use these commands.
+/// The only webview that may use these commands; the prompter window may close
+/// itself.
 const MAIN: &str = "main";
 /// What the teleprompter page follows the window and the pedal with.
 const EVENT: &str = "quewd-teleprompter://event";
@@ -84,9 +86,10 @@ pub struct Display {
     current: bool,
 }
 
-/// A display's frame as macOS gives it: from the bottom left of the main
+/// A display as macOS gives it: its number, and its frame from the bottom left of the main
 /// display, with y going up.
 struct Frame {
+    number: u32,
     name: String,
     x: f64,
     y: f64,
@@ -103,8 +106,7 @@ fn displays_from(frames: Vec<Frame>, current: Option<usize>) -> Vec<Display> {
         .map(|(index, frame)| {
             let y = main_height - frame.y - frame.height;
             Display {
-                // Two displays of one model differ only in where they are.
-                id: format!("{}@{},{}", frame.name, frame.x, y),
+                id: frame.number.to_string(),
                 name: frame.name,
                 x: frame.x,
                 y,
@@ -141,6 +143,16 @@ fn ns_window(window: &Window<AppRuntime>) -> Option<&NSWindow> {
     unsafe { pointer.as_ref() }
 }
 
+/// The system's number for a display (its `CGDirectDisplayID`), which stays
+/// when displays are rearranged. 0, which macOS gives none, if it can't tell.
+fn display_number(screen: &NSScreen) -> u32 {
+    screen
+        .deviceDescription()
+        .objectForKey(&NSString::from_str("NSScreenNumber"))
+        .and_then(|number| number.downcast::<NSNumber>().ok())
+        .map_or(0, |number| number.unsignedIntValue())
+}
+
 fn read_displays(main: MainThreadMarker, app: &AppHandle<AppRuntime>) -> Vec<Display> {
     let screens = NSScreen::screens(main);
     // Not `get_webview_window`, which finds nothing while a browser tab is open.
@@ -153,6 +165,7 @@ fn read_displays(main: MainThreadMarker, app: &AppHandle<AppRuntime>) -> Vec<Dis
         .map(|screen| {
             let frame = screen.frame();
             Frame {
+                number: display_number(&screen),
                 name: screen.localizedName().to_string(),
                 x: frame.origin.x,
                 y: frame.origin.y,
@@ -169,7 +182,7 @@ fn read_displays(main: MainThreadMarker, app: &AppHandle<AppRuntime>) -> Vec<Dis
 pub struct Teleprompter {
     /// Held while the window opens, moves or closes, so one finishes before
     /// the next starts.
-    display: Mutex<Option<String>>,
+    display: Mutex<Option<Display>>,
     watch: Mutex<Option<Watch>>,
     watches: AtomicU32,
 }
@@ -202,8 +215,35 @@ fn close_screen(app: &AppHandle<AppRuntime>) -> CommandResult {
     Ok(())
 }
 
-/// Closes the prompter window once its display is unplugged: macOS moves it
-/// onto another one, where it would cover the app. Ends with the window.
+/// Puts `window` over all of `display`.
+fn cover(window: &Window<AppRuntime>, display: &Display) -> CommandResult {
+    window
+        .set_position(LogicalPosition::new(display.x, display.y))
+        .and_then(|()| window.set_size(LogicalSize::new(display.width, display.height)))
+        .map_err(|error| error.to_string())
+}
+
+/// What a change of the connected displays means for the prompter window.
+#[derive(Debug, PartialEq)]
+enum Change<'a> {
+    None,
+    /// Its display is somewhere else now, or another size.
+    Moved(&'a Display),
+    Unplugged,
+}
+
+fn change_of<'a>(used: &Display, displays: &'a [Display]) -> Change<'a> {
+    let place = |display: &Display| (display.x, display.y, display.width, display.height);
+    match displays.iter().find(|display| display.id == used.id) {
+        None => Change::Unplugged,
+        Some(now) if place(now) != place(used) => Change::Moved(now),
+        Some(_) => Change::None,
+    }
+}
+
+/// Keeps the prompter window on its display, and closes it once that is
+/// unplugged: macOS moves it onto another one, where it would cover the app.
+/// Ends with the window.
 fn follow_display(app: &AppHandle<AppRuntime>) {
     let state = app.state::<Teleprompter>();
     loop {
@@ -214,19 +254,36 @@ fn follow_display(app: &AppHandle<AppRuntime>) {
                 *display = None;
             }
             match &*display {
-                Some(id) => id.clone(),
+                Some(used) => used.clone(),
                 None => return,
             }
         };
         let Ok(displays) = on_main(app, read_displays) else {
             continue;
         };
-        if displays.iter().all(|display| display.id != used)
-            // Not when it was moved to another display meanwhile.
-            && locked(&state.display).as_ref() == Some(&used)
-            && let Err(error) = close_screen(app)
-        {
-            tracing::warn!(%error, "the prompter window stayed open without its display");
+        let change = change_of(&used, &displays);
+        if change == Change::None {
+            continue;
+        }
+        let mut display = locked(&state.display);
+        // Not when it was opened on another display meanwhile.
+        if display.as_ref() != Some(&used) {
+            continue;
+        }
+        let done = match change {
+            Change::None => Ok(()),
+            Change::Moved(now) => {
+                *display = Some(now.clone());
+                app.get_window(SCREEN)
+                    .map_or(Ok(()), |window| cover(&window, now))
+            }
+            Change::Unplugged => {
+                drop(display);
+                close_screen(app)
+            }
+        };
+        if let Err(error) = done {
+            tracing::warn!(%error, "the prompter window did not follow its display");
         }
     }
 }
@@ -266,14 +323,9 @@ pub async fn quewd_teleprompter_open(
         .ok_or("that display is not connected")?;
     let state = app.state::<Teleprompter>();
     let mut used = locked(&state.display);
-    let position = LogicalPosition::new(display.x, display.y);
-    let size = LogicalSize::new(display.width, display.height);
     if let Some(window) = app.get_window(SCREEN) {
-        window
-            .set_position(position)
-            .and_then(|()| window.set_size(size))
-            .map_err(|error| error.to_string())?;
-        *used = Some(display.id);
+        cover(&window, &display)?;
+        *used = Some(display);
         return Ok(());
     }
 
@@ -285,8 +337,8 @@ pub async fn quewd_teleprompter_open(
     };
     let window = WebviewWindowBuilder::new(&app, SCREEN, url)
         .title("Teleprompter")
-        .position(position.x, position.y)
-        .inner_size(size.width, size.height)
+        .position(display.x, display.y)
+        .inner_size(display.width, display.height)
         .decorations(false)
         .shadow(false)
         .resizable(false)
@@ -304,7 +356,7 @@ pub async fn quewd_teleprompter_open(
         }
     });
     // A thread that followed the window before this one is still there.
-    if used.replace(display.id).is_none() {
+    if used.replace(display).is_none() {
         let followed = app.clone();
         std::thread::spawn(move || follow_display(&followed));
     }
@@ -319,12 +371,15 @@ pub async fn quewd_teleprompter_open(
     })
 }
 
+/// Closes the prompter window, for the page or for Escape in the window itself.
 #[tauri::command]
 pub async fn quewd_teleprompter_close(
     app: AppHandle<AppRuntime>,
     caller: Webview<AppRuntime>,
 ) -> CommandResult {
-    require_app(&caller)?;
+    if caller.label() != SCREEN {
+        require_app(&caller)?;
+    }
     close_screen(&app)
 }
 
@@ -415,8 +470,9 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<AppRuntime> {
 mod tests {
     use super::*;
 
-    fn frame(name: &str, x: f64, y: f64, width: f64, height: f64) -> Frame {
+    fn frame(number: u32, name: &str, [x, y, width, height]: [f64; 4]) -> Frame {
         Frame {
+            number,
             name: name.into(),
             x,
             y,
@@ -429,9 +485,9 @@ mod tests {
     fn places_displays_from_the_top_left() {
         let displays = displays_from(
             vec![
-                frame("Built-in", 0.0, 0.0, 1728.0, 1117.0),
-                frame("Elgato Prompter XL", 1728.0, 37.0, 1920.0, 1080.0),
-                frame("Above", 0.0, 1117.0, 1920.0, 1080.0),
+                frame(1, "Built-in", [0.0, 0.0, 1728.0, 1117.0]),
+                frame(2, "Elgato Prompter XL", [1728.0, 37.0, 1920.0, 1080.0]),
+                frame(3, "Above", [0.0, 1117.0, 1920.0, 1080.0]),
             ],
             Some(0),
         );
@@ -447,15 +503,23 @@ mod tests {
     }
 
     #[test]
-    fn tells_two_displays_of_one_model_apart() {
-        let displays = displays_from(
-            vec![
-                frame("Same", 0.0, 0.0, 1920.0, 1080.0),
-                frame("Same", 1920.0, 0.0, 1920.0, 1080.0),
-            ],
-            None,
-        );
-        assert_ne!(displays[0].id, displays[1].id);
+    fn the_window_follows_its_display_and_closes_without_it() {
+        let place = [1728.0, 37.0, 1920.0, 1080.0];
+        let laptop = || frame(1, "Built-in", [0.0, 0.0, 1728.0, 1117.0]);
+        let before = displays_from(vec![laptop(), frame(2, "Prompter", place)], Some(0));
+        let used = &before[1];
+
+        // Quewd moving to another display says nothing about the prompter's.
+        let same = displays_from(vec![laptop(), frame(2, "Prompter", place)], Some(1));
+        assert_eq!(change_of(used, &same), Change::None);
+
+        let left = [-1920.0, 37.0, 1920.0, 1080.0];
+        let moved = displays_from(vec![laptop(), frame(2, "Prompter", left)], Some(0));
+        assert_eq!(change_of(used, &moved), Change::Moved(&moved[1]));
+
+        // Another display of the same model in the same place is not it.
+        let other = displays_from(vec![laptop(), frame(3, "Prompter", place)], Some(0));
+        assert_eq!(change_of(used, &other), Change::Unplugged);
     }
 
     #[test]
