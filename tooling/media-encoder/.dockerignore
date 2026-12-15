@@ -1,0 +1,4 @@
+tests
+*.in
+docker-compose*.yml
+__pycache__
