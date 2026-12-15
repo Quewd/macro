@@ -65,6 +65,13 @@ export function createLabelCollapse(
     frame = undefined;
     const element = row();
     if (!element) return;
+    // A container that sizes to its content narrows with every label it loses,
+    // so a row in it would never get the room to bring one back.
+    if (element.closest('[data-sizes-to-content]')) {
+      setCount(0);
+      skipOwnChanges();
+      return;
+    }
     collapseUntilFits(untrack(order).length, setCount, () =>
       fitsOnOneLine(element)
     );

@@ -218,6 +218,7 @@ export function TitleRowActions(
         <div
           ref={setPanel}
           data-title-row-extras-panel=""
+          data-sizes-to-content=""
           class={cn(
             'menu-surface absolute top-full right-0 z-20 mt-1 flex w-max max-w-[min(40rem,calc(100vw-2rem))] flex-wrap items-center justify-end gap-2 rounded-xl p-2',
             !open() && 'pointer-events-none invisible'
