@@ -194,6 +194,16 @@ export function MediaAlbum(props: {
   );
 }
 
+/** How many owned rows still count as "a few": the list shrinks to them. */
+const FEW_OWNED_ROWS = 6;
+
+const IMPORTED_LABELS: Record<DriveMediaAlbum, () => string> = {
+  images: () => t('drive.importedImages'),
+  videos: () => t('drive.importedVideos'),
+  audio: () => t('drive.importedAudio'),
+  text: () => t('drive.importedText'),
+};
+
 const ALBUMS: Array<{ album: DriveMediaAlbum; label: () => string }> = [
   { album: 'images', label: () => t('drive.sidebarImages') },
   { album: 'videos', label: () => t('drive.sidebarVideos') },
@@ -230,23 +240,25 @@ function ImportedTypeSection(props: {
   album: DriveMediaAlbum;
   /** No owned files of this type: the section takes the whole pane. */
   fill: boolean;
+  /** The list above is hidden: on phones clear the floating header bar. */
+  clearHeader: boolean;
   files: QuewdFile[];
   status: { ready: boolean; error: boolean; retry: () => void };
 }) {
-  const entry = () => ALBUMS.find((a) => a.album === props.album);
   return (
     <div
-      class={
+      class={cn(
+        props.clearHeader && 'max-md:pt-(--mobile-content-inset-top)',
         props.fill
-          ? 'min-h-0 flex-1 overflow-y-auto'
-          : 'max-h-[45%] shrink-0 overflow-y-auto border-t border-edge'
-      }
+          ? 'min-h-0 flex-1 overflow-y-auto max-md:pb-[calc(var(--safe-bottom,0px)+5rem)]'
+          : 'max-h-[45%] shrink-0 overflow-y-auto border-t border-edge max-md:pb-[calc(var(--safe-bottom,0px)+5rem)]'
+      )}
       data-quewd-imported-section={props.album}
     >
       <MediaAlbum
         full
         album={props.album}
-        label={entry()?.label() ?? ''}
+        label={IMPORTED_LABELS[props.album]()}
         rows={[]}
         files={props.files}
         imported={props.status}
@@ -268,21 +280,39 @@ function ImportedTypeFrame(props: {
   // Nothing owned of this type (a library that is nearly all imported): hide
   // the empty list rather than show it above the imported files. It stays
   // mounted, so it comes back as it was if an owned file appears.
-  const ownedEmpty = () =>
-    !source.isLoading() && source.items().length === 0 && files().length > 0;
+  const ownedCount = () => (source.isLoading() ? -1 : source.items().length);
+  const ownedEmpty = () => ownedCount() === 0 && files().length > 0;
+  // A few owned rows: the list shrinks to them and the imported files get the
+  // rest of the pane.
+  const ownedFew = () =>
+    ownedCount() > 0 && ownedCount() <= FEW_OWNED_ROWS && files().length > 0;
   // One fixed layout, so the list is never moved or remounted when the
   // imported list finishes loading: the list keeps `flex-1`, and the loading
   // note, a failure with its retry, or the section sits after it.
   return (
     <div class="flex size-full min-h-0 flex-col">
-      <div class={ownedEmpty() ? 'hidden' : 'min-h-0 flex-1'}>{resolved()}</div>
+      {/* A flex column, so the mobile views, which rely on being direct
+          children of one, fill it and scroll inside it instead of spilling. */}
+      <div
+        class={
+          ownedEmpty()
+            ? 'hidden'
+            : cn(
+                'flex min-h-0 flex-col overflow-hidden',
+                ownedFew() ? 'flex-[0_1_auto]' : 'flex-1'
+              )
+        }
+      >
+        {resolved()}
+      </div>
       <Show
         when={files().length > 0}
         fallback={<ImportedLoadNote {...data.status()} />}
       >
         <ImportedTypeSection
           album={props.album}
-          fill={ownedEmpty()}
+          fill={ownedEmpty() || ownedFew()}
+          clearHeader={ownedEmpty()}
           files={files()}
           status={data.status()}
         />

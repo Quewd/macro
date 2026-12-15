@@ -286,6 +286,15 @@ test('the Images sidebar row lists imported pictures next to owned ones, and a s
   ).toBeVisible({ timeout: 20_000 });
   await expect(full.locator('[data-quewd-tile="qm4"] img')).toHaveCount(0);
   await expect(full.locator('[data-quewd-tile="qm5"]')).toHaveCount(0);
+  // Two owned rows: the list shrinks to them and the section gets the rest.
+  const listBox = await full
+    .locator('xpath=preceding-sibling::div[1]')
+    .boundingBox();
+  const sectionBox = await full.boundingBox();
+  expect(sectionBox?.height ?? 0).toBeGreaterThan((listBox?.height ?? 0) * 2);
+  await expect(
+    full.getByText('Imported images', { exact: true })
+  ).toBeVisible();
   await shot(page, 'type-images-1440');
 });
 
@@ -492,5 +501,110 @@ test.describe('imported-only on a real touch profile', () => {
       section.locator('[data-quewd-tile="qm1"] [data-drive-thumbnail="ready"]')
     ).toBeVisible({ timeout: 20_000 });
     await shot(page, 'imported-only-phone-touch');
+  });
+});
+
+test.describe('phone layout of the imported section', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 3,
+  });
+  test('phone: the list and the imported section never overlap, and both stay reachable', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await serveImported(page);
+    await page.goto(`${FIXTURE}?mobile=1&quewd`);
+    await expect(page.getByTestId('drive-category-media')).toBeVisible({
+      timeout: 30_000,
+    });
+    await page.evaluate(
+      "window.__driveState.setFacetValues('type', ['file-text'])"
+    );
+    const section = page.locator('[data-quewd-imported-section="text"]');
+    await expect(section.locator('[data-quewd-tile="qm6"]')).toBeVisible({
+      timeout: 20_000,
+    });
+    const wrapper = section.locator('xpath=preceding-sibling::div[1]');
+    await shot(page, 'phone-text-owned-and-imported');
+    const wBox = await wrapper.boundingBox();
+    const sBox = await section.boundingBox();
+    expect((wBox?.y ?? 0) + (wBox?.height ?? 0)).toBeLessThanOrEqual(
+      (sBox?.y ?? 0) + 1
+    );
+    // Scroll the owned list to its end: its last row ends inside its box.
+    const lastBottomInside = await wrapper.evaluate((el) => {
+      const scrollers = [el, ...el.querySelectorAll<HTMLElement>('*')].filter(
+        (n) => n.scrollHeight > n.clientHeight + 4
+      );
+      for (const n of scrollers) n.scrollTop = n.scrollHeight;
+      const box = el.getBoundingClientRect();
+      let max = 0;
+      for (const n of el.querySelectorAll<HTMLElement>('*')) {
+        if (n.children.length === 0 && n.textContent?.trim()) {
+          max = Math.max(max, n.getBoundingClientRect().bottom);
+        }
+      }
+      return max <= box.bottom + 1;
+    });
+    expect(lastBottomInside).toBe(true);
+    // The New button never covers the last imported tile.
+    await section.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    const tile = await section
+      .locator('[data-quewd-tile]')
+      .last()
+      .boundingBox();
+    const newButton = await page
+      .getByRole('button', { name: 'New', exact: true })
+      .last()
+      .boundingBox();
+    if (tile && newButton) {
+      const overlaps =
+        tile.y < newButton.y + newButton.height &&
+        tile.y + tile.height > newButton.y &&
+        tile.x < newButton.x + newButton.width &&
+        tile.x + tile.width > newButton.x;
+      expect(overlaps).toBe(false);
+    }
+    await shot(page, 'phone-text-owned-and-imported-end');
+  });
+});
+
+test.describe('phone with two owned files', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 3,
+  });
+  test('phone: two owned rows shrink the list and the imported section takes the rest', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await serveImported(page);
+    await page.goto(`${FIXTURE}?mobile=1&quewd`);
+    await expect(page.getByTestId('drive-category-media')).toBeVisible({
+      timeout: 30_000,
+    });
+    await page.evaluate(
+      "window.__driveState.setFacetValues('type', ['file-image'])"
+    );
+    const section = page.locator('[data-quewd-imported-section="images"]');
+    await expect(
+      section.locator('[data-quewd-tile="qm1"] [data-drive-thumbnail="ready"]')
+    ).toBeVisible({ timeout: 20_000 });
+    const list = await section
+      .locator('xpath=preceding-sibling::div[1]')
+      .boundingBox();
+    const box = await section.boundingBox();
+    expect((list?.y ?? 0) + (list?.height ?? 0)).toBeLessThanOrEqual(
+      (box?.y ?? 0) + 1
+    );
+    expect(box?.height ?? 0).toBeGreaterThan((list?.height ?? 0) * 1.5);
+    await shot(page, 'phone-two-owned-touch');
   });
 });
