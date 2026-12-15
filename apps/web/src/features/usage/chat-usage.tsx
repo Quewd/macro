@@ -5,10 +5,11 @@ import {
   useAiBillingSummaryQuery,
 } from '@queries/auth/ai-billing';
 import { queryReadyGate } from '@queries/gate';
-import { createEffect, on, Show } from 'solid-js';
+import { createEffect, on, type ParentProps, Show } from 'solid-js';
 import { useAiUsagePreview } from '../paywall/ai-usage-preview';
 import { ChatUsageMeter } from './components/chat-usage-meter';
 import { ChatUsageNotice } from './components/chat-usage-notice';
+import { UsageRing } from './components/usage-ring';
 import { chatUsage } from './core/chat-usage';
 
 /**
@@ -39,6 +40,8 @@ export function createChatUsage(options?: { busy?: () => boolean }) {
   };
   const open = () => openSettings('Usage');
   return {
+    usage,
+    open,
     meter: () => (
       <Show when={usage()}>
         {(value) => <ChatUsageMeter usage={value()} onOpen={open} />}
@@ -50,4 +53,14 @@ export function createChatUsage(options?: { busy?: () => boolean }) {
       </Show>
     ),
   };
+}
+
+/** The person's photo, ringed by their AI usage for the month. */
+export function ProfileUsageRing(props: ParentProps<{ class?: string }>) {
+  const { usage } = createChatUsage();
+  return (
+    <UsageRing usage={usage()} class={props.class}>
+      {props.children}
+    </UsageRing>
+  );
 }

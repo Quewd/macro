@@ -1,5 +1,11 @@
 import { PLAN_BY_TIER, type PlanTier } from '@app/features/paywall/plans';
 import { resolvePlanTier } from '@app/features/settings/core/billing-state';
+import {
+  createChatUsage,
+  ProfileUsageRing,
+} from '@app/features/usage/chat-usage';
+import { chatUsageLabel } from '@app/features/usage/components/chat-usage-meter';
+import { UsageRing } from '@app/features/usage/components/usage-ring';
 import { createSupportLink } from '@app/features/video-tutorials/primitives/create-support-link';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
@@ -15,6 +21,7 @@ import { TOKENS } from '@core/hotkey/tokens';
 import { openExternalUrl } from '@core/util/url';
 import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import EmailIcon from '@icon/system/regular/envelope-simple.svg';
+import GaugeIcon from '@icon/system/regular/gauge.svg';
 import GearIcon from '@icon/system/regular/gear.svg';
 import QuestionIcon from '@icon/system/regular/question.svg';
 import SignOutIcon from '@icon/system/regular/sign-out.svg';
@@ -167,6 +174,7 @@ export function ProfileMenuButton() {
   const tier = usePlanTier();
   const gates = useNavItemGates();
   const [customizeOpen, setCustomizeOpen] = createSignal(false);
+  const ai = createChatUsage();
 
   return (
     <>
@@ -187,7 +195,9 @@ export function ProfileMenuButton() {
           draggable={false}
           data-sidebar-next-item="profile"
         >
-          <Avatar class="size-7" />
+          <UsageRing usage={ai.usage()}>
+            <Avatar class="size-7" />
+          </UsageRing>
           <span class="truncate text-ink" data-profile-name="">
             {account.shortName()}
           </span>
@@ -221,6 +231,18 @@ export function ProfileMenuButton() {
           </Dropdown.Group>
           <Dropdown.Separator />
           <Dropdown.Group>
+            <Show when={ai.usage()}>
+              {(usage) => (
+                <Dropdown.Item
+                  class="gap-2"
+                  onSelect={ai.open}
+                  data-profile-usage=""
+                >
+                  <GaugeIcon class="size-4 shrink-0 text-ink-muted" />
+                  <span class="flex-1">{chatUsageLabel(usage())}</span>
+                </Dropdown.Item>
+              )}
+            </Show>
             <Show when={tier() === 'free'}>
               <Dropdown.Item
                 class="gap-2"
@@ -392,7 +414,9 @@ export function ProfileRowContent() {
   const account = useAccount();
   return (
     <>
-      <Avatar class="size-6" />
+      <ProfileUsageRing>
+        <Avatar class="size-6" />
+      </ProfileUsageRing>
       <span class="truncate">{account.name()}</span>
     </>
   );

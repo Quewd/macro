@@ -10,7 +10,6 @@ import {
   setAssetsFoldersOpen,
 } from '@app/features/quewd-data/sounds-open';
 import { QaptureRailButton } from '@app/features/screen-recorder/components/qapture-rail-button';
-import { createChatUsage } from '@app/features/usage/chat-usage';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
@@ -331,7 +330,6 @@ export function SidePanel() {
   const gates = useNavItemGates();
   const timeTrackingFlag = useFeatureFlag(enableTimeTracking);
   const unread = useNavigationUnread();
-  const usage = createChatUsage();
   const [calendarPreferences] = useCalendarPreferences();
   const items = createPanelItems(gates);
   const [dragging, setDragging] = createSignal(false);
@@ -482,7 +480,7 @@ export function SidePanel() {
                 </Suspense>
               </Show>
             </div>
-            <FooterActions usage={<Suspense>{usage.meter()}</Suspense>} />
+            <FooterActions />
           </div>
         </div>
         <ResizeHandle onDrag={setDragging} />

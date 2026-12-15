@@ -11,6 +11,7 @@ import {
   assetsSideView,
   mediaOpen,
   quewdFolderOpen,
+  setAssetsSideView,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
@@ -73,6 +74,7 @@ import {
   DriveSectionLoadMore,
   DriveSectionsLoadMore,
 } from '../../components/redesign/drive-section-load-more';
+import { ImportedFolderSections } from '../../components/redesign/imported-folder-sections';
 import { InlineNameInput } from '../../components/redesign/inline-name-input';
 import {
   driveKindExtensionBadge,
@@ -110,6 +112,10 @@ import {
   folderToProjectEntity,
   useDriveDisplayItems,
 } from '../shared/use-drive-display-items';
+import {
+  useImportedContents,
+  useImportedFolders,
+} from '../shared/use-imported-folders';
 import { DriveMobileAskIq } from './drive-redesign-mobile-ask-iq';
 import { DriveRedesignMobileFilterDrawer } from './drive-redesign-mobile-filter-drawer';
 import { DriveRedesignMobileItemSheet } from './drive-redesign-mobile-item-sheet';
@@ -746,6 +752,11 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
   const { state, source, sidebar, actions } = useDriveView();
   const { preferences, inlineEdit, host } = useDriveRedesign();
   const display = useDriveDisplayItems();
+  const imported = useImportedContents({
+    listsMatches: () => display.isSearching() || display.hasFilters(),
+  });
+  const importedFolders = useImportedFolders();
+  const importedTrail = importedFolders.trail;
   const categoryCards = useDriveCategoryCards();
   const navigation = useOptionalDriveDetailNavigation();
 
@@ -836,7 +847,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
 
   const currentTitle = () =>
     assetsMobileTitle({
-      folderName: activeFolder()?.name,
+      folderName: importedTrail().at(-1)?.name ?? activeFolder()?.name,
       isRoot: display.isMyDriveRoot(),
       rootView: state.value().rootView,
       loc: location(),
@@ -845,9 +856,11 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
   // The title dropdown and breadcrumb are one system: the title is where you
   // are, its dropdown lists the folders above it (Assets root first), so you
   // can jump up without the path reading two different ways.
-  const hasLocationMenu = () => Boolean(activeFolderId());
+  const hasLocationMenu = () =>
+    Boolean(activeFolderId()) && importedTrail().length === 0;
 
   const goToRoot = () => {
+    setAssetsSideView(undefined);
     setForwardStack([]);
     state.selectTab('owned');
   };
@@ -857,8 +870,16 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
   };
   const atRootFiles = () =>
     display.isMyDriveRoot() && state.value().rootView === 'files';
-  const canGoBack = () => Boolean(activeFolderId()) || atRootFiles();
+  const canGoBack = () =>
+    importedTrail().length > 0 || Boolean(activeFolderId()) || atRootFiles();
   const goBack = () => {
+    // An imported folder goes back to the folder above it, else to the root.
+    if (importedTrail().length > 0) {
+      const above = importedTrail().at(-2);
+      if (above) importedFolders.open(above.id);
+      else goToRoot();
+      return;
+    }
     // From the Projects folder listing, Back returns to the category landing.
     if (atRootFiles()) {
       state.setRootView('categories');
@@ -1093,7 +1114,42 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                     </Show>
 
                     {/* Scrollable touch breadcrumbs inside folders */}
-                    <Show when={ancestors().length > 0}>
+                    <Show when={importedTrail().length > 0}>
+                      <nav
+                        aria-label={t('drive.folders')}
+                        class="flex items-center gap-1 overflow-x-auto pb-0.5 text-xs [scrollbar-width:none]"
+                      >
+                        <button
+                          type="button"
+                          class="island inline-flex h-8 shrink-0 items-center rounded-full bg-chrome/90 px-2.5 font-medium text-ink-muted"
+                          onClick={goToRoot}
+                        >
+                          {t('drive.assetsRoot')}
+                        </button>
+                        <For each={importedTrail()}>
+                          {(folder) => (
+                            <>
+                              <CaretRightIcon
+                                class="size-3 shrink-0 text-ink-subtle"
+                                aria-hidden="true"
+                              />
+                              <button
+                                type="button"
+                                class="island inline-flex h-8 max-w-44 shrink-0 items-center rounded-full bg-chrome/90 px-2.5 font-medium text-ink-muted last:font-semibold last:text-ink"
+                                onClick={() => importedFolders.open(folder.id)}
+                              >
+                                <span class="truncate">{folder.name}</span>
+                              </button>
+                            </>
+                          )}
+                        </For>
+                      </nav>
+                    </Show>
+                    <Show
+                      when={
+                        ancestors().length > 0 && importedTrail().length === 0
+                      }
+                    >
                       <nav
                         aria-label={t('drive.folders')}
                         class="flex items-center gap-1 overflow-x-auto pb-0.5 text-xs [scrollbar-width:none]"
@@ -1243,7 +1299,8 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                         <Match
                           when={
                             display.items().length === 0 &&
-                            !isCreatingInlineHere()
+                            !isCreatingInlineHere() &&
+                            !imported.present()
                           }
                         >
                           <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
@@ -1409,6 +1466,10 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                 <DriveSectionsLoadMore sections={sections()} />
                               )}
                             </Show>
+                            <ImportedFolderSections
+                              imported={imported}
+                              mode="grid"
+                            />
                           </div>
                         </Match>
                         <Match when={true}>
@@ -1599,6 +1660,10 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                 </Button>
                               </div>
                             </Show>
+                            <ImportedFolderSections
+                              imported={imported}
+                              mode="list"
+                            />
                           </div>
                         </Match>
                       </Switch>

@@ -3,6 +3,12 @@ import { Button, cn } from '@ui';
 import { match } from 'ts-pattern';
 import { type ChatUsage, formatUsageReset } from '../core/chat-usage';
 
+/** "AI usage: 12% of this month used", or that it has run out. */
+export const chatUsageLabel = (usage: ChatUsage) =>
+  usage.level === 'out'
+    ? t('aiUsage.meterOut')
+    : t('aiUsage.meterLabel', { percent: Math.round(usage.percent) });
+
 /**
  * A small ring in a composer's controls that fills as the month's AI is used,
  * turning to the warning and then the failure color as it runs out. Its
@@ -13,10 +19,7 @@ export function ChatUsageMeter(props: {
   onOpen: () => void;
 }) {
   const percent = () => Math.round(props.usage.percent);
-  const label = () =>
-    props.usage.level === 'out'
-      ? t('aiUsage.meterOut')
-      : t('aiUsage.meterLabel', { percent: percent() });
+  const label = () => chatUsageLabel(props.usage);
   const tooltip = () => {
     const reset = formatUsageReset(props.usage.periodEnd, formatLocale());
     return reset

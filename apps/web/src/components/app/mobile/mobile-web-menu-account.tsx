@@ -1,3 +1,4 @@
+import { ProfileUsageRing } from '@app/features/usage/chat-usage';
 import { UserIcon } from '@core/component/UserIcon';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import { Show } from 'solid-js';
@@ -22,16 +23,23 @@ export function MenuAccountRow(props: {
       class="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-control,10px)] px-3 py-1.5 text-left text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50"
       onClick={() => props.onClick()}
     >
-      <div class="pointer-events-none size-8 shrink-0 overflow-hidden rounded-full">
-        <Show
-          when={props.userId}
-          fallback={<div class="size-full rounded-full bg-ink/10" />}
-        >
-          {(id) => (
-            <UserIcon id={id()} size="fill" suppressClick showTooltip={false} />
-          )}
-        </Show>
-      </div>
+      <ProfileUsageRing>
+        <div class="pointer-events-none size-8 shrink-0 overflow-hidden rounded-full">
+          <Show
+            when={props.userId}
+            fallback={<div class="size-full rounded-full bg-ink/10" />}
+          >
+            {(id) => (
+              <UserIcon
+                id={id()}
+                size="fill"
+                suppressClick
+                showTooltip={false}
+              />
+            )}
+          </Show>
+        </div>
+      </ProfileUsageRing>
       <span class="flex min-w-0 flex-1 flex-col">
         <span
           data-mobile-web-menu-profile-name=""
