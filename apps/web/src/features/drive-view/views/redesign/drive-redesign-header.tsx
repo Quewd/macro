@@ -4,6 +4,7 @@ import {
   ListHeaderSearch,
 } from '@app/components/view-shell/ListHeader';
 import { createFolderDropTargets } from '@app/features/next-soup/actions';
+import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
@@ -36,6 +37,7 @@ import {
   folderToProjectEntity,
   useDriveDisplayItems,
 } from '../shared/use-drive-display-items';
+import { useImportedFolders } from '../shared/use-imported-folders';
 import { DriveActiveFilters, DriveTitleControls } from './drive-filter-bar';
 
 /** What the header gives up, in order, when its actions would overflow it. */
@@ -130,6 +132,32 @@ export function DriveRedesignHeader(props: {
     ];
   });
 
+  // An imported folder is a page of its own over the location beneath it: the
+  // path names it, and any step of the path leaves it.
+  const imported = useImportedFolders();
+  const leaveImported = () => {
+    setAssetsSideView(undefined);
+    state.selectTab('owned');
+  };
+  const importedSegments = createMemo<RedesignBreadcrumbSegment[]>(() => {
+    const trail = imported.trail();
+    if (trail.length === 0) return [];
+    return [
+      {
+        id: 'drive-root',
+        label: t('drive.myDrive'),
+        folderId: undefined,
+        onSelect: leaveImported,
+      },
+      ...trail.map((folder) => ({
+        id: folder.id,
+        label: folder.name,
+        folderId: undefined,
+        onSelect: () => imported.open(folder.id),
+      })),
+    ];
+  });
+
   const viewTitle = () => {
     const loc = location();
     if (loc.kind === 'folder') return t('drive.myDrive');
@@ -184,11 +212,28 @@ export function DriveRedesignHeader(props: {
         title={
           <div class="flex min-w-0 items-center gap-2.5">
             <Show
-              when={activeFolder()}
+              when={importedSegments().length === 0 && activeFolder()}
               fallback={
-                <span class="truncate text-sm font-semibold tracking-[-0.02em] text-ink">
-                  {viewTitle()}
-                </span>
+                <Show
+                  when={importedSegments().length > 0}
+                  fallback={
+                    <span class="truncate text-sm font-semibold tracking-[-0.02em] text-ink">
+                      {viewTitle()}
+                    </span>
+                  }
+                >
+                  <RedesignBreadcrumbs
+                    segments={importedSegments()}
+                    parentLabel={
+                      imported.trail().at(-2)?.name ?? t('drive.myDrive')
+                    }
+                    onNavigateUp={() => {
+                      const above = imported.trail().at(-2);
+                      if (above) imported.open(above.id);
+                      else leaveImported();
+                    }}
+                  />
+                </Show>
               }
             >
               {(folder) => {

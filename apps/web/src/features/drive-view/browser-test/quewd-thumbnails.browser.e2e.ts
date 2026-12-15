@@ -687,3 +687,69 @@ test.describe('phone header clearance and bottom', () => {
     await shot(page, 'phone-folder-end');
   });
 });
+
+for (const mode of ['grid', 'list'] as const) {
+  test(`an empty V2 Clients folder opens with what quewd.com holds (${mode})`, async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.addInitScript(
+      (view) =>
+        localStorage.setItem(
+          'macro:pref:drive:view-mode',
+          JSON.stringify(view)
+        ),
+      mode
+    );
+    await serveImported(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${FIXTURE}?sidebar&closed&quewd&clients=empty`);
+    const clients = page.locator(
+      '[data-view-shell-aside] [data-assets-category="clients"]'
+    );
+    await expect(clients).toBeVisible({ timeout: 30_000 });
+    await clients.getByText('Clients', { exact: true }).click();
+    const main = page.locator('main');
+    const contents = main.locator('[data-imported-folder-sections]');
+    await expect(contents.getByText('shipforce')).toBeVisible();
+    await expect(contents.getByText('notes.pdf')).toBeVisible();
+    await expect(main.getByText('This folder is empty')).toHaveCount(0);
+    await shot(page, `clients-${mode}-1440`);
+    // Down into a client, then out again by the path.
+    await contents.getByText('shipforce').click();
+    const inside = main.locator('[data-quewd-folder-view="q3"]');
+    await expect(inside.getByText('Edits', { exact: true })).toBeVisible();
+    await shot(page, `clients-inside-${mode}-1440`);
+    await main.getByRole('button', { name: 'Clients', exact: true }).click();
+    await expect(inside).toHaveCount(0);
+    await expect(contents.getByText('shipforce')).toBeVisible();
+  });
+}
+
+test.describe('an empty V2 Clients folder on a phone', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 3,
+  });
+  test('phone: opens with what quewd.com holds, and Back leaves a client', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await serveImported(page);
+    await page.goto(`${FIXTURE}?mobile=1&quewd&clients=empty`);
+    await page.getByTestId('drive-category-clients').click({ timeout: 30_000 });
+    const contents = page.locator('[data-imported-folder-sections]');
+    await expect(contents.getByText('shipforce')).toBeVisible();
+    await expect(page.getByText('This folder is empty')).toHaveCount(0);
+    await shot(page, 'clients-phone');
+    await contents.getByText('shipforce').click();
+    const inside = page.locator('[data-quewd-folder-view="q3"]');
+    await expect(inside.getByText('Edits', { exact: true })).toBeVisible();
+    await shot(page, 'clients-inside-phone');
+    await page.getByRole('button', { name: 'Go to parent folder' }).click();
+    await expect(inside).toHaveCount(0);
+    await expect(contents.getByText('shipforce')).toBeVisible();
+  });
+});

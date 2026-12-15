@@ -1,15 +1,14 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import type { JSX } from 'solid-js';
 import { Show } from 'solid-js';
 import { useAppUpdate } from './app-update';
 import { ProfileMenuButton } from './profile-menu';
 import { UpdateButton } from './update-button';
 
 /**
- * The panel's bottom line: the person's photo and name, which
- * open the account menu, then a ready app update and their usage at the right.
+ * The panel's bottom line: the person's photo, ringed by their AI usage, and
+ * name, which open the account menu, then a ready app update at the right.
  */
-export const FooterActions = (props: { usage?: JSX.Element }) => {
+export const FooterActions = () => {
   const update = useAppUpdate();
 
   return (
@@ -28,7 +27,6 @@ export const FooterActions = (props: { usage?: JSX.Element }) => {
           </Show>
         )}
       </Show>
-      {props.usage}
     </div>
   );
 };

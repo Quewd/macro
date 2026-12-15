@@ -39,7 +39,15 @@ function FileRow(props: { file: QuewdFile }) {
   );
 }
 
-function FolderRow(props: { node: QuewdFolderNode; data: QuewdCategoryData }) {
+type FolderRowActions = {
+  /** Opens the folder's page; without it, the imported folder's own. */
+  onOpen?: (id: string) => void;
+  isActive?: (id: string) => boolean;
+};
+
+function FolderRow(
+  props: { node: QuewdFolderNode; data: QuewdCategoryData } & FolderRowActions
+) {
   // Open state lives with the folder's id, not the row: a search builds new
   // node objects, and a folder opened by hand must stay open after it.
   const open = () => props.data.isOpen(props.node.id);
@@ -51,13 +59,14 @@ function FolderRow(props: { node: QuewdFolderNode; data: QuewdCategoryData }) {
   return (
     <div class="min-w-0" data-quewd-folder={props.node.id}>
       <ViewSidebar.TreeItem
+        active={props.isActive?.(props.node.id) ?? false}
         label={props.node.name}
         expanded={shown()}
         onToggle={toggle}
         onClick={() => {
           // The sidebar still expands; the folder's contents also open in the main area.
           toggle();
-          openQuewdFolder(props.node.id);
+          (props.onOpen ?? openQuewdFolder)(props.node.id);
         }}
       >
         <ViewSidebar.Icon>
@@ -68,7 +77,14 @@ function FolderRow(props: { node: QuewdFolderNode; data: QuewdCategoryData }) {
       <ViewSidebar.Branch open={shown()}>
         <Show when={built()}>
           <For each={props.node.children}>
-            {(child) => <FolderRow node={child} data={props.data} />}
+            {(child) => (
+              <FolderRow
+                node={child}
+                data={props.data}
+                onOpen={props.onOpen}
+                isActive={props.isActive}
+              />
+            )}
           </For>
           <For each={props.node.files}>{(file) => <FileRow file={file} />}</For>
         </Show>
@@ -122,15 +138,24 @@ export function useQuewdCategories(query: () => string) {
 export type QuewdCategoryData = ReturnType<typeof useQuewdCategories>;
 
 /** Imported rows of one category, below the V2 folders of that category. */
-export function QuewdCategoryRows(props: {
-  category: 'clients' | 'projects';
-  data: QuewdCategoryData;
-}) {
+export function QuewdCategoryRows(
+  props: {
+    category: 'clients' | 'projects';
+    data: QuewdCategoryData;
+  } & FolderRowActions
+) {
   const nodes = () => props.data[props.category]();
   return (
     <div class="min-w-0" data-quewd-category={props.category}>
       <For each={nodes()}>
-        {(node) => <FolderRow node={node} data={props.data} />}
+        {(node) => (
+          <FolderRow
+            node={node}
+            data={props.data}
+            onOpen={props.onOpen}
+            isActive={props.isActive}
+          />
+        )}
       </For>
       <For
         each={

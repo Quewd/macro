@@ -159,7 +159,7 @@ export function QuewdMediaTile(props: {
 }
 
 /** An imported file as an Assets grid card (same card as an owned file). */
-function QuewdFileCard(props: { file: QuewdFile }) {
+export function QuewdFileCard(props: { file: QuewdFile }) {
   const entity = () => quewdFileAsEntity(props.file);
   const kind = () => driveItemKind(entity());
   return (
@@ -201,16 +201,21 @@ function QuewdFileCard(props: { file: QuewdFile }) {
   );
 }
 
-function QuewdFolderCard(props: { id: string; name: string }): JSX.Element {
+export function QuewdFolderCard(props: {
+  id: string;
+  name: string;
+  onOpen?: (id: string) => void;
+}): JSX.Element {
+  const open = () => (props.onOpen ?? openQuewdFolder)(props.id);
   return (
     <div
       role="gridcell"
       tabIndex={0}
       data-quewd-folder-card={props.id}
       class="group/card relative z-[1] flex h-16 min-w-0 cursor-pointer items-center gap-3 rounded-xl px-3.5 transition-colors select-none not-touch:hover:bg-hover"
-      onClick={() => openQuewdFolder(props.id)}
+      onClick={open}
       onKeyDown={(event) => {
-        if (event.key === 'Enter') openQuewdFolder(props.id);
+        if (event.key === 'Enter') open();
       }}
     >
       <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-inset/70 text-ink">
@@ -220,6 +225,50 @@ function QuewdFolderCard(props: { id: string; name: string }): JSX.Element {
         {props.name}
       </span>
     </div>
+  );
+}
+
+const IMPORTED_ROW_CLASS =
+  'flex h-11 w-full min-w-0 items-center gap-2.5 px-3 text-left text-sm -outline-offset-2 transition-colors not-touch:hover:bg-hover/60 focus-visible:outline-2 focus-visible:outline-accent';
+
+/** An imported folder as a List row. */
+export function QuewdFolderRow(props: {
+  id: string;
+  name: string;
+  onOpen: (id: string) => void;
+}) {
+  return (
+    <button
+      type="button"
+      data-quewd-folder-row={props.id}
+      class={IMPORTED_ROW_CLASS}
+      onClick={() => props.onOpen(props.id)}
+    >
+      <FolderIcon class="size-5 shrink-0" aria-hidden="true" />
+      <span class="min-w-0 flex-1 truncate font-medium text-ink">
+        {props.name}
+      </span>
+    </button>
+  );
+}
+
+/** An imported file as a List row. */
+export function QuewdFileRow(props: { file: QuewdFile }) {
+  return (
+    <button
+      type="button"
+      data-quewd-file-row={props.file.id}
+      class={IMPORTED_ROW_CLASS}
+      onClick={() =>
+        fireAndForget(openQuewdFile(props.file.id), 'quewd-folder')
+      }
+    >
+      {glyph(props.file, 'size-5 shrink-0')}
+      <span class="min-w-0 flex-1 truncate text-ink">{props.file.name}</span>
+      <span class="shrink-0 text-xs text-ink-muted">
+        {driveKindLabel(driveItemKind(quewdFileAsEntity(props.file)))}
+      </span>
+    </button>
   );
 }
 

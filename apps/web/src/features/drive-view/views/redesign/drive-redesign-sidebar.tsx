@@ -98,6 +98,7 @@ import {
   useOpenMedia,
 } from '../shared/use-drive-category-cards';
 import { folderToProjectEntity } from '../shared/use-drive-display-items';
+import { useImportedFolders } from '../shared/use-imported-folders';
 
 function DriveSidebarFavorite(props: {
   favorite: Favorite;
@@ -375,14 +376,27 @@ export function DriveRedesignSidebarContent(props: {
     })
   );
   const imported = useQuewdCategories(() => folderSearch.query());
+  const importedFolders = useImportedFolders();
+  const openImported = (id: string) => {
+    importedFolders.open(id);
+    props.onNavigate?.();
+  };
+  // An empty V2 folder beside the imported one of its name is that folder: one
+  // row, the imported one, which opens both.
+  const withoutTwins = (nodes: DriveFolderNode[]) =>
+    nodes.filter(
+      (node) =>
+        node.children.length > 0 ||
+        !importedFolders.twins().importedFor(node.id)
+    );
   const categories = createMemo(() => {
     const { clients, projects } = splitAssetCategories(
       buildFolderTree(owned()),
       clientsRoot()?.id
     );
     return {
-      clients: filterFolderTree(clients, folderSearch.query()),
-      projects: filterFolderTree(projects, folderSearch.query()),
+      clients: filterFolderTree(withoutTwins(clients), folderSearch.query()),
+      projects: filterFolderTree(withoutTwins(projects), folderSearch.query()),
     };
   });
 
@@ -641,9 +655,8 @@ export function DriveRedesignSidebarContent(props: {
           open={clientsOpen()}
           onOpenChange={setClientsOpen}
           onClick={() => {
-            const root = clientsRoot();
             setClientsOpen(true);
-            if (root) selectFolder(root.id);
+            if (importedFolders.openClients()) props.onNavigate?.();
           }}
           onAdd={() =>
             fireAndForget(addClientFolder(), 'drive-sidebar-add-client')
@@ -653,7 +666,12 @@ export function DriveRedesignSidebarContent(props: {
             <>
               {newFolderRow(() => clientsRoot()?.id ?? '')}
               {folderTree(() => categories().clients)}
-              <QuewdCategoryRows category="clients" data={imported} />
+              <QuewdCategoryRows
+                category="clients"
+                data={imported}
+                onOpen={openImported}
+                isActive={importedFolders.isActive}
+              />
               <Show
                 when={
                   categories().clients.length === 0 &&
@@ -749,7 +767,12 @@ export function DriveRedesignSidebarContent(props: {
               </Show>
               {newFolderRow(() => null)}
               {folderTree(() => categories().projects)}
-              <QuewdCategoryRows category="projects" data={imported} />
+              <QuewdCategoryRows
+                category="projects"
+                data={imported}
+                onOpen={openImported}
+                isActive={importedFolders.isActive}
+              />
               <Show
                 when={
                   categories().projects.length === 0 &&

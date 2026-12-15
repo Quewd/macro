@@ -55,6 +55,7 @@ import {
   DriveSectionsLoadMore,
 } from '../../components/redesign/drive-section-load-more';
 import { DriveSelectionToolbar } from '../../components/redesign/drive-selection-toolbar';
+import { ImportedFolderSections } from '../../components/redesign/imported-folder-sections';
 import { InlineNameInput } from '../../components/redesign/inline-name-input';
 import { KeepTextFieldMenu } from '../../components/redesign/keep-text-field-menu';
 import {
@@ -77,6 +78,7 @@ import {
   type DriveDisplayRow,
   useDriveDisplayItems,
 } from '../shared/use-drive-display-items';
+import { useImportedContents } from '../shared/use-imported-folders';
 
 function GridCardMenu(props: {
   row: DriveDisplayRow;
@@ -565,6 +567,9 @@ export function DriveRedesignGrid(props: { onStartInlineFolder: () => void }) {
   const { inlineEdit, host, shareProvenance, registerSelection } =
     useDriveRedesign();
   const display = useDriveDisplayItems();
+  const imported = useImportedContents({
+    listsMatches: () => display.isSearching() || display.hasFilters(),
+  });
   const panel = useSplitPanelOrThrow();
   const createDropTarget = createFolderDropTargets({
     onMove: host.moveEntitiesWithUndo,
@@ -903,7 +908,13 @@ export function DriveRedesignGrid(props: { onStartInlineFolder: () => void }) {
           >
             <DriveContentSkeleton mode="grid" />
           </Match>
-          <Match when={visualRows().length === 0 && !isCreatingInlineHere()}>
+          <Match
+            when={
+              visualRows().length === 0 &&
+              !isCreatingInlineHere() &&
+              !imported.present()
+            }
+          >
             <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
               <DriveRedesignEmptyState
                 reason={emptyReason()}
@@ -1164,6 +1175,7 @@ export function DriveRedesignGrid(props: { onStartInlineFolder: () => void }) {
                   </Button>
                 </div>
               </Show>
+              <ImportedFolderSections imported={imported} mode="grid" />
               <div class="h-16" aria-hidden="true" />
             </div>
           </Match>

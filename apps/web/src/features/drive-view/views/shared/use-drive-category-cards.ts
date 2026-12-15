@@ -1,3 +1,4 @@
+import { importedOnly } from '@app/features/quewd-data/folder-twins';
 import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { createMemo } from 'solid-js';
@@ -10,6 +11,7 @@ import {
 } from '../../core/drive-items';
 import { useDriveFilters } from '../../filters/use-drive-filters';
 import { rememberedClientsRoot } from '../../primitives/client-folder-tasks-app';
+import { useImportedFolders } from './use-imported-folders';
 
 /** The Type-facet options the Media albums list: Images, Videos, Audio, Text. */
 export const MEDIA_TYPE_OPTION_IDS = [
@@ -60,6 +62,7 @@ export function useOpenMedia() {
 export function useDriveCategoryCards() {
   const { state, sidebar, actions } = useDriveView();
   const openMedia = useOpenMedia();
+  const imported = useImportedFolders();
 
   const clientsRoot = createMemo(() => {
     const owned = splitOwnedAndSharedFolders(
@@ -80,14 +83,26 @@ export function useDriveCategoryCards() {
       actions.userId()
     ).owned;
     const rootId = clientsRoot()?.id;
-    return topLevelFolders(owned).filter((folder) => folder.id !== rootId)
-      .length;
+    const importedProjects = importedOnly(
+      imported.roots().filter((root) => root !== imported.importedClients()),
+      imported.twins()
+    ).length;
+    return (
+      topLevelFolders(owned).filter((folder) => folder.id !== rootId).length +
+      importedProjects
+    );
   });
 
   const clientCount = createMemo(() => {
     const rootId = clientsRoot()?.id;
-    if (!rootId) return 0;
-    return countDirectSubfolders(sidebar.folders()).get(rootId) ?? 0;
+    const own = rootId
+      ? (countDirectSubfolders(sidebar.folders()).get(rootId) ?? 0)
+      : 0;
+    return (
+      own +
+      importedOnly(imported.importedClients()?.children ?? [], imported.twins())
+        .length
+    );
   });
 
   return createMemo<DriveCategoryCard[]>(() => {
@@ -114,10 +129,9 @@ export function useDriveCategoryCards() {
         label: t('drive.sidebarClients'),
         count: clientCount(),
         onOpen: () => {
+          if (imported.openClients()) return;
           setAssetsSideView(undefined);
-          const root = clientsRoot();
-          if (root) state.selectFolder(root.id);
-          else state.openRootFiles();
+          state.openRootFiles();
         },
       },
       {

@@ -321,12 +321,27 @@ const SEEDED_FOLDERS: DriveFolderMetadata[] = [
   },
 ];
 
-/** `?clients` adds a Clients category with two client folders. */
+/**
+ * `?clients` adds a Clients category with two client folders; `?clients=empty`
+ * adds it with nothing inside, as the move from quewd.com left it.
+ */
 const CLIENT_FOLDERS: DriveFolderMetadata[] = params.has('clients')
   ? [
       { id: 'folder-clients', name: 'Clients', parentId: null },
-      { id: 'folder-client-a', name: 'acmeads', parentId: 'folder-clients' },
-      { id: 'folder-client-b', name: 'bobsmith', parentId: 'folder-clients' },
+      ...(params.get('clients') === 'empty'
+        ? []
+        : [
+            {
+              id: 'folder-client-a',
+              name: 'acmeads',
+              parentId: 'folder-clients',
+            },
+            {
+              id: 'folder-client-b',
+              name: 'bobsmith',
+              parentId: 'folder-clients',
+            },
+          ]),
     ].map((folder) => ({
       ...folder,
       userId: ALICE_ID,
