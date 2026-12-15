@@ -121,7 +121,7 @@ async fn segments_group_under_their_document_with_times_best_first() {
     let s = service(
         vec![
             hit("v", 2000, 0.6),
-            hit("img", 0, 0.7),
+            hit("img", 0, 0.79),
             hit("v", 8000, 0.8),
             hit("v", 4000, 0.4),
             hit("v", 6000, 0.5),
@@ -139,7 +139,7 @@ async fn segments_group_under_their_document_with_times_best_first() {
 #[tokio::test]
 async fn limit_caps_documents() {
     let s = service(
-        vec![hit("a", 0, 0.9), hit("b", 0, 0.8), hit("c", 0, 0.7)],
+        vec![hit("a", 0, 0.9), hit("b", 0, 0.89), hit("c", 0, 0.88)],
         vec!["a", "b", "c"],
     );
     assert_eq!(s.search("u", "red car", 2).await.unwrap().len(), 2);
@@ -151,6 +151,17 @@ async fn min_similarity_drops_weak_matches() {
     s.config.min_similarity = 0.2;
     let found = s.search("u", "red car", 10).await.unwrap();
     assert_eq!(found.len(), 1);
+}
+
+#[tokio::test]
+async fn weak_matches_far_below_the_best_are_dropped() {
+    let s = service(
+        vec![hit("a", 0, 0.30), hit("b", 0, 0.29), hit("c", 0, 0.25)],
+        vec!["a", "b", "c"],
+    );
+    let found = s.search("u", "red car", 10).await.unwrap();
+    let ids: Vec<&str> = found.iter().map(|m| m.document_id.as_str()).collect();
+    assert_eq!(ids, vec!["a", "b"]);
 }
 
 #[tokio::test]

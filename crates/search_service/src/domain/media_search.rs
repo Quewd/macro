@@ -41,16 +41,18 @@ pub struct MediaSearchConfig {
 
 /// Cosine below which a CLIP ViT-B/32 text-to-frame match is dropped.
 ///
-/// Set from search-index's measured scores on Eric's files
-/// (`08_DOCS/proof/gap-search-index/noise-floor.txt`, 328 frames): the best
-/// match of 20 nonsense queries scored 0.214 to 0.298 (median 0.235); the best
-/// match of 12 real queries scored 0.227 to 0.333 (median 0.266). The two
-/// overlap, so no cut-off separates them cleanly. 0.25 drops 16 of 20 nonsense
-/// queries entirely and keeps 9 of 12 real ones; 0.20 would keep every nonsense
-/// query's best match. A wrong-but-plausible hit is worse than a missed weak
-/// one in a strip above text results. Tune with `MEDIA_MIN_SIMILARITY`. A
-/// different model needs a different value.
-pub const DEFAULT_MIN_SIMILARITY: f32 = 0.25;
+/// Measured by search-index on Eric's files (`08_DOCS/proof/gap-search-index/
+/// noise-floor.txt`, 49 files): best match of nonsense queries 0.214-0.298,
+/// of real queries 0.227-0.333. They overlap, so no absolute floor separates
+/// them: this one is low on purpose (it keeps "living room" at 0.233) and the
+/// work of cutting noise is done by `RELATIVE_MARGIN` and the short list. A
+/// query that matches nothing can still return its nearest frames. A different
+/// model needs different values.
+pub const DEFAULT_MIN_SIMILARITY: f32 = 0.22;
+
+/// A match is kept only if it scores within this of the best visible match,
+/// so one strong hit is not padded with weak ones.
+pub const RELATIVE_MARGIN: f32 = 0.03;
 
 impl MediaSearchConfig {
     /// Reads the configuration from `MEDIA_SEARCH_INDEX`, `MEDIA_MODEL_ID`,
@@ -237,6 +239,9 @@ impl<E: QueryEncoder, I: MediaIndex, A: MediaAccessSource> MediaSearchService<E,
         let visible = self.access.visible_now(user_id, &ids).await?;
 
         let mut matches = group_by_document(hits, &visible);
+        if let Some(best) = matches.first().map(|m| m.similarity) {
+            matches.retain(|m| m.similarity >= best - RELATIVE_MARGIN);
+        }
         matches.truncate(limit);
         Ok(matches)
     }
