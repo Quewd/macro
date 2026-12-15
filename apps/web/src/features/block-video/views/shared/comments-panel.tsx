@@ -17,7 +17,16 @@ import SelectionIcon from '@icon/system/regular/selection.svg';
 import SelectionPlusIcon from '@icon/system/regular/selection-plus.svg';
 import XIcon from '@icon/system/regular/x.svg';
 import { Button, Tabs } from '@ui';
-import { createEffect, For, Match, on, Show, Switch } from 'solid-js';
+import {
+  createEffect,
+  createSignal,
+  For,
+  Match,
+  on,
+  onCleanup,
+  Show,
+  Switch,
+} from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { CommentFilter, VideoCommentThread } from '../../core/comments';
 import type { VideoReview } from '../../primitives/create-video-review';
@@ -191,6 +200,33 @@ export function CommentsPanel(props: { review: VideoReview }) {
     )
   );
 
+  // On touch the list is short (the player and the open keyboard take the
+  // rest), so a reply box opened in it can't also share the screen with the
+  // composer bar. The bar steps aside while a reply box has focus and comes
+  // back a moment after focus leaves it (the delay keeps a tap on Send whole).
+  const [replying, setReplying] = createSignal(false);
+  let replyDone: ReturnType<typeof setTimeout> | undefined;
+  const REPLY_BOX = '[data-input-id^="thread-reply-input"]';
+  const inReplyBox = (target: EventTarget | null) =>
+    target instanceof Element && target.closest(REPLY_BOX) !== null;
+  const revealReply = () =>
+    list
+      ?.querySelector<HTMLElement>(`${REPLY_BOX}:focus-within`)
+      ?.scrollIntoView({ block: 'nearest', behavior: smoothScroll() });
+  const onReplyFocus = (event: FocusEvent) => {
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
+    if (!inReplyBox(event.target)) return;
+    clearTimeout(replyDone);
+    setReplying(true);
+    setTimeout(revealReply, 100);
+  };
+  const onReplyBlur = (event: FocusEvent) => {
+    if (!inReplyBox(event.target)) return;
+    clearTimeout(replyDone);
+    replyDone = setTimeout(() => setReplying(false), 600);
+  };
+  onCleanup(() => clearTimeout(replyDone));
+
   const filters = (): {
     value: CommentFilter;
     label: string;
@@ -254,7 +290,12 @@ export function CommentsPanel(props: { review: VideoReview }) {
             </div>
           </Match>
           <Match when={review().listed().length > 0}>
-            <ul ref={list} class="flex flex-col gap-1 px-3 pb-6">
+            <ul
+              ref={list}
+              class="flex flex-col gap-1 px-3 pb-6"
+              onFocusIn={onReplyFocus}
+              onFocusOut={onReplyBlur}
+            >
               {/* By id: a card keeps its thread's reply box and draft while
                   the comments around it change. */}
               <For each={review().listedIds()}>
@@ -271,7 +312,10 @@ export function CommentsPanel(props: { review: VideoReview }) {
         </Switch>
       </div>
       <Show when={store().canComment()}>
-        <div class="flex shrink-0 flex-col gap-2 px-3 pt-1 pb-3">
+        <div
+          class="flex shrink-0 flex-col gap-2 px-3 pt-1 pb-3"
+          classList={{ hidden: replying() }}
+        >
           <DraftAnchor review={review()} />
           <Dynamic
             component={store().Composer}
