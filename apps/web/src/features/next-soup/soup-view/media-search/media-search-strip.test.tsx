@@ -74,7 +74,7 @@ describe('the media strip', () => {
     mount(() => 'a dog');
     expect(await screen.findByText('dog-walk.mp4')).toBeTruthy();
     expect(screen.getByText('0:12')).toBeTruthy();
-    expect(state.asked).toEqual([{ query: 'a dog', limit: 12 }]);
+    expect(state.asked).toEqual([{ query: 'a dog', limit: 8 }]);
   });
 
   it('shows nothing, and no error, when the feature is off or failing', async () => {
@@ -109,6 +109,6 @@ describe('the media strip', () => {
     mount(text);
     for (const next of ['do', 'dog']) setText(next);
     await new Promise((r) => setTimeout(r, 450));
-    expect(state.asked).toEqual([{ query: 'dog', limit: 12 }]);
+    expect(state.asked).toEqual([{ query: 'dog', limit: 8 }]);
   });
 });

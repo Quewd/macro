@@ -5,7 +5,7 @@ import type { MediaSearchQuewdFile } from '@service-search/client';
  * The most matches the strip lists; the service is asked for no more than
  * this, so the strip is one short row, never a second results page.
  */
-export const MEDIA_STRIP_LIMIT = 12;
+export const MEDIA_STRIP_LIMIT = 8;
 
 /** The fewest characters worth sending to the media search. */
 const MIN_CHARS = 2;

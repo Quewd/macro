@@ -1406,7 +1406,6 @@ const SoupViewListContent = (props: SoupViewListProps) => {
       >
         <SoupViewFileDropzone projectId={props.uploadProjectId}>
           <div class="@container/u-list size-full unified-list-root flex flex-col relative no-select-children">
-            <MediaSearchStrip files={mediaSearchFiles} />
             <Show
               when={
                 isTouchDevice() && source.isPlaceholderData() && !source.error()
@@ -1834,6 +1833,9 @@ const SoupViewListContent = (props: SoupViewListProps) => {
                 </Match>
               </Switch>
             </StaticMarkdownContext>
+            {/* Its own section under the text results, so weak picture
+                matches never mix with or push down exact text matches. */}
+            <MediaSearchStrip files={mediaSearchFiles} />
           </div>
         </SoupViewFileDropzone>
         <Show when={soup.selection.count() > 0}>
