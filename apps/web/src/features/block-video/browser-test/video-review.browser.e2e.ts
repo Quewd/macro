@@ -455,4 +455,51 @@ test.describe('phone', () => {
     await page.keyboard.type('Clear of the bar');
     await expect(composer(page)).toContainText('Clear of the bar');
   });
+
+  for (const height of [664, 500]) {
+    test(`a reply box opened by touch sits fully above the comment bar at ${height}px high`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height });
+      await openPaused(page, 'seed&reply');
+
+      // Long press on a comment opens its actions; Reply opens the box.
+      const comment = page.getByText('Hold this shot a beat longer');
+      await comment.scrollIntoViewIfNeeded();
+      const at = await comment.boundingBox();
+      if (!at) throw new Error('The comment is not on screen');
+      const touch = await page.context().newCDPSession(page);
+      const point = { x: at.x + 20, y: at.y + at.height / 2 };
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [point],
+      });
+      await page.waitForTimeout(900);
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      });
+      await page.waitForTimeout(800);
+      await page.getByRole('button', { name: 'Reply' }).last().click();
+
+      const box = page.locator('[data-input-id^="thread-reply-input"]');
+      await expect(box).toBeVisible();
+      // Let the box settle into view.
+      await page.waitForTimeout(800);
+      if (process.env.REPLY_SHOT_DIR)
+        await page.screenshot({
+          path: `${process.env.REPLY_SHOT_DIR}/${height}.png`,
+        });
+      const reply = await box.boundingBox();
+      if (!reply) throw new Error('The reply box is not on screen');
+      // The whole box, Send included, is on screen and clear of the bar
+      // (the bar may step aside while the reply is open).
+      const bar = await page.getByTestId('video-draft').boundingBox();
+      expect(reply.y + reply.height).toBeLessThanOrEqual(bar ? bar.y : height);
+
+      // Leaving the box brings the bar back.
+      await page.getByRole('heading', { name: 'Comments' }).click();
+      await expect(page.getByTestId('video-draft')).toBeVisible();
+    });
+  }
 });

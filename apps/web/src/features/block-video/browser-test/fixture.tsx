@@ -26,6 +26,7 @@ import { authKeys, type UserInfoData } from '@queries/auth/user-info';
 import { staticChannelDirectory } from '@queries/channel/directory';
 import { queryClient } from '@queries/client';
 import { Router } from '@solidjs/router';
+import { DragDropProvider } from '@thisbeyond/solid-dnd';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { cn } from '@ui';
 import { createSignal, type ParentProps, Show } from 'solid-js';
@@ -47,7 +48,11 @@ queryClient.setQueryData(authKeys.userInfo.queryKey, {
   permissions: [],
 } as unknown as UserInfoData);
 
-const comments = createMemoryComments({ canComment: !params.has('readonly') });
+const comments = createMemoryComments({
+  canComment: !params.has('readonly'),
+  // `?reply` gives each thread its own reply box, as the app's threads have.
+  replyBox: params.has('reply'),
+});
 
 if (params.has('seed')) {
   comments.arrive('The logo is cut off on the left here', {
@@ -158,4 +163,13 @@ function Fixture() {
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing fixture root');
 
-render(() => <Router root={() => <Fixture />}>{[]}</Router>, root);
+// The app's shell mounts one drag-and-drop context; a thread's reply box
+// reads it.
+render(
+  () => (
+    <DragDropProvider>
+      <Router root={() => <Fixture />}>{[]}</Router>
+    </DragDropProvider>
+  ),
+  root
+);

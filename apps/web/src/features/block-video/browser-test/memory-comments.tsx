@@ -28,7 +28,10 @@ const NAMES: Record<string, string> = {
 
 const PARENT = { type: 'document' as const, id: 'fixture-video' };
 
-export function createMemoryComments(options: { canComment: boolean }) {
+export function createMemoryComments(options: {
+  canComment: boolean;
+  replyBox?: boolean;
+}) {
   const [roots, setRoots] = createSignal<MessageListItem[]>([]);
   const [linked, setLinked] = createSignal<{ threadId: string }>();
   let next = 0;
@@ -115,7 +118,7 @@ export function createMemoryComments(options: { canComment: boolean }) {
               <MessageThread
                 data={root()}
                 canWrite={options.canComment}
-                hideReplyInput
+                hideReplyInput={!options.replyBox}
                 monorail
               />
             )}
