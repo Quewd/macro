@@ -1,23 +1,15 @@
 import { makePersistedState } from '@app/lib/persistence';
-import {
-  COMPOSER_STORAGE_CLEARED,
-  TELEPROMPTER_EDITS,
-} from '@core/auth/clear-composer-storage';
 import { createUserScopedStorage } from '@core/util/userScopedStorage';
-import { makeEventListener } from '@solid-primitives/event-listener';
 import { createSignal } from 'solid-js';
 import {
   DEFAULT_SETTINGS,
   NO_DRAFTS,
   parseDrafts,
   parseSettings,
-  type TeleprompterDrafts,
 } from '../core/settings';
 
 const SETTINGS = createUserScopedStorage('quewd:teleprompter-settings');
-const OWN = createUserScopedStorage('quewd:teleprompter-own');
-/** Clients' scripts, so signing out clears them. */
-const EDITS = createUserScopedStorage(TELEPROMPTER_EDITS);
+const DRAFTS = createUserScopedStorage('quewd:teleprompter-drafts');
 
 /**
  * The prompter's settings and the typed scripts, kept on this device.
@@ -25,19 +17,10 @@ const EDITS = createUserScopedStorage(TELEPROMPTER_EDITS);
  */
 export function createSavedTeleprompter(userId: string, onUnsaved: () => void) {
   let unsaved = false;
-  let signedOut = false;
-  makeEventListener(window, COMPOSER_STORAGE_CLEARED, () => {
-    signedOut = true;
-  });
-  const writeDrafts = ({ own, edits }: TeleprompterDrafts) => {
-    if (signedOut) return;
-    const ownText = JSON.stringify({ own });
-    const editsText = JSON.stringify({ edits });
-    OWN.write(userId, ownText);
-    EDITS.write(userId, editsText);
+  const writeDrafts = (value: string) => {
+    DRAFTS.write(userId, value);
     // A full or blocked storage fails silently, so look.
-    const failed =
-      OWN.read(userId) !== ownText || EDITS.read(userId) !== editsText;
+    const failed = DRAFTS.read(userId) !== value;
     if (failed && !unsaved) onUnsaved();
     unsaved = failed;
   };
@@ -52,11 +35,8 @@ export function createSavedTeleprompter(userId: string, onUnsaved: () => void) {
   );
   const [drafts, setDrafts] = makePersistedState(createSignal(NO_DRAFTS), {
     storages: {
-      restore: () => ({
-        own: parseDrafts(OWN.read(userId)).own,
-        edits: parseDrafts(EDITS.read(userId)).edits,
-      }),
-      write: writeDrafts,
+      restore: () => parseDrafts(DRAFTS.read(userId)),
+      write: (value) => writeDrafts(JSON.stringify(value)),
     },
   });
   return { settings, setSettings, drafts, setDrafts };

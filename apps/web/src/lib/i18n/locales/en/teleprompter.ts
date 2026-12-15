@@ -22,7 +22,7 @@ export default {
   done: 'Done',
   pasteScript: 'Paste or type the script',
   editHint:
-    'Start a line with # to make a chapter. Changes to an order’s script stay on this device until you sign out, and never change the order.',
+    'Start a line with # to make a chapter. Changes to an order’s script stay on this device and never change the order.',
   useOriginal: 'Use the client’s original',
   orderWithoutScript:
     'This order has no script. Paste one with Edit script when the client sends it.',

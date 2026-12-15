@@ -354,24 +354,20 @@ test('Escape closes the window also while the page is stuck', async ({
   await closing;
 });
 
-test('signing out closes the window and clears clients’ scripts', async ({
-  page,
-}) => {
+test('signing out closes the window and keeps his edits', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('edit-script').click();
   await page.getByTestId('script-text').fill('Edited client script.');
   await page.getByTestId('edit-script').click();
-  const stored = () =>
-    page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
-  expect(await stored()).toContain('Edited client script.');
   const screen = await openScreen(page);
   const closing = screen.waitForEvent('close');
   await page.evaluate(() => window.signOut());
   await closing;
-  expect(await stored()).not.toContain('Edited client script.');
-  // The page that is still there doesn't write them back.
-  await page.getByRole('button', { name: 'New script' }).click();
-  expect(await stored()).not.toContain('Edited client script.');
+  await page.reload();
+  await page.getByTestId('edit-script').click();
+  await expect(page.getByTestId('script-text')).toHaveValue(
+    'Edited client script.'
+  );
 });
 
 test('a finished order takes its edited script with it', async ({ page }) => {

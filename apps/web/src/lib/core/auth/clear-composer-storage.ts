@@ -1,8 +1,5 @@
 export const COMPOSER_STORAGE_CLEARED = 'macro:composer-storage-cleared';
 
-/** Edited order scripts in the teleprompter: a client's text. */
-export const TELEPROMPTER_EDITS = 'quewd:teleprompter-edits';
-
 /** Remove saved composer text and attachment references on explicit logout. */
 export function clearComposerStorage(): void {
   // Retire mounted autosavers before removing data; auth teardown can await I/O.
@@ -16,8 +13,7 @@ export function clearComposerStorage(): void {
       // A new routine's draft, and each shared template's under its id.
       key?.startsWith('routine-composer-draft') ||
       key?.startsWith('attachment-tracker-') ||
-      key?.startsWith('channel-reply-target:') ||
-      key?.startsWith(`${TELEPROMPTER_EDITS}:`)
+      key?.startsWith('channel-reply-target:')
     ) {
       localStorage.removeItem(key);
     }
