@@ -222,3 +222,119 @@ async fn imported_files_reach_only_their_owner_and_not_after_the_link_goes(
     index.delete_media_index(&config.index).await?;
     Ok(())
 }
+
+/// The unified route with media on: the text results are the same as with the
+/// media search unavailable, and a native document with a matching frame gets
+/// the matching time. Run it twice against the same data, once with the real
+/// encoder and once with `MEDIA_QUERY_ENCODER_URL` pointing at nothing, and
+/// compare the `UNIFIED_ALL_IDS` lines.
+///
+/// Needs `SEARCH_TEST_DATABASE_URL` (a copy of the local stack's database with
+/// text indexes copied into `SEARCH_TEST_OPENSEARCH_URL`), `SEARCH_TEST_USER`,
+/// `SEARCH_TEST_QUERY` and `SEARCH_TEST_DOCUMENT` (an id of that user's
+/// document); skipped, printing SKIPPED, when they are not set.
+#[tokio::test]
+async fn unified_search_text_results_do_not_depend_on_the_media_search() -> anyhow::Result<()> {
+    #[allow(clippy::disallowed_methods)]
+    let get = |name: &str| std::env::var(name).ok();
+    let (Some(db), Some(os), Some(user), Some(query), Some(document)) = (
+        get("SEARCH_TEST_DATABASE_URL"),
+        get("SEARCH_TEST_OPENSEARCH_URL"),
+        get("SEARCH_TEST_USER"),
+        get("SEARCH_TEST_QUERY"),
+        get("SEARCH_TEST_DOCUMENT"),
+    ) else {
+        println!("SKIPPED: SEARCH_TEST_* are not set");
+        return Ok(());
+    };
+    let _ = tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
+        .with_test_writer()
+        .try_init();
+    let pool = PgPool::connect(&db).await?;
+    let index = std::sync::Arc::new(opensearch_client::OpensearchClient::new(
+        os,
+        String::new(),
+        String::new(),
+    )?);
+    let config = crate::media_search::MediaSearchConfig::from_env()
+        .ok_or_else(|| anyhow::anyhow!("MEDIA_* are not set"))?;
+    if index
+        .verify_media_index(&config.index, config.dim)
+        .await
+        .is_err()
+    {
+        index.create_media_index(&config.index, config.dim).await?;
+    }
+    // A frame of the user's own document that is exactly the query. The
+    // vector comes from a file written by an earlier run when the encoder is
+    // down, since this run cannot ask it.
+    let vector_file = std::env::temp_dir().join("unified-media-vector.json");
+    let vector = match encode(&query).await {
+        Ok(vector) => {
+            std::fs::write(&vector_file, serde_json::to_vec(&vector)?)?;
+            vector
+        }
+        Err(_) => serde_json::from_slice(&std::fs::read(&vector_file)?)?,
+    };
+    index
+        .bulk_upsert_media_segments(
+            &config.index,
+            &[MediaSegmentDoc {
+                id: format!("{document}:{MODEL}:h:5000"),
+                document_id: document.clone(),
+                entity_kind: MediaKind::Document,
+                owner_id: user.clone(),
+                model_id: MODEL.into(),
+                content_hash: "h".into(),
+                segment_start_ms: 5000,
+                segment_end_ms: 9000,
+                embedding: vector,
+            }],
+        )
+        .await?;
+    index.refresh_media_index(&config.index).await?;
+
+    let ctx = state(pool, index);
+    let response = crate::api::router()
+        .with_state(ctx)
+        .oneshot(
+            Request::post("/")
+                .header("content-type", "application/json")
+                .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
+                .header(quewd_authorization::INTERNAL_MACRO_USER_ID_HEADER, &user)
+                .body(Body::from(serde_json::to_vec(&search_request(&query))?))?,
+        )
+        .await?;
+    let status = response.status();
+    let body = axum::body::to_bytes(response.into_body(), usize::MAX).await?;
+    anyhow::ensure!(
+        status.is_success(),
+        "answered {status}: {}",
+        String::from_utf8_lossy(&body)
+    );
+    let body: serde_json::Value = serde_json::from_slice(&body)?;
+    let results = body["results"].as_array().cloned().unwrap_or_default();
+    // Which results carry a matching time, which do not.
+    let with_time = |item: &serde_json::Value| item.to_string().contains("media_start_ms");
+    let all_ids: Vec<String> = results
+        .iter()
+        .map(|item| format!("{}:{}", item["type"], item["id"]))
+        .collect();
+    let media_ids: Vec<String> = results
+        .iter()
+        .filter(|item| with_time(item))
+        .map(|item| format!("{}:{}", item["type"], item["id"]))
+        .collect();
+    println!("UNIFIED_ALL_IDS={}", serde_json::to_string(&all_ids)?);
+    println!("UNIFIED_MEDIA_IDS={}", serde_json::to_string(&media_ids)?);
+    println!("UNIFIED_TOTAL={}", results.len());
+    for item in &results {
+        if with_time(item) {
+            let text = item.to_string();
+            let at = text.find("media_start_ms").unwrap_or(0);
+            println!("UNIFIED_MEDIA_ITEM={}", &text[at..text.len().min(at + 60)]);
+        }
+    }
+    Ok(())
+}
