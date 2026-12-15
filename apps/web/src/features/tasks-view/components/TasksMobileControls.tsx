@@ -1,8 +1,12 @@
 import { useViewControlHotkeys, ViewSidebar } from '@app/components/view-shell';
 import { ListHeaderSearch } from '@app/components/view-shell/ListHeader';
 import { t } from '@app/lib/i18n';
+import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { MobileWebTitle } from '@components/app/mobile/mobile-web-menu-parts';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
+import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
+import ListIcon from '@icon/system/regular/list-bullets.svg';
+import { ButtonGroup } from '@ui';
 import { createSignal, Show } from 'solid-js';
 import { isProjectTab } from '../core/task-navigation';
 import { useTasksView } from '../tasks-view-context';
@@ -51,6 +55,26 @@ export function TasksMobileControls(props: {
               focusSearch = focus;
             }}
           />
+          <HeaderActionGroup label="Task layout" size="md">
+            <ButtonGroup.Button
+              aria-label={t('viewMenus.layoutList')}
+              variant="ghost"
+              size="icon-md"
+              aria-pressed={state.layout === 'list'}
+              onClick={() => setState('layout', 'list')}
+            >
+              <ListIcon class="size-4" />
+            </ButtonGroup.Button>
+            <ButtonGroup.Button
+              aria-label={t('viewMenus.layoutCalendar')}
+              variant="ghost"
+              size="icon-md"
+              aria-pressed={state.layout === 'calendar'}
+              onClick={() => setState('layout', 'calendar')}
+            >
+              <CalendarIcon class="size-4" />
+            </ButtonGroup.Button>
+          </HeaderActionGroup>
           <TasksFilterDrawer />
         </div>
       </Show>

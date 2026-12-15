@@ -2,6 +2,7 @@ import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { Match, Suspense, Switch } from 'solid-js';
 import { TaskList, type TaskListProps } from './components/task-list/TaskList';
 import { TasksBoard } from './tasks-board';
+import { TasksCalendar } from './tasks-calendar';
 import { TasksGantt } from './tasks-gantt';
 import { useTasksView } from './tasks-view-context';
 
@@ -26,6 +27,9 @@ export function TasksContent(props: TaskListProps) {
       <Switch>
         <Match when={state.layout === 'board'}>
           <TasksBoard ref={props.ref} />
+        </Match>
+        <Match when={state.layout === 'calendar'}>
+          <TasksCalendar ref={props.ref} />
         </Match>
         <Match when={state.layout === 'gantt'}>
           <TasksGantt ref={props.ref} />

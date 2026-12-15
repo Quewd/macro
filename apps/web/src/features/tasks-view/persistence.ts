@@ -95,7 +95,11 @@ const taskStartDateFilterSchema = z.union([
 
 const tasksEntryStateSchemaWithDefaults = z.object({
   version: z.literal(1).default(1),
-  layout: z.enum(['list', 'board', 'gantt']).catch('list').default('list'),
+  layout: z
+    .enum(['list', 'board', 'gantt', 'calendar'])
+    .catch('list')
+    .default('list'),
+  calendarPeriod: z.enum(['month', 'week']).catch('month').default('month'),
   tab: taskTabSchema.default('my-tasks'),
   search: z.string().default(''),
   groupBy: taskGroupBySchema.default('priority'),
@@ -113,6 +117,7 @@ type TasksEntryState = z.infer<typeof tasksEntryStateSchemaWithDefaults>;
 const DEFAULT_TASKS_ENTRY_STATE = {
   version: 1,
   layout: 'list',
+  calendarPeriod: 'month',
   tab: 'my-tasks',
   search: '',
   groupBy: 'priority',
@@ -145,6 +150,7 @@ function selectEntryState(state: TasksViewState): TasksEntryState {
   return {
     version: 1,
     layout: state.layout,
+    calendarPeriod: state.calendarPeriod ?? 'month',
     tab: state.savedViewActive ? 'my-tasks' : state.tab,
     search: state.savedViewActive ? '' : state.search,
     groupBy: state.groupBy,
@@ -182,6 +188,7 @@ function createTasksEntryStorage(options: {
       return {
         ...current,
         layout: restored.layout,
+        calendarPeriod: restored.calendarPeriod,
         tab: restored.tab,
         search: restored.search,
         groupBy: restored.groupBy,

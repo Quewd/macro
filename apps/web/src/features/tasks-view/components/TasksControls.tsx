@@ -2,13 +2,13 @@ import {
   type ListControlOption,
   ListFilterDropdown,
   useViewControlHotkeys,
-  type ViewLayout,
 } from '@app/components/view-shell';
 import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
 import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import GanttIcon from '@icon/system/regular/chart-gantt.svg';
 import CheckIcon from '@icon/system/regular/check.svg';
 import BoardIcon from '@icon/system/regular/kanban.svg';
@@ -23,14 +23,16 @@ import { TASK_BOARD_GROUP_OPTIONS } from '../core/task-board';
 import { useTaskFilters } from '../filters/use-task-filters';
 import { useTasksView } from '../tasks-view-context';
 import { TASKS_TOUR } from '../tour';
-import type { TaskGroupBy, TaskSortId } from '../types';
+import type { TaskGroupBy, TaskSortId, TasksViewState } from '../types';
 import { TasksFilterDrawer } from './TasksFilterDrawer';
 import { TaskDueDateRangeDialog } from './task-due-date-range-dialog';
+
+type TaskLayout = TasksViewState['layout'];
 
 export type TasksControlsProps = {
   /** On touch, the filter trigger sits in an in-flow header row. */
   inline?: boolean;
-  /** Hides the layout switch (List, Board, Gantt) when the header has no room. */
+  /** Hides the layout switch (List, Calendar) when the header has no room. */
   hideLayout?: boolean;
   /** Hides the view options (sort, group) when the header has no room. */
   hideViewOptions?: boolean;
@@ -137,8 +139,8 @@ function DesktopTasksControls(
     return TASK_BOARD_GROUP_OPTIONS;
   };
 
-  const layoutOptions = (): ListControlOption<ViewLayout>[] => {
-    const options: ListControlOption<ViewLayout>[] = [
+  const layoutOptions = (): ListControlOption<TaskLayout>[] => {
+    const options: ListControlOption<TaskLayout>[] = [
       {
         id: 'list',
         label: t('viewMenus.layoutList'),
@@ -157,18 +159,23 @@ function DesktopTasksControls(
         icon: () => <GanttIcon class="size-3.5" />,
       });
     }
+    options.push({
+      id: 'calendar',
+      label: t('viewMenus.layoutCalendar'),
+      icon: () => <CalendarIcon class="size-3.5" />,
+    });
     return options;
   };
 
-  // Layout, sort, and group fold into one "View options" island; only the List
-  // layout stays visible in the bar, with Board/Gantt demoted into the menu.
+  // Layout, sort, and group fold into one "View options" island; only List and
+  // Calendar stay visible in the bar, with Board/Gantt demoted into the menu.
   const viewSections = (): ViewOptionsSection[] => {
     const sections: ViewOptionsSection[] = [
       {
         label: t('viewMenus.layout'),
         value: state.layout,
         options: layoutOptions(),
-        onChange: (value) => setState('layout', value as ViewLayout),
+        onChange: (value) => setState('layout', value as TaskLayout),
       },
     ];
     if (!isSearching()) {
@@ -224,6 +231,16 @@ function DesktopTasksControls(
             onClick={() => setState('layout', 'list')}
           >
             <ListIcon class="size-4" />
+          </ButtonGroup.Button>
+          <ButtonGroup.Button
+            aria-label={t('viewMenus.layoutCalendar')}
+            tooltip={t('viewMenus.layoutCalendar')}
+            variant="ghost"
+            size="icon-md"
+            aria-pressed={state.layout === 'calendar'}
+            onClick={() => setState('layout', 'calendar')}
+          >
+            <CalendarIcon class="size-4" />
           </ButtonGroup.Button>
         </HeaderActionGroup>
       </div>

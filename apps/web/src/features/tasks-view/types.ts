@@ -57,7 +57,9 @@ export type TaskDetailTarget = {
 };
 
 export type TasksViewState = {
-  layout: 'list' | 'board' | 'gantt';
+  layout: 'list' | 'board' | 'gantt' | 'calendar';
+  /** The Calendar layout's span; the month a person looks at is not remembered. */
+  calendarPeriod?: 'month' | 'week';
   tab: TasksTab;
   search: string;
   groupBy: TaskGroupBy;

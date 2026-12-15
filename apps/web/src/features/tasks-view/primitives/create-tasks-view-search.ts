@@ -85,7 +85,9 @@ export function createTasksViewSearch(options: {
             }
 
             draft.layout =
-              savedViewActive || nonListLayoutsEnabled
+              savedViewActive ||
+              nonListLayoutsEnabled ||
+              requestedLayout === 'calendar'
                 ? requestedLayout
                 : 'list';
             draft.groupBy =

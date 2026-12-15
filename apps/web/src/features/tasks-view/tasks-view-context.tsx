@@ -270,6 +270,7 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
     makePersistedState(
       createStore<TasksViewState>({
         layout: initial.layout ?? 'list',
+        calendarPeriod: initial.calendarPeriod ?? 'month',
         tab: initialTab,
         search: initial.search ?? '',
         groupBy: initial.groupBy ?? TASK_DEFAULT_GROUP_BY[initialTab],
@@ -308,8 +309,9 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
       );
     },
     get layout() {
+      // Phones keep the list, except the Calendar, which has a phone layout.
       if (
-        isTouchDevice() ||
+        (isTouchDevice() && persistedState.layout !== 'calendar') ||
         (persistedState.layout === 'gantt' && !ganttEnabled())
       ) {
         return 'list';
@@ -351,7 +353,9 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
       savedView: tabSearch.savedView,
       // Saved views retain their desktop layout through mobile task navigation.
       layout:
-        isTouchDevice() && !state.savedViewActive
+        isTouchDevice() &&
+        !state.savedViewActive &&
+        persistedState.layout !== 'calendar'
           ? 'list'
           : persistedState.layout,
       // Layout and rollout fallbacks must not overwrite the selected sort,
