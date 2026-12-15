@@ -18,14 +18,17 @@ import EmailIcon from '@icon/system/regular/envelope-simple.svg';
 import GearIcon from '@icon/system/regular/gear.svg';
 import QuestionIcon from '@icon/system/regular/question.svg';
 import SignOutIcon from '@icon/system/regular/sign-out.svg';
+import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
 import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import TagIcon from '@icon/system/regular/tag.svg';
 import UserCircleIcon from '@icon/system/regular/user-circle.svg';
 import { useAiBillingSummaryQuery } from '@queries/auth';
 import { isRealNamePart, useOwnUserName } from '@queries/auth/user-name-self';
 import { cn, Dropdown, Hotkey } from '@ui';
-import { createMemo, For, type JSX, Show } from 'solid-js';
+import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
+import { CustomizeSidebarModal } from './customize-sidebar-modal';
+import { useNavItemGates } from './use-nav-item-gates';
 
 const SUPPORT_EMAIL = 'support@quewd.com';
 const DEMO_URL = `mailto:${SUPPORT_EMAIL}?subject=Book%20a%20call`;
@@ -162,111 +165,128 @@ export function ProfileMenuButton() {
   const actions = useProfileActions();
   const supportActions = useSupportActions();
   const tier = usePlanTier();
+  const gates = useNavItemGates();
+  const [customizeOpen, setCustomizeOpen] = createSignal(false);
 
   return (
-    <Dropdown placement="top-start" gutter={6}>
-      <Dropdown.Trigger
-        aria-label={t('nav.profile')}
-        aria-description={
-          account.name()
-            ? t('nav.signedInAs', { name: account.name() })
-            : undefined
-        }
-        variant="ghost"
-        size="md"
-        class={cn(
-          'h-10 max-w-full min-w-0 cursor-default justify-start gap-2.5 rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-sm',
-          isSettingsActive() && 'text-ink'
-        )}
-        draggable={false}
-        data-sidebar-next-item="profile"
-      >
-        <Avatar class="size-7" />
-        <span class="truncate text-ink" data-profile-name="">
-          {account.shortName()}
-        </span>
-      </Dropdown.Trigger>
-      <Dropdown.Content class="min-w-64" data-profile-menu="">
-        <Dropdown.Group>
-          <Dropdown.Item
-            class="gap-2.5"
-            onSelect={actions.billing}
-            data-profile-header=""
-          >
-            <Avatar class="size-6" />
-            <span class="flex min-w-0 flex-col">
-              <span class="truncate text-sm text-ink">
-                {account.shortName()}
+    <>
+      <Dropdown placement="top-start" gutter={6}>
+        <Dropdown.Trigger
+          aria-label={t('nav.profile')}
+          aria-description={
+            account.name()
+              ? t('nav.signedInAs', { name: account.name() })
+              : undefined
+          }
+          variant="ghost"
+          size="md"
+          class={cn(
+            'h-10 max-w-full min-w-0 cursor-default justify-start gap-2.5 rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-sm',
+            isSettingsActive() && 'text-ink'
+          )}
+          draggable={false}
+          data-sidebar-next-item="profile"
+        >
+          <Avatar class="size-7" />
+          <span class="truncate text-ink" data-profile-name="">
+            {account.shortName()}
+          </span>
+        </Dropdown.Trigger>
+        <Dropdown.Content class="min-w-64" data-profile-menu="">
+          <Dropdown.Group>
+            <Dropdown.Item
+              class="gap-2.5"
+              onSelect={actions.billing}
+              data-profile-header=""
+            >
+              <Avatar class="size-6" />
+              <span class="flex min-w-0 flex-col">
+                <span class="truncate text-sm text-ink">
+                  {account.shortName()}
+                </span>
+                <span class="truncate text-xs text-ink-muted">
+                  <Show
+                    when={tier()}
+                    fallback={t('settingsNav.profilePlanLoading')}
+                  >
+                    {(plan) =>
+                      t('settingsNav.profilePlan', {
+                        plan: PLAN_BY_TIER[plan()].name,
+                      })
+                    }
+                  </Show>
+                </span>
               </span>
-              <span class="truncate text-xs text-ink-muted">
-                <Show
-                  when={tier()}
-                  fallback={t('settingsNav.profilePlanLoading')}
-                >
-                  {(plan) =>
-                    t('settingsNav.profilePlan', {
-                      plan: PLAN_BY_TIER[plan()].name,
-                    })
-                  }
-                </Show>
-              </span>
-            </span>
-          </Dropdown.Item>
-        </Dropdown.Group>
-        <Dropdown.Separator />
-        <Dropdown.Group>
-          <Show when={tier() === 'free'}>
+            </Dropdown.Item>
+          </Dropdown.Group>
+          <Dropdown.Separator />
+          <Dropdown.Group>
+            <Show when={tier() === 'free'}>
+              <Dropdown.Item
+                class="gap-2"
+                onSelect={actions.billing}
+                data-profile-upgrade=""
+              >
+                <SparkleIcon class="size-4 shrink-0 text-ink-muted" />
+                <span class="flex-1">{t('settingsNav.upgradePlan')}</span>
+              </Dropdown.Item>
+            </Show>
             <Dropdown.Item
               class="gap-2"
-              onSelect={actions.billing}
-              data-profile-upgrade=""
+              onSelect={actions.orders}
+              data-profile-orders=""
             >
-              <SparkleIcon class="size-4 shrink-0 text-ink-muted" />
-              <span class="flex-1">{t('settingsNav.upgradePlan')}</span>
+              <TagIcon class="size-4 shrink-0 text-ink-muted" />
+              <span class="flex-1">{t('orders.title')}</span>
             </Dropdown.Item>
-          </Show>
-          <Dropdown.Item
-            class="gap-2"
-            onSelect={actions.orders}
-            data-profile-orders=""
-          >
-            <TagIcon class="size-4 shrink-0 text-ink-muted" />
-            <span class="flex-1">{t('orders.title')}</span>
-          </Dropdown.Item>
-          <Dropdown.Item class="gap-2" onSelect={actions.settings}>
-            <GearIcon class="size-4 shrink-0 text-ink-muted" />
-            <span class="flex-1">{t('nav.settings')}</span>
-            <Hotkey token={TOKENS.global.toggleSettings} theme="subtle" />
-          </Dropdown.Item>
-          <Dropdown.Sub gutter={4}>
-            <Dropdown.SubTrigger class="gap-2" data-profile-help="">
-              <QuestionIcon class="size-4 shrink-0 text-ink-muted" />
-              <span class="flex-1">{t('nav.help')}</span>
-            </Dropdown.SubTrigger>
-            <Dropdown.SubContent class="min-w-56">
-              <For each={supportActions()}>
-                {(action) => (
-                  <Dropdown.Item class="gap-2" onSelect={action.run}>
-                    <Dynamic
-                      component={action.icon}
-                      class="size-4 shrink-0 text-ink-muted"
-                    />
-                    {action.label()}
-                  </Dropdown.Item>
-                )}
-              </For>
-            </Dropdown.SubContent>
-          </Dropdown.Sub>
-        </Dropdown.Group>
-        <Dropdown.Separator />
-        <Dropdown.Group>
-          <Dropdown.Item class="gap-2" onSelect={actions.logout}>
-            <SignOutIcon class="size-4 shrink-0 text-ink-muted" />
-            <span class="flex-1">{t('nav.logOut')}</span>
-          </Dropdown.Item>
-        </Dropdown.Group>
-      </Dropdown.Content>
-    </Dropdown>
+            <Dropdown.Item class="gap-2" onSelect={actions.settings}>
+              <GearIcon class="size-4 shrink-0 text-ink-muted" />
+              <span class="flex-1">{t('nav.settings')}</span>
+              <Hotkey token={TOKENS.global.toggleSettings} theme="subtle" />
+            </Dropdown.Item>
+            <Dropdown.Item
+              class="gap-2"
+              data-profile-customize=""
+              onSelect={() => setCustomizeOpen(true)}
+            >
+              <SlidersIcon class="size-4 shrink-0 text-ink-muted" />
+              <span class="flex-1">{t('nav.customizeSidebar')}</span>
+            </Dropdown.Item>
+            <Dropdown.Sub gutter={4}>
+              <Dropdown.SubTrigger class="gap-2" data-profile-help="">
+                <QuestionIcon class="size-4 shrink-0 text-ink-muted" />
+                <span class="flex-1">{t('nav.help')}</span>
+              </Dropdown.SubTrigger>
+              <Dropdown.SubContent class="min-w-56">
+                <For each={supportActions()}>
+                  {(action) => (
+                    <Dropdown.Item class="gap-2" onSelect={action.run}>
+                      <Dynamic
+                        component={action.icon}
+                        class="size-4 shrink-0 text-ink-muted"
+                      />
+                      {action.label()}
+                    </Dropdown.Item>
+                  )}
+                </For>
+              </Dropdown.SubContent>
+            </Dropdown.Sub>
+          </Dropdown.Group>
+          <Dropdown.Separator />
+          <Dropdown.Group>
+            <Dropdown.Item class="gap-2" onSelect={actions.logout}>
+              <SignOutIcon class="size-4 shrink-0 text-ink-muted" />
+              <span class="flex-1">{t('nav.logOut')}</span>
+            </Dropdown.Item>
+          </Dropdown.Group>
+        </Dropdown.Content>
+      </Dropdown>
+      <CustomizeSidebarModal
+        gates={gates()}
+        open={customizeOpen()}
+        onOpenChange={setCustomizeOpen}
+      />
+    </>
   );
 }
 

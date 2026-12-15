@@ -316,6 +316,20 @@ const withQuewAndExplore = (order: readonly string[]): readonly string[] => {
   ];
 };
 
+/** The Assets destination id — kept last in the nav, Google Drive style. */
+const ASSETS_NAV_ID = 'documents';
+
+/**
+ * Assets sits at the bottom of the main nav group, below every other
+ * destination, whatever order the person saved. Nothing else moves.
+ */
+const moveAssetsLast = (items: SidebarNextNavItem[]): SidebarNextNavItem[] => {
+  const index = items.findIndex((item) => item.id === ASSETS_NAV_ID);
+  if (index === -1) return items;
+  const assets = items[index];
+  return [...items.slice(0, index), ...items.slice(index + 1), assets];
+};
+
 /**
  * Apply the user's custom order. Ids absent from `order` keep their relative
  * catalog position after ordered ones. Orders saved before Home could move
@@ -376,8 +390,10 @@ export const moreMenuItems = (gates: NavItemGates): SidebarNextMenuItem[] =>
  * would never reach the rendered list. Callers subscribe with `useFeatureFlag`.
  */
 export const visibleNavItems = (gates: NavItemGates): SidebarNextNavItem[] =>
-  customizableNavItems(gates).filter(
-    (item) => !gates.prefs.hidden.has(item.id)
+  moveAssetsLast(
+    customizableNavItems(gates).filter(
+      (item) => !gates.prefs.hidden.has(item.id)
+    )
   );
 
 export const HOME_NAV_ITEM: SidebarNextNavItem = SIDEBAR_NEXT_NAV_ITEMS[0];

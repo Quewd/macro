@@ -3,15 +3,15 @@ import { navigationPanel } from '@app/components/view-shell/navigation-panel';
 import { useCalendarPreferences } from '@app/features/calendar/utils/preferences';
 import { useHasActiveChannelsCall } from '@app/features/channels-view/use-has-active-call';
 import { APP_TOUR } from '@app/features/command/sidebar/tour';
+import { openQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { QaptureRailButton } from '@app/features/screen-recorder/components/qapture-rail-button';
 import { createChatUsage } from '@app/features/usage/chat-usage';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
-import { openQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { useSplitLayout } from '@components/app/split-layout/layout';
-import { useUserId } from '@core/context/user';
 import { enableTimeTracking } from '@core/constant/featureFlags';
+import { useUserId } from '@core/context/user';
 import {
   appNavigationAttribute,
   hotkeyScopeNeutralAttribute,
@@ -42,7 +42,7 @@ import { useNavigationUnread } from '../use-navigation-unread';
 import { CreateRow } from './create-row';
 import { FooterActions } from './footer-actions';
 import { ListNav, type ListNavProps } from './list-nav';
-import { MoreMenu } from './more-menu';
+import { NavGlyph } from './nav-glyph';
 import {
   isNavItemAvailable,
   SIDEBAR_NEXT_NAV_ITEMS,
@@ -56,7 +56,6 @@ import {
   hasPanelRows,
 } from './panel-handover';
 import { useNextMeetingBadge } from './queries/use-next-meeting-badge';
-import { NavGlyph } from './nav-glyph';
 import {
   IQOutlineIcon,
   QuewdPanelIcon,
@@ -368,60 +367,57 @@ export function SidePanel() {
                 <For each={items()}>
                   {(item) => (
                     <>
-                    <li
-                      data-sidebar-bell={
-                        item.id === 'notifications' ? '' : undefined
-                      }
-                    >
-                      <Switch
-                        fallback={
-                          <ListNav
-                            item={item}
-                            unread={unread.has(item.id)}
-                            unreadCount={unread.count(item.id)}
-                          />
+                      <li
+                        data-sidebar-bell={
+                          item.id === 'notifications' ? '' : undefined
                         }
                       >
-                        <Match when={item.id === 'channels'}>
-                          <Suspense
-                            fallback={
-                              <ListNav
-                                item={item}
-                                unread={unread.has(item.id)}
-                                unreadCount={unread.count(item.id)}
-                              />
-                            }
-                          >
-                            <ChannelsListNav
+                        <Switch
+                          fallback={
+                            <ListNav
                               item={item}
                               unread={unread.has(item.id)}
                               unreadCount={unread.count(item.id)}
                             />
-                          </Suspense>
-                        </Match>
-                        <Match
-                          when={
-                            item.id === 'calendar' &&
-                            calendarPreferences.showNextMeetingBadge
                           }
                         >
-                          <Suspense fallback={<ListNav item={item} />}>
-                            <CalendarListNav item={item} />
-                          </Suspense>
-                        </Match>
-                      </Switch>
-                    </li>
-                    <Show when={item.id === 'home'}>
-                      <li>
-                        <IqRow />
+                          <Match when={item.id === 'channels'}>
+                            <Suspense
+                              fallback={
+                                <ListNav
+                                  item={item}
+                                  unread={unread.has(item.id)}
+                                  unreadCount={unread.count(item.id)}
+                                />
+                              }
+                            >
+                              <ChannelsListNav
+                                item={item}
+                                unread={unread.has(item.id)}
+                                unreadCount={unread.count(item.id)}
+                              />
+                            </Suspense>
+                          </Match>
+                          <Match
+                            when={
+                              item.id === 'calendar' &&
+                              calendarPreferences.showNextMeetingBadge
+                            }
+                          >
+                            <Suspense fallback={<ListNav item={item} />}>
+                              <CalendarListNav item={item} />
+                            </Suspense>
+                          </Match>
+                        </Switch>
                       </li>
-                    </Show>
+                      <Show when={item.id === 'home'}>
+                        <li>
+                          <IqRow />
+                        </li>
+                      </Show>
                     </>
                   )}
                 </For>
-                <li>
-                  <MoreMenu gates={gates()} />
-                </li>
               </ul>
             </nav>
           </div>

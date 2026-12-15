@@ -111,6 +111,28 @@ describe('sidebar visibility preferences', () => {
     });
   });
 
+  it('keeps Assets at the bottom of the visible nav, whatever the saved order', () => {
+    const shownAll = defaultPrefs({ hidden: new Set() });
+    expect(
+      visibleNavItems(defaultGates({ prefs: shownAll }))
+        .map((item) => item.id)
+        .at(-1)
+    ).toBe('documents');
+    // Even when the person saved Assets near the top.
+    expect(
+      visibleNavItems(
+        defaultGates({
+          prefs: defaultPrefs({
+            hidden: new Set(),
+            order: ['documents', 'home', 'mail'],
+          }),
+        })
+      )
+        .map((item) => item.id)
+        .at(-1)
+    ).toBe('documents');
+  });
+
   it('hides Home like any other item and offers it in More', () => {
     const gates = defaultGates({
       prefs: defaultPrefs({ hidden: new Set(['home', 'tasks']) }),
