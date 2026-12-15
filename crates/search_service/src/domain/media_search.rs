@@ -41,14 +41,16 @@ pub struct MediaSearchConfig {
 
 /// Cosine below which a CLIP ViT-B/32 text-to-frame match is dropped.
 ///
-/// Chosen from search-index's real sample run on Eric's files (7 queries, top 3
-/// matches each, `08_DOCS/proof/gap-search-index/query-results.json`): the 21
-/// best matches scored 0.2019 to 0.2824, and every query's best match scored
-/// 0.2273 or more. 0.20 keeps all of them and cuts the long tail below. Only
-/// the best matches were sampled, so the noise floor is not measured: tune
-/// `MEDIA_MIN_SIMILARITY` once the full index exists. A different model needs
-/// a different value.
-pub const DEFAULT_MIN_SIMILARITY: f32 = 0.20;
+/// Set from search-index's measured scores on Eric's files
+/// (`08_DOCS/proof/gap-search-index/noise-floor.txt`, 328 frames): the best
+/// match of 20 nonsense queries scored 0.214 to 0.298 (median 0.235); the best
+/// match of 12 real queries scored 0.227 to 0.333 (median 0.266). The two
+/// overlap, so no cut-off separates them cleanly. 0.25 drops 16 of 20 nonsense
+/// queries entirely and keeps 9 of 12 real ones; 0.20 would keep every nonsense
+/// query's best match. A wrong-but-plausible hit is worse than a missed weak
+/// one in a strip above text results. Tune with `MEDIA_MIN_SIMILARITY`. A
+/// different model needs a different value.
+pub const DEFAULT_MIN_SIMILARITY: f32 = 0.25;
 
 impl MediaSearchConfig {
     /// Reads the configuration from `MEDIA_SEARCH_INDEX`, `MEDIA_MODEL_ID`,
