@@ -5,10 +5,12 @@ import {
 } from '@app/components/view-shell';
 import { MobileListLayout } from '@app/components/view-shell/MobileListLayout';
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
+import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
   mediaOpen,
+  quewdFolderOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
@@ -1201,6 +1203,9 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                         </Match>
                         <Match when={mediaOpen()}>
                           <DriveRedesignMedia />
+                        </Match>
+                        <Match when={quewdFolderOpen()}>
+                          <QuewdFolderView />
                         </Match>
                         <Match when={emptySideView()}>
                           {(view) => <DriveRedesignSideEmpty view={view()} />}

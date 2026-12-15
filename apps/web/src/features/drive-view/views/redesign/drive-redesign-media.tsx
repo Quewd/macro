@@ -385,7 +385,10 @@ export function DriveRedesignMedia() {
   ]);
 
   return (
-    <div class="size-full overflow-y-auto" data-assets-media-view="">
+    <div
+      class="size-full overflow-y-auto touch:pt-(--mobile-content-inset-top) touch:pb-[calc(var(--safe-bottom,0px)+5rem)]"
+      data-assets-media-view=""
+    >
       <Show
         when={!loadingEmpty()}
         fallback={<DriveContentSkeleton mode="grid" />}

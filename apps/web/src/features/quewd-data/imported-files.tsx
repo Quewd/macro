@@ -276,7 +276,7 @@ export function QuewdFolderView() {
   const pagedFiles = createPaged(() => node()?.files ?? [], quewdFolderId);
   return (
     <div
-      class="size-full overflow-y-auto p-4"
+      class="size-full overflow-y-auto p-4 touch:pt-[calc(var(--mobile-content-inset-top)+1rem)] touch:pb-[calc(var(--safe-bottom,0px)+5rem)]"
       data-quewd-folder-view={quewdFolderId()}
     >
       <Show

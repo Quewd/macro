@@ -10,6 +10,7 @@ import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
   mediaOpen,
+  openQuewdFolder,
   quewdFolderOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
@@ -968,7 +969,10 @@ function DriveRedesignFixture() {
     retryDatabases: async () => {},
   };
 
-  // Lets a browser test set a search or a second filter directly.
+  // Lets a browser test set a search, a second filter or open a folder directly.
+  (
+    window as unknown as { __openQuewdFolder: typeof openQuewdFolder }
+  ).__openQuewdFolder = openQuewdFolder;
   (window as unknown as { __driveState: typeof state }).__driveState = state;
   const fixtureFrameAlbum = () =>
     assetsSideView() ? undefined : driveTypeAlbum(state.value());

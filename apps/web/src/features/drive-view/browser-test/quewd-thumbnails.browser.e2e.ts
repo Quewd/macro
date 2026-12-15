@@ -608,3 +608,89 @@ test.describe('phone with two owned files', () => {
     await shot(page, 'phone-two-owned-touch');
   });
 });
+
+/** The bottom of the phone header bar: the lowest button in the top strip. */
+const headerBottom = (page: Page) =>
+  page.evaluate(() => {
+    let bottom = 0;
+    for (const b of document.querySelectorAll('button')) {
+      const r = b.getBoundingClientRect();
+      if (r.top < 60 && r.height > 0 && r.height < 80)
+        bottom = Math.max(bottom, r.bottom);
+    }
+    return bottom;
+  });
+
+/** After scrolling every scroller to its end, the lowest text sits above the New button. */
+const lastContentClearsNew = (page: Page, root: string) =>
+  page.evaluate((selector) => {
+    const el = document.querySelector(selector) as HTMLElement;
+    for (const n of [el, ...el.querySelectorAll<HTMLElement>('*')]) {
+      if (n.scrollHeight > n.clientHeight + 4) n.scrollTop = n.scrollHeight;
+    }
+    const fab = [...document.querySelectorAll('button')]
+      .filter((b) => b.textContent?.trim() === 'New')
+      .map((b) => b.getBoundingClientRect())
+      .filter((r) => r.top > 400)
+      .at(-1);
+    let low = 0;
+    for (const n of el.querySelectorAll<HTMLElement>('*')) {
+      if (n.children.length === 0 && n.textContent?.trim()) {
+        const r = n.getBoundingClientRect();
+        if (r.height > 0 && r.bottom <= window.innerHeight)
+          low = Math.max(low, r.bottom);
+      }
+    }
+    return fab ? low <= fab.top + 1 : true;
+  }, root);
+
+test.describe('phone header clearance and bottom', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 3,
+  });
+  test('phone: Media landing starts below the header bar and its end clears New', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await serveImported(page);
+    await page.goto(`${FIXTURE}?mobile=1&quewd&noowned`);
+    await page.getByTestId('drive-category-media').tap({ timeout: 30_000 });
+    const heading = page.locator('[data-assets-media-view] h2').first();
+    await expect(heading).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(600);
+    const bar = await headerBottom(page);
+    const top = (await heading.boundingBox())?.y ?? 0;
+    expect(top).toBeGreaterThanOrEqual(bar);
+    await shot(page, 'phone-media-header-clear');
+    expect(await lastContentClearsNew(page, '[data-assets-media-view]')).toBe(
+      true
+    );
+    await shot(page, 'phone-media-end');
+  });
+  test('phone: imported folder view starts below the header bar and its end clears New', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await serveImported(page);
+    await page.goto(`${FIXTURE}?mobile=1&quewd`);
+    await expect(page.getByTestId('drive-category-media')).toBeVisible({
+      timeout: 30_000,
+    });
+    await page.evaluate("window.__openQuewdFolder('q4')");
+    const view = page.locator('[data-quewd-folder-view="q4"]');
+    const heading = view.locator('h2').first();
+    await expect(heading).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(600);
+    const bar = await headerBottom(page);
+    const top = (await heading.boundingBox())?.y ?? 0;
+    expect(top).toBeGreaterThanOrEqual(bar);
+    await shot(page, 'phone-folder-header-clear');
+    expect(
+      await lastContentClearsNew(page, '[data-quewd-folder-view="q4"]')
+    ).toBe(true);
+    await shot(page, 'phone-folder-end');
+  });
+});
