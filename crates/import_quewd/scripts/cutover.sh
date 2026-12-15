@@ -38,10 +38,12 @@ case "${1:?STEP}" in
     load load_chat.py --dry-run; load load_recordings.py --dry-run ;;
   plan)         # 4. read-only: how many snapshot ids are already in V2
     load load_chat.py --plan | psql_v2; load load_recordings.py --plan | psql_v2 ;;
-  backup)       # 5. dump every table the loaders write to, on the V2 side, with checksum
-    v2 "mkdir -p ~/$BACKUP_DIR && cd ~/$BACKUP_DIR && F=cutover-\$(date -u +%Y%m%dT%H%M%SZ).dump \
-      && docker exec $CONTAINER pg_dump -U $PGUSER_V2 -d $DB -Fc $DUMP_T > \$F </dev/null \
-      && sha256sum \$F | tee \$F.sha256 && ls -l \$F && docker exec -i $CONTAINER pg_restore -l < \$F | grep -c 'TABLE DATA'" ;;
+  backup)       # 5. dump every table the loaders write to, on the V2 side, with checksum. Writes to .partial, checks all 13
+                # tables are in it, and only then renames it and writes the checksum: a failed dump leaves nothing behind.
+    v2 "set -euo pipefail; mkdir -p ~/$BACKUP_DIR; cd ~/$BACKUP_DIR; F=cutover-\$(date -u +%Y%m%dT%H%M%SZ).dump; trap 'rm -f \$F.partial' EXIT; \
+      docker exec $CONTAINER pg_dump -U $PGUSER_V2 -d $DB -Fc $DUMP_T > \$F.partial </dev/null; \
+      n=\$(docker exec -i $CONTAINER pg_restore -l < \$F.partial | grep -c 'TABLE DATA'); [ \$n -eq 13 ] || { echo \"backup incomplete: \$n of 13 tables\" >&2; exit 5; }; \
+      mv \$F.partial \$F; sha256sum \$F | tee \$F.sha256; ls -l \$F; echo tables=\$n" ;;
   import)       # 6. one transaction per loader, ON CONFLICT DO NOTHING, ledgered
     load load_chat.py | psql_v2; load load_recordings.py | psql_v2 ;;
   verify)       # 7. ledger counts must equal the fresh snapshot's counts; second plan must show everything present
@@ -57,9 +59,13 @@ case "${1:?STEP}" in
   restore-help) # 8b. prints the exact command; read the warning first
     echo "LAST RESORT, only with Eric's yes: puts these 13 tables back to the backup, so rows other people added to them after the backup are lost."
     echo "Normal undo is ./cutover.sh rollback. Run:  ./cutover.sh restore <dump file name in ~/$BACKUP_DIR>" ;;
-  restore)      # 8b. data-only, one transaction: checksum, FK triggers off for the transaction, delete the 13 tables' rows, reload the backup rows
+  restore)      # 8b. data-only, one transaction: checksum, then the whole restore SQL is written to a file and only fed to psql
+                # when pg_restore finished (set -e, pipefail). A failure at any point leaves the tables untouched and exits non-zero.
     F="${2:?dump file name}"
-    v2 "cd ~/$BACKUP_DIR && sha256sum -c $F.sha256 && { printf '%s\n' 'BEGIN;' 'SET LOCAL session_replication_role = replica;' $DELETES; \
-      docker exec -i $CONTAINER pg_restore --data-only -f - < $F; echo 'COMMIT;'; } | docker exec -i $CONTAINER psql -U $PGUSER_V2 -d $DB -X -q -v ON_ERROR_STOP=1" ;;
+    v2 "set -euo pipefail; cd ~/$BACKUP_DIR; sha256sum -c $F.sha256; T=\$(mktemp restore-sql.XXXXXX); trap 'rm -f \$T' EXIT; \
+      { printf '%s\n' 'BEGIN;' 'SET LOCAL session_replication_role = replica;' $DELETES; \
+        docker exec -i $CONTAINER pg_restore --data-only -f - < $F; echo 'COMMIT;'; } > \$T; \
+      tail -n 1 \$T | grep -qx 'COMMIT;'; \
+      docker exec -i $CONTAINER psql -U $PGUSER_V2 -d $DB -X -q -v ON_ERROR_STOP=1 < \$T" ;;
   *) echo "unknown step" >&2; exit 2 ;;
 esac
