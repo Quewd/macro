@@ -15,6 +15,7 @@ export function CallRecordingVideo(props: {
   setVideoRef?: (el: HTMLVideoElement) => void;
   onLoaded?: () => void;
   onEnded?: () => void;
+  onError?: () => void;
 }): JSX.Element {
   const media = createRecordingVideo(props);
   const { controls, hasVisibleVideo, playbackError, posterBlobUrl } = media;

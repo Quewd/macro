@@ -39950,6 +39950,10 @@
             "type": ["string", "null"],
             "description": "Link to the call in the provider's app, if it has one."
           },
+          "fileId": {
+            "type": ["string", "null"],
+            "description": "Quewd.com file id of the recording, for calls copied from quewd.com. The web app turns it\ninto a short-lived signed link through the importing user's own file link, so only that\nperson can play it; the id is not a link and grants nothing."
+          },
           "provider": {
             "$ref": "#/components/schemas/CallProvider",
             "description": "Provider that supplied the call."

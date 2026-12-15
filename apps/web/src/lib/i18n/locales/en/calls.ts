@@ -208,6 +208,7 @@ export default {
   detailLoadingRecording: 'Loading Qonnect recording',
   detailFailedRecording: 'This Qonnect recording couldn’t be displayed.',
   detailMediaFailed: "This recording couldn't be played.",
+  detailRecordingUnavailable: 'Recording unavailable.',
   detailMediaRecovery:
     'Reload the page to try again, or open or download the recording to play it in another app.',
   detailOpenRecording: 'Open or download recording',

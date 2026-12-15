@@ -178,3 +178,31 @@ async fn imported_call_record_reads_source_and_transcript(
     );
     Ok(())
 }
+
+#[sqlx::test(
+    migrator = "MACRO_DB_MIGRATIONS",
+    fixtures(path = "../../../../fixtures", scripts("import_users"))
+)]
+async fn imported_call_record_carries_the_quewd_file_id_only_when_it_has_one(
+    pool: Pool<Postgres>,
+) -> anyhow::Result<()> {
+    let mut copied = granola_meeting("import-a");
+    copied.source.provider = CallProvider::Macro;
+    copied.source.external_id = ExternalCallId("recording-1".into());
+    copied.source.metadata =
+        serde_json::from_value(json!({"legacyFileId": "file-1"})).unwrap();
+    let importer = PgImportedCallRepository::new(pool.clone());
+    let copied_id = importer.upsert(copied).await?;
+    let plain_id = importer.upsert(granola_meeting("import-a")).await?;
+    let repo = PgCallRepo::new(pool);
+
+    let copied = repo.get_call_record_by_call_id(&copied_id).await?.unwrap();
+    assert_eq!(
+        copied.source.unwrap().file_id.as_deref(),
+        Some("file-1"),
+        "a call copied from quewd.com names its file"
+    );
+    let plain = repo.get_call_record_by_call_id(&plain_id).await?.unwrap();
+    assert_eq!(plain.source.unwrap().file_id, None, "other imports have none");
+    Ok(())
+}

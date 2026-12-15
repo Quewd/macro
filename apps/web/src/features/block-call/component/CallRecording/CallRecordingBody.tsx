@@ -24,6 +24,7 @@ import {
 import type { CallTranscriptTarget } from '../../constants';
 import { recordingChatMessages } from '../../core/recording-chat';
 import { recordedSpanSeconds, recordingGaps } from '../../core/recording-parts';
+import { createImportedRecording } from '../../primitives/imported-recording';
 import { createRecordingIdentity } from '../../primitives/recording-identity';
 import { createRecordingLayout } from '../../primitives/recording-layout';
 import { createRecordingNavigation } from '../../primitives/recording-navigation';
@@ -52,7 +53,14 @@ export function CallRecordingBody(props: {
   messageTargetRequestKey?: string | number;
   onClearMessageTarget?: () => void;
 }) {
-  const record = () => props.record;
+  const imported = createImportedRecording(() => props.record);
+  // A call copied from quewd.com plays through a link asked for when it opens.
+  const record = (): CallRecord => {
+    const state = imported.state();
+    return state?.status === 'ready'
+      ? { ...props.record, recordingUrl: state.url }
+      : props.record;
+  };
   const panel = useSidePanel();
   const [videoRef, setVideoRef] = createSignal<HTMLVideoElement>();
   const [columnRef, setColumnRef] = createSignal<HTMLDivElement>();
@@ -252,6 +260,14 @@ export function CallRecordingBody(props: {
                             onScroll={() => scrollIntent.observeScroll()}
                             class="recording-left-scroll contents @[1108px]/call-column:flex @[1108px]/call-column:min-h-0 @[1108px]/call-column:flex-1 @[1108px]/call-column:flex-col @[1108px]/call-column:gap-7 @[1108px]/call-column:overflow-y-auto @[1108px]/call-column:overscroll-contain @[1108px]/call-column:scrollbar-hidden @[1108px]/call-column:pb-24"
                           >
+                            <Show when={imported.state()?.status === 'unavailable'}>
+                              <p
+                                data-testid="recording-unavailable"
+                                class="shrink-0 rounded-2xl bg-panel px-4 py-3 text-sm text-ink-muted"
+                              >
+                                {t('calls.detailRecordingUnavailable')}
+                              </p>
+                            </Show>
                             <Show when={activePart()}>
                               {(part) => (
                                 <section
@@ -271,6 +287,7 @@ export function CallRecordingBody(props: {
                                       onTimeUpdate={handleTimeUpdate}
                                       onLoaded={handlePartLoaded}
                                       onEnded={handleEnded}
+                                      onError={imported.refreshOnce}
                                       setVideoRef={setVideoRef}
                                       transcriptControls={fullscreenControls()}
                                     />
