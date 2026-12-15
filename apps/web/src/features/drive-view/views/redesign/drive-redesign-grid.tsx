@@ -72,6 +72,7 @@ import { isOptimisticFolderId } from '../../core/drive-optimistic-folders';
 import { gridNextIndex } from '../../core/drive-view-mode';
 import { folderAncestors } from '../../core/folder-tree';
 import { createDriveBrowseState } from '../../primitives/drive-browse-state';
+import { DriveThumbnail } from '../../thumbnails/drive-thumbnail';
 import {
   type DriveDisplayRow,
   useDriveDisplayItems,
@@ -434,13 +435,17 @@ function FileGridCard(props: {
       }}
     >
       {/* Visual preview stage */}
-      <div class="relative flex h-28 w-full items-center justify-center border-b border-edge-muted/60 bg-ink/[0.03]">
-        {/* Decorative miniature document sheet framing the entity icon */}
-        <div class="flex size-14 flex-col items-center justify-center rounded-xl border border-edge-muted/80 bg-surface/90 shadow-xs transition-transform duration-150 group-hover/card:scale-105">
-          <span class="size-7">
-            <EntityRowIcon entity={props.row.entity} />
-          </span>
-        </div>
+      <div class="relative flex h-28 w-full items-center justify-center overflow-hidden border-b border-edge-muted/60 bg-ink/[0.03]">
+        <DriveThumbnail
+          entity={props.row.entity}
+          fallback={
+            <div class="flex size-14 flex-col items-center justify-center rounded-xl border border-edge-muted/80 bg-surface/90 shadow-xs transition-transform duration-150 group-hover/card:scale-105">
+              <span class="size-7">
+                <EntityRowIcon entity={props.row.entity} />
+              </span>
+            </div>
+          }
+        />
 
         <span class="absolute right-2.5 bottom-2 rounded-md border border-edge-muted/80 bg-surface/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-muted">
           {driveKindExtensionBadge(kind(), fileType())}

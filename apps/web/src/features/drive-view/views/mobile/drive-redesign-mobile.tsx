@@ -94,6 +94,7 @@ import {
 import { folderAncestors } from '../../core/folder-tree';
 import type { DriveLocation, DriveRootView } from '../../core/types';
 import { useOptionalDriveDetailNavigation } from '../../drive-detail-navigation';
+import { DriveThumbnail } from '../../thumbnails/drive-thumbnail';
 import { DriveRedesignMedia } from '../redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
 import { driveTabTitle } from '../shared/drive-tab-title';
@@ -634,12 +635,17 @@ function MobileDriveGridCard(props: {
         class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-edge-muted bg-panel select-none"
         onClick={(event) => props.onActivate(props.row.entity, event)}
       >
-        <div class="relative flex h-24 w-full items-center justify-center border-b border-edge-muted/70 bg-inset/60">
-          <div class="flex size-12 items-center justify-center rounded-xl border border-edge-muted bg-surface shadow-xs">
-            <span class="size-6">
-              <EntityRowIcon entity={props.row.entity} />
-            </span>
-          </div>
+        <div class="relative flex h-24 w-full items-center justify-center overflow-hidden border-b border-edge-muted/70 bg-inset/60">
+          <DriveThumbnail
+            entity={props.row.entity}
+            fallback={
+              <div class="flex size-12 items-center justify-center rounded-xl border border-edge-muted bg-surface shadow-xs">
+                <span class="size-6">
+                  <EntityRowIcon entity={props.row.entity} />
+                </span>
+              </div>
+            }
+          />
           <span class="absolute right-2 bottom-1.5 rounded border border-edge-muted bg-surface/90 px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted">
             {driveKindExtensionBadge(kind(), fileType())}
           </span>

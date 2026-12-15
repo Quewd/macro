@@ -12,6 +12,7 @@ import { driveKindExtensionBadge } from '../../components/redesign/kind-label';
 import { useDriveView } from '../../context/drive-context';
 import type { DriveListItem } from '../../context/drive-source';
 import { driveItemKind } from '../../core/drive-items';
+import { DriveThumbnail } from '../../thumbnails/drive-thumbnail';
 import type { DriveCategoryCard } from '../shared/use-drive-category-cards';
 
 /** One media item as an open-on-click tile: the entity's kind glyph and
@@ -36,12 +37,17 @@ function MediaTile(props: {
         'focus-visible:outline-2 focus-visible:outline-accent'
       )}
     >
-      <div class="relative flex h-24 w-full items-center justify-center rounded-t-xl border-b border-edge-muted/60 bg-ink/[0.03]">
-        <div class="flex size-12 flex-col items-center justify-center rounded-xl border border-edge-muted/80 bg-surface/90 shadow-xs transition-transform duration-150 group-hover/tile:scale-105">
-          <span class="size-6">
-            <EntityRowIcon entity={props.row.entity} />
-          </span>
-        </div>
+      <div class="relative flex h-24 w-full items-center justify-center overflow-hidden rounded-t-xl border-b border-edge-muted/60 bg-ink/[0.03]">
+        <DriveThumbnail
+          entity={props.row.entity}
+          fallback={
+            <div class="flex size-12 flex-col items-center justify-center rounded-xl border border-edge-muted/80 bg-surface/90 shadow-xs transition-transform duration-150 group-hover/tile:scale-105">
+              <span class="size-6">
+                <EntityRowIcon entity={props.row.entity} />
+              </span>
+            </div>
+          }
+        />
         <span class="absolute right-2 bottom-1.5 rounded-md border border-edge-muted/80 bg-surface/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-muted">
           {driveKindExtensionBadge(kind(), fileType())}
         </span>
