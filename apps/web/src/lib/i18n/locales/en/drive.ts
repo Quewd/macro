@@ -177,6 +177,8 @@ export default {
   filterTypePdfs: 'PDFs',
   filterTypeDocx: 'DOCX',
   filterTypeVideos: 'Videos',
+  filterTypeAudio: 'Audio',
+  filterTypeText: 'Text',
   filterTypeSnippets: 'Snippets',
   filterTypeSkills: 'Skills',
   filterTypeOther: 'Other',

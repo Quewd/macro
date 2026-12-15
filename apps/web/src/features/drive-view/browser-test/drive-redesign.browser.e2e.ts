@@ -918,3 +918,36 @@ test('desktop Assets sidebar lists the quewd.com rows, with Clients and Projects
   // Quewd's own library rows are staff-only (assets-sidebar-scope e2e).
   await expect(nav.getByRole('button', { name: 'LUTs' })).toHaveCount(0);
 });
+
+test('Media landing lists real Audio and Text albums beside Images and Videos', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(FIXTURE_URL);
+  await expect(page.getByTestId('drive-category-media')).toBeVisible({
+    timeout: 30_000,
+  });
+  await page.getByTestId('drive-category-media').click();
+
+  const media = page.locator('[data-assets-media-view]');
+  const audio = media.getByRole('region', { name: 'Audio' });
+  const text = media.getByRole('region', { name: 'Text' });
+  await expect(audio.getByText('Voiceover Take 3')).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(audio.getByText('Room Tone')).toBeVisible();
+  await expect(text.getByText('Interview Transcript')).toBeVisible();
+  // Each file lands in its own album only; documents stay out of Text.
+  await expect(text.getByText('Voiceover Take 3')).toHaveCount(0);
+  await expect(audio.getByText('Interview Transcript')).toHaveCount(0);
+  await expect(text.getByText('Employee Handbook')).toHaveCount(0);
+  await expect(
+    media.getByRole('region', { name: 'Images' }).getByText('Brand Hero Mockup')
+  ).toBeVisible();
+
+  const dir = process.env.GAP_FACETS_SHOTS ?? testInfo.outputDir;
+  await page.screenshot({ path: `${dir}/media-albums-desktop.png` });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(audio.getByText('Voiceover Take 3')).toBeVisible();
+  await page.screenshot({ path: `${dir}/media-albums-phone.png` });
+});

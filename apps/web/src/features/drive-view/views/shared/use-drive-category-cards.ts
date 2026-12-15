@@ -17,9 +17,13 @@ import {
 import { useDriveFilters } from '../../filters/use-drive-filters';
 import { rememberedClientsRoot } from '../../primitives/client-folder-tasks-app';
 
-/** The Type-facet options the Media albums list (Images + Videos). Audio and
- * Text wait on their own Type facets. */
-const MEDIA_TYPE_OPTION_IDS = ['file-image', 'file-video'] as const;
+/** The Type-facet options the Media albums list: Images, Videos, Audio, Text. */
+const MEDIA_TYPE_OPTION_IDS = [
+  'file-image',
+  'file-video',
+  'file-audio',
+  'file-text',
+] as const;
 
 export type DriveCategoryCard = {
   id:

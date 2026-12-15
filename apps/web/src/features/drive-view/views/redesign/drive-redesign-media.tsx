@@ -12,6 +12,10 @@ import { driveKindExtensionBadge } from '../../components/redesign/kind-label';
 import { useDriveView } from '../../context/drive-context';
 import type { DriveListItem } from '../../context/drive-source';
 import { driveItemKind } from '../../core/drive-items';
+import {
+  type DriveMediaAlbum,
+  driveMediaAlbum,
+} from '../../core/drive-media-albums';
 import { DriveThumbnail } from '../../thumbnails/drive-thumbnail';
 import type { DriveCategoryCard } from '../shared/use-drive-category-cards';
 
@@ -95,27 +99,21 @@ function MediaAlbum(props: {
 
 /**
  * The Media landing: the owned media sorted into labeled albums — Images and
- * Videos, each listing its real files as open-on-click tiles — and an Effects
+ * Videos, Audio and Text, each listing its real files as open-on-click tiles — and an Effects
  * group whose LUTs/Overlays/Transitions tiles deep-link to their library side
  * views. The owned-media query is set when the Media row opens (owned files,
  * Type = image/video); this view reads that live list and splits it by
- * `driveItemKind`. Audio and Text albums wait on their Type facets.
+ * `driveMediaAlbum`.
  */
 export function DriveRedesignMedia() {
   const { source, actions } = useDriveView();
 
-  const mediaRows = createMemo(() =>
-    source.items().filter((row) => {
-      const kind = driveItemKind(row.entity);
-      return kind === 'image' || kind === 'video';
-    })
-  );
-  const images = createMemo(() =>
-    mediaRows().filter((row) => driveItemKind(row.entity) === 'image')
-  );
-  const videos = createMemo(() =>
-    mediaRows().filter((row) => driveItemKind(row.entity) === 'video')
-  );
+  const albumRows = (album: DriveMediaAlbum) =>
+    source.items().filter((row) => driveMediaAlbum(row.entity) === album);
+  const images = createMemo(() => albumRows('images'));
+  const videos = createMemo(() => albumRows('videos'));
+  const audio = createMemo(() => albumRows('audio'));
+  const text = createMemo(() => albumRows('text'));
 
   const loadingEmpty = () => source.isLoading() && source.items().length === 0;
 
@@ -154,6 +152,16 @@ export function DriveRedesignMedia() {
         <MediaAlbum
           label={t('drive.sidebarVideos')}
           rows={videos()}
+          onOpen={actions.openEntity}
+        />
+        <MediaAlbum
+          label={t('drive.sidebarAudio')}
+          rows={audio()}
+          onOpen={actions.openEntity}
+        />
+        <MediaAlbum
+          label={t('drive.sidebarText')}
+          rows={text()}
           onOpen={actions.openEntity}
         />
         <section aria-labelledby="assets-effects-heading">

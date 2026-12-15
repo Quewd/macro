@@ -36,6 +36,51 @@ const VIDEO_EXTENSIONS = [
   'threegp',
 ] as const;
 
+/** The audio file types the backend's `assoc:audio` expands to. */
+export const AUDIO_EXTENSIONS = [
+  'mp3',
+  'wav',
+  'ogg',
+  'flac',
+  'aac',
+  'm4a',
+  'wma',
+  'mid',
+  'midi',
+] as const;
+
+/**
+ * What Text means: plain text and Markdown. Subtitles and screenplay files
+ * are not file types the backend knows yet, so they are not here; PDF, Word
+ * and the rest of the document types stay in their own facets, and data and
+ * code files (csv, json, log, ...) stay in Code.
+ */
+export const TEXT_EXTENSIONS = ['txt', 'markdown'] as const;
+
+/** Native Markdown documents that are Text; tasks, snippets and skills are
+ * Markdown in storage but not text files. */
+const textMarkdown = (entity: {
+  fileType?: string | null;
+  subType?: unknown;
+}) => (entity.fileType ?? '').toLowerCase() === 'md' && !entity.subType;
+
+export function isAudioFileType(fileType: string | null | undefined) {
+  return (AUDIO_EXTENSIONS as readonly string[]).includes(
+    (fileType ?? '').toLowerCase()
+  );
+}
+
+export function isTextFile(entity: {
+  fileType?: string | null;
+  subType?: unknown;
+}) {
+  return (
+    (TEXT_EXTENSIONS as readonly string[]).includes(
+      (entity.fileType ?? '').toLowerCase()
+    ) || textMarkdown(entity)
+  );
+}
+
 export type DriveFacetContext = TagFacetContext &
   DriveCreatorResolutionContext & {
     /** Anchor timestamp (start of local day) for relative Modified presets. */
@@ -56,6 +101,8 @@ type DocumentTypeOptionId =
   | 'file-pdf'
   | 'file-docx'
   | 'file-video'
+  | 'file-audio'
+  | 'file-text'
   | 'doc-snippet'
   | 'doc-skill'
   | 'file-other';
@@ -133,6 +180,20 @@ const TYPE_OPTIONS: DriveFacetOption[] = [
       (VIDEO_EXTENSIONS as readonly string[]).includes(entity.fileType ?? '')
   ),
   typeOption(
+    'file-audio',
+    clause.eq('fileAssoc', 'assoc:audio'),
+    (entity) => entity.type === 'document' && isAudioFileType(entity.fileType)
+  ),
+  typeOption(
+    'file-text',
+    clause.or(
+      clause.eq('fileType', 'txt'),
+      clause.eq('fileType', 'markdown'),
+      clause.and(clause.eq('fileType', 'md'), clause.not(namedDocumentSubtype))
+    ),
+    (entity) => entity.type === 'document' && isTextFile(entity)
+  ),
+  typeOption(
     'doc-snippet',
     clause.and(clause.eq('fileType', 'md'), clause.eq('subType', 'snippet')),
     (entity) => entity.type === 'document' && entity.subType?.type === 'snippet'
@@ -188,6 +249,8 @@ const SEARCH_FILE_TYPES: Record<string, readonly string[] | undefined> = {
   'file-pdf': ['pdf'],
   'file-docx': ['docx'],
   'file-video': VIDEO_EXTENSIONS,
+  'file-audio': AUDIO_EXTENSIONS,
+  'file-text': [...TEXT_EXTENSIONS, 'md'],
 };
 
 /** A safe service-search superset; subtype exclusions still run client-side. */

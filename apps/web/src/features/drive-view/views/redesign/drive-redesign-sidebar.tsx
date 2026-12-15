@@ -854,8 +854,8 @@ export function DriveRedesignSidebarContent(props: {
           <span class="min-w-0 flex-1 truncate">{t('drive.sidebarAudio')}</span>
         </ViewSidebar.Item>
         <ViewSidebar.Item
-          active={isKindActive('doc-markdown')}
-          onClick={() => selectKind('doc-markdown')}
+          active={isKindActive('file-text')}
+          onClick={() => selectKind('file-text')}
         >
           <RowIcon>
             <TextTIcon class="size-4 shrink-0" aria-hidden="true" />

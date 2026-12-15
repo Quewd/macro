@@ -2356,3 +2356,67 @@ fn initiative_due_bounds_take_the_viewer_zone_and_serialize_as_the_bare_instant(
         InitiativeLiteral::DueBefore(DueBound { at: read, whole_days_in: None }) if read == at
     );
 }
+
+/// The Assets Audio facet is `assoc:audio`: every audio file type, nothing
+/// else. Classification is by extension, so a missing or generic MIME type
+/// (`application/octet-stream`) never decides it.
+#[test]
+fn audio_association_is_exactly_the_audio_types() {
+    use document::resolve_file_types;
+
+    let audio = resolve_file_types("assoc:audio");
+    for ext in [
+        "mp3", "wav", "ogg", "flac", "aac", "m4a", "wma", "mid", "midi",
+    ] {
+        assert!(
+            audio.contains(&FileType::from_str(ext).unwrap()),
+            "{ext} is audio"
+        );
+    }
+    for ext in ["mp4", "mov", "png", "pdf", "docx", "txt", "md", "rtf"] {
+        assert!(
+            !audio.contains(&FileType::from_str(ext).unwrap()),
+            "{ext} is not audio"
+        );
+    }
+    assert!(resolve_file_types("assoc:audio-bogus").is_empty());
+}
+
+/// Uppercase and dotted extensions classify like lowercase ones; an unknown
+/// or empty extension (what a missing or `application/octet-stream` upload
+/// leaves) is no file type at all, so it falls in no Audio or Text filter.
+#[test]
+fn extension_classification_ignores_case_and_unknown_extensions() {
+    assert_eq!(FileType::from_str("MP3").unwrap(), FileType::Mp3);
+    assert_eq!(FileType::from_str(".WAV").unwrap(), FileType::Wav);
+    assert_eq!(FileType::from_str("Txt").unwrap(), FileType::Txt);
+    assert_eq!(FileType::from_str("MD").unwrap(), FileType::Md);
+    assert!(FileType::from_str("").is_err());
+    assert!(FileType::from_str("xyz").is_err());
+    assert!(FileType::from_str("octet-stream").is_err());
+}
+
+/// Text means plain text and Markdown. PDF and Word stay documents, and
+/// csv/json/log stay code, so the Text facet lists exactly `txt`, `markdown`
+/// and `md` by file type.
+#[test]
+fn text_file_types_are_not_documents_or_media() {
+    use document::resolve_file_types;
+    let documents = resolve_file_types("assoc:document");
+    let write = resolve_file_types("assoc:write");
+    for text in ["txt", "markdown", "md"] {
+        let ft = FileType::from_str(text).unwrap();
+        assert!(!documents.contains(&ft), "{text} is not a document type");
+        assert!(!write.contains(&ft), "{text} is not Word");
+        assert!(!resolve_file_types("assoc:audio").contains(&ft));
+        assert!(!resolve_file_types("assoc:video").contains(&ft));
+        assert!(!resolve_file_types("assoc:image").contains(&ft));
+    }
+    for doc in ["pdf", "docx", "doc", "rtf"] {
+        let ft = FileType::from_str(doc).unwrap();
+        assert!(
+            !["txt", "markdown", "md"].contains(&ft.as_str()),
+            "{doc} is not text"
+        );
+    }
+}

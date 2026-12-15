@@ -46,6 +46,8 @@ const LEGACY_TYPE_FILTER_OPTIONS = [
   { id: 'file-pdf', label: 'PDFs', type: 'pdf' },
   { id: 'file-docx', label: 'DOCX', type: 'write' },
   { id: 'file-video', label: 'Videos', type: 'video' },
+  { id: 'file-audio', label: 'Audio', type: 'audio' },
+  { id: 'file-text', label: 'Text', type: 'txt' },
   { id: 'doc-snippet', label: 'Snippets', type: 'snippet' },
   { id: 'doc-skill', label: 'Skills', type: 'skill' },
   { id: 'file-other', label: 'Other', type: 'files' },
@@ -98,6 +100,16 @@ export function driveTypeFilterOptions() {
       id: 'file-video',
       label: t('drive.filterTypeVideos'),
       type: 'video' as const,
+    },
+    {
+      id: 'file-audio',
+      label: t('drive.filterTypeAudio'),
+      type: 'audio' as const,
+    },
+    {
+      id: 'file-text',
+      label: t('drive.filterTypeText'),
+      type: 'txt' as const,
     },
     {
       id: 'doc-snippet',

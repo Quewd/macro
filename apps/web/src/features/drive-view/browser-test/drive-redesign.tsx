@@ -8,6 +8,7 @@ import type { QuewdItem } from '@app/features/quewd-data/model';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
+  mediaOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
 
@@ -102,6 +103,7 @@ import {
   DriveCreateContextMenu,
   DriveRedesignCreateMenu,
 } from '../drive-redesign-create-menu';
+import { DRIVE_FACETS } from '../filters/drive-facets';
 import { createDriveActiveSelection } from '../primitives/drive-browse-state';
 import { createDriveInlineEdit } from '../primitives/drive-inline-edit';
 import { createDriveList } from '../primitives/drive-list';
@@ -113,6 +115,7 @@ import { DriveRedesignMobileWorkspace } from '../views/mobile/drive-redesign-mob
 import { DriveRedesignGrid } from '../views/redesign/drive-redesign-grid';
 import { DriveRedesignHeader } from '../views/redesign/drive-redesign-header';
 import { DriveRedesignList } from '../views/redesign/drive-redesign-list';
+import { DriveRedesignMedia } from '../views/redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../views/redesign/drive-redesign-side-empty';
 import {
   DriveRedesignSidebarContent,
@@ -392,6 +395,33 @@ function makeInitialDocs(): EntityData[] {
     },
     {
       type: 'document',
+      id: 'doc-media-audio',
+      name: 'Voiceover Take 3.mp3',
+      fileType: 'mp3',
+      ownerId: ALICE_ID,
+      updatedAt: minsAgo(20),
+      createdAt: minsAgo(91),
+    },
+    {
+      type: 'document',
+      id: 'doc-media-audio-upper',
+      name: 'Room Tone.WAV',
+      fileType: 'WAV',
+      ownerId: ALICE_ID,
+      updatedAt: minsAgo(21),
+      createdAt: minsAgo(92),
+    },
+    {
+      type: 'document',
+      id: 'doc-media-text',
+      name: 'Interview Transcript.txt',
+      fileType: 'txt',
+      ownerId: ALICE_ID,
+      updatedAt: minsAgo(22),
+      createdAt: minsAgo(93),
+    },
+    {
+      type: 'document',
       id: 'doc-shared-direct',
       name: 'Board Review Memo.md',
       fileType: 'md',
@@ -654,10 +684,17 @@ function DriveRedesignFixture() {
     const typeFilter = facets.type ?? [];
     if (typeFilter.length > 0) {
       if (entity.type !== 'document') return false;
-      const ft = (entity.fileType ?? '').toLowerCase();
-      const matchedType =
-        (typeFilter.includes('file-pdf') && ft === 'pdf') ||
-        (typeFilter.includes('doc-markdown') && ft === 'md');
+      // The real Type facet predicates, so the fixture filters like the app.
+      const typeFacet = DRIVE_FACETS.find((facet) => facet.id === 'type');
+      const typeOptions =
+        typeFacet && typeof typeFacet.options !== 'function'
+          ? typeFacet.options
+          : [];
+      const matchedType = typeOptions.some(
+        (option) =>
+          typeFilter.includes(option.id) &&
+          option.predicate?.(entity, {} as never)
+      );
       if (!matchedType) return false;
     }
     const creatorFilter = facets['created-by'] ?? [];
@@ -1566,6 +1603,11 @@ function DriveRedesignFixture() {
                                                           when={soundsOpen()}
                                                         >
                                                           <QuewdSounds />
+                                                        </Match>
+                                                        <Match
+                                                          when={mediaOpen()}
+                                                        >
+                                                          <DriveRedesignMedia />
                                                         </Match>
                                                         <Match
                                                           when={fixtureEmptySideView()}
