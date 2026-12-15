@@ -70,7 +70,10 @@ fn hit_similarity_is_cosine_not_the_shifted_score() {
 fn index_body_is_strict_and_sized_to_the_model() {
     let body = media_index_body(512);
     assert_eq!(body["mappings"]["dynamic"], "strict");
-    assert_eq!(body["mappings"]["properties"]["embedding"]["dimension"], 512);
+    assert_eq!(
+        body["mappings"]["properties"]["embedding"]["dimension"],
+        512
+    );
     assert_eq!(body["settings"]["index"]["knn"], true);
 }
 
@@ -126,7 +129,10 @@ async fn private_matches_never_leak_or_crowd_out_allowed_ones() {
     docs.push(seg("a3", "macro|a@x.com", 0, [1.0, 1.0]));
     // B's document shared with A.
     docs.push(seg("shared", "macro|b@x.com", 4000, [1.0, 0.1]));
-    client.bulk_upsert_media_segments(&index, &docs).await.unwrap();
+    client
+        .bulk_upsert_media_segments(&index, &docs)
+        .await
+        .unwrap();
     refresh(&client, &index).await;
 
     let hits = client
@@ -182,7 +188,10 @@ async fn private_matches_never_leak_or_crowd_out_allowed_ones() {
     assert!(unshared.iter().all(|h| h.document_id != "shared"));
 
     // Writing the same segment again replaces it.
-    client.bulk_upsert_media_segments(&index, &docs[..3]).await.unwrap();
+    client
+        .bulk_upsert_media_segments(&index, &docs[..3])
+        .await
+        .unwrap();
     refresh(&client, &index).await;
     let count = client
         .search_media_segments(&MediaKnnQuery {

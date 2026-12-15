@@ -117,7 +117,10 @@ pub struct OpensearchMediaIndex(pub Arc<OpensearchClient>);
 
 #[async_trait]
 impl MediaIndex for OpensearchMediaIndex {
-    async fn nearest(&self, query: MediaKnnQuery) -> Result<Vec<MediaSegmentHit>, MediaSearchError> {
+    async fn nearest(
+        &self,
+        query: MediaKnnQuery,
+    ) -> Result<Vec<MediaSegmentHit>, MediaSearchError> {
         self.0
             .search_media_segments(&query)
             .await

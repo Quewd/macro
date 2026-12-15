@@ -1,7 +1,10 @@
 use search_service::{media_search::*, media_search_adapters::HttpQueryEncoder};
 
 /// Serves one canned HTTP answer and returns the base url and the request seen.
-fn serve_once(status: &'static str, body: &'static str) -> (String, std::thread::JoinHandle<String>) {
+fn serve_once(
+    status: &'static str,
+    body: &'static str,
+) -> (String, std::thread::JoinHandle<String>) {
     use std::io::{Read, Write};
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let url = format!("http://{}", listener.local_addr().unwrap());
@@ -23,14 +26,21 @@ fn serve_once(status: &'static str, body: &'static str) -> (String, std::thread:
 
 #[tokio::test]
 async fn encodes_through_the_service() {
-    let (url, server) = serve_once("200 OK", r#"{"model_id":"m","dim":2,"embeddings":[[0.6,0.8]]}"#);
+    let (url, server) = serve_once(
+        "200 OK",
+        r#"{"model_id":"m","dim":2,"embeddings":[[0.6,0.8]]}"#,
+    );
     let encoder = HttpQueryEncoder::new(&url, "m", Some("t0k".into())).unwrap();
     let got = encoder.encode("red car").await.unwrap();
     assert_eq!(got.model_id, "m");
     assert_eq!(got.vector, vec![0.6, 0.8]);
     let request = server.join().unwrap();
     assert!(request.starts_with("POST /encode"));
-    assert!(request.to_ascii_lowercase().contains("authorization: bearer t0k"));
+    assert!(
+        request
+            .to_ascii_lowercase()
+            .contains("authorization: bearer t0k")
+    );
     assert!(request.contains(r#""texts":["red car"]"#));
 }
 

@@ -106,7 +106,10 @@ async fn the_index_is_asked_with_the_callers_access_inside_the_query() {
 #[tokio::test]
 async fn a_hit_the_database_no_longer_allows_is_dropped() {
     // The index still holds a segment of a trashed or unshared document.
-    let s = service(vec![hit("gone", 2000, 0.9), hit("kept", 0, 0.5)], vec!["kept"]);
+    let s = service(
+        vec![hit("gone", 2000, 0.9), hit("kept", 0, 0.5)],
+        vec!["kept"],
+    );
     let found = s.search("u", "red car", 10).await.unwrap();
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].document_id, "kept");
@@ -152,10 +155,22 @@ async fn min_similarity_drops_weak_matches() {
 #[tokio::test]
 async fn an_encoder_for_another_model_or_size_fails_closed() {
     for bad in [
-        EncodedQuery { model_id: "other".into(), vector: vec![1.0, 0.0] },
-        EncodedQuery { model_id: "m".into(), vector: vec![1.0] },
-        EncodedQuery { model_id: "m".into(), vector: vec![3.0, 4.0] },
-        EncodedQuery { model_id: "m".into(), vector: vec![f32::NAN, 1.0] },
+        EncodedQuery {
+            model_id: "other".into(),
+            vector: vec![1.0, 0.0],
+        },
+        EncodedQuery {
+            model_id: "m".into(),
+            vector: vec![1.0],
+        },
+        EncodedQuery {
+            model_id: "m".into(),
+            vector: vec![3.0, 4.0],
+        },
+        EncodedQuery {
+            model_id: "m".into(),
+            vector: vec![f32::NAN, 1.0],
+        },
     ] {
         let mut s = service(vec![hit("a", 0, 0.9)], vec!["a"]);
         s.encoder = Encoder(Ok(bad));
@@ -208,7 +223,11 @@ mod present {
         MediaDocumentMatch {
             document_id: id.into(),
             similarity: 0.8,
-            segments: vec![MediaSegmentMatch { start_ms: 12000, end_ms: 14000, similarity: 0.8 }],
+            segments: vec![MediaSegmentMatch {
+                start_ms: 12000,
+                end_ms: 14000,
+                similarity: 0.8,
+            }],
         }
     }
 
@@ -219,7 +238,10 @@ mod present {
         assert_eq!(items.len(), 1);
         assert_eq!(items[0].extra.document_name, "beach.mp4");
         let r = &items[0].extra.document_search_results[0];
-        assert_eq!((r.media_start_ms, r.media_end_ms), (Some(12000), Some(14000)));
+        assert_eq!(
+            (r.media_start_ms, r.media_end_ms),
+            (Some(12000), Some(14000))
+        );
     }
 
     #[test]
@@ -228,17 +250,19 @@ mod present {
             (DOC.to_string(), info(true)),
             ("not-a-uuid".to_string(), info(false)),
         ]);
-        let items = media_document_items(vec![found(DOC), found(OTHER), found("not-a-uuid")], &docs);
+        let items =
+            media_document_items(vec![found(DOC), found(OTHER), found("not-a-uuid")], &docs);
         assert!(items.is_empty());
     }
 
     #[test]
     fn merging_adds_times_to_a_document_already_listed_and_appends_new_ones() {
         let docs = HashMap::from([(DOC.to_string(), info(false))]);
-        let mut results: Vec<UnifiedSearchResponseItem> = media_document_items(vec![found(DOC)], &docs)
-            .into_iter()
-            .map(UnifiedSearchResponseItem::Document)
-            .collect();
+        let mut results: Vec<UnifiedSearchResponseItem> =
+            media_document_items(vec![found(DOC)], &docs)
+                .into_iter()
+                .map(UnifiedSearchResponseItem::Document)
+                .collect();
         let again = media_document_items(vec![found(DOC)], &docs);
         merge_media_into_results(&mut results, again);
         assert_eq!(results.len(), 1);
@@ -251,7 +275,10 @@ mod present {
         let mut other = info(false);
         other.item_id = OTHER.into();
         let docs2 = HashMap::from([(OTHER.to_string(), other)]);
-        merge_media_into_results(&mut results, media_document_items(vec![found(OTHER)], &docs2));
+        merge_media_into_results(
+            &mut results,
+            media_document_items(vec![found(OTHER)], &docs2),
+        );
         assert_eq!(results.len(), 2);
     }
 
@@ -277,7 +304,10 @@ mod import {
     #[async_trait]
     impl DocumentOwners for Owners {
         async fn owners(&self, ids: &[String]) -> anyhow::Result<HashMap<String, String>> {
-            Ok(ids.iter().filter_map(|i| self.0.get(i).map(|o| (i.clone(), o.clone()))).collect())
+            Ok(ids
+                .iter()
+                .filter_map(|i| self.0.get(i).map(|o| (i.clone(), o.clone())))
+                .collect())
         }
     }
 
@@ -292,7 +322,10 @@ mod import {
     }
 
     fn model() -> MediaModel {
-        MediaModel { model_id: "m".into(), dim: 2 }
+        MediaModel {
+            model_id: "m".into(),
+            dim: 2,
+        }
     }
 
     fn line(doc: &str, start: u64, end: u64, v: &str) -> String {
@@ -312,11 +345,21 @@ mod import {
             String::new(),
         ]
         .join("\n");
-        let owners = Owners(HashMap::from([("d1".to_string(), "macro|a@x.com".to_string())]));
+        let owners = Owners(HashMap::from([(
+            "d1".to_string(),
+            "macro|a@x.com".to_string(),
+        )]));
         let sink = Sink::default();
-        let summary = import_jsonl(input.as_bytes(), &model(), &owners, &sink, false).await.unwrap();
+        let summary = import_jsonl(input.as_bytes(), &model(), &owners, &sink, false)
+            .await
+            .unwrap();
         assert_eq!(
-            (summary.read, summary.written, summary.rejected, summary.unknown_document),
+            (
+                summary.read,
+                summary.written,
+                summary.rejected,
+                summary.unknown_document
+            ),
             (5, 2, 2, 1)
         );
         assert_eq!(summary.first_rejections[0].0, 3);
@@ -330,12 +373,24 @@ mod import {
         let input = line("d1", 2000, 4000, "[0.6,0.8]");
         let owners = Owners(HashMap::from([("d1".to_string(), "o".to_string())]));
         let sink = Sink::default();
-        let dry = import_jsonl(input.as_bytes(), &model(), &owners, &sink, true).await.unwrap();
+        let dry = import_jsonl(input.as_bytes(), &model(), &owners, &sink, true)
+            .await
+            .unwrap();
         assert_eq!(dry.written, 1);
         assert!(sink.0.lock().unwrap().is_empty());
-        import_jsonl(input.as_bytes(), &model(), &owners, &sink, false).await.unwrap();
-        import_jsonl(input.as_bytes(), &model(), &owners, &sink, false).await.unwrap();
-        let ids: Vec<String> = sink.0.lock().unwrap().iter().map(|d| d.id.clone()).collect();
+        import_jsonl(input.as_bytes(), &model(), &owners, &sink, false)
+            .await
+            .unwrap();
+        import_jsonl(input.as_bytes(), &model(), &owners, &sink, false)
+            .await
+            .unwrap();
+        let ids: Vec<String> = sink
+            .0
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|d| d.id.clone())
+            .collect();
         assert_eq!(ids[0], ids[1]);
     }
 }
@@ -344,8 +399,16 @@ mod import {
 fn media_search_is_off_when_nothing_is_configured() {
     // The test environment sets none of MEDIA_*: the feature is off, which
     // is what keeps every existing search route unchanged.
-    for name in ["MEDIA_SEARCH_INDEX", "MEDIA_MODEL_ID", "MEDIA_EMBEDDING_DIM", "MEDIA_QUERY_ENCODER_URL"] {
-        assert!(std::env::var(name).is_err(), "{name} must be unset for this test");
+    for name in [
+        "MEDIA_SEARCH_INDEX",
+        "MEDIA_MODEL_ID",
+        "MEDIA_EMBEDDING_DIM",
+        "MEDIA_QUERY_ENCODER_URL",
+    ] {
+        assert!(
+            std::env::var(name).is_err(),
+            "{name} must be unset for this test"
+        );
     }
     assert!(MediaSearchConfig::from_env().is_none());
     assert!(search_service::media_search_adapters::HttpQueryEncoder::from_env("m").is_none());

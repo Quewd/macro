@@ -45,7 +45,9 @@ impl MediaSearchConfig {
     pub fn from_env() -> Option<Self> {
         let index = non_empty_env("MEDIA_SEARCH_INDEX")?;
         let model_id = non_empty_env("MEDIA_MODEL_ID")?;
-        let dim = non_empty_env("MEDIA_EMBEDDING_DIM")?.parse::<usize>().ok()?;
+        let dim = non_empty_env("MEDIA_EMBEDDING_DIM")?
+            .parse::<usize>()
+            .ok()?;
         if dim == 0 {
             return None;
         }
@@ -111,7 +113,8 @@ impl<T: QueryEncoder + ?Sized> QueryEncoder for std::sync::Arc<T> {
 #[async_trait]
 pub trait MediaIndex: Send + Sync {
     /// The segments nearest the query among those its access allows.
-    async fn nearest(&self, query: MediaKnnQuery) -> Result<Vec<MediaSegmentHit>, MediaSearchError>;
+    async fn nearest(&self, query: MediaKnnQuery)
+    -> Result<Vec<MediaSegmentHit>, MediaSearchError>;
 }
 
 /// What the database says about who may see a document.
@@ -285,4 +288,3 @@ fn group_by_document(
     matches.sort_by(|a, b| b.similarity.total_cmp(&a.similarity));
     matches
 }
-

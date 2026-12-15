@@ -18,8 +18,7 @@ use crate::{
         search::simple::SearchError,
     },
     domain::media_search::{
-        MediaSearchConfig, MediaSearchError, MediaSearchService,
-        present::media_document_items,
+        MediaSearchConfig, MediaSearchError, MediaSearchService, present::media_document_items,
     },
     outbound::media_search::{DbMediaAccess, HttpQueryEncoder, OpensearchMediaIndex},
 };
@@ -153,7 +152,9 @@ pub async fn handler(
     let limit = req.limit.unwrap_or(DEFAULT_LIMIT).clamp(1, MAX_LIMIT);
     match try_media_items(&ctx, user_id, &req.query, limit).await {
         Ok(results) => Ok(Json(MediaSearchResponse { results })),
-        Err(MediaSearchError::QueryTooShort) => Err(MediaRouteError::Search(SearchError::EmptyQuery)),
+        Err(MediaSearchError::QueryTooShort) => {
+            Err(MediaRouteError::Search(SearchError::EmptyQuery))
+        }
         Err(error) => {
             tracing::error!(%error, "media search failed");
             Err(MediaRouteError::Unavailable)

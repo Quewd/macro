@@ -67,7 +67,9 @@ pub async fn import_jsonl(
             Err(error) => {
                 summary.rejected += 1;
                 if summary.first_rejections.len() < KEPT_REJECTIONS {
-                    summary.first_rejections.push((index + 1, error.to_string()));
+                    summary
+                        .first_rejections
+                        .push((index + 1, error.to_string()));
                 }
             }
         }
