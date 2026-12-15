@@ -148,6 +148,7 @@
     {"route":"view-reviews","navigable":true,"segments":["reviews"]},
     {"route":"view-booking-links","navigable":true,"segments":["scheduling"]},
     {"route":"view-orders","navigable":false,"segments":["orders"]},
+    {"route":"view-teleprompter","navigable":false,"segments":["teleprompter"]},
     {"route":"view-external","navigable":true,"segments":["external"]},
     {"route":"view-channels","navigable":true,"segments":["channels"]},
     {"route":"view-calls","navigable":true,"segments":["calls"]},

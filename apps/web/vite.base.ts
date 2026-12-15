@@ -672,6 +672,7 @@ const HTML_ENTRIES = {
   pipedreamConnect: resolve(__dirname, 'pipedream-connect.html'),
   inboxLinkReturn: resolve(__dirname, 'inbox-link-return.html'),
   canvasRender: resolve(__dirname, 'canvas-render.html'),
+  teleprompterScreen: resolve(__dirname, 'teleprompter-screen.html'),
 };
 
 export const createAppViteConfig = (): UserConfigFn => {

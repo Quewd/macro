@@ -1,0 +1,119 @@
+import { isTauri } from '@core/util/platform';
+import { invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
+import { type Result, ResultAsync } from 'neverthrow';
+import { z } from 'zod';
+import type { PromptDisplay } from '../core/displays';
+import { teleprompterKeys } from './keys';
+
+/**
+ * What only the macOS desktop app can do: fill a chosen display with the
+ * prompter, and read the Stream Deck Pedal. In a browser these are absent and
+ * the prompter opens as a normal window.
+ */
+
+const Display: z.ZodType<PromptDisplay> = z.object({
+  id: z.string(),
+  name: z.string(),
+  width: z.number(),
+  height: z.number(),
+  current: z.boolean(),
+});
+
+/**
+ * - `missing`: no pedal is plugged in.
+ * - `busy`: it is plugged in, but another app (Elgato's) holds it.
+ */
+const PedalStatus = z.enum(['missing', 'busy', 'connected']);
+export type PedalStatus = z.infer<typeof PedalStatus>;
+
+const PedalEvent = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('status'), status: PedalStatus }),
+  /** Key 0 is the left one. */
+  z.object({ type: z.literal('press'), key: z.number() }),
+]);
+export type PedalEvent = z.infer<typeof PedalEvent>;
+
+const PEDAL_EVENT = 'quewd-teleprompter://pedal';
+
+const call = <T>(
+  command: string,
+  args: Record<string, unknown>,
+  answer: z.ZodType<T>
+): ResultAsync<T, string> =>
+  ResultAsync.fromPromise(
+    invoke(command, args).then((value) => answer.parse(value)),
+    (error) => (error instanceof Error ? error.message : String(error))
+  );
+
+async function readDisplays(): Promise<PromptDisplay[] | null> {
+  if (!isTauri()) return null;
+  const displays = await call(
+    'quewd_teleprompter_displays',
+    {},
+    z.array(Display)
+  );
+  // A desktop app from before the teleprompter doesn't know the command.
+  return displays.unwrapOr(null);
+}
+
+/** The displays to choose from; null where only a normal window can open. */
+export const displaysQueryOptions = () => ({
+  queryKey: teleprompterKeys.displays.queryKey,
+  queryFn: readDisplays,
+  throwOnError: false,
+  // A prompter plugged in while the page is open shows up by itself.
+  refetchInterval: 3000,
+  enabled: isTauri(),
+});
+
+const Nothing = z.null().optional();
+
+const openOnDisplay = (displayId: string) =>
+  call('quewd_teleprompter_open', { displayId }, Nothing);
+
+const closeOnDisplay = () => call('quewd_teleprompter_close', {}, Nothing);
+
+/**
+ * Follows the pedal until the returned function is called, which also lets
+ * other apps have it again.
+ */
+async function watchPedal(
+  onEvent: (event: PedalEvent) => void
+): Promise<Result<() => void, string>> {
+  const listening = await ResultAsync.fromPromise(
+    listen(PEDAL_EVENT, ({ payload }) => {
+      const event = PedalEvent.safeParse(payload);
+      if (event.success) onEvent(event.data);
+    }),
+    String
+  );
+  return listening.asyncAndThen((unlisten) =>
+    call('quewd_teleprompter_pedal_watch', {}, Nothing)
+      .map(() => () => {
+        unlisten();
+        // Nobody waits for it: the app also lets go when the page reloads.
+        call('quewd_teleprompter_pedal_release', {}, Nothing).orTee(
+          console.warn
+        );
+      })
+      .orTee(unlisten)
+  );
+}
+
+/** What the desktop app does for the teleprompter page. */
+export interface DesktopPrompter {
+  displays: () => PromptDisplay[];
+  open: typeof openOnDisplay;
+  close: typeof closeOnDisplay;
+  watchPedal: typeof watchPedal;
+}
+
+export const desktopPrompter = (
+  displays: () => PromptDisplay[]
+): DesktopPrompter => ({
+  displays,
+  open: openOnDisplay,
+  close: closeOnDisplay,
+  watchPedal,
+});
