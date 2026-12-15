@@ -26,6 +26,8 @@ type RecordingVideoOptions = {
   onLoaded?: () => void;
   /** The file played to its end. */
   onEnded?: () => void;
+  /** The file failed to load (for example a signed link that expired). */
+  onError?: () => void;
 };
 
 /** Coordinate readiness, poster resources and media/input events for one mounted video. */
@@ -169,6 +171,7 @@ export function createRecordingVideo(options: RecordingVideoOptions) {
       onError: () => {
         stopTicking();
         setState('errorRevision', sourceRevision());
+        options.onError?.();
       },
       onLoadedData: markReady,
       onCanPlay: markReady,

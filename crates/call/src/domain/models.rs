@@ -1005,6 +1005,11 @@ pub struct CallRecordSource {
     pub provider: crate::domain::records::CallProvider,
     /// Link to the call in the provider's app, if it has one.
     pub external_url: Option<String>,
+    /// Quewd.com file id of the recording, for calls copied from quewd.com. The web app turns it
+    /// into a short-lived signed link through the importing user's own file link, so only that
+    /// person can play it; the id is not a link and grants nothing.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file_id: Option<String>,
 }
 
 /// Storage object keys associated with a deleted archived call record.

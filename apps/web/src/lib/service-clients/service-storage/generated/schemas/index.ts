@@ -425,6 +425,7 @@ export * from './callRecordRecordingUrl';
 export * from './callRecordRoomName';
 export * from './callRecordSource';
 export * from './callRecordSourceExternalUrl';
+export * from './callRecordSourceFileId';
 export * from './callRecordSourceProperty';
 export * from './callRecordStatus';
 export * from './callRecordSummary';

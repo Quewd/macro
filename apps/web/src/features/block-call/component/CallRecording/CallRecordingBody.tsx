@@ -24,6 +24,7 @@ import {
 import type { CallTranscriptTarget } from '../../constants';
 import { recordingChatMessages } from '../../core/recording-chat';
 import { recordedSpanSeconds, recordingGaps } from '../../core/recording-parts';
+import { createImportedRecording } from '../../primitives/imported-recording';
 import { createRecordingIdentity } from '../../primitives/recording-identity';
 import { createRecordingLayout } from '../../primitives/recording-layout';
 import { createRecordingNavigation } from '../../primitives/recording-navigation';
@@ -52,7 +53,14 @@ export function CallRecordingBody(props: {
   messageTargetRequestKey?: string | number;
   onClearMessageTarget?: () => void;
 }) {
-  const record = () => props.record;
+  const imported = createImportedRecording(() => props.record);
+  // A call copied from quewd.com plays through a link asked for when it opens.
+  const record = createMemo((): CallRecord => {
+    const state = imported.state();
+    return typeof state === 'object' && state.status === 'ready'
+      ? { ...props.record, recordingUrl: state.url }
+      : props.record;
+  });
   const panel = useSidePanel();
   const [videoRef, setVideoRef] = createSignal<HTMLVideoElement>();
   const [columnRef, setColumnRef] = createSignal<HTMLDivElement>();
@@ -71,6 +79,22 @@ export function CallRecordingBody(props: {
     goToTranscriptSegment,
     videoSeekGeneration,
   } = createRecordingTimeline(record, videoRef, useRecordingPartPosition());
+  const renewImportedLink = () => {
+    const video = videoRef();
+    imported.renewOnce({
+      seconds: video?.currentTime ?? 0,
+      playing: !!video && !video.paused,
+    });
+  };
+  // After a renewal, go back to where playback was and keep playing if it was.
+  const handleLoaded = () => {
+    handlePartLoaded();
+    const at = imported.loaded();
+    const video = videoRef();
+    if (!at || !video) return;
+    video.currentTime = at.seconds;
+    if (at.playing) void video.play().catch(() => undefined);
+  };
   const layout = createRecordingLayout({
     playback,
     columnRef,
@@ -252,6 +276,28 @@ export function CallRecordingBody(props: {
                             onScroll={() => scrollIntent.observeScroll()}
                             class="recording-left-scroll contents @[1108px]/call-column:flex @[1108px]/call-column:min-h-0 @[1108px]/call-column:flex-1 @[1108px]/call-column:flex-col @[1108px]/call-column:gap-7 @[1108px]/call-column:overflow-y-auto @[1108px]/call-column:overscroll-contain @[1108px]/call-column:scrollbar-hidden @[1108px]/call-column:pb-24"
                           >
+                            <Show when={imported.state() === 'loading'}>
+                              <p
+                                data-testid="recording-loading"
+                                class="shrink-0 rounded-2xl bg-panel px-4 py-3 text-sm text-ink-muted"
+                              >
+                                {t('calls.detailRecordingLoading')}
+                              </p>
+                            </Show>
+                            <Show
+                              when={
+                                typeof imported.state() === 'object' &&
+                                (imported.state() as { status: string })
+                                  .status === 'unavailable'
+                              }
+                            >
+                              <p
+                                data-testid="recording-unavailable"
+                                class="shrink-0 rounded-2xl bg-panel px-4 py-3 text-sm text-ink-muted"
+                              >
+                                {t('calls.detailRecordingUnavailable')}
+                              </p>
+                            </Show>
                             <Show when={activePart()}>
                               {(part) => (
                                 <section
@@ -269,8 +315,9 @@ export function CallRecordingBody(props: {
                                           : undefined
                                       }
                                       onTimeUpdate={handleTimeUpdate}
-                                      onLoaded={handlePartLoaded}
+                                      onLoaded={handleLoaded}
                                       onEnded={handleEnded}
+                                      onError={renewImportedLink}
                                       setVideoRef={setVideoRef}
                                       transcriptControls={fullscreenControls()}
                                     />

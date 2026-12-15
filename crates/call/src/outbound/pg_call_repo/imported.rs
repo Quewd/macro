@@ -72,7 +72,8 @@ pub(super) async fn read_imported_call_record(
         r#"
         SELECT ce.id, ce.user_id, ce.title, ce.started_at, ce.ended_at, ce.duration_ms, ce.created_at,
                sp.team_share_access_level AS "team_share_access_level?: AccessLevel",
-               src.provider AS "provider?", src.external_url, src.metadata ->> 'summary' AS summary
+               src.provider AS "provider?", src.external_url, src.metadata ->> 'summary' AS summary,
+               src.metadata ->> 'legacyFileId' AS legacy_file_id
         FROM call_entities ce
         JOIN "SharePermission" sp ON sp.id = ce.share_permission_id
         LEFT JOIN LATERAL (
@@ -174,6 +175,7 @@ pub(super) async fn read_imported_call_record(
         source: provider.map(|provider| CallRecordSource {
             provider,
             external_url: call.external_url,
+            file_id: call.legacy_file_id,
         }),
         imported: true,
     }))

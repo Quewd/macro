@@ -2993,6 +2993,12 @@ export type CallRecordSource = {
      */
     externalUrl?: string | null;
     /**
+     * Quewd.com file id of the recording, for calls copied from quewd.com. The web app turns it
+     * into a short-lived signed link through the importing user's own file link, so only that
+     * person can play it; the id is not a link and grants nothing.
+     */
+    fileId?: string | null;
+    /**
      * Provider that supplied the call.
      */
     provider: CallProvider;
