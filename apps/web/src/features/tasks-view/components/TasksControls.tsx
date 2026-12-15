@@ -1,25 +1,29 @@
 import {
+  type ListControlOption,
   ListFilterDropdown,
-  ListGroupDropdown,
-  ListSortDropdown,
   useViewControlHotkeys,
+  type ViewLayout,
 } from '@app/components/view-shell';
 import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
+import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import GanttIcon from '@icon/system/regular/chart-gantt.svg';
+import CheckIcon from '@icon/system/regular/check.svg';
 import BoardIcon from '@icon/system/regular/kanban.svg';
 import ListIcon from '@icon/system/regular/list-bullets.svg';
+import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
 import { useStartDateEnabled } from '@property/hooks/useStartDateEnabled';
-import { ButtonGroup, cn } from '@ui';
+import { Button, ButtonGroup, cn, Dropdown } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import { taskGroupOptions, taskSortOptions } from '../constants';
 import { TASK_BOARD_GROUP_OPTIONS } from '../core/task-board';
 import { useTaskFilters } from '../filters/use-task-filters';
 import { useTasksView } from '../tasks-view-context';
 import { TASKS_TOUR } from '../tour';
+import type { TaskGroupBy, TaskSortId } from '../types';
 import { TasksFilterDrawer } from './TasksFilterDrawer';
 import { TaskDueDateRangeDialog } from './task-due-date-range-dialog';
 
@@ -85,12 +89,12 @@ function DesktopTasksControls(
   const panel = useSplitPanelOrThrow();
   const { state, setPrimarySort, setState, ganttEnabled } = useTasksView();
   const filters = useTaskFilters();
-  const [openMenu, setOpenMenu] = createSignal<'filters' | 'sort'>();
+  const [openMenu, setOpenMenu] = createSignal<'filters' | 'viewOptions'>();
   let filterTrigger: HTMLButtonElement | undefined;
-  let sortTrigger: HTMLButtonElement | undefined;
+  let viewOptionsTrigger: HTMLButtonElement | undefined;
 
   const handleMenuOpenChange =
-    (menu: 'filters' | 'sort') => (open: boolean) => {
+    (menu: 'filters' | 'viewOptions') => (open: boolean) => {
       setOpenMenu((current) => {
         if (open) return menu;
         return current === menu ? undefined : current;
@@ -112,12 +116,12 @@ function DesktopTasksControls(
     },
     sort: {
       description: 'Sort tasks',
-      // A sort menu hidden with the header's view options has no trigger to open beside.
-      condition: () => !isSearching() && !props.hideViewOptions,
+      // Sort now lives inside the view-options menu; the hotkey opens that menu.
+      condition: () => !props.hideViewOptions,
       run: () => {
-        if (!sortTrigger) return false;
+        if (!viewOptionsTrigger) return false;
 
-        setOpenMenu('sort');
+        setOpenMenu('viewOptions');
         return true;
       },
     },
@@ -131,6 +135,57 @@ function DesktopTasksControls(
     }
 
     return TASK_BOARD_GROUP_OPTIONS;
+  };
+
+  const layoutOptions = (): ListControlOption<ViewLayout>[] => {
+    const options: ListControlOption<ViewLayout>[] = [
+      {
+        id: 'list',
+        label: t('viewMenus.layoutList'),
+        icon: () => <ListIcon class="size-3.5" />,
+      },
+      {
+        id: 'board',
+        label: t('viewMenus.layoutBoard'),
+        icon: () => <BoardIcon class="size-3.5" />,
+      },
+    ];
+    if (ganttEnabled()) {
+      options.push({
+        id: 'gantt',
+        label: t('viewMenus.layoutGantt'),
+        icon: () => <GanttIcon class="size-3.5" />,
+      });
+    }
+    return options;
+  };
+
+  // Layout, sort, and group fold into one "View options" island; only the List
+  // layout stays visible in the bar, with Board/Gantt demoted into the menu.
+  const viewSections = (): ViewOptionsSection[] => {
+    const sections: ViewOptionsSection[] = [
+      {
+        label: t('viewMenus.layout'),
+        value: state.layout,
+        options: layoutOptions(),
+        onChange: (value) => setState('layout', value as ViewLayout),
+      },
+    ];
+    if (!isSearching()) {
+      sections.push({
+        label: t('viewMenus.sort'),
+        value: primarySort(),
+        options: taskSortOptions(startDates()),
+        onChange: (value) => setPrimarySort(value as TaskSortId),
+      });
+    }
+    sections.push({
+      label: t('viewMenus.group'),
+      value: state.groupBy,
+      options: groupOptions(),
+      onChange: (value) => setState('groupBy', value as TaskGroupBy),
+    });
+    return sections;
   };
 
   return (
@@ -161,8 +216,8 @@ function DesktopTasksControls(
       <div class={cn('contents', props.hideLayout && 'hidden')}>
         <HeaderActionGroup label="Task layout" size="md">
           <ButtonGroup.Button
-            aria-label="List"
-            tooltip="List"
+            aria-label={t('viewMenus.layoutList')}
+            tooltip={t('viewMenus.layoutList')}
             variant="ghost"
             size="icon-md"
             aria-pressed={state.layout === 'list'}
@@ -170,52 +225,16 @@ function DesktopTasksControls(
           >
             <ListIcon class="size-4" />
           </ButtonGroup.Button>
-          <ButtonGroup.Button
-            aria-label="Board"
-            tooltip="Board"
-            variant="ghost"
-            size="icon-md"
-            aria-pressed={state.layout === 'board'}
-            onClick={() => setState('layout', 'board')}
-          >
-            <BoardIcon class="size-4" />
-          </ButtonGroup.Button>
-          <Show when={ganttEnabled()}>
-            <ButtonGroup.Button
-              aria-label="Gantt"
-              tooltip="Gantt"
-              variant="ghost"
-              size="icon-md"
-              aria-pressed={state.layout === 'gantt'}
-              onClick={() => setState('layout', 'gantt')}
-            >
-              <GanttIcon class="size-4" />
-            </ButtonGroup.Button>
-          </Show>
         </HeaderActionGroup>
       </div>
       <div class={cn('contents', props.hideViewOptions && 'hidden')}>
         <HeaderActionGroup label="Task view options" size="md">
-          <Show when={!isSearching()}>
-            <ListSortDropdown
-              grouped
-              size="icon-md"
-              label="Sort tasks"
-              value={primarySort()}
-              options={taskSortOptions(startDates())}
-              open={openMenu() === 'sort'}
-              onChange={setPrimarySort}
-              onOpenChange={handleMenuOpenChange('sort')}
-              triggerRef={(element) => (sortTrigger = element)}
-            />
-          </Show>
-          <ListGroupDropdown
+          <TaskViewOptionsDropdown
             grouped
-            size="icon-md"
-            label="Group by"
-            value={state.groupBy}
-            options={groupOptions()}
-            onChange={(groupBy) => setState('groupBy', groupBy)}
+            sections={viewSections()}
+            open={openMenu() === 'viewOptions'}
+            onOpenChange={handleMenuOpenChange('viewOptions')}
+            triggerRef={(element) => (viewOptionsTrigger = element)}
           />
         </HeaderActionGroup>
       </div>
@@ -225,5 +244,91 @@ function DesktopTasksControls(
         onApply={filters.applyCustomRange}
       />
     </>
+  );
+}
+
+type ViewOptionsSection = {
+  label: string;
+  value: string;
+  options: ListControlOption<string>[];
+  onChange: (value: string) => void;
+};
+
+function ViewOptionRadio(props: { option: ListControlOption<string> }) {
+  return (
+    <Dropdown.RadioItem
+      closeOnSelect
+      value={props.option.id}
+      disabled={props.option.disabled}
+    >
+      <Show when={props.option.icon}>
+        <span
+          aria-hidden="true"
+          class="flex size-3.5 shrink-0 items-center justify-center"
+        >
+          {props.option.icon?.()}
+        </span>
+      </Show>
+      <span class="flex-1">
+        {props.option.content?.() ?? props.option.label}
+      </span>
+      <Dropdown.ItemIndicator>
+        <CheckIcon class="size-3.5 text-accent" />
+      </Dropdown.ItemIndicator>
+    </Dropdown.RadioItem>
+  );
+}
+
+/**
+ * One "View options" island: the list's layout, sort, and group choices folded
+ * behind a single sliders button so the header stays one quiet row. Filter
+ * keeps its own island beside it (multi-select plus the AI box).
+ */
+function TaskViewOptionsDropdown(props: {
+  grouped?: boolean;
+  sections: ViewOptionsSection[];
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  triggerRef?: (element: HTMLButtonElement) => void;
+}) {
+  return (
+    <Dropdown
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      placement="bottom-end"
+    >
+      <Dropdown.Trigger
+        aria-label={t('viewMenus.viewOptions')}
+        tooltip={t('viewMenus.viewOptions')}
+        as={props.grouped ? ButtonGroup.Button : Button}
+        ref={props.triggerRef}
+        variant="ghost"
+        size="icon-md"
+      >
+        <SlidersIcon class="size-4" />
+      </Dropdown.Trigger>
+      <Dropdown.Content class="min-w-44">
+        <For each={props.sections}>
+          {(section, index) => (
+            <>
+              <Show when={index() > 0}>
+                <Dropdown.Separator />
+              </Show>
+              <Dropdown.Group>
+                <Dropdown.GroupLabel>{section.label}</Dropdown.GroupLabel>
+                <Dropdown.RadioGroup
+                  value={section.value}
+                  onChange={section.onChange}
+                >
+                  <For each={section.options}>
+                    {(option) => <ViewOptionRadio option={option} />}
+                  </For>
+                </Dropdown.RadioGroup>
+              </Dropdown.Group>
+            </>
+          )}
+        </For>
+      </Dropdown.Content>
+    </Dropdown>
   );
 }

@@ -103,6 +103,7 @@ export default {
   showActivePeople: 'Show active people',
 
   // List controls
+  viewOptions: 'View options',
   layout: 'Layout',
   layoutList: 'List',
   layoutBoard: 'Board',

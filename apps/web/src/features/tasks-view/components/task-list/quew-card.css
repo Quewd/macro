@@ -10,6 +10,7 @@
   --quew-card-muted-ink: #c4c7c5;
   --quew-card-subline-lead: #d1d1d6;
   --quew-card-track: #3b3b3b;
+  --quew-card-focus: rgb(255 255 255 / 0.55);
   --quew-card-late: #e7000b;
   --quew-card-success: #3dd68c;
   --quew-brand-stops:
@@ -33,6 +34,7 @@
   --quew-card-success: #16a34a;
   --quew-card-subline-lead: #3a3a3c;
   --quew-card-track: #f2f4f5;
+  --quew-card-focus: rgb(0 0 0 / 0.45);
 }
 
 .quew-card {
@@ -92,6 +94,13 @@
     scale: 0.97;
     translate: 0 0;
   }
+}
+/* Keyboard focus keeps a visible, neutral indicator (not the brand azure): the
+ * roving highlight shows a soft rim only while the list itself has keyboard
+ * focus, so pointer users never see an outline. */
+.quew-card-list:focus-visible [data-quew-highlighted='true'] .quew-card {
+  outline: 2px solid var(--quew-card-focus);
+  outline-offset: -3px;
 }
 .quew-card[data-tone='success'] {
   --graphite-wash: linear-gradient(
