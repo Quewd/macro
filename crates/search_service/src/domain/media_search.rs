@@ -61,9 +61,10 @@ impl MediaSearchConfig {
     }
 }
 
-fn non_empty_env(name: &str) -> Option<String> {
-    std::env::var(name)
+fn non_empty_env(name: &'static str) -> Option<String> {
+    quewd_env_var::optional_read_env_var(name)
         .ok()
+        .flatten()
         .map(|v| v.trim().to_owned())
         .filter(|v| !v.is_empty())
 }

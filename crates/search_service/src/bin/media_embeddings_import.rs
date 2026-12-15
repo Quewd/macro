@@ -50,8 +50,8 @@ impl SegmentSink for OpenSearchSink {
     }
 }
 
-fn env(name: &str) -> anyhow::Result<String> {
-    std::env::var(name).with_context(|| format!("{name} is not set"))
+fn env(name: &'static str) -> anyhow::Result<String> {
+    quewd_env_var::read_env_var(name).with_context(|| format!("{name} is not set"))
 }
 
 #[tokio::main]

@@ -57,11 +57,19 @@ impl HttpQueryEncoder {
     /// Reads `MEDIA_QUERY_ENCODER_URL` and, optionally,
     /// `MEDIA_QUERY_ENCODER_TOKEN`. `None` when the URL is not set.
     pub fn from_env(model_id: &str) -> Option<Self> {
-        let url = std::env::var("MEDIA_QUERY_ENCODER_URL").ok()?;
+        let url = quewd_env_var::optional_read_env_var("MEDIA_QUERY_ENCODER_URL")
+            .ok()
+            .flatten()?;
         if url.trim().is_empty() {
             return None;
         }
-        Self::new(&url, model_id, std::env::var("MEDIA_QUERY_ENCODER_TOKEN").ok())
+        Self::new(
+            &url,
+            model_id,
+            quewd_env_var::optional_read_env_var("MEDIA_QUERY_ENCODER_TOKEN")
+                .ok()
+                .flatten(),
+        )
     }
 }
 
