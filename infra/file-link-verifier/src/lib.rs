@@ -26,6 +26,14 @@ const LOCAL_STORAGE: &str = "/local-storage";
 const STATIC_FILE: &str = "/static-file";
 const MAX_EXPIRES: u64 = 604_800;
 const CLOCK_SKEW: u64 = 300;
+const V4_NAMES: [&str; 6] = [
+    "X-Amz-Algorithm",
+    "X-Amz-Credential",
+    "X-Amz-Date",
+    "X-Amz-Expires",
+    "X-Amz-SignedHeaders",
+    "X-Amz-Signature",
+];
 const V4_PARAMS: [&str; 6] = [
     "x-amz-algorithm",
     "x-amz-credential",
@@ -49,10 +57,33 @@ pub enum Reason {
     Expired,
     HeaderMissing,
     UnsignedHeader,
+    CopySource,
     Mismatch,
 }
 
 impl Reason {
+    /// Every reason, for counters.
+    pub const ALL: [Reason; 13] = [
+        Self::NotStorage,
+        Self::BadPath,
+        Self::Method,
+        Self::NoSignature,
+        Self::Unsupported,
+        Self::Malformed,
+        Self::WrongKey,
+        Self::NotYetValid,
+        Self::Expired,
+        Self::HeaderMissing,
+        Self::UnsignedHeader,
+        Self::CopySource,
+        Self::Mismatch,
+    ];
+
+    /// Position in [`Reason::ALL`].
+    pub fn index(self) -> usize {
+        Self::ALL.iter().position(|r| *r == self).unwrap_or(0)
+    }
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::NotStorage => "not-storage",
@@ -66,6 +97,7 @@ impl Reason {
             Self::Expired => "expired",
             Self::HeaderMissing => "signed-header-missing",
             Self::UnsignedHeader => "unsigned-amz-header",
+            Self::CopySource => "copy-source",
             Self::Mismatch => "signature-mismatch",
         }
     }
@@ -136,6 +168,13 @@ impl Config {
     }
 }
 
+/// The method and target the edge forwarded (`X-Forwarded-Method`, `X-Forwarded-Uri`). Missing or
+/// unreadable values come back empty, which `check` refuses.
+pub fn request_parts(headers: &axum::http::HeaderMap) -> (&str, &str) {
+    let text = |name: &str| headers.get(name).and_then(|v| v.to_str().ok()).unwrap_or("");
+    (text("x-forwarded-method"), text("x-forwarded-uri"))
+}
+
 /// Checks one request. `uri` is the original request target as the edge saw it
 /// (path and query, still percent-encoded); `headers` are the original request headers.
 pub fn check(
@@ -168,21 +207,29 @@ fn verify(
     if method.is_empty() || method == "DELETE" {
         return Err(Reason::Method);
     }
-    // LocalStack acts on any x-amz-* header, signed or not (x-amz-copy-source turns a PUT into a copy of another
-    // object). Only the ones a v4 link signed are let through; verify_v4 checks that list.
+    // LocalStack acts on any x-amz-* header, signed or not: x-amz-copy-source turns a PUT into a copy of another
+    // object. A copy is never allowed, signed or not, and any other x-amz-* header must be one the link signed.
     let signed_amz = signed_amz_headers(query);
-    if headers
-        .keys()
-        .map(|k| k.as_str().to_ascii_lowercase())
-        .any(|k| k.starts_with("x-amz-") && !signed_amz.contains(&k))
-    {
-        return Err(Reason::UnsignedHeader);
+    for key in headers.keys() {
+        let k = key.as_str().to_ascii_lowercase();
+        if k.starts_with("x-amz-copy-source") {
+            return Err(Reason::CopySource);
+        }
+        if k.starts_with("x-amz-") && !signed_amz.contains(&k) {
+            return Err(Reason::UnsignedHeader);
+        }
     }
     let pairs: Vec<(&str, &str)> = query
         .split('&')
         .filter(|p| !p.is_empty())
         .map(|p| p.split_once('=').unwrap_or((p, "")))
         .collect();
+    // The same key twice could be read differently downstream; the SDK never writes one.
+    for (i, (k, _)) in pairs.iter().enumerate() {
+        if pairs[..i].iter().any(|(o, _)| o.eq_ignore_ascii_case(k)) {
+            return Err(Reason::Malformed);
+        }
+    }
     let has = |name: &str| pairs.iter().any(|(k, _)| k.eq_ignore_ascii_case(name));
     let now_s = now.duration_since(UNIX_EPOCH).map_err(|_| Reason::Malformed)?.as_secs();
 
@@ -244,6 +291,14 @@ fn inner_path(cfg: &Config, path: &str) -> Result<String, Reason> {
     {
         return Err(Reason::BadPath);
     }
+    // `/api/*` and `/internal/*` under /static-file are the service's own routes (the inner proxy matches them
+    // without regard to case); they are never a file, so never a link.
+    if !bucket_prefix.is_empty() {
+        let first = segments.first().map(|s| s.to_ascii_lowercase()).unwrap_or_default();
+        if first == "api" || first == "internal" {
+            return Err(Reason::BadPath);
+        }
+    }
     // A bucket and an object: never a bucket listing.
     if bucket_prefix.is_empty() && segments.len() < 2 {
         return Err(Reason::BadPath);
@@ -253,6 +308,14 @@ fn inner_path(cfg: &Config, path: &str) -> Result<String, Reason> {
     } else {
         format!("/{bucket_prefix}{rest}")
     })
+}
+
+/// Digits only, no sign, no leading zero, no spaces.
+fn plain_decimal(s: &str) -> Option<u64> {
+    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) || (s.len() > 1 && s.starts_with('0')) {
+        return None;
+    }
+    s.parse().ok()
 }
 
 fn decode(s: &str) -> Option<String> {
@@ -291,6 +354,12 @@ fn verify_v4(
     headers: &axum::http::HeaderMap,
     now_s: u64,
 ) -> Result<(), Reason> {
+    // Canonical text only: exact parameter names, lowercase hex signature, plain decimal expiry.
+    for (k, _) in pairs {
+        if V4_NAMES.iter().any(|n| k.eq_ignore_ascii_case(n)) && !V4_NAMES.contains(k) {
+            return Err(Reason::Malformed);
+        }
+    }
     let get = |n: &str| value(pairs, n).ok_or(Reason::Malformed);
     if get("X-Amz-Algorithm")? != "AWS4-HMAC-SHA256" || value(pairs, "X-Amz-Security-Token").is_some() {
         return Err(Reason::Unsupported);
@@ -314,7 +383,7 @@ fn verify_v4(
     if !date.starts_with(parts[1]) {
         return Err(Reason::Malformed);
     }
-    let expires: u64 = get("X-Amz-Expires")?.parse().map_err(|_| Reason::Malformed)?;
+    let expires = plain_decimal(get("X-Amz-Expires")?).ok_or(Reason::Malformed)?;
     if expires == 0 || expires > MAX_EXPIRES {
         return Err(Reason::Malformed);
     }
@@ -326,6 +395,10 @@ fn verify_v4(
     }
     let signed_headers = decode(get("X-Amz-SignedHeaders")?).ok_or(Reason::Malformed)?;
     let names: Vec<&str> = signed_headers.split(';').collect();
+    // The SDK writes them sorted and once each; anything else is not a link the app made.
+    if names.windows(2).any(|w| w[0] >= w[1]) {
+        return Err(Reason::Malformed);
+    }
     if !names.contains(&"host") {
         return Err(Reason::Malformed);
     }
@@ -394,7 +467,10 @@ fn verify_v4(
         .map(|(_, v)| v.to_string())
         .ok_or(Reason::Malformed)?;
     let given = get("X-Amz-Signature")?;
-    if expected.len() == given.len() && bool::from(expected.as_bytes().ct_eq(given.to_ascii_lowercase().as_bytes())) {
+    if given.len() != 64 || !given.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')) {
+        return Err(Reason::Malformed);
+    }
+    if expected.len() == given.len() && bool::from(expected.as_bytes().ct_eq(given.as_bytes())) {
         Ok(())
     } else {
         Err(Reason::Mismatch)
@@ -421,7 +497,7 @@ fn verify_cdn(
     if !cfg.cdn_key_ids.iter().any(|k| k == key_id) {
         return Err(Reason::WrongKey);
     }
-    let expires: u64 = value(pairs, "Expires").ok_or(Reason::Malformed)?.parse().map_err(|_| Reason::Malformed)?;
+    let expires = plain_decimal(value(pairs, "Expires").ok_or(Reason::Malformed)?).ok_or(Reason::Malformed)?;
     if now_s >= expires {
         return Err(Reason::Expired);
     }
