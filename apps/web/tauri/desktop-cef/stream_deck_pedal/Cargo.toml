@@ -1,0 +1,9 @@
+[package]
+name = "stream_deck_pedal"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+elgato-streamdeck = "0.14"
+hidapi = "2.6"

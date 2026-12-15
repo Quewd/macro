@@ -23,7 +23,7 @@ import {
   type ScriptItem,
   withText,
 } from '../core/script-list';
-import { createPedal } from '../primitives/create-pedal';
+import { createDesktopEvents } from '../primitives/create-desktop-events';
 import { createPrompter } from '../primitives/create-prompter';
 import { createPrompterKeys } from '../primitives/create-prompter-keys';
 import { createScreenLink } from '../primitives/create-screen-link';
@@ -78,13 +78,17 @@ export function TeleprompterView(props: {
     },
     onAction: prompter.act,
     onLeave: prompter.pause,
+    onExit: () => fireAndForget(closeScreen(), 'teleprompter-screen'),
   });
 
   createPrompterKeys(() => page, prompter.act);
   const pedalStatus = props.desktop
-    ? createPedal(props.desktop, (key) => {
-        const action = pedalAction(saved.settings().pedal, key);
-        if (action) prompter.act(action);
+    ? createDesktopEvents(props.desktop, {
+        press: (key) => {
+          const action = pedalAction(saved.settings().pedal, key);
+          if (action) prompter.act(action);
+        },
+        screenClosed: link.closed,
       })
     : undefined;
 

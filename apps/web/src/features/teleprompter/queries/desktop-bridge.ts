@@ -23,18 +23,21 @@ const Display: z.ZodType<PromptDisplay> = z.object({
 /**
  * - `missing`: no pedal is plugged in.
  * - `busy`: it is plugged in, but another app (Elgato's) holds it.
+ * - `denied`: it is plugged in, but macOS doesn't let Quewd read it.
  */
-const PedalStatus = z.enum(['missing', 'busy', 'connected']);
+const PedalStatus = z.enum(['missing', 'busy', 'denied', 'connected']);
 export type PedalStatus = z.infer<typeof PedalStatus>;
 
-const PedalEvent = z.discriminatedUnion('type', [
+const DesktopEvent = z.discriminatedUnion('type', [
   z.object({ type: z.literal('status'), status: PedalStatus }),
   /** Key 0 is the left one. */
   z.object({ type: z.literal('press'), key: z.number() }),
+  /** The prompter window is gone, also when its display was unplugged. */
+  z.object({ type: z.literal('screenClosed') }),
 ]);
-export type PedalEvent = z.infer<typeof PedalEvent>;
+export type DesktopEvent = z.infer<typeof DesktopEvent>;
 
-const PEDAL_EVENT = 'quewd-teleprompter://pedal';
+const EVENT = 'quewd-teleprompter://event';
 
 const call = <T>(
   command: string,
@@ -75,15 +78,15 @@ const openOnDisplay = (displayId: string) =>
 const closeOnDisplay = () => call('quewd_teleprompter_close', {}, Nothing);
 
 /**
- * Follows the pedal until the returned function is called, which also lets
- * other apps have it again.
+ * Follows the pedal and the prompter window until the returned function is
+ * called, which also lets other apps have the pedal again.
  */
-async function watchPedal(
-  onEvent: (event: PedalEvent) => void
+async function watchDesktop(
+  onEvent: (event: DesktopEvent) => void
 ): Promise<Result<() => void, string>> {
   const listening = await ResultAsync.fromPromise(
-    listen(PEDAL_EVENT, ({ payload }) => {
-      const event = PedalEvent.safeParse(payload);
+    listen(EVENT, ({ payload }) => {
+      const event = DesktopEvent.safeParse(payload);
       if (event.success) onEvent(event.data);
     }),
     String
@@ -106,7 +109,7 @@ export interface DesktopPrompter {
   displays: () => PromptDisplay[];
   open: typeof openOnDisplay;
   close: typeof closeOnDisplay;
-  watchPedal: typeof watchPedal;
+  watch: typeof watchDesktop;
 }
 
 export const desktopPrompter = (
@@ -115,5 +118,5 @@ export const desktopPrompter = (
   displays,
   open: openOnDisplay,
   close: closeOnDisplay,
-  watchPedal,
+  watch: watchDesktop,
 });

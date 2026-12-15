@@ -18,8 +18,15 @@ const FLAGS: StateFlags = StateFlags::SIZE
     .union(StateFlags::MAXIMIZED)
     .union(StateFlags::FULLSCREEN);
 
+/// The teleprompter's window (`desktop-cef/src/teleprompter.rs`). It always
+/// fills the display the person picked, so its geometry is never restored.
+pub const TELEPROMPTER_SCREEN: &str = "teleprompter-screen";
+
 pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new().with_state_flags(FLAGS).build()
+    Builder::new()
+        .with_state_flags(FLAGS)
+        .with_denylist(&[TELEPROMPTER_SCREEN])
+        .build()
 }
 
 /// The plugin only writes to disk on `RunEvent::Exit`. The native updater's

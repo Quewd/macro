@@ -12,6 +12,8 @@ import {
 export function createScreenLink(options: {
   state: Accessor<ScreenState>;
   onAction: (action: Action) => void;
+  /** Someone pressed Escape on the window. */
+  onExit: () => void;
   /** Runs before the last state is sent. */
   onLeave: () => void;
 }) {
@@ -26,6 +28,7 @@ export function createScreenLink(options: {
       send({ type: 'state', state: options.state() });
     } else if (message?.type === 'closed') setOpen(false);
     else if (message?.type === 'action') options.onAction(message.action);
+    else if (message?.type === 'exit') options.onExit();
   };
   send({ type: 'ask' });
 
@@ -45,5 +48,10 @@ export function createScreenLink(options: {
     channel.close();
   });
 
-  return { open, close: () => send({ type: 'close' }) };
+  return {
+    open,
+    close: () => send({ type: 'close' }),
+    /** The window went away without saying so itself. */
+    closed: () => setOpen(false),
+  };
 }

@@ -24,6 +24,8 @@ const Message = z.discriminatedUnion('type', [
   /** The window opened and needs the state. */
   z.object({ type: z.literal('opened') }),
   z.object({ type: z.literal('closed') }),
+  /** Escape was pressed on the window; the page closes it. */
+  z.object({ type: z.literal('exit') }),
   /** The page asks whether a window is open (after a reload). */
   z.object({ type: z.literal('ask') }),
   /** The page asks the window to close itself. */

@@ -8,12 +8,12 @@ import { macroLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import type { PromptDisplay } from '../core/displays';
 import type { OrderScript } from '../core/script-list';
-import type { DesktopPrompter, PedalEvent } from '../queries/desktop-bridge';
+import type { DesktopEvent, DesktopPrompter } from '../queries/desktop-bridge';
 import { TeleprompterView } from '../views/teleprompter-view';
 
 declare global {
   interface Window {
-    pedal: (event: PedalEvent) => void;
+    desktop: (event: DesktopEvent) => void;
     openedDisplay: string | undefined;
   }
 }
@@ -93,8 +93,8 @@ function fakeDesktop(): DesktopPrompter {
       return okAsync(null);
     },
     close: () => okAsync(null),
-    watchPedal: async (onEvent) => {
-      window.pedal = onEvent;
+    watch: async (onEvent) => {
+      window.desktop = onEvent;
       onEvent({ type: 'status', status: 'missing' });
       return ok(() => {});
     },

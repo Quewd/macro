@@ -51,6 +51,8 @@ export function ScreenView() {
   );
   makeEventListener(window, 'pagehide', () => send({ type: 'closed' }));
   makeEventListener(window, 'keydown', (event) => {
+    // On a single display this window covers everything, without a cursor.
+    if (event.key === 'Escape') return send({ type: 'exit' });
     const action = keyAction(event);
     if (!action) return;
     event.preventDefault();

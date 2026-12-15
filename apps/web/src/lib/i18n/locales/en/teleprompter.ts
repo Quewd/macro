@@ -67,6 +67,8 @@ export default {
   pedalMissing: 'Not plugged in. It connects by itself when you plug it in.',
   pedalBusy:
     'Plugged in, but another app is using it. Quit the Elgato Stream Deck app and it connects by itself.',
+  pedalDenied:
+    'macOS is blocking the pedal. Allow Quewd in System Settings, Privacy & Security, Input Monitoring.',
   pedalFailed: 'The pedal couldn’t be read. Restart Quewd and try again.',
   pedalDesktopOnly:
     'Works in the Quewd desktop app. Pedals that type Page Up, Page Down, Space or arrows work here.',

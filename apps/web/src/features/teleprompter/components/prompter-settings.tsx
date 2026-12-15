@@ -237,6 +237,9 @@ export function PedalSettings(props: {
               <Match when={props.status === 'busy'}>
                 {message(t('teleprompter.pedalBusy'))}
               </Match>
+              <Match when={props.status === 'denied'}>
+                {message(t('teleprompter.pedalDenied'))}
+              </Match>
               <Match when={props.status === 'missing'}>
                 {message(t('teleprompter.pedalMissing'))}
               </Match>

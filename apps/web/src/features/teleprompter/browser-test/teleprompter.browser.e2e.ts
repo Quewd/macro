@@ -222,17 +222,17 @@ test('picks the prompter display and follows the pedal', async ({ page }) => {
 
   const status = page.getByTestId('pedal-status');
   await expect(status).toContainText('Not plugged in');
-  await page.evaluate(() => window.pedal({ type: 'status', status: 'busy' }));
+  await page.evaluate(() => window.desktop({ type: 'status', status: 'busy' }));
   await expect(status).toContainText('another app is using it');
   await status.scrollIntoViewIfNeeded();
   await shoot(page, 'pedal-held-by-another-app');
   await page.evaluate(() =>
-    window.pedal({ type: 'status', status: 'connected' })
+    window.desktop({ type: 'status', status: 'connected' })
   );
   await expect(status).toHaveText('Connected');
 
   const press = (key: number) =>
-    page.evaluate((key) => window.pedal({ type: 'press', key }), key);
+    page.evaluate((key) => window.desktop({ type: 'press', key }), key);
   await press(2);
   expect(await settled(page)).toBeGreaterThan(0);
   await press(0);
@@ -273,6 +273,22 @@ const sampleFrames = (screen: Page) =>
   );
 const gaps = (samples: { time: number }[]) =>
   samples.slice(1).map((s, i) => s.time - samples[i].time);
+
+test('a display that is unplugged closes the window', async ({ page }) => {
+  await page.goto('/?desktop');
+  await openScreen(page);
+  await page.evaluate(() => window.desktop({ type: 'screenClosed' }));
+  await expect(page.getByTestId('open-screen')).toBeVisible();
+});
+
+test('Escape on the window closes it', async ({ page }) => {
+  await page.goto('/');
+  const screen = await openScreen(page);
+  const closing = screen.waitForEvent('close');
+  await screen.keyboard.press('Escape');
+  await closing;
+  await expect(page.getByTestId('open-screen')).toBeVisible();
+});
 
 test('a pedal that types keys works after a click on a control', async ({
   page,

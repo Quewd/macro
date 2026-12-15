@@ -28,9 +28,14 @@ tokio = { version = "1.47.1", features = ["io-util", "net", "sync", "time"] }
 tracing = "0.1"
 # `unstable` adds child webviews: the in-app browser's tabs (src/browser.rs).
 tauri = { version = "2.11", features = ["devtools", "protocol-asset", "unstable"] }
+stream_deck_pedal = { path = "stream_deck_pedal" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 tauri-runtime-cef = { git = "https://github.com/macro-inc/tauri", rev = "92842818", features = ["devtools", "unstable"] }
+# The teleprompter's display names and window level (src/teleprompter.rs).
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSResponder", "NSScreen", "NSWindow", "objc2-core-foundation"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSGeometry", "NSString", "objc2-core-foundation"] }
 
 [dev-dependencies]
 # MockRuntime for the IPC tests (tests/channel_acl.rs).

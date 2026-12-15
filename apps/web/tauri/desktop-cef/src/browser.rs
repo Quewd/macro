@@ -292,17 +292,6 @@ pub fn quewd_browser_close(
     }
 }
 
-/// The command names [`commands`] answers.
-pub const COMMANDS: &[&str] = &[
-    "quewd_browser_available",
-    "quewd_browser_open",
-    "quewd_browser_place",
-    "quewd_browser_navigate",
-    "quewd_browser_action",
-    "quewd_browser_close",
-    "quewd_browser_capture",
-];
-
 /// A PNG of what tab `id` shows now, base64-encoded.
 #[tauri::command]
 pub async fn quewd_browser_capture(
@@ -313,22 +302,6 @@ pub async fn quewd_browser_capture(
     require_app(&caller)?;
     let webview = tab(&app, &id)?;
     crate::browser_agent::capture(&webview).await
-}
-
-/// The browser's commands, for `app_lib::run_with_extensions`.
-pub fn commands() -> app_lib::ExtraCommands {
-    app_lib::ExtraCommands {
-        names: COMMANDS,
-        handler: Box::new(tauri::generate_handler![
-            quewd_browser_available,
-            quewd_browser_open,
-            quewd_browser_place,
-            quewd_browser_navigate,
-            quewd_browser_action,
-            quewd_browser_close,
-            quewd_browser_capture,
-        ]),
-    }
 }
 
 #[cfg(test)]
