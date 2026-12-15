@@ -135,6 +135,9 @@ import type { CacheSnapshot } from 'virtua/unstable_core';
 import { makeMarkNotDoneAction } from '../actions/make-mark-not-done-action';
 import { SOUP_TOUR } from '../tour';
 import { createFirstRowFocus } from './first-row-focus';
+import { stripAfterRow } from './media-search/media-search-files';
+import { MediaSearchStrip } from './media-search/media-search-strip';
+import { useMediaSearchFiles } from './media-search/use-media-search-files';
 import { SearchAskAiButton } from './search-ask-ai-button';
 import { SearchFurther } from './search-further';
 import { SearchMoreChats } from './search-more-chats';
@@ -757,6 +760,18 @@ const SoupViewListContent = (props: SoupViewListProps) => {
     return isListViewID(id) ? id : undefined;
   });
   // Where Search says the next results are loading: above the rows it keeps.
+  // Imported photos and videos matching the typed words, loaded apart from
+  // the text results, which never wait for them.
+  const mediaSearchFiles = useMediaSearchFiles(
+    searchText,
+    () => currentView() === 'search'
+  );
+  const mediaStripAfter = () =>
+    stripAfterRow(
+      featuredCount(),
+      rows().length,
+      mediaSearchFiles().length > 0
+    );
   const searchingAtTop = () => currentView() === 'search' && !isTouchDevice();
   // Keyboard focus moves to the best match the chats fold under, where the
   // row that lists them again sits.
@@ -1467,6 +1482,9 @@ const SoupViewListContent = (props: SoupViewListProps) => {
                     ref={setEmptyStateRef}
                     class="flex-1 min-h-0 flex flex-col touch:pb-(--mobile-content-inset-bottom)"
                   >
+                    {/* No text results: picture matches come first, above
+                        the empty message. */}
+                    <MediaSearchStrip files={mediaSearchFiles} />
                     <Show
                       when={props.emptyState}
                       fallback={
@@ -1775,6 +1793,13 @@ const SoupViewListContent = (props: SoupViewListProps) => {
                                         ?.focus({ preventScroll: true });
                                     }}
                                   />
+                                </Show>
+                                {/* Picture matches get their own section between Best
+                                    Matches and More Results, or after the first
+                                    few rows. It sits below rows already shown, so a
+                                    late arrival never moves them. */}
+                                <Show when={i() === mediaStripAfter()}>
+                                  <MediaSearchStrip files={mediaSearchFiles} />
                                 </Show>
                                 <Show
                                   when={

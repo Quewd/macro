@@ -17,6 +17,21 @@ import type { UnifiedSearchResponse } from './generated/models/unifiedSearchResp
 
 export type { ChannelSearchRequest };
 
+/** An imported quewd.com file whose picture or video moment matched. */
+export type MediaSearchQuewdFile = {
+  fileId: string;
+  name: string;
+  mime?: string | null;
+  size: number;
+  score: number;
+  /** Matching moments, best first; times are 0 for an image. */
+  segments: { startMs: number; endMs: number; similarity: number }[];
+};
+
+export type MediaSearchResponse = {
+  quewdFiles: MediaSearchQuewdFile[];
+};
+
 /**
  * Why a search was refused: `OPERATORS_NEED_A_WORD` is a search of operators
  * alone that the service wants a word for, as one from before a sender could
@@ -120,6 +135,22 @@ export const searchClient = {
         errorResponseHandler: searchErrorResponse,
       }
     );
+  },
+
+  /**
+   * What images and videos show, by words. 404 when the feature is not set
+   * up for this deployment, 503 when its encoder or index is down: callers
+   * show nothing then.
+   */
+  async searchMedia(
+    request: { query: string; limit?: number },
+    init?: SafeFetchInit
+  ) {
+    return await searchServiceFetch<MediaSearchResponse>('/search/media', {
+      method: 'POST',
+      body: JSON.stringify(request),
+      ...init,
+    });
   },
 
   async searchChannel(args: ChannelSearchArgs, init?: SafeFetchInit) {
