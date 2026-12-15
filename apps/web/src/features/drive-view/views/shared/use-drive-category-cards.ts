@@ -14,7 +14,12 @@ import {
   splitOwnedAndSharedFolders,
   topLevelFolders,
 } from '../../core/drive-items';
+import { useDriveFilters } from '../../filters/use-drive-filters';
 import { rememberedClientsRoot } from '../../primitives/client-folder-tasks-app';
+
+/** The Type-facet options the Media albums list (Images + Videos). Audio and
+ * Text wait on their own Type facets. */
+const MEDIA_TYPE_OPTION_IDS = ['file-image', 'file-video'] as const;
 
 export type DriveCategoryCard = {
   id:
@@ -25,9 +30,6 @@ export type DriveCategoryCard = {
     | 'recordings'
     | 'shared'
     | 'media'
-    | 'images'
-    | 'videos'
-    | 'audio'
     | 'luts'
     | 'overlays'
     | 'transitions';
@@ -48,6 +50,7 @@ export type DriveCategoryCard = {
  */
 export function useDriveCategoryCards() {
   const { state, sidebar, actions } = useDriveView();
+  const filters = useDriveFilters();
 
   const clientsRoot = createMemo(() => {
     const owned = splitOwnedAndSharedFolders(
@@ -137,12 +140,18 @@ export function useDriveCategoryCards() {
         },
       },
       {
-        // Media opens the Media landing: Images/Videos/Audio per-type entries
-        // and the Effects group (LUTs/Overlays/Transitions).
+        // Media opens the Media landing: the owned Images and Videos as labeled
+        // albums plus the Effects group (LUTs/Overlays/Transitions). Opening it
+        // sets the owned media query the albums read; the landing then splits
+        // it by type.
         id: 'media',
         label: t('drive.sidebarMedia'),
         icon: ImagesIcon,
-        onOpen: () => setAssetsSideView('media'),
+        onOpen: () => {
+          setAssetsSideView('media');
+          state.selectTab('owned');
+          filters.setGroupSelection('type', [...MEDIA_TYPE_OPTION_IDS]);
+        },
       },
     ];
     return cards.sort((a, b) => a.label.localeCompare(b.label));
