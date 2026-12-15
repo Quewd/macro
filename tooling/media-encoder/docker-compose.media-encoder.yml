@@ -1,0 +1,20 @@
+# Add to the ~/dc.sh file list on the server, after the base compose file:
+#   -f docker-compose.media-encoder.yml
+# The stack's own compose files define the `services` network (project macro, so macro_services).
+# Reached from document_storage_service as MEDIA_QUERY_ENCODER_URL=http://quewd-media-encoder:8099
+services:
+  quewd-media-encoder:
+    image: quewd-media-encoder:clip-b32-1
+    pull_policy: never
+    restart: unless-stopped
+    networks: [services]
+    # No `ports`: nothing is published to the host.
+    mem_limit: 1536m
+    cpus: 2
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      OMP_NUM_THREADS: "2"
+      TORCH_NUM_THREADS: "2"
