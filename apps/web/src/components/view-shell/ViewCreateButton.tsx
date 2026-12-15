@@ -14,9 +14,7 @@ import {
   splitProps,
 } from 'solid-js';
 import { Portal } from 'solid-js/web';
-import { QuewdRowName } from '../app/sidebar-next/quewd-icons';
 import { navigationPanel, useNavigationPanelHost } from './navigation-panel';
-import { ViewSidebar } from './ViewSidebar';
 import { useInNavigationPanel } from './view-shell-context';
 
 /**
@@ -37,20 +35,25 @@ export function SidebarNewIcon() {
   );
 }
 
-/** The New row of the window's side panel: the panel's own, or a page's. */
+/**
+ * The New of the window's side panel: the panel's own, or a page's. The matte
+ * black pill with a fat + (Google Drive's "+ New"), the same material as the
+ * touch sidebar's New (`SidebarCreateButton`), not a plain row.
+ */
 export function PanelNewRow(
   props: JSX.ButtonHTMLAttributes<HTMLButtonElement>
 ) {
   return (
-    <ViewSidebar.Item {...props} data-sidebar-next-item="new">
-      <span
-        aria-hidden="true"
-        class="flex size-[18px] shrink-0 items-center justify-center text-ink"
-      >
-        <SidebarNewIcon />
-      </span>
-      <QuewdRowName>{t('nav.newItem')}</QuewdRowName>
-    </ViewSidebar.Item>
+    <Button
+      {...(props as ButtonProps)}
+      variant="secondary"
+      size="md"
+      class={SIDEBAR_NEW_BUTTON_CLASS}
+      data-sidebar-next-item="new"
+    >
+      <SidebarNewIcon />
+      <span class="truncate">{t('nav.newItem')}</span>
+    </Button>
   );
 }
 
