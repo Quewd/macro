@@ -16,6 +16,7 @@ import { DriveCategoryCards } from '../../components/redesign/drive-category-car
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import { driveLocationBreadcrumbs } from '../../core/breadcrumbs';
+import { driveTypeAlbum } from '../../core/drive-type-album';
 import { useDriveDetailNavigation } from '../../drive-detail-navigation';
 import { DriveCreateContextMenu } from '../../drive-redesign-create-menu';
 import { DriveBreadcrumbs } from '../drive-breadcrumbs';
@@ -25,7 +26,10 @@ import { useDriveDisplayItems } from '../shared/use-drive-display-items';
 import { DriveRedesignGrid } from './drive-redesign-grid';
 import { DriveRedesignHeader } from './drive-redesign-header';
 import { DriveRedesignList } from './drive-redesign-list';
-import { DriveRedesignMedia } from './drive-redesign-media';
+import {
+  DriveRedesignMedia,
+  DriveRedesignTypeAlbum,
+} from './drive-redesign-media';
 import { DriveRedesignSideEmpty } from './drive-redesign-side-empty';
 import { DriveRedesignSidebar } from './drive-redesign-sidebar';
 import { DriveRedesignStarred } from './drive-redesign-starred';
@@ -50,6 +54,7 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
   );
 
   const location = () => state.value().location;
+  const typeAlbum = () => driveTypeAlbum(state.value());
   const emptySideView = () => {
     const view = assetsSideView();
     return view &&
@@ -127,6 +132,11 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                   </Match>
                                   <Match when={quewdFolderOpen()}>
                                     <QuewdFolderView />
+                                  </Match>
+                                  <Match when={typeAlbum()}>
+                                    {(album) => (
+                                      <DriveRedesignTypeAlbum album={album()} />
+                                    )}
                                   </Match>
                                   <Match when={emptySideView()}>
                                     {(view) => (

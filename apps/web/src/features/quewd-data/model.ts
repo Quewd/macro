@@ -28,6 +28,11 @@ export type QuewdFile = {
 
 export type QuewdClient = { id: string; name: string };
 
+/** One collator for every name sort: `localeCompare` builds one per pair. */
+const nameCollator = new Intl.Collator();
+export const compareNames = (a: { name: string }, b: { name: string }) =>
+  nameCollator.compare(a.name, b.name);
+
 const str = (v: unknown): string | undefined =>
   typeof v === 'string' ? v : undefined;
 
@@ -105,8 +110,7 @@ export function buildFolderTree(
     const file = toFile(item);
     if (file.folderId) nodes.get(file.folderId)?.files.push(file);
   }
-  const byName = (a: { name: string }, b: { name: string }) =>
-    a.name.localeCompare(b.name);
+  const byName = compareNames;
   for (const node of nodes.values()) {
     node.children.sort(byName);
     node.files.sort(byName);
@@ -152,8 +156,7 @@ export function splitQuewdCategories(
       for (const file of node.files) clientFiles.push(file);
     } else projects.push(node);
   }
-  const byName = (a: { name: string }, b: { name: string }) =>
-    a.name.localeCompare(b.name);
+  const byName = compareNames;
   return {
     clients: clients.sort(byName),
     clientFiles: clientFiles.sort(byName),
@@ -203,7 +206,7 @@ export function clientsFromBrands(brands: QuewdItem[]): QuewdClient[] {
   return brands
     .filter((b) => b.metadata.archived !== true)
     .map((b) => ({ id: b.quewdId, name: str(b.metadata.name) ?? b.quewdId }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort(compareNames);
 }
 
 export type QuewdTaskRow = {
@@ -253,7 +256,7 @@ export function buildQuewdCategories(
   const loose = files
     .map(toFile)
     .filter((f) => !f.folderId || !listed.has(f.folderId))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort(compareNames);
   return { ...splitQuewdCategories(roots), projectFiles: loose };
 }
 

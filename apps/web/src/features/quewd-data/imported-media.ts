@@ -2,7 +2,7 @@ import {
   type DriveMediaAlbum,
   driveMediaAlbum,
 } from '../drive-view/core/drive-media-albums';
-import { type QuewdFile, quewdFileExtension } from './model';
+import { compareNames, type QuewdFile, quewdFileExtension } from './model';
 
 /** Imported images larger than this keep their icon: no full original is loaded for a tile. */
 export const MAX_IMAGE_THUMBNAIL_BYTES = 8 * 1024 * 1024;
@@ -36,8 +36,7 @@ export function groupQuewdMedia(files: readonly QuewdFile[]) {
     const album = quewdFileAlbum(file);
     if (album) albums[album].push(file);
   }
-  for (const list of Object.values(albums))
-    list.sort((a, b) => a.name.localeCompare(b.name));
+  for (const list of Object.values(albums)) list.sort(compareNames);
   return albums;
 }
 

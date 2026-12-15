@@ -91,11 +91,15 @@ import {
   filterTrashItems,
   summarizeTrashHierarchy,
 } from '../../core/drive-trash';
+import { driveTypeAlbum } from '../../core/drive-type-album';
 import { folderAncestors } from '../../core/folder-tree';
 import type { DriveLocation, DriveRootView } from '../../core/types';
 import { useOptionalDriveDetailNavigation } from '../../drive-detail-navigation';
 import { DriveThumbnail } from '../../thumbnails/drive-thumbnail';
-import { DriveRedesignMedia } from '../redesign/drive-redesign-media';
+import {
+  DriveRedesignMedia,
+  DriveRedesignTypeAlbum,
+} from '../redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
 import { driveTabTitle } from '../shared/drive-tab-title';
 import { useDriveCategoryCards } from '../shared/use-drive-category-cards';
@@ -790,6 +794,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     );
 
   const location = () => state.value().location;
+  const typeAlbum = () => driveTypeAlbum(state.value());
   const emptySideView = () => {
     const view = assetsSideView();
     return view &&
@@ -1194,6 +1199,9 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                       </Match>
                       <Match when={mediaOpen()}>
                         <DriveRedesignMedia />
+                      </Match>
+                      <Match when={typeAlbum()}>
+                        {(album) => <DriveRedesignTypeAlbum album={album()} />}
                       </Match>
                       <Match when={emptySideView()}>
                         {(view) => <DriveRedesignSideEmpty view={view()} />}

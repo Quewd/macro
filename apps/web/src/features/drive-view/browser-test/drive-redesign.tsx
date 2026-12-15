@@ -144,6 +144,7 @@ import {
   driveShareScopeFromFacet,
 } from '../core/drive-share-provenance';
 import type { DriveTrashItem } from '../core/drive-trash';
+import { driveTypeAlbum } from '../core/drive-type-album';
 import { driveLocationKey } from '../core/location-label';
 import type { DriveState } from '../core/types';
 import {
@@ -162,7 +163,10 @@ import { DriveRedesignMobileWorkspace } from '../views/mobile/drive-redesign-mob
 import { DriveRedesignGrid } from '../views/redesign/drive-redesign-grid';
 import { DriveRedesignHeader } from '../views/redesign/drive-redesign-header';
 import { DriveRedesignList } from '../views/redesign/drive-redesign-list';
-import { DriveRedesignMedia } from '../views/redesign/drive-redesign-media';
+import {
+  DriveRedesignMedia,
+  DriveRedesignTypeAlbum,
+} from '../views/redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../views/redesign/drive-redesign-side-empty';
 import {
   DriveRedesignSidebarContent,
@@ -959,6 +963,7 @@ function DriveRedesignFixture() {
     retryDatabases: async () => {},
   };
 
+  const fixtureTypeAlbum = () => driveTypeAlbum(state.value());
   const preferences = createDriveViewPreferences();
   const locationKey = createMemo(() =>
     driveLocationKey(state.value().location)
@@ -1661,6 +1666,15 @@ function DriveRedesignFixture() {
                                                           when={quewdFolderOpen()}
                                                         >
                                                           <QuewdFolderView />
+                                                        </Match>
+                                                        <Match
+                                                          when={fixtureTypeAlbum()}
+                                                        >
+                                                          {(album) => (
+                                                            <DriveRedesignTypeAlbum
+                                                              album={album()}
+                                                            />
+                                                          )}
                                                         </Match>
                                                         <Match
                                                           when={fixtureEmptySideView()}

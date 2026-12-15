@@ -3,20 +3,23 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
 import { EntityRowIcon } from '@entity';
 import FolderIcon from '@icon/system/regular/folder.svg';
-import { cn } from '@ui';
+import { Button, cn, Spinner } from '@ui';
 import {
   createEffect,
   createMemo,
   createSignal,
   For,
   type JSX,
+  Match,
   on,
   Show,
+  Switch,
 } from 'solid-js';
 import {
   AlbumGlyph,
   albumBadge,
 } from '../drive-view/components/redesign/album-glyph';
+import { DriveContentSkeleton } from '../drive-view/components/redesign/drive-empty-state';
 import { DriveSectionLoadMore } from '../drive-view/components/redesign/drive-section-load-more';
 import {
   driveKindExtensionBadge,
@@ -27,7 +30,7 @@ import type { DriveMediaAlbum } from '../drive-view/core/drive-media-albums';
 import { DriveThumbnail } from '../drive-view/thumbnails/drive-thumbnail';
 import { quewdFileUrl } from './api';
 import { quewdFileAsEntity } from './imported-media';
-import { type QuewdFile, toFile } from './model';
+import { compareNames, type QuewdFile, toFile } from './model';
 import { useQuewdItems } from './queries';
 import { openQuewdFolder, quewdFolderId } from './sounds-open';
 
@@ -65,6 +68,39 @@ export function PagedFooter(props: {
       failed={false}
       onLoadMore={props.paged.more}
     />
+  );
+}
+
+/** What an imported list shows until it can be trusted: loading, or failed with a retry. */
+export function ImportedLoadNote(props: {
+  ready: boolean;
+  error: boolean;
+  retry: () => void;
+}) {
+  return (
+    <Switch>
+      <Match when={props.ready}>{null}</Match>
+      <Match when={props.error}>
+        <div
+          role="alert"
+          class="flex items-center gap-2 px-4 py-3 text-xs text-ink-muted"
+        >
+          <span>{t('drive.loadFailed')}</span>
+          <Button variant="secondary" size="sm" onClick={props.retry}>
+            {t('drive.tryAgain')}
+          </Button>
+        </div>
+      </Match>
+      <Match when={true}>
+        <div
+          role="status"
+          class="flex items-center gap-2 px-4 py-3 text-xs text-ink-muted"
+        >
+          <Spinner size="sm" decorative />
+          <span>{t('drive.loadingFiles')}</span>
+        </div>
+      </Match>
+    </Switch>
   );
 }
 
@@ -191,9 +227,15 @@ function QuewdFolderCard(props: { id: string; name: string }): JSX.Element {
 export function QuewdFolderView() {
   const folders = useQuewdItems('folder');
   const files = useQuewdItems('file');
+  const ready = () => folders.ready() && files.ready();
+  const failed = () => !ready() && (folders.error() || files.error());
+  const retry = () => {
+    folders.retry();
+    files.retry();
+  };
   const node = createMemo(() => {
     const id = quewdFolderId();
-    if (!id) return undefined;
+    if (!id || !ready()) return undefined;
     // Only this folder's own rows are read, not the whole library tree.
     const self = folders.items().find((f) => f.quewdId === id);
     const children = folders
@@ -215,12 +257,12 @@ export function QuewdFolderView() {
         id: f.quewdId,
         name: typeof f.metadata.name === 'string' ? f.metadata.name : f.quewdId,
       }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort(compareNames);
     const own = files
       .items()
       .filter((f) => f.metadata.folderId === id)
       .map(toFile)
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort(compareNames);
     return {
       name: typeof self?.metadata.name === 'string' ? self.metadata.name : id,
       children,
@@ -234,54 +276,63 @@ export function QuewdFolderView() {
       data-quewd-folder-view={quewdFolderId()}
     >
       <Show
-        when={node()}
+        when={ready()}
         fallback={
-          <p class="text-xs text-ink-muted">{t('drive.sideViewEmpty')}</p>
+          <Show when={failed()} fallback={<DriveContentSkeleton mode="grid" />}>
+            <ImportedLoadNote ready={false} error={true} retry={retry} />
+          </Show>
         }
       >
-        {(n) => (
-          <>
-            <Show when={n().children.length > 0}>
-              <section class="mb-6">
-                <h2 class="mb-2.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">
-                  {t('drive.folders')}
-                </h2>
-                <div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2.5">
-                  <For each={n().children}>
-                    {(c) => <QuewdFolderCard id={c.id} name={c.name} />}
-                  </For>
-                </div>
-              </section>
-            </Show>
-            <Show
-              when={n().files.length > 0}
-              fallback={
-                <Show when={n().children.length === 0}>
-                  <p class="text-xs text-ink-muted">
-                    {t('drive.sideViewEmpty')}
-                  </p>
-                </Show>
-              }
-            >
-              <section>
-                <div class="mb-2.5 flex items-center justify-between">
-                  <h2 class="text-xs font-semibold tracking-wide text-ink-muted uppercase">
-                    {n().name}
+        <Show
+          when={node()}
+          fallback={
+            <p class="text-xs text-ink-muted">{t('drive.sideViewEmpty')}</p>
+          }
+        >
+          {(n) => (
+            <>
+              <Show when={n().children.length > 0}>
+                <section class="mb-6">
+                  <h2 class="mb-2.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                    {t('drive.folders')}
                   </h2>
-                  <span class="text-xs tabular-nums text-ink-subtle">
-                    {n().files.length}
-                  </span>
-                </div>
-                <div class="grid grid-cols-[repeat(auto-fill,minmax(216px,1fr))] gap-3">
-                  <For each={pagedFiles.shown()}>
-                    {(file) => <QuewdFileCard file={file} />}
-                  </For>
-                </div>
-                <PagedFooter section={n().name} paged={pagedFiles} />
-              </section>
-            </Show>
-          </>
-        )}
+                  <div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2.5">
+                    <For each={n().children}>
+                      {(c) => <QuewdFolderCard id={c.id} name={c.name} />}
+                    </For>
+                  </div>
+                </section>
+              </Show>
+              <Show
+                when={n().files.length > 0}
+                fallback={
+                  <Show when={n().children.length === 0}>
+                    <p class="text-xs text-ink-muted">
+                      {t('drive.sideViewEmpty')}
+                    </p>
+                  </Show>
+                }
+              >
+                <section>
+                  <div class="mb-2.5 flex items-center justify-between">
+                    <h2 class="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                      {n().name}
+                    </h2>
+                    <span class="text-xs tabular-nums text-ink-subtle">
+                      {n().files.length}
+                    </span>
+                  </div>
+                  <div class="grid grid-cols-[repeat(auto-fill,minmax(216px,1fr))] gap-3">
+                    <For each={pagedFiles.shown()}>
+                      {(file) => <QuewdFileCard file={file} />}
+                    </For>
+                  </div>
+                  <PagedFooter section={n().name} paged={pagedFiles} />
+                </section>
+              </Show>
+            </>
+          )}
+        </Show>
       </Show>
     </div>
   );

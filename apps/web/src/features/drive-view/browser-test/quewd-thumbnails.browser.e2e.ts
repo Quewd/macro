@@ -140,17 +140,18 @@ for (const [label, width, height] of [
         .getByRole('region', { name: 'Text' })
         .locator('[data-quewd-tile="qm6"]')
     ).toHaveCount(0);
+    // The link opens the Text type's full view, imported files next to owned.
     await media
       .getByRole('region', { name: 'Text' })
       .getByRole('button', { name: /load more/i })
       .click();
-    await expect(
-      media
-        .getByRole('region', { name: 'Text' })
-        .locator('[data-quewd-tile="qm6"]')
-    ).toBeVisible();
+    const full = page.locator('[data-assets-type-album="text"]');
+    await expect(full.locator('[data-quewd-tile="qm6"]')).toBeVisible({
+      timeout: 20_000,
+    });
+    await shot(page, `type-text-${label}`);
     // Audio and Text tiles badge their own type, never DOC, and carry the sidebar's icons.
-    const textRegion = media.getByRole('region', { name: 'Text' });
+    const textRegion = full.getByRole('region', { name: 'Text' });
     await expect(textRegion.getByText('DOC', { exact: true })).toHaveCount(0);
     await expect(
       textRegion
@@ -254,9 +255,66 @@ test('a 74,000-file library pages: few tiles and DOM nodes, first tiles fast', a
   expect(nodes).toBeLessThan(6000);
   // Load more adds one page, not the library.
   const images = media.getByRole('region', { name: 'Images' });
-  const before = await images.locator('[data-quewd-tile]').count();
   await images.getByRole('button', { name: /load more/i }).click();
-  expect(await images.locator('[data-quewd-tile]').count()).toBeLessThanOrEqual(
-    before + 48
+  const full = page.locator('[data-assets-type-album="images"]');
+  await expect(full.locator('[data-quewd-tile]').first()).toBeVisible({
+    timeout: 30_000,
+  });
+  // The full view pages: one page of imported tiles, not 34,000.
+  expect(await full.locator('[data-quewd-tile]').count()).toBeLessThanOrEqual(
+    48
   );
+  expect(
+    await page.evaluate(() => document.querySelectorAll('*').length)
+  ).toBeLessThan(6000);
+});
+
+test('the Images sidebar row lists imported pictures next to owned ones, and a second filter hides them', async ({
+  page,
+}) => {
+  await signIn(page);
+  await serveImported(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${FIXTURE}?sidebar&closed&quewd`);
+  await page
+    .getByRole('button', { name: 'Images', exact: true })
+    .first()
+    .click({ timeout: 30_000 });
+  const full = page.locator('[data-assets-type-album="images"]');
+  await expect(
+    full.locator('[data-quewd-tile="qm1"] [data-drive-thumbnail="ready"]')
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(full.locator('[data-quewd-tile="qm4"] img')).toHaveCount(0);
+  await expect(full.locator('[data-quewd-tile="qm5"]')).toHaveCount(0);
+  await shot(page, 'type-images-1440');
+});
+
+test.describe('real touch profile', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    deviceScaleFactor: 3,
+  });
+  test('phone: Media albums and a type view show imported files', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await serveImported(page);
+    await page.goto(`${FIXTURE}?mobile=1&quewd`);
+    await page.getByTestId('drive-category-media').tap({ timeout: 30_000 });
+    const media = page.locator('[data-assets-media-view]');
+    await expect(
+      media.locator('[data-quewd-tile="qm1"] [data-drive-thumbnail="ready"]')
+    ).toBeVisible({ timeout: 20_000 });
+    await shot(page, 'phone-media-touch');
+    await media
+      .getByRole('region', { name: 'Text' })
+      .getByRole('button', { name: /load more/i })
+      .tap();
+    await expect(
+      page.locator('[data-assets-type-album="text"] [data-quewd-tile="qm6"]')
+    ).toBeVisible({ timeout: 20_000 });
+    await shot(page, 'phone-type-text-touch');
+  });
 });
