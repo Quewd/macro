@@ -236,7 +236,7 @@ export function TaskCalendarView(props: {
     <div
       ref={props.ref}
       data-task-calendar={props.period}
-      class="flex size-full min-h-0 min-w-0 flex-col"
+      class="flex size-full min-h-0 min-w-0 flex-col touch:pt-(--mobile-content-inset-top)"
     >
       <div class="flex shrink-0 flex-wrap items-center gap-2 px-3 py-2">
         <div class="flex items-center gap-0.5">

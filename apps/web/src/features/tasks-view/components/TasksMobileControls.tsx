@@ -1,12 +1,11 @@
 import { useViewControlHotkeys, ViewSidebar } from '@app/components/view-shell';
 import { ListHeaderSearch } from '@app/components/view-shell/ListHeader';
 import { t } from '@app/lib/i18n';
-import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { MobileWebTitle } from '@components/app/mobile/mobile-web-menu-parts';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import ListIcon from '@icon/system/regular/list-bullets.svg';
-import { ButtonGroup } from '@ui';
+import { Button } from '@ui';
 import { createSignal, Show } from 'solid-js';
 import { isProjectTab } from '../core/task-navigation';
 import { useTasksView } from '../tasks-view-context';
@@ -41,7 +40,36 @@ export function TasksMobileControls(props: {
       <MobileWebTitle hidden={searchOpen() || Boolean(state.search)}>
         {t('nav.tasks')}
       </MobileWebTitle>
-      <ViewSidebar.Toggle action="expand" presentation="pill" />
+      <div class="flex shrink-0 items-center gap-2">
+        <ViewSidebar.Toggle action="expand" presentation="pill" />
+        <Show when={!isProjectTab(state.tab) && !searchOpen()}>
+          {/* One button beside the sidebar toggle, so the centred title keeps its room: it switches to the other layout. */}
+          <Button
+            aria-label={
+              state.layout === 'calendar'
+                ? t('viewMenus.layoutList')
+                : t('viewMenus.layoutCalendar')
+            }
+            variant="ghost"
+            finish="island"
+            size="icon-md"
+            class="pointer-events-auto relative z-10 shrink-0"
+            onClick={() =>
+              setState(
+                'layout',
+                state.layout === 'calendar' ? 'list' : 'calendar'
+              )
+            }
+          >
+            <Show
+              when={state.layout === 'calendar'}
+              fallback={<CalendarIcon class="size-6 shrink-0" />}
+            >
+              <ListIcon class="size-6 shrink-0" />
+            </Show>
+          </Button>
+        </Show>
+      </div>
       <Show when={!isProjectTab(state.tab)}>
         <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
           <ListHeaderSearch
@@ -55,26 +83,6 @@ export function TasksMobileControls(props: {
               focusSearch = focus;
             }}
           />
-          <HeaderActionGroup label="Task layout" size="md">
-            <ButtonGroup.Button
-              aria-label={t('viewMenus.layoutList')}
-              variant="ghost"
-              size="icon-md"
-              aria-pressed={state.layout === 'list'}
-              onClick={() => setState('layout', 'list')}
-            >
-              <ListIcon class="size-4" />
-            </ButtonGroup.Button>
-            <ButtonGroup.Button
-              aria-label={t('viewMenus.layoutCalendar')}
-              variant="ghost"
-              size="icon-md"
-              aria-pressed={state.layout === 'calendar'}
-              onClick={() => setState('layout', 'calendar')}
-            >
-              <CalendarIcon class="size-4" />
-            </ButtonGroup.Button>
-          </HeaderActionGroup>
           <TasksFilterDrawer />
         </div>
       </Show>

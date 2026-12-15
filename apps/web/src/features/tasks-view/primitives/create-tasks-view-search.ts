@@ -150,7 +150,8 @@ export function createTasksViewSearch(options: {
         if (
           !savedViewActive &&
           !nonListLayoutsEnabled &&
-          requestedLayout !== 'list'
+          requestedLayout !== 'list' &&
+          requestedLayout !== 'calendar'
         ) {
           options.setSearch({ layout: 'list' }, { history: 'replace' });
         }
@@ -164,7 +165,11 @@ export function createTasksViewSearch(options: {
       if (!options.enabled) return;
 
       if (args[0] === 'layout') {
-        if (options.nonListLayoutsEnabled?.() === false) {
+        // A phone keeps the list, except the Calendar, which has a phone layout.
+        if (
+          options.nonListLayoutsEnabled?.() === false &&
+          state.layout !== 'calendar'
+        ) {
           options.setState('layout', 'list');
         }
         options.setSearch({ layout: state.layout });
