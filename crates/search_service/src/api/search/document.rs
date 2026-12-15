@@ -112,6 +112,8 @@ pub fn construct_search_result(
                     highlight: hit.highlight.into(),
                     raw_content: goto.raw_content,
                     score: hit.score,
+                    media_start_ms: None,
+                    media_end_ms: None,
                 }
             } else {
                 // name match
@@ -120,6 +122,8 @@ pub fn construct_search_result(
                     highlight: hit.highlight.into(),
                     raw_content: None,
                     score: hit.score,
+                    media_start_ms: None,
+                    media_end_ms: None,
                 }
             };
             (hit.entity_id, result)
@@ -152,6 +156,8 @@ pub fn construct_search_result(
                 },
                 raw_content: None,
                 score: None,
+                media_start_ms: None,
+                media_end_ms: None,
             });
         }
     }
