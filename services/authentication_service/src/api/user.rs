@@ -29,6 +29,7 @@ pub(in crate::api) mod put_name;
 pub(in crate::api) mod put_profile_picture;
 pub(in crate::api) mod put_profile_picture_file;
 pub(in crate::api) mod stripe;
+pub(in crate::api) mod teleprompter;
 
 pub fn router(state: ApiContext) -> Router<ApiContext> {
     Router::new().merge(router_with_auth(state))
@@ -99,6 +100,7 @@ fn router_with_auth(state: ApiContext) -> Router<ApiContext> {
         .route("/orders/{id}/revisions", post(orders::revision))
         .route("/orders/{id}/accept", post(orders::accept))
         .route("/orders/{id}/cancel", post(orders::cancel))
+        .route("/teleprompter/scripts", get(teleprompter::scripts))
         .route(
             "/legacy_user_permissions",
             get(get_legacy_user_permissions::handler),
