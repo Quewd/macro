@@ -230,7 +230,11 @@ fn inner_path(cfg: &Config, path: &str) -> Result<String, Reason> {
     };
     let rest = &path[prefix_len..];
     // The proxy and LocalStack would clean these; a signature must bind the object that is served.
-    let segments: Vec<&str> = rest[1..].split('/').collect();
+    let mut segments: Vec<&str> = rest[1..].split('/').collect();
+    // A folder-marker key ends in a slash; an empty segment anywhere else is `//`.
+    if segments.len() > 2 && segments.last() == Some(&"") {
+        segments.pop();
+    }
     let decoded_dot = |s: &str| matches!(s.to_ascii_lowercase().as_str(), "." | ".." | "%2e" | "%2e%2e" | ".%2e" | "%2e.");
     if segments.iter().any(|s| s.is_empty() || decoded_dot(s))
         || path.contains('\\')

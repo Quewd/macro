@@ -272,3 +272,31 @@ fn amz_dates_parse() {
     assert_eq!(parse_amz_date("20000229T120000Z"), Some(951_825_600));
     assert_eq!(parse_amz_date("2026-12-15"), None);
 }
+
+#[tokio::test]
+async fn a_folder_marker_key_with_a_trailing_slash_works_but_a_bucket_listing_does_not() {
+    let c = client("test", SECRET);
+    let link = get_link(&c, "doc-storage", "folder/", 300).await;
+    assert_eq!(run("GET", &link, &none(), T0 + 1), Verdict::Allow);
+    assert_eq!(run("GET", "/local-storage/doc-storage/?X-Amz-Signature=00", &none(), T0 + 1), deny(Reason::BadPath));
+}
+
+#[test]
+fn hostile_input_never_panics() {
+    let pieces = [
+        "/local-storage/", "/static-file/", "b/", "k", "%", "%zz", "%e2%82", "\u{1F600}", "?", "&", "=", "X-Amz-Signature=", "X-Amz-Credential=",
+        "X-Amz-Date=2026", "X-Amz-Expires=", "99999999999999999999", "X-Amz-SignedHeaders=host", ";", "Signature=", "Key-Pair-Id=", "Expires=", "..", "//", "\0",
+    ];
+    let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
+    for _ in 0..20_000 {
+        let mut uri = String::new();
+        for _ in 0..(state % 12) {
+            state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            uri.push_str(pieces[(state >> 33) as usize % pieces.len()]);
+        }
+        state = state.wrapping_mul(6364136223846793005).wrapping_add(1);
+        for method in ["GET", "PUT", "HEAD", "POST", "DELETE", "OPTIONS", ""] {
+            let _ = run(method, &uri, &none(), T0);
+        }
+    }
+}
