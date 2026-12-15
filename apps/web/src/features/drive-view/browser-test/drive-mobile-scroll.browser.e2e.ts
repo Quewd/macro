@@ -53,8 +53,9 @@ test.beforeEach(async ({ page }) => {
     window.localStorage.clear();
   });
   await page.goto(FIXTURE_URL);
-  // The dev server's first load of the fixture can be slow.
-  await expect(page.getByRole('heading', { name: 'My Assets' })).toBeVisible({
+  // The dev server's first load of the fixture can be slow. Opening Assets now
+  // lands on the category cards (the sidebar's entries), not a file list.
+  await expect(page.getByRole('heading', { name: 'Assets' })).toBeVisible({
     timeout: 30_000,
   });
   expect(await page.evaluate(() => window.innerWidth)).toBe(PHONE.width);
@@ -258,7 +259,17 @@ async function openView(page: Page, name: string) {
   await expect(page.getByRole('heading', { name })).toBeVisible();
 }
 
-test('My Drive List scrolls to its last row', async ({ page, browserName }) => {
+/** Drills from the Assets category landing into the top-level folder listing. */
+async function openProjects(page: Page) {
+  await page.getByTestId('drive-category-projects').click();
+  await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
+}
+
+test('Projects listing scrolls to its last row', async ({
+  page,
+  browserName,
+}) => {
+  await openProjects(page);
   await expectScrollsToEnd(
     page,
     browserName,
@@ -267,11 +278,15 @@ test('My Drive List scrolls to its last row', async ({ page, browserName }) => {
   );
 });
 
-test('My Drive Grid scrolls to its last card', async ({
+test('Projects listing Grid scrolls to its last card', async ({
   page,
   browserName,
 }) => {
-  await page.getByRole('button', { name: 'Grid' }).click();
+  await openProjects(page);
+  // The List/Grid control now lives in the Sort & Filter drawer.
+  await page.getByRole('button', { name: 'Open file filters' }).click();
+  await page.getByRole('radio', { name: 'Grid' }).click();
+  await page.getByRole('button', { name: 'Close filters' }).click();
   await expectScrollsToEnd(
     page,
     browserName,

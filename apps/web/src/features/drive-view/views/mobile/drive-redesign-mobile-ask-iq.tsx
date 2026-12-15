@@ -1,5 +1,6 @@
 import { t } from '@app/lib/i18n';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
+import { IQOutlineIcon } from '@components/app/sidebar-next/quewd-icons';
+import { Button } from '@ui';
 import { createMemo } from 'solid-js';
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
@@ -8,12 +9,11 @@ import { createDriveAskAi } from '../../primitives/drive-ask-ai';
 import { folderToProjectEntity } from '../shared/use-drive-display-items';
 
 /**
- * The single Ask AI action beneath the mobile Assets header. Type, People,
- * Modified and Source now live in the header's one Sort & Filter drawer
- * (`DriveRedesignMobileFilterDrawer`), so this strip is just the AI entry
- * point — one button, no sprawling pill row.
+ * The centered iQ mark in the mobile Assets header: the Ask iQ entry point.
+ * Tapping it opens an agent session scoped to the current folder / view (the
+ * action the old filter strip exposed as an "Ask AI" pill).
  */
-export function DriveMobileFilterStrip() {
+export function DriveMobileAskIq() {
   const { state, sidebar } = useDriveView();
   const { host } = useDriveRedesign();
   const filters = useDriveFilters();
@@ -35,17 +35,17 @@ export function DriveMobileFilterStrip() {
     });
 
   return (
-    <div class="flex items-center">
-      <button
-        type="button"
-        data-testid="drive-mobile-ask-ai"
-        disabled={askAi.pending()}
-        class="island inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border border-accent/35 bg-accent/14 px-3 text-xs font-semibold text-accent disabled:opacity-50"
-        onClick={handleAskAi}
-      >
-        <SparkleIcon class="size-3.5 shrink-0" aria-hidden="true" />
-        <span>{t('drive.askAi')}</span>
-      </button>
-    </div>
+    <Button
+      variant="ghost"
+      size="icon-md"
+      finish="island"
+      data-testid="drive-mobile-ask-iq"
+      aria-label={t('drive.askAiTooltip')}
+      class="shrink-0 text-accent"
+      disabled={askAi.pending()}
+      onClick={handleAskAi}
+    >
+      <IQOutlineIcon class="size-6 shrink-0" />
+    </Button>
   );
 }

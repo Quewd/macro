@@ -3,6 +3,7 @@ import {
   MobileDrawer,
   scrollToFocusedInput,
 } from '@components/app/mobile/MobileDrawer';
+import { IQOutlineIcon } from '@components/app/sidebar-next/quewd-icons';
 import { triggerFocusNewElement } from '@core/directive/focusInput';
 import { fireAndForget } from '@core/util/fireAndForget';
 import {
@@ -19,6 +20,7 @@ import LinkIcon from '@icon/system/regular/link.svg';
 import PencilIcon from '@icon/system/regular/pencil-line.svg';
 import StarIcon from '@icon/system/regular/star.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
+import UserGearIcon from '@icon/system/regular/user-gear.svg';
 import { createSolidMachine } from '@quewd/machine/solid';
 import { Button } from '@ui';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
@@ -305,6 +307,36 @@ export function DriveRedesignMobileItemSheet(props: {
                               <span>{t('drive.share')}</span>
                             </MobileDrawer.Item>
 
+                            <MobileDrawer.Item
+                              onClick={() => {
+                                const target = entity();
+                                props.onClose();
+                                // The share surface is where access is managed;
+                                // Google's "Manage access" opens the same panel.
+                                host.shareEntities([target]);
+                              }}
+                            >
+                              <UserGearIcon
+                                class="size-5 shrink-0 text-ink-muted"
+                                aria-hidden="true"
+                              />
+                              <span>{t('drive.manageAccess')}</span>
+                            </MobileDrawer.Item>
+
+                            <MobileDrawer.Item
+                              onClick={() => {
+                                const target = entity();
+                                props.onClose();
+                                fireAndForget(
+                                  host.askAi({ selected: [target] }),
+                                  'drive-mobile-ask-iq'
+                                );
+                              }}
+                            >
+                              <IQOutlineIcon class="size-5 shrink-0 text-accent" />
+                              <span>{t('drive.askIq')}</span>
+                            </MobileDrawer.Item>
+
                             <Show when={entity().type === 'document'}>
                               <MobileDrawer.Item
                                 onClick={() => {
@@ -338,7 +370,7 @@ export function DriveRedesignMobileItemSheet(props: {
                                 class="size-5 shrink-0 text-ink-muted"
                                 aria-hidden="true"
                               />
-                              <span>Copy link</span>
+                              <span>{t('drive.copyLink')}</span>
                             </MobileDrawer.Item>
                           </MobileDrawer.Section>
 

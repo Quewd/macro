@@ -26,6 +26,7 @@ export const [driveValue, setDriveValue] = createSignal<DriveState>({
   favoritesOpen: true,
   databasesOpen: true,
   rootOpen: true,
+  rootView: 'categories',
 });
 const state = createDriveState({
   state: driveValue,

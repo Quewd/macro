@@ -33,8 +33,31 @@ export function DriveRedesignMobileFilterDrawer() {
       activeCount={filters.activeCount()}
       onClear={filters.clear}
     >
+      <MobileDrawer.Label id="drive-mobile-view-label" class="pt-3">
+        {t('drive.viewMode')}
+      </MobileDrawer.Label>
+      <MobileDrawer.Section
+        role="radiogroup"
+        aria-labelledby="drive-mobile-view-label"
+      >
+        <MobileFilterDrawer.Option
+          selectionMode="single"
+          checked={preferences.viewMode() === 'list'}
+          onChange={() => preferences.setViewMode('list')}
+        >
+          {t('drive.viewList')}
+        </MobileFilterDrawer.Option>
+        <MobileFilterDrawer.Option
+          selectionMode="single"
+          checked={preferences.viewMode() === 'grid'}
+          onChange={() => preferences.setViewMode('grid')}
+        >
+          {t('drive.viewGrid')}
+        </MobileFilterDrawer.Option>
+      </MobileDrawer.Section>
+
       <Show when={!isRecent()}>
-        <MobileDrawer.Label id="drive-mobile-sort-label" class="pt-3">
+        <MobileDrawer.Label id="drive-mobile-sort-label" class="pt-4">
           {t('drive.sortBy')}
         </MobileDrawer.Label>
         <MobileDrawer.Section

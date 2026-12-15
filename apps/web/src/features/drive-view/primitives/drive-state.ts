@@ -4,6 +4,7 @@ import type { DriveFolderMetadata } from '../context/drive-source';
 import { folderAncestors } from '../core/folder-tree';
 import type {
   DriveLocation,
+  DriveRootView,
   DriveScope,
   DriveSort,
   DriveState,
@@ -34,7 +35,10 @@ export function createDriveState(options: {
     target: Pick<DriveState, 'scope' | 'search'> = {
       scope: 'default',
       search: '',
-    }
+    },
+    // Every navigation lands on the Assets-root category landing; opening the
+    // Projects card overrides this with `files`.
+    rootView: DriveRootView = 'categories'
   ) => {
     const current = state();
 
@@ -54,6 +58,7 @@ export function createDriveState(options: {
         facets: {},
         search: target.search,
         expandedFolderIds: [...expandedFolderIds],
+        rootView,
       });
 
       list.reset();
@@ -89,6 +94,14 @@ export function createDriveState(options: {
     selectTab: (tab: DriveTab) => navigate({ kind: 'tab', tab }),
 
     selectFolder: (id: string | null) => navigate({ kind: 'folder', id }),
+
+    /** Opens the Assets-root top-level folder listing (the Projects card). */
+    openRootFiles: () =>
+      navigate({ kind: 'tab', tab: 'owned' }, undefined, 'files'),
+
+    /** Flips the Assets root between the category landing and the folder list. */
+    setRootView: (rootView: DriveRootView) =>
+      setState((current) => ({ ...current, rootView })),
 
     /**
      * Repeats the current search across every owner's files. My Drive's

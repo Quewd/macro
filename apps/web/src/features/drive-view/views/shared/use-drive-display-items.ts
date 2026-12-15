@@ -98,6 +98,16 @@ export function useDriveDisplayItems() {
     );
   };
 
+  /**
+   * The Assets root shows the sidebar's categories as cards until you open one.
+   * A search or filter drops straight to results, so the landing yields to them.
+   */
+  const showRootCategories = () =>
+    isMyDriveRoot() &&
+    state.value().rootView === 'categories' &&
+    !isSearching() &&
+    !hasFilters();
+
   const isRecentTab = () => {
     const loc = state.value().location;
     return loc.kind === 'tab' && loc.tab === 'recent';
@@ -402,6 +412,7 @@ export function useDriveDisplayItems() {
     isSearching,
     hasFilters,
     isMyDriveRoot,
+    showRootCategories,
     isRecentTab,
     isSharedTab,
     filters,

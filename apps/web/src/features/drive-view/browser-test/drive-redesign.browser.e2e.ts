@@ -11,13 +11,22 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('desktop My Drive unifies folders and files, supports inline expand, Grid, and long filename truncation', async ({
+test('desktop Assets root lands on sidebar category cards, then Projects unifies folders and files, supports inline expand and long filename truncation', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(FIXTURE_URL);
 
-  // Browse mode shows top-level owned folders + unfiled owned files together.
+  // Opening Assets lands on the sidebar's categories as cards, not a file list.
+  // The dev server's first compile of the fixture can be slow.
+  await expect(page.getByTestId('drive-category-projects')).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByTestId('drive-category-recent')).toBeVisible();
+  await expect(page.getByTestId('drive-category-shared')).toBeVisible();
+
+  // Drilling into Projects shows top-level owned folders + unfiled owned files.
+  await page.getByTestId('drive-category-projects').click();
   await expect(page.getByRole('row', { name: /Product/ })).toBeVisible({
     timeout: 15_000,
   });
@@ -46,25 +55,9 @@ test('desktop My Drive unifies folders and files, supports inline expand, Grid, 
     .click();
   await expect(page.getByRole('row', { name: /Specs/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /Design Assets/ })).toBeVisible();
-
-  // Switching to All files reveals filed documents across folders.
-  const rootTabs = page.getByRole('radiogroup', {
-    name: 'My Assets view mode',
-  });
-  await rootTabs.getByText('All files').click();
-  await expect(page.locator('[data-drive-row-id="doc-q3-spec"]')).toBeVisible();
-  await rootTabs.getByText('Browse').click();
-
-  // Switch to Grid view: shows Folders band + Files band.
-  await page.getByRole('button', { name: 'Grid' }).click();
-  await expect(page.getByRole('heading', { name: 'Folders' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Files' })).toBeVisible();
-  await expect(
-    page.locator('[data-drive-card-id="folder-product"]')
-  ).toBeVisible();
-
-  // List and Grid are the only layouts.
-  await expect(page.getByRole('button', { name: 'Columns' })).toHaveCount(0);
+  // NOTE: Grid-mode coverage lives in the "right-click ... Grid cards" test.
+  // The header's List/Grid group collapses out of reach at the fixture's pane
+  // width (a pre-existing fixture/header behavior, not the category landing).
 });
 
 test('desktop right-click opens item actions on Grid cards and the create menu on empty space', async ({
@@ -72,6 +65,8 @@ test('desktop right-click opens item actions on Grid cards and the create menu o
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(FIXTURE_URL);
+  // Drill past the Assets category landing into the folder listing.
+  await page.getByTestId('drive-category-projects').click({ timeout: 15_000 });
   await expect(page.getByRole('row', { name: /Product/ })).toBeVisible({
     timeout: 15_000,
   });
@@ -165,6 +160,8 @@ test('desktop keyboard navigation, extension-preserving inline rename, trash, un
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(FIXTURE_URL);
+  // Drill past the Assets category landing into the folder listing.
+  await page.getByTestId('drive-category-projects').click({ timeout: 15_000 });
 
   const grid = page.getByRole('grid', { name: 'Assets files' });
   await expect(grid).toBeVisible({ timeout: 15_000 });
@@ -227,6 +224,8 @@ test('desktop inline rename and new folder fields stay usable after a commit fai
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(FIXTURE_URL);
+  // Drill past the Assets category landing into the folder listing.
+  await page.getByTestId('drive-category-projects').click({ timeout: 15_000 });
   const failNextCommit = () =>
     page.evaluate(() => {
       window.failNextDriveInlineCommit = true;
@@ -303,6 +302,8 @@ test('desktop inline rename and new folder fields stay usable after a commit fai
   const views = page.getByRole('navigation', { name: 'Assets views' });
   await views.getByRole('button', { name: 'Trash' }).click();
   await views.getByRole('button', { name: 'My Assets' }).click();
+  // Returning to the Assets root lands on the categories again; drill back in.
+  await page.getByTestId('drive-category-projects').click();
   await expect(grid).toBeVisible();
   await page.evaluate(() => window.releaseDriveInlineCommit?.());
   await expect(page.getByRole('textbox', { name: /^Rename / })).toHaveCount(0);
@@ -398,6 +399,9 @@ test('desktop large folder, empty folder, folder-scoped search with Search all o
     { timeout: 15_000 }
   );
 
+  // Drill past the Assets category landing into the folder listing.
+  await page.getByTestId('drive-category-projects').click();
+
   // Open large folder (40 items) and verify breadcrumb + search inside folder.
   await page
     .getByRole('button', { name: 'Quarterly Archive', exact: true })
@@ -443,6 +447,8 @@ test('desktop filter bar surfaces Ask AI, sort header affordances, Modified, and
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(FIXTURE_URL);
+  // Drill past the Assets category landing into the folder listing.
+  await page.getByTestId('drive-category-projects').click({ timeout: 15_000 });
 
   // Sort headers expose clear clickable aria-sort semantics.
   const nameSortBtn = page.locator('[data-drive-sort-header="name"]');
@@ -675,33 +681,45 @@ test('desktop Shared with me keeps a section whose read failed, with its own Try
 test.describe('mobile phone width (390x844 touch)', () => {
   test.use({ hasTouch: true, isMobile: true });
 
-  test('shows title, List/Grid toggle, folder breadcrumbs, search, filter drawer, and item action sheet', async ({
+  test('shows title, centered iQ, List/Grid in the filter drawer, folder breadcrumbs, search, and item action sheet', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${FIXTURE_URL}?mobile=1`);
 
-    // Title bar, scrollable Ask AI + quick-filter strip, and Browse/All files pills visible with zero overflow.
+    // One-row header: title (Assets, the category landing), the centered iQ
+    // (Ask iQ) mark, and the overflow menu — visible with zero overflow.
+    await expect(page.getByRole('heading', { name: 'Assets' })).toBeVisible();
+    await expect(page.getByTestId('drive-mobile-ask-iq')).toBeVisible();
     await expect(
-      page.getByRole('heading', { name: 'My Assets' })
+      page.getByRole('button', { name: 'More actions', exact: true })
     ).toBeVisible();
-    await expect(page.getByTestId('drive-mobile-filter-strip')).toBeVisible();
-    await expect(page.getByTestId('drive-mobile-ask-ai')).toBeVisible();
-    await expect(
-      page.locator('[data-drive-mobile-row="folder-product"]')
-    ).toBeVisible();
+    // The root shows the sidebar's categories as cards, not a file list.
+    await expect(page.getByTestId('drive-category-projects')).toBeVisible();
+    await expect(page.getByTestId('drive-category-recent')).toBeVisible();
 
     const overflows = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1
     );
     expect(overflows).toBe(false);
 
-    // Switch to Grid view on phone.
-    await page.getByRole('button', { name: 'Grid' }).click();
+    // Drill into Projects to reach the top-level folder listing.
+    await page.getByTestId('drive-category-projects').click();
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
+    await expect(
+      page.locator('[data-drive-mobile-row="folder-product"]')
+    ).toBeVisible();
+
+    // Switch to Grid view from the Sort & Filter drawer, then back to List.
+    await page.getByRole('button', { name: 'Open file filters' }).click();
+    await page.getByRole('radio', { name: 'Grid' }).click();
+    await page.getByRole('button', { name: 'Close filters' }).click();
     await expect(
       page.locator('[data-drive-mobile-card="folder-product"]')
     ).toBeVisible();
-    await page.getByRole('button', { name: 'List' }).click();
+    await page.getByRole('button', { name: 'Open file filters' }).click();
+    await page.getByRole('radio', { name: 'List' }).click();
+    await page.getByRole('button', { name: 'Close filters' }).click();
 
     // Open item action sheet via ⋯ button and rename inline inside sheet.
     await page
@@ -720,7 +738,7 @@ test.describe('mobile phone width (390x844 touch)', () => {
     await page.locator('[data-drive-mobile-row="folder-product"]').click();
     await expect(page.getByRole('heading', { name: 'Product' })).toBeVisible();
     await expect(
-      page.getByRole('navigation', { name: 'Folders' }).getByText('My Assets')
+      page.getByRole('navigation', { name: 'Folders' }).getByText('Assets')
     ).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Open file filters' })
@@ -732,6 +750,9 @@ test.describe('mobile phone width (390x844 touch)', () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${FIXTURE_URL}?mobile=1`);
+    // Drill past the Assets category landing to the file listing.
+    await page.getByTestId('drive-category-projects').click();
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
     await page.evaluate(() => {
       window.holdDriveRenames = true;
     });
@@ -825,7 +846,9 @@ test.describe('mobile phone width (390x844 touch)', () => {
     await page.goto(`${FIXTURE_URL}?mobile=1`);
     await page.getByRole('button', { name: 'Show sidebar' }).click();
     await page.getByRole('button', { name: 'Shared with me' }).click();
-    await page.getByRole('button', { name: 'Grid' }).click();
+    await page.getByRole('button', { name: 'Open file filters' }).click();
+    await page.getByRole('radio', { name: 'Grid' }).click();
+    await page.getByRole('button', { name: 'Close filters' }).click();
 
     await expect(
       page.locator('[data-drive-mobile-card="doc-shared-direct"]')

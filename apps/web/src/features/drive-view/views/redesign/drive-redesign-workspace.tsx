@@ -9,6 +9,7 @@ import { SplitRouter } from '@app/lib/split-router';
 import { SplitPanel } from '@components/app/split-panel';
 import { createMemo, type JSX, Match, Suspense, Switch } from 'solid-js';
 import { DriveFileDropzone } from '../../components/drive-file-dropzone';
+import { DriveCategoryCards } from '../../components/redesign/drive-category-cards';
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import { driveLocationBreadcrumbs } from '../../core/breadcrumbs';
@@ -16,6 +17,8 @@ import { useDriveDetailNavigation } from '../../drive-detail-navigation';
 import { DriveCreateContextMenu } from '../../drive-redesign-create-menu';
 import { DriveBreadcrumbs } from '../drive-breadcrumbs';
 import { DriveLoading } from '../drive-workspace';
+import { useDriveCategoryCards } from '../shared/use-drive-category-cards';
+import { useDriveDisplayItems } from '../shared/use-drive-display-items';
 import { DriveRedesignGrid } from './drive-redesign-grid';
 import { DriveRedesignHeader } from './drive-redesign-header';
 import { DriveRedesignList } from './drive-redesign-list';
@@ -33,6 +36,8 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
   const { state, sidebar, actions } = useDriveView();
   const { preferences, inlineEdit, host } = useDriveRedesign();
   const navigation = useDriveDetailNavigation();
+  const display = useDriveDisplayItems();
+  const categoryCards = useDriveCategoryCards();
 
   const breadcrumbs = createMemo(() =>
     navigation.showsLocation()
@@ -118,6 +123,11 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                   </Match>
                                   <Match when={isStarred()}>
                                     <DriveRedesignStarred />
+                                  </Match>
+                                  <Match when={display.showRootCategories()}>
+                                    <DriveCategoryCards
+                                      cards={categoryCards()}
+                                    />
                                   </Match>
                                   <Match
                                     when={preferences.viewMode() === 'grid'}

@@ -9,6 +9,14 @@ export type DriveLocation =
   | { kind: 'tab'; tab: DriveTab }
   | { kind: 'folder'; id: string | null };
 
+/**
+ * What the Assets root (owned tab / `folder:null`) shows. `categories` is the
+ * landing that mirrors the sidebar's top-level entries as cards; `files` is the
+ * top-level folder listing you reach by opening the Projects card. Reset to
+ * `categories` on every navigation so opening Assets always lands on it.
+ */
+export type DriveRootView = 'categories' | 'files';
+
 export type DriveFolder = {
   id: string;
   name: string;
@@ -27,6 +35,7 @@ export type DriveState = {
   favoritesOpen: boolean;
   databasesOpen: boolean;
   rootOpen: boolean;
+  rootView: DriveRootView;
 };
 
 export const DRIVE_TABS = [

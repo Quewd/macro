@@ -126,21 +126,25 @@ export function createDriveViewState(
       favoritesOpen: false,
       databasesOpen: true,
       rootOpen: false,
+      rootView: 'categories',
     },
   });
-  // Favorites, Projects and every folder start closed on every visit: a
-  // restored entry keeps everything but what was open.
+  // Favorites, Projects and every folder start closed on every visit, and the
+  // Assets root starts on the category landing: a restored entry keeps
+  // everything but what was open.
   const restored = untrack(saved);
   if (
     restored.expandedFolderIds.length ||
     restored.favoritesOpen ||
-    restored.rootOpen
+    restored.rootOpen ||
+    restored.rootView !== 'categories'
   )
     setSaved((entry) => ({
       ...entry,
       expandedFolderIds: [],
       favoritesOpen: false,
       rootOpen: false,
+      rootView: 'categories',
     }));
   const value = (): DriveState => ({ ...saved(), ...route.selection() });
   const update = (next: DriveState, options: NavigationOptions = {}) => {

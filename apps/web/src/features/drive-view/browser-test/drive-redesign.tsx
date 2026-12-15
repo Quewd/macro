@@ -69,6 +69,7 @@ import {
   Switch,
 } from 'solid-js';
 import { render } from 'solid-js/web';
+import { DriveCategoryCards } from '../components/redesign/drive-category-cards';
 import { type DriveHostActions, DriveProvider } from '../context/drive-context';
 import {
   type DriveRedesignHostActions,
@@ -119,6 +120,7 @@ import {
 } from '../views/redesign/drive-redesign-sidebar';
 import { DriveRedesignStarred } from '../views/redesign/drive-redesign-starred';
 import { DriveRedesignTrash } from '../views/redesign/drive-redesign-trash';
+import { useDriveCategoryCards } from '../views/shared/use-drive-category-cards';
 import { folderToProjectEntity } from '../views/shared/use-drive-display-items';
 
 const params = new URLSearchParams(location.search);
@@ -458,6 +460,12 @@ function makeInitialDocs(): EntityData[] {
   return docs;
 }
 
+/** Renders the Assets category landing using the real hook (under providers). */
+function FixtureRootCategories() {
+  const cards = useDriveCategoryCards();
+  return <DriveCategoryCards cards={cards()} />;
+}
+
 function DriveRedesignFixture() {
   useHotKeyRoot();
   const [attachSplit, scopeId] = useHotkeyDOMScope('drive-fixture-split');
@@ -612,6 +620,7 @@ function DriveRedesignFixture() {
     rootOpen: !new URLSearchParams(location.search).has('closed'),
     favoritesOpen: !new URLSearchParams(location.search).has('closed'),
     databasesOpen: true,
+    rootView: 'categories',
     expandedFolderIds: [],
   });
 
@@ -1214,6 +1223,16 @@ function DriveRedesignFixture() {
     const loc = state.value().location;
     return loc.kind === 'tab' && loc.tab === 'starred';
   };
+  const showRootCategories = () => {
+    const current = state.value();
+    const loc = current.location;
+    return (
+      loc.kind === 'tab' &&
+      loc.tab === 'owned' &&
+      !state.projectId() &&
+      current.rootView === 'categories'
+    );
+  };
   const startInlineFolder = () => {
     inlineEdit.startCreateFolder({
       parentId: state.projectId() ?? null,
@@ -1546,6 +1565,11 @@ function DriveRedesignFixture() {
                                                           when={isStarred()}
                                                         >
                                                           <DriveRedesignStarred />
+                                                        </Match>
+                                                        <Match
+                                                          when={showRootCategories()}
+                                                        >
+                                                          <FixtureRootCategories />
                                                         </Match>
                                                         <Match
                                                           when={

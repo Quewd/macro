@@ -24,18 +24,19 @@ import {
   EntityRowIcon,
   formatRelativeTimestamp,
 } from '@entity';
+import ShareIcon from '@icon/share.svg';
 import StarFillIcon from '@icon/system/fill/star-fill.svg';
+import ArrowClockwiseIcon from '@icon/system/regular/arrow-clockwise.svg';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import ArrowUpIcon from '@icon/system/regular/arrow-up.svg';
+import CaretDownIcon from '@icon/system/regular/caret-down.svg';
+import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import DotsIcon from '@icon/system/regular/dots-three.svg';
 import FilePlusIcon from '@icon/system/regular/file-plus.svg';
 import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
-import ListIcon from '@icon/system/regular/list.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import CloseIcon from '@icon/system/regular/x.svg';
 import {
@@ -44,6 +45,7 @@ import {
 } from '@queries/auth/account-scope';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import { Key } from '@solid-primitives/keyed';
+import { debounce } from '@solid-primitives/scheduled';
 import { Button, cn, confirmDialog, Tabs } from '@ui';
 import {
   type Accessor,
@@ -53,10 +55,12 @@ import {
   type JSX,
   Match,
   mapArray,
+  onCleanup,
   Show,
   Suspense,
   Switch,
 } from 'solid-js';
+import { DriveCategoryCards } from '../../components/redesign/drive-category-cards';
 import {
   DriveContentSkeleton,
   DriveRedesignEmptyState,
@@ -86,17 +90,19 @@ import {
   filterTrashItems,
   summarizeTrashHierarchy,
 } from '../../core/drive-trash';
-import type { DriveRootBrowseMode } from '../../core/drive-view-mode';
 import { folderAncestors } from '../../core/folder-tree';
+import type { DriveLocation, DriveRootView } from '../../core/types';
 import { useOptionalDriveDetailNavigation } from '../../drive-detail-navigation';
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
 import { driveTabTitle } from '../shared/drive-tab-title';
+import { useDriveCategoryCards } from '../shared/use-drive-category-cards';
 import {
   type DriveDisplayRow,
+  folderToProjectEntity,
   useDriveDisplayItems,
 } from '../shared/use-drive-display-items';
+import { DriveMobileAskIq } from './drive-redesign-mobile-ask-iq';
 import { DriveRedesignMobileFilterDrawer } from './drive-redesign-mobile-filter-drawer';
-import { DriveMobileFilterStrip } from './drive-redesign-mobile-filter-strip';
 import { DriveRedesignMobileItemSheet } from './drive-redesign-mobile-item-sheet';
 import { DriveRedesignMobileSidebar } from './drive-redesign-mobile-sidebar';
 
@@ -687,22 +693,46 @@ function MobileLoading() {
 type MobileSheet =
   | { kind: 'none' }
   | { kind: 'item'; entity: EntityData }
-  | { kind: 'create' };
+  | { kind: 'create' }
+  | { kind: 'title' }
+  | { kind: 'overflow' };
 
 const NO_SHEET: MobileSheet = { kind: 'none' };
+
+/**
+ * The mobile header title: the folder name when inside one, else the Assets
+ * root label — "Assets" at the category landing, the Projects folder name once
+ * you drill into the top-level folder listing — else the active tab's title.
+ */
+function assetsMobileTitle(args: {
+  folderName: string | undefined;
+  isRoot: boolean;
+  rootView: DriveRootView;
+  loc: DriveLocation;
+}): string {
+  if (args.folderName) return args.folderName;
+  if (args.isRoot) {
+    return args.rootView === 'files'
+      ? t('drive.sidebarProjects')
+      : t('drive.assetsRoot');
+  }
+  if (args.loc.kind === 'folder') return t('drive.assetsRoot');
+  return driveTabTitle(args.loc.tab);
+}
 
 /**
  * Dedicated touch/mobile redesigned Drive workspace (FE-70).
  * Pairs a floating header with location title, expandable folder-scoped
  * search, List/Grid toggle, universal Sort & Filter drawer, scrollable
- * touch breadcrumbs, Browse/All files pills, 44px+ rows/cards, bottom item
- * action sheets with inline rename, Trash & Starred views, and a quick-create
- * sheet.
+ * touch breadcrumbs, a sidebar-category landing at the Assets root, 44px+
+ * rows/cards, bottom item action sheets with inline rename, Trash & Starred
+ * views, and a quick-create sheet.
  */
 export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
   const { state, source, sidebar, actions } = useDriveView();
   const { preferences, inlineEdit, host } = useDriveRedesign();
   const display = useDriveDisplayItems();
+  const categoryCards = useDriveCategoryCards();
   const navigation = useOptionalDriveDetailNavigation();
 
   const [searchOpen, setSearchOpen] = createSignal(false);
@@ -715,6 +745,33 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     setSheet({ kind: 'item', entity });
   const setCreateSheetOpen = (open: boolean) =>
     setSheet(open ? { kind: 'create' } : NO_SHEET);
+
+  // Folder forward history: Back pushes the folder we leave; Forward re-enters
+  // it. Any fresh navigation (opening a folder, a breadcrumb or title jump)
+  // clears it, like a browser's forward stack.
+  const [forwardStack, setForwardStack] = createSignal<string[]>([]);
+  const canForward = () => forwardStack().length > 0;
+
+  // The floating New button "wishes away" while scrolling down and returns on
+  // scroll-up or once scrolling stops (reduced motion is respected in CSS).
+  const [newButtonVisible, setNewButtonVisible] = createSignal(true);
+  let lastScrollTop = 0;
+  const revealNewButton = debounce(() => setNewButtonVisible(true), 450);
+  onCleanup(() => revealNewButton.clear());
+  const handleContentScroll = (
+    event: Event & { currentTarget: HTMLElement }
+  ) => {
+    const top = event.currentTarget.scrollTop;
+    const delta = top - lastScrollTop;
+    lastScrollTop = top;
+    if (top <= 8) {
+      setNewButtonVisible(true);
+      return;
+    }
+    if (delta > 6) setNewButtonVisible(false);
+    else if (delta < -6) setNewButtonVisible(true);
+    revealNewButton();
+  };
   const [collapsedGroups, setCollapsedGroups] = createSignal<string[]>([]);
   const isGroupExpanded = (key: string) => !collapsedGroups().includes(key);
   const toggleGroup = (key: string) =>
@@ -756,12 +813,56 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     return chain.length > 1 ? chain[chain.length - 2] : undefined;
   });
 
-  const currentTitle = () => {
-    const folder = activeFolder();
-    if (folder) return folder.name;
-    const loc = location();
-    if (loc.kind === 'folder') return t('drive.myDrive');
-    return driveTabTitle(loc.tab);
+  const currentTitle = () =>
+    assetsMobileTitle({
+      folderName: activeFolder()?.name,
+      isRoot: display.isMyDriveRoot(),
+      rootView: state.value().rootView,
+      loc: location(),
+    });
+
+  // The title dropdown and breadcrumb are one system: the title is where you
+  // are, its dropdown lists the folders above it (Assets root first), so you
+  // can jump up without the path reading two different ways.
+  const hasLocationMenu = () => Boolean(activeFolderId());
+
+  const goToRoot = () => {
+    setForwardStack([]);
+    state.selectTab('owned');
+  };
+  const jumpToFolder = (folderId: string) => {
+    setForwardStack([]);
+    state.selectFolder(folderId);
+  };
+  const atRootFiles = () =>
+    display.isMyDriveRoot() && state.value().rootView === 'files';
+  const canGoBack = () => Boolean(activeFolderId()) || atRootFiles();
+  const goBack = () => {
+    // From the Projects folder listing, Back returns to the category landing.
+    if (atRootFiles()) {
+      state.setRootView('categories');
+      return;
+    }
+    const current = activeFolderId();
+    if (!current) return;
+    setForwardStack((stack) => [...stack, current]);
+    const parent = parentFolder();
+    if (parent) state.selectFolder(parent.id);
+    else state.selectTab('owned');
+  };
+  const goForward = () => {
+    const target = forwardStack().at(-1);
+    if (!target) return;
+    if (sidebar.folders().some((folder) => folder.id === target)) {
+      setForwardStack((stack) => stack.slice(0, -1));
+      state.selectFolder(target);
+    } else {
+      setForwardStack([]);
+    }
+  };
+  const openEntityResetForward = (entity: EntityData, event: MouseEvent) => {
+    if (entity.type === 'project') setForwardStack([]);
+    actions.openEntity(entity, event);
   };
 
   const isGridMode = () => preferences.viewMode() === 'grid';
@@ -832,35 +933,71 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                     <Show
                       when={searchOpen() || display.isSearching()}
                       fallback={
-                        <div class="flex min-h-11 min-w-0 items-center gap-2">
+                        <div class="flex min-h-11 min-w-0 items-center gap-1">
+                          {/* LEFT: side panel, big Back / Forward, title */}
                           <ViewSidebar.Toggle
                             action="expand"
                             presentation="pill"
                           />
+                          <Button
+                            variant="ghost"
+                            size="icon-md"
+                            finish="island"
+                            class="shrink-0"
+                            aria-label={t('drive.goToParentFolder')}
+                            disabled={!canGoBack()}
+                            onClick={goBack}
+                          >
+                            <CaretLeftIcon
+                              class="size-6 shrink-0"
+                              aria-hidden="true"
+                            />
+                          </Button>
+                          <Show when={canForward()}>
+                            <Button
+                              variant="ghost"
+                              size="icon-md"
+                              finish="island"
+                              class="shrink-0"
+                              aria-label={t('drive.goForwardFolder')}
+                              onClick={goForward}
+                            >
+                              <CaretRightIcon
+                                class="size-6 shrink-0"
+                                aria-hidden="true"
+                              />
+                            </Button>
+                          </Show>
+                          <Show
+                            when={hasLocationMenu()}
+                            fallback={
+                              <h1 class="max-w-36 min-w-0 shrink truncate px-1 text-sm font-semibold text-ink">
+                                {currentTitle()}
+                              </h1>
+                            }
+                          >
+                            <button
+                              type="button"
+                              aria-label={t('drive.folderLocationMenu')}
+                              class="island flex h-9 max-w-36 min-w-0 shrink items-center gap-1 rounded-control bg-chrome px-2.5"
+                              onClick={() => setSheet({ kind: 'title' })}
+                            >
+                              <h1 class="min-w-0 truncate text-sm font-semibold text-ink">
+                                {currentTitle()}
+                              </h1>
+                              <CaretDownIcon
+                                class="size-3.5 shrink-0 text-ink-muted"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </Show>
 
-                          <div class="island flex h-10 min-w-0 flex-1 items-center gap-1.5 rounded-control bg-chrome px-3.5">
-                            <Show when={activeFolderId()}>
-                              <button
-                                type="button"
-                                aria-label={t('drive.goToParentFolder')}
-                                class="inline-flex size-7 -ml-1.5 shrink-0 items-center justify-center rounded-full text-ink-muted"
-                                onClick={() => {
-                                  const parent = parentFolder();
-                                  if (parent) state.selectFolder(parent.id);
-                                  else state.selectTab('owned');
-                                }}
-                              >
-                                <ArrowUpIcon
-                                  class="size-4"
-                                  aria-hidden="true"
-                                />
-                              </button>
-                            </Show>
-                            <h1 class="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
-                              {currentTitle()}
-                            </h1>
-                          </div>
+                          {/* CENTER: the iQ mark (Ask iQ entry point) */}
+                          <div class="flex-1" />
+                          <DriveMobileAskIq />
+                          <div class="flex-1" />
 
+                          {/* RIGHT: search, overflow, filter (far right) */}
                           <Button
                             variant="ghost"
                             size="icon-md"
@@ -880,36 +1017,16 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                             <SearchIcon class="size-5" aria-hidden="true" />
                           </Button>
 
-                          <Show when={!isTrash()}>
-                            <Button
-                              variant="ghost"
-                              size="icon-md"
-                              aria-label={
-                                isGridMode()
-                                  ? t('drive.viewList')
-                                  : t('drive.viewGrid')
-                              }
-                              finish="island"
-                              class="shrink-0"
-                              onClick={() =>
-                                preferences.setViewMode(
-                                  isGridMode() ? 'list' : 'grid'
-                                )
-                              }
-                            >
-                              <Show
-                                when={isGridMode()}
-                                fallback={
-                                  <SquaresFourIcon
-                                    class="size-5"
-                                    aria-hidden="true"
-                                  />
-                                }
-                              >
-                                <ListIcon class="size-5" aria-hidden="true" />
-                              </Show>
-                            </Button>
-                          </Show>
+                          <Button
+                            variant="ghost"
+                            size="icon-md"
+                            finish="island"
+                            class="shrink-0"
+                            aria-label={t('drive.moreActions')}
+                            onClick={() => setSheet({ kind: 'overflow' })}
+                          >
+                            <DotsIcon class="size-5" aria-hidden="true" />
+                          </Button>
 
                           <Show when={!isTrash() && !isStarred()}>
                             <DriveRedesignMobileFilterDrawer />
@@ -963,9 +1080,9 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                         <button
                           type="button"
                           class="island inline-flex h-8 shrink-0 items-center rounded-full bg-chrome/90 px-2.5 font-medium text-ink-muted"
-                          onClick={() => state.selectTab('owned')}
+                          onClick={goToRoot}
                         >
-                          {t('drive.myDrive')}
+                          {t('drive.assetsRoot')}
                         </button>
                         <For each={ancestors()}>
                           {(folder, index) => {
@@ -986,7 +1103,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                       ? 'font-semibold text-ink'
                                       : 'font-medium text-ink-muted'
                                   )}
-                                  onClick={() => state.selectFolder(folder.id)}
+                                  onClick={() => jumpToFolder(folder.id)}
                                 >
                                   <span class="truncate">{folder.name}</span>
                                 </button>
@@ -995,11 +1112,6 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                           }}
                         </For>
                       </nav>
-                    </Show>
-
-                    {/* Compact horizontally-scrollable Ask AI + filter pills */}
-                    <Show when={!isTrash() && !isStarred()}>
-                      <DriveMobileFilterStrip />
                     </Show>
 
                     {/* Shared with me provenance touch switcher (All / Direct / Team & Channels) */}
@@ -1029,59 +1141,9 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                       </div>
                     </Show>
 
-                    {/* My Drive Browse / All files segmented pill + New button (also inside folders) */}
-                    <Show
-                      when={
-                        (!isTrash() &&
-                          !isStarred() &&
-                          Boolean(activeFolderId())) ||
-                        (display.isMyDriveRoot() &&
-                          !display.isSearching() &&
-                          !display.hasFilters())
-                      }
-                    >
-                      <div class="flex items-center gap-2">
-                        <Show
-                          when={
-                            display.isMyDriveRoot() &&
-                            !display.isSearching() &&
-                            !display.hasFilters()
-                          }
-                        >
-                          <Tabs
-                            touch="pill"
-                            size="sm"
-                            aria-label={t('drive.rootModeLabel')}
-                            value={preferences.rootMode()}
-                            onChange={(value) =>
-                              preferences.setRootMode(
-                                value as DriveRootBrowseMode
-                              )
-                            }
-                            options={[
-                              {
-                                value: 'browse',
-                                label: t('drive.browseMode'),
-                              },
-                              {
-                                value: 'all',
-                                label: t('drive.allFilesMode'),
-                              },
-                            ]}
-                          />
-                        </Show>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          finish="island"
-                          class="ml-auto"
-                          onClick={() => setCreateSheetOpen(true)}
-                        >
-                          <PlusIcon class="size-4" aria-hidden="true" />
-                          <span>{t('drive.createSheetLabel')}</span>
-                        </Button>
-                      </div>
-                    </Show>
+                    {/* The My Drive Browse / All files pill is gone: the Assets
+                        root is the category landing (see the categories Match
+                        below), and you drill into a category to see files. */}
 
                     {/* Folder-scoped search escape hatch */}
                     <Show
@@ -1125,6 +1187,14 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                       </Match>
                       <Match when={isStarred()}>
                         <MobileStarredView />
+                      </Match>
+                      <Match when={display.showRootCategories()}>
+                        <div
+                          class="min-h-0 flex-1 overflow-y-auto overscroll-none pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]"
+                          onScroll={handleContentScroll}
+                        >
+                          <DriveCategoryCards cards={categoryCards()} />
+                        </div>
                       </Match>
                       <Match
                         when={
@@ -1193,7 +1263,10 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                         </div>
                       </Match>
                       <Match when={isGridMode()}>
-                        <div class="min-h-0 flex-1 overflow-y-auto overscroll-none px-3 pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]">
+                        <div
+                          class="min-h-0 flex-1 overflow-y-auto overscroll-none px-3 pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]"
+                          onScroll={handleContentScroll}
+                        >
                           <Show when={isCreatingInlineHere()}>
                             <div class="mb-3 flex min-h-12 items-center gap-2 rounded-xl border border-accent bg-accent/5 px-3">
                               <FolderPlusIcon
@@ -1232,9 +1305,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                   {(row) => (
                                     <MobileDriveGridCard
                                       row={row()}
-                                      onActivate={(entity, event) =>
-                                        actions.openEntity(entity, event)
-                                      }
+                                      onActivate={openEntityResetForward}
                                       onOpenSheet={openItemSheet}
                                     />
                                   )}
@@ -1255,9 +1326,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                   {(row) => (
                                     <MobileDriveGridCard
                                       row={row()}
-                                      onActivate={(entity, event) =>
-                                        actions.openEntity(entity, event)
-                                      }
+                                      onActivate={openEntityResetForward}
                                       onOpenSheet={openItemSheet}
                                     />
                                   )}
@@ -1312,7 +1381,10 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                         </div>
                       </Match>
                       <Match when={true}>
-                        <div class="min-h-0 flex-1 overflow-y-auto overscroll-none pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]">
+                        <div
+                          class="min-h-0 flex-1 overflow-y-auto overscroll-none pt-(--mobile-content-inset-top) pb-[calc(var(--safe-bottom,0px)+5rem)]"
+                          onScroll={handleContentScroll}
+                        >
                           <Show when={isCreatingInlineHere()}>
                             <div class="flex min-h-13 items-center gap-2 bg-accent/5 px-4">
                               <FolderPlusIcon
@@ -1347,9 +1419,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                 {(row) => (
                                   <MobileDriveListRow
                                     row={row()}
-                                    onActivate={(entity, event) =>
-                                      actions.openEntity(entity, event)
-                                    }
+                                    onActivate={openEntityResetForward}
                                     onOpenSheet={openItemSheet}
                                   />
                                 )}
@@ -1388,9 +1458,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                         {(row) => (
                                           <MobileDriveListRow
                                             row={row()}
-                                            onActivate={(entity, event) =>
-                                              actions.openEntity(entity, event)
-                                            }
+                                            onActivate={openEntityResetForward}
                                             onOpenSheet={openItemSheet}
                                           />
                                         )}
@@ -1439,11 +1507,8 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                                           {(row) => (
                                             <MobileDriveListRow
                                               row={row()}
-                                              onActivate={(entity, event) =>
-                                                actions.openEntity(
-                                                  entity,
-                                                  event
-                                                )
+                                              onActivate={
+                                                openEntityResetForward
                                               }
                                               onOpenSheet={openItemSheet}
                                             />
@@ -1501,10 +1566,151 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                   </Suspense>
                 </ViewShell.Content>
 
+                {/* Floating New button: blue, same material as the iQ chat
+                    send button; wishes away while scrolling down. */}
+                <Show
+                  when={
+                    !isTrash() &&
+                    !isStarred() &&
+                    !soundsOpen() &&
+                    !emptySideView()
+                  }
+                >
+                  <div
+                    class={cn(
+                      'absolute right-4 bottom-[calc(var(--safe-bottom,0px)+1rem)] z-split-panel-chrome transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none',
+                      newButtonVisible()
+                        ? 'translate-y-0 scale-100 opacity-100'
+                        : 'pointer-events-none translate-y-3 scale-90 opacity-0'
+                    )}
+                  >
+                    <Button
+                      variant="primary"
+                      finish="brand"
+                      size="lg"
+                      class="rounded-full shadow-lg"
+                      onClick={() => setCreateSheetOpen(true)}
+                    >
+                      <PlusIcon class="size-5 shrink-0" aria-hidden="true" />
+                      <span>{t('drive.createSheetLabel')}</span>
+                    </Button>
+                  </div>
+                </Show>
+
                 <DriveRedesignMobileItemSheet
                   entity={sheetEntity()}
                   onClose={() => setSheet(NO_SHEET)}
                 />
+
+                {/* Title dropdown: the folders above the current one, newest
+                    (Assets root) first, so you can jump up. */}
+                <MobileDrawer
+                  side="bottom"
+                  open={sheet().kind === 'title'}
+                  onOpenChange={(open) => {
+                    if (!open) setSheet(NO_SHEET);
+                  }}
+                >
+                  <MobileDrawer.Portal>
+                    <MobileDrawer.Overlay />
+                    <MobileDrawer.Content
+                      aria-label={t('drive.folderLocationMenu')}
+                    >
+                      <MobileDrawer.Handle />
+                      <MobileDrawer.ScrollBody class="gap-2 px-1">
+                        <MobileDrawer.Label>
+                          {currentTitle()}
+                        </MobileDrawer.Label>
+                        <MobileDrawer.Section>
+                          <MobileDrawer.Item
+                            onClick={() => {
+                              setSheet(NO_SHEET);
+                              goToRoot();
+                            }}
+                          >
+                            <span class="flex size-5 shrink-0 items-center justify-center">
+                              <EntityIcon targetType="project" size="fill" />
+                            </span>
+                            <span>{t('drive.assetsRoot')}</span>
+                          </MobileDrawer.Item>
+                          <For each={ancestors().slice(0, -1)}>
+                            {(folder) => (
+                              <MobileDrawer.Item
+                                onClick={() => {
+                                  setSheet(NO_SHEET);
+                                  jumpToFolder(folder.id);
+                                }}
+                              >
+                                <FolderPlusIcon
+                                  class="size-5 shrink-0 text-ink-muted"
+                                  aria-hidden="true"
+                                />
+                                <span class="truncate">{folder.name}</span>
+                              </MobileDrawer.Item>
+                            )}
+                          </For>
+                        </MobileDrawer.Section>
+                      </MobileDrawer.ScrollBody>
+                    </MobileDrawer.Content>
+                  </MobileDrawer.Portal>
+                </MobileDrawer>
+
+                {/* Overflow (⋯) menu: page-level actions that don't live in the
+                    filter drawer or the floating New button. */}
+                <MobileDrawer
+                  side="bottom"
+                  open={sheet().kind === 'overflow'}
+                  onOpenChange={(open) => {
+                    if (!open) setSheet(NO_SHEET);
+                  }}
+                >
+                  <MobileDrawer.Portal>
+                    <MobileDrawer.Overlay />
+                    <MobileDrawer.Content aria-label={t('drive.overflowTitle')}>
+                      <MobileDrawer.Handle />
+                      <MobileDrawer.ScrollBody class="gap-2 px-1">
+                        <MobileDrawer.Label>
+                          {t('drive.overflowTitle')}
+                        </MobileDrawer.Label>
+                        <MobileDrawer.Section>
+                          <Show when={activeFolder()}>
+                            {(folder) => (
+                              <MobileDrawer.Item
+                                onClick={() => {
+                                  setSheet(NO_SHEET);
+                                  host.shareEntities([
+                                    folderToProjectEntity(folder()),
+                                  ]);
+                                }}
+                              >
+                                <ShareIcon
+                                  class="size-5 shrink-0 text-ink-muted"
+                                  aria-hidden="true"
+                                />
+                                <span>{t('drive.shareFolder')}</span>
+                              </MobileDrawer.Item>
+                            )}
+                          </Show>
+                          <MobileDrawer.Item
+                            onClick={() => {
+                              setSheet(NO_SHEET);
+                              fireAndForget(
+                                source.refresh(),
+                                'drive-mobile-overflow-refresh'
+                              );
+                            }}
+                          >
+                            <ArrowClockwiseIcon
+                              class="size-5 shrink-0 text-ink-muted"
+                              aria-hidden="true"
+                            />
+                            <span>{t('drive.refresh')}</span>
+                          </MobileDrawer.Item>
+                        </MobileDrawer.Section>
+                      </MobileDrawer.ScrollBody>
+                    </MobileDrawer.Content>
+                  </MobileDrawer.Portal>
+                </MobileDrawer>
 
                 {/* Quick Create bottom sheet */}
                 <MobileDrawer

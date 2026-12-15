@@ -20,7 +20,7 @@ import SortAscIcon from '@icon/system/regular/sort-ascending.svg';
 import SortDescIcon from '@icon/system/regular/sort-descending.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import { Button, ButtonGroup, cn, Dropdown, Tabs } from '@ui';
+import { Button, ButtonGroup, cn, Dropdown } from '@ui';
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import {
   type RedesignBreadcrumbSegment,
@@ -28,7 +28,6 @@ import {
 } from '../../components/redesign/redesign-breadcrumbs';
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
-import type { DriveRootBrowseMode } from '../../core/drive-view-mode';
 import { folderAncestors } from '../../core/folder-tree';
 import { DRIVE_SORT_OPTIONS, type DriveSort } from '../../core/types';
 import { DriveRedesignCreateMenu } from '../../drive-redesign-create-menu';
@@ -40,7 +39,7 @@ import {
 import { DriveActiveFilters, DriveTitleControls } from './drive-filter-bar';
 
 /** What the header gives up, in order, when its actions would overflow it. */
-const HEADER_COLLAPSE_ORDER = ['viewOptions', 'rootTabs'] as const;
+const HEADER_COLLAPSE_ORDER = ['viewOptions'] as const;
 
 export function DriveRedesignHeader(props: {
   onStartInlineFolder: () => void;
@@ -169,8 +168,6 @@ export function DriveRedesignHeader(props: {
   const showFilters = () => !isTrash() && !isStarred();
   const showViewModeControls = () => !isTrash();
   const showSortMenu = () => !isTrash() && !isRecent() && !isStarred();
-  const showRootTabs = () =>
-    display.isMyDriveRoot() && !display.isSearching() && !display.hasFilters();
 
   const currentSortDirectionIcon = () =>
     preferences.sortDirection() === 'asc' ? (
@@ -189,27 +186,9 @@ export function DriveRedesignHeader(props: {
             <Show
               when={activeFolder()}
               fallback={
-                <>
-                  <span class="truncate text-sm font-semibold tracking-[-0.02em] text-ink">
-                    {viewTitle()}
-                  </span>
-                  <Show when={showRootTabs()}>
-                    <div
-                      class={cn('contents', collapsed('rootTabs') && 'hidden')}
-                    >
-                      <Tabs<DriveRootBrowseMode>
-                        aria-label={t('drive.rootModeLabel')}
-                        size="md"
-                        value={preferences.rootMode()}
-                        onChange={preferences.setRootMode}
-                        options={[
-                          { value: 'browse', label: t('drive.browseMode') },
-                          { value: 'all', label: t('drive.allFilesMode') },
-                        ]}
-                      />
-                    </div>
-                  </Show>
-                </>
+                <span class="truncate text-sm font-semibold tracking-[-0.02em] text-ink">
+                  {viewTitle()}
+                </span>
               }
             >
               {(folder) => {

@@ -26,6 +26,7 @@ it('Favorites, Projects and folders start closed: a restored entry never reopens
     favoritesOpen: true,
     databasesOpen: true,
     rootOpen: true,
+    rootView: 'files',
   };
   const [selection] = createSignal({ location });
   const route = {
@@ -39,6 +40,7 @@ it('Favorites, Projects and folders start closed: a restored entry never reopens
       expandedFolderIds: [],
       favoritesOpen: false,
       rootOpen: false,
+      rootView: 'categories',
     });
     dispose();
   });
