@@ -48,6 +48,7 @@ pub enum Reason {
     NotYetValid,
     Expired,
     HeaderMissing,
+    UnsignedHeader,
     Mismatch,
 }
 
@@ -64,6 +65,7 @@ impl Reason {
             Self::NotYetValid => "not-yet-valid",
             Self::Expired => "expired",
             Self::HeaderMissing => "signed-header-missing",
+            Self::UnsignedHeader => "unsigned-amz-header",
             Self::Mismatch => "signature-mismatch",
         }
     }
@@ -166,6 +168,16 @@ fn verify(
     if method.is_empty() || method == "DELETE" {
         return Err(Reason::Method);
     }
+    // LocalStack acts on any x-amz-* header, signed or not (x-amz-copy-source turns a PUT into a copy of another
+    // object). Only the ones a v4 link signed are let through; verify_v4 checks that list.
+    let signed_amz = signed_amz_headers(query);
+    if headers
+        .keys()
+        .map(|k| k.as_str().to_ascii_lowercase())
+        .any(|k| k.starts_with("x-amz-") && !signed_amz.contains(&k))
+    {
+        return Err(Reason::UnsignedHeader);
+    }
     let pairs: Vec<(&str, &str)> = query
         .split('&')
         .filter(|p| !p.is_empty())
@@ -183,6 +195,22 @@ fn verify(
     } else {
         Err(Reason::NoSignature)
     }
+}
+
+/// The `x-amz-*` names the link's `X-Amz-SignedHeaders` lists (signed values are checked later).
+fn signed_amz_headers(query: &str) -> Vec<String> {
+    query
+        .split('&')
+        .filter_map(|p| p.split_once('='))
+        .find(|(k, _)| k.eq_ignore_ascii_case("X-Amz-SignedHeaders"))
+        .and_then(|(_, v)| decode(v))
+        .map(|v| {
+            v.split(';')
+                .map(str::to_owned)
+                .filter(|n| n.starts_with("x-amz-"))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// The path LocalStack sees, which is what the services signed.

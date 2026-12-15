@@ -171,6 +171,21 @@ async fn a_genuine_put_link_needs_the_headers_it_was_signed_with() {
 }
 
 #[tokio::test]
+async fn an_unsigned_amz_header_is_refused_even_on_a_genuine_link() {
+    // x-amz-copy-source would make LocalStack copy another object into the signed key.
+    let c = client("test", SECRET);
+    let link = put_link(&c, "doc-storage", "k/1").await;
+    let mut h = put_headers();
+    h.insert("x-amz-copy-source", HeaderValue::from_static("/doc-storage/other/key"));
+    assert_eq!(run("PUT", &link, &h, T0 + 5), deny(Reason::UnsignedHeader));
+    let get = get_link(&c, "doc-storage", "k/1", 300).await;
+    let mut g = HeaderMap::new();
+    g.insert("x-amz-acl", HeaderValue::from_static("public-read"));
+    assert_eq!(run("GET", &get, &g, T0 + 5), deny(Reason::UnsignedHeader));
+    assert_eq!(run("GET", &cdn("/local-storage/attachments/k", 600, "local-cloudfront-signer"), &g, T0 + 5), deny(Reason::UnsignedHeader));
+}
+
+#[tokio::test]
 async fn static_file_writes_map_to_the_static_bucket() {
     let c = client("test", SECRET);
     let link = put_link(&c, "static-file-storage", "file/1").await;
