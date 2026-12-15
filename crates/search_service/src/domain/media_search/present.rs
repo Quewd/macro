@@ -12,7 +12,8 @@ use models_search::{
 };
 use quewd_db_client::document::get_document_history::DocumentHistoryInfo;
 
-use super::MediaDocumentMatch;
+use super::{MediaDocumentMatch, MediaSegmentMatch};
+use opensearch_client::media::MediaKind;
 
 /// One document result per match, from what the database knows of the
 /// document. A match whose document is gone, trashed, or has no UUID id is
@@ -23,6 +24,7 @@ pub fn media_document_items(
 ) -> Vec<DocumentSearchResponseItemWithMetadata> {
     matches
         .into_iter()
+        .filter(|found| found.kind == MediaKind::Document)
         .filter_map(|found| {
             let info = documents
                 .get(&found.document_id)
@@ -99,4 +101,65 @@ pub fn is_plain_words(query: &str) -> bool {
         && !q.contains(':')
         && !q.contains('"')
         && !q.split_whitespace().any(|w| w.starts_with('-'))
+}
+
+/// An imported quewd.com file whose media matches. Not a V2 document: the app
+/// opens it through its legacy file id (`/quewd/file-url?fileId=`).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct QuewdFileMediaItem {
+    /// The legacy quewd.com file id.
+    pub file_id: String,
+    /// File name.
+    pub name: String,
+    /// MIME type, when known.
+    pub mime: Option<String>,
+    /// Best similarity among the matching moments.
+    pub score: f32,
+    /// Matching moments, best first.
+    pub segments: Vec<QuewdFileSegment>,
+}
+
+/// Where in a file the match is.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct QuewdFileSegment {
+    /// Start in milliseconds; 0 for an image.
+    pub start_ms: u64,
+    /// End in milliseconds; 0 for an image.
+    pub end_ms: u64,
+    /// Cosine similarity to the query.
+    pub similarity: f32,
+}
+
+impl From<&MediaSegmentMatch> for QuewdFileSegment {
+    fn from(s: &MediaSegmentMatch) -> Self {
+        Self {
+            start_ms: s.start_ms,
+            end_ms: s.end_ms,
+            similarity: s.similarity,
+        }
+    }
+}
+
+/// The imported-file matches, named from what the link rows say. A match
+/// whose link is gone (`files` has no row) is left out.
+pub fn quewd_file_items(
+    matches: &[MediaDocumentMatch],
+    files: &HashMap<String, crate::outbound::media_search::QuewdFileInfo>,
+) -> Vec<QuewdFileMediaItem> {
+    matches
+        .iter()
+        .filter(|m| m.kind == MediaKind::QuewdFile)
+        .filter_map(|m| {
+            let info = files.get(&m.document_id)?;
+            Some(QuewdFileMediaItem {
+                file_id: m.document_id.clone(),
+                name: info.name.clone(),
+                mime: info.mime.clone(),
+                score: m.similarity,
+                segments: m.segments.iter().map(Into::into).collect(),
+            })
+        })
+        .collect()
 }

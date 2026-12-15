@@ -7,8 +7,9 @@
 use std::collections::{HashMap, HashSet};
 
 use async_trait::async_trait;
-use opensearch_client::media::{MediaAccess, MediaKnnQuery, MediaSegmentHit};
+use opensearch_client::media::{MediaAccess, MediaKind, MediaKnnQuery, MediaSegmentHit};
 
+pub mod guard;
 pub mod present;
 
 /// Longest query text sent to the encoder, in characters.
@@ -38,6 +39,17 @@ pub struct MediaSearchConfig {
     pub min_similarity: f32,
 }
 
+/// Cosine below which a CLIP ViT-B/32 text-to-frame match is dropped.
+///
+/// Chosen from search-index's real sample run on Eric's files (7 queries, top 3
+/// matches each, `08_DOCS/proof/gap-search-index/query-results.json`): the 21
+/// best matches scored 0.2019 to 0.2824, and every query's best match scored
+/// 0.2273 or more. 0.20 keeps all of them and cuts the long tail below. Only
+/// the best matches were sampled, so the noise floor is not measured: tune
+/// `MEDIA_MIN_SIMILARITY` once the full index exists. A different model needs
+/// a different value.
+pub const DEFAULT_MIN_SIMILARITY: f32 = 0.20;
+
 impl MediaSearchConfig {
     /// Reads the configuration from `MEDIA_SEARCH_INDEX`, `MEDIA_MODEL_ID`,
     /// `MEDIA_EMBEDDING_DIM` and, optionally, `MEDIA_MIN_SIMILARITY`. Media
@@ -53,7 +65,7 @@ impl MediaSearchConfig {
         }
         let min_similarity = non_empty_env("MEDIA_MIN_SIMILARITY")
             .and_then(|v| v.parse::<f32>().ok())
-            .unwrap_or(f32::NEG_INFINITY);
+            .unwrap_or(DEFAULT_MIN_SIMILARITY);
         Some(Self {
             index,
             model_id,
@@ -122,13 +134,15 @@ pub trait MediaIndex: Send + Sync {
 pub trait MediaAccessSource: Send + Sync {
     /// Documents shared with `user_id`, not counting their own.
     async fn shared_document_ids(&self, user_id: &str) -> Result<Vec<String>, MediaSearchError>;
-    /// Of `document_ids`, those `user_id` may open now and that are not in the
-    /// trash. Index data can be older than a share, a transfer or a delete.
+    /// Of `files`, those `user_id` may open now: native documents not in the
+    /// trash that they own or that are shared with them, and imported
+    /// quewd.com files filed under them. Index data can be older than a
+    /// share, a transfer, a delete or an unlink.
     async fn visible_now(
         &self,
         user_id: &str,
-        document_ids: &[String],
-    ) -> Result<HashSet<String>, MediaSearchError>;
+        files: &[(MediaKind, String)],
+    ) -> Result<HashSet<(MediaKind, String)>, MediaSearchError>;
 }
 
 /// One matching moment of a document.
@@ -145,8 +159,10 @@ pub struct MediaSegmentMatch {
 /// A document with matching media.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MediaDocumentMatch {
-    /// The document.
+    /// The document, or for an imported file its legacy quewd.com file id.
     pub document_id: String,
+    /// Native document or imported quewd.com file.
+    pub kind: MediaKind,
     /// Best similarity among its segments.
     pub similarity: f32,
     /// Its best segments, most similar first.
@@ -183,7 +199,18 @@ impl<E: QueryEncoder, I: MediaIndex, A: MediaAccessSource> MediaSearchService<E,
         let vector = checked_vector(encoded, &self.config)?;
 
         let shared = self.access.shared_document_ids(user_id).await?;
-        let k = limit.saturating_mul(SEGMENTS_PER_DOCUMENT).min(MAX_SEGMENTS);
+        // Never search a silently shortened list: that would hide shared
+        // documents without a trace. Fail, loudly, instead.
+        if shared.len() > opensearch_client::media::MAX_SHARED_DOCUMENT_IDS {
+            return Err(MediaSearchError::Backend(format!(
+                "{} shared documents is more than the {} a media search filters on",
+                shared.len(),
+                opensearch_client::media::MAX_SHARED_DOCUMENT_IDS
+            )));
+        }
+        let k = limit
+            .saturating_mul(SEGMENTS_PER_DOCUMENT)
+            .min(MAX_SEGMENTS);
         let hits = self
             .index
             .nearest(MediaKnnQuery {
@@ -202,7 +229,7 @@ impl<E: QueryEncoder, I: MediaIndex, A: MediaAccessSource> MediaSearchService<E,
             .into_iter()
             .filter(|h| h.similarity >= self.config.min_similarity)
             .collect();
-        let ids: Vec<String> = unique_ids(&hits);
+        let ids = unique_ids(&hits);
         // The index decided who may see what when the segments were written
         // and when the share list was read. The database has the last word.
         let visible = self.access.visible_now(user_id, &ids).await?;
@@ -242,11 +269,11 @@ fn checked_vector(
     Ok(encoded.vector)
 }
 
-fn unique_ids(hits: &[MediaSegmentHit]) -> Vec<String> {
+fn unique_ids(hits: &[MediaSegmentHit]) -> Vec<(MediaKind, String)> {
     let mut seen = HashSet::new();
     hits.iter()
-        .filter(|h| seen.insert(h.document_id.as_str()))
-        .map(|h| h.document_id.clone())
+        .filter(|h| seen.insert((h.kind, h.document_id.clone())))
+        .map(|h| (h.kind, h.document_id.clone()))
         .collect()
 }
 
@@ -254,17 +281,18 @@ fn unique_ids(hits: &[MediaSegmentHit]) -> Vec<String> {
 /// document's best segment, and drops documents that are not `visible`.
 fn group_by_document(
     hits: Vec<MediaSegmentHit>,
-    visible: &HashSet<String>,
+    visible: &HashSet<(MediaKind, String)>,
 ) -> Vec<MediaDocumentMatch> {
-    let mut order: Vec<String> = vec![];
-    let mut by_doc: HashMap<String, Vec<MediaSegmentMatch>> = HashMap::new();
+    let mut order: Vec<(MediaKind, String)> = vec![];
+    let mut by_doc: HashMap<(MediaKind, String), Vec<MediaSegmentMatch>> = HashMap::new();
     for hit in hits {
-        if !visible.contains(&hit.document_id) {
+        let key = (hit.kind, hit.document_id.clone());
+        if !visible.contains(&key) {
             continue;
         }
-        let segments = by_doc.entry(hit.document_id.clone()).or_default();
+        let segments = by_doc.entry(key.clone()).or_default();
         if segments.is_empty() {
-            order.push(hit.document_id.clone());
+            order.push(key);
         }
         segments.push(MediaSegmentMatch {
             start_ms: hit.segment_start_ms,
@@ -274,12 +302,14 @@ fn group_by_document(
     }
     let mut matches: Vec<MediaDocumentMatch> = order
         .into_iter()
-        .filter_map(|document_id| {
-            let mut segments = by_doc.remove(&document_id)?;
+        .filter_map(|key| {
+            let mut segments = by_doc.remove(&key)?;
+            let (kind, document_id) = key;
             segments.sort_by(|a, b| b.similarity.total_cmp(&a.similarity));
             segments.truncate(SEGMENTS_REPORTED);
             Some(MediaDocumentMatch {
                 similarity: segments.first()?.similarity,
+                kind,
                 document_id,
                 segments,
             })

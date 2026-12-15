@@ -10,7 +10,7 @@ use std::{collections::HashMap, io::BufRead};
 
 use async_trait::async_trait;
 use embedding::entity::{MediaModel, MediaSegmentRecord, parse_jsonl_line};
-use opensearch_client::media::MediaSegmentDoc;
+use opensearch_client::media::{MediaKind, MediaSegmentDoc};
 
 /// Segments written per request.
 pub const BATCH_SIZE: usize = 500;
@@ -20,8 +20,14 @@ const KEPT_REJECTIONS: usize = 20;
 /// Who owns each document, for documents that exist and are not trashed.
 #[async_trait]
 pub trait DocumentOwners: Send + Sync {
-    /// Maps each of `document_ids` that exists, untrashed, to its owner.
-    async fn owners(&self, document_ids: &[String]) -> anyhow::Result<HashMap<String, String>>;
+    /// Maps each of `document_ids` that exists to what it is and its owner:
+    /// a native document (untrashed) or a file imported from quewd.com (its
+    /// legacy file id), filed under the owner the import recorded. An id that
+    /// is neither is left out.
+    async fn owners(
+        &self,
+        document_ids: &[String],
+    ) -> anyhow::Result<HashMap<String, (MediaKind, String)>>;
 }
 
 /// Where segments are written.
@@ -37,6 +43,74 @@ pub trait SegmentSink: Send + Sync {
         model_id: &str,
         content_hash: &str,
     ) -> anyhow::Result<()>;
+}
+
+/// Where the files in the index can be listed.
+#[async_trait]
+pub trait IndexedFiles: Send + Sync {
+    /// One page of distinct (kind, document id, owner) in the index and the
+    /// cursor for the next page, `None` after the last.
+    async fn page(
+        &self,
+        after: Option<serde_json::Value>,
+    ) -> anyhow::Result<(Vec<(MediaKind, String, String)>, Option<serde_json::Value>)>;
+}
+
+/// Removes every segment of one file from the index.
+#[async_trait]
+pub trait SegmentRemover: Send + Sync {
+    /// Removes the segments of `document_id` of `kind` filed under `owner`.
+    async fn remove_file(
+        &self,
+        kind: MediaKind,
+        document_id: &str,
+        owner: &str,
+    ) -> anyhow::Result<()>;
+}
+
+/// What a reconcile did.
+#[derive(Debug, Default, PartialEq)]
+pub struct ReconcileSummary {
+    /// Files in the index.
+    pub checked: usize,
+    /// Files whose segments were (or on a dry run would be) removed: gone,
+    /// trashed, unlinked, or now filed under someone else.
+    pub removed: Vec<(MediaKind, String, String)>,
+}
+
+/// Removes the segments of files the database no longer vouches for: a
+/// document deleted or trashed, an imported file whose link is gone, or a file
+/// whose owner changed. Search already hides them at once (the database has the
+/// last word); this keeps the index from carrying them forever.
+pub async fn reconcile(
+    files: &dyn IndexedFiles,
+    owners: &dyn DocumentOwners,
+    remover: &dyn SegmentRemover,
+    dry_run: bool,
+) -> anyhow::Result<ReconcileSummary> {
+    let mut summary = ReconcileSummary::default();
+    let mut after = None;
+    loop {
+        let (page, next) = files.page(after).await?;
+        let mut ids: Vec<String> = page.iter().map(|(_, id, _)| id.clone()).collect();
+        ids.sort();
+        ids.dedup();
+        let known = owners.owners(&ids).await?;
+        for (kind, id, owner) in page {
+            summary.checked += 1;
+            if known.get(&id) == Some(&(kind, owner.clone())) {
+                continue;
+            }
+            if !dry_run {
+                remover.remove_file(kind, &id, &owner).await?;
+            }
+            summary.removed.push((kind, id, owner));
+        }
+        match next {
+            Some(cursor) => after = Some(cursor),
+            None => return Ok(summary),
+        }
+    }
 }
 
 /// What an import did.
@@ -105,13 +179,14 @@ async fn flush(
     let owners = owners.owners(&ids).await?;
     let mut docs = Vec::with_capacity(batch.len());
     for record in batch.drain(..) {
-        let Some(owner) = owners.get(&record.document_id) else {
+        let Some((kind, owner)) = owners.get(&record.document_id) else {
             summary.unknown_document += 1;
             continue;
         };
         docs.push(MediaSegmentDoc {
             id: record.index_id(),
             document_id: record.document_id,
+            entity_kind: *kind,
             owner_id: owner.clone(),
             model_id: record.model_id,
             content_hash: record.content_hash,

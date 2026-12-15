@@ -73,6 +73,8 @@ use models_search::{MatchType, SearchHighlight, TermMatching};
 
                         // Media
                         search::media::MediaSearchRequest, search::media::MediaSearchResponse,
+                        crate::domain::media_search::present::QuewdFileMediaItem,
+                        crate::domain::media_search::present::QuewdFileSegment,
 
                         // Unified
                         UnifiedSearchRequest, UnifiedSearchResponseItem, UnifiedSearchResponse,

@@ -17,6 +17,36 @@ use crate::{
 /// the caller may not see.
 pub const MAX_SHARED_DOCUMENT_IDS: usize = 60_000;
 
+/// What a segment's file is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MediaKind {
+    /// A native document; `document_id` is its UUID and access is the
+    /// document's own (owned or shared).
+    Document,
+    /// A file imported from quewd.com; `document_id` is the legacy file id and
+    /// only the owner the import filed it under may see it.
+    QuewdFile,
+}
+
+impl MediaKind {
+    /// The value stored in `entity_kind`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Document => "document",
+            Self::QuewdFile => "quewd_file",
+        }
+    }
+
+    fn parse(value: &str) -> Option<Self> {
+        match value {
+            "document" => Some(Self::Document),
+            "quewd_file" => Some(Self::QuewdFile),
+            _ => None,
+        }
+    }
+}
+
 /// One segment as stored.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct MediaSegmentDoc {
@@ -25,7 +55,10 @@ pub struct MediaSegmentDoc {
     pub id: String,
     /// The Quewd document (file) the media belongs to.
     pub document_id: String,
-    /// The document's owner when the segment was written.
+    /// Whether it is a native document or an imported quewd.com file.
+    pub entity_kind: MediaKind,
+    /// The document's owner when the segment was written; for an imported
+    /// file, the owner key the import filed it under.
     pub owner_id: String,
     /// Embedding model.
     pub model_id: String,
@@ -70,6 +103,8 @@ pub struct MediaKnnQuery {
 pub struct MediaSegmentHit {
     /// The document the segment belongs to.
     pub document_id: String,
+    /// What kind of file it is.
+    pub kind: MediaKind,
     /// The document's owner when the segment was written.
     pub owner_id: String,
     /// Segment start in milliseconds; 0 for an image.
@@ -93,6 +128,7 @@ pub fn media_index_body(dim: usize) -> serde_json::Value {
             "dynamic": "strict",
             "properties": {
                 "document_id": { "type": "keyword" },
+                "entity_kind": { "type": "keyword" },
                 "owner_id": { "type": "keyword" },
                 "model_id": { "type": "keyword" },
                 "content_hash": { "type": "keyword" },
@@ -113,16 +149,77 @@ pub fn media_index_body(dim: usize) -> serde_json::Value {
     })
 }
 
-/// The access clause: owned by the caller, or shared with them.
+/// Whether a live `mappings` object is the media mapping for `dim`.
+pub fn check_media_mapping(
+    mappings: &serde_json::Value,
+    dim: usize,
+) -> std::result::Result<(), String> {
+    let strict = mappings["dynamic"].as_str() == Some("strict");
+    if !strict {
+        return Err("mapping is not strict".into());
+    }
+    let props = &mappings["properties"];
+    for field in [
+        "document_id",
+        "entity_kind",
+        "owner_id",
+        "model_id",
+        "content_hash",
+    ] {
+        if props[field]["type"].as_str() != Some("keyword") {
+            return Err(format!("{field} is not a keyword field"));
+        }
+    }
+    for field in ["segment_start_ms", "segment_end_ms"] {
+        if props[field]["type"].as_str() != Some("long") {
+            return Err(format!("{field} is not a long field"));
+        }
+    }
+    let v = &props["embedding"];
+    if v["type"].as_str() != Some("knn_vector") {
+        return Err("embedding is not a knn_vector".into());
+    }
+    if v["dimension"].as_u64() != Some(dim as u64) {
+        return Err(format!(
+            "embedding dimension is {}, expected {dim}",
+            v["dimension"]
+        ));
+    }
+    let method = &v["method"];
+    if method["engine"].as_str() != Some("lucene")
+        || method["name"].as_str() != Some("hnsw")
+        || (v["space_type"].as_str().or(method["space_type"].as_str()) != Some("cosinesimil"))
+    {
+        return Err("embedding is not lucene hnsw cosinesimil".into());
+    }
+    Ok(())
+}
+
+/// The access clause. A native document is visible when the caller owns it or
+/// it is shared with them; an imported quewd.com file only when the caller is
+/// the owner it was filed under. The kind is part of every branch, so one
+/// kind's ids can never open the other's.
 fn access_clause(access: &MediaAccess) -> serde_json::Value {
-    let mut should = vec![serde_json::json!({ "term": { "owner_id": access.owner_id } })];
+    let mut should = vec![
+        serde_json::json!({ "bool": { "filter": [
+            { "term": { "entity_kind": MediaKind::Document.as_str() } },
+            { "term": { "owner_id": access.owner_id } },
+        ] } }),
+        serde_json::json!({ "bool": { "filter": [
+            { "term": { "entity_kind": MediaKind::QuewdFile.as_str() } },
+            { "term": { "owner_id": access.owner_id } },
+        ] } }),
+    ];
     if !access.shared_document_ids.is_empty() {
         let ids: Vec<&String> = access
             .shared_document_ids
             .iter()
             .take(MAX_SHARED_DOCUMENT_IDS)
             .collect();
-        should.push(serde_json::json!({ "terms": { "document_id": ids } }));
+        should.push(serde_json::json!({ "bool": { "filter": [
+            { "term": { "entity_kind": MediaKind::Document.as_str() } },
+            { "terms": { "document_id": ids } },
+        ] } }));
     }
     serde_json::json!({ "bool": { "should": should, "minimum_should_match": 1 } })
 }
@@ -134,7 +231,7 @@ fn access_clause(access: &MediaAccess) -> serde_json::Value {
 pub fn knn_query_body(query: &MediaKnnQuery) -> serde_json::Value {
     serde_json::json!({
         "size": query.k,
-        "_source": ["document_id", "owner_id", "segment_start_ms", "segment_end_ms"],
+        "_source": ["document_id", "entity_kind", "owner_id", "segment_start_ms", "segment_end_ms"],
         "query": {
             "knn": {
                 "embedding": {
@@ -161,6 +258,7 @@ pub fn parse_knn_hits(body: &serde_json::Value) -> Vec<MediaSegmentHit> {
             let source = &hit["_source"];
             Some(MediaSegmentHit {
                 document_id: source["document_id"].as_str()?.to_owned(),
+                kind: MediaKind::parse(source["entity_kind"].as_str()?)?,
                 owner_id: source["owner_id"].as_str()?.to_owned(),
                 segment_start_ms: source["segment_start_ms"].as_u64()?,
                 segment_end_ms: source["segment_end_ms"].as_u64()?,
@@ -248,6 +346,24 @@ impl OpensearchClient {
         self.ensure_index_exists(index, media_index_body(dim)).await
     }
 
+    /// Checks the live mapping of `index` is the one `media_index_body(dim)`
+    /// builds: strict, a `dim`-wide lucene cosine knn vector, and every field
+    /// the access filter uses. Fails with what is wrong.
+    pub async fn verify_media_index(&self, index: &str, dim: usize) -> anyhow::Result<()> {
+        let response = self
+            .inner
+            .indices()
+            .get_mapping(opensearch::indices::IndicesGetMappingParts::Index(&[index]))
+            .send()
+            .await?;
+        if !response.status_code().is_success() {
+            anyhow::bail!("index {index} has no readable mapping");
+        }
+        let body: serde_json::Value = response.json().await?;
+        check_media_mapping(&body[index]["mappings"], dim)
+            .map_err(|e| anyhow::anyhow!("index {index}: {e}"))
+    }
+
     /// Whether the media index exists.
     pub async fn media_index_exists(&self, index: &str) -> anyhow::Result<bool> {
         let response = self
@@ -296,19 +412,27 @@ impl OpensearchClient {
         .await
     }
 
-    /// Deletes every segment of a document, for when the document is deleted.
+    /// Deletes every segment of one file: `document_id` of `kind` filed under
+    /// `owner_id`. For a file that is gone, trashed, unlinked or moved.
     #[tracing::instrument(skip(self), err)]
-    pub async fn delete_media_segments_of_document(
+    pub async fn delete_media_segments_of_file(
         &self,
         index: &str,
+        kind: MediaKind,
         document_id: &str,
+        owner_id: &str,
     ) -> Result<()> {
         let operation = OpensearchOperation::BulkUpsertMediaSegments;
         resend_on_lost_connection(|| async {
             let response = self
                 .inner
                 .delete_by_query(opensearch::DeleteByQueryParts::Index(&[index]))
-                .body(serde_json::json!({ "query": { "term": { "document_id": document_id } } }))
+                .refresh(true)
+                .body(serde_json::json!({ "query": { "bool": { "filter": [
+                    { "term": { "document_id": document_id } },
+                    { "term": { "entity_kind": kind.as_str() } },
+                    { "term": { "owner_id": owner_id } },
+                ] } } }))
                 .send()
                 .await
                 .map_err(|e| OpensearchClientError::request_failed(operation, &e))?;
@@ -323,7 +447,67 @@ impl OpensearchClient {
         })
         .await
     }
+
+    /// One page of the distinct files in the index, for reconciling against
+    /// the database. Pass the returned cursor to get the next page; `None`
+    /// cursor means that was the last page.
+    pub async fn list_media_files(
+        &self,
+        index: &str,
+        after: Option<serde_json::Value>,
+        page: usize,
+    ) -> anyhow::Result<(Vec<(MediaKind, String, String)>, Option<serde_json::Value>)> {
+        let mut composite = serde_json::json!({
+            "size": page,
+            "sources": [
+                { "id": { "terms": { "field": "document_id" } } },
+                { "kind": { "terms": { "field": "entity_kind" } } },
+                { "owner": { "terms": { "field": "owner_id" } } },
+            ],
+        });
+        if let Some(after) = after {
+            composite["after"] = after;
+        }
+        let response = self
+            .inner
+            .search(opensearch::SearchParts::Index(&[index]))
+            .body(serde_json::json!({
+                "size": 0,
+                "aggs": { "files": { "composite": composite } },
+            }))
+            .send()
+            .await?;
+        if !response.status_code().is_success() {
+            anyhow::bail!("listing media files failed: {}", response.text().await?);
+        }
+        let body: serde_json::Value = response.json().await?;
+        let files = &body["aggregations"]["files"];
+        let rows = files["buckets"]
+            .as_array()
+            .map(|buckets| {
+                buckets
+                    .iter()
+                    .filter_map(|b| {
+                        let key = &b["key"];
+                        Some((
+                            MediaKind::parse(key["kind"].as_str()?)?,
+                            key["id"].as_str()?.to_owned(),
+                            key["owner"].as_str()?.to_owned(),
+                        ))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let next = (rows_len(&files["buckets"]) == page)
+            .then(|| files["after_key"].clone())
+            .filter(|k| !k.is_null());
+        Ok((rows, next))
+    }
 }
 
 #[cfg(test)]
 mod test;
+
+fn rows_len(buckets: &serde_json::Value) -> usize {
+    buckets.as_array().map_or(0, Vec::len)
+}

@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
 use async_trait::async_trait;
-use opensearch_client::media::{MediaKnnQuery, MediaSegmentHit};
+use opensearch_client::media::{MediaKind, MediaKnnQuery, MediaSegmentHit};
 use search_service::media_search::*;
 use std::collections::HashSet;
 
@@ -54,11 +54,11 @@ impl MediaAccessSource for Access {
     async fn visible_now(
         &self,
         _: &str,
-        ids: &[String],
-    ) -> Result<HashSet<String>, MediaSearchError> {
+        ids: &[(MediaKind, String)],
+    ) -> Result<HashSet<(MediaKind, String)>, MediaSearchError> {
         Ok(ids
             .iter()
-            .filter(|i| self.visible.contains(&i.as_str()))
+            .filter(|(_, i)| self.visible.contains(&i.as_str()))
             .cloned()
             .collect())
     }
@@ -67,6 +67,7 @@ impl MediaAccessSource for Access {
 fn hit(doc: &str, start: u64, sim: f32) -> MediaSegmentHit {
     MediaSegmentHit {
         document_id: doc.into(),
+        kind: MediaKind::Document,
         owner_id: "o".into(),
         segment_start_ms: start,
         segment_end_ms: if start == 0 { 0 } else { start + 2000 },
@@ -222,6 +223,7 @@ mod present {
     fn found(id: &str) -> MediaDocumentMatch {
         MediaDocumentMatch {
             document_id: id.into(),
+            kind: MediaKind::Document,
             similarity: 0.8,
             segments: vec![MediaSegmentMatch {
                 start_ms: 12000,
@@ -303,10 +305,17 @@ mod import {
     struct Owners(HashMap<String, String>);
     #[async_trait]
     impl DocumentOwners for Owners {
-        async fn owners(&self, ids: &[String]) -> anyhow::Result<HashMap<String, String>> {
+        async fn owners(
+            &self,
+            ids: &[String],
+        ) -> anyhow::Result<HashMap<String, (MediaKind, String)>> {
             Ok(ids
                 .iter()
-                .filter_map(|i| self.0.get(i).map(|o| (i.clone(), o.clone())))
+                .filter_map(|i| {
+                    self.0
+                        .get(i)
+                        .map(|o| (i.clone(), (MediaKind::Document, o.clone())))
+                })
                 .collect())
         }
     }
@@ -408,11 +417,147 @@ fn media_search_is_off_when_nothing_is_configured() {
         "MEDIA_EMBEDDING_DIM",
         "MEDIA_QUERY_ENCODER_URL",
     ] {
-        assert!(
-            std::env::var(name).is_err(),
-            "{name} must be unset for this test"
-        );
+        #[allow(clippy::disallowed_methods)]
+        let unset = std::env::var(name).is_err();
+        assert!(unset, "{name} must be unset for this test");
     }
     assert!(MediaSearchConfig::from_env().is_none());
     assert!(search_service::media_search_adapters::HttpQueryEncoder::from_env("m").is_none());
+}
+
+mod quewd_files {
+    use super::*;
+
+    /// An imported file shares its id with nothing in the document world; a
+    /// user who is not its owner must never see it, even as the best match.
+    #[tokio::test]
+    async fn a_file_the_database_does_not_show_to_this_user_is_dropped() {
+        let mut theirs = hit("cmlegacyA", 4000, 0.99);
+        theirs.kind = MediaKind::QuewdFile;
+        let mut mine = hit("cmlegacyB", 2000, 0.5);
+        mine.kind = MediaKind::QuewdFile;
+        // The index (wrongly or stale) returned A's file; the database only
+        // knows B's link for this user.
+        let s = service(vec![theirs, mine], vec!["cmlegacyB"]);
+        let found = s.search("user-b", "red car", 10).await.unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].document_id, "cmlegacyB");
+        assert_eq!(found[0].kind, MediaKind::QuewdFile);
+    }
+
+    /// A document id and a legacy id are different kinds: a "visible"
+    /// document must not make a same-named imported file visible.
+    #[tokio::test]
+    async fn kinds_do_not_open_each_other() {
+        struct OnlyDocs;
+        #[async_trait]
+        impl MediaAccessSource for OnlyDocs {
+            async fn shared_document_ids(&self, _: &str) -> Result<Vec<String>, MediaSearchError> {
+                Ok(vec![])
+            }
+            async fn visible_now(
+                &self,
+                _: &str,
+                ids: &[(MediaKind, String)],
+            ) -> Result<HashSet<(MediaKind, String)>, MediaSearchError> {
+                Ok(ids
+                    .iter()
+                    .filter(|(k, _)| *k == MediaKind::Document)
+                    .cloned()
+                    .collect())
+            }
+        }
+        let mut file = hit("same-id", 0, 0.9);
+        file.kind = MediaKind::QuewdFile;
+        let s = MediaSearchService {
+            config: config(),
+            encoder: ok_encoder(),
+            index: Index {
+                seen: Mutex::new(vec![]),
+                answer: vec![file, hit("same-id", 0, 0.8)],
+            },
+            access: OnlyDocs,
+        };
+        let found = s.search("u", "red car", 10).await.unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].kind, MediaKind::Document);
+    }
+}
+
+mod reconcile_files {
+    use super::*;
+    use search_service::media_import::*;
+    use std::collections::HashMap;
+
+    struct Listed(Vec<(MediaKind, String, String)>);
+    #[async_trait]
+    impl IndexedFiles for Listed {
+        async fn page(
+            &self,
+            _: Option<serde_json::Value>,
+        ) -> anyhow::Result<(Vec<(MediaKind, String, String)>, Option<serde_json::Value>)> {
+            Ok((self.0.clone(), None))
+        }
+    }
+    struct Known(HashMap<String, (MediaKind, String)>);
+    #[async_trait]
+    impl DocumentOwners for Known {
+        async fn owners(
+            &self,
+            ids: &[String],
+        ) -> anyhow::Result<HashMap<String, (MediaKind, String)>> {
+            Ok(ids
+                .iter()
+                .filter_map(|i| self.0.get(i).map(|v| (i.clone(), v.clone())))
+                .collect())
+        }
+    }
+    #[derive(Default)]
+    struct Removed(Mutex<Vec<(MediaKind, String, String)>>);
+    #[async_trait]
+    impl SegmentRemover for Removed {
+        async fn remove_file(&self, k: MediaKind, id: &str, owner: &str) -> anyhow::Result<()> {
+            self.0.lock().unwrap().push((k, id.into(), owner.into()));
+            Ok(())
+        }
+    }
+
+    fn listed() -> Listed {
+        let f = |k, id: &str, o: &str| (k, id.to_owned(), o.to_owned());
+        Listed(vec![
+            f(MediaKind::QuewdFile, "kept", "ann"),
+            f(MediaKind::QuewdFile, "unlinked", "ann"),
+            f(MediaKind::Document, "moved", "ann"),
+            f(MediaKind::Document, "trashed", "bob"),
+        ])
+    }
+    fn known() -> Known {
+        Known(HashMap::from([
+            ("kept".into(), (MediaKind::QuewdFile, "ann".into())),
+            ("moved".into(), (MediaKind::Document, "bob".into())),
+        ]))
+    }
+
+    #[tokio::test]
+    async fn gone_unlinked_trashed_and_moved_files_lose_their_segments() {
+        let removed = Removed::default();
+        let summary = reconcile(&listed(), &known(), &removed, false)
+            .await
+            .unwrap();
+        assert_eq!(summary.checked, 4);
+        let got = removed.0.lock().unwrap().clone();
+        assert_eq!(got.len(), 3);
+        assert!(!got.iter().any(|(_, id, _)| id == "kept"));
+        assert_eq!(got, summary.removed);
+    }
+
+    #[tokio::test]
+    async fn a_dry_run_only_reports() {
+        let removed = Removed::default();
+        let summary = reconcile(&listed(), &known(), &removed, true)
+            .await
+            .unwrap();
+        assert_eq!(summary.removed.len(), 3);
+        assert!(removed.0.lock().unwrap().is_empty());
+    }
 }

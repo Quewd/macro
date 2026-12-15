@@ -6,7 +6,7 @@ use async_trait::async_trait;
 use model::item::{ShareableItem, ShareableItemType};
 use opensearch_client::{
     OpensearchClient,
-    media::{MediaKnnQuery, MediaSegmentHit},
+    media::{MediaKind, MediaKnnQuery, MediaSegmentHit},
 };
 use readonly_pool::ReadOnlyPool;
 
@@ -148,24 +148,120 @@ impl MediaAccessSource for DbMediaAccess {
     async fn visible_now(
         &self,
         user_id: &str,
-        document_ids: &[String],
-    ) -> Result<HashSet<String>, MediaSearchError> {
-        if document_ids.is_empty() {
-            return Ok(HashSet::new());
+        files: &[(MediaKind, String)],
+    ) -> Result<HashSet<(MediaKind, String)>, MediaSearchError> {
+        let backend = |e: &dyn std::fmt::Display| MediaSearchError::Backend(e.to_string());
+        let documents: Vec<ShareableItem> = files
+            .iter()
+            .filter(|(kind, _)| *kind == MediaKind::Document)
+            .map(|(_, id)| ShareableItem {
+                item_id: id.clone(),
+                item_type: ShareableItemType::Document,
+            })
+            .collect();
+        let quewd: Vec<String> = files
+            .iter()
+            .filter(|(kind, _)| *kind == MediaKind::QuewdFile)
+            .map(|(_, id)| id.clone())
+            .collect();
+        let mut visible = HashSet::new();
+        if !documents.is_empty() {
+            let allowed = quewd_db_client::item_access::validate_user_accessible_items(
+                &self.0, user_id, documents,
+            )
+            .await
+            .map_err(|e| backend(&e))?;
+            visible.extend(
+                allowed
+                    .into_iter()
+                    .map(|i| (MediaKind::Document, i.item_id)),
+            );
         }
-        quewd_db_client::item_access::validate_user_accessible_items(
-            &self.0,
-            user_id,
-            document_ids
-                .iter()
-                .map(|id| ShareableItem {
-                    item_id: id.clone(),
-                    item_type: ShareableItemType::Document,
-                })
-                .collect(),
-        )
-        .await
-        .map(|items| items.into_iter().map(|i| i.item_id).collect())
-        .map_err(|e| MediaSearchError::Backend(e.to_string()))
+        if !quewd.is_empty() {
+            let found = quewd_files_of_owner(&self.0, user_id, &quewd)
+                .await
+                .map_err(|e| backend(&e))?;
+            visible.extend(found.into_keys().map(|id| (MediaKind::QuewdFile, id)));
+        }
+        Ok(visible)
     }
+}
+
+/// `foreign_entity.foreign_entity_source` of imported quewd.com items.
+const QUEWD_SOURCE: &str = "quewd";
+/// Imported files are stored under `file:<legacy file id>` (import_quewd ids).
+const QUEWD_FILE_PREFIX: &str = "file:";
+
+/// What an imported quewd.com file is called and what it is.
+#[derive(Debug, Clone, PartialEq)]
+pub struct QuewdFileInfo {
+    /// File name.
+    pub name: String,
+    /// MIME type, when known.
+    pub mime: Option<String>,
+}
+
+/// Of `file_ids` (legacy quewd.com file ids), the imported files filed under
+/// `owner`: the link row is the whole access rule for them.
+pub async fn quewd_files_of_owner(
+    pool: &sqlx::PgPool,
+    owner: &str,
+    file_ids: &[String],
+) -> Result<std::collections::HashMap<String, QuewdFileInfo>, sqlx::Error> {
+    quewd_file_rows(pool, Some(owner), file_ids)
+        .await
+        .map(|rows| rows.into_iter().map(|(id, _, info)| (id, info)).collect())
+}
+
+/// Of `file_ids`, the imported files with their owner, whoever it is. For the
+/// importer, which records the owner on each segment.
+pub async fn quewd_file_owners(
+    pool: &sqlx::PgPool,
+    file_ids: &[String],
+) -> Result<std::collections::HashMap<String, String>, sqlx::Error> {
+    quewd_file_rows(pool, None, file_ids)
+        .await
+        .map(|rows| rows.into_iter().map(|(id, owner, _)| (id, owner)).collect())
+}
+
+async fn quewd_file_rows(
+    pool: &sqlx::PgPool,
+    owner: Option<&str>,
+    file_ids: &[String],
+) -> Result<Vec<(String, String, QuewdFileInfo)>, sqlx::Error> {
+    use sqlx::Row;
+    if file_ids.is_empty() {
+        return Ok(vec![]);
+    }
+    let keys: Vec<String> = file_ids
+        .iter()
+        .map(|id| format!("{QUEWD_FILE_PREFIX}{id}"))
+        .collect();
+    // Runtime query on purpose: `query!` needs a prepared offline cache entry,
+    // which needs the production schema. Columns are read by name below.
+    #[allow(clippy::disallowed_methods)]
+    let rows = sqlx::query(
+        "SELECT foreign_entity_id, stored_for_id, metadata FROM foreign_entity \
+         WHERE foreign_entity_source = $1 AND foreign_entity_id = ANY($2) \
+         AND ($3::text IS NULL OR stored_for_id = $3)",
+    )
+    .bind(QUEWD_SOURCE)
+    .bind(&keys)
+    .bind(owner)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|row| {
+            let key: String = row.get("foreign_entity_id");
+            let id = key.strip_prefix(QUEWD_FILE_PREFIX)?.to_owned();
+            let stored_for: String = row.get("stored_for_id");
+            let metadata: serde_json::Value = row.get("metadata");
+            let info = QuewdFileInfo {
+                name: metadata["name"].as_str().unwrap_or_default().to_owned(),
+                mime: metadata["mime"].as_str().map(str::to_owned),
+            };
+            Some((id, stored_for, info))
+        })
+        .collect())
 }

@@ -8,6 +8,7 @@ use std::{collections::HashMap, sync::Arc, sync::LazyLock};
 use axum::{Router, extract::State, response::Json, routing::post};
 use model::response::ErrorResponse;
 use models_search::document::DocumentSearchResponseItemWithMetadata;
+use opensearch_client::media::MediaKind;
 use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -18,9 +19,14 @@ use crate::{
         search::simple::SearchError,
     },
     domain::media_search::{
-        MediaSearchConfig, MediaSearchError, MediaSearchService, present::media_document_items,
+        MediaSearchConfig, MediaSearchError, MediaSearchService,
+        guard::InSearchGuard,
+        present::{QuewdFileMediaItem, media_document_items, quewd_file_items},
     },
-    outbound::media_search::{DbMediaAccess, HttpQueryEncoder, OpensearchMediaIndex},
+    domain::search_lanes::SearchCaller,
+    outbound::media_search::{
+        DbMediaAccess, HttpQueryEncoder, OpensearchMediaIndex, quewd_files_of_owner,
+    },
 };
 
 /// How long media results may take inside the unified search before it goes on without them.
@@ -29,6 +35,12 @@ const IN_SEARCH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(2)
 const MAX_IN_SEARCH: usize = 8;
 static IN_SEARCH_SLOTS: LazyLock<tokio::sync::Semaphore> =
     LazyLock::new(|| tokio::sync::Semaphore::new(MAX_IN_SEARCH));
+/// After a failure, searches skip media for this long, so a dead encoder
+/// costs one search the time-out and the rest nothing.
+const COOLDOWN: std::time::Duration = std::time::Duration::from_secs(30);
+static GUARD: LazyLock<InSearchGuard> =
+    LazyLock::new(|| InSearchGuard::new(IN_SEARCH_TIMEOUT, COOLDOWN));
+
 /// Documents a media search returns when the caller names no limit.
 const DEFAULT_LIMIT: usize = 10;
 /// Most documents one media search returns.
@@ -76,6 +88,16 @@ pub struct MediaSearchResponse {
     /// Matching documents, best first. Each result carries `media_start_ms`
     /// and `media_end_ms`: where in the video the match is.
     pub results: Vec<DocumentSearchResponseItemWithMetadata>,
+    /// Matching files imported from quewd.com, best first. They are not V2
+    /// documents: open one with `/quewd/file-url?fileId=` and seek to a
+    /// segment's `startMs`.
+    pub quewd_files: Vec<QuewdFileMediaItem>,
+}
+
+/// What a media search found.
+pub(in crate::api::search) struct MediaFound {
+    pub documents: Vec<DocumentSearchResponseItemWithMetadata>,
+    pub quewd_files: Vec<QuewdFileMediaItem>,
 }
 
 /// The documents whose media match `query`, for `user_id`. Empty when media
@@ -83,25 +105,38 @@ pub struct MediaSearchResponse {
 /// adds to a search, so it never fails one.
 pub(in crate::api::search) async fn media_items(
     ctx: &SearchHandlerState,
+    caller: SearchCaller,
     user_id: &str,
     query: &str,
     limit: usize,
 ) -> Vec<DocumentSearchResponseItemWithMetadata> {
+    if GUARD.cooling_down() {
+        return vec![];
+    }
     let Ok(_slot) = IN_SEARCH_SLOTS.try_acquire() else {
         tracing::warn!("media searches are all busy; searching without them");
         return vec![];
     };
-    let search = try_media_items(ctx, user_id, query, limit);
-    let outcome = tokio::time::timeout(IN_SEARCH_TIMEOUT, search)
-        .await
-        .unwrap_or_else(|_| Err(MediaSearchError::Backend("timed out".into())));
-    match outcome {
-        Ok(items) => items,
-        Err(MediaSearchError::QueryTooShort) => vec![],
-        Err(error) => {
-            tracing::warn!(%error, "media search failed; searching without it");
-            vec![]
+    let search = async {
+        // The caller's own lane limits media searches like any other of
+        // theirs; a full lane means no media, never a longer wait.
+        let _turn = ctx
+            .search_lanes
+            .take_turn(caller)
+            .await
+            .map_err(|_| MediaSearchError::Backend("the caller's lane is full".into()))?;
+        match try_media_items(ctx, user_id, query, limit).await {
+            // A query not worth encoding is no failure.
+            Err(MediaSearchError::QueryTooShort) => Ok(MediaFound {
+                documents: vec![],
+                quewd_files: vec![],
+            }),
+            other => other,
         }
+    };
+    match GUARD.run(search).await {
+        Some(found) => found.documents,
+        None => vec![],
     }
 }
 
@@ -110,9 +145,13 @@ async fn try_media_items(
     user_id: &str,
     query: &str,
     limit: usize,
-) -> Result<Vec<DocumentSearchResponseItemWithMetadata>, MediaSearchError> {
+) -> Result<MediaFound, MediaSearchError> {
+    let empty = || MediaFound {
+        documents: vec![],
+        quewd_files: vec![],
+    };
     let Some(runtime) = RUNTIME.as_ref() else {
-        return Ok(vec![]);
+        return Ok(empty());
     };
     let service = MediaSearchService {
         config: runtime.config.clone(),
@@ -122,16 +161,36 @@ async fn try_media_items(
     };
     let matches = service.search(user_id, query, limit).await?;
     if matches.is_empty() {
-        return Ok(vec![]);
+        return Ok(empty());
     }
-    let ids: Vec<String> = matches.iter().map(|m| m.document_id.clone()).collect();
-    let documents: HashMap<_, _> =
+    let backend = |e: &dyn std::fmt::Display| MediaSearchError::Backend(e.to_string());
+    let ids_of = |kind| -> Vec<String> {
+        matches
+            .iter()
+            .filter(|m| m.kind == kind)
+            .map(|m| m.document_id.clone())
+            .collect()
+    };
+    let document_ids = ids_of(MediaKind::Document);
+    let documents: HashMap<_, _> = if document_ids.is_empty() {
+        HashMap::new()
+    } else {
         quewd_db_client::document::get_document_history::get_document_history_info(
-            &ctx.db, user_id, &ids,
+            &ctx.db,
+            user_id,
+            &document_ids,
         )
         .await
-        .map_err(|e| MediaSearchError::Backend(e.to_string()))?;
-    Ok(media_document_items(matches, &documents))
+        .map_err(|e| backend(&e))?
+    };
+    let files = quewd_files_of_owner(&ctx.db, user_id, &ids_of(MediaKind::QuewdFile))
+        .await
+        .map_err(|e| backend(&e))?;
+    let quewd_files = quewd_file_items(&matches, &files);
+    Ok(MediaFound {
+        documents: media_document_items(matches, &documents),
+        quewd_files,
+    })
 }
 
 /// Search what images and videos show
@@ -159,7 +218,10 @@ pub async fn handler(
     let user_id = &authorization.authorization.user.user_context.user_id;
     let limit = req.limit.unwrap_or(DEFAULT_LIMIT).clamp(1, MAX_LIMIT);
     match try_media_items(&ctx, user_id, &req.query, limit).await {
-        Ok(results) => Ok(Json(MediaSearchResponse { results })),
+        Ok(found) => Ok(Json(MediaSearchResponse {
+            results: found.documents,
+            quewd_files: found.quewd_files,
+        })),
         Err(MediaSearchError::QueryTooShort) => {
             Err(MediaRouteError::Search(SearchError::EmptyQuery))
         }
