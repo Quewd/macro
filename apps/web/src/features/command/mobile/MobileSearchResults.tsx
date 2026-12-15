@@ -11,6 +11,8 @@ import {
   searchQueryParts,
 } from '@app/features/next-soup/core/search-operators';
 import { createTagOptions } from '@app/features/next-soup/soup-view/filters-bar/tag-filter-state';
+import { MediaSearchStrip } from '@app/features/next-soup/soup-view/media-search/media-search-strip';
+import { useMediaSearchFiles } from '@app/features/next-soup/soup-view/media-search/use-media-search-files';
 import {
   apartSearchMessage,
   createSearchEmptyReading,
@@ -293,6 +295,12 @@ function MobileNameResults(props: {
       toast.failure(t('commandMenu.unableToOpenResult'));
     }
   };
+  // Picture matches, apart from the names above: a section after the list,
+  // so a late arrival never moves a name already shown.
+  const mediaFiles = useMediaSearchFiles(
+    () => state.query(),
+    () => category() === 'all' || category() === 'documents'
+  );
   return (
     <div
       ref={setContainer}
@@ -361,6 +369,7 @@ function MobileNameResults(props: {
       <Show when={!stillLoading() && items().length === 0}>
         <p class="p-3 text-ink-muted">{t('commandMenu.noResults')}</p>
       </Show>
+      <MediaSearchStrip files={mediaFiles} />
     </div>
   );
 }
@@ -499,6 +508,10 @@ function MobileFullTextResults(props: {
       toast.failure(t('commandMenu.unableToOpenResult'));
     }
   };
+  const mediaFiles = useMediaSearchFiles(
+    () => state.query(),
+    () => category() === 'all' || category() === 'documents'
+  );
   return (
     <div
       ref={setContainer}
@@ -606,6 +619,7 @@ function MobileFullTextResults(props: {
           )}
         </Show>
       </Show>
+      <MediaSearchStrip files={mediaFiles} />
     </div>
   );
 }
