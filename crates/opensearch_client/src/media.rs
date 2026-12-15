@@ -12,9 +12,9 @@ use crate::{
 };
 
 /// Most shared document ids one query carries. OpenSearch refuses a `terms`
-/// list past `index.max_terms_count` (65,536 by default). Past this many the
-/// extra ids are left out, so a query fails closed: fewer results, never one
-/// the caller may not see.
+/// list past `index.max_terms_count` (65,536 by default). A search past this
+/// many is refused with an error, never run on a shortened list: it must not
+/// quietly search only part of a person's files.
 pub const MAX_SHARED_DOCUMENT_IDS: usize = 60_000;
 
 /// What a segment's file is.
@@ -211,11 +211,7 @@ fn access_clause(access: &MediaAccess) -> serde_json::Value {
         ] } }),
     ];
     if !access.shared_document_ids.is_empty() {
-        let ids: Vec<&String> = access
-            .shared_document_ids
-            .iter()
-            .take(MAX_SHARED_DOCUMENT_IDS)
-            .collect();
+        let ids = &access.shared_document_ids;
         should.push(serde_json::json!({ "bool": { "filter": [
             { "term": { "entity_kind": MediaKind::Document.as_str() } },
             { "terms": { "document_id": ids } },
@@ -300,6 +296,15 @@ async fn knn_search(
     query: &MediaKnnQuery,
 ) -> Result<Vec<MediaSegmentHit>> {
     let operation = OpensearchOperation::SearchMedia;
+    if query.access.shared_document_ids.len() > MAX_SHARED_DOCUMENT_IDS {
+        return Err(OpensearchClientError::Unknown {
+            details: format!(
+                "{} shared documents is more than the {MAX_SHARED_DOCUMENT_IDS} a media search filters on",
+                query.access.shared_document_ids.len()
+            ),
+            operation,
+        });
+    }
     let response = client
         .search(opensearch::SearchParts::Index(&[&query.index]))
         .body(knn_query_body(query))
@@ -362,6 +367,29 @@ impl OpensearchClient {
         let body: serde_json::Value = response.json().await?;
         check_media_mapping(&body[index]["mappings"], dim)
             .map_err(|e| anyhow::anyhow!("index {index}: {e}"))
+    }
+
+    /// Makes written segments searchable now. Searches see them within a
+    /// second on their own; tests and the importer's end do not wait.
+    pub async fn refresh_media_index(&self, index: &str) -> anyhow::Result<()> {
+        self.inner
+            .indices()
+            .refresh(opensearch::indices::IndicesRefreshParts::Index(&[index]))
+            .send()
+            .await?
+            .error_for_status_code()?;
+        Ok(())
+    }
+
+    /// Deletes the media index and every segment in it. The rollback step.
+    pub async fn delete_media_index(&self, index: &str) -> anyhow::Result<()> {
+        self.inner
+            .indices()
+            .delete(opensearch::indices::IndicesDeleteParts::Index(&[index]))
+            .send()
+            .await?
+            .error_for_status_code()?;
+        Ok(())
     }
 
     /// Whether the media index exists.

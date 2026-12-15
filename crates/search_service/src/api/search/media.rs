@@ -84,6 +84,7 @@ pub struct MediaSearchRequest {
 
 /// Documents whose images or video moments match.
 #[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct MediaSearchResponse {
     /// Matching documents, best first. Each result carries `media_start_ms`
     /// and `media_end_ms`: where in the video the match is.

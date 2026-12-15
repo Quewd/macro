@@ -52,9 +52,18 @@ fn caller_with_nothing_shared_sees_only_their_own() {
     assert_eq!(should.len(), 2);
 }
 
-#[test]
-fn shared_ids_past_the_cap_are_dropped_not_sent() {
-    let ids: Vec<String> = (0..MAX_SHARED_DOCUMENT_IDS + 10)
+#[tokio::test]
+async fn shared_ids_past_the_cap_are_refused_not_shortened() {
+    // Never reaches the network: the refusal comes before the request.
+    let client =
+        OpensearchClient::new("http://127.0.0.1:9".into(), "u".into(), "p".into()).unwrap();
+    let ids: Vec<String> = (0..MAX_SHARED_DOCUMENT_IDS + 1)
+        .map(|i| format!("d{i}"))
+        .collect();
+    let error = client.search_media_segments(&query(ids)).await.unwrap_err();
+    assert!(error.to_string().contains("more than the"), "{error}");
+    // And the body builder keeps every id it is given.
+    let ids: Vec<String> = (0..MAX_SHARED_DOCUMENT_IDS)
         .map(|i| format!("d{i}"))
         .collect();
     let body = knn_query_body(&query(ids));

@@ -243,7 +243,7 @@ async fn quewd_file_rows(
     let rows = sqlx::query(
         "SELECT foreign_entity_id, stored_for_id, metadata FROM foreign_entity \
          WHERE foreign_entity_source = $1 AND foreign_entity_id = ANY($2) \
-         AND ($3::text IS NULL OR stored_for_id = $3)",
+         AND stored_for_auth_entity = 'user' AND ($3::text IS NULL OR stored_for_id = $3)",
     )
     .bind(QUEWD_SOURCE)
     .bind(&keys)

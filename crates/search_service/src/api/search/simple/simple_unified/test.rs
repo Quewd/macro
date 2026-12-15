@@ -5,6 +5,7 @@ use opensearch_client::search::model::{Highlight, SearchGotoChannel, SearchGotoC
 use sqlx::types::Uuid;
 
 mod delegated_inbox;
+mod media_route;
 mod paging;
 
 /// Helper to create a TaggedSearchHit for testing
