@@ -95,12 +95,20 @@ def load(d, owner):
 
     parent_of = {m["id"]: m["parentId"] for m in messages}
 
+    known = {m["id"]: m for m in messages}
+
     def root(mid):
-        seen = set()
-        while parent_of.get(mid) and mid not in seen:
-            seen.add(mid)
-            mid = parent_of[mid]
-        return mid
+        """Root of a reply chain, or None when the chain leaves the snapshot (parent deleted in legacy,
+        other channel, cycle): such a message becomes top-level instead of pointing at nothing."""
+        seen = {mid}
+        cur = known[mid]
+        while cur["parentId"]:
+            p = known.get(cur["parentId"])
+            if p is None or p["id"] in seen or p["channelId"] != cur["channelId"]:
+                return None
+            seen.add(p["id"])
+            cur = p
+        return cur["id"]
 
     order = defaultdict(int)
     msg_rows = []
@@ -113,7 +121,7 @@ def load(d, owner):
             sender, author = user_id(m["authorEmail"]), None
         else:
             sender, author = SYSTEM_BOT, (m["authorName"] or "Quewd")
-        r = root(m["id"]) if m["parentId"] else None
+        r = root(m["id"]) if m["parentId"] else None  # None = top-level
         msg_rows.append({
             "id": link_id(owner, "message", m["id"]), "legacy": m["id"], "channel_id": cid,
             "thread_id": link_id(owner, "message", r) if r and r != m["id"] else None,
@@ -182,7 +190,7 @@ ins AS (INSERT INTO comms_reactions (message_id, emoji, user_id, created_at)
     AND NOT EXISTS (SELECT 1 FROM comms_reactions r WHERE r.message_id = s.message_id AND r.user_id = s.user_id AND r.emoji = s.emoji)
   RETURNING message_id, user_id, emoji),
 led AS (INSERT INTO foreign_entity (id, foreign_entity_id, foreign_entity_source, metadata, stored_for_id, stored_for_auth_entity)
-  SELECT s.id, 'like:' || s.legacy, '""" + SOURCE + """', jsonb_build_object('batch', {batch}::text), {owner}, 'user'
+  SELECT s.id, 'like:' || s.legacy, '""" + SOURCE + """', jsonb_build_object('batch', {batch}::text, 'messageId', ins.message_id::text, 'userId', ins.user_id, 'emoji', ins.emoji), {owner}, 'user'
   FROM ins JOIN src s ON s.message_id = ins.message_id AND s.user_id = ins.user_id AND s.emoji = ins.emoji ON CONFLICT (id) DO NOTHING)
 SELECT 'likes_inserted' AS what, count(*) AS n FROM ins;"""
 
@@ -214,26 +222,42 @@ ROLLBACK;
 def rollback_sql(owner, batch):
     q = lambda s: "'" + s.replace("'", "''") + "'"
     b = f"AND f.metadata->>'batch' = {q(batch)}" if batch else ""
-    L = lambda kind: f"f.foreign_entity_source = '{SOURCE}' AND f.stored_for_id = {q(owner)} AND f.foreign_entity_id LIKE '{kind}:%' {b}"
     return f"""BEGIN;
-SELECT 'ledger_rows' AS what, count(*) AS n FROM foreign_entity f WHERE f.foreign_entity_source = '{SOURCE}' AND f.stored_for_id = {q(owner)} {b};
--- 1 messages (reactions go with them); only ledgered ids
-WITH d AS (DELETE FROM comms_messages m USING foreign_entity f WHERE {L('message')} AND f.id = m.id RETURNING 1)
-SELECT 'messages_deleted' AS what, count(*) AS n FROM d;
--- 2 reactions that were added to messages that stay (none today) are removed by their ledger rows
-WITH d AS (DELETE FROM comms_reactions r USING foreign_entity f WHERE {L('like')} AND f.metadata->>'messageId' = r.message_id::text AND f.metadata->>'userId' = r.user_id AND f.metadata->>'emoji' = r.emoji RETURNING 1)
-SELECT 'likes_deleted' AS what, count(*) AS n FROM d;
--- 3 activity rows and participants this import added
-DELETE FROM comms_activity a USING foreign_entity f WHERE {L('participant')} AND f.id = a.id;
-WITH d AS (DELETE FROM comms_channel_participants p USING foreign_entity f WHERE {L('participant')} AND f.metadata->>'channelId' = p.channel_id::text AND f.metadata->>'userId' = p.user_id RETURNING 1)
-SELECT 'participants_deleted' AS what, count(*) AS n FROM d;
--- 4 channels this import created, only when nothing else lives in them now
-WITH d AS (DELETE FROM comms_channels c USING foreign_entity f WHERE {L('channel')} AND f.id = c.id
-  AND NOT EXISTS (SELECT 1 FROM comms_messages m WHERE m.parent_entity_type = 'channel' AND m.parent_entity_id = c.id::text)
-  AND NOT EXISTS (SELECT 1 FROM comms_channel_participants p WHERE p.channel_id = c.id)
-  RETURNING 1)
-SELECT 'channels_deleted' AS what, count(*) AS n FROM d;
-DELETE FROM foreign_entity f WHERE f.foreign_entity_source = '{SOURCE}' AND f.stored_for_id = {q(owner)} {b};
+CREATE TEMP TABLE led ON COMMIT DROP AS
+  SELECT f.id, split_part(f.foreign_entity_id, ':', 1) AS kind, f.metadata AS md FROM foreign_entity f
+  WHERE f.foreign_entity_source = '{SOURCE}' AND f.stored_for_id = {q(owner)} {b};
+SELECT 'ledger_rows' AS what, count(*) AS n FROM led;
+-- Imported messages that carry V2-native content (a reply in their thread, or a reaction nobody imported) keep their whole thread.
+CREATE TEMP TABLE keep_msg ON COMMIT DROP AS
+  WITH lm AS (SELECT m.id, coalesce(m.thread_id, m.id) AS root FROM comms_messages m JOIN led ON led.kind = 'message' AND led.id = m.id),
+  touched AS (SELECT lm.root FROM lm WHERE
+      EXISTS (SELECT 1 FROM comms_messages r WHERE r.thread_id = lm.id AND NOT EXISTS (SELECT 1 FROM led l WHERE l.kind = 'message' AND l.id = r.id))
+   OR EXISTS (SELECT 1 FROM comms_reactions x WHERE x.message_id = lm.id AND NOT EXISTS (
+        SELECT 1 FROM led l WHERE l.kind = 'like' AND l.md->>'messageId' = lm.id::text AND l.md->>'userId' = x.user_id AND l.md->>'emoji' = x.emoji)))
+  SELECT lm.id FROM lm WHERE lm.root IN (SELECT root FROM touched);
+CREATE TEMP TABLE del_msg ON COMMIT DROP AS
+  SELECT led.id FROM led WHERE led.kind = 'message' AND led.id NOT IN (SELECT id FROM keep_msg) AND EXISTS (SELECT 1 FROM comms_messages m WHERE m.id = led.id);
+WITH d AS (DELETE FROM comms_reactions x USING led l WHERE l.kind = 'like' AND l.md->>'messageId' = x.message_id::text AND l.md->>'userId' = x.user_id AND l.md->>'emoji' = x.emoji
+    AND x.message_id IN (SELECT id FROM del_msg) RETURNING 1) SELECT 'likes_deleted' AS what, count(*) AS n FROM d;
+WITH d AS (DELETE FROM comms_messages m WHERE m.id IN (SELECT id FROM del_msg) RETURNING 1) SELECT 'messages_deleted' AS what, count(*) AS n FROM d;
+SELECT 'messages_kept_with_native_content' AS what, count(*) AS n FROM keep_msg;
+-- A channel goes only when nothing is left in it and every participant is one this import added.
+CREATE TEMP TABLE del_ch ON COMMIT DROP AS
+  SELECT c.id FROM comms_channels c JOIN led ON led.kind = 'channel' AND led.id = c.id
+  WHERE NOT EXISTS (SELECT 1 FROM comms_messages m WHERE m.parent_entity_type = 'channel' AND m.parent_entity_id = c.id::text)
+    AND NOT EXISTS (SELECT 1 FROM comms_channel_participants p WHERE p.channel_id = c.id AND NOT EXISTS (
+        SELECT 1 FROM led l WHERE l.kind = 'participant' AND l.md->>'channelId' = c.id::text AND l.md->>'userId' = p.user_id));
+DELETE FROM comms_activity a USING led l WHERE l.kind = 'participant' AND l.id = a.id AND l.md->>'channelId' IN (SELECT id::text FROM del_ch);
+WITH d AS (DELETE FROM comms_channel_participants p USING led l WHERE l.kind = 'participant' AND l.md->>'channelId' = p.channel_id::text AND l.md->>'userId' = p.user_id
+    AND p.channel_id IN (SELECT id FROM del_ch) RETURNING 1) SELECT 'participants_deleted' AS what, count(*) AS n FROM d;
+WITH d AS (DELETE FROM comms_channels c WHERE c.id IN (SELECT id FROM del_ch) RETURNING 1) SELECT 'channels_deleted' AS what, count(*) AS n FROM d;
+SELECT 'channels_kept' AS what, count(*) AS n FROM led WHERE kind = 'channel' AND id NOT IN (SELECT id FROM del_ch);
+-- Ledger rows go only for rows that are gone; kept rows stay recorded.
+DELETE FROM foreign_entity f USING led l WHERE f.id = l.id AND (
+     (l.kind = 'message' AND (l.id IN (SELECT id FROM del_msg) OR NOT EXISTS (SELECT 1 FROM comms_messages m WHERE m.id = l.id)))
+  OR (l.kind = 'like' AND NOT EXISTS (SELECT 1 FROM comms_messages m WHERE m.id::text = l.md->>'messageId'))
+  OR (l.kind = 'participant' AND l.md->>'channelId' IN (SELECT id::text FROM del_ch))
+  OR (l.kind = 'channel' AND l.id IN (SELECT id FROM del_ch)));
 COMMIT;
 """
 
