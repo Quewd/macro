@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
-import { createSignal } from 'solid-js';
+import { createSignal, Suspense } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({
@@ -57,6 +57,21 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('the media strip', () => {
+  it('never holds back what sits beside it while the request is out', async () => {
+    state.answer = () => new Promise(() => {});
+    render(() => (
+      <QueryClientProvider client={client()}>
+        <Suspense fallback={<p>loading</p>}>
+          <p>text result</p>
+          <Harness text={() => 'a dog'} />
+        </Suspense>
+      </QueryClientProvider>
+    ));
+    await waitFor(() => expect(state.asked.length).toBe(1));
+    expect(screen.queryByText('loading')).toBeNull();
+    expect(screen.getByText('text result')).toBeTruthy();
+  });
+
   it('lists a matching video with its time', async () => {
     state.answer = () =>
       Promise.resolve(

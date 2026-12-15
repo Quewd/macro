@@ -4,8 +4,7 @@ import {
   searchClient,
 } from '@service-search/client';
 import { debounce } from '@solid-primitives/scheduled';
-import { useQuery } from '@tanstack/solid-query';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 import { isMediaSearchText, MEDIA_STRIP_LIMIT } from './media-search-files';
 
 /** How long typing pauses before the media search is asked. */
@@ -30,27 +29,32 @@ export function useMediaSearchFiles(
   );
   createEffect(() => settle(text().trim()));
 
-  const query = useQuery(() => ({
-    queryKey: ['search', 'media', settled()] as const,
-    queryFn: async ({ signal }) =>
-      (
-        await throwOnErr(
+  // Plain signals, not a query resource: reading a pending resource inside a
+  // Suspense boundary would hide the text results until this request is back.
+  const [found, setFound] = createSignal<MediaSearchQuewdFile[]>(NONE);
+  createEffect(() => {
+    const word = settled();
+    if (!active() || !isMediaSearchText(word)) {
+      setFound(NONE);
+      return;
+    }
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+    void (async () => {
+      try {
+        const reply = await throwOnErr(
           async () =>
             await searchClient.searchMedia(
-              { query: settled(), limit: MEDIA_STRIP_LIMIT },
-              { signal }
+              { query: word, limit: MEDIA_STRIP_LIMIT },
+              { signal: controller.signal }
             )
-        )
-      ).quewdFiles,
-    enabled: active() && isMediaSearchText(settled()),
-    retry: false,
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
-    throwOnError: false,
-  }));
+        );
+        if (!controller.signal.aborted) setFound(reply.quewdFiles);
+      } catch {
+        if (!controller.signal.aborted) setFound(NONE);
+      }
+    })();
+  });
 
-  return () =>
-    active() && isMediaSearchText(text()) && !query.isError
-      ? (query.data ?? NONE)
-      : NONE;
+  return () => (active() && isMediaSearchText(text()) ? found() : NONE);
 }
