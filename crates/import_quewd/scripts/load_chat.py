@@ -160,7 +160,11 @@ ins AS (INSERT INTO comms_channel_participants (channel_id, role, user_id, joine
   RETURNING channel_id, user_id),
 led AS (INSERT INTO foreign_entity (id, foreign_entity_id, foreign_entity_source, metadata, stored_for_id, stored_for_auth_entity)
   SELECT s.id, 'participant:' || s.legacy, '""" + SOURCE + """', jsonb_build_object('batch', {batch}::text, 'channelId', ins.channel_id::text, 'userId', ins.user_id),
-         {owner}, 'user' FROM ins JOIN src s ON s.channel_id = ins.channel_id AND s.user_id = ins.user_id ON CONFLICT (id) DO NOTHING)
+         {owner}, 'user' FROM ins JOIN src s ON s.channel_id = ins.channel_id AND s.user_id = ins.user_id ON CONFLICT (id) DO NOTHING),
+-- mark imported history as already seen so no unread badge appears; same id as the ledger row so rollback is exact
+act AS (INSERT INTO comms_activity (id, user_id, channel_id, viewed_at, interacted_at)
+  SELECT s.id, s.user_id, s.channel_id, (now() AT TIME ZONE 'UTC'), (now() AT TIME ZONE 'UTC') FROM ins JOIN src s ON s.channel_id = ins.channel_id AND s.user_id = ins.user_id
+  ON CONFLICT (user_id, channel_id) DO NOTHING)
 SELECT 'participants_inserted' AS what, count(*) AS n FROM ins;"""
 
 MSG_SQL = """WITH src AS (SELECT * FROM jsonb_to_recordset({data}::jsonb) AS x(id uuid, legacy text, channel_id uuid, thread_id uuid, sender text, author text,
@@ -219,7 +223,8 @@ SELECT 'messages_deleted' AS what, count(*) AS n FROM d;
 -- 2 reactions that were added to messages that stay (none today) are removed by their ledger rows
 WITH d AS (DELETE FROM comms_reactions r USING foreign_entity f WHERE {L('like')} AND f.metadata->>'messageId' = r.message_id::text AND f.metadata->>'userId' = r.user_id AND f.metadata->>'emoji' = r.emoji RETURNING 1)
 SELECT 'likes_deleted' AS what, count(*) AS n FROM d;
--- 3 participants this import added
+-- 3 activity rows and participants this import added
+DELETE FROM comms_activity a USING foreign_entity f WHERE {L('participant')} AND f.id = a.id;
 WITH d AS (DELETE FROM comms_channel_participants p USING foreign_entity f WHERE {L('participant')} AND f.metadata->>'channelId' = p.channel_id::text AND f.metadata->>'userId' = p.user_id RETURNING 1)
 SELECT 'participants_deleted' AS what, count(*) AS n FROM d;
 -- 4 channels this import created, only when nothing else lives in them now
