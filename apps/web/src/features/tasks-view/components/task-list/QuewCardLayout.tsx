@@ -1,4 +1,6 @@
 import { TaskTimerCount } from '@app/features/time-tracking/task-timer-count';
+import { UserIcon } from '@core/component/UserIcon';
+import { useUserId } from '@core/context/user';
 import {
   Entity,
   formatTimestamp,
@@ -15,6 +17,7 @@ import {
 } from '@entity/extractors-property';
 import { EntityReferenceProperties } from '@entity/extractors-property/entity-reference-properties';
 import {
+  getTaskAssigneeIds,
   getTaskDueDate,
   getTaskStartDate,
   getTaskStatusOptionId,
@@ -109,6 +112,19 @@ type QuewCardLayoutProps = Omit<LayoutProps, 'entity'> & {
 /** A task row drawn as the Quewd task card; the same controls as the grid row. */
 export function QuewCardLayout(props: QuewCardLayoutProps) {
   const entity = () => props.entity;
+  const viewerId = useUserId();
+
+  // The card leads with the other party. When the owner is someone other than
+  // you and is not already one of the assignees, their avatar sits before the
+  // assignee stack, so the row reads owner + assignees (minus you where it can).
+  const showOwnerAvatar = () => {
+    const owner = props.entity.ownerId;
+    return (
+      !!owner &&
+      owner !== viewerId() &&
+      !getTaskAssigneeIds(props.entity).includes(owner)
+    );
+  };
 
   const propertyMap = createMemo(() => {
     const map = new Map<string, Property>();
@@ -275,6 +291,14 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         </Show>
 
         <Entity.Slot placement="person" class="quew-card-person ph-no-capture">
+          <Show when={showOwnerAvatar()}>
+            <UserIcon
+              id={props.entity.ownerId}
+              size="sm"
+              suppressClick
+              showTooltip={false}
+            />
+          </Show>
           <Show
             when={props.showAssignees !== false}
             fallback={

@@ -273,7 +273,7 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
         tab: initialTab,
         search: initial.search ?? '',
         groupBy: initial.groupBy ?? TASK_DEFAULT_GROUP_BY[initialTab],
-        sort: (initial.sort ?? [{ id: 'updated_at' }]).map((item) => ({
+        sort: (initial.sort ?? [{ id: 'due_date_earliest' }]).map((item) => ({
           ...item,
         })),
         facets: normalizeFacetSelection(
@@ -441,7 +441,7 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
               facets: DEFAULT_TASK_FACET_SELECTION,
               layout: 'list' as const,
               groupBy: TASK_DEFAULT_GROUP_BY['team-tasks'],
-              sort: [{ id: 'updated_at' as const }],
+              sort: [{ id: 'due_date_earliest' as const }],
               dueDate: undefined,
               startDate: undefined,
             };

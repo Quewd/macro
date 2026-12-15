@@ -5,7 +5,6 @@
  * bar 24. Right column 190.
  * Dark is this build's default; light follows the theme switch. */
 .quew-card-row {
-  --quew-card-ring: color-mix(in srgb, var(--quewd-brand-azure) 65%, #fff);
   --quew-card-ink: #e3e3e3;
   --quew-card-muted: rgb(255 255 255 / 0.56);
   --quew-card-muted-ink: #c4c7c5;
@@ -28,7 +27,6 @@
 }
 
 [data-theme-light='true'] .quew-card-row {
-  --quew-card-ring: var(--quewd-brand-azure);
   --quew-card-ink: #202020;
   --quew-card-muted: rgb(0 0 0 / 0.56);
   --quew-card-muted-ink: #707070;
@@ -62,20 +60,16 @@
     box-shadow 220ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* No static edge on the card. A selected card is marked by a faint brand wash
- * over the surface; keyboard/pointer focus keeps a 2px ring for reach. Hover
- * is the high-end cue: the card lifts (scale 1.015, 2px rise) and gains an
- * elevation shadow; a press settles to 0.97. The lift respects reduced motion;
- * the shadow stays as a non-motion hover cue. */
+/* No static edge or ring on the card at all. A selected card is marked only by
+ * a faint brand wash over the surface. Hover is the high-end cue: the card
+ * lifts (scale 1.015, 2px rise) and gains an elevation shadow; a press settles
+ * to 0.97. The lift respects reduced motion; the shadow stays as a non-motion
+ * hover cue. */
 .quew-card-row[data-quew-checked='true'] .quew-card {
   --graphite-wash: linear-gradient(
     color-mix(in srgb, var(--quewd-brand-azure) 5%, transparent),
     color-mix(in srgb, var(--quewd-brand-azure) 5%, transparent)
   );
-}
-.quew-card-row[data-quew-highlighted='true'] .quew-card {
-  outline: 2px solid var(--quew-card-ring);
-  outline-offset: -4px;
 }
 @media (hover: hover) and (pointer: fine) {
   .quew-card-row:hover .quew-card {
