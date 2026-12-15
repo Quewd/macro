@@ -29,6 +29,14 @@ pub trait DocumentOwners: Send + Sync {
 pub trait SegmentSink: Send + Sync {
     /// Writes `docs`, replacing any stored under the same ids.
     async fn write(&self, docs: Vec<MediaSegmentDoc>) -> anyhow::Result<()>;
+    /// Removes the segments of `document_id` that were embedded from other
+    /// content than `content_hash`: the file changed, and those are stale.
+    async fn prune_other_versions(
+        &self,
+        document_id: &str,
+        model_id: &str,
+        content_hash: &str,
+    ) -> anyhow::Result<()>;
 }
 
 /// What an import did.
@@ -114,7 +122,23 @@ async fn flush(
     }
     summary.written += docs.len();
     if !dry_run && !docs.is_empty() {
+        let mut versions: Vec<(String, String, String)> = docs
+            .iter()
+            .map(|d| {
+                (
+                    d.document_id.clone(),
+                    d.model_id.clone(),
+                    d.content_hash.clone(),
+                )
+            })
+            .collect();
+        versions.sort();
+        versions.dedup();
         sink.write(docs).await?;
+        for (document_id, model_id, content_hash) in versions {
+            sink.prune_other_versions(&document_id, &model_id, &content_hash)
+                .await?;
+        }
     }
     Ok(())
 }

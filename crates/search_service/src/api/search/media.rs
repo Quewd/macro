@@ -24,7 +24,11 @@ use crate::{
 };
 
 /// How long media results may take inside the unified search before it goes on without them.
-const IN_SEARCH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(4);
+const IN_SEARCH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(2);
+/// Media searches that may run in this process at once, inside searches. Past it a search goes on without media.
+const MAX_IN_SEARCH: usize = 8;
+static IN_SEARCH_SLOTS: LazyLock<tokio::sync::Semaphore> =
+    LazyLock::new(|| tokio::sync::Semaphore::new(MAX_IN_SEARCH));
 /// Documents a media search returns when the caller names no limit.
 const DEFAULT_LIMIT: usize = 10;
 /// Most documents one media search returns.
@@ -83,6 +87,10 @@ pub(in crate::api::search) async fn media_items(
     query: &str,
     limit: usize,
 ) -> Vec<DocumentSearchResponseItemWithMetadata> {
+    let Ok(_slot) = IN_SEARCH_SLOTS.try_acquire() else {
+        tracing::warn!("media searches are all busy; searching without them");
+        return vec![];
+    };
     let search = try_media_items(ctx, user_id, query, limit);
     let outcome = tokio::time::timeout(IN_SEARCH_TIMEOUT, search)
         .await

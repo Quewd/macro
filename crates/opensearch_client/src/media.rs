@@ -248,6 +248,54 @@ impl OpensearchClient {
         self.ensure_index_exists(index, media_index_body(dim)).await
     }
 
+    /// Whether the media index exists.
+    pub async fn media_index_exists(&self, index: &str) -> anyhow::Result<bool> {
+        let response = self
+            .inner
+            .indices()
+            .exists(opensearch::indices::IndicesExistsParts::Index(&[index]))
+            .send()
+            .await?;
+        Ok(response.status_code().is_success())
+    }
+
+    /// Deletes the segments of `document_id` and `model_id` embedded from other
+    /// content than `content_hash`: the file changed and they are stale.
+    #[tracing::instrument(skip(self), err)]
+    pub async fn delete_stale_media_segments(
+        &self,
+        index: &str,
+        document_id: &str,
+        model_id: &str,
+        content_hash: &str,
+    ) -> Result<()> {
+        let operation = OpensearchOperation::BulkUpsertMediaSegments;
+        resend_on_lost_connection(|| async {
+            let response = self
+                .inner
+                .delete_by_query(opensearch::DeleteByQueryParts::Index(&[index]))
+                .body(serde_json::json!({ "query": { "bool": {
+                    "filter": [
+                        { "term": { "document_id": document_id } },
+                        { "term": { "model_id": model_id } },
+                    ],
+                    "must_not": [{ "term": { "content_hash": content_hash } }],
+                } } }))
+                .send()
+                .await
+                .map_err(|e| OpensearchClientError::request_failed(operation, &e))?;
+            if !response.status_code().is_success() {
+                let details = response
+                    .text()
+                    .await
+                    .map_err(|e| OpensearchClientError::deserialization_failed(operation, &e))?;
+                return Err(OpensearchClientError::Unknown { details, operation });
+            }
+            Ok(())
+        })
+        .await
+    }
+
     /// Deletes every segment of a document, for when the document is deleted.
     #[tracing::instrument(skip(self), err)]
     pub async fn delete_media_segments_of_document(

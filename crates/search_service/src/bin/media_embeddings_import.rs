@@ -48,6 +48,18 @@ impl SegmentSink for OpenSearchSink {
             .await?;
         Ok(())
     }
+
+    async fn prune_other_versions(
+        &self,
+        document_id: &str,
+        model_id: &str,
+        content_hash: &str,
+    ) -> anyhow::Result<()> {
+        self.client
+            .delete_stale_media_segments(&self.index, document_id, model_id, content_hash)
+            .await?;
+        Ok(())
+    }
 }
 
 fn env(name: &'static str) -> anyhow::Result<String> {
@@ -81,6 +93,13 @@ async fn main() -> anyhow::Result<()> {
     )?);
     if create_index && !dry_run {
         client.create_media_index(&config.index, config.dim).await?;
+    }
+    // A write to a missing index would create one with the wrong mapping.
+    if !dry_run && !client.media_index_exists(&config.index).await? {
+        bail!(
+            "index {} does not exist; run with --create-index first",
+            config.index
+        );
     }
     let pool = sqlx::postgres::PgPoolOptions::new()
         .max_connections(2)

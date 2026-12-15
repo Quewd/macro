@@ -217,3 +217,56 @@ async fn private_matches_never_leak_or_crowd_out_allowed_ones() {
         .await
         .unwrap();
 }
+
+/// A changed file leaves no stale segments behind.
+#[tokio::test]
+#[ignore = "needs SEARCH_TEST_OPENSEARCH_URL with the k-NN plugin"]
+async fn pruning_removes_segments_of_other_content_only() {
+    let Some(client) = live_client() else { return };
+    let index = format!("media-test-{}", uuid::Uuid::new_v4());
+    assert!(!client.media_index_exists(&index).await.unwrap());
+    client.create_media_index(&index, 2).await.unwrap();
+    assert!(client.media_index_exists(&index).await.unwrap());
+
+    let old = seg("d", "macro|a@x.com", 2000, [1.0, 0.0]);
+    let mut fresh = seg("d", "macro|a@x.com", 2000, [0.0, 1.0]);
+    fresh.content_hash = "h2".into();
+    fresh.id = "d:m:h2:2000".into();
+    client
+        .bulk_upsert_media_segments(&index, &[old, fresh])
+        .await
+        .unwrap();
+    refresh(&client, &index).await;
+    client
+        .delete_stale_media_segments(&index, "d", "m", "h2")
+        .await
+        .unwrap();
+    refresh(&client, &index).await;
+
+    let hits = client
+        .search_media_segments(&MediaKnnQuery {
+            index: index.clone(),
+            model_id: "m".into(),
+            vector: vec![1.0, 0.0],
+            k: 10,
+            access: MediaAccess {
+                owner_id: "macro|a@x.com".into(),
+                shared_document_ids: vec![],
+            },
+        })
+        .await
+        .unwrap();
+    assert_eq!(hits.len(), 1, "{hits:?}");
+    assert!(
+        hits[0].similarity.abs() < 1e-3,
+        "kept the new vector: {hits:?}"
+    );
+
+    client
+        .inner
+        .indices()
+        .delete(opensearch::indices::IndicesDeleteParts::Index(&[&index]))
+        .send()
+        .await
+        .unwrap();
+}

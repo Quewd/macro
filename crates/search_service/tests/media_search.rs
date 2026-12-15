@@ -319,6 +319,9 @@ mod import {
             self.0.lock().unwrap().extend(docs);
             Ok(())
         }
+        async fn prune_other_versions(&self, _: &str, _: &str, _: &str) -> anyhow::Result<()> {
+            Ok(())
+        }
     }
 
     fn model() -> MediaModel {

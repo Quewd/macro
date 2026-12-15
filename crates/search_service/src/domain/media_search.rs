@@ -183,7 +183,7 @@ impl<E: QueryEncoder, I: MediaIndex, A: MediaAccessSource> MediaSearchService<E,
         let vector = checked_vector(encoded, &self.config)?;
 
         let shared = self.access.shared_document_ids(user_id).await?;
-        let k = (limit * SEGMENTS_PER_DOCUMENT).min(MAX_SEGMENTS);
+        let k = limit.saturating_mul(SEGMENTS_PER_DOCUMENT).min(MAX_SEGMENTS);
         let hits = self
             .index
             .nearest(MediaKnnQuery {
