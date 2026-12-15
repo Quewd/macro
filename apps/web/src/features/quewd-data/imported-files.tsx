@@ -13,12 +13,17 @@ import {
   on,
   Show,
 } from 'solid-js';
+import {
+  AlbumGlyph,
+  albumBadge,
+} from '../drive-view/components/redesign/album-glyph';
 import { DriveSectionLoadMore } from '../drive-view/components/redesign/drive-section-load-more';
 import {
   driveKindExtensionBadge,
   driveKindLabel,
 } from '../drive-view/components/redesign/kind-label';
 import { driveItemKind } from '../drive-view/core/drive-items';
+import type { DriveMediaAlbum } from '../drive-view/core/drive-media-albums';
 import { DriveThumbnail } from '../drive-view/thumbnails/drive-thumbnail';
 import { quewdFileUrl } from './api';
 import { quewdFileAsEntity } from './imported-media';
@@ -68,7 +73,11 @@ const glyph = (file: QuewdFile, class_?: string) => (
 );
 
 /** An imported file as a Media-album tile: the same look as an owned tile. */
-export function QuewdMediaTile(props: { file: QuewdFile }) {
+export function QuewdMediaTile(props: {
+  file: QuewdFile;
+  album: DriveMediaAlbum;
+  class?: string;
+}) {
   const entity = () => quewdFileAsEntity(props.file);
   const kind = () => driveItemKind(entity());
   return (
@@ -79,7 +88,8 @@ export function QuewdMediaTile(props: { file: QuewdFile }) {
       class={cn(
         'group/tile flex min-w-0 flex-col overflow-hidden rounded-xl text-left',
         'transition-colors not-touch:hover:bg-hover',
-        'focus-visible:outline-2 focus-visible:outline-accent'
+        'focus-visible:outline-2 focus-visible:outline-accent',
+        props.class
       )}
     >
       <div class="relative flex h-24 w-full items-center justify-center overflow-hidden rounded-t-xl border-b border-edge-muted/60 bg-ink/[0.03]">
@@ -87,12 +97,18 @@ export function QuewdMediaTile(props: { file: QuewdFile }) {
           quewdFile={props.file}
           fallback={
             <div class="flex size-12 flex-col items-center justify-center rounded-xl border border-edge-muted/80 bg-surface/90 shadow-xs transition-transform duration-150 group-hover/tile:scale-105">
-              <span class="size-6">{glyph(props.file)}</span>
+              <span class="size-6">
+                <AlbumGlyph album={props.album} kindIcon={glyph(props.file)} />
+              </span>
             </div>
           }
         />
         <span class="absolute right-2 bottom-1.5 rounded-md border border-edge-muted/80 bg-surface/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-muted">
-          {driveKindExtensionBadge(kind(), entity().fileType)}
+          {albumBadge(
+            props.album,
+            entity().fileType,
+            driveKindExtensionBadge(kind(), entity().fileType)
+          )}
         </span>
       </div>
       <span class="min-w-0 truncate px-2 py-1.5 text-xs font-medium text-ink">

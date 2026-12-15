@@ -131,11 +131,35 @@ for (const [label, width, height] of [
         .getByRole('region', { name: 'Audio' })
         .locator('[data-quewd-tile="qm5"]')
     ).toBeVisible();
+    await media.getByRole('region', { name: 'Text' }).scrollIntoViewIfNeeded();
+    await shot(page, `media-landing-collapsed-${label}`);
+    // Text lists 45 owned files first, so the landing's two rows end before the
+    // imported one; Load more opens the whole album.
+    await expect(
+      media
+        .getByRole('region', { name: 'Text' })
+        .locator('[data-quewd-tile="qm6"]')
+    ).toHaveCount(0);
+    await media
+      .getByRole('region', { name: 'Text' })
+      .getByRole('button', { name: /load more/i })
+      .click();
     await expect(
       media
         .getByRole('region', { name: 'Text' })
         .locator('[data-quewd-tile="qm6"]')
     ).toBeVisible();
+    // Audio and Text tiles badge their own type, never DOC, and carry the sidebar's icons.
+    const textRegion = media.getByRole('region', { name: 'Text' });
+    await expect(textRegion.getByText('DOC', { exact: true })).toHaveCount(0);
+    await expect(
+      textRegion
+        .locator('[data-quewd-tile="qm6"]')
+        .getByText('TXT', { exact: true })
+    ).toBeVisible();
+    await expect(textRegion.locator('[data-quewd-tile="qm6"] svg')).toHaveCount(
+      1
+    );
     // Never the whole clip for one tile.
     expect(served.clipBytes).toBeLessThan(statSync(CLIP).size * 0.5);
     await shot(page, `media-imported-${label}`);
@@ -214,7 +238,19 @@ test('a 74,000-file library pages: few tiles and DOM nodes, first tiles fast', a
     body: JSON.stringify(result),
     contentType: 'application/json',
   });
-  expect(tiles).toBeLessThanOrEqual(4 * 48);
+  // Each landing album shows at most two rows; counts are true totals, "+" when owned files are still paging.
+  for (const name of ['Images', 'Videos', 'Audio', 'Text']) {
+    const region = media.getByRole('region', { name });
+    const visible = await region
+      .locator('[data-quewd-tile], button.group\\/tile')
+      .evaluateAll(
+        (els) =>
+          els.filter((el) => (el as HTMLElement).offsetParent !== null).length
+      );
+    expect(visible).toBeLessThanOrEqual(12);
+  }
+  expect(counts.every((c) => /^\d+\+?$/.test(c))).toBe(true);
+  expect(tiles).toBeLessThanOrEqual(4 * 12);
   expect(nodes).toBeLessThan(6000);
   // Load more adds one page, not the library.
   const images = media.getByRole('region', { name: 'Images' });
