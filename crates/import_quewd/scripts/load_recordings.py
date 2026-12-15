@@ -11,7 +11,7 @@ Access: every imported call gets a PRIVATE SharePermission (no link share, no te
 the owner. Nobody else gets access, so access is the same or narrower than legacy; nothing widens.
 The video file is NOT linked: V2 reads imported calls' media from call_entity_recordings and nothing in the code base
 writes or plays that for quewd.com files, and legacy keys live in quewd.com's own storage. The call shows title, time,
-duration and transcript. The legacy recording id (external_id) is kept, so a later media step can find the file.
+duration and transcript. The legacy recording id (external_id), legacy file id and the Assets link-row id are kept in the source metadata, so a later playback step needs no re-import.
 """
 import json, os, sys, uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -48,7 +48,9 @@ def load(d, owner):
         dur = int(round((r["durationSec"] or 0) * 1000))
         calls.append({"id": lid(owner, "call", r["id"]), "legacy": r["id"], "share": lid(owner, "share", r["id"]),
                       "title": r["title"] or "Recording", "started_at": start, "duration_ms": dur,
-                      "meta": {"legacyKind": r["recKind"], "mime": r["mime"]}})
+                      "meta": {"legacyKind": r["recKind"], "mime": r["mime"], "legacyFileId": r["fileId"],
+                               # the Assets link row the cutover import made for this file (same id as load_manifest.py)
+                               "assetLinkId": str(uuid.uuid5(uuid.uuid5(uuid.NAMESPACE_OID, owner), f"quewd:file:{r['fileId']}")) if r["fileId"] else None}})
     cid = {r["id"]: lid(owner, "call", r["id"]) for r in recs}
     for t in trs:
         if t["recordingId"] not in cid: sys.exit("transcript for a recording outside the snapshot")

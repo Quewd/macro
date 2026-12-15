@@ -22,7 +22,7 @@ def check(n, c, extra=""):
 def reset(): sql("delete from call_entities; delete from foreign_entity where foreign_entity_source='quewd-recording'")
 
 d = tempfile.mkdtemp()
-recs = [{"kind": "recording", "id": i, "title": "t" + i, "recKind": "QAPTURE", "createdAt": "2026-01-01 10:00:00", "mime": "video/webm", "durationSec": 5} for i in ("r1", "r2")]
+recs = [{"kind": "recording", "id": i, "title": "t" + i, "recKind": "QAPTURE", "createdAt": "2026-01-01 10:00:00", "fileId": "f" + i, "mime": "video/webm", "durationSec": 5} for i in ("r1", "r2")]
 words = [{"start": 0.0, "end": 0.5, "text": "a"}, {"start": 0.6, "end": 1.0, "text": "b"}, {"start": 4.0, "end": 4.5, "text": "c"}]
 trs = [{"kind": "transcript", "id": "t1", "recordingId": "r1", "language": "en", "startedAt": None, "words": words}]
 for n, rows in (("recordings", recs), ("transcripts", trs), ("meta", [{"kind": "meta", "recordings": 2, "transcripts": 1}])):
@@ -32,6 +32,7 @@ check("second run inserts nothing", all(x.endswith("|0") for x in out.split() if
 check("gap splits transcript into 2 segments", sql("select count(*) from call_entity_transcript_segments") == "2")
 check("calls are private", sql("select count(*) from call_entities c join \"SharePermission\" s on s.id=c.share_permission_id where s.\"linkShare\" is null and s.team_share_access_level is null") == "2")
 check("only owner has access", sql(f"select count(*) from entity_access where entity_type='call' and not (source_id='{OWNER}' and access_level='owner')") == "0")
+check("source metadata keeps legacy file id and asset link id", sql("select count(*) from call_entity_sources where metadata->>'legacyFileId' like 'f%' and metadata->>'assetLinkId' is not null") == "2")
 # native discussion message in call r1 survives rollback; r2 is removed
 sql(f"insert into comms_messages(id,parent_entity_type,parent_entity_id,sender_id,content) values ('{L('call','r1')}','call','{L('call','r1')}','{OWNER}','native')")
 run(loader(d, "--rollback"))
