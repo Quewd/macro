@@ -4,13 +4,13 @@ use axum::{Router, extract::State, http::{HeaderMap, StatusCode}, routing::any};
 use file_link_verifier::{Config, Verdict, check};
 use std::{sync::Arc, time::SystemTime};
 
-async fn verify(State(cfg): State<Arc<Config>>, headers: HeaderMap) -> (StatusCode, [(&'static str, &'static str); 1]) {
+async fn verify(State(cfg): State<Arc<Config>>, headers: HeaderMap) -> StatusCode {
     let text = |name: &str| headers.get(name).and_then(|v| v.to_str().ok()).unwrap_or("");
     match check(&cfg, text("x-forwarded-method"), text("x-forwarded-uri"), &headers, SystemTime::now()) {
-        Verdict::Allow => (StatusCode::OK, [("x-link-check", "ok")]),
+        Verdict::Allow => StatusCode::OK,
         Verdict::Deny(reason) => {
             tracing::info!(reason = reason.as_str(), "file link refused");
-            (StatusCode::FORBIDDEN, [("x-link-check", reason.as_str())])
+            StatusCode::FORBIDDEN
         }
     }
 }
