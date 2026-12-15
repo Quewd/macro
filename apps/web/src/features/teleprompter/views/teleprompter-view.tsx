@@ -1,8 +1,12 @@
+import { resolvedThemeColors } from '@app/features/theme/signals/themeSignals';
+import { formatOklch } from '@app/features/theme/utils/colorUtil';
 import { t } from '@app/lib/i18n';
+import { COMPOSER_STORAGE_CLEARED } from '@core/auth/clear-composer-storage';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
+import { makeEventListener } from '@solid-primitives/event-listener';
 import { Button, confirmDialog, TextField } from '@ui';
 import {
   createEffect,
@@ -28,6 +32,7 @@ import {
   listScripts,
   type OrderScript,
   type ScriptItem,
+  withoutEnded,
   withText,
 } from '../core/script-list';
 import { createDesktopEvents } from '../primitives/create-desktop-events';
@@ -43,6 +48,8 @@ const SCREEN_PAGE = `${import.meta.env.BASE_URL}teleprompter-screen.html`;
 export function TeleprompterView(props: {
   userId: string;
   orders: OrderScript[];
+  /** Orders the client is reviewing, once the server has said. */
+  delivered?: string[];
   /** Present in the desktop app, which can fill a display and read a pedal. */
   desktop?: DesktopPrompter;
 }) {
@@ -52,7 +59,7 @@ export function TeleprompterView(props: {
   );
   const [selectedId, setSelectedId] = createSignal<string>();
   const [editing, setEditing] = createSignal(false);
-  const [displayId, setDisplayId] = createSignal<string>();
+  const [pickedDisplay, setPickedDisplay] = createSignal<string>();
 
   const prompter = createPrompter({
     settings: saved.settings,
@@ -84,6 +91,18 @@ export function TeleprompterView(props: {
     setSelectedId(item.id);
     setLoaded(item.kind === 'order' ? item.order : undefined);
   });
+  // A finished order takes its edited script with it, unless it is on the
+  // prompter. One out for review keeps it: a client may still want changes.
+  createEffect(() => {
+    if (!props.delivered) return;
+    const orderIds = new Set([
+      ...props.orders.map((order) => order.orderId),
+      ...props.delivered,
+    ]);
+    const kept = loaded();
+    if (kept) orderIds.add(kept.orderId);
+    saved.setDrafts((drafts) => withoutEnded(drafts, orderIds));
+  });
   // A script never changes under someone reading it: what the server sends
   // while it plays is shown once it stops.
   createEffect(() => {
@@ -105,6 +124,7 @@ export function TeleprompterView(props: {
         fontSize,
         mirrorX,
         mirrorY,
+        accent: formatOklch(resolvedThemeColors().accent),
         playback: prompter.playback(),
       };
     },
@@ -131,6 +151,12 @@ export function TeleprompterView(props: {
       fireAndForget(props.desktop.close(), 'teleprompter-screen');
   });
 
+  // Signing out takes the script down before the page itself is gone.
+  makeEventListener(window, COMPOSER_STORAGE_CLEARED, () => {
+    prompter.pause();
+    if (link.open()) fireAndForget(closeScreen(), 'teleprompter-screen');
+  });
+
   const pedalStatus = props.desktop
     ? createDesktopEvents(props.desktop, {
         press: (key) => {
@@ -142,7 +168,22 @@ export function TeleprompterView(props: {
     : undefined;
 
   const display = () =>
-    pickDisplay(props.desktop?.displays() ?? [], displayId());
+    pickDisplay(
+      props.desktop?.displays() ?? [],
+      pickedDisplay(),
+      saved.settings().display
+    );
+  const chooseDisplay = (id: string) => {
+    setPickedDisplay(id);
+    const picked = display();
+    if (picked && !picked.current)
+      saved.setSettings((current) => ({
+        ...current,
+        display: { id: picked.id, name: picked.name },
+      }));
+    // An open window moves there.
+    if (link.open()) fireAndForget(openScreen(), 'teleprompter-screen');
+  };
 
   const openScreen = async () => {
     if (!props.desktop) {
@@ -359,7 +400,7 @@ export function TeleprompterView(props: {
             onChange={prompter.change}
             displays={props.desktop?.displays()}
             displayId={display()?.id}
-            onDisplay={setDisplayId}
+            onDisplay={chooseDisplay}
             open={link.open()}
             onOpen={() => fireAndForget(openScreen(), 'teleprompter-screen')}
             onClose={() => fireAndForget(closeScreen(), 'teleprompter-screen')}

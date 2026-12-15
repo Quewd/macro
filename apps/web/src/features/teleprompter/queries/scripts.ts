@@ -3,11 +3,11 @@ import { useUserId } from '@core/context/user';
 import { thrownResultErrorHasCode, throwOnErr } from '@core/util/result';
 import { fetchWithAuth } from '@service-auth/fetch';
 import { useQuery } from '@tanstack/solid-query';
-import type { OrderScript } from '../core/script-list';
+import type { OrderScripts } from '../core/script-list';
 import { teleprompterKeys } from './keys';
 
 const readScripts = () =>
-  fetchWithAuth<{ scripts: OrderScript[] }>(
+  fetchWithAuth<OrderScripts>(
     `${SERVER_HOSTS['auth-service']}/user/teleprompter/scripts`
   );
 
@@ -16,15 +16,29 @@ const isRefused = (error: unknown) =>
 
 const scriptsQueryOptions = (userId: string | undefined) => ({
   queryKey: teleprompterKeys.scripts(userId ?? '').queryKey,
-  queryFn: async () => (await throwOnErr(readScripts)).scripts,
+  queryFn: () => throwOnErr(readScripts),
   enabled: userId !== undefined,
   throwOnError: false,
   retry: (failures: number, error: unknown) =>
     failures < 2 && !isRefused(error),
 });
 
-/** How often an open teleprompter looks for new orders. */
-const LIVE = { refetchOnMount: 'always', refetchInterval: 60_000 } as const;
+const MINUTE = 60_000;
+
+/** An open teleprompter looks for new orders. */
+const LIVE = {
+  refetchOnMount: 'always',
+  refetchOnWindowFocus: 'always',
+  refetchInterval: MINUTE,
+} as const;
+
+/** A way in asks once, and again only while the server can't answer. */
+const ENTRY = {
+  staleTime: Number.POSITIVE_INFINITY,
+  refetchOnWindowFocus: false,
+  refetchInterval: (query: { state: { error: unknown } }) =>
+    query.state.error && !isRefused(query.state.error) ? MINUTE : false,
+} as const;
 
 /**
  * The scripts of the orders to film. The server answers only the
@@ -35,10 +49,16 @@ export function useOrderScripts(options: { live?: boolean } = {}) {
   const userId = useUserId();
   const query = useQuery(() => ({
     ...scriptsQueryOptions(userId()),
-    ...(options.live ? LIVE : {}),
+    ...(options.live ? LIVE : ENTRY),
   }));
+  const answer = () => (query.isPending ? undefined : query.data);
   return {
-    scripts: () => (query.isPending ? undefined : query.data),
+    scripts: () => answer()?.scripts,
+    /** Only from an answer to this page: an old one can't tell what ended. */
+    delivered: () =>
+      query.isSuccess && query.isFetchedAfterMount
+        ? answer()?.delivered
+        : undefined,
     loading: () => query.isPending,
     refused: () => isRefused(query.error),
     retry: () => query.refetch(),

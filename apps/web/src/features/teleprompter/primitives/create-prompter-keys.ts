@@ -18,7 +18,8 @@ function keepsKey(target: Element, key: string, tabbed: boolean): boolean {
 
 /**
  * Runs the prompter from the keyboard, and from pedals that type keys, while
- * nothing else on the page needs the key.
+ * nothing else needs the key. The focus may be anywhere but in another pane:
+ * a click on the sidebar must not turn a pedal off.
  */
 export function createPrompterKeys(
   page: Accessor<HTMLElement | undefined>,
@@ -39,9 +40,11 @@ export function createPrompterKeys(
       if (event.key === 'Tab') tabbed = true;
       const target = event.target instanceof Element ? event.target : null;
       if (!target || event.defaultPrevented) return;
-      if (target !== document.body && !page()?.contains(target)) return;
-      if (target !== document.body && keepsKey(target, event.key, tabbed))
-        return;
+      const pane = target.closest('[data-split-id]');
+      if (pane && !pane.contains(page() ?? null)) return;
+      const outside = target !== document.body && !page()?.contains(target);
+      if (outside && tabbed) return;
+      if (keepsKey(target, event.key, tabbed)) return;
       const action = keyAction(event);
       if (!action && !(event.key === 'Escape' && leave())) return;
       event.preventDefault();

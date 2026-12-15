@@ -1,11 +1,17 @@
 import '@fontsource-variable/inter';
 import '../../../index.css';
+import { clearComposerStorage } from '@core/auth/clear-composer-storage';
 import { ToastRegion } from '@core/component/Toast/ToastRegion';
-import { ok, okAsync } from 'neverthrow';
-import { createSignal, onMount, Show } from 'solid-js';
+import { err, ok, okAsync } from 'neverthrow';
+import { batch, createSignal, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
+import {
+  setLiveThemeMode,
+  setThemeColorTokens,
+} from '../../theme/signals/themeSignals';
 import { macroDarkTheme } from '../../theme/themes/quewd-dark';
 import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { normalizeThemeColorTokens } from '../../theme/utils/themeColorTokens';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import type { PromptDisplay } from '../core/displays';
 import type { OrderScript } from '../core/script-list';
@@ -16,7 +22,9 @@ declare global {
   interface Window {
     desktop: (event: DesktopEvent) => void;
     openedDisplay: string | undefined;
-    setOrders: (ids: string[]) => void;
+    setOrders: (ids: string[], delivered?: string[]) => void;
+    failWatch: boolean;
+    signOut: () => void;
   }
 }
 
@@ -82,11 +90,21 @@ const DISPLAYS: PromptDisplay[] = [
     height: 1080,
     current: false,
   },
+  {
+    id: '3',
+    name: 'Studio Display',
+    width: 2560,
+    height: 1440,
+    current: false,
+  },
 ];
 
 /** A stand-in for the desktop app: it opens the same page as a window. */
 function fakeDesktop(): DesktopPrompter {
-  const [displays] = createSignal(DISPLAYS);
+  const query = new URLSearchParams(location.search);
+  const [displays] = createSignal(
+    query.has('laptop') ? DISPLAYS.slice(0, 1) : DISPLAYS
+  );
   return {
     displays,
     open: (id) => {
@@ -96,6 +114,7 @@ function fakeDesktop(): DesktopPrompter {
     },
     close: () => okAsync(null),
     watch: async (onEvent) => {
+      if (window.failWatch) return err('the app is busy');
       window.desktop = onEvent;
       onEvent({ type: 'status', status: 'missing' });
       return ok(() => {});
@@ -108,16 +127,24 @@ function Fixture() {
   const [orders, setOrders] = createSignal(
     query.has('later') ? ORDERS.slice(1) : ORDERS
   );
-  window.setOrders = (ids) =>
-    setOrders(
-      ids.flatMap((id) => ORDERS.filter((order) => order.orderId === id))
-    );
+  const [delivered, setDelivered] = createSignal<string[]>();
+  window.setOrders = (ids, reviewing) =>
+    batch(() => {
+      setOrders(
+        ids.flatMap((id) => ORDERS.filter((order) => order.orderId === id))
+      );
+      setDelivered(reviewing);
+    });
+  window.signOut = clearComposerStorage;
   const desktop = query.has('desktop') ? fakeDesktop() : undefined;
   onMount(() => {
     const dark = query.has('dark');
-    for (const [key, value] of Object.entries(
-      themeCssVars(dark ? macroDarkTheme : macroLightTheme)
-    ))
+    const theme = dark ? macroDarkTheme : macroLightTheme;
+    setLiveThemeMode(theme.mode);
+    setThemeColorTokens(
+      normalizeThemeColorTokens(theme.colorTokens, theme.mode)
+    );
+    for (const [key, value] of Object.entries(themeCssVars(theme)))
       document.documentElement.style.setProperty(key, value);
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     document.documentElement.dataset.themeLight = String(!dark);
@@ -127,6 +154,7 @@ function Fixture() {
       <TeleprompterView
         userId="fixture-user"
         orders={query.has('empty') ? [] : orders()}
+        delivered={delivered()}
         desktop={desktop}
       />
       <Show when={query.has('toasts')}>

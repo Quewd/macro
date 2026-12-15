@@ -28,6 +28,11 @@ const Settings = z.object({
       z.enum(PEDAL_CHOICES),
     ])
     .catch([...DEFAULT_PEDAL_MAP] as PedalMap),
+  /** The display the prompter was last put on; never the one Quewd was on. */
+  display: z
+    .object({ id: z.string(), name: z.string() })
+    .nullable()
+    .catch(null),
 });
 export type TeleprompterSettings = z.infer<typeof Settings>;
 

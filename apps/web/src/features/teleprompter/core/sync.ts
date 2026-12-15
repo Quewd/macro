@@ -11,6 +11,8 @@ const ScreenState = z.object({
   speed: z.number(),
   mirrorX: z.boolean(),
   mirrorY: z.boolean(),
+  /** The app theme's accent, a CSS color: the window has no theme. */
+  accent: z.string(),
   playback: z.object({
     position: z.number(),
     playing: z.boolean(),
@@ -24,7 +26,7 @@ const Message = z.discriminatedUnion('type', [
   /** The window opened and needs the state. */
   z.object({ type: z.literal('opened') }),
   z.object({ type: z.literal('closed') }),
-  /** Escape was pressed on the window; the page closes it. */
+  /** Escape was pressed on the window, which could not close itself. */
   z.object({ type: z.literal('exit') }),
   /** The page asks whether a window is open (after a reload). */
   z.object({ type: z.literal('ask') }),

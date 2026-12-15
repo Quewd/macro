@@ -1,27 +1,20 @@
 import { t } from '@app/lib/i18n';
-import { useSplitLayout } from '@components/app/split-layout/layout';
 import ProjectorScreenIcon from '@icon/system/regular/projector-screen.svg';
 import { Button } from '@ui';
 import { Show } from 'solid-js';
-import { useOrderScripts } from '../queries/scripts';
+import { useTeleprompterEntry } from '../primitives/use-teleprompter-entry';
 
-/**
- * Opens the teleprompter. Only its owner sees it: the button shows once the
- * server has answered this account, and everyone else is refused.
- */
+/** Opens the teleprompter; only its owner sees it. */
 export function TeleprompterButton() {
-  const layout = useSplitLayout();
-  const orders = useOrderScripts();
+  const entry = useTeleprompterEntry();
   return (
-    <Show when={orders.scripts()}>
+    <Show when={entry.available()}>
       <Button
         variant="ghost"
         size="icon-md"
         aria-label={t('teleprompter.title')}
         tooltip={t('teleprompter.title')}
-        onClick={() =>
-          layout.openWithSplit({ type: 'component', id: 'teleprompter' })
-        }
+        onClick={entry.open}
         data-testid="teleprompter-button"
       >
         <ProjectorScreenIcon class="size-5" />

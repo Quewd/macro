@@ -2,7 +2,7 @@ import { isTauri } from '@core/util/platform';
 import { throwOnErr } from '@core/util/result';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { type Result, ResultAsync } from 'neverthrow';
+import { err, ok, type Result, ResultAsync } from 'neverthrow';
 import { z } from 'zod';
 import type { PromptDisplay } from '../core/displays';
 import { teleprompterKeys } from './keys';
@@ -50,17 +50,27 @@ const call = <T>(
     (error) => (error instanceof Error ? error.message : String(error))
   );
 
-// A desktop app from before the teleprompter doesn't know the command.
+/** An app from before the teleprompter, or for another system. */
+const isUnknownCommand = (message: string) =>
+  /\bcommand\b.*\bnot found\b/i.test(message);
+
 const readDisplays = () =>
   throwOnErr(() =>
-    call('quewd_teleprompter_displays', {}, z.array(Display)).mapErr(
-      (message) => [{ code: 'UNKNOWN_ERROR' as const, message }]
+    call<PromptDisplay[] | null>(
+      'quewd_teleprompter_displays',
+      {},
+      z.array(Display)
     )
+      .orElse((message) =>
+        isUnknownCommand(message) ? ok(null) : err(message)
+      )
+      .mapErr((message) => [{ code: 'UNKNOWN_ERROR' as const, message }])
   );
 
 /**
- * The displays to choose from; none where only a normal window can open. One
- * failed read keeps the list that was there.
+ * The displays to choose from; `null` where only a normal window can open.
+ * Any other failure says nothing about the app: it is tried again, and the
+ * list that was there stays.
  */
 export const displaysQueryOptions = () => ({
   queryKey: teleprompterKeys.displays.queryKey,
@@ -68,7 +78,8 @@ export const displaysQueryOptions = () => ({
   throwOnError: false,
   retry: false,
   // A prompter plugged in while the page is open shows up by itself.
-  refetchInterval: 3000,
+  refetchInterval: (query: { state: { data?: PromptDisplay[] | null } }) =>
+    query.state.data === null ? (false as const) : 3000,
   enabled: isTauri(),
 });
 
@@ -77,7 +88,9 @@ const Nothing = z.null().optional();
 const openOnDisplay = (displayId: string) =>
   call('quewd_teleprompter_open', { displayId }, Nothing);
 
-const closeOnDisplay = () => call('quewd_teleprompter_close', {}, Nothing);
+/** Also for the prompter window itself. */
+export const closeOnDisplay = () =>
+  call('quewd_teleprompter_close', {}, Nothing);
 
 /**
  * Follows the pedal and the prompter window until the returned function is

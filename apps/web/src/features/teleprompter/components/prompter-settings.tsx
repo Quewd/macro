@@ -142,6 +142,7 @@ export function ScreenSettings(props: {
                   }),
                 }))}
                 value={props.displayId}
+                placeholder={t('teleprompter.chooseDisplay')}
                 onChange={props.onDisplay}
               />
             </SettingsRow>
@@ -159,6 +160,7 @@ export function ScreenSettings(props: {
               <Button
                 variant="secondary"
                 size="md"
+                disabled={props.displays && !props.displayId}
                 onClick={props.onOpen}
                 data-testid="open-screen"
               >

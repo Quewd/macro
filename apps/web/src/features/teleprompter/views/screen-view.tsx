@@ -1,4 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
+import { isTauri } from '@core/util/platform';
 import { makeEventListener } from '@solid-primitives/event-listener';
 import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import { PrompterStage } from '../components/prompter-stage';
@@ -12,6 +13,7 @@ import {
   type ScreenState,
   type SyncMessage,
 } from '../core/sync';
+import { closeOnDisplay } from '../queries/desktop-bridge';
 
 /** Keeps the display awake while the window is open, where that is possible. */
 async function keepAwake() {
@@ -44,6 +46,12 @@ export function ScreenView() {
     else if (message?.type === 'ask') send({ type: 'opened' });
     else if (message?.type === 'close') window.close();
   };
+  // Closes without the page's help, which may be stuck. Nothing else closes
+  // this window: it has no buttons, and it can cover the display Quewd is on.
+  const exit = () => {
+    if (!isTauri()) return window.close();
+    closeOnDisplay().orTee(() => send({ type: 'exit' }));
+  };
   send({ type: 'opened' });
   fireAndForget(keepAwake(), 'teleprompter-wake-lock');
   makeEventListener(document, 'visibilitychange', () =>
@@ -51,8 +59,7 @@ export function ScreenView() {
   );
   makeEventListener(window, 'pagehide', () => send({ type: 'closed' }));
   makeEventListener(window, 'keydown', (event) => {
-    // On a single display this window covers everything, without a cursor.
-    if (event.key === 'Escape') return send({ type: 'exit' });
+    if (event.key === 'Escape') return exit();
     const action = keyAction(event);
     if (!action) return;
     event.preventDefault();
@@ -63,6 +70,7 @@ export function ScreenView() {
   return (
     <div
       class="fixed inset-0 cursor-none bg-[black]"
+      style={{ '--color-accent': state()?.accent }}
       onDblClick={() =>
         fireAndForget(toggleFullScreen(), 'teleprompter-full-screen')
       }

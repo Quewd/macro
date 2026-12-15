@@ -16,7 +16,7 @@ import {
   type Playback,
   positionAt,
 } from '../core/playback';
-import { isHeading } from '../core/script';
+import { isHeading, shownLine } from '../core/script';
 import {
   fitStage,
   LINE_HEIGHT,
@@ -162,7 +162,7 @@ export function PrompterStage(props: {
                   class={isHeading(line()) ? 'opacity-50' : undefined}
                   style={{ 'min-height': `${props.fontSize * LINE_HEIGHT}px` }}
                 >
-                  {line()}
+                  {shownLine(line())}
                 </p>
               )}
             </Index>
@@ -178,6 +178,7 @@ export function PrompterStage(props: {
             }px`,
           }}
           aria-hidden="true"
+          data-testid="prompter-arrow"
         />
         <Show when={countdown() > 0}>
           <div

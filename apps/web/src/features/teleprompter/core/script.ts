@@ -1,6 +1,6 @@
 /**
  * A script split into the lines the prompter shows, and the places to jump to.
- * The text is shown as it was written: nothing here rewrites it.
+ * The text is shown as it was written, without the `#` that marks a chapter.
  */
 
 /** A jump point, at the line it starts on. */
@@ -18,6 +18,8 @@ export interface Script {
 const HEADING = /^\s*#{1,6}\s+(.+?)\s*#*\s*$/;
 /** A line that only names a chapter; nobody reads it out loud. */
 export const isHeading = (line: string) => HEADING.test(line);
+/** A line as the prompter shows it. */
+export const shownLine = (line: string) => HEADING.exec(line)?.[1] ?? line;
 
 const LABEL_WORDS = 6;
 
@@ -53,7 +55,5 @@ export const countWords = (text: string) =>
 /** The first words of a script, to name it by; undefined when it is blank. */
 export function scriptTitle(text: string): string | undefined {
   const line = text.split('\n').find((candidate) => candidate.trim() !== '');
-  return line === undefined
-    ? undefined
-    : labelOf(HEADING.exec(line)?.[1] ?? line);
+  return line === undefined ? undefined : labelOf(shownLine(line));
 }

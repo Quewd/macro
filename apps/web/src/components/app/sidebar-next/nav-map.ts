@@ -174,6 +174,8 @@ const NAV_BACK_ONLY: Readonly<Record<string, string>> = {
   // listings are found.
   order: 'orders',
   checkout: 'explore',
+  // The teleprompter reads the orders' scripts.
+  teleprompter: 'orders',
 };
 
 /** Where Back goes from a page with nothing behind it. */

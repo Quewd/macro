@@ -158,6 +158,18 @@ test('drives the prompter window in step with the page', async ({ page }) => {
   await page.getByTestId('chapter').nth(1).click();
   const onPage = await settled(page);
   expect(await settled(screen)).toBeCloseTo(onPage, 1);
+  // The window has the theme's accent, and neither shows a chapter's mark.
+  const accent = (shown: Page) =>
+    shown.getByTestId('prompter-arrow').evaluate((arrow) => {
+      const pixel = new OffscreenCanvas(1, 1).getContext('2d');
+      if (!pixel) return undefined;
+      pixel.fillStyle = getComputedStyle(arrow).borderLeftColor;
+      pixel.fillRect(0, 0, 1, 1);
+      return [...pixel.getImageData(0, 0, 1, 1).data].join();
+    });
+  expect(await accent(screen)).toBe(await accent(page));
+  await expect(screen.getByTestId('prompter-text')).toContainText('Offer');
+  await expect(screen.getByTestId('prompter-text')).not.toContainText('#');
   await shoot(screen, 'prompter-output');
 
   // A key pressed on the prompter window works too.
@@ -321,9 +333,131 @@ test('Escape on the window closes it', async ({ page }) => {
   await page.goto('/');
   const screen = await openScreen(page);
   const closing = screen.waitForEvent('close');
-  await screen.keyboard.press('Escape');
+  // The window is gone before the key is let go.
+  await screen.keyboard.down('Escape').catch(() => {});
   await closing;
   await expect(page.getByTestId('open-screen')).toBeVisible();
+});
+
+test('Escape closes the window also while the page is stuck', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const screen = await openScreen(page);
+  // A page that can't answer: its end of the channel hears nothing.
+  await page.evaluate(() => {
+    BroadcastChannel.prototype.postMessage = () => {};
+  });
+  const closing = screen.waitForEvent('close');
+  // The window is gone before the key is let go.
+  await screen.keyboard.down('Escape').catch(() => {});
+  await closing;
+});
+
+test('signing out closes the window and clears clients’ scripts', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByTestId('edit-script').click();
+  await page.getByTestId('script-text').fill('Edited client script.');
+  await page.getByTestId('edit-script').click();
+  const stored = () =>
+    page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+  expect(await stored()).toContain('Edited client script.');
+  const screen = await openScreen(page);
+  const closing = screen.waitForEvent('close');
+  await page.evaluate(() => window.signOut());
+  await closing;
+  expect(await stored()).not.toContain('Edited client script.');
+  // The page that is still there doesn't write them back.
+  await page.getByRole('button', { name: 'New script' }).click();
+  expect(await stored()).not.toContain('Edited client script.');
+});
+
+test('a finished order takes its edited script with it', async ({ page }) => {
+  await page.goto('/');
+  for (const row of [0, 2]) {
+    await page.getByTestId('script-row').nth(row).click();
+    await page.getByTestId('edit-script').click();
+    await page.getByTestId('script-text').fill(`Edit of row ${row}.`);
+    await page.getByTestId('edit-script').click();
+  }
+  const stored = () =>
+    page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+  await page.getByTestId('script-row').nth(1).click();
+  // Out for review: the client may still want changes.
+  await page.evaluate(() =>
+    window.setOrders(['order-2', 'order-3'], ['order-1'])
+  );
+  await expect(page.getByTestId('script-row')).toHaveCount(2);
+  expect(await stored()).toContain('Edit of row 0.');
+  await page.evaluate(() => window.setOrders(['order-2', 'order-3'], []));
+  await expect.poll(stored).not.toContain('Edit of row 0.');
+  expect(await stored()).toContain('Edit of row 2.');
+});
+
+test('never picks the display Quewd is on', async ({ page }) => {
+  await page.goto('/?desktop&laptop');
+  const display = page.getByRole('button', { name: /Display/ });
+  await expect(display).toContainText('Choose a display');
+  await expect(page.getByTestId('open-screen')).toBeDisabled();
+  await display.click();
+  await page.getByRole('option', { name: /Built-in/ }).click();
+  await expect(page.getByTestId('open-screen')).toBeEnabled();
+  // That pick was for now, not for next time.
+  await page.reload();
+  await expect(display).toContainText('Choose a display');
+});
+
+test('moves the window to the display picked, and remembers it', async ({
+  page,
+}) => {
+  await page.goto('/?desktop');
+  await openScreen(page);
+  const opened = () => page.evaluate(() => window.openedDisplay);
+  expect(await opened()).toBe('2');
+  await page.getByRole('button', { name: /Display/ }).click();
+  await page.getByRole('option', { name: /Studio Display/ }).click();
+  await expect.poll(opened).toBe('3');
+  await page.reload();
+  await expect(page.getByRole('button', { name: /Display/ })).toContainText(
+    'Studio Display'
+  );
+});
+
+test('reads the pedal again after the app failed to', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.failWatch = true;
+  });
+  await page.goto('/?desktop');
+  const status = page.getByTestId('pedal-status');
+  await expect(status).toContainText('couldn’t be read');
+  await page.evaluate(() => {
+    window.failWatch = false;
+  });
+  await expect(status).toContainText('Not plugged in', { timeout: 8000 });
+});
+
+test('a pedal that types keys works with the focus outside the page', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByTestId('prompter-text')).toBeVisible();
+  // A sidebar button, a text field, and a list in another pane.
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      'afterbegin',
+      '<button id="side">Side</button><input id="field" /><div data-split-id="other"><button id="pane">Row</button></div>'
+    );
+  });
+  for (const id of ['field', 'pane']) {
+    await page.locator(`#${id}`).click();
+    await page.keyboard.press('PageDown');
+    expect(await settled(page)).toBe(0);
+  }
+  await page.locator('#side').click();
+  await page.keyboard.press('PageDown');
+  expect(await settled(page)).toBeGreaterThan(0);
 });
 
 test('Escape on the page closes the window', async ({ page }) => {
@@ -384,4 +518,8 @@ test('scrolls evenly on the prompter window', async ({ page }) => {
     writeFileSync(`${PROOF}/frame-times.json`, JSON.stringify(report, null, 2));
   expect(report.framesWithoutMovement).toBe(0);
   expect(report.worstDistanceFromEvenScrollPx).toBeLessThan(3);
+  // Every frame on a 60 Hz prompter, and never two late ones in a row. Drawing
+  // without a graphics card, as test machines do, is late now and then.
+  expect(report.frameMs.median).toBeLessThan(17.5);
+  expect(report.frameMs.p99).toBeLessThan(50);
 });

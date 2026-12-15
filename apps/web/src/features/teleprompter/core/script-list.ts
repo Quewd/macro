@@ -12,6 +12,13 @@ export interface OrderScript {
   createdAt: string;
 }
 
+/** What the server answers the teleprompter's owner. */
+export interface OrderScripts {
+  scripts: OrderScript[];
+  /** Orders the client is reviewing: they come back when one wants changes. */
+  delivered: string[];
+}
+
 /** One row of the script list. */
 export type ScriptItem =
   | {
@@ -71,4 +78,16 @@ export function withText(
     ...drafts,
     edits: text === item.order.brief ? edits : { ...edits, [item.id]: text },
   };
+}
+
+/** The drafts without the edits of orders that are over: not in `orderIds`. */
+export function withoutEnded(
+  drafts: TeleprompterDrafts,
+  orderIds: ReadonlySet<string>
+): TeleprompterDrafts {
+  const edits = Object.entries(drafts.edits);
+  const kept = edits.filter(([orderId]) => orderIds.has(orderId));
+  return kept.length === edits.length
+    ? drafts
+    : { ...drafts, edits: Object.fromEntries(kept) };
 }

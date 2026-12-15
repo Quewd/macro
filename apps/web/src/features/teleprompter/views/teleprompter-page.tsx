@@ -3,9 +3,10 @@ import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { isTauri } from '@core/util/platform';
 import { useQuery } from '@tanstack/solid-query';
 import { EmptyStatePanel } from '@ui/components/EmptyStatePanel';
-import { createMemo, Match, Switch } from 'solid-js';
+import { createMemo, Match, Show, Switch } from 'solid-js';
 import {
   desktopPrompter,
   displaysQueryOptions,
@@ -20,16 +21,17 @@ export function TeleprompterPage() {
   const orders = useOrderScripts({ live: true });
   const displays = useQuery(displaysQueryOptions);
   const displayList = () => (displays.isPending ? undefined : displays.data);
-  // Keeps one bridge while the list of displays changes.
-  const isDesktop = createMemo(() => displayList() !== undefined);
+  // Keeps one bridge while the list of displays changes or fails to load; only
+  // an app without the teleprompter's commands opens a normal window.
+  const isDesktop = createMemo(() => isTauri() && displayList() !== null);
   const desktop = createMemo(() =>
     isDesktop() ? desktopPrompter(() => displayList() ?? []) : undefined
   );
   const ready = () => {
     const id = userId();
     const scripts = orders.scripts();
-    // `isLoading` is false in a browser, where the query never runs.
-    return id && scripts && !displays.isLoading ? { id, scripts } : undefined;
+    const asked = !isTauri() || displays.isFetched;
+    return id && scripts && asked ? { id, scripts } : undefined;
   };
   return (
     <SplitPanel.Root>
@@ -43,11 +45,17 @@ export function TeleprompterPage() {
         >
           <Match when={ready()}>
             {(page) => (
-              <TeleprompterView
-                userId={page().id}
-                orders={page().scripts}
-                desktop={desktop()}
-              />
+              // Keyed: the view sets itself up for the desktop app or not.
+              <Show when={[desktop()]} keyed>
+                {([bridge]) => (
+                  <TeleprompterView
+                    userId={page().id}
+                    orders={page().scripts}
+                    delivered={orders.delivered()}
+                    desktop={bridge}
+                  />
+                )}
+              </Show>
             )}
           </Match>
           <Match when={orders.refused()}>

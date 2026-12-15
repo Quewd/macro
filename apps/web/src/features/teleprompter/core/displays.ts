@@ -8,18 +8,26 @@ export interface PromptDisplay {
   current: boolean;
 }
 
+/** The display chosen last time. macOS may number it differently by now. */
+export type RememberedDisplay = Pick<PromptDisplay, 'id' | 'name'>;
+
 /**
- * The display to use: the chosen one while it is plugged in, else one that
- * calls itself a prompter, else any other than the one Quewd is on.
+ * The display to use: the one picked on this visit, else the one from last
+ * time, else one that calls itself a prompter, else another than Quewd's own.
+ * The prompter covers its display, so only a pick puts it on Quewd's.
  */
 export function pickDisplay(
   displays: PromptDisplay[],
-  chosenId: string | undefined
+  pickedId: string | undefined,
+  remembered: RememberedDisplay | null
 ): PromptDisplay | undefined {
+  const others = displays.filter((display) => !display.current);
+  const named = others.filter((display) => display.name === remembered?.name);
   return (
-    displays.find((display) => display.id === chosenId) ??
-    displays.find((display) => /prompter/i.test(display.name)) ??
-    displays.find((display) => !display.current) ??
-    displays[0]
+    displays.find((display) => display.id === pickedId) ??
+    named.find((display) => display.id === remembered?.id) ??
+    named[0] ??
+    others.find((display) => /prompter/i.test(display.name)) ??
+    others[0]
   );
 }

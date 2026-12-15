@@ -4,6 +4,7 @@ import {
   type OrderScript,
   orderDate,
   type ScriptItem,
+  withoutEnded,
   withText,
 } from './script-list';
 import { NO_DRAFTS } from './settings';
@@ -67,4 +68,17 @@ it('dates an order by when it is due, else when it was ordered', () => {
     due: true,
     date: '2026-12-09T12:00:00Z',
   });
+});
+
+it('forgets the edits of orders that are over, and only those', () => {
+  const drafts = {
+    own: [{ id: '1', text: 'Mine' }],
+    edits: { filming: 'a', reviewing: 'b', over: 'c' },
+  };
+  expect(withoutEnded(drafts, new Set(['filming', 'reviewing']))).toEqual({
+    own: drafts.own,
+    edits: { filming: 'a', reviewing: 'b' },
+  });
+  const all = new Set(['filming', 'reviewing', 'over']);
+  expect(withoutEnded(drafts, all)).toBe(drafts);
 });

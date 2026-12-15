@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 
 it('opens the teleprompter for the account the server answers', async () => {
-  mocks.fetchWithAuth.mockResolvedValue(ok({ scripts: [] }));
+  mocks.fetchWithAuth.mockResolvedValue(ok({ scripts: [], delivered: [] }));
   mount();
   const button = await screen.findByRole('button', { name: 'Teleprompter' });
   button.click();

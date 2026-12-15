@@ -1,5 +1,11 @@
 import { expect, it } from 'vitest';
-import { countWords, hasScript, parseScript, scriptTitle } from './script';
+import {
+  countWords,
+  hasScript,
+  parseScript,
+  scriptTitle,
+  shownLine,
+} from './script';
 
 it('makes a chapter of every heading, keeping the text as written', () => {
   const text = '# Intro\nHello.\n\n## Offer ##\nBuy now.';
@@ -41,4 +47,10 @@ it('knows a blank script from a written one', () => {
 it('names a script by its first words', () => {
   expect(scriptTitle('\n# Launch video\nHello')).toBe('Launch video');
   expect(scriptTitle(' \n ')).toBeUndefined();
+});
+
+it('hides the mark of a chapter, and no other character', () => {
+  expect(shownLine('## Offer ##')).toBe('Offer');
+  expect(shownLine('#1 reason to buy')).toBe('#1 reason to buy');
+  expect(shownLine('  Two  spaces ')).toBe('  Two  spaces ');
 });
