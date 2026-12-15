@@ -11,7 +11,7 @@ Access: every imported call gets a PRIVATE SharePermission (no link share, no te
 the owner. Nobody else gets access, so access is the same or narrower than legacy; nothing widens.
 The video file is NOT linked: V2 reads imported calls' media from call_entity_recordings and nothing in the code base
 writes or plays that for quewd.com files, and legacy keys live in quewd.com's own storage. The call shows title, time,
-duration and transcript; the legacy file id is kept in the source row's metadata for a later media step.
+duration and transcript. The legacy recording id (external_id) is kept, so a later media step can find the file.
 """
 import json, os, sys, uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
