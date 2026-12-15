@@ -792,7 +792,12 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
   const location = () => state.value().location;
   const emptySideView = () => {
     const view = assetsSideView();
-    return view && view !== 'sounds' && view !== 'media' ? view : undefined;
+    return view &&
+      view !== 'sounds' &&
+      view !== 'media' &&
+      view !== 'quewd-folder'
+      ? view
+      : undefined;
   };
   const isTrash = () => {
     const loc = location();

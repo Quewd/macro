@@ -1,12 +1,12 @@
 import { ViewSidebar } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { openExternalUrl } from '@core/util/url';
 import ArrowsClockwiseIcon from '@icon/system/regular/arrows-clockwise.svg';
 import FileIcon from '@icon/system/regular/file.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
-import { quewdFileUrl, syncQuewd } from './api';
+import { syncQuewd } from './api';
+import { openQuewdFile } from './imported-files';
 import {
   buildQuewdCategories,
   filterQuewdTree,
@@ -14,6 +14,7 @@ import {
   type QuewdFolderNode,
 } from './model';
 import { useQuewdItems } from './queries';
+import { openQuewdFolder } from './sounds-open';
 
 function matchingFiles(files: QuewdFile[], query: string) {
   const needle = query.trim().toLowerCase();
@@ -22,17 +23,13 @@ function matchingFiles(files: QuewdFile[], query: string) {
     : files;
 }
 
-async function openFile(id: string) {
-  // A fresh signed URL on every open; none is stored.
-  const result = await quewdFileUrl(id);
-  if (result.isOk()) openExternalUrl(result.value.url);
-}
-
 function FileRow(props: { file: QuewdFile }) {
   return (
     <ViewSidebar.Item
       data-quewd-file={props.file.id}
-      onClick={() => fireAndForget(openFile(props.file.id), 'quewd-assets')}
+      onClick={() =>
+        fireAndForget(openQuewdFile(props.file.id), 'quewd-assets')
+      }
     >
       <ViewSidebar.Icon>
         <FileIcon />
@@ -57,7 +54,11 @@ function FolderRow(props: { node: QuewdFolderNode; data: QuewdCategoryData }) {
         label={props.node.name}
         expanded={shown()}
         onToggle={toggle}
-        onClick={toggle}
+        onClick={() => {
+          // The sidebar still expands; the folder's contents also open in the main area.
+          toggle();
+          openQuewdFolder(props.node.id);
+        }}
       >
         <ViewSidebar.Icon>
           <FolderIcon />

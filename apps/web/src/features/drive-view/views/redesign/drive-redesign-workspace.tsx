@@ -1,9 +1,11 @@
 import { CollectionPanes, ViewShell } from '@app/components/view-shell';
 import { FolderDropZone } from '@app/features/next-soup/actions';
+import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
   mediaOpen,
+  quewdFolderOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
 import { SplitRouter } from '@app/lib/split-router';
@@ -50,7 +52,12 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
   const location = () => state.value().location;
   const emptySideView = () => {
     const view = assetsSideView();
-    return view && view !== 'sounds' && view !== 'media' ? view : undefined;
+    return view &&
+      view !== 'sounds' &&
+      view !== 'media' &&
+      view !== 'quewd-folder'
+      ? view
+      : undefined;
   };
 
   const isTrash = () => {
@@ -117,6 +124,9 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                   </Match>
                                   <Match when={mediaOpen()}>
                                     <DriveRedesignMedia />
+                                  </Match>
+                                  <Match when={quewdFolderOpen()}>
+                                    <QuewdFolderView />
                                   </Match>
                                   <Match when={emptySideView()}>
                                     {(view) => (

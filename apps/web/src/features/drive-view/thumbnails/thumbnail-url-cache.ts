@@ -1,3 +1,4 @@
+import { quewdFileUrl } from '@app/features/quewd-data/api';
 import {
   localStorageUrlForPage,
   pageStorageContext,
@@ -6,6 +7,8 @@ import { storageServiceClient } from '@service-storage/client';
 
 /** Seconds before a signed URL's own expiry that we stop reusing it. */
 const EXPIRE_MARGIN_SECONDS = 30;
+/** A signed URL that names no expiry is trusted this long. */
+const DEFAULT_TTL_MS = 5 * 60_000;
 /** Cap on simultaneous location lookups, so a long grid never floods the API. */
 const MAX_CONCURRENT_LOOKUPS = 6;
 
@@ -73,7 +76,10 @@ export function createThumbnailUrlCache(
         try {
           const url = await lookup(documentId);
           if (url)
-            done.set(documentId, { url, expiresAtMs: signedUrlExpiryMs(url) });
+            done.set(documentId, {
+              url,
+              expiresAtMs: signedUrlExpiryMs(url) ?? now() + DEFAULT_TTL_MS,
+            });
           else done.delete(documentId);
           return url;
         } catch {
@@ -93,6 +99,14 @@ export function createThumbnailUrlCache(
   };
 }
 
+/** Where a tile's picture comes from. The two id kinds never share a key. */
+export type ThumbnailSource =
+  | { kind: 'document'; id: string }
+  | { kind: 'quewd'; id: string };
+
+export const thumbnailKey = (source: ThumbnailSource) =>
+  `${source.kind}:${source.id}`;
+
 async function lookupDocumentUrl(
   documentId: string
 ): Promise<string | undefined> {
@@ -105,4 +119,18 @@ async function lookupDocumentUrl(
   return localStorageUrlForPage(data.presignedUrl, pageStorageContext());
 }
 
-export const thumbnailUrls = createThumbnailUrlCache(lookupDocumentUrl);
+/** An imported file's URL is signed only for its owner; anyone else is refused. */
+async function lookupQuewdUrl(fileId: string): Promise<string | undefined> {
+  const result = await quewdFileUrl(fileId);
+  return result.isOk() ? result.value.url : undefined;
+}
+
+export const lookupThumbnailUrl = (key: string) => {
+  const cut = key.indexOf(':');
+  const id = key.slice(cut + 1);
+  return key.slice(0, cut) === 'quewd'
+    ? lookupQuewdUrl(id)
+    : lookupDocumentUrl(id);
+};
+
+export const thumbnailUrls = createThumbnailUrlCache(lookupThumbnailUrl);

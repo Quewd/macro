@@ -4,17 +4,64 @@ import type { NotificationSource } from '@notifications';
 import { MutationUndoProvider } from '@queries/undo';
 import '@fontsource-variable/inter';
 import '@app/index.css';
+import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
 import type { QuewdItem } from '@app/features/quewd-data/model';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
   mediaOpen,
+  quewdFolderOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
 
+/** Imported media for the thumbnail proofs; `big` adds a 74,000-file library. */
+function importedMediaFixture(mode: string | null): QuewdItem[] {
+  const file = (
+    quewdId: string,
+    name: string,
+    type: string,
+    size: number,
+    folderId?: string
+  ): QuewdItem => ({
+    quewdId,
+    kind: 'file',
+    metadata: { name, type, size, ...(folderId ? { folderId } : {}) },
+  });
+  const small = [
+    file('qm1', 'Beach.png', 'image', 5000, 'q4'),
+    file('qm2', 'Teaser.mp4', 'video', 5_000_000, 'q4'),
+    file('qm3', 'Huge.png', 'image', 9 * 1024 * 1024, 'q4'),
+    file('qm4', 'refused-Locked.jpg', 'image', 5000, 'q4'),
+    file('qm5', 'Song.wav', 'audio', 5000, 'q4'),
+    file('qm6', 'Notes.txt', 'document', 500, 'q4'),
+  ];
+  if (mode !== 'big') return small;
+  const kinds = ['jpg', 'mp4', 'wav', 'txt'] as const;
+  const big: QuewdItem[] = [];
+  for (let i = 0; i < 74_000; i++) {
+    const ext = kinds[i % 4] as (typeof kinds)[number];
+    const type = ext === 'jpg' ? 'image' : ext === 'mp4' ? 'video' : 'document';
+    big.push(
+      file(
+        `big${i}`,
+        `IMG_${String(i).padStart(5, '0')}.${ext}`,
+        type,
+        4000,
+        i < 50_000 ? 'q3' : undefined
+      )
+    );
+  }
+  return [...small, ...big];
+}
+
 const fixtureEmptySideView = () => {
   const view = assetsSideView();
-  return view && view !== 'sounds' && view !== 'media' ? view : undefined;
+  return view &&
+    view !== 'sounds' &&
+    view !== 'media' &&
+    view !== 'quewd-folder'
+    ? view
+    : undefined;
 };
 
 import { CollectionPanes, ViewShell } from '@app/components/view-shell';
@@ -583,6 +630,7 @@ function DriveRedesignFixture() {
               folderId: 'q2',
             },
           },
+          ...importedMediaFixture(params.get('quewd')),
         ]
       : []
   );
@@ -1608,6 +1656,11 @@ function DriveRedesignFixture() {
                                                           when={mediaOpen()}
                                                         >
                                                           <DriveRedesignMedia />
+                                                        </Match>
+                                                        <Match
+                                                          when={quewdFolderOpen()}
+                                                        >
+                                                          <QuewdFolderView />
                                                         </Match>
                                                         <Match
                                                           when={fixtureEmptySideView()}

@@ -4,7 +4,9 @@ import {
   buildQuewdCategories,
   clientsFromBrands,
   filterQuewdTree,
+  type QuewdFile,
   type QuewdItem,
+  quewdFileExtension,
   sharedFolderNames,
   splitQuewdCategories,
   tasksForClient,
@@ -262,5 +264,26 @@ describe('very large lists', () => {
     );
     const cats = buildQuewdCategories(folders, files);
     expect(cats.clientFiles).toHaveLength(200_000);
+  });
+});
+
+describe('quewdFileExtension', () => {
+  const f = (over: Partial<QuewdFile>): QuewdFile => ({
+    id: 'a',
+    name: 'x',
+    type: 'document',
+    size: 1,
+    ...over,
+  });
+  it('prefers the name extension, then mime, then the coarse type', () => {
+    expect(quewdFileExtension(f({ name: 'Shot.PNG' }))).toBe('png');
+    expect(
+      quewdFileExtension(f({ name: 'noext', mime: 'video/quicktime' }))
+    ).toBe('mov');
+    expect(quewdFileExtension(f({ name: 'noext', mime: 'audio/flac' }))).toBe(
+      'mp3'
+    );
+    expect(quewdFileExtension(f({ name: 'noext', type: 'video' }))).toBe('mp4');
+    expect(quewdFileExtension(f({ name: 'noext' }))).toBe('');
   });
 });

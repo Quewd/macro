@@ -1,0 +1,272 @@
+import { t } from '@app/lib/i18n';
+import { fireAndForget } from '@core/util/fireAndForget';
+import { openExternalUrl } from '@core/util/url';
+import { EntityRowIcon } from '@entity';
+import FolderIcon from '@icon/system/regular/folder.svg';
+import { cn } from '@ui';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  type JSX,
+  on,
+  Show,
+} from 'solid-js';
+import { DriveSectionLoadMore } from '../drive-view/components/redesign/drive-section-load-more';
+import {
+  driveKindExtensionBadge,
+  driveKindLabel,
+} from '../drive-view/components/redesign/kind-label';
+import { driveItemKind } from '../drive-view/core/drive-items';
+import { DriveThumbnail } from '../drive-view/thumbnails/drive-thumbnail';
+import { quewdFileUrl } from './api';
+import { quewdFileAsEntity } from './imported-media';
+import { type QuewdFile, toFile } from './model';
+import { useQuewdItems } from './queries';
+import { openQuewdFolder, quewdFolderId } from './sounds-open';
+
+/** Tiles drawn at a time; "Load more" adds the next page. Never thousands at once. */
+export const IMPORTED_PAGE_SIZE = 48;
+
+/** Opens an imported file from a fresh signed URL (none is stored). */
+export async function openQuewdFile(id: string) {
+  const result = await quewdFileUrl(id);
+  if (result.isOk()) openExternalUrl(result.value.url);
+}
+
+/** A page of a long list: the first `IMPORTED_PAGE_SIZE`, then more on request. */
+export function createPaged<T>(list: () => readonly T[]) {
+  const [pages, setPages] = createSignal(1);
+  // A different list (another folder) starts again at its first page.
+  createEffect(on(list, () => setPages(1), { defer: true }));
+  const shown = createMemo(() => list().slice(0, pages() * IMPORTED_PAGE_SIZE));
+  return {
+    shown,
+    hasMore: () => shown().length < list().length,
+    more: () => setPages((n) => n + 1),
+  };
+}
+
+export function PagedFooter(props: {
+  section: string;
+  paged: ReturnType<typeof createPaged>;
+}) {
+  return (
+    <DriveSectionLoadMore
+      section={props.section}
+      hasMore={props.paged.hasMore()}
+      loading={false}
+      failed={false}
+      onLoadMore={props.paged.more}
+    />
+  );
+}
+
+const glyph = (file: QuewdFile, class_?: string) => (
+  <EntityRowIcon entity={quewdFileAsEntity(file)} class={class_} />
+);
+
+/** An imported file as a Media-album tile: the same look as an owned tile. */
+export function QuewdMediaTile(props: { file: QuewdFile }) {
+  const entity = () => quewdFileAsEntity(props.file);
+  const kind = () => driveItemKind(entity());
+  return (
+    <button
+      type="button"
+      data-quewd-tile={props.file.id}
+      onClick={() => fireAndForget(openQuewdFile(props.file.id), 'quewd-media')}
+      class={cn(
+        'group/tile flex min-w-0 flex-col overflow-hidden rounded-xl text-left',
+        'transition-colors not-touch:hover:bg-hover',
+        'focus-visible:outline-2 focus-visible:outline-accent'
+      )}
+    >
+      <div class="relative flex h-24 w-full items-center justify-center overflow-hidden rounded-t-xl border-b border-edge-muted/60 bg-ink/[0.03]">
+        <DriveThumbnail
+          quewdFile={props.file}
+          fallback={
+            <div class="flex size-12 flex-col items-center justify-center rounded-xl border border-edge-muted/80 bg-surface/90 shadow-xs transition-transform duration-150 group-hover/tile:scale-105">
+              <span class="size-6">{glyph(props.file)}</span>
+            </div>
+          }
+        />
+        <span class="absolute right-2 bottom-1.5 rounded-md border border-edge-muted/80 bg-surface/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-muted">
+          {driveKindExtensionBadge(kind(), entity().fileType)}
+        </span>
+      </div>
+      <span class="min-w-0 truncate px-2 py-1.5 text-xs font-medium text-ink">
+        {props.file.name}
+      </span>
+    </button>
+  );
+}
+
+/** An imported file as an Assets grid card (same card as an owned file). */
+function QuewdFileCard(props: { file: QuewdFile }) {
+  const entity = () => quewdFileAsEntity(props.file);
+  const kind = () => driveItemKind(entity());
+  return (
+    <div
+      role="gridcell"
+      tabIndex={0}
+      data-quewd-card={props.file.id}
+      class="group/card relative z-[1] flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl transition-colors select-none not-touch:hover:bg-hover"
+      onClick={() =>
+        fireAndForget(openQuewdFile(props.file.id), 'quewd-folder')
+      }
+      onKeyDown={(event) => {
+        if (event.key === 'Enter')
+          fireAndForget(openQuewdFile(props.file.id), 'quewd-folder');
+      }}
+    >
+      <div class="relative flex h-28 w-full items-center justify-center overflow-hidden border-b border-edge-muted/60 bg-ink/[0.03]">
+        <DriveThumbnail
+          quewdFile={props.file}
+          fallback={
+            <div class="flex size-14 flex-col items-center justify-center rounded-xl border border-edge-muted/80 bg-surface/90 shadow-xs transition-transform duration-150 group-hover/card:scale-105">
+              <span class="size-7">{glyph(props.file)}</span>
+            </div>
+          }
+        />
+        <span class="absolute right-2.5 bottom-2 rounded-md border border-edge-muted/80 bg-surface/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-muted">
+          {driveKindExtensionBadge(kind(), entity().fileType)}
+        </span>
+      </div>
+      <div class="flex min-w-0 flex-col gap-1.5 p-3">
+        <div class="line-clamp-2 min-h-[2.25rem] text-sm leading-snug font-medium text-ink">
+          {props.file.name}
+        </div>
+        <span class="truncate text-[11px] text-ink-muted">
+          {driveKindLabel(kind())}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function QuewdFolderCard(props: { id: string; name: string }): JSX.Element {
+  return (
+    <div
+      role="gridcell"
+      tabIndex={0}
+      data-quewd-folder-card={props.id}
+      class="group/card relative z-[1] flex h-16 min-w-0 cursor-pointer items-center gap-3 rounded-xl px-3.5 transition-colors select-none not-touch:hover:bg-hover"
+      onClick={() => openQuewdFolder(props.id)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') openQuewdFolder(props.id);
+      }}
+    >
+      <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-inset/70 text-ink">
+        <FolderIcon class="size-4.5" />
+      </div>
+      <span class="block truncate text-sm leading-5 font-medium text-ink">
+        {props.name}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The contents of one imported folder in the main Assets area: its subfolders
+ * and files as the same grid cards owned files use, a page at a time so a
+ * folder of thousands never draws thousands of tiles.
+ */
+export function QuewdFolderView() {
+  const folders = useQuewdItems('folder');
+  const files = useQuewdItems('file');
+  const node = createMemo(() => {
+    const id = quewdFolderId();
+    if (!id) return undefined;
+    // Only this folder's own rows are read, not the whole library tree.
+    const self = folders.items().find((f) => f.quewdId === id);
+    const children = folders
+      .items()
+      .filter((f) => {
+        if (typeof f.metadata.parentId === 'string')
+          return f.metadata.parentId === id;
+        // A row without a parent id sits under the folder its path names.
+        const path = f.metadata.path;
+        const selfPath = self?.metadata.path;
+        return (
+          typeof path === 'string' &&
+          typeof selfPath === 'string' &&
+          path.startsWith(`${selfPath}/`) &&
+          !path.slice(selfPath.length + 1).includes('/')
+        );
+      })
+      .map((f) => ({
+        id: f.quewdId,
+        name: typeof f.metadata.name === 'string' ? f.metadata.name : f.quewdId,
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const own = files
+      .items()
+      .filter((f) => f.metadata.folderId === id)
+      .map(toFile)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return {
+      name: typeof self?.metadata.name === 'string' ? self.metadata.name : id,
+      children,
+      files: own,
+    };
+  });
+  const pagedFiles = createPaged(() => node()?.files ?? []);
+  return (
+    <div
+      class="size-full overflow-y-auto p-4"
+      data-quewd-folder-view={quewdFolderId()}
+    >
+      <Show
+        when={node()}
+        fallback={
+          <p class="text-xs text-ink-muted">{t('drive.sideViewEmpty')}</p>
+        }
+      >
+        {(n) => (
+          <>
+            <Show when={n().children.length > 0}>
+              <section class="mb-6">
+                <h2 class="mb-2.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                  {t('drive.folders')}
+                </h2>
+                <div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2.5">
+                  <For each={n().children}>
+                    {(c) => <QuewdFolderCard id={c.id} name={c.name} />}
+                  </For>
+                </div>
+              </section>
+            </Show>
+            <Show
+              when={n().files.length > 0}
+              fallback={
+                <Show when={n().children.length === 0}>
+                  <p class="text-xs text-ink-muted">
+                    {t('drive.sideViewEmpty')}
+                  </p>
+                </Show>
+              }
+            >
+              <section>
+                <div class="mb-2.5 flex items-center justify-between">
+                  <h2 class="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                    {n().name}
+                  </h2>
+                  <span class="text-xs tabular-nums text-ink-subtle">
+                    {n().files.length}
+                  </span>
+                </div>
+                <div class="grid grid-cols-[repeat(auto-fill,minmax(216px,1fr))] gap-3">
+                  <For each={pagedFiles.shown()}>
+                    {(file) => <QuewdFileCard file={file} />}
+                  </For>
+                </div>
+                <PagedFooter section={n().name} paged={pagedFiles} />
+              </section>
+            </Show>
+          </>
+        )}
+      </Show>
+    </div>
+  );
+}

@@ -1,0 +1,226 @@
+import { readFileSync, statSync } from 'node:fs';
+import { expect, type Page, test } from '@playwright/test';
+
+const FIXTURE = '/src/features/drive-view/browser-test/drive-redesign.html';
+const MEDIA = process.env.THUMB_MEDIA_DIR ?? '';
+const SHOTS = process.env.THUMB_SHOTS_DIR ?? '';
+const PHOTO = `${MEDIA}/photo.png`;
+const CLIP = `${MEDIA}/clip.webm`;
+
+/** Signs imported files like the cognition service: refused for names that
+ * start with "refused", else a URL to a sample picture or clip. */
+async function serveImported(page: Page) {
+  const served = { fileUrlCalls: [] as string[], clipBytes: 0 };
+  await page.route('**/quewd/file-url*', async (route) => {
+    const id = new URL(route.request().url()).searchParams.get('fileId') ?? '';
+    served.fileUrlCalls.push(id);
+    if (id === 'qm4')
+      return route.fulfill({
+        status: 403,
+        contentType: 'application/json',
+        body: '{}',
+      });
+    const isClip = id === 'qm2' || /^big\d*[159]$/.test(id);
+    const file = isClip ? 'clip.webm' : 'photo.png';
+    const expires = Math.floor(Date.now() / 1000) + 3600;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        url: `${new URL(page.url()).origin}/__media/${file}?Expires=${expires}&Signature=x`,
+      }),
+    });
+  });
+  await page.route('**/__media/**', async (route) => {
+    const isClip = route.request().url().includes('clip.webm');
+    const path = isClip ? CLIP : PHOTO;
+    const size = statSync(path).size;
+    const range = route
+      .request()
+      .headers()
+      .range?.match(/bytes=(\d+)-(\d*)/);
+    const start = range ? Number(range[1]) : 0;
+    const end = Math.min(
+      range?.[2] ? Number(range[2]) : size - 1,
+      start + 512 * 1024 - 1,
+      size - 1
+    );
+    const body = readFileSync(path).subarray(start, end + 1);
+    if (isClip) served.clipBytes += body.length;
+    await route.fulfill({
+      status: range ? 206 : 200,
+      headers: {
+        'content-type': isClip ? 'video/webm' : 'image/png',
+        'accept-ranges': 'bytes',
+        ...(range ? { 'content-range': `bytes ${start}-${end}/${size}` } : {}),
+      },
+      body,
+    });
+  });
+  return served;
+}
+
+async function signIn(page: Page) {
+  await page.addInitScript(() => {
+    window.localStorage.clear();
+    window.localStorage.setItem('quewd:login', 'true');
+  });
+  await page.route('**/user/legacy_user_permissions*', (route) =>
+    route.fulfill({
+      json: {
+        userId: 'user-1',
+        email: 'person@example.test',
+        permissions: [],
+        licenseStatus: 'active',
+        tutorialComplete: true,
+        isAgent: false,
+        hasChromeExt: false,
+        hasTrialed: false,
+        aiDataConsent: true,
+      },
+    })
+  );
+}
+
+const shot = async (page: Page, name: string) => {
+  await page.waitForTimeout(600); // let the fade-in finish
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
+};
+
+test.beforeEach(async ({ page }) => {
+  page.on('pageerror', (error) => {
+    throw error;
+  });
+});
+
+for (const [label, width, height] of [
+  ['1440', 1440, 900],
+  ['390', 390, 844],
+] as const) {
+  test(`Media albums show imported files with real thumbnails (${label} wide)`, async ({
+    page,
+  }) => {
+    await signIn(page);
+    const served = await serveImported(page);
+    await page.setViewportSize({ width, height });
+    await page.goto(`${FIXTURE}?quewd`);
+    await page.getByTestId('drive-category-media').click({ timeout: 30_000 });
+    const media = page.locator('[data-assets-media-view]');
+    const tile = (id: string) => media.locator(`[data-quewd-tile="${id}"]`);
+
+    await expect(
+      tile('qm1').locator('[data-drive-thumbnail="ready"]')
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(tile('qm1').locator('img')).toBeVisible();
+    await expect(
+      tile('qm2').locator('[data-drive-thumbnail="ready"]')
+    ).toBeVisible({ timeout: 20_000 });
+    // Refused: keeps its icon and badge, no picture, and not another file's.
+    await expect(
+      tile('qm4').locator('[data-drive-thumbnail="failed"]')
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(tile('qm4').locator('img')).toHaveCount(0);
+    await expect(tile('qm4').getByText('JPG', { exact: true })).toBeVisible();
+    // Over 8 MB: icon kept and its picture is never requested.
+    await expect(tile('qm3')).toBeVisible();
+    await expect(tile('qm3').locator('img')).toHaveCount(0);
+    expect(served.fileUrlCalls).not.toContain('qm3');
+    // Audio and Text albums include imported files.
+    await expect(
+      media
+        .getByRole('region', { name: 'Audio' })
+        .locator('[data-quewd-tile="qm5"]')
+    ).toBeVisible();
+    await expect(
+      media
+        .getByRole('region', { name: 'Text' })
+        .locator('[data-quewd-tile="qm6"]')
+    ).toBeVisible();
+    // Never the whole clip for one tile.
+    expect(served.clipBytes).toBeLessThan(statSync(CLIP).size * 0.5);
+    await shot(page, `media-imported-${label}`);
+  });
+}
+
+test('an imported folder opens in the main area as grid cards with thumbnails, and the sidebar still expands', async ({
+  page,
+}) => {
+  await signIn(page);
+  await serveImported(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${FIXTURE}?sidebar&closed&quewd&clients`);
+  const aside = page.locator('[data-view-shell-aside]');
+  const clients = aside.locator('[data-assets-category="clients"]');
+  await expect(clients).toBeVisible({ timeout: 30_000 });
+  await clients
+    .getByRole('button', { name: 'Expand Clients', exact: true })
+    .click();
+  await clients
+    .getByRole('button', { name: 'Expand shipforce', exact: true })
+    .click();
+  await clients
+    .locator('[data-quewd-folder="q4"]')
+    .getByText('Edits', { exact: true })
+    .click();
+  // Sidebar expanded as before ...
+  await expect(clients.locator('[data-quewd-file="qf1"]')).toBeVisible();
+  // ... and the contents show in the main area.
+  const view = page.locator('[data-quewd-folder-view="q4"]');
+  await expect(view.locator('[data-quewd-card="qf1"]')).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(
+    view.locator('[data-quewd-card="qm1"] [data-drive-thumbnail="ready"]')
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(
+    view.locator('[data-quewd-card="qm2"] [data-drive-thumbnail="ready"]')
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(
+    view.locator('[data-quewd-card="qm4"] [data-drive-thumbnail="failed"]')
+  ).toBeVisible({ timeout: 20_000 });
+  await shot(page, 'folder-imported-1440');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot(page, 'folder-imported-390');
+});
+
+test('a 74,000-file library pages: few tiles and DOM nodes, first tiles fast', async ({
+  page,
+}, testInfo) => {
+  await signIn(page);
+  await serveImported(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${FIXTURE}?quewd=big`);
+  await expect(page.getByTestId('drive-category-media')).toBeVisible({
+    timeout: 60_000,
+  });
+  const t0 = Date.now();
+  await page.getByTestId('drive-category-media').click();
+  const media = page.locator('[data-assets-media-view]');
+  await expect(media.locator('[data-quewd-tile]').first()).toBeVisible({
+    timeout: 60_000,
+  });
+  const firstTilesMs = Date.now() - t0;
+  await expect(
+    media.locator('[data-quewd-tile] [data-drive-thumbnail="ready"]').first()
+  ).toBeVisible({ timeout: 30_000 });
+  const tiles = await media.locator('[data-quewd-tile]').count();
+  const nodes = await page.evaluate(
+    () => document.querySelectorAll('*').length
+  );
+  const counts = await media.locator('section header span').allInnerTexts();
+  const result = { firstTilesMs, tiles, domNodes: nodes, albumCounts: counts };
+  console.log('PERF', JSON.stringify(result));
+  testInfo.attach('perf', {
+    body: JSON.stringify(result),
+    contentType: 'application/json',
+  });
+  expect(tiles).toBeLessThanOrEqual(4 * 48);
+  expect(nodes).toBeLessThan(6000);
+  // Load more adds one page, not the library.
+  const images = media.getByRole('region', { name: 'Images' });
+  const before = await images.locator('[data-quewd-tile]').count();
+  await images.getByRole('button', { name: /load more/i }).click();
+  expect(await images.locator('[data-quewd-tile]').count()).toBeLessThanOrEqual(
+    before + 48
+  );
+});

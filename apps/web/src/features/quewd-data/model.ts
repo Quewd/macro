@@ -256,3 +256,49 @@ export function buildQuewdCategories(
     .sort((a, b) => a.name.localeCompare(b.name));
   return { ...splitQuewdCategories(roots), projectFiles: loose };
 }
+
+const MIME_EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/gif': 'gif',
+  'image/webp': 'webp',
+  'image/svg+xml': 'svg',
+  'video/mp4': 'mp4',
+  'video/quicktime': 'mov',
+  'video/webm': 'webm',
+  'audio/mpeg': 'mp3',
+  'audio/wav': 'wav',
+  'audio/x-wav': 'wav',
+  'audio/mp4': 'm4a',
+  'audio/aac': 'aac',
+  'audio/ogg': 'ogg',
+  'text/plain': 'txt',
+  'text/markdown': 'md',
+};
+
+/**
+ * The file type (extension, lower case) of an imported file: the name's own
+ * extension first, else what its mime says, else its coarse `type`.
+ */
+export function quewdFileExtension(file: QuewdFile): string {
+  const name = file.name;
+  const cut = name.lastIndexOf('.');
+  if (cut > 0 && cut < name.length - 1) {
+    const ext = name.slice(cut + 1).toLowerCase();
+    if (/^[a-z0-9]{1,6}$/.test(ext)) return ext;
+  }
+  const mime = (file.mime ?? '').toLowerCase().split(';')[0]?.trim() ?? '';
+  const viaMime = MIME_EXTENSIONS[mime];
+  if (viaMime) return viaMime;
+  const coarse =
+    mime.startsWith('image/') || file.type === 'image'
+      ? 'jpg'
+      : mime.startsWith('video/') || file.type === 'video'
+        ? 'mp4'
+        : mime.startsWith('audio/') || file.type === 'audio'
+          ? 'mp3'
+          : mime.startsWith('text/')
+            ? 'txt'
+            : '';
+  return coarse;
+}

@@ -1,3 +1,11 @@
+import {
+  createPaged,
+  PagedFooter,
+  QuewdMediaTile,
+} from '@app/features/quewd-data/imported-files';
+import { groupQuewdMedia } from '@app/features/quewd-data/imported-media';
+import { type QuewdFile, toFile } from '@app/features/quewd-data/model';
+import { useQuewdItems } from '@app/features/quewd-data/queries';
 import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { type EntityData, EntityRowIcon } from '@entity';
@@ -63,24 +71,33 @@ function MediaTile(props: {
   );
 }
 
-/** A labeled media album: the type's name, its count, and its tiles. */
+type AlbumTile = { row: DriveListItem } | { file: QuewdFile };
+
+/** A labeled media album: the type's name, its count, and its tiles — owned
+ * files first, then imported ones — a page at a time. */
 function MediaAlbum(props: {
   label: string;
   rows: DriveListItem[];
+  files: QuewdFile[];
   onOpen: (entity: EntityData, event?: MouseEvent) => void;
 }) {
+  const all = createMemo<AlbumTile[]>(() => [
+    ...props.rows.map((row) => ({ row })),
+    ...props.files.map((file) => ({ file })),
+  ]);
+  const paged = createPaged(all);
   return (
     <section aria-label={props.label}>
       <header class="flex items-baseline gap-2 px-4 pt-4">
         <h2 class="text-sm font-semibold text-ink">{props.label}</h2>
-        <Show when={props.rows.length > 0}>
+        <Show when={all().length > 0}>
           <span class="text-xs tabular-nums text-ink-subtle">
-            {props.rows.length}
+            {all().length}
           </span>
         </Show>
       </header>
       <Show
-        when={props.rows.length > 0}
+        when={all().length > 0}
         fallback={
           <p class="px-4 pt-1 text-xs text-ink-muted">
             {t('drive.sideViewEmpty')}
@@ -88,10 +105,17 @@ function MediaAlbum(props: {
         }
       >
         <div class="grid grid-cols-3 gap-3 p-4 sm:grid-cols-4 lg:grid-cols-6">
-          <For each={props.rows}>
-            {(row) => <MediaTile row={row} onOpen={props.onOpen} />}
+          <For each={paged.shown()}>
+            {(tile) =>
+              'row' in tile ? (
+                <MediaTile row={tile.row} onOpen={props.onOpen} />
+              ) : (
+                <QuewdMediaTile file={tile.file} />
+              )
+            }
           </For>
         </div>
+        <PagedFooter section={props.label} paged={paged} />
       </Show>
     </section>
   );
@@ -114,6 +138,12 @@ export function DriveRedesignMedia() {
   const videos = createMemo(() => albumRows('videos'));
   const audio = createMemo(() => albumRows('audio'));
   const text = createMemo(() => albumRows('text'));
+
+  // Imported files join the same albums; classified once, not per render.
+  const importedFiles = useQuewdItems('file');
+  const imported = createMemo(() =>
+    groupQuewdMedia(importedFiles.items().map(toFile))
+  );
 
   const loadingEmpty = () => source.isLoading() && source.items().length === 0;
 
@@ -147,21 +177,25 @@ export function DriveRedesignMedia() {
         <MediaAlbum
           label={t('drive.sidebarImages')}
           rows={images()}
+          files={imported().images}
           onOpen={actions.openEntity}
         />
         <MediaAlbum
           label={t('drive.sidebarVideos')}
           rows={videos()}
+          files={imported().videos}
           onOpen={actions.openEntity}
         />
         <MediaAlbum
           label={t('drive.sidebarAudio')}
           rows={audio()}
+          files={imported().audio}
           onOpen={actions.openEntity}
         />
         <MediaAlbum
           label={t('drive.sidebarText')}
           rows={text()}
+          files={imported().text}
           onOpen={actions.openEntity}
         />
         <section aria-labelledby="assets-effects-heading">

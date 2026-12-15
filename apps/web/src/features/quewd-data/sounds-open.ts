@@ -9,6 +9,7 @@ export type AssetsSideView =
   | 'sounds'
   | 'media'
   | 'recordings'
+  | 'quewd-folder'
   | 'luts'
   | 'overlays'
   | 'transitions';
@@ -25,9 +26,21 @@ const setSoundsOpen = (open: boolean) =>
 /** Whether the Assets pane shows the Media landing instead of the folder view. */
 const mediaOpen = () => assetsSideView() === 'media';
 
+/** The imported folder whose contents the Assets pane shows (side view 'quewd-folder'). */
+const [quewdFolderId, setQuewdFolderId] = createSignal<string | undefined>();
+const quewdFolderOpen = () => assetsSideView() === 'quewd-folder';
+/** Shows an imported folder's contents in the main area. */
+const openQuewdFolder = (id: string) => {
+  setQuewdFolderId(id);
+  setAssetsSideView('quewd-folder');
+};
+
 export {
   assetsSideView,
   mediaOpen,
+  openQuewdFolder,
+  quewdFolderId,
+  quewdFolderOpen,
   setAssetsSideView,
   setSoundsOpen,
   soundsOpen,
