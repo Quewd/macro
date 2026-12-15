@@ -3,6 +3,7 @@ import { FolderDropZone } from '@app/features/next-soup/actions';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
+  mediaOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
 import { SplitRouter } from '@app/lib/split-router';
@@ -22,6 +23,7 @@ import { useDriveDisplayItems } from '../shared/use-drive-display-items';
 import { DriveRedesignGrid } from './drive-redesign-grid';
 import { DriveRedesignHeader } from './drive-redesign-header';
 import { DriveRedesignList } from './drive-redesign-list';
+import { DriveRedesignMedia } from './drive-redesign-media';
 import { DriveRedesignSideEmpty } from './drive-redesign-side-empty';
 import { DriveRedesignSidebar } from './drive-redesign-sidebar';
 import { DriveRedesignStarred } from './drive-redesign-starred';
@@ -48,7 +50,7 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
   const location = () => state.value().location;
   const emptySideView = () => {
     const view = assetsSideView();
-    return view && view !== 'sounds' ? view : undefined;
+    return view && view !== 'sounds' && view !== 'media' ? view : undefined;
   };
 
   const isTrash = () => {
@@ -112,6 +114,9 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                 <Switch>
                                   <Match when={soundsOpen()}>
                                     <QuewdSounds />
+                                  </Match>
+                                  <Match when={mediaOpen()}>
+                                    <DriveRedesignMedia />
                                   </Match>
                                   <Match when={emptySideView()}>
                                     {(view) => (

@@ -14,13 +14,7 @@ import {
   splitOwnedAndSharedFolders,
   topLevelFolders,
 } from '../../core/drive-items';
-import { useDriveFilters } from '../../filters/use-drive-filters';
 import { rememberedClientsRoot } from '../../primitives/client-folder-tasks-app';
-
-/** The Type-facet options that make up the Media category (the facet has no
- * distinct audio/text option yet; Effects — LUTs/Overlays/Transitions — are
- * library side views, not Drive files, so a full Media view is still to come). */
-const MEDIA_TYPE_OPTION_IDS = ['file-image', 'file-video'] as const;
 
 export type DriveCategoryCard = {
   id:
@@ -30,7 +24,13 @@ export type DriveCategoryCard = {
     | 'projects'
     | 'recordings'
     | 'shared'
-    | 'media';
+    | 'media'
+    | 'images'
+    | 'videos'
+    | 'audio'
+    | 'luts'
+    | 'overlays'
+    | 'transitions';
   label: string;
   icon: Component<{ class?: string }>;
   /** Shown as a pill when greater than zero; omit for views without a count. */
@@ -48,7 +48,6 @@ export type DriveCategoryCard = {
  */
 export function useDriveCategoryCards() {
   const { state, sidebar, actions } = useDriveView();
-  const filters = useDriveFilters();
 
   const clientsRoot = createMemo(() => {
     const owned = splitOwnedAndSharedFolders(
@@ -138,17 +137,12 @@ export function useDriveCategoryCards() {
         },
       },
       {
-        // Media gathers the media file types. Opening it applies the Type facet
-        // so the Assets root lists your media; the filter chip then drives it
-        // (a dedicated Media view with Effects and per-type sections comes next).
+        // Media opens the Media landing: Images/Videos/Audio per-type entries
+        // and the Effects group (LUTs/Overlays/Transitions).
         id: 'media',
         label: t('drive.sidebarMedia'),
         icon: ImagesIcon,
-        onOpen: () => {
-          setAssetsSideView(undefined);
-          state.selectTab('owned');
-          filters.setGroupSelection('type', [...MEDIA_TYPE_OPTION_IDS]);
-        },
+        onOpen: () => setAssetsSideView('media'),
       },
     ];
     return cards.sort((a, b) => a.label.localeCompare(b.label));

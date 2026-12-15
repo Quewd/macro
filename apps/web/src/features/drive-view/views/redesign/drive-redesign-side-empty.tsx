@@ -3,7 +3,7 @@ import { t } from '@app/lib/i18n';
 import { EmptyStatePanel } from '@ui';
 import { match } from 'ts-pattern';
 
-type EmptySideView = Exclude<AssetsSideView, 'sounds'>;
+type EmptySideView = Exclude<AssetsSideView, 'sounds' | 'media'>;
 
 const titleFor = (view: EmptySideView) =>
   match(view)

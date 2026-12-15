@@ -13,7 +13,7 @@ import {
 
 const fixtureEmptySideView = () => {
   const view = assetsSideView();
-  return view && view !== 'sounds' ? view : undefined;
+  return view && view !== 'sounds' && view !== 'media' ? view : undefined;
 };
 
 import { CollectionPanes, ViewShell } from '@app/components/view-shell';

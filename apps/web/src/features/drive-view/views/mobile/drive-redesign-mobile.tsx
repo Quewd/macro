@@ -8,6 +8,7 @@ import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
+  mediaOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
@@ -93,6 +94,7 @@ import {
 import { folderAncestors } from '../../core/folder-tree';
 import type { DriveLocation, DriveRootView } from '../../core/types';
 import { useOptionalDriveDetailNavigation } from '../../drive-detail-navigation';
+import { DriveRedesignMedia } from '../redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
 import { driveTabTitle } from '../shared/drive-tab-title';
 import { useDriveCategoryCards } from '../shared/use-drive-category-cards';
@@ -784,7 +786,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
   const location = () => state.value().location;
   const emptySideView = () => {
     const view = assetsSideView();
-    return view && view !== 'sounds' ? view : undefined;
+    return view && view !== 'sounds' && view !== 'media' ? view : undefined;
   };
   const isTrash = () => {
     const loc = location();
@@ -1178,6 +1180,9 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                     <Switch>
                       <Match when={soundsOpen()}>
                         <QuewdSounds />
+                      </Match>
+                      <Match when={mediaOpen()}>
+                        <DriveRedesignMedia />
                       </Match>
                       <Match when={emptySideView()}>
                         {(view) => <DriveRedesignSideEmpty view={view()} />}
@@ -1573,6 +1578,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                     !isTrash() &&
                     !isStarred() &&
                     !soundsOpen() &&
+                    !mediaOpen() &&
                     !emptySideView()
                   }
                 >
