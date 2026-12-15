@@ -41,13 +41,14 @@ pub struct MediaSearchConfig {
 
 /// Cosine below which a CLIP ViT-B/32 text-to-frame match is dropped.
 ///
-/// Measured by search-index on Eric's files (`08_DOCS/proof/gap-search-index/
-/// noise-floor.txt`, 49 files): best match of nonsense queries 0.214-0.298,
-/// of real queries 0.227-0.333. They overlap, so no absolute floor separates
-/// them: this one is low on purpose (it keeps "living room" at 0.233) and the
-/// work of cutting noise is done by `RELATIVE_MARGIN` and the short list. A
-/// query that matches nothing can still return its nearest frames. A different
-/// model needs different values.
+/// Measured by search-index with the averaged-prompt encoder on Eric's files,
+/// 49 files and 328 frames only (`08_DOCS/proof/gap-search-index/
+/// noise-floor-averaged.txt`): the best match of 20 nonsense queries scored
+/// 0.216-0.299 (median 0.236), of 12 real queries 0.223-0.337 (median 0.270).
+/// The two overlap, so no floor separates them. 0.22 is the highest that keeps
+/// every real query (12/12; 0.24 keeps 9/12, 0.25 keeps 9/12) and drops 2/20
+/// nonsense ones; the relative margin and the short list do the rest. Re-measure
+/// on the full index. A different model or encoder needs different values.
 pub const DEFAULT_MIN_SIMILARITY: f32 = 0.22;
 
 /// A match is kept only if it scores within this of the best visible match,
