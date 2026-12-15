@@ -339,3 +339,14 @@ mod import {
         assert_eq!(ids[0], ids[1]);
     }
 }
+
+#[test]
+fn media_search_is_off_when_nothing_is_configured() {
+    // The test environment sets none of MEDIA_*: the feature is off, which
+    // is what keeps every existing search route unchanged.
+    for name in ["MEDIA_SEARCH_INDEX", "MEDIA_MODEL_ID", "MEDIA_EMBEDDING_DIM", "MEDIA_QUERY_ENCODER_URL"] {
+        assert!(std::env::var(name).is_err(), "{name} must be unset for this test");
+    }
+    assert!(MediaSearchConfig::from_env().is_none());
+    assert!(search_service::media_search_adapters::HttpQueryEncoder::from_env("m").is_none());
+}

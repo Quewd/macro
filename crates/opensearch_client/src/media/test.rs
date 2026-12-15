@@ -143,6 +143,7 @@ async fn private_matches_never_leak_or_crowd_out_allowed_ones() {
         .await
         .unwrap();
 
+    println!("query [1,0] as A (k=5): {hits:#?}");
     let ids: Vec<&str> = hits.iter().map(|h| h.document_id.as_str()).collect();
     assert_eq!(ids, vec!["shared", "a1", "a2", "a3"], "hits: {hits:?}");
     assert_eq!(hits[1].segment_start_ms, 6000);

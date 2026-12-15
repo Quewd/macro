@@ -3,9 +3,9 @@
 # from analysis-icu, which the stock image does not ship. Baking it at build time
 # (vs installing on every container start) keeps startup fast and offline-safe.
 #
-# Every other bundled plugin is removed: Quewd uses only core search and
-# analysis-icu, and loading the rest took about 4 of the node's 10 seconds to
-# start. Without the security plugin there is no security to disable, so the
+# Every other bundled plugin is removed: Quewd uses only core search,
+# analysis-icu and opensearch-knn (the media vector index), and loading the
+# rest took about 4 of the node's 10 seconds to start. Without the security plugin there is no security to disable, so the
 # compose service sets no `plugins.security.*` options.
 #
 # Pinned to 3.5 to match the AWS dev/prod domain engine version
@@ -16,7 +16,7 @@ FROM opensearchproject/opensearch:3.5.0
 RUN /usr/share/opensearch/bin/opensearch-plugin install --batch analysis-icu \
     && for pass in 1 2 3 4; do \
         for plugin in $(/usr/share/opensearch/bin/opensearch-plugin list); do \
-            [ "$plugin" = analysis-icu ] || /usr/share/opensearch/bin/opensearch-plugin remove "$plugin" || true; \
+            [ "$plugin" = analysis-icu ] || [ "$plugin" = opensearch-knn ] || /usr/share/opensearch/bin/opensearch-plugin remove "$plugin" || true; \
         done; \
     done \
-    && [ "$(/usr/share/opensearch/bin/opensearch-plugin list)" = analysis-icu ]
+    && [ "$(/usr/share/opensearch/bin/opensearch-plugin list | sort | tr '\n' ' ')" = "analysis-icu opensearch-knn " ]
