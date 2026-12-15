@@ -231,7 +231,6 @@ async fn quewd_file_rows(
     owner: Option<&str>,
     file_ids: &[String],
 ) -> Result<Vec<(String, String, QuewdFileInfo)>, sqlx::Error> {
-    use sqlx::Row;
     if file_ids.is_empty() {
         return Ok(vec![]);
     }
@@ -239,26 +238,23 @@ async fn quewd_file_rows(
         .iter()
         .map(|id| format!("{QUEWD_FILE_PREFIX}{id}"))
         .collect();
-    // Runtime query on purpose: `query!` needs a prepared offline cache entry,
-    // which needs the production schema. Columns are read by name below.
-    #[allow(clippy::disallowed_methods)]
-    let rows = sqlx::query(
+    let rows = sqlx::query!(
         "SELECT foreign_entity_id, stored_for_id, metadata FROM foreign_entity \
          WHERE foreign_entity_source = $1 AND foreign_entity_id = ANY($2) \
          AND stored_for_auth_entity = 'user' AND ($3::text IS NULL OR stored_for_id = $3)",
+        QUEWD_SOURCE,
+        &keys,
+        owner,
     )
-    .bind(QUEWD_SOURCE)
-    .bind(&keys)
-    .bind(owner)
     .fetch_all(pool)
     .await?;
     Ok(rows
         .into_iter()
         .filter_map(|row| {
-            let key: String = row.get("foreign_entity_id");
+            let key = row.foreign_entity_id;
             let id = key.strip_prefix(QUEWD_FILE_PREFIX)?.to_owned();
-            let stored_for: String = row.get("stored_for_id");
-            let metadata: serde_json::Value = row.get("metadata");
+            let stored_for = row.stored_for_id;
+            let metadata = row.metadata;
             let info = QuewdFileInfo {
                 name: metadata["name"].as_str().unwrap_or_default().to_owned(),
                 mime: metadata["mime"].as_str().map(str::to_owned),
