@@ -120,8 +120,8 @@ fn order(id: u128, seller: &str, buyer: &str, title: &str, brief: &str) -> Order
     }
 }
 
-/// Orders the owner sells (two to film, one unpaid, one refunded) and one they
-/// buy.
+/// Orders the owner sells (two to film, one unpaid, one refunded, one out for
+/// review, one accepted) and one they buy.
 async fn seed(pool: &PgPool) {
     for (user, n) in [(OWNER, 1), (CLIENT, 2), (STRANGER, 3)] {
         account(pool, user, n).await;
@@ -133,6 +133,8 @@ async fn seed(pool: &PgPool) {
         order(12, OWNER, CLIENT, "Not paid", BRIEF),
         order(13, CLIENT, OWNER, "Bought by the owner", BRIEF),
         order(14, OWNER, CLIENT, "Refunded", BRIEF),
+        order(15, OWNER, CLIENT, "Delivered", BRIEF),
+        order(16, OWNER, CLIENT, "Accepted", BRIEF),
     ] {
         store.insert(&order).await.unwrap();
     }
@@ -141,6 +143,8 @@ async fn seed(pool: &PgPool) {
         (11, "C11", day(3)),
         (13, "C13", day(2)),
         (14, "C14", day(2)),
+        (15, "C15", day(2)),
+        (16, "C16", day(2)),
     ] {
         assert!(
             store
@@ -151,6 +155,14 @@ async fn seed(pool: &PgPool) {
     }
     let refunded = Uuid::from_u128(14);
     assert!(store.mark_refunded(refunded, day(4)).await.unwrap());
+    for (id, from, to) in [
+        (15, OrderStatus::InProgress, OrderStatus::Delivered),
+        (16, OrderStatus::InProgress, OrderStatus::Delivered),
+        (16, OrderStatus::Delivered, OrderStatus::Complete),
+    ] {
+        let id = Uuid::from_u128(id);
+        assert!(store.set_status(id, from, to, day(5)).await.unwrap());
+    }
 }
 
 fn bearer(user: &str) -> String {
@@ -243,6 +255,11 @@ async fn the_owner_gets_the_orders_to_film_soonest_due_first(pool: PgPool) {
         .map(|script| script["title"].as_str().unwrap())
         .collect();
     assert_eq!(titles, ["Due sooner", "Due later"]);
+    // Only the order out for review may come back.
+    assert_eq!(
+        body["delivered"],
+        serde_json::json!([Uuid::from_u128(15).to_string()])
+    );
     // No script is said as no script, and a brief is the client's own text.
     assert_eq!(scripts[0]["brief"], "");
     assert_eq!(scripts[1]["brief"], BRIEF);

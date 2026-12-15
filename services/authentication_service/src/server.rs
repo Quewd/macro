@@ -1138,7 +1138,9 @@ async fn run_server() -> anyhow::Result<()> {
         ),
     ));
 
-    if config.sfx_library_owner_id.value().is_none() {
+    if config.sfx_library_owner_id.value().is_some() {
+        tracing::info!("SFX_LIBRARY_OWNER_ID is set; the teleprompter is on for its owner");
+    } else {
         tracing::warn!("SFX_LIBRARY_OWNER_ID is unset; the teleprompter is off for everyone");
     }
 
