@@ -24,6 +24,8 @@ use crate::{
     outbound::media_search::{DbMediaAccess, HttpQueryEncoder, OpensearchMediaIndex},
 };
 
+/// How long media results may take inside the unified search before it goes on without them.
+const IN_SEARCH_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(4);
 /// Documents a media search returns when the caller names no limit.
 const DEFAULT_LIMIT: usize = 10;
 /// Most documents one media search returns.
@@ -82,7 +84,11 @@ pub(in crate::api::search) async fn media_items(
     query: &str,
     limit: usize,
 ) -> Vec<DocumentSearchResponseItemWithMetadata> {
-    match try_media_items(ctx, user_id, query, limit).await {
+    let search = try_media_items(ctx, user_id, query, limit);
+    let outcome = tokio::time::timeout(IN_SEARCH_TIMEOUT, search)
+        .await
+        .unwrap_or_else(|_| Err(MediaSearchError::Backend("timed out".into())));
+    match outcome {
         Ok(items) => items,
         Err(MediaSearchError::QueryTooShort) => vec![],
         Err(error) => {

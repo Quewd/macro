@@ -80,6 +80,15 @@ pub async fn handler(
         .then(|| req.query.trim().to_string())
     };
 
+    // Runs beside the text search, so the encoder's time is not added to it.
+    let media_task = media_query.map(|query| {
+        let ctx = ctx.clone();
+        let user_id = user_context.user_id.clone();
+        tokio::spawn(async move {
+            super::media::media_items(&ctx, &user_id, &query, MEDIA_RESULTS_IN_SEARCH).await
+        })
+    });
+
     let include_crm = req.include_crm;
     let UnifiedSearchPage {
         hits: results,
@@ -188,15 +197,10 @@ pub async fn handler(
         sort_unified_search_results(results)
     };
 
-    let results = match media_query {
-        Some(query) => {
-            let media = super::media::media_items(
-                &ctx,
-                &user_context.user_id,
-                &query,
-                MEDIA_RESULTS_IN_SEARCH,
-            )
-            .await;
+    let results = match media_task {
+        Some(task) => {
+            // A failed or slow media search only means no media results.
+            let media = task.await.unwrap_or_default();
             let mut results = results;
             crate::domain::media_search::present::merge_media_into_results(&mut results, media);
             results
