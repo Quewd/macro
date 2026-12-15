@@ -20,7 +20,11 @@ export type ServiceName =
 
 export const WEB_APP_URLS: Record<Env, string> = {
   dev: 'https://dev.macro.com',
-  prod: 'https://macro.com',
+  // Prod web app is live on quewd.com (matches apps/web `QUEWD_WEB_ORIGIN`).
+  // Entity links (`CallRecord.webUrl()` → `/app/call/<id>`, tasks, projects…)
+  // are built from this, so a stale `macro.com` here sent every link an MCP
+  // client (ChatGPT) returned to the old domain instead of Quewd.
+  prod: 'https://quewd.com',
   local: 'http://localhost:3000',
 };
 
