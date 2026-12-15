@@ -36,26 +36,32 @@ describe('importedRecordingFileId', () => {
 describe('resolveImportedRecording', () => {
   it('returns the signed url', async () => {
     const fetchUrl = vi.fn().mockResolvedValue(ok('https://signed/a'));
-    await expect(resolveImportedRecording('file-1', fetchUrl)).resolves.toEqual({
-      status: 'ready',
-      url: 'https://signed/a',
-    });
+    await expect(resolveImportedRecording('file-1', fetchUrl)).resolves.toEqual(
+      {
+        status: 'ready',
+        url: 'https://signed/a',
+      }
+    );
   });
 
   // MUST NOT BREAK: someone who can see the call but does not own the file link gets no
   // playable url and a plain "unavailable" state, never a thrown error.
   it('says unavailable, not an error, when the viewer does not own the file link', async () => {
     const fetchUrl = vi.fn().mockResolvedValue(failed());
-    await expect(resolveImportedRecording('file-1', fetchUrl)).resolves.toEqual({
-      status: 'unavailable',
-    });
+    await expect(resolveImportedRecording('file-1', fetchUrl)).resolves.toEqual(
+      {
+        status: 'unavailable',
+      }
+    );
     expect(fetchUrl).toHaveBeenCalledTimes(1);
   });
 
   it('says unavailable when the request itself throws', async () => {
     const fetchUrl = vi.fn().mockRejectedValue(new Error('network'));
-    await expect(resolveImportedRecording('file-1', fetchUrl)).resolves.toEqual({
-      status: 'unavailable',
-    });
+    await expect(resolveImportedRecording('file-1', fetchUrl)).resolves.toEqual(
+      {
+        status: 'unavailable',
+      }
+    );
   });
 });

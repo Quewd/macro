@@ -287,8 +287,8 @@ export function CallRecordingBody(props: {
                             <Show
                               when={
                                 typeof imported.state() === 'object' &&
-                                (imported.state() as { status: string }).status ===
-                                  'unavailable'
+                                (imported.state() as { status: string })
+                                  .status === 'unavailable'
                               }
                             >
                               <p
@@ -318,7 +318,6 @@ export function CallRecordingBody(props: {
                                       onLoaded={handleLoaded}
                                       onEnded={handleEnded}
                                       onError={renewImportedLink}
-                                      
                                       setVideoRef={setVideoRef}
                                       transcriptControls={fullscreenControls()}
                                     />

@@ -1,8 +1,9 @@
 /**
  * @vitest-environment jsdom
  */
-import { render, screen, waitFor } from '@solidjs/testing-library';
+
 import type { CallRecord } from '@service-call/client';
+import { render, screen, waitFor } from '@solidjs/testing-library';
 import { createSignal, Show, Suspense } from 'solid-js';
 import { describe, expect, it, vi } from 'vitest';
 import { createImportedRecording } from './imported-recording';
@@ -57,7 +58,9 @@ describe('createImportedRecording', () => {
     expect(screen.getByTestId('transcript')).toBeTruthy();
     expect(screen.getByTestId('loading')).toBeTruthy();
     resolve(ok('https://signed/1'));
-    await waitFor(() => expect(screen.getByTestId('state').textContent).toContain('signed/1'));
+    await waitFor(() =>
+      expect(screen.getByTestId('state').textContent).toContain('signed/1')
+    );
     api.renewOnce({ seconds: 12, playing: true });
     expect(screen.queryByTestId('fallback')).toBeNull();
     expect(screen.getByTestId('transcript')).toBeTruthy();

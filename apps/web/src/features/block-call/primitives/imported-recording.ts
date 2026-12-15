@@ -1,6 +1,12 @@
 import { quewdFileUrl } from '@app/features/quewd-data/api';
 import type { CallRecord } from '@service-call/client';
-import { createEffect, createMemo, createSignal, on, onCleanup } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  on,
+  onCleanup,
+} from 'solid-js';
 import {
   type ImportedRecording,
   importedRecordingFileId,
