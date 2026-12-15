@@ -17487,6 +17487,7 @@ name = "quewd_aws_config"
 version = "0.1.0"
 dependencies = [
  "aws-config",
+ "aws-credential-types",
  "aws-sdk-s3",
  "aws-sdk-sqs",
  "quewd_env_var",
@@ -19152,8 +19153,13 @@ dependencies = [
  "anyhow",
  "aws-sdk-s3",
  "base64 0.22.1",
+ "cloudfront_sign",
  "hex",
+ "quewd_aws_config",
+ "serde_json",
+ "tokio",
  "tracing",
+ "urlencoding",
  "workspace-hack",
 ]
 

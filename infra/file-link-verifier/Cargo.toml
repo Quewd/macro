@@ -1,0 +1,31 @@
+# Standalone on purpose: builds in about a minute on the server, no shared workspace.
+[workspace]
+
+[package]
+name = "file-link-verifier"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+aws-credential-types = "1.2"
+aws-sigv4 = "1.4"
+axum = "0.8"
+base64 = "0.22"
+hex = "0.4"
+rsa = { version = "0.9", features = ["sha1"] }
+sha1 = "0.10"
+subtle = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+tracing = "0.1"
+tracing-subscriber = "0.3"
+
+[dev-dependencies]
+aws-config = { version = "1", features = ["behavior-version-latest"] }
+aws-sdk-s3 = "1"
+cloudfront_sign = "0.3"
+tower = { version = "0.5", features = ["util"] }
+
+# RSA key generation in tests is slow unoptimized.
+[profile.dev.package."*"]
+opt-level = 2

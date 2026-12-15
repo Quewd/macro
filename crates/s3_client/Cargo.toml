@@ -11,3 +11,10 @@ base64 = { workspace = true }
 hex = { workspace = true }
 tracing = { workspace = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
+
+[dev-dependencies]
+cloudfront_sign = { workspace = true }
+quewd_aws_config = { path = "../quewd_aws_config", features = ["s3"] }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+urlencoding = { workspace = true }

@@ -10,6 +10,7 @@ sqs = ["dep:aws-sdk-sqs"]
 
 [dependencies]
 aws-config = { workspace = true }
+aws-credential-types = { workspace = true }
 quewd_env_var = { path = "../quewd_env_var" }
 url = { workspace = true }
 aws-sdk-s3 = { workspace = true, optional = true }

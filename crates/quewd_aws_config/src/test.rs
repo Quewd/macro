@@ -303,3 +303,23 @@ fn ses_endpoint_unset_or_blank_changes_nothing() {
 fn ses_endpoint_refuses_typos() {
     assert!(ses_config_at(&localstack_config(), Some("mail:2580")).is_err());
 }
+
+#[test]
+fn signing_credentials_unset_keeps_the_test_pair() {
+    assert_eq!(local_signing_credentials_from(None, None), Ok(None));
+    assert_eq!(local_signing_credentials_from(Some(" "), Some("")), Ok(None));
+}
+
+#[test]
+fn signing_credentials_both_set_are_used() {
+    assert_eq!(
+        local_signing_credentials_from(Some("test"), Some("s3cret")),
+        Ok(Some(("test".to_owned(), "s3cret".to_owned())))
+    );
+}
+
+#[test]
+fn signing_credentials_half_set_is_refused() {
+    assert!(local_signing_credentials_from(Some("test"), None).is_err());
+    assert!(local_signing_credentials_from(None, Some("s3cret")).is_err());
+}

@@ -11,6 +11,19 @@ maybe_env_var! {
 }
 
 maybe_env_var! {
+    /// Access key id that signs the links LocalStack serves. With
+    /// `LOCAL_AWS_SIGNING_SECRET_ACCESS_KEY`; both unset keeps the public test pair.
+    #[derive(Clone)]
+    pub struct LocalAwsSigningAccessKeyId;
+}
+
+maybe_env_var! {
+    /// Secret that signs the links LocalStack serves (see [`local_aws_config`]).
+    #[derive(Clone)]
+    pub struct LocalAwsSigningSecretAccessKey;
+}
+
+maybe_env_var! {
     /// Browser-facing LocalStack endpoint, including any reverse-proxy path prefix.
     #[derive(Clone)]
     pub struct LocalAwsPublicUrl;
@@ -247,13 +260,55 @@ pub async fn get_macro_aws_config() -> aws_config::SdkConfig {
 }
 
 /// Creates an AWS SDK config pointed at a LocalStack endpoint.
+///
+/// Links this config presigns are only as hard to forge as its secret. The SDK's
+/// built-in test credentials are public, so when `LOCAL_AWS_SIGNING_ACCESS_KEY_ID`
+/// and `LOCAL_AWS_SIGNING_SECRET_ACCESS_KEY` are both set they are used instead,
+/// and the file-link verifier in front of LocalStack checks against that secret.
+/// LocalStack itself accepts any credentials. Neither set: the test credentials.
+/// Only one set: panics at startup, so a half-set pair cannot silently sign with
+/// the public secret.
 pub async fn local_aws_config(local_aws_url: &str) -> aws_config::SdkConfig {
-    aws_config::defaults(aws_config::BehaviorVersion::latest())
+    let key_id = LocalAwsSigningAccessKeyId::new();
+    let secret = LocalAwsSigningSecretAccessKey::new();
+    let signing = local_signing_credentials_from(
+        key_id.as_ref().map(|v| v.as_ref()),
+        secret.as_ref().map(|v| v.as_ref()),
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
+    let loader = aws_config::defaults(aws_config::BehaviorVersion::latest())
         .region("us-east-1")
-        .test_credentials()
-        .endpoint_url(local_aws_url)
-        .load()
-        .await
+        .endpoint_url(local_aws_url);
+    let loader = match signing {
+        Some((key, secret)) => loader.credentials_provider(local_signing_credentials(key, secret)),
+        None => loader.test_credentials(),
+    };
+    loader.load().await
+}
+
+/// The signing key pair for links LocalStack serves, from the two env values.
+/// `Ok(None)` when neither is set (the public test credentials apply).
+fn local_signing_credentials_from(
+    access_key_id: Option<&str>,
+    secret_access_key: Option<&str>,
+) -> Result<Option<(String, String)>, String> {
+    fn clean(v: Option<&str>) -> Option<&str> {
+        v.map(str::trim).filter(|v| !v.is_empty())
+    }
+    match (clean(access_key_id), clean(secret_access_key)) {
+        (None, None) => Ok(None),
+        (Some(id), Some(secret)) => Ok(Some((id.to_owned(), secret.to_owned()))),
+        _ => Err(
+            "LOCAL_AWS_SIGNING_ACCESS_KEY_ID and LOCAL_AWS_SIGNING_SECRET_ACCESS_KEY must be set together"
+                .to_owned(),
+        ),
+    }
+}
+
+fn local_signing_credentials(key: String, secret: String) -> aws_credential_types::provider::SharedCredentialsProvider {
+    aws_credential_types::provider::SharedCredentialsProvider::new(
+        aws_credential_types::Credentials::new(key, secret, None, None, "local-aws-signing"),
+    )
 }
 
 /// Returns if the aws config is local or not
