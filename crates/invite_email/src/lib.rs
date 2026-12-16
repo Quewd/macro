@@ -91,14 +91,8 @@ impl Notification for InviteToMacro {
 const MINUTES_PER_WEEK: u64 = 60 * 24 * 7;
 
 /// The app origin email links open: [`AppServiceUrl`] (override with
-/// `OVERRIDE_APP_SERVICE_URL`), or the local dev server's port.
+/// `OVERRIDE_APP_SERVICE_URL`, which a local stack sets to its own port).
 fn frontend_host(env: Environment) -> Url {
-    if matches!(env, Environment::Local) {
-        #[expect(clippy::disallowed_methods, reason = "Only used when running locally")]
-        let port = std::env::var("FRONTEND_PORT").unwrap_or_else(|_| "3000".to_string());
-        return Url::parse(&format!("http://localhost:{port}"))
-            .expect("a localhost origin with a port is a valid url");
-    }
     let app = AppServiceUrl::new_for_environment(env)
         .unwrap_or_else(|_| AppServiceUrl::default_for_environment(env));
     app_host(&app)

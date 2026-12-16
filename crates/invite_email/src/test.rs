@@ -340,7 +340,11 @@ fn invitation_logos_keep_the_png_aspect_ratio() {
 
 #[test]
 fn email_links_use_the_app_service_url() {
-    for env in [Environment::Production, Environment::Develop] {
+    for env in [
+        Environment::Production,
+        Environment::Develop,
+        Environment::Local,
+    ] {
         let app = AppServiceUrl::default_for_environment(env);
         assert_eq!(frontend_host(env), app_host(&app));
     }
