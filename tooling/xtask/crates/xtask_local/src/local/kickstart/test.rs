@@ -104,13 +104,20 @@ fn kickstart_with_google_adds_lambda_and_both_idps_after_the_application() {
             .unwrap()
             .contains("gmail.modify")
     );
+    // Connecting an inbox records its link through the API. Nobody signs in
+    // through this provider, so the hosted page must not offer it.
     assert_eq!(
-        gmail["applicationConfiguration"][identity::APPLICATION_ID]["createRegistration"],
-        true
+        gmail["applicationConfiguration"][identity::APPLICATION_ID]["enabled"],
+        false
     );
 
     let plain = &requests[google_idp]["body"]["identityProvider"];
     assert_eq!(plain["name"], "google");
+    assert_eq!(plain["oauth2"]["scope"], "openid profile email");
+    assert_eq!(
+        plain["applicationConfiguration"][identity::APPLICATION_ID],
+        serde_json::json!({ "enabled": true, "createRegistration": true })
+    );
     assert_eq!(
         plain["oauth2"]["authorization_endpoint"],
         "http://localhost:8480/o/oauth2/v2/auth?prompt=consent&access_type=offline"

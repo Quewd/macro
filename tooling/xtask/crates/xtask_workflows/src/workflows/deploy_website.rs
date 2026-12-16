@@ -173,8 +173,8 @@ fn build() -> Step<Run> {
         .add_env(Env::new(
             "VITE_GOOGLE_SSO_URL",
             environment().eq("prod").then_else(
-                "https://gateway.macro.com/auth/login/sso?idp_name=google_gmail",
-                "https://dev-gateway.macro.com/auth/login/sso?idp_name=google_gmail",
+                "https://gateway.macro.com/auth/login/sso?idp_name=google",
+                "https://dev-gateway.macro.com/auth/login/sso?idp_name=google",
             ),
         ))
 }

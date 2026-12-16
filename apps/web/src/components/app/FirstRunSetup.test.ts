@@ -1,7 +1,5 @@
 /** @vitest-environment jsdom */
 
-import { rememberEmailCodeSignIn } from '@core/auth/sign-in-method';
-import { okAsync } from 'neverthrow';
 import { batch, createRoot, createSignal } from 'solid-js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useFirstRunSetup } from './FirstRunSetup';
@@ -32,12 +30,6 @@ vi.mock('@queries/auth/user-info', () => ({
       return mocks.user();
     },
   }),
-}));
-vi.mock('@core/email-link', () => ({
-  initAndStartEmailSync: () => {
-    mocks.calls.push('email sync');
-    return okAsync(undefined);
-  },
 }));
 vi.mock('@core/mobile/isNativeMobilePlatform', () => ({
   isNativeMobilePlatform: () => mocks.nativeMobile,
@@ -97,38 +89,23 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
-// An emailed code carries no Gmail grant; asking the email service to
-// provision an inbox only answered 400 NoGmailGrant.
-it('sends an emailed-code user to onboarding without starting email sync', () => {
-  rememberEmailCodeSignIn(true);
-
+// Signing in asks for identity only, so there is no inbox to set up yet.
+// People connect one in onboarding or in settings.
+it('sends a new web user to onboarding without connecting an inbox', () => {
   arrive(NEW_USER);
 
   expect(mocks.calls).toEqual(['navigate /onboarding?next=%2Fmail']);
 });
 
-it('starts a new web user’s email sync before sending them to onboarding', () => {
-  // Onboarding renders outside the app chrome: the navigation tears down
-  // whatever the chrome had not started yet.
-  mocks.onNavigate = () => dispose?.();
-
-  arrive(NEW_USER);
-
-  expect(mocks.calls).toEqual([
-    'email sync',
-    'navigate /onboarding?next=%2Fmail',
-  ]);
-});
-
-it('starts a native app user’s email sync without sending them to onboarding', () => {
+it('leaves a native app user where they are, without connecting an inbox', () => {
   mocks.nativeMobile = true;
 
   arrive(NEW_USER);
 
-  expect(mocks.calls).toEqual(['email sync']);
+  expect(mocks.calls).toEqual([]);
 });
 
-it('sends a new agent to its setup page without starting email sync', () => {
+it('sends a new agent to its setup page', () => {
   arrive({ ...NEW_USER, isAgent: true });
 
   expect(mocks.calls).toEqual(['navigate /agent-setup']);
@@ -144,24 +121,4 @@ it('leaves a user who finished onboarding alone', () => {
   arrive({ ...NEW_USER, tutorialComplete: true });
 
   expect(mocks.calls).toEqual([]);
-});
-
-it('starts email sync once per user, and again for a different user', () => {
-  mocks.nativeMobile = true;
-  const signIn = arrive(NEW_USER);
-
-  signIn({ ...NEW_USER });
-  signIn({ ...NEW_USER, id: 'next-user' });
-
-  expect(mocks.calls).toEqual(['email sync', 'email sync']);
-});
-
-it('starts a web user’s email sync once when the effect runs again', () => {
-  const signIn = arrive(NEW_USER);
-
-  signIn({ ...NEW_USER });
-
-  expect(mocks.calls.filter((call) => call === 'email sync')).toEqual([
-    'email sync',
-  ]);
 });

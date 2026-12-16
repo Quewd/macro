@@ -8,7 +8,6 @@ import {
 } from '@core/auth/native-auth';
 import { toast } from '@core/component/Toast/Toast';
 import { SERVER_HOSTS, usesLocalStackProxy } from '@core/constant/servers';
-import { useEmailLinks } from '@core/email-link';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import type { RedirectLocation } from '@core/util/authRedirect';
 import { syncLoginStorage } from '@core/util/cookies';
@@ -65,13 +64,10 @@ async function startDesktopSso(
 
 type NativeSignInOutcome = 'canceled' | 'failed' | 'redeem_failed' | 'success';
 
-type EmailLinks = ReturnType<typeof useEmailLinks>;
-
 /** Run the hosted flow in the native auth sheet and redeem its session code. */
 async function nativeSsoLogin(
   span: Span,
-  authUrl: URL,
-  initEmailLink: EmailLinks['initEmailLink']
+  authUrl: URL
 ): Promise<NativeSignInOutcome> {
   const session = createNativeAuthSession('login');
   authUrl.searchParams.set('original_url', session.callbackUrl);
@@ -105,14 +101,6 @@ async function nativeSsoLogin(
   // visibility-triggered refresh re-latches under the new generation.
   unsetTokenPromise();
   await invalidateAllAfterLogin();
-  await initEmailLink().match(
-    () => {},
-    (err) => {
-      if (err.tag !== 'AlreadyInitialized') {
-        console.error('Failed to init email link on login', err);
-      }
-    }
-  );
   return 'success';
 }
 
@@ -138,7 +126,6 @@ export function useSsoLogin(opts?: {
 }) {
   const analytics = useAnalytics();
   const location = useLocation<RedirectLocation>();
-  const { initEmailLink } = useEmailLinks();
 
   return async (idp_name: string) => {
     // Both events are pre-redirect *intent*. The authoritative sign_up (and
@@ -176,7 +163,7 @@ export function useSsoLogin(opts?: {
         const outcome = await Telemetry.span(
           'auth.native_sign_in',
           async (span) => {
-            const outcome = await nativeSsoLogin(span, authUrl, initEmailLink);
+            const outcome = await nativeSsoLogin(span, authUrl);
             span.setAttr('auth.native_sign_in.outcome', outcome);
             return outcome;
           }

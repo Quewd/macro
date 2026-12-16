@@ -55,7 +55,6 @@ import {
   resumeSessionRefresh,
   suspendSessionRefresh,
 } from './session-refresh';
-import { rememberEmailCodeSignIn } from './sign-in-method';
 
 const unauthenticatedUserInfo: UserInfoData = {
   id: '',
@@ -109,7 +108,6 @@ function clearLocalSession(
   return clearRegisteredCaches(async (clearCaches) => {
     const diagnosticsCleared = clearNativeDiagnostics();
     clearPipedreamCallbacks();
-    rememberEmailCodeSignIn(false);
     document.cookie =
       'login=false; expires=Thu, 01 Jan 1970 00:00:00 UTC; max-age=0; path=/; SameSite=Lax';
     setEmailOutboxSession(undefined);

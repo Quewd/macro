@@ -485,7 +485,7 @@ pub fn build(
                 "buttonText": "Google",
                 "linkingStrategy": "LinkByEmail",
                 "oauth2": oauth2_base("openid profile email"),
-                "applicationConfiguration": app_config.clone(),
+                "applicationConfiguration": app_config,
             }}
         }));
         requests.push(json!({
@@ -500,7 +500,11 @@ pub fn build(
                 "linkingStrategy": "LinkByEmail",
                 "lambdaConfiguration": { "reconcileId": identity::RECONCILE_LAMBDA_ID },
                 "oauth2": oauth2_base("openid profile email https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/contacts.readonly https://www.googleapis.com/auth/contacts.other.readonly https://www.googleapis.com/auth/gmail.settings.basic https://www.googleapis.com/auth/calendar"),
-                "applicationConfiguration": app_config,
+                // Connecting an inbox records its link through the API;
+                // nobody signs in through this provider.
+                "applicationConfiguration": {
+                    identity::APPLICATION_ID: { "enabled": false, "createRegistration": true }
+                },
             }}
         }));
     }

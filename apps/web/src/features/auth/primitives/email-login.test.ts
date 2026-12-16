@@ -148,22 +148,6 @@ it('shows an inline error for an invalid address without sending', async () => {
   }
 });
 
-// An emailed code carries no Gmail grant: completing it must say so, so the
-// app does not ask the email service to provision an inbox it cannot have
-// (POST /email/init answered 400 NoGmailGrant on every code sign-in).
-it('completes an emailed-code sign-in as an email-code login', async () => {
-  const { login, dispose, completeLogin } = setup();
-  try {
-    completeLogin.mockReset().mockResolvedValue(undefined);
-    login.setCode('424242');
-    login.verify();
-    await pending.at(-1);
-    expect(completeLogin).toHaveBeenCalledWith({ method: 'email-code' });
-  } finally {
-    dispose();
-  }
-});
-
 it('prepares for the sign-in before the server can change the session', async () => {
   const order: string[] = [];
   const { login, dispose } = createRoot((dispose) => ({

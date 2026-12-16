@@ -83,7 +83,7 @@ export function createEmailLogin(
 
   const finish = async () => {
     options.beforeSignIn?.();
-    await context.completeLogin({ method: 'email-code' });
+    await context.completeLogin();
     const session = context.session();
     if (session.t === 'signed-in') {
       context.track('login', { method: 'email' });

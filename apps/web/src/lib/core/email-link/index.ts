@@ -224,20 +224,6 @@ function resyncInbox(
 }
 
 /**
- * Initializes email syncing, starts polling, and invalidates relevant queries.
- * Unlike useEmailLinks().initEmailLink, this does not require SolidJS context.
- */
-export function initAndStartEmailSync() {
-  const invalidations = async () => {
-    invalidateEmailLinks();
-    await updateUserAuth();
-    await invalidateUserInfo();
-  };
-
-  return initEmailLink().map(startEmailPolling).map(invalidations);
-}
-
-/**
  * The backend gates additional inboxes behind a paid subscription and answers
  * `POST /link/gmail` with 402 when the user isn't entitled. The auth client maps
  * that to a `PAYMENT_REQUIRED` error code; the add-inbox flow surfaces the

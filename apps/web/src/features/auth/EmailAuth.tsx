@@ -8,7 +8,6 @@ import { t } from '@app/lib/i18n';
 import { useFlow, usePending } from '@app/observability/flow';
 import { defaultPage } from '@components/app/sidebar-next/default-page';
 import { updateUserAuth } from '@core/auth';
-import { redirectToEmailAuth } from '@core/auth/email';
 import { publishLoginSuccess } from '@core/auth/login-events';
 import { LoadingBlock } from '@core/component/LoadingBlock';
 import { toast } from '@core/component/Toast/Toast';
@@ -72,14 +71,6 @@ export function makeEmailAuthComponents(params: EmailAuthParams) {
         <EmailSignupCallback successPath={params.successPath} />
       </Suspense>
     ),
-    EmailSignUp: () => (
-      <Suspense>
-        <EmailSignUp
-          callbackPath={params.callbackPath}
-          successPath={params.successPath}
-        />
-      </Suspense>
-    ),
     EmailLinkCallback: () => (
       <Suspense>
         <EmailLinkCallback
@@ -129,7 +120,7 @@ function EmailSignupCallback(props: Pick<EmailAuthParams, 'successPath'>) {
           return;
         }
         toast.alert('Couldn’t connect email', {
-          subtext: 'Allow email access when you sign in to turn this on',
+          subtext: 'Connect an inbox from Settings',
         });
         navigateToSuccess();
       });
@@ -636,29 +627,4 @@ function EmailLinkCallbackHandler(props: Pick<EmailAuthParams, 'successPath'>) {
       </Match>
     </Switch>
   );
-}
-
-function EmailSignUp(
-  props: Pick<EmailAuthParams, 'callbackPath' | 'successPath'>
-) {
-  const navigate = useNavigate();
-  const { query: emailLinks } = useEmailLinks();
-  const analytics = useAnalytics();
-
-  onMount(() => {
-    analytics.pageView('signup');
-  });
-
-  const withAppPrefix = (path: string) => `/app${path}`;
-
-  onMount(() => {
-    if (emailLinks.data && emailLinks.data.links.length > 0) {
-      navigate(props.successPath);
-      return;
-    }
-    redirectToEmailAuth({
-      returnPath: withAppPrefix(props.callbackPath),
-    });
-  });
-  return <LoadingBlock />;
 }

@@ -1,5 +1,5 @@
 import type { RedirectLocation } from '@core/util/authRedirect';
-import { err, ok, ResultAsync } from 'neverthrow';
+import { err, ok } from 'neverthrow';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -15,7 +15,6 @@ const mocks = vi.hoisted(() => ({
   sessionLogin: vi.fn(),
   unsetTokenPromise: vi.fn(),
   invalidateAllAfterLogin: vi.fn(),
-  initEmailLink: vi.fn(),
   setPostLoginRedirect: vi.fn(),
   toastFailure: vi.fn(),
   syncLoginStorage: vi.fn(),
@@ -47,9 +46,6 @@ vi.mock('@core/util/postLoginRedirect', () => ({
 }));
 vi.mock('@core/component/Toast/Toast', () => ({
   toast: { failure: mocks.toastFailure },
-}));
-vi.mock('@core/email-link', () => ({
-  useEmailLinks: () => ({ initEmailLink: mocks.initEmailLink }),
 }));
 vi.mock('@core/util/fetchWithToken', () => ({
   unsetTokenPromise: mocks.unsetTokenPromise,
@@ -98,7 +94,6 @@ beforeEach(() => {
     token: 'session-code',
   });
   mocks.sessionLogin.mockResolvedValue(ok(undefined));
-  mocks.initEmailLink.mockReturnValue(ok(undefined));
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -279,7 +274,6 @@ describe('useSsoLogin', () => {
       });
       expect(mocks.unsetTokenPromise).toHaveBeenCalledOnce();
       expect(mocks.invalidateAllAfterLogin).toHaveBeenCalledOnce();
-      expect(mocks.initEmailLink).toHaveBeenCalledOnce();
       expect(window.location.href).toBe(loginUrl);
       expect(mocks.syncLoginStorage).toHaveBeenCalledWith(true);
       expect(mocks.track).toHaveBeenCalledWith('login', { method: 'google' }, [
@@ -307,22 +301,12 @@ describe('useSsoLogin', () => {
       await Promise.resolve();
       heldAt.refresh = mocks.reloadHolds > 0;
     });
-    mocks.initEmailLink.mockImplementation(() =>
-      ResultAsync.fromSafePromise(
-        (async () => {
-          await Promise.resolve();
-          heldAt.emailLink = mocks.reloadHolds > 0;
-        })()
-      )
-    );
-
     await useSsoLogin()('google');
 
     expect(heldAt).toEqual({
       redeem: true,
       hint: true,
       refresh: true,
-      emailLink: true,
     });
     expect(mocks.syncLoginStorage).toHaveBeenCalledWith(true);
     // The identity refetch can take a while; the hint must not wait for it.

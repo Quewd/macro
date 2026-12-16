@@ -45,7 +45,6 @@ vi.mock('@core/email-link', () => ({
   }),
 }));
 vi.mock('@core/auth', () => ({ updateUserAuth: vi.fn() }));
-vi.mock('@core/auth/email', () => ({ redirectToEmailAuth: vi.fn() }));
 vi.mock('@core/auth/login-events', () => ({ publishLoginSuccess: vi.fn() }));
 vi.mock('@app/lib/analytics/analytics-context', () => ({
   useAnalytics: () => ({ pageView: vi.fn(), track: mocks.track }),

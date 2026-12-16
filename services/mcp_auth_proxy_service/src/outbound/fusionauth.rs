@@ -22,13 +22,14 @@ pub struct FusionAuthOAuthProvider {
 }
 
 impl FusionAuthOAuthProvider {
-    /// Creates a provider and resolves the Google identity provider ID.
+    /// Creates a provider and resolves the Google identity provider ID: the
+    /// identity-only one, never `google_gmail`, which also asks for mail.
     #[tracing::instrument(skip(client), err)]
     pub async fn new(client: fusionauth::FusionAuthClient) -> anyhow::Result<Self> {
         let google_idp_id = client
-            .get_identity_provider_id_by_name("google_gmail")
+            .get_identity_provider_id_by_name("google")
             .await
-            .context("failed to look up Google Gmail identity provider in FusionAuth")?;
+            .context("failed to look up the Google identity provider in FusionAuth")?;
         tracing::debug!(%google_idp_id, "resolved Google IDP ID from FusionAuth");
 
         Ok(Self {

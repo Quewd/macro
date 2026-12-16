@@ -26,7 +26,7 @@ const DEBUG_FAKE_GITHUB_USERNAME = 'octocat';
 
 /**
  * Onboarding step 1 — connect additional accounts once the user is signed in:
- * extra Gmail inboxes (up to the free limit, then the paywall) and their
+ * their Gmail inboxes (up to the free limit, then the paywall) and their
  * GitHub account. The bottom of the page lists everything currently connected.
  */
 export function OnboardingConnectAccounts() {
@@ -59,8 +59,8 @@ export function OnboardingConnectAccounts() {
     return username ? `@${username}` : 'GitHub';
   };
 
-  const hasConnectedAccounts = () =>
-    (linksQuery.data?.links.length ?? 0) > 0 || githubLinked();
+  const hasInbox = () => (linksQuery.data?.links.length ?? 0) > 0;
+  const hasConnectedAccounts = () => hasInbox() || githubLinked();
 
   const connectGithub = async () => {
     if (githubLinked()) return;
@@ -83,7 +83,7 @@ export function OnboardingConnectAccounts() {
   return (
     <div class="h-full flex flex-col gap-6 justify-between">
       <h1 class="text-2xl font-semibold tracking-tight text-ink">
-        Add more accounts
+        Connect your accounts
       </h1>
       <div>
         <div class="flex flex-col gap-2">
@@ -95,10 +95,10 @@ export function OnboardingConnectAccounts() {
             onClick={() => fireAndForget(addInbox(), 'add-inbox')}
           >
             <IconGoogle class="size-5" />
-            Add another Gmail
+            {hasInbox() ? 'Add another Gmail' : 'Connect Gmail'}
           </Button>
           <p class="text-sm/relaxed text-ink-muted">
-            Add more accounts to see all your email in one inbox.
+            Connect every account you use to see all your email in one inbox.
           </p>
         </div>
 

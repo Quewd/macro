@@ -1,4 +1,5 @@
 use crate::api::context::ApiContext;
+use crate::outbound::google_identity_links::GMAIL_IDP_NAME;
 use crate::service::user::signup_meta::SignupClickIds;
 use axum::{
     Json,
@@ -116,6 +117,21 @@ fn sign_in_prompt(idp_name: &str) -> Option<&'static str> {
     (idp_name == MICROSOFT_IDP_NAME).then_some("select_account")
 }
 
+/// FusionAuth's identity-only Sign in with Google provider.
+const GOOGLE_IDP_NAME: &str = "google";
+
+/// The identity provider a sign-in naming `idp_name` uses. Signing in with
+/// Google asks for identity only (openid, email, profile). The Gmail provider
+/// also asks for mail and contacts, which belongs to connecting an inbox
+/// (`/link/gmail`), but installed apps and old links still name it here.
+fn sign_in_provider(idp_name: &str) -> &str {
+    if idp_name == GMAIL_IDP_NAME {
+        GOOGLE_IDP_NAME
+    } else {
+        idp_name
+    }
+}
+
 /// Initiates an SSO login
 #[utoipa::path(
         get,
@@ -215,9 +231,11 @@ pub async fn handler(
                 .into_response());
         }
 
+        let idp_name = sign_in_provider(&idp_name);
+
         let sso_idp_id = ctx
             .auth_client
-            .get_identity_provider_id_by_name(&idp_name)
+            .get_identity_provider_id_by_name(idp_name)
             .await
             .map_err(|e| {
                 tracing::error!(error=?e, "unable to find idp id");
@@ -232,7 +250,7 @@ pub async fn handler(
 
         tracing::trace!(sso_idp_id, "idp found from name");
 
-        (sso_idp_id, sign_in_prompt(&idp_name))
+        (sso_idp_id, sign_in_prompt(idp_name))
     };
 
     let state = SsoState {

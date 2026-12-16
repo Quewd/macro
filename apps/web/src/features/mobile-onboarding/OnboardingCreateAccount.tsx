@@ -1,14 +1,14 @@
 import { useSsoLogin } from '@app/features/auth/useSsoLogin';
-import { GOOGLE_GMAIL_IDP } from '@core/auth/email';
+import { GOOGLE_IDP } from '@core/auth/email';
 import IconGoogle from '@icon/quewd-google.svg';
 import { useNavigate } from '@solidjs/router';
 import { Button } from '@ui';
 
 /**
- * Onboarding step 0 — create the account by connecting the primary Gmail via
- * SSO sign-in. There is no Continue button here: once the SSO flow completes
- * `useIsAuthenticated()` flips true and `MobileOnboarding` auto-advances to the
- * next step. The escape hatch creates an account without connecting email.
+ * Onboarding step 0 — create the account with a Google sign-in, which asks for
+ * identity only; inboxes are connected on the next step. There is no Continue
+ * button here: once the SSO flow completes `useIsAuthenticated()` flips true
+ * and `MobileOnboarding` auto-advances to the next step.
  */
 export function OnboardingCreateAccount() {
   const navigate = useNavigate();
@@ -21,11 +21,11 @@ export function OnboardingCreateAccount() {
           Welcome to Quewd
         </h1>
         <p class="text-sm/relaxed text-ink-muted">
-          Connect a Gmail account and Quewd will sync your email, contacts, and
-          attachments.
+          Create your account with Google. Quewd sees only your name, email
+          address, and photo.
         </p>
         <p class="text-sm/relaxed text-ink-muted">
-          This becomes your main account, and the one you’ll use to sign in.
+          You can connect an inbox next, if you want to.
         </p>
       </div>
 
@@ -33,17 +33,17 @@ export function OnboardingCreateAccount() {
         <Button
           variant="secondary"
           size="xl"
-          onClick={() => startSsoLogin(GOOGLE_GMAIL_IDP)}
+          onClick={() => startSsoLogin(GOOGLE_IDP)}
         >
           <IconGoogle class="size-5" />
-          Connect Gmail
+          Continue with Google
         </Button>
         <button
           type="button"
           class="self-start pt-4 text-xs text-ink-muted/70 underline hover:text-ink/70"
           onClick={() => navigate('/signup')}
         >
-          Skip email for now
+          Use email instead
         </button>
       </div>
     </div>

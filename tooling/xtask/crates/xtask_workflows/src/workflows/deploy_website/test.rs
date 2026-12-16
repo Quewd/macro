@@ -20,6 +20,10 @@ fn deploy_publishes_the_marketing_build_through_the_website_stack() {
     .into_iter()
     .for_each(check);
 
+    // The site's Google button signs in; it must not ask for mail.
+    assert!(yaml.contains("idp_name=google'"), "{yaml}");
+    assert!(!yaml.contains("google_gmail"), "{yaml}");
+
     let build = yaml.find("bun run build").expect("build step");
     let deploy = yaml
         .find("command: ${{ inputs.preview_only && 'preview' || 'up' }}")

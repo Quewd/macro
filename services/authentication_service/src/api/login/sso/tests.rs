@@ -135,6 +135,17 @@ fn quewd_hosts_with_an_explicit_port_are_rejected_but_localhost_keeps_its_ports(
     }
 }
 
+/// Signing in with Google asks for identity only. Mail and contacts are asked
+/// for by `/link/gmail`, when someone connects an inbox. Installed apps and
+/// old links still name the mail provider here, so the server decides.
+#[test]
+fn a_google_sign_in_never_uses_the_mail_provider() {
+    assert_eq!(sign_in_provider("google_gmail"), "google");
+    assert_eq!(sign_in_provider("google"), "google");
+    assert_eq!(sign_in_provider("microsoft"), "microsoft");
+    assert_eq!(sign_in_provider("Apple"), "Apple");
+}
+
 #[test]
 fn microsoft_sign_in_asks_for_the_account_picker() {
     assert_eq!(sign_in_prompt("microsoft"), Some("select_account"));

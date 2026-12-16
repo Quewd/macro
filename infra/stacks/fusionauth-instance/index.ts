@@ -412,7 +412,8 @@ const GOOGLE_CLIENT_SECRET = aws.secretsmanager
   })
   .apply((secret) => secret.secretString);
 
-// The google identity provider
+// Sign in with Google. Asks for identity only and needs no refresh token;
+// mail and contacts are asked for when an inbox is connected (/link/gmail).
 new FusionAuthIdpOpenIdConnect(
   'google-idp',
   {
@@ -424,7 +425,7 @@ new FusionAuthIdpOpenIdConnect(
     oauth2ClientSecret: GOOGLE_CLIENT_SECRET,
     oauth2ClientAuthenticationMethod: 'client_secret_basic',
     oauth2AuthorizationEndpoint:
-      'https://accounts.google.com/o/oauth2/v2/auth?prompt=consent&access_type=offline',
+      'https://accounts.google.com/o/oauth2/v2/auth?prompt=select_account',
     oauth2TokenEndpoint: 'https://oauth2.googleapis.com/token',
     oauth2UserInfoEndpoint: 'https://openidconnect.googleapis.com/v1/userinfo',
     buttonText: 'Google',
@@ -471,7 +472,9 @@ if (enableGoogleCalendarIntegration) {
   googleOauth2Scope = `${googleOauth2Scope} ${GOOGLE_CALENDAR_SCOPES.join(' ')}`;
 }
 
-// The google gmail identity provider
+// Holds the links and refresh tokens of connected Google inboxes, which
+// /link/gmail records through the API. Nobody signs in through it, so it is
+// off for the application: the hosted page then offers no button for it.
 new FusionAuthIdpOpenIdConnect(
   'google-gmail-idp',
   {
@@ -496,7 +499,7 @@ new FusionAuthIdpOpenIdConnect(
     applicationConfigurations: [
       {
         applicationId: pulumi.interpolate`${macroApplication.oauthConfiguration.clientId}`,
-        enabled: true,
+        enabled: false,
         createRegistration: true,
       },
     ],

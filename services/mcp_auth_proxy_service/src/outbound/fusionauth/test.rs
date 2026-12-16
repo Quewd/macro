@@ -94,3 +94,40 @@ fn an_unusable_answer_is_a_failure() {
         );
     }
 }
+
+/// A Google sign-in through the broker asks for identity only: it uses the
+/// `google` provider, never the one that also asks for mail and contacts.
+#[tokio::test]
+async fn a_google_sign_in_uses_the_identity_only_provider() {
+    use super::FusionAuthOAuthProvider;
+    use wiremock::{
+        Mock, MockServer, ResponseTemplate,
+        matchers::{method, path, query_param},
+    };
+
+    let server = MockServer::start().await;
+    for (name, id) in [("google", "identity-only"), ("google_gmail", "mail")] {
+        Mock::given(method("GET"))
+            .and(path("/api/identity-provider/search"))
+            .and(query_param("name", name))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "identityProviders": [{ "id": id, "name": name }],
+                "total": 1,
+            })))
+            .mount(&server)
+            .await;
+    }
+    let client = fusionauth::FusionAuthClient::new(
+        "api-key".into(),
+        "application-id".into(),
+        "client-secret".into(),
+        server.uri(),
+        "http://localhost/callback".into(),
+        "google-client-id".into(),
+        "google-client-secret".into(),
+    );
+
+    let provider = FusionAuthOAuthProvider::new(client).await.unwrap();
+
+    assert_eq!(provider.google_idp_id, "identity-only");
+}
