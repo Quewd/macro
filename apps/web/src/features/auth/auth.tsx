@@ -7,12 +7,12 @@ import {
 } from '@app/features/onboarding/onboarding';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { enableMicrosoftSignup } from '@core/constant/featureFlags';
+import { SERVER_HOSTS } from '@core/constant/servers';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { deepEqual } from '@core/util/compareUtils';
 import { getNativeMobilePlatform, isTauri } from '@core/util/platform';
 import { useNavigate, useSearchParams } from '@solidjs/router';
-import { SERVER_HOSTS } from '@core/constant/servers';
 import { createMemo, createSignal, onMount } from 'solid-js';
 import { match } from 'ts-pattern';
 import { AuthProvider, type AuthUser } from './context/auth-context';

@@ -278,9 +278,9 @@ describe('onboarding flow', () => {
         screen.queryByRole('heading', { name: 'Built for teams.' })
       ).toBeNull()
     );
-    expect(fake.calls().filter((call) => call.startsWith('createTeam'))).toEqual(
-      []
-    );
+    expect(
+      fake.calls().filter((call) => call.startsWith('createTeam'))
+    ).toEqual([]);
   });
 
   it('suggests a team for a work domain and lets the creator close it to the domain', async () => {

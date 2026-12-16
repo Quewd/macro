@@ -211,9 +211,7 @@ function Fixture() {
             initialEmail={params.email}
             token={sessionTokenParam(params.token)}
             ssoFallbackNotice={ssoFallbackNotice(params.sso_error)}
-            beforeSignIn={
-              page === 'signup' ? resumeSignupOnSignIn : undefined
-            }
+            beforeSignIn={page === 'signup' ? resumeSignupOnSignIn : undefined}
             signupJourney={
               page === 'signup'
                 ? (slots) => <SignupJourney {...slots} />
