@@ -42,10 +42,10 @@
           "url": "http://localhost:*"
         },
         {
-          "url": "https://quewd.com"
+          "url": "https://quewd.com/api/commerce/catalog"
         },
         {
-          "url": "https://v2-api.quewd.com"
+          "url": "https://quewd.com/api/commerce/portfolio?scope=all"
         }
       ]
     },

@@ -1,3 +1,6 @@
+#[path = "../build_checks/hosted_release.rs"]
+mod hosted_release;
+
 use super::{hosted_app::HOSTED_APP_URL, navigation_plugin, socket_origin};
 use tauri::utils::config::FrontendDist;
 use url::Url;
@@ -50,6 +53,7 @@ fn the_release_app_opens_the_live_site_as_its_own_page() {
     assert!(loads("http://tauri.localhost/app/offline.html?return=x"));
     for url in [
         "https://quewd.com/",
+        "https://quewd.com/static-file/uploaded.html",
         "https://quewd.com/auth/login/sso?idp_id=1",
         "https://app.quewd.com/app/",
         "https://macro.com/app/",
@@ -81,4 +85,49 @@ fn sockets_to_the_live_site_say_they_come_from_it() {
     assert!(socket_origin("services.macro.com").is_some());
     assert_eq!(socket_origin("quewd.com.evil.test"), None);
     assert_eq!(socket_origin("example.com"), None);
+}
+
+fn allowed_http_urls(capability: &str) -> Vec<String> {
+    let capability: serde_json::Value = serde_json::from_str(capability).unwrap();
+    capability["permissions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|permission| permission["identifier"] == "http:default")
+        .flat_map(|permission| permission["allow"].as_array().unwrap())
+        .map(|entry| entry["url"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+/// Native requests carry the signed-in cookies, so only the build that shows
+/// the live site may send them to all of it.
+#[test]
+fn only_the_hosted_app_may_request_the_whole_live_site() {
+    let everyone = allowed_http_urls(include_str!("../capabilities/default.json"));
+    for site in ["https://quewd.com", "https://v2-api.quewd.com"] {
+        assert!(!everyone.iter().any(|url| url == site), "{site}");
+    }
+    assert_eq!(
+        allowed_http_urls(super::hosted_app::CAPABILITY),
+        ["https://quewd.com", "https://v2-api.quewd.com"]
+    );
+}
+
+/// If this breaks, people install an app that can never update itself.
+#[test]
+fn a_hosted_release_cannot_be_built_with_updates_off() {
+    let release = |enabled: bool, build: u64, key: &str| {
+        serde_json::json!({ "plugins": {
+            "desktop-update": { "enabled": enabled },
+            "macro-bundle-updater": { "nativeBuild": build },
+            "updater": { "pubkey": key, "endpoints": ["https://cdn.example.test/latest.json"] },
+        }})
+    };
+    let check = hosted_release::check;
+    assert!(check(&release(true, 202612160000, "key"), "release").is_ok());
+    assert!(check(&release(false, 202612160000, "key"), "release").is_err());
+    assert!(check(&release(true, 0, "key"), "release").is_err());
+    assert!(check(&release(true, 202612160000, ""), "release").is_err());
+    assert!(check(&serde_json::json!({}), "release").is_err());
+    assert!(check(&serde_json::json!({}), "debug").is_ok());
 }

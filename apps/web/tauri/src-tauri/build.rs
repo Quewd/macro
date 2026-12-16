@@ -1,3 +1,6 @@
+#[path = "build_checks/hosted_release.rs"]
+mod hosted_release;
+
 fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("ios") {
         // Android needs cdylib, so Cargo also emits an unused iOS dylib. CallKit's
@@ -60,8 +63,11 @@ fn main() {
         .expect("system clock is before the Unix epoch")
         .as_millis();
     println!("cargo:rustc-env=QUEWD_NATIVE_BUILD_TIME_MS={native_build_time_ms}");
-    if let Ok(bundle_update_base_url) = std::env::var("QUEWD_BUNDLE_UPDATE_BASE_URL")
-        .or_else(|_| std::env::var("MACRO_BUNDLE_UPDATE_BASE_URL"))
+    // The hosted app has no bundle to replace; an update would only reload the
+    // live page under the person using it.
+    if !hosted
+        && let Ok(bundle_update_base_url) = std::env::var("QUEWD_BUNDLE_UPDATE_BASE_URL")
+            .or_else(|_| std::env::var("MACRO_BUNDLE_UPDATE_BASE_URL"))
     {
         let bundle_update_base_url = bundle_update_base_url.trim();
         if !bundle_update_base_url.is_empty() {
@@ -84,7 +90,13 @@ fn builds_hosted_app() -> bool {
     let config: serde_json::Value =
         serde_json::from_str(&config).expect("TAURI_CONFIG must be JSON");
     match config["build"]["frontendDist"].as_str() {
-        Some(HOSTED_APP_URL) => true,
+        Some(HOSTED_APP_URL) => {
+            let profile = std::env::var("PROFILE").unwrap_or_default();
+            if let Err(error) = hosted_release::check(&config, &profile) {
+                panic!("{error}");
+            }
+            true
+        }
         Some(other) if other.contains("://") => {
             panic!("build.frontendDist may only be {HOSTED_APP_URL}, found {other}")
         }

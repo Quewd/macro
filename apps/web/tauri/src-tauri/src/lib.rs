@@ -343,6 +343,7 @@ pub fn run_with_extensions(
         (context, windows)
     };
     let hosted_app = hosted_app::page(context.config().build.frontend_dist.as_ref());
+    let shows_live_site = hosted_app.is_some();
     let navigation = navigation_plugin(hosted_app);
     let mut builder = builder;
     #[cfg(desktop)]
@@ -668,6 +669,10 @@ pub fn run_with_extensions(
             }
         })
         .setup(move |app| {
+            // Before the windows, so the first page already has it.
+            if shows_live_site {
+                app.add_capability(hosted_app::CAPABILITY)?;
+            }
             if let Some(setup) = extra_setup {
                 setup(app);
             }

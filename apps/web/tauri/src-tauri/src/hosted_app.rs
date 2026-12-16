@@ -18,3 +18,7 @@ pub(crate) fn page(frontend_dist: Option<&FrontendDist>) -> Option<Url> {
         _ => None,
     }
 }
+
+/// What the hosted app may do beyond `capabilities/`: native requests to the
+/// live site. Kept out of that folder, whose files apply to every build.
+pub(crate) const CAPABILITY: &str = include_str!("../hosted-app-capability.json");
