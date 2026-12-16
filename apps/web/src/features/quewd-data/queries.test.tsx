@@ -19,7 +19,7 @@ import { useQuewdFiles } from './queries';
 beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
-function mount(place: () => QuewdFilePlace | undefined) {
+function mount(place: () => QuewdFilePlace | 'all' | undefined) {
   let files!: ReturnType<typeof useQuewdFiles>;
   const Probe = () => {
     files = useQuewdFiles(place);
@@ -72,6 +72,18 @@ it('asks only for the open folder, never for the whole list', async () => {
   setPlace('loose');
   await waitFor(() => expect(answers.has('loose')).toBe(true));
   expect(api.listQuewdItems).not.toHaveBeenCalled();
+});
+
+it('reads the whole list for a search, and only then', async () => {
+  api.listQuewdFilesIn.mockResolvedValue({ items: [] });
+  api.listQuewdItems.mockResolvedValue({ items: [{ quewdId: 'anywhere' }] });
+  const [place, setPlace] = createSignal<QuewdFilePlace | 'all'>('loose');
+  const { text } = mount(place);
+  await waitFor(() => expect(text()).toBe('ready:'));
+  expect(api.listQuewdItems).not.toHaveBeenCalled();
+  setPlace('all');
+  await waitFor(() => expect(text()).toBe('ready:anywhere'));
+  expect(api.listQuewdItems).toHaveBeenCalledWith('file');
 });
 
 it('says a list failed instead of showing an empty folder', async () => {

@@ -26,17 +26,26 @@ export function useQuewdItems(kind: QuewdKind) {
 /**
  * The imported files of the place on screen; nothing is asked while `place` is
  * undefined. Use this, not `useQuewdItems('file')`, to show a folder: the whole
- * list is 50 MB at 113,000 files and froze the page for over a second.
+ * list is 50 MB at 113,000 files and froze the page for over a second. `all`
+ * is that whole list, for a search over every name.
  */
-export function useQuewdFiles(place: () => QuewdFilePlace | undefined) {
+export function useQuewdFiles(place: () => QuewdFilePlace | 'all' | undefined) {
   const query = useQuery(() => {
     const at = place();
     return {
-      queryKey: ['quewd', 'items', 'file', at ?? 'none'],
-      queryFn: async () =>
-        at
-          ? (await throwOnErr(async () => await listQuewdFilesIn(at))).items
-          : [],
+      // `all` shares its answer with `useQuewdItems('file')`.
+      queryKey: [
+        'quewd',
+        'items',
+        'file',
+        ...(at === 'all' ? [] : [at ?? 'none']),
+      ],
+      queryFn: async () => {
+        if (!at) return [];
+        const ask = () =>
+          at === 'all' ? listQuewdItems('file') : listQuewdFilesIn(at);
+        return (await throwOnErr(async () => await ask())).items;
+      },
       enabled: at !== undefined,
       staleTime: 10 * 60_000,
       refetchOnWindowFocus: false,
