@@ -34,7 +34,15 @@ services)
   shift
   bad=0
   for c in "$@"; do
-    id=$(docker exec "$c" sh -c 'test -n "$LOCAL_AWS_SIGNING_ACCESS_KEY_ID" && test -n "$LOCAL_AWS_SIGNING_SECRET_ACCESS_KEY" && echo yes || echo no' 2>/dev/null || echo "no-exec")
+    # A key with no PEM header is the placeholder the stack was first made with: it signs nothing.
+    id=$(docker exec "$c" sh -c '
+      test -n "$LOCAL_AWS_SIGNING_ACCESS_KEY_ID" && test -n "$LOCAL_AWS_SIGNING_SECRET_ACCESS_KEY" || { echo no; exit; }
+      for key in "$DOCUMENT_STORAGE_SERVICE_CLOUDFRONT_SIGNER_PRIVATE_KEY" \
+        "$DOCUMENT_STORAGE_SERVICE_CLOUDFRONT_SIGNER_PRIVATE_KEY_SECRET_NAME" \
+        "$EMAIL_SERVICE_CLOUDFRONT_SIGNER_PRIVATE_KEY"; do
+        case "$key" in *"BEGIN RSA PRIVATE"*) ;; *) echo no; exit ;; esac
+      done
+      echo yes' 2>/dev/null || echo "no-exec")
     started=$(docker inspect -f '{{.State.StartedAt}}' "$c" 2>/dev/null || echo "-")
     echo "$c: signing settings present=$id, started $started"
     [ "$id" = yes ] || bad=1
