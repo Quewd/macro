@@ -161,12 +161,18 @@ pub trait ComposedMemoryRepo: MemoryRepo {
         activity: &[Activity],
         teams: &[Uuid],
     ) -> impl Future<Output = Result<()>> + Send;
+    /// The profiles of `users` that `reader` may read. One that may hold mail
+    /// is returned to its owner only.
     fn profiles(
         &self,
+        reader: &MacroUserIdStr<'_>,
         users: &[String],
     ) -> impl Future<Output = Result<Vec<(String, String)>>> + Send;
+    /// The reports of `user` that `reader` may read. One that may hold mail is
+    /// returned to its owner only.
     fn activity(
         &self,
+        reader: &MacroUserIdStr<'_>,
         user: &MacroUserIdStr<'_>,
         start: NaiveDate,
         end: NaiveDate,

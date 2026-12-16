@@ -43,7 +43,7 @@ impl<R: ComposedMemoryRepo> MemoryService for MemoryServiceImpl<R> {
         users.push(user.as_ref().to_owned());
         users.sort();
         users.dedup();
-        let profiles = self.repo.profiles(&users).await?;
+        let profiles = self.repo.profiles(&user, &users).await?;
         if explicit.content.is_empty() && selected.is_empty() && profiles.is_empty() {
             return Ok(None);
         }
@@ -112,7 +112,7 @@ impl<R: ComposedMemoryRepo> MemoryService for MemoryServiceImpl<R> {
         {
             return Err(MemoryError::Forbidden);
         }
-        self.repo.activity(&user, start, end).await
+        self.repo.activity(&caller, &user, start, end).await
     }
 }
 

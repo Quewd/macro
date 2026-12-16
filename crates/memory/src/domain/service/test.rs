@@ -109,7 +109,11 @@ impl ComposedMemoryRepo for Repo {
         data.writes += 1;
         Ok(())
     }
-    async fn profiles(&self, users: &[String]) -> Result<Vec<(String, String)>> {
+    async fn profiles(
+        &self,
+        _: &MacroUserIdStr<'_>,
+        users: &[String],
+    ) -> Result<Vec<(String, String)>> {
         Ok(self
             .0
             .lock()
@@ -122,6 +126,7 @@ impl ComposedMemoryRepo for Repo {
     }
     async fn activity(
         &self,
+        _: &MacroUserIdStr<'_>,
         _: &MacroUserIdStr<'_>,
         _: NaiveDate,
         _: NaiveDate,

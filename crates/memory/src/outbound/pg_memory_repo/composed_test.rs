@@ -260,7 +260,7 @@ async fn staged_pieces_survive_until_the_day_commits(pool: PgPool) {
         .unwrap();
     assert!(repo.staged(&user, date).await.unwrap().is_empty());
     assert!(
-        repo.profiles(&[user.as_ref().to_owned()])
+        repo.profiles(&user, &[user.as_ref().to_owned()])
             .await
             .unwrap()
             .is_empty()
@@ -277,8 +277,119 @@ async fn staged_pieces_survive_until_the_day_commits(pool: PgPool) {
         .await
         .unwrap();
     assert_eq!(
-        repo.profiles(&[user.as_ref().to_owned()]).await.unwrap(),
+        repo.profiles(&user, &[user.as_ref().to_owned()])
+            .await
+            .unwrap(),
         vec![(user.as_ref().to_owned(), "Engineer".to_owned())],
         "a day without a new profile keeps the last one"
+    );
+}
+
+/// Memory written before its research stopped reading mail.
+async fn memory_from_before(pool: &PgPool) -> (PgMemoryRepo, MacroUserIdStr<'static>, NaiveDate) {
+    sqlx::query!(
+        r#"WITH created AS (
+        INSERT INTO macro_user (id, username, email, stripe_customer_id)
+        VALUES ($1, 'memory@example.com', 'memory@example.com', 'stripe_memory') RETURNING id
+    ) INSERT INTO "User" (id, email, macro_user_id)
+    SELECT 'macro|memory@example.com', 'memory@example.com', id FROM created"#,
+        quewd_uuid::generate_uuid_v7()
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+    let date = NaiveDate::from_ymd_opt(2026, 6, 17).unwrap();
+    // The columns the release before this one writes; the rest take defaults.
+    sqlx::query(
+        "INSERT INTO memory_profile (user_id, content, through_date) VALUES ('macro|memory@example.com', 'From a letter', $1)",
+    )
+    .bind(date)
+    .execute(pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO memory_activity (user_id, granularity, period_start, period_end, content)
+         SELECT 'macro|memory@example.com', kind, $1, $1, 'From a letter' FROM UNNEST(ARRAY['day', 'month', 'summary']) kind",
+    )
+    .bind(date)
+    .execute(pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO memory_refresh_piece (user_id, piece, date, period_start, period_end, content)
+         VALUES ('macro|memory@example.com', 'day', $1, $1, $1, 'From a letter')",
+    )
+    .bind(date + chrono::Duration::days(1))
+    .execute(pool)
+    .await
+    .unwrap();
+    (
+        PgMemoryRepo::new(pool.clone()),
+        MacroUserIdStr::parse_from_str("macro|memory@example.com").unwrap(),
+        date,
+    )
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn memory_that_may_hold_mail_is_shown_to_its_owner_only(pool: PgPool) {
+    let (repo, owner, date) = memory_from_before(&pool).await;
+    let teammate = MacroUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
+    let users = [owner.as_ref().to_owned()];
+
+    assert_eq!(repo.profiles(&owner, &users).await.unwrap().len(), 1);
+    assert_eq!(
+        repo.activity(&owner, &owner, date, date)
+            .await
+            .unwrap()
+            .len(),
+        3
+    );
+    assert!(repo.profiles(&teammate, &users).await.unwrap().is_empty());
+    assert!(
+        repo.activity(&teammate, &owner, date, date)
+            .await
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn memory_that_may_hold_mail_is_not_used_to_make_new_memory(pool: PgPool) {
+    let (repo, owner, date) = memory_from_before(&pool).await;
+    let teammate = MacroUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
+    let next = date + chrono::Duration::days(1);
+
+    let snapshot = repo.snapshot(&owner, date).await.unwrap();
+    assert_eq!(snapshot.profile, "");
+    assert_eq!(snapshot.activity, []);
+    // The day it reached is kept, so no day is made twice.
+    assert_eq!(snapshot.through_date, Some(date));
+    assert!(repo.staged(&owner, next).await.unwrap().is_empty());
+
+    let month = Activity {
+        granularity: Granularity::Month,
+        period_start: date,
+        period_end: next,
+        content: "From documents".into(),
+    };
+    repo.save_generation(&owner, snapshot.revision, next, None, &[month.clone()], &[])
+        .await
+        .unwrap();
+    let users = [owner.as_ref().to_owned()];
+    // Only what was written again is shared; the old profile was kept as it was.
+    assert!(repo.profiles(&teammate, &users).await.unwrap().is_empty());
+    assert_eq!(
+        repo.activity(&teammate, &owner, date, next).await.unwrap(),
+        [month]
+    );
+
+    let revision = repo.snapshot(&owner, date).await.unwrap().revision;
+    let after = next + chrono::Duration::days(1);
+    repo.save_generation(&owner, revision, after, Some("Engineer"), &[], &[])
+        .await
+        .unwrap();
+    assert_eq!(
+        repo.profiles(&teammate, &users).await.unwrap(),
+        [(users[0].clone(), "Engineer".to_owned())]
     );
 }

@@ -40,6 +40,16 @@ impl OpensearchClient {
         .await
     }
 
+    /// Deletes every calendar event that came from one connected inbox, when
+    /// that inbox is disconnected
+    #[tracing::instrument(skip(self), err)]
+    pub async fn delete_calendar_events_by_link_id(&self, link_id: &str) -> Result<()> {
+        resend_on_lost_connection(|| {
+            delete::calendar_event::delete_calendar_events_by_link_id(&self.inner, link_id)
+        })
+        .await
+    }
+
     /// Updates only the denormalized `properties` on an indexed calendar event
     #[tracing::instrument(skip(self, properties), err)]
     pub async fn update_calendar_event_properties(

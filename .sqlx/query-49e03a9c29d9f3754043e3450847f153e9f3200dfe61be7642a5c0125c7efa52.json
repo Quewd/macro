@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM suggestion_change WHERE subject = 'suggestion' AND subject_id = ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "49e03a9c29d9f3754043e3450847f153e9f3200dfe61be7642a5c0125c7efa52"
+}
