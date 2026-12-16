@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@app/constants/routerBase', () => ({ ROUTER_BASE_CONCAT: '/app/' }));
 
-const { signInPathForCurrentPage } = await import('./app-route-shell');
+const { signInPathForCurrentPage } = await import('./sign-in-path');
 
 describe('signInPathForCurrentPage', () => {
   it('keeps the page as a base-relative next', () => {

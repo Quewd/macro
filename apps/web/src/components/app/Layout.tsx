@@ -90,7 +90,7 @@ import { FloatRegionHost } from './mobile/float-regions/FloatRegionHost';
 import { MobileDockRow } from './mobile/MobileDockRow';
 import { installRowPress } from './mobile/rowPress';
 import { SwipeDownDismissKeyboard } from './mobile/SwipeDownDismissKeyboard';
-import { SessionExpiredRedirect } from './SessionExpiredRedirect';
+import { SessionExpiry } from './SessionExpiredRedirect';
 import { useCloseTabShortcut } from './tab-layout/close-tab-shortcut';
 import { useRememberDesktopRoute } from './use-remember-desktop-route';
 import { useAppSquishHandlers } from './useAppSquishHandlers';
@@ -263,7 +263,7 @@ export function AppChrome(props: ParentProps) {
       ? 'var(--native-navigation-content-inset, calc(var(--mobile-chrome-button-size) + 2 * var(--mobile-chrome-gutter)))'
       : '0px';
   // A login cookie shows the side panel while sign-in is confirmed; a stale one
-  // goes through SessionExpiredRedirect instead of leaving the app blank.
+  // goes through SessionExpiry instead of leaving the app blank.
   const sidebarVisible = () =>
     !isTouchDevice() &&
     (isAuthenticated() === true ||
@@ -341,11 +341,10 @@ export function AppChrome(props: ParentProps) {
             <AddInboxDialog />
           </Show>
         </Show>
-        <Show when={isAuthenticated() === false}>
-          <Show when={hasLoginCookie()} fallback={<Banner />}>
-            <SessionExpiredRedirect />
-          </Show>
-        </Show>
+        <SessionExpiry
+          isAuthenticated={isAuthenticated()}
+          signedOut={<Banner />}
+        />
       </Suspense>
       <Show when={systemStatus()}>
         {(status) => (

@@ -94,6 +94,7 @@ const APP_DEFAULT_POOL = [
   'src/lib/fullcalendar-solid/FullCalendar.test.tsx',
   'src/lib/workers/slack-import/archive-reader.test.ts',
   'src/observability/reload.test.ts',
+  'src/components/app/SessionExpiredRedirect.test.tsx',
   'src/routes/BasePath.test.tsx',
 ];
 

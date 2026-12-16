@@ -1,12 +1,10 @@
 import { t } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
-import {
-  signInPathForCurrentPage,
-  withAuth,
-} from '@components/app/split-layout/split-router/app-route-shell';
+import { withAuth } from '@components/app/split-layout/split-router/app-route-shell';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { hasLoginCookie } from '@core/util/cookies';
 import { isDesktopPlatform } from '@core/util/platform';
+import { signInPathForCurrentPage } from '@core/util/sign-in-path';
 import { useLocation, useNavigate } from '@solidjs/router';
 import { onMount } from 'solid-js';
 import { ExplorePanel } from './views/explore-panel';

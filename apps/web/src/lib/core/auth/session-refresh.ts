@@ -54,6 +54,25 @@ let signingOut = false;
 // for all of them.
 const refreshesInFlight = new Set<Promise<TokenResult>>();
 
+const rejectionListeners = new Set<() => void>();
+
+/**
+ * Calls `listener` when the auth service definitively rejects the session,
+ * never for a transient failure. Returns the unsubscribe function.
+ */
+export function onSessionRejected(listener: () => void): () => void {
+  rejectionListeners.add(listener);
+  return () => rejectionListeners.delete(listener);
+}
+
+/** Whether the latest refresh was definitively rejected, within the latch. */
+export function isSessionRejected(): boolean {
+  return (
+    refreshUnavailable !== null &&
+    Date.now() - refreshUnavailableAt < REFRESH_UNAVAILABLE_TTL_MS
+  );
+}
+
 function signingOutResult(): TokenResult {
   // Transient, so no caller treats it as an expired session or latches it.
   return err([{ code: 'NETWORK_ERROR', message: 'Signing out' }]);
@@ -227,6 +246,11 @@ async function refreshSession(generation: number): Promise<TokenResult> {
     // The span's operation is async, so even a setup failure lands here after
     // fetchToken has assigned tokenPromise and cannot leave it poisoned.
     if (generation === refreshGeneration) tokenPromise = null;
+    // Last, so a listener that checks the session again starts a new refresh
+    // instead of sharing the one just rejected.
+    if (refresh && generation === refreshGeneration && isSessionRejected()) {
+      for (const listener of rejectionListeners) listener();
+    }
   }
 }
 
