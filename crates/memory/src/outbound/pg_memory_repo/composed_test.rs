@@ -393,3 +393,65 @@ async fn memory_that_may_hold_mail_is_not_used_to_make_new_memory(pool: PgPool) 
         [(users[0].clone(), "Engineer".to_owned())]
     );
 }
+
+/// During a rollout, or after going back, the release before the mail rule
+/// still writes memory and does not know the mark.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn memory_the_old_release_writes_over_is_marked_again(pool: PgPool) {
+    let (repo, owner, date) = memory_from_before(&pool).await;
+    let teammate = MacroUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
+    let users = [owner.as_ref().to_owned()];
+    let next = date + chrono::Duration::days(1);
+    let month = Activity {
+        granularity: Granularity::Month,
+        period_start: date,
+        period_end: next,
+        content: "From documents".into(),
+    };
+    let revision = repo.snapshot(&owner, date).await.unwrap().revision;
+    repo.stage(&owner, next, &Piece::Profile("Works on launches".into()))
+        .await
+        .unwrap();
+    assert!(!repo.staged(&owner, next).await.unwrap().is_empty());
+    repo.save_generation(
+        &owner,
+        revision,
+        next,
+        Some("Works on launches"),
+        &[month],
+        &[],
+    )
+    .await
+    .unwrap();
+    assert_eq!(repo.profiles(&teammate, &users).await.unwrap().len(), 1);
+    assert_eq!(
+        repo.activity(&teammate, &owner, date, next)
+            .await
+            .unwrap()
+            .len(),
+        1
+    );
+
+    // The old release's own statements, which set no mark.
+    for statement in [
+        "UPDATE memory_profile SET content = 'Waits for an offer by mail' WHERE user_id = $1",
+        "UPDATE memory_activity SET content = 'Answered the offer' WHERE user_id = $1 AND granularity = 'month'",
+        "INSERT INTO memory_refresh_piece (user_id, piece, date, period_start, period_end, content)
+         SELECT user_id, piece, date, period_start, period_end, 'An offer by mail' FROM memory_refresh_piece WHERE user_id = $1
+         ON CONFLICT (user_id, piece) DO UPDATE SET content = EXCLUDED.content",
+    ] {
+        sqlx::query(statement)
+            .bind(owner.as_ref())
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    assert!(repo.profiles(&teammate, &users).await.unwrap().is_empty());
+    assert!(
+        repo.activity(&teammate, &owner, date, next)
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    assert!(repo.staged(&owner, next).await.unwrap().is_empty());
+}

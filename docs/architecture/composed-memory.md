@@ -73,9 +73,18 @@ The generator uses an allowlist of read/search tools for daily evidence and a
 separate professional profile. Teammates read both, so the allowlist holds no mail,
 calendar or call tool, and `TeamReadable` (`crates/memory/src/outbound/team_readable.rs`)
 wraps the rest: list and search calls are cut to documents, projects and channels,
-results of any other kind are dropped, and a file saved from mail cannot be opened.
-A channel message or document in which a person wrote about their mail is theirs to
-share and stays readable. All model work is metered as the Memory feature.
+results of any other kind are dropped. A file saved from mail cannot be opened, also
+after its mail is gone (`document_from_mail` keeps where it came from), nor can a
+document an agent created or changed (from its `activity_events`), nor a copy of
+either; messages sent by bots are left out of channel reads and search. A channel
+message or document in which a person wrote about their mail is theirs to share and
+stays readable, and so does an agent's text that a person copied. A document's activity
+arrives through Kafka, so an agent's document can be read until its event is stored.
+
+`may_hold_mail` marks rows made before this rule: they are shown to their owner only.
+Writers that could not read mail say so for their transaction
+(`quewd.memory_without_mail`); database triggers mark any other change of text, so the
+release before the rule cannot write shared memory during a rollout or after going back. All model work is metered as the Memory feature.
 A final privacy judge must accept each generated component before an atomic
 commit guarded by the profile revision:
 

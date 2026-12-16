@@ -8,6 +8,16 @@ use quewd_uuid::Uuid;
 /// The `memory_refresh_piece.piece` of a staged profile; activity pieces use their granularity.
 const PROFILE_PIECE: &str = "profile";
 
+/// Says, for this transaction, that the research behind its writes could not
+/// read mail. Without it the database marks changed memory as `may_hold_mail`,
+/// as it does for the release that does not know the mark.
+async fn declare_without_mail(tx: &mut sqlx::PgConnection) -> Result<()> {
+    sqlx::query!("SELECT set_config('quewd.memory_without_mail', 'on', true) AS set")
+        .fetch_one(tx)
+        .await?;
+    Ok(())
+}
+
 impl ComposedMemoryRepo for PgMemoryRepo {
     #[tracing::instrument(skip_all, err)]
     async fn enroll(&self, user: &MacroUserIdStr<'_>) -> Result<()> {
@@ -108,6 +118,8 @@ impl ComposedMemoryRepo for PgMemoryRepo {
             ),
             Piece::Profile(content) => (PROFILE_PIECE, date, date, content.as_str()),
         };
+        let mut tx = self.inner.begin().await?;
+        declare_without_mail(&mut tx).await?;
         sqlx::query!(
             r#"
             INSERT INTO memory_refresh_piece (user_id, piece, date, period_start, period_end, content, may_hold_mail)
@@ -124,8 +136,9 @@ impl ComposedMemoryRepo for PgMemoryRepo {
             end,
             content
         )
-        .execute(&self.inner)
+        .execute(&mut *tx)
         .await?;
+        tx.commit().await?;
         Ok(())
     }
 
@@ -227,6 +240,7 @@ impl ComposedMemoryRepo for PgMemoryRepo {
         teams: &[Uuid],
     ) -> Result<()> {
         let mut tx = self.inner.begin().await?;
+        declare_without_mail(&mut tx).await?;
         // Insert only for the initial revision; updates compare the snapshot revision.
         // The row lock serializes the whole bundle. Failure rolls back all components.
         sqlx::query!("INSERT INTO memory_profile (user_id, content, through_date, revision, may_hold_mail) VALUES ($1, '', $2, 0, FALSE) ON CONFLICT DO NOTHING", user.as_ref(), date)

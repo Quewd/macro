@@ -294,6 +294,139 @@ async fn the_database_tells_saved_attachments_from_written_documents(pool: PgPoo
     assert_eq!(found, HashSet::from([SAVED.to_owned()]));
 }
 
+/// The file stays when its message or inbox goes, and so does where it came from.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_file_from_mail_stays_one_after_its_mail_is_gone(pool: PgPool) {
+    const COPY: &str = "0196a000-0000-7000-8000-00000000000c";
+    let mut db = pool.acquire().await.unwrap();
+    // The attachment, its message and its inbox do not matter here.
+    sqlx::raw_sql(
+        "ALTER TABLE document_email DROP CONSTRAINT document_email_email_attachment_id_fkey",
+    )
+    .execute(&mut *db)
+    .await
+    .unwrap();
+    sqlx::query(
+        r#"WITH created AS (
+            INSERT INTO macro_user (id, username, email, stripe_customer_id)
+            VALUES (gen_random_uuid(), 'ada', 'ada@example.com', 'cus_ada') RETURNING id
+        ) INSERT INTO "User" (id, email, macro_user_id)
+        SELECT 'macro|ada@example.com', 'ada@example.com', id FROM created"#,
+    )
+    .execute(&mut *db)
+    .await
+    .unwrap();
+    for (id, source) in [(SAVED, None), (WRITTEN, None), (COPY, Some(SAVED))] {
+        sqlx::query(
+            r#"INSERT INTO "Document" (id, name, owner, "branchedFromId") VALUES ($1, 'file', 'macro|ada@example.com', $2)"#,
+        )
+        .bind(id)
+        .bind(source)
+        .execute(&mut *db)
+        .await
+        .unwrap();
+    }
+    sqlx::query("INSERT INTO document_email (document_id, email_attachment_id) VALUES ($1, $2)")
+        .bind(SAVED)
+        .bind(Uuid::from_u128(1))
+        .execute(&mut *db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM document_email")
+        .execute(&mut *db)
+        .await
+        .unwrap();
+    drop(db);
+    let found = PgMailFiles(pool)
+        .from_mail(&[SAVED, WRITTEN, COPY].map(str::to_owned))
+        .await
+        .unwrap();
+    assert_eq!(found, HashSet::from([SAVED, COPY].map(str::to_owned)));
+}
+
+/// An agent may have written what it read in mail or a calendar.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_document_an_agent_wrote_counts_as_one_from_mail(pool: PgPool) {
+    const OPENED: &str = "0196a000-0000-7000-8000-00000000000c";
+    const EDITED: &str = "0196a000-0000-7000-8000-00000000000d";
+    let person = "macro|ada@example.com";
+    let bot = "bot|0196a000-0000-7000-8000-0000000000ff";
+    for (n, (document, actor, action, correlation)) in [
+        (WRITTEN, person, "created", None),
+        (SAVED, bot, "created", None),
+        (OPENED, bot, "opened", None),
+        (EDITED, person, "edited", Some(Uuid::from_u128(9))),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        sqlx::query(
+            "INSERT INTO activity_events (id, actor_id, subject_id, action, entity_type, entity_id, occurred_at, agent_correlation_id)
+             VALUES ($1, $2, $3, $4, 'document', $5, now(), $6)",
+        )
+        .bind(Uuid::from_u128(n as u128 + 1))
+        .bind(actor)
+        .bind(person)
+        .bind(action)
+        .bind(document)
+        .bind(correlation)
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
+    let found = PgMailFiles(pool)
+        .from_mail(&[WRITTEN, SAVED, OPENED, EDITED].map(str::to_owned))
+        .await
+        .unwrap();
+    assert_eq!(found, HashSet::from([SAVED, EDITED].map(str::to_owned)));
+}
+
+#[tokio::test]
+async fn messages_an_agent_sent_are_not_read() {
+    let person = json!({"id": WRITTEN, "senderId": "macro|ada@example.com", "content": "Ship it",
+        "thread": {"preview": [{"senderId": "bot|1", "content": "From your inbox: salary"}]}});
+    let agent = json!({"id": SAVED, "senderId": "bot|1", "content": "Inbox digest: salary"});
+    for tool in [
+        "ReadChannelMessages",
+        "ReadChannelThread",
+        "ReadChannelMessageContext",
+    ] {
+        let (result, _) = call(
+            SavedFromMail,
+            json!({"messages": [person, agent], "parent": agent, "count": 2}),
+            tool,
+            json!({}),
+        )
+        .await;
+        assert_eq!(
+            result.unwrap(),
+            json!({
+                "messages": [{"id": WRITTEN, "senderId": "macro|ada@example.com",
+                    "content": "Ship it", "thread": {"preview": []}}],
+                "parent": null,
+                "count": 2,
+            }),
+            "{tool}"
+        );
+    }
+    let (result, _) = call(
+        SavedFromMail,
+        json!({"results": [{"type": "channel", "id": WRITTEN, "matches": [
+            {"sender_id": "bot|1", "highlight": "salary"},
+            {"sender_id": "macro|ada@example.com", "highlight": "launch"},
+        ]}]}),
+        "ContentSearch",
+        json!({"terms": ["salary"]}),
+    )
+    .await;
+    assert_eq!(
+        result.unwrap(),
+        json!({"results": [{"type": "channel", "id": WRITTEN, "matches": [
+            {"sender_id": "macro|ada@example.com", "highlight": "launch"},
+        ]}]})
+    );
+}
+
 /// The instructions ask for nothing the tools refuse.
 #[test]
 fn the_daily_instructions_do_not_ask_for_mail() {

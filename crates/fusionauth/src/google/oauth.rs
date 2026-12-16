@@ -178,14 +178,9 @@ pub(crate) async fn revoke_token(
     match response.status() {
         reqwest::StatusCode::OK | reqwest::StatusCode::BAD_REQUEST => Ok(()),
         status => {
-            let body = response.text().await.map_err(|e| {
-                FusionAuthClientError::Generic(GenericErrorResponse {
-                    message: e.to_string(),
-                })
-            })?;
-            tracing::error!(%status, body=%body, "unexpected response from the Google revocation endpoint");
+            tracing::error!(%status, "unexpected response from the Google revocation endpoint");
             Err(FusionAuthClientError::Generic(GenericErrorResponse {
-                message: format!("Google token revocation failed with status {status}: {body}"),
+                message: format!("Google token revocation failed with status {status}"),
             }))
         }
     }
@@ -234,19 +229,10 @@ pub(crate) async fn exchange_code_for_tokens(
     let status = response.status();
 
     if !status.is_success() {
-        let error_body = response.text().await.map_err(|e| {
-            tracing::error!(error=?e, "failed to get error body");
-            FusionAuthClientError::Generic(GenericErrorResponse {
-                message: e.to_string(),
-            })
-        })?;
-
-        tracing::error!(status=?status, body=?error_body, "token exchange failed");
+        // The body may name the account, so only the status is reported.
+        tracing::error!(%status, "google token exchange failed");
         return Err(FusionAuthClientError::Generic(GenericErrorResponse {
-            message: format!(
-                "token exchange failed with status {}: {}",
-                status, error_body
-            ),
+            message: format!("Google token exchange failed with status {status}"),
         }));
     }
 
