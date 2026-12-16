@@ -37,14 +37,20 @@ build against a Vite server and connect Playwright via `connectOverCDP`:
 
 `tauri.release.conf.json` makes the app open `https://quewd.com/app/` as its own
 page instead of packing a copy of the site, so website releases reach the app
-without a new build. From the repo root:
+without a new build. From the repo root, with the release's tag:
 
 ```sh
+node apps/web/scripts/desktop-release.mjs prepare refs/tags/v2026.12.16.0
 node apps/web/scripts/desktop-release.mjs tauri-config /tmp/stamp.json
 cd apps/web/tauri/desktop-cef
 RUSTUP_TOOLCHAIN=1.95.0 <cli>/cargo-tauri build --target aarch64-apple-darwin \
   --bundles app -c /tmp/stamp.json -c tauri.release.conf.json
+git checkout ../desktop-release.json   # `prepare` rewrote it for this build
 ```
+
+`prepare` turns updates on and numbers the build; a release build without them
+fails (`../src-tauri/build_checks/hosted_release.rs`). Native requests to the
+whole site (`../src-tauri/hosted-app-capability.json`) exist only in this build.
 
 `binaries/macrod-<target>` must exist here and in `../src-tauri`, and
 `../src-tauri/.macro-tauri-env` must be absent or say `production`. `build.rs` refuses any other address: the origin
