@@ -63,7 +63,10 @@ where
         .route("/quewd/sync", post(sync_handler::<S, Auth>))
         .route("/quewd/items", get(items_handler::<S, Auth>))
         .route("/quewd/file-url", get(file_url_handler::<S, Auth>))
-        .route("/quewd/order-file-url", get(order_file_url_handler::<S, Auth>))
+        .route(
+            "/quewd/order-file-url",
+            get(order_file_url_handler::<S, Auth>),
+        )
         .route("/quewd/share/{token}", get(share_handler::<S, Auth>))
         .with_state(state)
 }
@@ -78,10 +81,20 @@ pub struct SyncResponse {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ItemsQuery {
     /// brand | project | folder | file | task
     pub kind: String,
+    /// With `kind=file`: only the files shown in this folder.
+    pub folder_id: Option<String>,
+    /// With `kind=file`: only the files in no folder, or in one that is not listed.
+    #[serde(default)]
+    pub loose: bool,
 }
+
+/// What a file row holds that the app never reads. Left out of the answer: at
+/// 113,000 files they were more than half of 50 MB.
+const FILE_FIELDS_NOT_SENT: [&str; 5] = ["bucket", "key", "linked", "org", "projectId"];
 
 #[derive(Serialize)]
 pub struct ItemsResponse {
@@ -166,13 +179,28 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
     ) {
         return Err(Error::BadKind);
     }
+    let files = q.kind == "file";
+    let not_sent: Vec<String> = FILE_FIELDS_NOT_SENT
+        .iter()
+        .filter(|_| files)
+        .map(|field| field.to_string())
+        .collect();
     let rows = sqlx::query!(
-        "SELECT foreign_entity_id, metadata FROM foreign_entity \
-         WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND stored_for_auth_entity = 'user' \
-         AND foreign_entity_id LIKE $3 ORDER BY foreign_entity_id",
+        r#"SELECT f.foreign_entity_id, f.metadata - $4::text[] AS "metadata!" FROM foreign_entity f
+         WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user'
+         AND f.foreign_entity_id LIKE $3
+         AND ($5::text IS NULL OR f.metadata->>'folderId' = $5)
+         AND (NOT $6 OR NOT EXISTS (
+             SELECT 1 FROM foreign_entity d
+             WHERE d.foreign_entity_source = $1 AND d.stored_for_id = $2 AND d.stored_for_auth_entity = 'user'
+             AND d.foreign_entity_id = 'folder:' || (f.metadata->>'folderId')))
+         ORDER BY f.foreign_entity_id"#,
         SOURCE,
         user_key(&authorization),
         format!("{}:%", q.kind),
+        &not_sent,
+        q.folder_id.filter(|_| files),
+        files && q.loose,
     )
     .fetch_all(&state.db)
     .await
@@ -322,7 +350,10 @@ async fn order_file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizati
     let Ok(user) = MacroUserIdStr::parse_from_str(&row.stored_for_id) else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user.into_owned()));
+    let reader = QuewdReader::new(McpQuewdSource::new(
+        state.connections.clone(),
+        user.into_owned(),
+    ));
     match reader.signed_url(&q.file_id).await {
         Ok(url) => Json(FileUrlResponse { url }).into_response(),
         Err(SourceError::NotConnected) => Error::NotConnected.into_response(),

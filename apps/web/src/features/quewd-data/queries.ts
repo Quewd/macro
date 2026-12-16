@@ -1,6 +1,6 @@
 import { throwOnErr } from '@core/util/result';
 import { useQuery } from '@tanstack/solid-query';
-import { listQuewdItems } from './api';
+import { listQuewdFilesIn, listQuewdItems, type QuewdFilePlace } from './api';
 import type { QuewdKind } from './model';
 import { listPacks, listSounds, type SoundQuery } from './sounds-api';
 
@@ -17,6 +17,35 @@ export function useQuewdItems(kind: QuewdKind) {
   }));
   return {
     items: () => query.data ?? [],
+    ready: () => query.isSuccess,
+    error: () => query.isError,
+    retry: () => void query.refetch(),
+  };
+}
+
+/**
+ * The imported files of the place on screen; nothing is asked while `place` is
+ * undefined. Use this, not `useQuewdItems('file')`, to show a folder: the whole
+ * list is 50 MB at 113,000 files and froze the page for over a second.
+ */
+export function useQuewdFiles(place: () => QuewdFilePlace | undefined) {
+  const query = useQuery(() => {
+    const at = place();
+    return {
+      queryKey: ['quewd', 'items', 'file', at ?? 'none'],
+      queryFn: async () =>
+        at
+          ? (await throwOnErr(async () => await listQuewdFilesIn(at))).items
+          : [],
+      enabled: at !== undefined,
+      staleTime: 10 * 60_000,
+      refetchOnWindowFocus: false,
+    };
+  });
+  return {
+    // Read only once loaded: reading earlier suspends, and every folder opened
+    // would blank the page around it.
+    items: () => (query.isSuccess ? query.data : []),
     ready: () => query.isSuccess,
     error: () => query.isError,
     retry: () => void query.refetch(),

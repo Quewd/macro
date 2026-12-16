@@ -12,6 +12,24 @@ export function listQuewdItems(kind: QuewdKind) {
   );
 }
 
+/** Where imported files are shown: in one folder, or in no listed folder. */
+export type QuewdFilePlace = { folderId: string } | 'loose';
+
+/**
+ * The imported files of one place. A server from before these parameters
+ * answers with every file, so callers still filter by folder.
+ */
+export function listQuewdFilesIn(place: QuewdFilePlace) {
+  const where =
+    place === 'loose'
+      ? 'loose=true'
+      : `folderId=${encodeURIComponent(place.folderId)}`;
+  return fetchWithToken<{ items: QuewdItem[] }>(
+    `${host}/quewd/items?kind=file&${where}`,
+    { method: 'GET' }
+  );
+}
+
 /** Read quewd.com again and update the link rows. Never writes to quewd.com. */
 export function syncQuewd() {
   return fetchWithToken<{
