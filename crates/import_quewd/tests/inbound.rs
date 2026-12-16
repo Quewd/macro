@@ -216,6 +216,17 @@ async fn files_can_be_asked_for_one_folder_at_a_time() {
     );
     assert!(file_ids(&router, "&folderId=nope", "gus").await.is_empty());
 
+    // The app trusts an answer to be one folder's only when it says so.
+    for (place, scoped) in [("", false), ("&folderId=d1", true), ("&loose=true", true)] {
+        let (_, body) = get(
+            &router,
+            &format!("/quewd/items?kind=file{place}"),
+            Some("gus"),
+        )
+        .await;
+        assert_eq!(body["scoped"], scoped, "{place}");
+    }
+
     // Every field the app reads, and not where the bytes are stored.
     let (_, body) = get(&router, "/quewd/items?kind=file&folderId=d1", Some("gus")).await;
     assert_eq!(
@@ -224,7 +235,10 @@ async fn files_can_be_asked_for_one_folder_at_a_time() {
     );
     // A row whose details are not an object does not take the whole list down.
     link(&db, "gus", "file", "f-odd", "7").await;
-    assert_eq!(file_ids(&router, "&loose=true", "gus").await, ["f-none", "f-odd", "f-unlisted"]);
+    assert_eq!(
+        file_ids(&router, "&loose=true", "gus").await,
+        ["f-none", "f-odd", "f-unlisted"]
+    );
     // The folder filters are for files; folders themselves are always listed.
     let (_, body) = get(
         &router,

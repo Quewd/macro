@@ -1,7 +1,7 @@
 import { createRoot, createSignal } from 'solid-js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-type Place = 'all' | 'loose' | { folderId: string } | undefined;
+type Place = 'loose' | { folderId: string } | undefined;
 
 const FOLDERS = [
   { quewdId: 'q-work', kind: 'folder', metadata: { name: 'Work' } },
@@ -23,7 +23,6 @@ const FILES = [
   file('in-unlisted', 'q-gone'),
 ];
 
-const [search, setSearch] = createSignal('');
 const [projectId, setProjectId] = createSignal<string | undefined>();
 const asked = vi.hoisted(() => ({ place: (): unknown => undefined }));
 
@@ -31,11 +30,11 @@ vi.mock('../../context/drive-context', () => ({
   useDriveView: () => ({
     state: {
       value: () => ({
-        search: search(),
+        search: '',
         location: { kind: 'folder', id: projectId() ?? null },
       }),
       projectId,
-      setSearch,
+      setSearch: () => undefined,
       selectFolder: () => undefined,
     },
     sidebar: {
@@ -62,7 +61,6 @@ vi.mock('@app/features/quewd-data/queries', () => ({
       items: () => {
         const at = place();
         if (!at) return [];
-        if (at === 'all') return FILES;
         return FILES.filter(({ metadata }) => {
           const folderId = (metadata as { folderId?: string }).folderId;
           return at === 'loose'
@@ -79,9 +77,11 @@ vi.mock('@app/features/quewd-data/queries', () => ({
 
 import { useImportedContents } from './use-imported-folders';
 
-const shown = (hasFilters = false) =>
+const shown = (listsMatches = false) =>
   createRoot((dispose) => {
-    const { contents } = useImportedContents({ hasFilters: () => hasFilters });
+    const { contents } = useImportedContents({
+      listsMatches: () => listsMatches,
+    });
     const files = contents()?.files.map((entry) => entry.id);
     const place = asked.place();
     dispose();
@@ -89,7 +89,6 @@ const shown = (hasFilters = false) =>
   });
 
 beforeEach(() => {
-  setSearch('');
   setProjectId(undefined);
 });
 afterEach(() => vi.clearAllMocks());
@@ -109,13 +108,6 @@ it('the Assets root shows the files in no folder and in one that is not listed',
   });
 });
 
-it('a search reads every name, and inside a folder keeps to what is under it', () => {
-  setSearch('in-');
-  expect(shown().files).toHaveLength(FILES.length);
-  setProjectId('v2-work');
-  expect(shown()).toEqual({ files: ['in-edits', 'in-work'], place: 'all' });
-});
-
-it('a filtered list asks for no imported files', () => {
+it('a search or a filtered list asks for no imported files', () => {
   expect(shown(true)).toEqual({ files: undefined, place: undefined });
 });

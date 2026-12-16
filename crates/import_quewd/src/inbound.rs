@@ -96,6 +96,9 @@ const FILE_FIELDS_NOT_SENT: [&str; 5] = ["bucket", "key", "linked", "org", "proj
 #[derive(Serialize)]
 pub struct ItemsResponse {
     pub items: Vec<ItemResponse>,
+    /// Whether `items` is only the place asked for (`folder_id` or `loose`).
+    /// Servers from before those parameters never say so and send every file.
+    pub scoped: bool,
 }
 
 #[derive(Serialize)]
@@ -177,6 +180,7 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
         return Err(Error::BadKind);
     }
     let files = q.kind == "file";
+    let scoped = files && (q.loose || q.folder_id.is_some());
     let not_sent: Vec<String> = FILE_FIELDS_NOT_SENT
         .iter()
         .filter(|_| files)
@@ -204,6 +208,7 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
     .await
     .map_err(|_| Error::Failed)?;
     Ok(Json(ItemsResponse {
+        scoped,
         items: rows
             .into_iter()
             .map(|r| {

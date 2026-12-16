@@ -17,14 +17,14 @@ export type QuewdFilePlace = { folderId: string } | 'loose';
 
 /**
  * The imported files of one place. A server from before these parameters
- * answers with every file, so callers still filter by folder.
+ * answers with every file and no `scoped`.
  */
 export function listQuewdFilesIn(place: QuewdFilePlace) {
   const where =
     place === 'loose'
       ? 'loose=true'
       : `folderId=${encodeURIComponent(place.folderId)}`;
-  return fetchWithToken<{ items: QuewdItem[] }>(
+  return fetchWithToken<{ items: QuewdItem[]; scoped?: boolean }>(
     `${host}/quewd/items?kind=file&${where}`,
     { method: 'GET' }
   );

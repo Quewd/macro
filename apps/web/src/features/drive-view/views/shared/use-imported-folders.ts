@@ -117,10 +117,9 @@ export function useImportedContents(options: { listsMatches: () => boolean }) {
     return id ? imported.owned().some((folder) => folder.id === id) : isRoot();
   };
 
-  // Only the files of the folder on screen; a search reads every name.
+  // Only the files of the folder on screen, not the whole library.
   const files = useQuewdFiles(() => {
     if (!applies() || !imported.folders.ready()) return undefined;
-    if (query()) return 'all';
     const id = state.projectId();
     if (!id) return 'loose';
     const node = imported.twins().importedFor(id);

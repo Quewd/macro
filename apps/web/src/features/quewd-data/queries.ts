@@ -1,7 +1,7 @@
 import { throwOnErr } from '@core/util/result';
-import { useQuery } from '@tanstack/solid-query';
+import { useQuery, useQueryClient } from '@tanstack/solid-query';
 import { listQuewdFilesIn, listQuewdItems, type QuewdFilePlace } from './api';
-import type { QuewdKind } from './model';
+import type { QuewdItem, QuewdKind } from './model';
 import { listPacks, listSounds, type SoundQuery } from './sounds-api';
 
 /** Link rows of one kind. Empty until loaded; `ready` says which. */
@@ -23,31 +23,45 @@ export function useQuewdItems(kind: QuewdKind) {
   };
 }
 
+const FILES_FRESH_MS = 10 * 60_000;
+const ALL_FILES_KEY = ['quewd', 'items', 'file'];
+
+/** The files of a place out of the whole list. Loose files need the folder
+ * list to tell, so there the caller picks them out, as it always did. */
+const filesIn = (place: QuewdFilePlace, all: QuewdItem[]) =>
+  place === 'loose'
+    ? all
+    : all.filter((file) => file.metadata.folderId === place.folderId);
+
 /**
  * The imported files of the place on screen; nothing is asked while `place` is
  * undefined. Use this, not `useQuewdItems('file')`, to show a folder: the whole
- * list is 50 MB at 113,000 files and froze the page for over a second. `all`
- * is that whole list, for a search over every name.
+ * list is 50 MB at 113,000 files and froze the page for over a second.
  */
-export function useQuewdFiles(place: () => QuewdFilePlace | 'all' | undefined) {
+export function useQuewdFiles(place: () => QuewdFilePlace | undefined) {
+  const client = useQueryClient();
+  const readPlace = async (at: QuewdFilePlace): Promise<QuewdItem[]> => {
+    // A whole list already here holds this place too.
+    const all = client.getQueryState<QuewdItem[]>(ALL_FILES_KEY);
+    if (
+      all?.data &&
+      !all.isInvalidated &&
+      Date.now() - all.dataUpdatedAt < FILES_FRESH_MS
+    )
+      return filesIn(at, all.data);
+    const answer = await throwOnErr(async () => await listQuewdFilesIn(at));
+    if (answer.scoped) return answer.items;
+    // An older server sent every file: keep that once, not once per folder.
+    client.setQueryData(ALL_FILES_KEY, answer.items);
+    return filesIn(at, answer.items);
+  };
   const query = useQuery(() => {
     const at = place();
     return {
-      // `all` shares its answer with `useQuewdItems('file')`.
-      queryKey: [
-        'quewd',
-        'items',
-        'file',
-        ...(at === 'all' ? [] : [at ?? 'none']),
-      ],
-      queryFn: async () => {
-        if (!at) return [];
-        const ask = () =>
-          at === 'all' ? listQuewdItems('file') : listQuewdFilesIn(at);
-        return (await throwOnErr(async () => await ask())).items;
-      },
+      queryKey: [...ALL_FILES_KEY, at ?? 'none'],
+      queryFn: async () => (at ? await readPlace(at) : []),
       enabled: at !== undefined,
-      staleTime: 10 * 60_000,
+      staleTime: FILES_FRESH_MS,
       refetchOnWindowFocus: false,
     };
   });

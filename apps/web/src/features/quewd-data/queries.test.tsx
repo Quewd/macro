@@ -19,7 +19,7 @@ import { useQuewdFiles } from './queries';
 beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
-function mount(place: () => QuewdFilePlace | 'all' | undefined) {
+function mount(place: () => QuewdFilePlace | undefined) {
   let files!: ReturnType<typeof useQuewdFiles>;
   const Probe = () => {
     files = useQuewdFiles(place);
@@ -60,30 +60,18 @@ it('asks only for the open folder, never for the whole list', async () => {
   await waitFor(() => expect(answers.has('a')).toBe(true));
   // Still the page, not the fallback around it, while a folder loads.
   expect(text()).toBe('waiting:');
-  answers.get('a')?.({ items: [{ quewdId: 'in-a' }] });
+  answers.get('a')?.({ scoped: true, items: [{ quewdId: 'in-a' }] });
   await waitFor(() => expect(text()).toBe('ready:in-a'));
 
   // Another folder never shows the last one's files as its own.
   setPlace({ folderId: 'b' });
   await waitFor(() => expect(text()).toBe('waiting:'));
-  answers.get('b')?.({ items: [{ quewdId: 'in-b' }] });
+  answers.get('b')?.({ scoped: true, items: [{ quewdId: 'in-b' }] });
   await waitFor(() => expect(text()).toBe('ready:in-b'));
 
   setPlace('loose');
   await waitFor(() => expect(answers.has('loose')).toBe(true));
   expect(api.listQuewdItems).not.toHaveBeenCalled();
-});
-
-it('reads the whole list for a search, and only then', async () => {
-  api.listQuewdFilesIn.mockResolvedValue({ items: [] });
-  api.listQuewdItems.mockResolvedValue({ items: [{ quewdId: 'anywhere' }] });
-  const [place, setPlace] = createSignal<QuewdFilePlace | 'all'>('loose');
-  const { text } = mount(place);
-  await waitFor(() => expect(text()).toBe('ready:'));
-  expect(api.listQuewdItems).not.toHaveBeenCalled();
-  setPlace('all');
-  await waitFor(() => expect(text()).toBe('ready:anywhere'));
-  expect(api.listQuewdItems).toHaveBeenCalledWith('file');
 });
 
 it('says a list failed instead of showing an empty folder', async () => {
@@ -92,3 +80,20 @@ it('says a list failed instead of showing an empty folder', async () => {
   await waitFor(() => expect(files().error()).toBe(true), { timeout: 12_000 });
   expect(files().ready()).toBe(false);
 }, 15_000);
+
+it('downloads the whole list once, not once per folder, from an older server', async () => {
+  const file = (quewdId: string, folderId: string) => ({
+    quewdId,
+    metadata: { folderId },
+  });
+  // No `scoped`: it ignored the place and sent everything.
+  api.listQuewdFilesIn.mockResolvedValue({
+    items: [file('in-a', 'a'), file('in-b', 'b'), file('also-b', 'b')],
+  });
+  const [place, setPlace] = createSignal<QuewdFilePlace>({ folderId: 'a' });
+  const { text } = mount(place);
+  await waitFor(() => expect(text()).toBe('ready:in-a'));
+  setPlace({ folderId: 'b' });
+  await waitFor(() => expect(text()).toBe('ready:in-b,also-b'));
+  expect(api.listQuewdFilesIn).toHaveBeenCalledTimes(1);
+});
