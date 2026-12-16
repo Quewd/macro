@@ -31,7 +31,8 @@ export function PaywallView(props: {
               : `Upgrade from ${PLAN_BY_TIER[props.state.tier].name}`}
         </h2>
         <p class="text-sm text-ink-extra-muted">
-          {props.metadata?.description ?? 'Get more AI power and room to grow.'}
+          {props.metadata?.description ??
+            (upgrades().length > 0 && 'Get more AI power and room to grow.')}
         </p>
         <Show when={props.metadata?.learnMoreUrl}>
           {(url) => (

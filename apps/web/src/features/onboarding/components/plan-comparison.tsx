@@ -85,9 +85,12 @@ export function PlanComparison(props: {
           .
         </p>
       </Show>
-      {/* Phones scroll the whole table sideways instead of squeezing four plans into the screen. */}
+      {/* Phones scroll the whole table sideways instead of squeezing three or four plans into the screen; two fit. */}
       <div class="-mx-6 mt-10 overflow-x-auto overscroll-x-contain sm:mx-0 sm:overflow-visible">
-        <table class="w-full min-w-[45.5rem] table-fixed border-collapse text-left text-xs leading-5 sm:min-w-0 sm:text-sm sm:leading-6">
+        <table
+          class="w-full min-w-[45.5rem] table-fixed border-collapse text-left text-xs leading-5 sm:min-w-0 sm:text-sm sm:leading-6"
+          classList={{ 'max-sm:min-w-0': plans().length < 3 }}
+        >
           <caption class="sr-only">Compare {planNames()} plans</caption>
           <thead>
             <tr class="border-b border-edge">
@@ -105,6 +108,7 @@ export function PlanComparison(props: {
                     <th
                       scope="col"
                       class="w-[19%] pb-5 pr-2 align-top font-medium text-ink last:pr-6 sm:pr-4 sm:last:pr-0"
+                      classList={{ 'max-sm:w-auto': plans().length < 3 }}
                     >
                       {plan.name}
                       <span class="mt-1.5 block text-xs font-normal leading-5 text-ink-muted [overflow-wrap:anywhere]">
@@ -196,7 +200,12 @@ export function PlanComparison(props: {
                       class="flex min-h-10 w-full items-center justify-center rounded-full border border-edge px-2 py-2 text-center text-[11px] font-medium leading-4 text-ink-muted hover:border-ink-muted hover:text-ink disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink sm:px-3"
                     >
                       {/* One inline box: as separate flex items the label lost its space and wrapped apart. */}
-                      <span class="max-sm:whitespace-nowrap lg:whitespace-nowrap">
+                      <span
+                        class="lg:whitespace-nowrap"
+                        classList={{
+                          'max-sm:whitespace-nowrap': plans().length > 2,
+                        }}
+                      >
                         Continue with {plan.name}
                       </span>
                     </button>
