@@ -175,8 +175,7 @@ pub fn compose(
         "connectors overlay mode"
     );
     let availability_client = auth_service.clone();
-    let http =
-        McpHttp::new(AddressPolicy::from_env(config.environment)).map_err(Report::new)?;
+    let http = McpHttp::new(AddressPolicy::from_env(config.environment)).map_err(Report::new)?;
 
     // Native servers, signed in to with Quewd's own OAuth client. GitHub's
     // row only keeps the link's toggle and name; the link source owns it.

@@ -590,8 +590,7 @@ pub async fn run() -> anyhow::Result<()> {
     // What users connect is reached only at public addresses, unless the
     // local development switch is set. Quewd's own MCP and preview servers,
     // which may sit on the compose network, are exempt call by call.
-    let mcp_address_policy =
-        connectors::guarded_http::AddressPolicy::from_env(config.environment);
+    let mcp_address_policy = connectors::guarded_http::AddressPolicy::from_env(config.environment);
 
     // Every session's MCP servers: Quewd's own under the reserved `macro`
     // slug, then the owner's connections as the connectors decide them. The
