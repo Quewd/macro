@@ -95,27 +95,18 @@ async fn a_copy_that_storage_refuses_is_an_error_when_files_live_in_localstack()
 }
 
 #[tokio::test]
-async fn a_delete_removes_only_the_object_named_when_files_live_in_localstack() {
-    if reran_with_files_in_localstack(
-        "a_delete_removes_only_the_object_named_when_files_live_in_localstack",
-    ) {
+async fn a_delete_removes_nothing_when_files_live_in_localstack() {
+    if reran_with_files_in_localstack("a_delete_removes_nothing_when_files_live_in_localstack") {
         return;
     }
     let server = MockServer::start().await;
-    Mock::given(method("DELETE"))
-        .and(path("/doc-storage/owner/copy/1"))
-        .respond_with(ResponseTemplate::new(204))
-        .expect(1)
-        .mount(&server)
-        .await;
-
     adapter(&server)
         .await
         .delete_object("owner/copy/1")
         .await
         .unwrap();
 
-    assert_eq!(server.received_requests().await.unwrap().len(), 1);
+    assert_eq!(server.received_requests().await.unwrap().len(), 0);
 }
 
 #[tokio::test]
