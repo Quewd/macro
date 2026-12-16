@@ -2,6 +2,7 @@ import { useAiUsageLimitState } from '@core/constant/AiUsageLimitState';
 import { DEV_MODE_ENV, LOCAL_ONLY } from '@core/constant/featureFlags';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { isTauri } from '@core/util/platform';
 import { getLegacyAppOrigin } from '@core/util/webOrigin';
 import {
   useAiBillingPlansQuery,
@@ -15,6 +16,7 @@ import {
 import { createSignal, Suspense } from 'solid-js';
 import { useAiUsagePreview } from '../paywall/ai-usage-preview';
 import type { UsageContext } from './context/usage-context';
+import { showsDeveloperTools } from './core/developer-tools';
 import { type AutoReloadSettings, DEFAULT_AUTO_RELOAD } from './core/usage';
 import { toUsageSummary } from './queries/usage-summary';
 import { UsageSettingsView } from './views/usage-settings';
@@ -155,7 +157,11 @@ export function Usage() {
         });
       },
     },
-    developer: DEV_MODE_ENV
+    developer: showsDeveloperTools({
+      dev: DEV_MODE_ENV,
+      desktopApp: isTauri(),
+      hostname: window.location.hostname,
+    })
       ? {
           openBillingLab: LOCAL_ONLY
             ? () => {

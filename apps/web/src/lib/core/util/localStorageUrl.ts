@@ -38,7 +38,7 @@ export function localStorageUrlForPage(
   return `${context.pageOrigin}${parsed.pathname}${parsed.search}`;
 }
 
-function isLoopback(hostname: string): boolean {
+export function isLoopback(hostname: string): boolean {
   return (
     hostname === 'localhost' ||
     hostname.endsWith('.localhost') ||
