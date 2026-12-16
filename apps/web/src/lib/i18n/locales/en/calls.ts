@@ -266,6 +266,8 @@ export default {
   settingsRecordCalls: 'Record Qonnects',
   settingsRecordCallsDescription:
     'Record and transcribe your Qonnects, and write an AI summary when they end. When off, there is no recording, transcript, or summary.',
+  settingsRecordCallsUnavailable:
+    'Recording isn’t available yet. Your Qonnects are not recorded, transcribed, or summarized.',
   settingsRequireConsent: 'Ask people to agree before they’re recorded',
   settingsRequireConsentDescription:
     'Everyone else who joins is asked to agree to be recorded, or to disconnect, before their microphone or camera turns on. You are never asked.',

@@ -8,7 +8,13 @@ const screenshotDirectory = process.env.CALL_SETTINGS_SCREENSHOT_DIR;
 const CALL_ID = '0198a1b2-c3d4-7e5f-8061-728394a5b6c7';
 
 type Settings = { recordingEnabled: boolean; requireConsent: boolean };
-type Backend = { settings: Settings; saved: Settings[]; failSaves: boolean };
+type Backend = {
+  settings: Settings;
+  saved: Settings[];
+  failSaves: boolean;
+  /** Whether this server has a recorder at all. */
+  recordingAvailable: boolean;
+};
 
 /**
  * Scripts the call service: the person's recording settings, and a join whose
@@ -23,7 +29,12 @@ async function scriptCallService(
     settings: { recordingEnabled: true, requireConsent: false },
     saved: [],
     failSaves: false,
+    recordingAvailable: true,
   };
+  const answer = () => ({
+    ...backend.settings,
+    recordingAvailable: backend.recordingAvailable,
+  });
   await page.route('**/*', async (route) => {
     const request = route.request();
     if (!['fetch', 'xhr'].includes(request.resourceType()))
@@ -41,9 +52,9 @@ async function scriptCallService(
       const body: Settings = request.postDataJSON();
       backend.saved.push(body);
       backend.settings = body;
-      return json(body);
+      return json(answer());
     }
-    if (path.endsWith('/call/settings')) return json(backend.settings);
+    if (path.endsWith('/call/settings')) return json(answer());
     if (path.endsWith(`/call/record/${CALL_ID}/join`))
       return json({
         started: false,
@@ -144,6 +155,24 @@ test('a failed save puts the switch back and says so', async ({ page }) => {
     page.getByText('Your Qonnect settings couldn’t be saved')
   ).toBeVisible();
   await expect(recordCalls(page)).toBeChecked();
+});
+
+test('a server that cannot record never shows recording as on', async ({
+  page,
+}, testInfo) => {
+  const backend = await scriptCallService(page);
+  backend.recordingAvailable = false;
+  await open(page, '/');
+
+  await expect(recordCalls(page)).toBeVisible(PAGE_READY);
+  await expect(recordCalls(page)).not.toBeChecked();
+  await expect(recordCalls(page)).toBeDisabled();
+  await expect(
+    page.getByText('Recording isn’t available yet.', { exact: false })
+  ).toBeVisible();
+  await expect(askConsent(page)).toHaveCount(0);
+  await screenshot(page, testInfo, 'settings-unavailable');
+  expect(backend.saved).toEqual([]);
 });
 
 test('the settings follow the dark theme', async ({ page }, testInfo) => {

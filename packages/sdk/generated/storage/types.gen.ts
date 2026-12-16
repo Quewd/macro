@@ -17156,6 +17156,28 @@ export type OutsideTeamPeopleResponse = {
 };
 
 /**
+ * A person's recording choices as their Settings show them.
+ */
+export type OwnCallRecordingSettings = {
+    /**
+     * Whether this server can record at all. While false no call is
+     * recorded, whatever the person chose.
+     */
+    recordingAvailable: boolean;
+    /**
+     * Record and transcribe calls. Off starts no recording, transcript or
+     * AI summary.
+     */
+    recordingEnabled: boolean;
+    /**
+     * Ask everyone else who joins to agree to be recorded before their
+     * microphone, camera or screen is published. Has no effect while
+     * recording is off.
+     */
+    requireConsent: boolean;
+};
+
+/**
  * A pending pairing, as shown to the approving user.
  */
 export type PairingDetails = {
@@ -29958,7 +29980,7 @@ export type GetCallRecordingSettingsErrors = {
 export type GetCallRecordingSettingsError = GetCallRecordingSettingsErrors[keyof GetCallRecordingSettingsErrors];
 
 export type GetCallRecordingSettingsResponses = {
-    200: CallRecordingSettings;
+    200: OwnCallRecordingSettings;
 };
 
 export type GetCallRecordingSettingsResponse = GetCallRecordingSettingsResponses[keyof GetCallRecordingSettingsResponses];
@@ -29979,7 +30001,7 @@ export type SetCallRecordingSettingsErrors = {
 export type SetCallRecordingSettingsError = SetCallRecordingSettingsErrors[keyof SetCallRecordingSettingsErrors];
 
 export type SetCallRecordingSettingsResponses = {
-    200: CallRecordingSettings;
+    200: OwnCallRecordingSettings;
 };
 
 export type SetCallRecordingSettingsResponse = SetCallRecordingSettingsResponses[keyof SetCallRecordingSettingsResponses];

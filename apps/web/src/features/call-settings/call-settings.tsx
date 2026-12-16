@@ -6,7 +6,7 @@ import {
   useCallRecordingSettingsQuery,
   useSetCallRecordingSettingsMutation,
 } from '@queries/call/recording-settings';
-import type { CallRecordingSettings } from '@service-call/client';
+import type { OwnCallRecordingSettings } from '@service-call/client';
 import { SettingsPage } from '../settings/primitives';
 import { RecordingSettings } from './components/recording-settings';
 
@@ -16,7 +16,7 @@ export function CallSettings() {
   const settings = useCallRecordingSettingsQuery(userId);
   const save = useSetCallRecordingSettingsMutation();
 
-  const change = (next: CallRecordingSettings) => {
+  const change = (next: OwnCallRecordingSettings) => {
     const user = userId();
     if (!user) return;
     save.mutate(

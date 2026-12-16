@@ -1,7 +1,7 @@
 import { throwOnErr } from '@core/util/result';
 import {
-  type CallRecordingSettings,
   callServiceClient,
+  type OwnCallRecordingSettings,
 } from '@service-call/client';
 import { queryOptions, useMutation, useQuery } from '@tanstack/solid-query';
 import type { Accessor } from 'solid-js';
@@ -32,21 +32,26 @@ export function useCallRecordingSettingsQuery(
 
 interface RecordingSettingsChange {
   userId: string;
-  settings: CallRecordingSettings;
+  settings: OwnCallRecordingSettings;
 }
 
 const setRecordingSettingsMutationOptions = {
   mutationKey: CALL_RECORDING_SETTINGS_MUTATION_KEY,
   scope: { id: 'call-recording-settings' },
   mutationFn: ({ settings }: RecordingSettingsChange) =>
-    throwOnErr(() => callServiceClient.setRecordingSettings(settings)),
+    throwOnErr(() =>
+      callServiceClient.setRecordingSettings({
+        recordingEnabled: settings.recordingEnabled,
+        requireConsent: settings.requireConsent,
+      })
+    ),
   onMutate: ({ userId, settings }: RecordingSettingsChange) =>
-    replaceCachedQuery<CallRecordingSettings>(
+    replaceCachedQuery<OwnCallRecordingSettings>(
       callKeys.recordingSettings(userId).queryKey,
       () => settings
     ),
   onSuccess: (
-    settings: CallRecordingSettings,
+    settings: OwnCallRecordingSettings,
     { userId }: RecordingSettingsChange
   ) => {
     if (isLastPendingSave(CALL_RECORDING_SETTINGS_MUTATION_KEY))
@@ -58,7 +63,7 @@ const setRecordingSettingsMutationOptions = {
   onError: (
     _error: unknown,
     { userId }: RecordingSettingsChange,
-    snapshot: CachedQuerySnapshot<CallRecordingSettings> | undefined
+    snapshot: CachedQuerySnapshot<OwnCallRecordingSettings> | undefined
   ) => {
     if (!isLastPendingSave(CALL_RECORDING_SETTINGS_MUTATION_KEY)) return;
     const queryKey = callKeys.recordingSettings(userId).queryKey;

@@ -4970,6 +4970,12 @@ export const getCallRecordResponse = zod
               .describe(
                 "Link to the call in the provider's app, if it has one."
               ),
+            fileId: zod
+              .string()
+              .nullish()
+              .describe(
+                "Quewd.com file id of the recording, for calls copied from quewd.com. The web app turns it\ninto a short-lived signed link through the importing user's own file link, so only that\nperson can play it; the id is not a link and grants nothing."
+              ),
             provider: zod
               .enum(['macro', 'granola'])
               .describe(
@@ -5561,6 +5567,11 @@ export const declineRingParams = zod.object({
  */
 export const getCallRecordingSettingsResponse = zod
   .object({
+    recordingAvailable: zod
+      .boolean()
+      .describe(
+        'Whether this server can record at all. While false no call is\nrecorded, whatever the person chose.'
+      ),
     recordingEnabled: zod
       .boolean()
       .describe(
@@ -5572,9 +5583,7 @@ export const getCallRecordingSettingsResponse = zod
         'Ask everyone else who joins to agree to be recorded before their\nmicrophone, camera or screen is published. Has no effect while\nrecording is off.'
       ),
   })
-  .describe(
-    "A person's recording choices for the calls they own: channel calls they\nstart and meetings they organize. Each call keeps the choices its owner\nhad when it started."
-  );
+  .describe("A person's recording choices as their Settings show them.");
 
 /**
  * @summary Handler for `PUT /call/settings`. Calls already running keep the choices
@@ -5599,6 +5608,11 @@ export const setCallRecordingSettingsBody = zod
 
 export const setCallRecordingSettingsResponse = zod
   .object({
+    recordingAvailable: zod
+      .boolean()
+      .describe(
+        'Whether this server can record at all. While false no call is\nrecorded, whatever the person chose.'
+      ),
     recordingEnabled: zod
       .boolean()
       .describe(
@@ -5610,9 +5624,7 @@ export const setCallRecordingSettingsResponse = zod
         'Ask everyone else who joins to agree to be recorded before their\nmicrophone, camera or screen is published. Has no effect while\nrecording is off.'
       ),
   })
-  .describe(
-    "A person's recording choices for the calls they own: channel calls they\nstart and meetings they organize. Each call keeps the choices its owner\nhad when it started."
-  );
+  .describe("A person's recording choices as their Settings show them.");
 
 /**
  * Gets or creates a call for the channel. If a call already exists, joins it;

@@ -2391,6 +2391,7 @@ export * from './optionRename';
 export * from './otherCompanyPerson';
 export * from './otherCompanyPersonName';
 export * from './outsideTeamPeopleResponse';
+export * from './ownCallRecordingSettings';
 export * from './pageInitiativesParams';
 export * from './pairingDetails';
 export * from './pairingDetailsHost';

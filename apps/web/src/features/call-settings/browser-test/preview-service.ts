@@ -40,9 +40,10 @@ export function answerCallServiceInPage(callId: string) {
     if (path.endsWith('/call/settings') && request.method === 'PUT') {
       const settings: Settings = await request.json();
       writeSettings(settings);
-      return json(settings);
+      return json({ ...settings, recordingAvailable: true });
     }
-    if (path.endsWith('/call/settings')) return json(readSettings());
+    if (path.endsWith('/call/settings'))
+      return json({ ...readSettings(), recordingAvailable: true });
     if (path.endsWith(`/call/record/${callId}/join`)) {
       const settings = readSettings();
       return json({

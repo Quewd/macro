@@ -22,6 +22,7 @@ import type { JoinCallRequest } from '@service-storage/generated/schemas/joinCal
 import type { LeaveCallResponse } from '@service-storage/generated/schemas/leaveCallResponse';
 import type { Meeting as ApiMeeting } from '@service-storage/generated/schemas/meeting';
 import type { MeetingPreparation } from '@service-storage/generated/schemas/meetingPreparation';
+import type { OwnCallRecordingSettings } from '@service-storage/generated/schemas/ownCallRecordingSettings';
 import type { ReactionInput } from '@service-storage/generated/schemas/reactionInput';
 import type { SharePermissionV2 } from '@service-storage/generated/schemas/sharePermissionV2';
 import type { UpdateMeetingRequest } from '@service-storage/generated/schemas/updateMeetingRequest';
@@ -37,6 +38,7 @@ export type {
   GuestChatMessage,
   GuestChatPage,
   GuestChatPatch,
+  OwnCallRecordingSettings,
   UpdateMeetingRequest,
 };
 
@@ -316,7 +318,7 @@ export const callServiceClient = {
 
   /** The signed-in person's recording choices for the calls they own. */
   async getRecordingSettings(signal?: AbortSignal) {
-    return await fetchWithToken<CallRecordingSettings>(
+    return await fetchWithToken<OwnCallRecordingSettings>(
       `${host}/call/settings`,
       {
         method: 'GET',
@@ -327,7 +329,7 @@ export const callServiceClient = {
 
   /** Save recording choices for calls the person starts from now on. */
   async setRecordingSettings(settings: CallRecordingSettings) {
-    return await fetchWithToken<CallRecordingSettings>(
+    return await fetchWithToken<OwnCallRecordingSettings>(
       `${host}/call/settings`,
       {
         method: 'PUT',

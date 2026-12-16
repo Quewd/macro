@@ -4608,7 +4608,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CallRecordingSettings"
+                  "$ref": "#/components/schemas/OwnCallRecordingSettings"
                 }
               }
             }
@@ -4655,7 +4655,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CallRecordingSettings"
+                  "$ref": "#/components/schemas/OwnCallRecordingSettings"
                 }
               }
             }
@@ -61946,6 +61946,29 @@
               "$ref": "#/components/schemas/MacroUserIdStr"
             },
             "description": "Their user ids, the people it is shared with by name first."
+          }
+        }
+      },
+      "OwnCallRecordingSettings": {
+        "type": "object",
+        "description": "A person's recording choices as their Settings show them.",
+        "required": [
+          "recordingEnabled",
+          "requireConsent",
+          "recordingAvailable"
+        ],
+        "properties": {
+          "recordingAvailable": {
+            "type": "boolean",
+            "description": "Whether this server can record at all. While false no call is\nrecorded, whatever the person chose."
+          },
+          "recordingEnabled": {
+            "type": "boolean",
+            "description": "Record and transcribe calls. Off starts no recording, transcript or\nAI summary."
+          },
+          "requireConsent": {
+            "type": "boolean",
+            "description": "Ask everyone else who joins to agree to be recorded before their\nmicrophone, camera or screen is published. Has no effect while\nrecording is off."
           }
         }
       },

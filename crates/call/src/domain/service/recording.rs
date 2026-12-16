@@ -8,7 +8,7 @@ use anyhow::Context;
 
 use crate::domain::models::{
     CallRecordingResumed, CallRecordingSettings, CallRecordingState, CallRecordingStopped,
-    RecordingPartStarted, ResumedCallRecording, StoppedCallRecording,
+    OwnCallRecordingSettings, RecordingPartStarted, ResumedCallRecording, StoppedCallRecording,
 };
 use chrono::{DateTime, Utc};
 use opentelemetry::KeyValue;
@@ -55,8 +55,35 @@ impl<
         self.recording_changes.tasks.wait().await;
     }
 
-    /// The recording choices a new call takes from its owner.
+    /// The recording choices a new call takes from its owner. A server that
+    /// cannot record starts every call with recording off, so nobody is told
+    /// they are recorded, or asked to agree to it, when nothing is.
     pub(super) async fn owner_recording_settings(
+        &self,
+        owner: &str,
+    ) -> Result<CallRecordingSettings, CallError> {
+        let chosen = self.chosen_recording_settings(owner).await?;
+        Ok(CallRecordingSettings {
+            recording_enabled: chosen.recording_enabled && self.recording_available,
+            ..chosen
+        })
+    }
+
+    /// `chosen` as its owner's Settings show it: off while the server cannot
+    /// record, also to an app too old to read `recording_available`.
+    pub(super) fn own_recording_settings(
+        &self,
+        chosen: CallRecordingSettings,
+    ) -> OwnCallRecordingSettings {
+        OwnCallRecordingSettings {
+            recording_enabled: chosen.recording_enabled && self.recording_available,
+            require_consent: chosen.require_consent,
+            recording_available: self.recording_available,
+        }
+    }
+
+    /// The recording choices a person saved, or the defaults.
+    pub(super) async fn chosen_recording_settings(
         &self,
         owner: &str,
     ) -> Result<CallRecordingSettings, CallError> {
@@ -64,6 +91,19 @@ impl<
             .get_recording_settings(owner)
             .await
             .map_err(|e| CallError::Internal(e.into()))
+    }
+
+    /// The recording of a live call. A call can outlive the recorder it
+    /// started with: a server that cannot record treats it as not recorded.
+    pub(super) async fn live_recording(
+        &self,
+        call_id: &Uuid,
+    ) -> Result<Option<CallRecordingState>, R::Err> {
+        let mut recording = self.repo.get_call_recording(call_id).await?;
+        if let Some(recording) = &mut recording {
+            recording.settings.recording_enabled &= self.recording_available;
+        }
+        Ok(recording)
     }
 
     /// Whether a recorder runs for a call started with these choices.
@@ -82,8 +122,7 @@ impl<
         participant: &str,
     ) -> Result<ParticipantRecording, CallError> {
         let recording = self
-            .repo
-            .get_call_recording(&call.id)
+            .live_recording(&call.id)
             .await
             .map_err(|e| CallError::Internal(e.into()))?;
         let Some(recording) = recording else {
@@ -125,8 +164,7 @@ impl<
             ));
         }
         let recording = self
-            .repo
-            .get_call_recording(&call_id)
+            .live_recording(&call_id)
             .await
             .map_err(|e| CallError::Internal(e.into()))?
             .ok_or_else(|| CallError::NotFound("call".to_string()))?;

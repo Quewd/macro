@@ -424,8 +424,8 @@ impl<
     /// What a resumed session starts recording with: the call's own choices,
     /// and nothing while its owner's stop holds. A failed read counts as
     /// stopped, like the first agent's dispatch.
-    async fn resumed_recording(&self, call: &Call) -> CallRecordingSettings {
-        match self.repo.get_call_recording(&call.id).await {
+    pub(super) async fn resumed_recording(&self, call: &Call) -> CallRecordingSettings {
+        match self.live_recording(&call.id).await {
             Ok(Some(state)) => CallRecordingSettings {
                 recording_enabled: state.is_recording(),
                 require_consent: state.settings.require_consent,

@@ -866,7 +866,11 @@ Every join response (channel calls, meetings and guests) carries
 the call is recorded, its owner turned on **Ask people to agree before they’re
 recorded**, and the person joining is not the owner (they set the policy, so
 they are never asked). Settings are read and saved through
-`GET`/`PUT /call/settings`; programs may not change them.
+`GET`/`PUT /call/settings`; programs may not change them. The answer also
+carries `recordingAvailable`: false on a server without the
+`CALL_RECORDING_S3_*` settings. There **Record calls** shows off and locked
+with "Recording isn't available yet", and every call starts with recording off,
+so no Recording pill or consent notice shows. The saved choice is kept.
 
 Verify on a local stack with Doppler (real LiveKit): with recording off, a new
 call's `calls.egress_id` stays empty and no transcript arrives; with it on, the

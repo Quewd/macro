@@ -1071,7 +1071,7 @@ mod meeting_links {
 
 mod recording_settings {
     use super::authenticated_join_routes::router;
-    use crate::domain::models::CallRecordingSettings;
+    use crate::domain::models::{CallRecordingSettings, OwnCallRecordingSettings};
     use crate::domain::ports::MockCallService;
     use axum::{
         body::Body,
@@ -1082,6 +1082,12 @@ mod recording_settings {
     const OFF: CallRecordingSettings = CallRecordingSettings {
         recording_enabled: false,
         require_consent: true,
+    };
+
+    const OFF_AS_SHOWN: OwnCallRecordingSettings = OwnCallRecordingSettings {
+        recording_enabled: false,
+        require_consent: true,
+        recording_available: true,
     };
 
     fn put(bearer: &str, code_execution: bool) -> Request<Body> {
@@ -1107,12 +1113,12 @@ mod recording_settings {
             .returning(|actor, settings| {
                 assert_eq!(actor.as_ref(), "macro|member@example.com");
                 assert_eq!(settings, OFF);
-                Box::pin(async move { Ok(settings) })
+                Box::pin(async { Ok(OFF_AS_SHOWN) })
             });
         service
             .expect_get_recording_settings()
             .times(1)
-            .returning(|_| Box::pin(async { Ok(OFF) }));
+            .returning(|_| Box::pin(async { Ok(OFF_AS_SHOWN) }));
         let router = router(service);
 
         let saved = router.clone().oneshot(put("member", false)).await.unwrap();
@@ -1133,7 +1139,11 @@ mod recording_settings {
             .unwrap();
         assert_eq!(
             serde_json::from_slice::<serde_json::Value>(&body).unwrap(),
-            serde_json::json!({ "recordingEnabled": false, "requireConsent": true })
+            serde_json::json!({
+                "recordingEnabled": false,
+                "requireConsent": true,
+                "recordingAvailable": true,
+            })
         );
     }
 
