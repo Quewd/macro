@@ -55,8 +55,8 @@ export default {
   modelSelectionUnsupported: 'Model selection is unsupported by this machine.',
   noModels: 'This machine did not return any models.',
   apiKeyPlanLockedSaved:
-    'Agent API keys are part of the Premium and Max plans. This agent runs on Quewd usage until you upgrade.',
-  apiKeyPlanLocked: 'Agent API keys are part of the Premium and Max plans.',
+    'Agent API keys require a paid plan. This agent runs on Quewd usage until you upgrade.',
+  apiKeyPlanLocked: 'Agent API keys require a paid plan.',
   apiKeyOtherProvider: 'The saved {{provider}} key isn’t used with this model.',
   apiKeyBills:
     'Bills this agent’s usage to your {{provider}} account instead of Quewd. Leave it empty to run on Quewd.',

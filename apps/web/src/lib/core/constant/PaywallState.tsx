@@ -50,20 +50,20 @@ export const PaywallMessages: Record<PaywallKey, PaywallMessageMetadata> = {
     learnMoreSubject: 'agents',
   },
   [PaywallKey.O1_LIMIT]: {
-    title: 'Smart models require Premium or Max',
+    title: 'Smart models require a paid plan',
     description: 'Upgrade to use Quewd’s most capable AI models.',
     learnMoreUrl: `${DOCS_BASE}/product/agents`,
     learnMoreSubject: 'agents',
   },
   [PaywallKey.CANVAS_CLIKED]: {
-    title: 'AI canvases require Premium or Max',
+    title: 'AI canvases require a paid plan',
     description:
       'Upgrade to generate diagrams, whiteboards, and visual drafts with AI.',
     learnMoreUrl: `${DOCS_BASE}/product/canvas`,
     learnMoreSubject: 'canvases',
   },
   [PaywallKey.SAVED_PROMPT]: {
-    title: 'Saved prompts require Premium or Max',
+    title: 'Saved prompts require a paid plan',
     description: 'Upgrade to save reusable prompts for faster workflows.',
     learnMoreUrl: `${DOCS_BASE}/product/snippets`,
     learnMoreSubject: 'saved prompts',

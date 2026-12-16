@@ -1517,9 +1517,7 @@ describe('Agents', () => {
       within(dialog).queryByRole('button', { name: 'Add key' })
     ).toBeNull();
     expect(
-      within(dialog).getByText(
-        'Agent API keys are part of the Premium and Max plans.'
-      )
+      within(dialog).getByText('Agent API keys require a paid plan.')
     ).toBeTruthy();
   });
 
