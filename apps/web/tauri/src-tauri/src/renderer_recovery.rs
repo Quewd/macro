@@ -47,28 +47,24 @@ pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
             with_recovery(webview.app_handle(), webview.label(), |recovery| {
                 recovery.loaded(&url, Instant::now())
             });
-            // A page whose server is down finishes under its own address, on
-            // Chromium's error page or the proxy's "502"; ask the server to
-            // tell them from the app. The live page goes only on an answer
-            // that says the server is broken: `main_frame_failed` reports one
-            // that did not load, and a network this probe cannot use but
-            // Chromium can (a proxy script, some VPNs) must not take away a
-            // page that works.
-            if is_served_page(payload.url()) {
-                let app = webview.app_handle().clone();
-                let label = webview.label().to_owned();
-                let probe = payload.url().clone();
+            let app = webview.app_handle().clone();
+            let label = webview.label().to_owned();
+            let page = payload.url().clone();
+            if is_hosted_page(&page) {
+                // The live page's own document says whether it is the app: the
+                // server's error page and Chromium's both finish under the
+                // app's address.
+                if_page_is_gone(webview, move || {
+                    leave_for_offline_page(&app, &label, &page, "page is an error page");
+                });
+            } else if is_local_dev_page(&page) {
+                // A dev page whose server is down finishes on Chromium's error
+                // page under its own address; ask the server to tell the two
+                // apart.
                 tauri::async_runtime::spawn(async move {
-                    let hosted = is_hosted_page(&probe);
-                    let down = match ask(&probe).await {
-                        Answer::Up => false,
-                        Answer::Broken => true,
-                        Answer::None => !hosted,
-                    };
-                    if down && let Some(webview) = app_webview(&app, &label) {
-                        if hosted {
-                            show_offline_page(&webview, &probe);
-                        }
+                    if !reachable(&page).await
+                        && let Some(webview) = app_webview(&app, &label)
+                    {
                         schedule(&webview, "page server unreachable");
                     }
                 });
@@ -78,8 +74,8 @@ pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
 }
 
 /// The main frame of window `label` failed to navigate to `url` (server
-/// down, no network). A cancelled navigation reports the same, so reload
-/// only when the address does not answer. While it does not, show the
+/// down, no network). A cancelled navigation reports the same and leaves the
+/// page that was there, so act only once the page is really gone. Show the
 /// bundled offline page (which retries by itself when the network returns)
 /// instead of Chromium's error page, then keep the backoff reload running.
 /// Called from CEF's UI thread: returns at once and does the work on the
@@ -98,17 +94,66 @@ pub fn main_frame_failed(label: &str, url: &url::Url) {
     let label = label.to_owned();
     let url = url.clone();
     tauri::async_runtime::spawn(async move {
-        if ask(&url).await != Answer::Up
-            && let Some(webview) = app_webview(&app, &label)
-        {
-            // Remember the failed address as the page to come back to.
-            with_recovery(&app, &label, |recovery| {
-                recovery.return_to(url.as_str())
-            });
-            show_offline_page(&webview, &url);
-            schedule(&webview, "navigation failed");
+        if !is_hosted_page(&url) {
+            if !reachable(&url).await {
+                leave_for_offline_page(&app, &label, &url, "navigation failed");
+            }
+            return;
+        }
+        // Chromium reports the failure before its error page commits.
+        tokio::time::sleep(ERROR_PAGE_COMMITS).await;
+        let Some(webview) = app_webview(&app, &label) else {
+            return;
+        };
+        if_page_is_gone(&webview, move || {
+            leave_for_offline_page(&app, &label, &url, "navigation failed");
+        });
+    });
+}
+
+const ERROR_PAGE_COMMITS: Duration = Duration::from_millis(300);
+
+/// The document in the window, in its own words: 599 for Chromium's error
+/// page, else the HTTP status it was served with (0 when unknown).
+const DOCUMENT_STATUS: &str = "location.protocol === 'chrome-error:' ? 599 \
+    : (performance.getEntriesByType('navigation')[0]?.responseStatus ?? 0)";
+
+/// Whether [`DOCUMENT_STATUS`]'s answer means the window shows an error page.
+/// Only the document is asked, never the server: the server's state a moment
+/// later says nothing about a page that loaded and that someone may be typing
+/// in. No answer keeps the page.
+fn is_error_document(status: &str) -> bool {
+    status
+        .trim()
+        .parse::<u16>()
+        .is_ok_and(|status| status >= 500)
+}
+
+fn if_page_is_gone<R: Runtime>(webview: &Webview<R>, then: impl Fn() + Send + 'static) {
+    let asked = webview.eval_with_callback(DOCUMENT_STATUS, move |status| {
+        if is_error_document(&status) {
+            then();
         }
     });
+    if let Err(error) = asked {
+        tracing::warn!(%error, "renderer recovery: could not ask the page");
+    }
+}
+
+/// Replaces a page that is gone with the bundled offline page, to come back to
+/// `url`, and starts the backoff reload.
+fn leave_for_offline_page<R: Runtime>(
+    app: &AppHandle<R>,
+    label: &str,
+    url: &url::Url,
+    cause: &'static str,
+) {
+    let Some(webview) = app_webview(app, label) else {
+        return;
+    };
+    with_recovery(app, label, |recovery| recovery.return_to(url.as_str()));
+    show_offline_page(&webview, url);
+    schedule(&webview, cause);
 }
 
 /// Where the embedded bundle is served in the Chromium (CEF) shell, the only
@@ -242,11 +287,10 @@ fn is_app_webview(label: &str) -> bool {
     !navigation_plugin::is_browser_webview(label)
 }
 
-/// A page that comes from a server: a local dev server (`devUrl`) or the live
-/// site. A build that embeds its bundle never needs the probe.
-fn is_served_page(url: &url::Url) -> bool {
-    is_hosted_page(url)
-        || (url.scheme() == "http" && matches!(url.host_str(), Some("localhost" | "127.0.0.1")))
+/// A page served by a local dev server (`devUrl`); shipped builds never need
+/// the probe.
+fn is_local_dev_page(url: &url::Url) -> bool {
+    url.scheme() == "http" && matches!(url.host_str(), Some("localhost" | "127.0.0.1"))
 }
 
 fn is_hosted_page(url: &url::Url) -> bool {
@@ -254,48 +298,24 @@ fn is_hosted_page(url: &url::Url) -> bool {
         .is_ok_and(|page| page.origin() == url.origin())
 }
 
-/// What the page's server says.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Answer {
-    Up,
-    /// It answered that it, or the app behind it, is broken.
-    Broken,
-    /// It did not answer.
-    None,
-}
-
 /// Asks twice, a second apart, so one slow answer does not reload a healthy
 /// page and lose what the person was doing.
-async fn ask(url: &url::Url) -> Answer {
+async fn reachable(url: &url::Url) -> bool {
     let Ok(client) = reqwest::Client::builder()
         .timeout(Duration::from_secs(3))
         .build()
     else {
-        return Answer::Up;
+        return true;
     };
-    let hosted = is_hosted_page(url);
-    let mut last = Answer::None;
     for attempt in 0..2 {
         if attempt > 0 {
             tokio::time::sleep(Duration::from_secs(1)).await;
         }
-        last = match client.head(url.as_str()).send().await {
-            Ok(answer) if is_broken(answer.status().as_u16(), hosted) => Answer::Broken,
-            Ok(_) => return Answer::Up,
-            Err(_) => Answer::None,
-        };
+        if client.head(url.as_str()).send().await.is_ok() {
+            return true;
+        }
     }
-    last
-}
-
-/// A local stack's proxy answers 502-504 for an app server that is down, and
-/// its other errors are the developer's to read. No error page of the live
-/// site, or of Cloudflare in front of it (520-530), is a page to stay on.
-fn is_broken(status: u16, hosted: bool) -> bool {
-    match hosted {
-        true => status >= 500,
-        false => matches!(status, 502..=504),
-    }
+    false
 }
 
 #[cfg(test)]
@@ -314,52 +334,30 @@ mod offline_tests {
         assert_eq!(back[0].1, failed.as_str());
     }
 
-    /// A one-answer web server, for what the probe makes of each status.
-    async fn answering(status: &'static str) -> url::Url {
-        use tokio::io::{AsyncReadExt, AsyncWriteExt};
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let address = listener.local_addr().unwrap();
-        tokio::spawn(async move {
-            while let Ok((mut socket, _)) = listener.accept().await {
-                let _ = socket.read(&mut [0; 1024]).await;
-                let answer = format!(
-                    "HTTP/1.1 {status}\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
-                );
-                let _ = socket.write_all(answer.as_bytes()).await;
-            }
-        });
-        url::Url::parse(&format!("http://{address}/app/")).unwrap()
-    }
-
-    #[tokio::test]
-    async fn a_server_that_is_down_is_told_from_one_that_answers() {
-        assert_eq!(ask(&answering("200 OK").await).await, Answer::Up);
-        assert_eq!(ask(&answering("404 Not Found").await).await, Answer::Up);
-        assert_eq!(
-            ask(&answering("502 Bad Gateway").await).await,
-            Answer::Broken
-        );
-        let nobody = url::Url::parse("http://127.0.0.1:9/app/").unwrap();
-        assert_eq!(ask(&nobody).await, Answer::None);
-    }
-
+    /// If this breaks, a page someone is typing in is taken away.
     #[test]
-    fn any_server_error_of_the_live_site_counts_as_down() {
-        for status in [500, 502, 503, 522, 530] {
-            assert!(is_broken(status, true), "{status}");
+    fn only_a_document_that_is_an_error_page_is_replaced() {
+        for works in ["200", "0", "304", "404", "", "null", "\"200\"", "{}"] {
+            assert!(!is_error_document(works), "{works:?}");
         }
-        assert!(!is_broken(404, true));
-        assert!(!is_broken(500, false));
-        assert!(is_broken(503, false));
+        for gone in ["599", "500", "502", "503", "522", " 530 "] {
+            assert!(is_error_document(gone), "{gone:?}");
+        }
     }
 
+    /// The live page is never judged by a request made beside it.
     #[test]
-    fn the_live_page_is_watched_for_a_dead_server() {
-        let watched = |url: &str| is_served_page(&url::Url::parse(url).unwrap());
-        assert!(watched("https://quewd.com/app/#/home"));
-        assert!(watched("http://localhost:3000/app/"));
-        assert!(!watched("http://tauri.localhost/app/"));
-        assert!(!watched("https://quewd.com.evil.test/app/"));
+    fn the_live_page_is_not_probed() {
+        let probed = |url: &str| is_local_dev_page(&url::Url::parse(url).unwrap());
+        assert!(probed("http://localhost:3000/app/"));
+        assert!(!probed("https://quewd.com/app/#/home"));
+        assert!(!probed("http://tauri.localhost/app/"));
+        assert!(is_hosted_page(
+            &url::Url::parse("https://quewd.com/app/#/home").unwrap()
+        ));
+        assert!(!is_hosted_page(
+            &url::Url::parse("https://quewd.com.evil.test/app/").unwrap()
+        ));
     }
 
     #[test]
