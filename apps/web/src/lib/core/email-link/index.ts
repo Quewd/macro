@@ -38,6 +38,7 @@ import { err, okAsync, ResultAsync } from 'neverthrow';
 import { createMemo, createSignal, getOwner } from 'solid-js';
 import { inboxAuthorizationUrl } from './consent';
 import { DESKTOP_INBOX_LINK_RETURN_PATH } from './desktop-return-page';
+import { confirmGoogleAccess } from './GoogleAccessNotice';
 import { connectIcloud } from './IcloudConnectDialog';
 import {
   announceAlreadyConnected,
@@ -268,7 +269,8 @@ type AddInboxOptions = {
 };
 
 /**
- * Starts the add-inbox flow: fetches the selected provider's authorization URL and
+ * Starts the add-inbox flow: says what Quewd takes when the provider is Google,
+ * fetches the selected provider's authorization URL and
  * navigates the browser to the OAuth consent page. The callback returns to
  * `/inbox-link-callback`, which provisions the new link.
  *
@@ -446,6 +448,9 @@ export function useAddInboxFlow() {
       );
       return;
     }
+    // Here, past every entry point, so none can reach Google without it.
+    if (provider === 'GMAIL' && !(await confirmGoogleAccess(owner, scopes)))
+      return;
     const addition = await plainAddition(provider, scopes, options);
     if (isNativeMobilePlatform()) {
       await startNativeFlow(
