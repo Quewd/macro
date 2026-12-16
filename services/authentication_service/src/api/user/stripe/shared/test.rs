@@ -1,6 +1,6 @@
 use super::{PaidPlan, StripeOperationError, StripePrices, refuse_team_member_purchase};
 use entity_access::domain::models::{TeamRole, UserTeamInfo};
-use teams::domain::model::{BillingCadence, CustomerError};
+use teams::domain::model::{BillingCadence, CustomerError, SeatPlan};
 
 fn prices() -> StripePrices {
     StripePrices {
@@ -8,6 +8,26 @@ fn prices() -> StripePrices {
         max: Some("price_max".to_string()),
         ..Default::default()
     }
+}
+
+#[test]
+fn without_prices_of_their_own_business_and_max_are_not_sold() {
+    let only_premium = StripePrices {
+        premium: "price_premium".to_string(),
+        business_monthly: Some(" ".to_string()),
+        ..Default::default()
+    };
+    assert!(only_premium.sells(SeatPlan::Premium));
+    assert!(!only_premium.sells(SeatPlan::Business));
+    assert!(!only_premium.sells(SeatPlan::Max));
+
+    let all = StripePrices {
+        business_monthly: Some("price_business".to_string()),
+        business_yearly: Some("price_business_year".to_string()),
+        max_yearly: Some("price_max_year".to_string()),
+        ..prices()
+    };
+    assert!(SeatPlan::PURCHASABLE.iter().all(|plan| all.sells(*plan)));
 }
 
 #[test]

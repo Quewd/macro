@@ -13,7 +13,9 @@ use model::response::ErrorResponse;
 use roles_and_permissions::domain::model::UserRolesAndPermissionsError;
 use serde::Serialize;
 use stripe::{ParseIdError, StripeError};
-use teams::domain::model::{CustomerError, PlanPrices, SeatPrices, SetTeamMemberPlanError};
+use teams::domain::model::{
+    CustomerError, PlanPrices, SeatPlan, SeatPrices, SetTeamMemberPlanError,
+};
 use thiserror::Error;
 use utoipa::ToSchema;
 
@@ -52,6 +54,17 @@ pub struct StripePrices {
 }
 
 impl StripePrices {
+    /// Whether `plan` has a monthly price and, for a plan sold by the year
+    /// too, an annual one. Without PayPal, only these plans can be bought.
+    pub fn sells(&self, plan: SeatPlan) -> bool {
+        let set = |id: &Option<String>| id.as_deref().is_some_and(|id| !id.trim().is_empty());
+        match plan {
+            SeatPlan::Premium => !self.premium.trim().is_empty(),
+            SeatPlan::Business => set(&self.business_monthly) && set(&self.business_yearly),
+            SeatPlan::Max => (set(&self.max_monthly) || set(&self.max)) && set(&self.max_yearly),
+        }
+    }
+
     /// The same prices, for the teams crate's per-plan seat items.
     pub fn seat_prices(&self) -> anyhow::Result<SeatPrices> {
         let price = |id: &Option<String>| {

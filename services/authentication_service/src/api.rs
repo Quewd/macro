@@ -271,10 +271,10 @@ fn api_router(state: ApiContext) -> Router<ApiContext> {
                 payments: state.ai_payment_gateway.clone(),
                 pricing: state.ai_billing_service.pricing(),
                 plans_on_sale: ai_billing::inbound::PlansOnSale::new(|plan| {
-                    state
-                        .paypal
-                        .as_ref()
-                        .is_none_or(|paypal| paypal.billing.plans().sells(plan))
+                    match state.paypal.as_ref() {
+                        Some(paypal) => paypal.billing.plans().sells(plan),
+                        None => state.stripe_prices.sells(plan),
+                    }
                 }),
                 authorization_state: state.authorization_state.clone(),
             },
