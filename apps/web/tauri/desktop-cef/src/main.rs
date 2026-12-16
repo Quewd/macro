@@ -125,6 +125,7 @@ fn configure_window<'a>(
     window
         .background_color(WINDOW_BACKGROUND)
         .initialization_script(media_permission::PAGE_SCRIPT)
+        .initialization_script_for_all_frames(include_str!("frame_guard.js"))
         .on_permission_request(move |_, kind| main_frame.decide(kind))
         .on_desktop_capture_request(app_lib::screen_capture::take_screen_capture_grant)
         .on_frame_event(move |event| {
