@@ -1,3 +1,4 @@
+import { usePlansOnSale } from '@app/features/paywall/use-plans-on-sale';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
 import { TraceFlow } from '@app/observability/flow';
@@ -116,6 +117,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
     return team.owner_id === uid ? 'owner' : 'member';
   });
 
+  const onSale = usePlansOnSale();
   const billingAttributes = () => {
     const current = userTeam();
     return current ? { 'team.id': current.id } : undefined;
@@ -133,6 +135,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
               (member as typeof member & { plan?: PaidPlan }).plan ?? 'premium'
           )
         : undefined,
+      plansOnSale: onSale(),
       summary: summary.isSuccess
         ? {
             tier: summary.data.tier,

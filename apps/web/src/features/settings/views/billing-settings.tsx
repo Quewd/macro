@@ -8,6 +8,7 @@ export const BillingSettingsView = (props: { context: BillingContext }) => (
       tier: props.context.tier(),
       interval: props.context.interval?.(),
       hasPaid: props.context.hasPaid(),
+      plansOnSale: props.context.plansOnSale(),
       trialing: props.context.trialing?.(),
       trialEligible: props.context.trialEligible?.(),
       aiUsageEnabled: props.context.aiUsageBilling(),

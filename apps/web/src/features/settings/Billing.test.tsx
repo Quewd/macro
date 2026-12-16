@@ -11,6 +11,8 @@ import { Billing } from './Billing';
 import { BillingSettingsView } from './components/billing-settings-view';
 import { getBillingState } from './core/billing-state';
 
+const ALL_PAID = ['premium', 'business', 'max'] as const;
+
 const mocks = vi.hoisted(() => ({
   teamReady: true,
   eligibility: {
@@ -54,6 +56,17 @@ vi.mock('@queries/team/teams', () => ({
   }),
 }));
 vi.mock('@queries/auth', () => ({
+  useAiBillingPlansQuery: () => ({
+    isSuccess: true,
+    isPending: false,
+    isError: false,
+    data: {
+      plans: ['premium', 'business', 'max'].map((tier) => ({
+        tier,
+        purchasable: true,
+      })),
+    },
+  }),
   useAiBillingSummaryQuery: () => ({
     isSuccess: true,
     data: { tier: 'free', can_manage_billing: true },
@@ -169,6 +182,7 @@ it('offers no paid plan change until the subscription interval is known', () => 
   render(() => (
     <BillingSettingsView
       state={getBillingState({
+        plansOnSale: ALL_PAID,
         hasPaid: true,
         canManageSubscription: true,
         aiUsageEnabled: true,
@@ -187,6 +201,7 @@ it('offers no Pro card to an annual subscription', () => {
   render(() => (
     <BillingSettingsView
       state={getBillingState({
+        plansOnSale: ALL_PAID,
         hasPaid: true,
         canManageSubscription: true,
         aiUsageEnabled: true,
@@ -217,6 +232,7 @@ it('keeps Max upgrades available after paid access recovers while eligibility da
   render(() => (
     <BillingSettingsView
       state={getBillingState({
+        plansOnSale: ALL_PAID,
         hasPaid: true,
         canManageSubscription: true,
         aiUsageEnabled: true,
@@ -261,6 +277,7 @@ it('does not direct a user without billing permission to a hidden Manage action'
   render(() => (
     <BillingSettingsView
       state={getBillingState({
+        plansOnSale: ALL_PAID,
         hasPaid: false,
         canManageSubscription: false,
         aiUsageEnabled: false,
@@ -293,6 +310,7 @@ it('names the plan Premium and shows the trial instead of a billing period', () 
   render(() => (
     <BillingSettingsView
       state={getBillingState({
+        plansOnSale: ALL_PAID,
         hasPaid: true,
         canManageSubscription: true,
         aiUsageEnabled: true,
@@ -409,6 +427,7 @@ it('asks the owner to approve the seat count PayPal bills when the team grew', (
   render(() => (
     <BillingSettingsView
       state={getBillingState({
+        plansOnSale: ALL_PAID,
         hasPaid: true,
         canManageSubscription: true,
         aiUsageEnabled: true,
@@ -440,6 +459,7 @@ it.each([
   render(() => (
     <BillingSettingsView
       state={getBillingState({
+        plansOnSale: ALL_PAID,
         hasPaid: true,
         canManageSubscription: true,
         aiUsageEnabled: true,

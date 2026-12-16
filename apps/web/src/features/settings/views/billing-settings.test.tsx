@@ -32,6 +32,7 @@ function context(overrides: Partial<BillingContext> = {}): BillingContext {
     isOwnerOrSolo: () => true,
     canManageSubscription: () => true,
     canChangePlan: () => true,
+    plansOnSale: () => ['premium', 'business', 'max'],
     changingPlan: () => false,
     checkout: async () => {},
     changePlan: async () => {},

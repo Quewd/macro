@@ -92,6 +92,7 @@ export function BillingPreview(props: {
             ? 'owner'
             : 'member',
       teamPlans: ['premium', 'business', 'max'],
+      plansOnSale: ['premium', 'business', 'max'],
       summary:
         summaryStatus() === 'loaded'
           ? { tier: plan(), canManageBilling: account() !== 'team-member' }

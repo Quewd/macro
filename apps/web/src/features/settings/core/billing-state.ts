@@ -14,6 +14,8 @@ export type BillingInput = {
   teamReady?: boolean;
   teamRole?: 'owner' | 'member';
   teamPlans?: readonly PaidPlanTier[];
+  /** The plans that can be bought; a screen offers no other. */
+  plansOnSale: readonly PaidPlanTier[];
   summary?: { tier: PlanTier; canManageBilling: boolean };
   aiUsageEnabled: boolean;
   pending: boolean;

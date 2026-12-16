@@ -166,6 +166,13 @@ impl PayPalPlans {
         })
     }
 
+    /// Whether every checkout of `plan` has a PayPal plan behind it: monthly,
+    /// and annual where the plan has an annual price.
+    pub fn sells(&self, plan: SeatPlan) -> bool {
+        let at = |interval| self.plan_id(plan, interval, false).is_some();
+        at(BillingCadence::Month) && (plan == SeatPlan::Premium || at(BillingCadence::Year))
+    }
+
     /// Every configured plan id with a staff-facing name such as
     /// "Premium monthly (trial)" or "Business annual".
     pub fn names(&self) -> Vec<(String, String)> {

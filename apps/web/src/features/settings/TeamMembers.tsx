@@ -2,6 +2,7 @@ import { ListSkeleton } from '@app/components/view-shell/ListSkeleton';
 import { SearchBar } from '@app/components/view-shell/SearchBar';
 import { agentCreatorContent } from '@app/features/agent-creator/agent-creator-content';
 import { isUpgrade } from '@app/features/paywall/plans';
+import { usePlansOnSale } from '@app/features/paywall/use-plans-on-sale';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
@@ -133,6 +134,8 @@ function MemberName(props: { memberId: string }) {
 export type TeamRosterSeats = {
   /** The team bills annually, where Pro isn't sold. */
   annual: boolean;
+  /** The plans that can be bought. */
+  onSale: readonly PaidPlan[];
   /** Pending seat changes by member, as the team read returns them. */
   scheduled: Record<string, { plan: PaidPlan }> | null | undefined;
   /** A seat move is in flight; every plan menu waits for it. */
@@ -269,6 +272,7 @@ export function TeamMemberRoster(props: {
                   email={memberEmail(member())}
                   plan={props.seats ? memberPlan(member()) : undefined}
                   annual={props.seats?.annual ?? false}
+                  onSale={props.seats?.onSale ?? []}
                   pendingDowngrade={pendingDowngradeOf(member()) !== undefined}
                   planPending={props.seats?.pending ?? false}
                   onPlanChange={(plan) =>
@@ -479,6 +483,7 @@ export function TeamMembers(props: { team: TeamSummary }) {
   const subscriptionStatus = useSubscriptionStatusQuery({
     enabled: () => showSeatPlans() && isAdminOrOwner(),
   });
+  const onSale = usePlansOnSale();
   const annualTeam = () =>
     queryReadyGate(subscriptionStatus)
       ? subscriptionStatus.data.interval === 'year'
@@ -491,6 +496,7 @@ export function TeamMembers(props: { team: TeamSummary }) {
     if (!showSeatPlans()) return;
     return {
       annual: annualTeam(),
+      onSale: onSale(),
       scheduled: teamQuery.data?.scheduled_seat_plans,
       // The confirmation before a raise names the renewal and whether it
       // ends a trial, so plans wait for the subscription status.

@@ -1,5 +1,5 @@
 use super::{
-    ReturnUrlError, SettleRequest, SubscriptionPeriodQuery, UpdateAutoReloadRequest,
+    PlansOnSale, ReturnUrlError, SettleRequest, SubscriptionPeriodQuery, UpdateAutoReloadRequest,
     get_plans_handler, scope_from_query, validate_return_url,
 };
 use crate::domain::{
@@ -8,6 +8,7 @@ use crate::domain::{
 };
 use axum::extract::{Query, State};
 use quewd_uuid::Uuid;
+use teams::domain::model::SeatPlan;
 
 #[test]
 fn return_urls_must_be_https_on_the_calling_origin() {
@@ -58,7 +59,9 @@ fn return_urls_must_be_https_on_the_calling_origin() {
 #[tokio::test]
 async fn plan_catalog_lists_every_tier_and_marks_the_purchasable_ones() {
     let pricing = AiPricing::testing();
-    let catalog = get_plans_handler(State(pricing)).await.0;
+    let catalog = get_plans_handler(State(pricing), State(PlansOnSale::new(|_| true)))
+        .await
+        .0;
     let summary = catalog
         .plans
         .iter()
@@ -123,8 +126,28 @@ async fn plan_catalog_lists_every_tier_and_marks_the_purchasable_ones() {
 }
 
 #[tokio::test]
+async fn a_plan_the_deployment_cannot_charge_for_is_not_purchasable() {
+    let on_sale = PlansOnSale::new(|plan| plan == SeatPlan::Premium);
+    let catalog = get_plans_handler(State(AiPricing::testing()), State(on_sale))
+        .await
+        .0;
+    let purchasable = catalog
+        .plans
+        .iter()
+        .filter(|plan| plan.purchasable)
+        .map(|plan| plan.tier)
+        .collect::<Vec<_>>();
+    assert_eq!(purchasable, vec![PlanTier::Premium]);
+}
+
+#[tokio::test]
 async fn plan_catalog_lists_annual_prices_only_for_plans_sold_annually() {
-    let catalog = get_plans_handler(State(AiPricing::testing())).await.0;
+    let catalog = get_plans_handler(
+        State(AiPricing::testing()),
+        State(PlansOnSale::new(|_| true)),
+    )
+    .await
+    .0;
     let prices = catalog
         .plans
         .iter()

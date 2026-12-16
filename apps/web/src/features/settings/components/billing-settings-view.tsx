@@ -81,7 +81,7 @@ export function BillingSettingsView(props: {
   // A paid plan change keeps the subscription's interval, so until it is
   // known no card is priced or offered.
   const offeredPlans = () =>
-    (['premium', 'business', 'max'] as const).filter((plan) => {
+    props.state.plansOnSale.filter((plan) => {
       if (!props.state.hasPaid) return true;
       const interval = props.state.interval;
       if (interval === undefined || plan === props.state.tier) return false;

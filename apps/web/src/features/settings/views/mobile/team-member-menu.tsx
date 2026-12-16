@@ -161,7 +161,7 @@ export function TeamMemberMenu(props: TeamMemberMenuProps) {
               </Show>
             }
           >
-            <For each={seatPlanOptions(props.annual)}>
+            <For each={seatPlanOptions(props)}>
               {(option) => (
                 <Choice
                   label={option.label}

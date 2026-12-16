@@ -2,9 +2,9 @@ use crate::api::context::ApiContext;
 use anyhow::Context;
 use axum::Router;
 use axum::http::HeaderName;
+use native_app_service::inbound::RouterState;
 use quewd_auth::constant::MACRO_REFRESH_TOKEN_HEADER;
 use quewd_tower_layers::MacroRequestIdAndTracingLayer;
-use native_app_service::inbound::RouterState;
 use std::net::SocketAddr;
 use std::time::Duration;
 use tower_http::compression::CompressionLayer;
@@ -270,6 +270,12 @@ fn api_router(state: ApiContext) -> Router<ApiContext> {
                 service: state.ai_billing_service.clone(),
                 payments: state.ai_payment_gateway.clone(),
                 pricing: state.ai_billing_service.pricing(),
+                plans_on_sale: ai_billing::inbound::PlansOnSale::new(|plan| {
+                    state
+                        .paypal
+                        .as_ref()
+                        .is_none_or(|paypal| paypal.billing.plans().sells(plan))
+                }),
                 authorization_state: state.authorization_state.clone(),
             },
         ))

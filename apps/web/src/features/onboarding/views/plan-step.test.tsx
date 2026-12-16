@@ -108,10 +108,8 @@ describe('live trial checkout', () => {
     });
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(
-      screen
-        .getByRole('button', { name: 'Continue with Max' })
-        .hasAttribute('disabled')
-    ).toBe(true);
+      screen.queryByRole('button', { name: 'Continue with Max' })
+    ).toBeNull();
     fireEvent.click(
       screen.getByRole('button', { name: 'Continue with Premium' })
     );
@@ -125,11 +123,22 @@ describe('live trial checkout', () => {
     const catalog = defaultFakeWorld().planCatalog;
     catalog.plans[3].purchasable = false;
     setupComparison({ planCatalog: catalog });
+    expect(screen.queryByRole('columnheader', { name: /^Max/ })).toBeNull();
     expect(
-      screen
-        .getByRole('button', { name: 'Continue with Max' })
-        .hasAttribute('disabled')
-    ).toBe(true);
+      screen.queryByRole('button', { name: 'Continue with Max' })
+    ).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Continue with Business' })
+    ).toBeTruthy();
+  });
+
+  it('names only Free and Premium while Business and Max are not sold', () => {
+    const catalog = defaultFakeWorld().planCatalog;
+    catalog.plans[2].purchasable = false;
+    catalog.plans[3].purchasable = false;
+    setupComparison({ planCatalog: catalog });
+    expect(screen.getByText('Free and Premium')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Business|Max/);
   });
 
   it('starts hosted checkout without collecting payment details locally', () => {

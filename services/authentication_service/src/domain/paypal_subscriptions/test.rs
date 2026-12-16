@@ -308,3 +308,15 @@ fn staff_see_a_name_for_every_configured_plan() {
         ]
     );
 }
+
+#[test]
+fn a_plan_is_sold_once_every_interval_it_is_priced_at_is_configured() {
+    // Business has a monthly plan and a blank annual one; Max has neither.
+    let mut plans = plans();
+    assert!(plans.sells(SeatPlan::Premium));
+    assert!(!plans.sells(SeatPlan::Business));
+    assert!(!plans.sells(SeatPlan::Max));
+
+    plans.business_yearly = Some("P-BUSINESS-YEAR".into());
+    assert!(plans.sells(SeatPlan::Business));
+}

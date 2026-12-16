@@ -2,7 +2,9 @@ import { BillingCycleDialog } from '@app/features/paywall/components/billing-cyc
 import {
   formatPlanPrice,
   type PaidPlanTier,
+  PLAN_BY_TIER,
   PLANS,
+  plansOnSale,
 } from '@app/features/paywall/plans';
 import type {
   AiPlanCatalog,
@@ -19,6 +21,8 @@ import { PLAN_COMPARISON } from '../core/plan-comparison';
  */
 export const PRO_PRICE_LABEL = '$40/user/month';
 
+const listFormat = new Intl.ListFormat('en', { type: 'conjunction' });
+
 export function PlanComparison(props: {
   catalog: Loadable<AiPlanCatalog>;
   disabled: boolean;
@@ -33,6 +37,16 @@ export function PlanComparison(props: {
     const state = props.catalog;
     return state.t === 'ready' ? state.value.plans : [];
   };
+  const onSale = () =>
+    plansOnSale(props.catalog.t === 'ready' ? entries() : undefined);
+  const plans = () =>
+    PLANS.filter(
+      (plan) => plan.tier === 'free' || onSale().includes(plan.tier)
+    );
+  const planNames = () =>
+    listFormat.format(plans().map((plan) => PLAN_BY_TIER[plan.tier].name));
+  const sellsBusiness = () =>
+    onSale().some((plan) => plan === 'business' || plan === 'max');
   const [cyclePlan, setCyclePlan] = createSignal<PaidPlanTier | null>(null);
   const selectedEntry = () => {
     const plan = cyclePlan();
@@ -45,9 +59,7 @@ export function PlanComparison(props: {
   return (
     <section class="mx-auto w-full max-w-5xl px-6 pb-20 pt-20 font-[Inter_Variable] text-sm leading-7 text-ink-muted sm:pb-28 sm:pt-24 sm:text-[15px]">
       <div class="mb-10 h-px w-12 bg-edge" aria-hidden="true" />
-      <p class="mb-4 text-xs text-ink-extra-muted">
-        Free, Premium, Business & Max
-      </p>
+      <p class="mb-4 text-xs text-ink-extra-muted">{planNames()}</p>
       <h2
         tabindex="-1"
         class="mb-7 text-2xl font-medium leading-8 tracking-tight text-ink outline-none sm:text-[28px] sm:leading-9"
@@ -55,10 +67,14 @@ export function PlanComparison(props: {
         Choose what works for you.
       </h2>
       <p class="max-w-[45rem]">
-        Start with Free, with no credit card needed. Pro unlocks every AI model,
-        removes the email watermark, and gives you more storage and team
-        features. Business and Max add more AI, SSO, a signed DPA, and
-        white-glove onboarding for larger teams.
+        Start with Free, with no credit card needed. Premium unlocks every AI
+        model, removes the email watermark, and gives you more storage and team
+        features.
+        <Show when={sellsBusiness()}>
+          {' '}
+          Business and Max add more AI, SSO, a signed DPA, and white-glove
+          onboarding for larger teams.
+        </Show>
       </p>
       <Show when={props.catalog.t === 'error'}>
         <p role="alert" class="mt-5">
@@ -72,9 +88,7 @@ export function PlanComparison(props: {
       {/* Phones scroll the whole table sideways instead of squeezing four plans into the screen. */}
       <div class="-mx-6 mt-10 overflow-x-auto overscroll-x-contain sm:mx-0 sm:overflow-visible">
         <table class="w-full min-w-[45.5rem] table-fixed border-collapse text-left text-xs leading-5 sm:min-w-0 sm:text-sm sm:leading-6">
-          <caption class="sr-only">
-            Compare Free, Pro, Business, and Max plans
-          </caption>
+          <caption class="sr-only">Compare {planNames()} plans</caption>
           <thead>
             <tr class="border-b border-edge">
               <th
@@ -83,7 +97,7 @@ export function PlanComparison(props: {
               >
                 What’s included
               </th>
-              <For each={PLANS}>
+              <For each={plans()}>
                 {(plan) => {
                   const entry = () =>
                     entries().find((item) => item.tier === plan.tier);
@@ -144,7 +158,7 @@ export function PlanComparison(props: {
                   >
                     {row.feature}
                   </th>
-                  <For each={PLANS}>
+                  <For each={plans()}>
                     {(plan) => (
                       <td class="py-4 pr-2 align-top last:pr-6 sm:py-5 sm:pr-4 sm:last:pr-0">
                         {row.values[plan.tier]}
@@ -158,17 +172,14 @@ export function PlanComparison(props: {
           <tfoot>
             <tr>
               <td />
-              <For each={PLANS}>
+              <For each={plans()}>
                 {(plan) => (
                   <td class="pt-6 pr-2 align-top last:pr-6 sm:pr-4 sm:last:pr-0">
                     <button
                       type="button"
                       disabled={
                         props.disabled ||
-                        (plan.tier !== 'free' && props.existingSubscription) ||
-                        ((plan.tier === 'business' || plan.tier === 'max') &&
-                          !entries().find((item) => item.tier === plan.tier)
-                            ?.purchasable)
+                        (plan.tier !== 'free' && props.existingSubscription)
                       }
                       onClick={() => {
                         if (plan.tier === 'free') return props.onContinueFree();

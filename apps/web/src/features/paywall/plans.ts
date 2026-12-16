@@ -74,9 +74,26 @@ const UPGRADE_PLANS: Record<PlanTier, readonly PaidPlanTier[]> = {
   max: [],
 };
 
-/** The paywall offers only tiers above the current plan. */
-export function getUpgradePlans(tier: PlanTier): readonly PaidPlanTier[] {
-  return UPGRADE_PLANS[tier];
+/**
+ * The paid plans that can be bought. The catalog leaves out the ones the
+ * server can't take payment for yet; until it loads only Premium is offered.
+ */
+export function plansOnSale(
+  catalog: readonly { tier: PlanTier; purchasable: boolean }[] | undefined
+): readonly PaidPlanTier[] {
+  return (['premium', 'business', 'max'] as const).filter((tier) =>
+    catalog
+      ? catalog.some((plan) => plan.tier === tier && plan.purchasable)
+      : tier === 'premium'
+  );
+}
+
+/** The paywall offers only tiers on sale above the current plan. */
+export function getUpgradePlans(
+  tier: PlanTier,
+  onSale: readonly PaidPlanTier[]
+): readonly PaidPlanTier[] {
+  return UPGRADE_PLANS[tier].filter((plan) => onSale.includes(plan));
 }
 
 const FREE_PLAN = {

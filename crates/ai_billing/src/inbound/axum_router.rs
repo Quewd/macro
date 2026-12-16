@@ -247,6 +247,23 @@ fn scope_from_query(team_id: Option<Uuid>) -> SubscriptionScope {
     }
 }
 
+/// The plans this deployment can take payment for.
+#[derive(Debug, Clone)]
+pub struct PlansOnSale(Vec<SeatPlan>);
+
+impl PlansOnSale {
+    /// The purchasable plans for which `is_sold` holds.
+    pub fn new(is_sold: impl Fn(SeatPlan) -> bool) -> Self {
+        let mut plans = SeatPlan::PURCHASABLE.to_vec();
+        plans.retain(|plan| is_sold(*plan));
+        Self(plans)
+    }
+
+    fn contains(&self, tier: PlanTier) -> bool {
+        self.0.iter().any(|plan| PlanTier::from(*plan) == tier)
+    }
+}
+
 /// Router state: the billing service, the payment gateway the internal
 /// subscription-period read uses, the configured pricing the catalog
 /// publishes, and the authorization state the extractors need.
@@ -257,6 +274,8 @@ pub struct AiBillingRouterState<B, P, Auth> {
     pub payments: Arc<P>,
     /// The pricing the host composed the billing service with.
     pub pricing: AiPricing,
+    /// The plans the catalog marks as purchasable.
+    pub plans_on_sale: PlansOnSale,
     /// Authorization state for the request extractors.
     pub authorization_state: MacroAuthorizationState<Auth>,
 }
@@ -267,6 +286,7 @@ impl<B, P, Auth> Clone for AiBillingRouterState<B, P, Auth> {
             service: self.service.clone(),
             payments: self.payments.clone(),
             pricing: self.pricing,
+            plans_on_sale: self.plans_on_sale.clone(),
             authorization_state: self.authorization_state.clone(),
         }
     }
@@ -275,6 +295,12 @@ impl<B, P, Auth> Clone for AiBillingRouterState<B, P, Auth> {
 impl<B, P, Auth> FromRef<AiBillingRouterState<B, P, Auth>> for AiPricing {
     fn from_ref(state: &AiBillingRouterState<B, P, Auth>) -> Self {
         state.pricing
+    }
+}
+
+impl<B, P, Auth> FromRef<AiBillingRouterState<B, P, Auth>> for PlansOnSale {
+    fn from_ref(state: &AiBillingRouterState<B, P, Auth>) -> Self {
+        state.plans_on_sale.clone()
     }
 }
 
@@ -395,7 +421,10 @@ pub async fn get_summary_handler<B: BillingService, Auth: MacroAuthorizationServ
     ),
     tag = "ai_billing"
 )]
-pub async fn get_plans_handler(State(pricing): State<AiPricing>) -> Json<PlanCatalogResponse> {
+pub async fn get_plans_handler(
+    State(pricing): State<AiPricing>,
+    State(plans_on_sale): State<PlansOnSale>,
+) -> Json<PlanCatalogResponse> {
     Json(PlanCatalogResponse {
         plans: [
             PlanTier::Free,
@@ -409,9 +438,7 @@ pub async fn get_plans_handler(State(pricing): State<AiPricing>) -> Json<PlanCat
             monthly_price_cents: tier.monthly_price_cents(),
             annual_price_per_month_cents: tier.annual_price_per_month_cents(),
             included_ai_cents_per_seat: tier.included_ai_cents_per_seat(pricing),
-            purchasable: SeatPlan::PURCHASABLE
-                .into_iter()
-                .any(|plan| PlanTier::from(plan) == tier),
+            purchasable: plans_on_sale.contains(tier),
             auto_reload_default_monthly_limit_cents: tier.default_auto_reload_monthly_limit_cents(),
         })
         .collect(),

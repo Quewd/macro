@@ -9,7 +9,10 @@ import {
 } from './billing-state';
 import { formatBillingAmount } from './format-billing-amount';
 
+const ALL_PAID = ['premium', 'business', 'max'] as const;
+
 const baseline: BillingInput = {
+  plansOnSale: ALL_PAID,
   hasPaid: false,
   canManageSubscription: true,
   aiUsageEnabled: false,

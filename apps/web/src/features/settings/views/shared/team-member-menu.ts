@@ -23,6 +23,8 @@ export type TeamMemberMenuProps = {
   plan?: PaidPlan;
   /** The team bills annually, where Pro isn't sold. */
   annual: boolean;
+  /** The plans that can be bought. */
+  onSale: readonly PaidPlan[];
   /** A seat that moves to a cheaper plan at renewal; Keep cancels that. */
   pendingDowngrade: boolean;
   planPending: boolean;
@@ -56,12 +58,17 @@ type SeatPlanOption = {
   description: string;
 };
 
-/** Every paid plan a seat can be moved to, cheapest first, described by its
- * AI usage: a seat's price depends on whether the team bills monthly or
- * annually. */
-export function seatPlanOptions(annual: boolean): SeatPlanOption[] {
+/** The seat's own plan and every paid plan on sale it can be moved to,
+ * cheapest first, described by its AI usage: a seat's price depends on whether
+ * the team bills monthly or annually. */
+export function seatPlanOptions({
+  annual,
+  onSale,
+  plan: current,
+}: Pick<TeamMemberMenuProps, 'annual' | 'onSale' | 'plan'>): SeatPlanOption[] {
   return PLANS.flatMap((plan) => {
     if (plan.tier === 'free') return [];
+    if (plan.tier !== current && !onSale.includes(plan.tier)) return [];
     if (!soldAt(plan.tier, annual ? 'year' : 'month')) return [];
     return [
       {

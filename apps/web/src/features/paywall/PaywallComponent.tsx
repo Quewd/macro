@@ -12,6 +12,7 @@ import { queryReadyGate } from '@queries/gate';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import { getBillingState } from '../settings/core/billing-state';
 import { PaywallView } from './components/paywall-view';
+import { usePlansOnSale } from './use-plans-on-sale';
 
 export interface PaywallProps {
   cb: () => Promise<void> | void;
@@ -25,6 +26,7 @@ const PaywallComponent = (props: PaywallProps) => {
   const userId = useUserId();
   const team = useCurrentTeamQuery();
   const summary = useAiBillingSummaryQuery();
+  const onSale = usePlansOnSale();
   const trialEligibility = useTrialEligibilityQuery({
     enabled: () => !hasPaid(),
   });
@@ -48,6 +50,7 @@ const PaywallComponent = (props: PaywallProps) => {
           ? 'owner'
           : 'member'
         : undefined,
+      plansOnSale: onSale(),
       summary: currentSummary
         ? {
             tier: currentSummary.tier,

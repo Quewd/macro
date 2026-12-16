@@ -1,5 +1,6 @@
 import { PaywallKey, usePaywallState } from '@core/constant/PaywallState';
 import { ThrownResultError, throwOnErr } from '@core/util/result';
+import { authKeys } from '@queries/auth/keys';
 import { scheduledActionClient } from '@service-scheduled-action/client';
 import type { ActionConfiguration } from '@service-scheduled-action/generated/schemas';
 import { ROUTINE_LIMIT_ERROR } from '@service-scheduled-action/routine-limit';
@@ -12,6 +13,12 @@ const fetch = vi.fn<typeof window.fetch>();
 let client: QueryClient;
 let unsubscribe: () => void;
 
+function sell(...tiers: string[]) {
+  client.setQueryData(authKeys.aiBillingPlans.queryKey, {
+    plans: tiers.map((tier) => ({ tier, purchasable: true })),
+  });
+}
+
 beforeEach(() => {
   paywall.hidePaywall();
   fetch.mockReset();
@@ -19,6 +26,7 @@ beforeEach(() => {
   client = new QueryClient({
     defaultOptions: { mutations: { retry: false, gcTime: 0 } },
   });
+  sell('premium', 'business', 'max');
   unsubscribe = observeRoutineLimitMutations(client);
 });
 
@@ -112,6 +120,19 @@ test.each(['free', 'premium', 'business'])(
     expect(paywall.paywallKey()).toBe(PaywallKey.ROUTINE_LIMIT);
   }
 );
+
+test('offers no upgrade when no higher plan is sold', async () => {
+  sell('premium');
+  fetch.mockResolvedValueOnce(refusal('premium'));
+  const mutation = client.getMutationCache().build(client, {
+    mutationFn: () =>
+      throwOnErr(() => scheduledActionClient.createSchedule(ROUTINE)),
+  });
+  await expect(mutation.execute(undefined)).rejects.toBeInstanceOf(
+    ThrownResultError
+  );
+  expect(paywall.paywallOpen()).toBe(false);
+});
 
 test('leaves the top plan to the write’s own error message', async () => {
   fetch.mockResolvedValueOnce(refusal('max'));

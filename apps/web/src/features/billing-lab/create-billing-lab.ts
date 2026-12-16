@@ -165,6 +165,7 @@ export function createBillingLab(initial: ScenarioId) {
     hasPaid: () => state().tier !== 'free',
     trialing: () => state().trialEnd !== undefined,
     trialEligible: () => state().tier === 'free',
+    plansOnSale: () => ['premium', 'business', 'max'],
     aiUsageBilling: () => state().status !== 'before-launch',
     teamRole: () =>
       state().role === 'solo'
@@ -339,6 +340,7 @@ export function createBillingLab(initial: ScenarioId) {
       if (state().tier === 'free') return undefined;
       return {
         annual: state().interval === 'year',
+        onSale: ['premium', 'business', 'max'],
         scheduled: fixtureScheduledSeatPlans(state()),
         pending: pending(),
         renewalDate: state().periodEnd,

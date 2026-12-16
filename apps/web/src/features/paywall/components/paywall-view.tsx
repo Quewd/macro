@@ -17,11 +17,14 @@ export function PaywallView(props: {
   onManagePlan: () => void | Promise<void>;
   onRetry: () => void;
 }) {
+  const upgrades = () =>
+    getUpgradePlans(props.state.tier, props.state.plansOnSale);
   return (
     <section class="flex w-full flex-col gap-6 p-6 sm:p-8">
       <header class="flex flex-col gap-2">
         <h2 class="text-2xl font-semibold text-ink">
-          {props.state.tier === 'max'
+          {props.state.tier === 'max' ||
+          (props.availability === 'ready' && upgrades().length === 0)
             ? 'Manage your plan'
             : props.state.tier === 'free'
               ? 'Upgrade your plan'
@@ -72,16 +75,20 @@ export function PaywallView(props: {
             You're already on Max, our highest plan.
           </p>
         </Match>
+        <Match when={upgrades().length === 0}>
+          <p class="text-sm text-ink-muted">
+            There's no higher plan to move to right now.
+          </p>
+        </Match>
         <Match when={props.availability === 'ready'}>
           <div class="@container/plan-options">
             <div
               class="grid grid-cols-1 gap-6"
               classList={{
-                '@2xl/plan-options:grid-cols-2':
-                  getUpgradePlans(props.state.tier).length > 1,
+                '@2xl/plan-options:grid-cols-2': upgrades().length > 1,
               }}
             >
-              <For each={getUpgradePlans(props.state.tier)}>
+              <For each={upgrades()}>
                 {(plan) => (
                   <BillingPlanCard
                     plan={plan}
