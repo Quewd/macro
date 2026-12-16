@@ -61,6 +61,7 @@ impl agent_egress::domain::service::EgressService for NoAppEgress {
 /// unmarked call keeps serde's message.
 #[tokio::test]
 async fn a_marked_calls_misfit_arguments_come_back_without_their_value() {
+    genai_telemetry::capture_content_for_tests();
     let repo = InMemoryAgentSessionRepo::new();
     let session = test_agent_session(AgentSessionId::new());
     repo.insert_session(session.clone());
@@ -136,6 +137,7 @@ impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for Events {
 /// DEBUG wire log of each request carries the arguments either way.
 #[tokio::test(flavor = "current_thread")]
 async fn a_withheld_turns_misfit_call_leaves_its_value_in_no_event() {
+    genai_telemetry::capture_content_for_tests();
     use tracing_subscriber::layer::SubscriberExt as _;
     let events = Events::default();
     let _guard = tracing::subscriber::set_default(

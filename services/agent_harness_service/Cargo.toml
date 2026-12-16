@@ -252,6 +252,7 @@ async-trait = { workspace = true }
 bot_id = { path = "../../crates/bot_id", features = ["test-utils"] }
 # The hosts the SDK can reach, which the code-mode scope test checks.
 code_mode_assets = { path = "../../crates/code_mode_assets" }
+genai_telemetry = { path = "../../crates/genai_telemetry", features = ["testing"] }
 harness_id = { path = "../../crates/harness_id", features = ["test-utils"] }
 harnesses = { path = "../../crates/harnesses", default-features = false, features = ["test-utils"] }
 quewd_auth = { path = "../../crates/quewd_auth", features = ["testing"] }

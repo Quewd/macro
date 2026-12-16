@@ -25,6 +25,7 @@ vi.mock('@core/auth/session-refresh', () => ({
   unsetTokenPromise: vi.fn(),
   ensureFreshSession: vi.fn(),
   confirmSessionExpired: vi.fn(),
+  isSigningOut: () => false,
 }));
 vi.mock('@service-auth/fetch', () => ({ fetchWithAuth: vi.fn() }));
 vi.mock('@macro-inc/observability', () => {

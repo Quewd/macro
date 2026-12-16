@@ -20,6 +20,7 @@ enum MisfitCadence {
 /// arguments say what the input wanted, never what they held.
 #[tokio::test]
 async fn misfit_arguments_of_a_withheld_call_are_not_quoted() {
+    genai_telemetry::capture_content_for_tests();
     let secret = "the private supplier list";
     let cases = [
         (

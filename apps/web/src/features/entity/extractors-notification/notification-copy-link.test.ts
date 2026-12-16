@@ -25,6 +25,7 @@ vi.mock('@core/component/Toast/Toast', () => ({
 }));
 vi.mock('@core/util/webOrigin', () => ({
   getWebOrigin: () => 'https://macro.com',
+  QUEWD_WEB_ORIGIN: 'https://quewd.com',
 }));
 vi.mock('@notifications', () => ({
   getChannelNotificationParams: () => ({}),
