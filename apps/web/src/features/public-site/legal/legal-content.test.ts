@@ -65,6 +65,20 @@ describe('legal pages', () => {
       expect(section).toContain(promise);
   });
 
+  it('says the same about disconnecting in every section', () => {
+    const body = legalPage('privacy')?.body ?? '';
+    // Disconnecting does not withdraw the permission at Google.
+    expect(body).not.toContain('to revoke further access');
+    for (const statement of [
+      'withdraw the permission in the provider’s own controls',
+      'attachments you moved to a folder',
+      'suggestions from routines',
+      'older activity summaries',
+      'an agent working for you',
+    ])
+      expect(body).toContain(statement);
+  });
+
   it('never ships an unfilled blank such as [RELEASE DATE]', () => {
     // A Markdown link is the only use of brackets in these pages.
     for (const slug of LEGAL_SLUGS)
