@@ -147,6 +147,7 @@ export function TeamStep(props: {
                   seed={ready()}
                   ownEmail={ownEmail()}
                   onInvited={setInvited}
+                  onSkip={props.onSkip}
                 />
               </Show>
             )}
@@ -263,6 +264,7 @@ function TeamForm(props: {
   seed: TeamFormSeed;
   ownEmail: string | undefined;
   onInvited: (count: number) => void;
+  onSkip: () => void;
 }) {
   const context = useOnboardingContext();
   const form = createTeamForm(context, props.seed, {
@@ -320,6 +322,10 @@ function TeamForm(props: {
         }
         disabled={!form.canCreate() || props.finishing}
         onClick={() => fireAndForget(form.create(), 'onboarding')}
+      />
+      <SkipButton
+        disabled={form.pending() || props.finishing}
+        onClick={props.onSkip}
       />
     </div>
   );

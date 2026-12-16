@@ -261,12 +261,33 @@ describe('onboarding flow', () => {
     await heading('Bring in your tools.');
   });
 
-  it('requires a team for a work domain and lets the creator close it to the domain', async () => {
+  it('never creates a team without a name, and lets the step be skipped', async () => {
+    const { fake } = setup({ resume: 'team' });
+    await heading('Built for teams.');
+    fireEvent.input(await screen.findByDisplayValue('Acme'), {
+      target: { value: '  ' },
+    });
+
+    const create = screen.getByRole('button', { name: /^Create team/ });
+    expect((create as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(create);
+    click('Skip for now');
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('heading', { name: 'Built for teams.' })
+      ).toBeNull()
+    );
+    expect(fake.calls().filter((call) => call.startsWith('createTeam'))).toEqual(
+      []
+    );
+  });
+
+  it('suggests a team for a work domain and lets the creator close it to the domain', async () => {
     const { fake } = setup({ resume: 'team' });
     await heading('Built for teams.');
     await screen.findByDisplayValue('Acme');
 
-    expect(screen.queryByRole('button', { name: 'Skip for now' })).toBeNull();
     const domainJoin = screen.getByRole('switch', {
       name: /^Allow @acme.com emails to join/,
     });
