@@ -515,7 +515,6 @@ impl QueueEnv {
 struct MailEnv {
     smtp_host: &'static str,
     smtp_port: &'static str,
-    sender_base_address: &'static str,
 }
 
 impl MailEnv {
@@ -523,17 +522,13 @@ impl MailEnv {
         MailEnv {
             smtp_host: "mailpit",
             smtp_port: "1025",
-            sender_base_address: "macro.local",
         }
     }
 
     fn write(&self, env: &mut BTreeMap<String, String>) {
         env.insert("SMTP_HOST".into(), self.smtp_host.into());
         env.insert("SMTP_PORT".into(), self.smtp_port.into());
-        env.insert(
-            "SENDER_BASE_ADDRESS".into(),
-            self.sender_base_address.into(),
-        );
+        env.insert("MAIL_FROM_ADDRESS".into(), identity::MAIL_FROM.into());
     }
 }
 

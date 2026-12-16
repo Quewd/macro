@@ -29,8 +29,8 @@ use documents::domain::{models::DocumentError, ports::DocumentService};
 use entity_access::domain::models::{EditAccessLevel, ViewAccessLevel};
 use github_pull_requests::domain::ports::GithubPullRequestService;
 use hmac::{Hmac, Mac};
-use quewd_env_var::maybe_env_vars;
 use notification::domain::service::NotificationIngress;
+use quewd_service_urls::AppServiceUrl;
 use sha2::Sha256;
 use std::{
     collections::{HashMap, HashSet},
@@ -41,10 +41,6 @@ use subtle::ConstantTimeEq;
 use super::pull_request_records::{PullRequestForeignEntityUpsert, store_pull_request_records};
 
 type HmacSha256 = Hmac<Sha256>;
-
-maybe_env_vars! {
-    struct FrontendPort;
-}
 
 /// Github sync config
 #[derive(Debug)]
@@ -1306,16 +1302,8 @@ fn dedupe_task_ids(task_ids: Vec<MacroTaskId>) -> Vec<MacroTaskId> {
 
 /// Creates a Quewd task comment given the document name and id
 fn create_macro_task_comment_link(name: &str, id: &str) -> String {
-    let url = match quewd_env::Environment::new_or_prod() {
-        quewd_env::Environment::Production => "https://macro.com/app/task",
-        quewd_env::Environment::Develop => "https://dev.macro.com/app/task",
-        quewd_env::Environment::Local => {
-            let port = FrontendPort::new()
-                .map(|port| port.to_string())
-                .unwrap_or_else(|| "3000".to_string());
-            return format!("[{name}](http://localhost:{port}/app/task/{id})");
-        }
-    };
+    let app = AppServiceUrl::unwrap_new();
+    let app = app.as_str().trim_end_matches('/');
 
-    format!("[{name}]({url}/{id})")
+    format!("[{name}]({app}/app/task/{id})")
 }

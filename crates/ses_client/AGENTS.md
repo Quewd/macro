@@ -11,5 +11,6 @@ email kind.
   `testing::TestRelay`.
 - SMTP is plaintext without a login (`builder_dangerous`): point it only at
   this machine or a private network, never across the internet.
-- `MAIL_FROM_ADDRESS` replaces every caller's From address, for a relay that
-  accepts one verified sender.
+- All mail leaves from `MAIL_FROM_ADDRESS`; callers don't choose a sender and
+  nothing is sent without it. The services that show mail to programs read it
+  too (`models_email::sign_in_email`), to hide sign-in codes.

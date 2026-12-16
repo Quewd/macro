@@ -90,6 +90,7 @@ fn emits_required_keys() {
         "CONNECTION_GATEWAY_TABLE",
         "NOTIFICATION_INGRESS_QUEUE",
         "SMTP_HOST",
+        "MAIL_FROM_ADDRESS",
         "INTERNAL_API_SECRET_KEY",
         "FUSIONAUTH_API_KEY_SECRET_KEY",
         "FUSIONAUTH_PUBLIC_URL",

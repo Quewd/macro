@@ -3,7 +3,6 @@
 
 mod api;
 mod config;
-mod env;
 mod model;
 mod notification;
 mod ping;

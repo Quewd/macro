@@ -6,11 +6,17 @@ use serde_json::Value;
 #[cfg(test)]
 mod test;
 
+quewd_env_var::maybe_env_vars! {
+    /// The one address this deployment's own mail leaves from.
+    struct MailFromAddress;
+}
+
 /// The addresses Quewd sends sign-in mail from in each environment:
 /// FusionAuth's `default-from-email` (passwordless codes and email
-/// verification) and the local kickstart's `MAIL_FROM`. The auth service
-/// sends its account-merge codes and verification links from the same
-/// addresses, and nothing but auth mail comes from them.
+/// verification) and the local kickstart's `MAIL_FROM`. `MAIL_FROM_ADDRESS`
+/// counts as well: the auth service's account-merge codes and verification
+/// links leave from it. It also sends invitations and digests: hiding those
+/// from programs is the price of a single sender.
 const SIGN_IN_SENDERS: [&str; 4] = [
     "auth@macro.com",
     "authdev@macro.com",
@@ -26,13 +32,19 @@ pub const HIDDEN_SIGN_IN_EMAIL: &str =
 /// address or a `Name <address>` mailbox.
 #[must_use]
 pub fn is_macro_sign_in_sender(sender: &str) -> bool {
+    let configured = MailFromAddress::new();
+    is_sign_in_sender(sender, configured.as_ref().and_then(|from| from.value()))
+}
+
+fn is_sign_in_sender(sender: &str, configured: Option<&str>) -> bool {
     let address = sender
         .rsplit_once('<')
         .and_then(|(_, rest)| rest.split_once('>'))
         .map_or(sender, |(address, _)| address)
         .trim();
     SIGN_IN_SENDERS
-        .iter()
+        .into_iter()
+        .chain(configured)
         .any(|known| known.eq_ignore_ascii_case(address))
 }
 

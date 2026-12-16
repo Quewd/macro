@@ -19,8 +19,6 @@ env_vars! {
     #[derive(Debug, Clone)]
     pub(crate) struct SnsFcmPlatformArn;
     #[derive(Debug, Clone)]
-    pub(crate) struct SenderBaseAddress;
-    #[derive(Debug, Clone)]
     pub(crate) struct LastOnlineRedisUri;
     /// Comma-separated Kafka bootstrap servers for WebSocket notification delivery.
     #[derive(Debug, Clone)]

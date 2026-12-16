@@ -36,7 +36,6 @@ use std::sync::Arc;
 mod api;
 mod config;
 mod email_transport;
-mod env;
 mod model;
 mod notification;
 mod ping;
@@ -238,7 +237,7 @@ pub async fn main() -> anyhow::Result<()> {
     let email_adapter = SignedUnsubscribeLinks::new(
         EmailAdapter::new(
             email_transport::EmailTransport::new(ses_client::SmtpRelay::from_env(), ses_client),
-            crate::env::SENDER_ADDRESS.clone(),
+            ses_client::configured_sender().context("MAIL_FROM_ADDRESS is not set")?,
             config.ses_configuration_set.value().map(str::to_owned),
         ),
         quewd_service_urls::NotificationServiceUrl::new_for_environment(config.environment)?

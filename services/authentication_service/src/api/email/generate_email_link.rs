@@ -185,12 +185,7 @@ pub async fn handler(
         .replace("{{URL}}", &BASE_URL)
         .replace("{{VERIFICATION_ID}}", &link_id.to_string());
     ctx.ses_client
-        .send_email(
-            "auth@macro.com",
-            &req.email,
-            "Verify your email address",
-            &content,
-        )
+        .send_email(&req.email, "Verify your email address", &content)
         .await
         .map_err(|e| {
             tracing::error!(error=?e, "failed to send email");

@@ -1,21 +1,14 @@
-use quewd_service_urls::{AppServiceUrl, quewd_env::Environment};
+use quewd_service_urls::AppServiceUrl;
 
 pub(crate) static INVITE_USER_SUBJECT: &str = "Invitation to Quewd";
 
-/// The app origin the invite links to: [`AppServiceUrl`] (override with
-/// `OVERRIDE_APP_SERVICE_URL`) for `prod` and `dev`; other environments keep
-/// their `<environment>.macro.com` host until the domain move.
-pub(crate) fn app_origin(environment: &str) -> String {
-    let env = match environment {
-        "prod" => Environment::Production,
-        "dev" => Environment::Develop,
-        other => return format!("https://{other}.macro.com"),
-    };
-    AppServiceUrl::new_for_environment(env)
-        .unwrap_or_else(|_| AppServiceUrl::default_for_environment(env))
+/// The app origin the invite links to: [`AppServiceUrl`], which a deployment
+/// sets with `OVERRIDE_APP_SERVICE_URL`.
+pub(crate) fn app_origin() -> anyhow::Result<String> {
+    Ok(AppServiceUrl::new()?
         .as_str()
         .trim_end_matches('/')
-        .to_string()
+        .to_owned())
 }
 
 /// Builds the user invite message, linking to `app_origin`.

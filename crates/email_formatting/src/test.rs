@@ -17,6 +17,25 @@ fn unsubscribe_url_keeps_gateway_prefix() {
 }
 
 #[test]
+fn a_digest_names_no_other_host() {
+    let unsubscribe_url = SignedUrl::new(
+        "https://app.example.test/notification".parse().unwrap(),
+        Hmac::<Sha256>::new_from_slice(b"test-secret").unwrap(),
+    );
+    let html = DigestTemplate {
+        notifs: Vec::new(),
+        num_truncated: 0,
+        total_count: 0,
+        unsubscribe_url,
+    }
+    .render()
+    .unwrap();
+    for other in ["macro.com", "localhost", "Macro"] {
+        assert!(!html.contains(other), "{other}");
+    }
+}
+
+#[test]
 fn digest_logo_keeps_the_png_aspect_ratio() {
     let unsubscribe_url = SignedUrl::new(
         NotificationServiceUrl::default_for_environment(Environment::Production)
@@ -34,7 +53,7 @@ fn digest_logo_keeps_the_png_aspect_ratio() {
     .unwrap();
     let html = html.split_whitespace().collect::<Vec<_>>().join(" ");
     assert!(html.contains(
-        r#"src="https://quewd.com/apple-touch-icon.png" width="36" height="36""#
+        r#"src="https://quewd.com/app/apple-touch-icon-180.png" width="36" height="36""#
     ));
 }
 

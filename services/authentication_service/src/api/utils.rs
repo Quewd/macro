@@ -12,6 +12,9 @@ maybe_env_vars! {
     struct FrontendOrigin;
 }
 
+#[cfg(test)]
+mod test;
+
 /// Generates a random 25 character session code
 pub fn generate_session_code() -> String {
     const CHARSET_LOWER: &[u8] = b"abcdefghijklmnopqrstuvwxyz";
@@ -47,23 +50,28 @@ pub fn generate_session_code() -> String {
     code_chars.into_iter().collect()
 }
 
-/// Returns the default redirect url based on the environment
+/// The app's address, where a browser goes when nothing else is asked for:
+/// every page lives under `/app`.
 pub fn default_redirect_url() -> Url {
     match Environment::new_or_prod() {
         Environment::Local => {
             if let Some(origin) = FrontendOrigin::new() {
-                return origin.parse().unwrap_or_else(|_| {
+                return app_url(origin.as_ref()).unwrap_or_else(|_| {
                     panic!("FRONTEND_ORIGIN must be a URL, got {}", origin.as_ref())
                 });
             }
             let port = FrontendPort::new()
                 .map(|port| port.to_string())
                 .unwrap_or_else(|| "3000".to_string());
-            format!("http://localhost:{port}").parse().unwrap()
+            format!("http://localhost:{port}/app").parse().unwrap()
         }
         Environment::Develop => "https://dev.macro.com/app".parse().unwrap(),
         Environment::Production => "https://macro.com/app".parse().unwrap(),
     }
+}
+
+fn app_url(origin: &str) -> Result<Url, url::ParseError> {
+    Url::parse(origin)?.join("/app")
 }
 
 fn domain<'a>() -> Option<&'a str> {

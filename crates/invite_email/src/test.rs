@@ -333,7 +333,7 @@ fn invitation_logos_keep_the_png_aspect_ratio() {
     ] {
         let body = email.body.split_whitespace().collect::<Vec<_>>().join(" ");
         assert!(body.contains(
-            r#"src="https://quewd.com/apple-touch-icon.png" width="36" height="36""#
+            r#"src="https://quewd.com/app/apple-touch-icon-180.png" width="36" height="36""#
         ));
     }
 }

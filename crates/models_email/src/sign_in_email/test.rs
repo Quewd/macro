@@ -29,7 +29,7 @@ fn quoted_after<'a>(source: &'a str, marker: &str) -> Vec<&'a str> {
         .collect()
 }
 
-/// The from-addresses FusionAuth is configured with in every environment.
+/// The from-addresses sign-in mail leaves from in every environment.
 fn configured_senders() -> Vec<String> {
     let mut senders: Vec<String> = [FUSIONAUTH_PROD, FUSIONAUTH_DEV, FUSIONAUTH_LOCAL]
         .iter()
@@ -83,6 +83,14 @@ fn every_configured_sign_in_sender_is_recognised() {
             "{sender}"
         );
     }
+}
+
+#[test]
+fn the_deployments_own_sender_is_recognised() {
+    let configured = Some("hello@example.com");
+    assert!(is_sign_in_sender("Quewd <hello@example.com>", configured));
+    assert!(!is_sign_in_sender("hello@example.com", None));
+    assert!(!is_sign_in_sender("someone@example.com", configured));
 }
 
 /// Every template FusionAuth renders, from any configured sender, is hidden.
