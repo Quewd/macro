@@ -56,8 +56,8 @@ use entity_access::domain::{
     models::{EntityAccessReceipt, RequiredPermission},
     ports::EntityAccessService,
 };
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use model_error_response::ErrorResponse;
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 
 use crate::domain::{
     model::{
@@ -395,6 +395,12 @@ impl IntoResponse for InviteUsersToTeamError {
                 StatusCode::FORBIDDEN,
                 Json(ErrorResponse {
                     message: "only team admins may invite users to this team".into(),
+                }),
+            ),
+            InviteUsersToTeamError::EmailsNotSent { .. } => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse {
+                    message: "some invite emails could not be sent; invite them again".into(),
                 }),
             ),
             InviteUsersToTeamError::CustomerError(_) => (

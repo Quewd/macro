@@ -19,13 +19,13 @@ use entity_access::domain::models::{
     AdminTeamRole, EntityAccessReceipt, EntityType, MemberTeamRole, OwnerTeamRole,
     RequiredPermission,
 };
-use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
-use quewd_user_id::{email::Email, lowercased::Lowercase, user_id::MacroUserIdStr};
 use models_pagination::{CreatedAt, Query};
 use notification::domain::{
     models::{Notification, NotificationResult, request::SendNotificationRequest},
     service::{NotificationIngress, SendNotificationError},
 };
+use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_user_id::{email::Email, lowercased::Lowercase, user_id::MacroUserIdStr};
 use roles_and_permissions::domain::{
     model::{PermissionId, RoleId, UserRolesAndPermissionsError},
     port::UserRolesAndPermissionsService,
@@ -87,6 +87,7 @@ struct MockTeamRepository {
     invites_to_return: Vec<TeamInvite<'static>>,
     team_name: String,
     mark_sent_calls: Arc<Mutex<Vec<Vec<uuid::Uuid>>>>,
+    mark_unsent_calls: Arc<Mutex<Vec<Vec<uuid::Uuid>>>>,
     team_for_get_by_id: Option<Team>,
     team_subscription_id: Option<stripe::SubscriptionId>,
     team_subscription_id_lookup_calls: Arc<Mutex<usize>>,
@@ -181,6 +182,7 @@ impl MockTeamRepository {
             invites_to_return: invites,
             team_name: team_name.to_string(),
             mark_sent_calls,
+            mark_unsent_calls: Arc::default(),
             team_for_get_by_id: None,
             team_subscription_id: None,
             team_subscription_id_lookup_calls: Arc::new(Mutex::new(0)),
@@ -522,6 +524,17 @@ impl TeamRepository for MockTeamRepository {
         invite_ids: &[uuid::Uuid],
     ) -> impl Future<Output = Result<(), TeamError>> + Send {
         self.mark_sent_calls
+            .lock()
+            .unwrap()
+            .push(invite_ids.to_vec());
+        async { Ok(()) }
+    }
+
+    fn mark_invites_unsent(
+        &self,
+        invite_ids: &[uuid::Uuid],
+    ) -> impl Future<Output = Result<(), TeamError>> + Send {
+        self.mark_unsent_calls
             .lock()
             .unwrap()
             .push(invite_ids.to_vec());
@@ -2221,6 +2234,21 @@ fn build_service(
         NoOpTeamCrmSettingsRepository,
     );
     (service, notification_ingress)
+}
+
+fn build_service_with_failing_emails(
+    team_repo: MockTeamRepository,
+    fail_indices: HashSet<usize>,
+) -> impl TeamService {
+    TeamServiceImpl::new(
+        team_repo,
+        MockCustomerRepository::default(),
+        RecordingChannelService::default(),
+        MockUserRolesAndPermissionsService::default(),
+        Arc::new(MockNotificationIngress::new(fail_indices)),
+        NoOpCrmEnqueuer,
+        NoOpTeamCrmSettingsRepository,
+    )
 }
 
 fn build_service_with_event_broker(
@@ -4452,8 +4480,9 @@ async fn test_invite_marks_sent_only_for_successful_notifications() {
     let fail_indices = HashSet::from([1]);
     let mark_sent_calls: Arc<Mutex<Vec<Vec<uuid::Uuid>>>> = Arc::new(Mutex::new(Vec::new()));
 
-    let (service, _notification_ingress) =
-        build_service(invites, fail_indices, mark_sent_calls.clone());
+    let team_repo = MockTeamRepository::new(invites, "Test Team", mark_sent_calls.clone());
+    let mark_unsent_calls = team_repo.mark_unsent_calls.clone();
+    let service = build_service_with_failing_emails(team_repo, fail_indices);
 
     let invited_by = MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
     let invites = vec![
@@ -4470,13 +4499,18 @@ async fn test_invite_marks_sent_only_for_successful_notifications() {
     let invites = non_empty::NonEmpty::new(invites.as_slice()).unwrap();
 
     let receipt = test_team_receipt::<MemberTeamRole>(team_id, &invited_by);
-    let result = service
-        .invite_users_to_team(receipt, invites, false)
-        .await
-        .unwrap();
+    let result = service.invite_users_to_team(receipt, invites, false).await;
 
-    // All three invites should be returned regardless of notification success
-    assert_eq!(result.len(), 3);
+    // The inviter is told that one of the three emails failed
+    assert!(matches!(
+        result,
+        Err(InviteUsersToTeamError::EmailsNotSent {
+            failed: 1,
+            invited: 3
+        })
+    ));
+    // and only that one can be invited again at once.
+    assert_eq!(*mark_unsent_calls.lock().unwrap(), vec![vec![invite_id_2]]);
 
     // mark_invites_sent should be called once with only alice and carol's IDs
     let marks = mark_sent_calls.lock().unwrap();
@@ -4500,8 +4534,9 @@ async fn test_invite_does_not_call_mark_sent_when_all_notifications_fail() {
     let fail_indices = HashSet::from([0]);
     let mark_sent_calls: Arc<Mutex<Vec<Vec<uuid::Uuid>>>> = Arc::new(Mutex::new(Vec::new()));
 
-    let (service, _notification_ingress) =
-        build_service(invites, fail_indices, mark_sent_calls.clone());
+    let team_repo = MockTeamRepository::new(invites, "Test Team", mark_sent_calls.clone());
+    let mark_unsent_calls = team_repo.mark_unsent_calls.clone();
+    let service = build_service_with_failing_emails(team_repo, fail_indices);
 
     let invited_by = MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
     let invites = vec![
@@ -4512,10 +4547,17 @@ async fn test_invite_does_not_call_mark_sent_when_all_notifications_fail() {
     let invites = non_empty::NonEmpty::new(invites.as_slice()).unwrap();
 
     let receipt = test_team_receipt::<MemberTeamRole>(team_id, &invited_by);
-    service
-        .invite_users_to_team(receipt, invites, false)
-        .await
-        .unwrap();
+    let result = service.invite_users_to_team(receipt, invites, false).await;
+
+    // A failed invitation must not read as sent
+    assert!(matches!(
+        result,
+        Err(InviteUsersToTeamError::EmailsNotSent {
+            failed: 1,
+            invited: 1
+        })
+    ));
+    assert_eq!(*mark_unsent_calls.lock().unwrap(), vec![vec![invite_id]]);
 
     // mark_invites_sent should NOT be called since all notifications failed
     assert!(mark_sent_calls.lock().unwrap().is_empty());

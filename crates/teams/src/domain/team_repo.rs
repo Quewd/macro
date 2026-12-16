@@ -119,6 +119,13 @@ pub trait TeamRepository: Clone + Send + Sync + 'static {
         invite_ids: &[uuid::Uuid],
     ) -> impl Future<Output = Result<(), TeamError>> + Send;
 
+    /// Lets the given invites be emailed again at once: their email was never
+    /// queued.
+    fn mark_invites_unsent(
+        &self,
+        invite_ids: &[uuid::Uuid],
+    ) -> impl Future<Output = Result<(), TeamError>> + Send;
+
     /// Claims up to `limit` unanswered invites whose next reminder is due,
     /// counting the reminder as sent. Concurrent callers claim disjoint invites.
     fn claim_due_invite_reminders(

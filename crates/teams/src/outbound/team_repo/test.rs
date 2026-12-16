@@ -818,6 +818,47 @@ async fn test_resend_without_mark_sent_stays_eligible(pool: Pool<Postgres>) -> a
     Ok(())
 }
 
+/// A first invitation whose email failed can be sent again at once, even
+/// though creating the invite counts as sending it.
+#[sqlx::test(
+    migrator = "MACRO_DB_MIGRATIONS",
+    fixtures(path = "../../../fixtures", scripts("teams"))
+)]
+async fn a_new_invite_whose_email_failed_can_be_sent_again_at_once(
+    pool: Pool<Postgres>,
+) -> anyhow::Result<()> {
+    let team_repo = TeamRepositoryImpl::new(pool.clone());
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let owner: String = sqlx::query_scalar("SELECT owner_id FROM team WHERE id = $1")
+        .bind(team_id)
+        .fetch_one(&pool)
+        .await?;
+    let user_id = MacroUserIdStr::parse_from_str(&owner)?;
+    let emails = vec![Email::parse_from_str("new-invite@example.com")?.lowercase()];
+    let invite = async || {
+        let emails = non_empty::NonEmpty::new(emails.as_slice())?;
+        anyhow::Ok(
+            team_repo
+                .invite_users_to_team(&team_id, &user_id, emails, false)
+                .await?,
+        )
+    };
+
+    let first = invite().await?;
+    assert_eq!(first.len(), 1);
+    assert!(invite().await?.is_empty(), "a sent invite waits");
+
+    team_repo
+        .mark_invites_unsent(&[first[0].team_invite_id])
+        .await?;
+
+    let again = invite().await?;
+    assert_eq!(again.len(), 1);
+    assert_eq!(again[0].team_invite_id, first[0].team_invite_id);
+
+    Ok(())
+}
+
 /// mark_invites_sent updates last_sent_at for the specified invite IDs.
 #[sqlx::test(
     migrator = "MACRO_DB_MIGRATIONS",

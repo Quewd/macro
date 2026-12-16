@@ -64,6 +64,15 @@ pub enum InviteUsersToTeamError {
     /// The team only allows admins to invite and the caller is not an admin
     #[error("only team admins may invite users to this team")]
     NonAdminInvitesDisabled,
+    /// The invites exist, but the emails of some could not be queued. Those
+    /// can be invited again at once.
+    #[error("{failed} of {invited} invite emails could not be sent")]
+    EmailsNotSent {
+        /// How many emails were not queued
+        failed: usize,
+        /// How many invites the request emailed
+        invited: usize,
+    },
     /// Underlying team error
     #[error("Underlying team error {0}")]
     TeamError(#[from] TeamError),

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE team_invite\n            SET last_sent_at = LEAST(last_sent_at, NOW() - make_interval(secs => $2))\n            WHERE id = ANY($1::uuid[])\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1023047a2c2dd5eacc493fe25c171ba4c20afc2f3f63db692258a9c9db9b056f"
+}

@@ -12,15 +12,15 @@ use crate::domain::{
     team_service::invite_resend_interval,
 };
 use entity_access_db_utils::{EntityAccessSourceType, delete_source_grants, team_share};
+use model_owner::Owner;
+use model_user::Language;
+use models_permissions::share_permission::LinkShare;
 use quewd_user_id::{
     cowlike::CowLike,
     email::{Email, ReadEmailParts},
     lowercased::Lowercase,
     user_id::MacroUserIdStr,
 };
-use model_owner::Owner;
-use model_user::Language;
-use models_permissions::share_permission::LinkShare;
 use sqlx::{PgPool, Row};
 use std::str::FromStr;
 
@@ -641,6 +641,22 @@ impl TeamRepository for TeamRepositoryImpl {
             WHERE id = ANY($1::uuid[])
             "#,
             invite_ids,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    #[tracing::instrument(skip(self), err)]
+    async fn mark_invites_unsent(&self, invite_ids: &[uuid::Uuid]) -> Result<(), TeamError> {
+        sqlx::query!(
+            r#"
+            UPDATE team_invite
+            SET last_sent_at = LEAST(last_sent_at, NOW() - make_interval(secs => $2))
+            WHERE id = ANY($1::uuid[])
+            "#,
+            invite_ids,
+            invite_resend_interval().as_secs_f64(),
         )
         .execute(&self.pool)
         .await?;

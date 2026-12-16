@@ -514,8 +514,19 @@ export function useCreateTeamWithInvitesMutation(
         })
       );
 
+      // The team already exists, so failed invites don't fail creation; they
+      // can be sent again from Settings.
       if (invites && invites.length > 0) {
-        await throwOnErr(() => authServiceClient.inviteToTeam({ invites }));
+        const invited = await catchToResult(() =>
+          throwOnErr(() => authServiceClient.inviteToTeam({ invites }))
+        );
+        if (invited.isErr()) {
+          console.error('Failed to invite to the new team', invited);
+          toast.failure('Couldn’t send every invitation', {
+            subtext:
+              'Your team was created. Invite people again from Settings.',
+          });
+        }
       }
 
       // After the invites, so invitees aren't also sent the notice. The
@@ -574,12 +585,9 @@ export function useCreateTeamWithInvitesMutation(
           return { previousTeams };
         },
 
-        onSuccess: (_team, { invites }) => {
+        onSuccess: () => {
           invalidateUserTeams();
-          const hasInvites = invites && invites.length > 0;
-          toast.success(
-            hasInvites ? 'Team created. Sending invitations.' : 'Team created'
-          );
+          toast.success('Team created');
         },
 
         onError: (error, _args, context) => {

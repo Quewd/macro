@@ -1742,12 +1742,12 @@ where
         };
 
         // Send notifications for new invites
+        let mut sent_invite_ids = Vec::new();
         if !invited.is_empty()
             && let Some(team_name) = team_name.clone()
         {
             let invited_by_owned = invited_by.clone().into_owned();
             let inviter_name = self.inviter_name(invited_by).await;
-            let mut sent_invite_ids = Vec::new();
             for invite in &invited {
                 if self
                     .send_invite_notification(
@@ -1804,6 +1804,23 @@ where
                 invited_by: invited_by.clone().into_owned(),
                 team_name: team_name.clone(),
             }));
+        }
+
+        let unsent_invite_ids: Vec<uuid::Uuid> = invited
+            .iter()
+            .map(|invite| invite.team_invite_id)
+            .filter(|id| !sent_invite_ids.contains(id))
+            .collect();
+        if !unsent_invite_ids.is_empty() {
+            self.team_repository
+                .mark_invites_unsent(&unsent_invite_ids)
+                .await
+                .inspect_err(|e| tracing::error!(error=?e, "unable to mark invites as unsent"))
+                .ok();
+            return Err(InviteUsersToTeamError::EmailsNotSent {
+                failed: unsent_invite_ids.len(),
+                invited: invited.len(),
+            });
         }
 
         Ok(invited)

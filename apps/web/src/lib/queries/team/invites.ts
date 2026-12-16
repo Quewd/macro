@@ -52,7 +52,9 @@ export function useInviteToTeamMutation(callbacks?: InviteToTeamCallbacks) {
           toast.success('Sending invitation');
         },
 
-        onError: (error) => {
+        onError: (error, { teamId }) => {
+          // The invite itself may exist: only its email failed.
+          fireAndForget(invalidateTeamInvites(teamId), 'team-invitations');
           console.error('Failed to invite to team', error);
           toast.failure('Couldn’t send invitation');
         },

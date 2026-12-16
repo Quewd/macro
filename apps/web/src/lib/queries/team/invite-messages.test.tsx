@@ -2,10 +2,11 @@
 
 import { render } from '@solidjs/testing-library';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
-import { okAsync } from 'neverthrow';
+import { errAsync, okAsync } from 'neverthrow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  createTeam: vi.fn(),
   inviteToTeam: vi.fn(),
   sendReferralInvite: vi.fn(),
   success: vi.fn(),
@@ -24,6 +25,7 @@ import {
   useResendTeamInviteMutation,
 } from './invites';
 import { useSendReferralInvitesMutation } from './referrals';
+import { useCreateTeamWithInvitesMutation } from './teams';
 
 /** Runs `use` in a component, as the app does. */
 function inComponent<T>(use: () => T): T {
@@ -70,5 +72,43 @@ describe('what an accepted invite says', () => {
     expect(mocks.success).toHaveBeenCalledWith('Sending invite');
     await refer.mutateAsync(['one@example.com', 'two@example.com']);
     expect(mocks.success).toHaveBeenLastCalledWith('Sending 2 invites');
+  });
+});
+
+describe('an invitation whose email failed', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.inviteToTeam.mockReturnValue(
+      errAsync([{ code: 'SERVER_ERROR', message: 'not sent' }])
+    );
+  });
+
+  it('does not read as sent', async () => {
+    const invite = inComponent(() => useInviteToTeamMutation());
+    await expect(
+      invite.mutateAsync({
+        teamId: 'team-1',
+        request: { invites: [{ email: 'new@example.com' }] },
+      })
+    ).rejects.toBeDefined();
+    expect(mocks.success).not.toHaveBeenCalled();
+    expect(mocks.failure).toHaveBeenCalledWith('Couldn’t send invitation');
+  });
+
+  it('keeps the team that was just created', async () => {
+    const team = { id: 'team-1', name: 'Example', owner_id: 'owner' };
+    mocks.createTeam.mockReturnValue(okAsync(team));
+    const create = inComponent(() => useCreateTeamWithInvitesMutation());
+    await expect(
+      create.mutateAsync({
+        name: 'Example',
+        invites: [{ email: 'new@example.com' }],
+      })
+    ).resolves.toEqual(team);
+    expect(mocks.failure).toHaveBeenCalledTimes(1);
+    expect(mocks.failure.mock.calls[0]?.[0]).toBe(
+      'Couldn’t send every invitation'
+    );
+    expect(mocks.success).toHaveBeenCalledWith('Team created');
   });
 });
