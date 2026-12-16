@@ -42,7 +42,9 @@ export function ImportedFolderSections(props: {
                 )}
               </For>
               <For each={paged.shown()}>
-                {(file) => <QuewdFileRow file={file} />}
+                {(file) => (
+                  <QuewdFileRow file={file} siblings={paged.shown()} />
+                )}
               </For>
             </>
           }
@@ -63,7 +65,9 @@ export function ImportedFolderSections(props: {
           <Show when={paged.shown().length > 0}>
             <div class="grid grid-cols-[repeat(auto-fill,minmax(min(216px,100%),1fr))] gap-3">
               <For each={paged.shown()}>
-                {(file) => <QuewdFileCard file={file} />}
+                {(file) => (
+                  <QuewdFileCard file={file} siblings={paged.shown()} />
+                )}
               </For>
             </div>
           </Show>

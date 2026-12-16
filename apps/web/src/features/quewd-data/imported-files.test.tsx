@@ -25,14 +25,13 @@ vi.mock('@icon/system/regular/headphones.svg', () => ({
   default: () => <i />,
 }));
 vi.mock('@icon/system/regular/text-t.svg', () => ({ default: () => <i /> }));
-vi.mock('@core/util/url', () => ({ openExternalUrl: () => undefined }));
 vi.mock('../drive-view/thumbnails/drive-thumbnail', () => ({
   DriveThumbnail: () => <i />,
 }));
 vi.mock('../drive-view/components/redesign/drive-empty-state', () => ({
   DriveContentSkeleton: () => <div data-testid="skeleton" />,
 }));
-vi.mock('./api', () => ({ quewdFileUrl: async () => ({ isOk: () => false }) }));
+vi.mock('./open-file', () => ({ openQuewdFile: async () => undefined }));
 vi.mock('./queries', () => ({
   // Answers like the server: only the files of the folder asked for.
   useQuewdFiles: (place: () => { folderId: string } | undefined) => ({

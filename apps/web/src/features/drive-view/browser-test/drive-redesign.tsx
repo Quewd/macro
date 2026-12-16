@@ -6,6 +6,7 @@ import '@fontsource-variable/inter';
 import '@app/index.css';
 import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
 import type { QuewdItem } from '@app/features/quewd-data/model';
+import { QuewdFileViewer } from '@app/features/quewd-data/QuewdFileViewer';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
@@ -1822,6 +1823,7 @@ function DriveRedesignFixture() {
                                   {openedLog().join('|')}
                                 </div>
                                 <ImperativeDialogHost />
+                                <QuewdFileViewer />
                               </div>
                             </DriveRedesignProvider>
                           </DriveProvider>

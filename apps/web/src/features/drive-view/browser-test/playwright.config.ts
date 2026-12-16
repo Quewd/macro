@@ -24,6 +24,18 @@ export default defineConfig({
       },
     },
     {
+      // Imported videos in WebKit, the engine of Safari and the Mac desktop
+      // app, which plays HEVC where Chromium may not.
+      name: 'webkit',
+      testMatch: 'assets-open-file.browser.e2e.ts',
+      use: {
+        browserName: 'webkit',
+        launchOptions: {
+          executablePath: process.env.PLAYWRIGHT_WEBKIT_EXECUTABLE_PATH,
+        },
+      },
+    },
+    {
       // Touch scrolling in WebKit, the iOS app's engine. Needs
       // `bunx playwright install webkit`, or a WebKit build named by
       // PLAYWRIGHT_WEBKIT_EXECUTABLE_PATH. Skip it with `--project chromium`.
