@@ -222,6 +222,9 @@ async fn files_can_be_asked_for_one_folder_at_a_time() {
         body["items"][0]["metadata"],
         serde_json::json!({"name":"a.mp4","type":"video","mime":"video/mp4","size":7,"folderId":"d1"})
     );
+    // A row whose details are not an object does not take the whole list down.
+    link(&db, "gus", "file", "f-odd", "7").await;
+    assert_eq!(file_ids(&router, "&loose=true", "gus").await, ["f-none", "f-odd", "f-unlisted"]);
     // The folder filters are for files; folders themselves are always listed.
     let (_, body) = get(
         &router,

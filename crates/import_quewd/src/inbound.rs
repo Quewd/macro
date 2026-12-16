@@ -63,10 +63,7 @@ where
         .route("/quewd/sync", post(sync_handler::<S, Auth>))
         .route("/quewd/items", get(items_handler::<S, Auth>))
         .route("/quewd/file-url", get(file_url_handler::<S, Auth>))
-        .route(
-            "/quewd/order-file-url",
-            get(order_file_url_handler::<S, Auth>),
-        )
+        .route("/quewd/order-file-url", get(order_file_url_handler::<S, Auth>))
         .route("/quewd/share/{token}", get(share_handler::<S, Auth>))
         .with_state(state)
 }
@@ -186,7 +183,8 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
         .map(|field| field.to_string())
         .collect();
     let rows = sqlx::query!(
-        r#"SELECT f.foreign_entity_id, f.metadata - $4::text[] AS "metadata!" FROM foreign_entity f
+        r#"SELECT f.foreign_entity_id, CASE WHEN jsonb_typeof(f.metadata) = 'object' THEN f.metadata - $4::text[] ELSE f.metadata END AS "metadata!"
+         FROM foreign_entity f
          WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user'
          AND f.foreign_entity_id LIKE $3
          AND ($5::text IS NULL OR f.metadata->>'folderId' = $5)
@@ -350,10 +348,7 @@ async fn order_file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizati
     let Ok(user) = MacroUserIdStr::parse_from_str(&row.stored_for_id) else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    let reader = QuewdReader::new(McpQuewdSource::new(
-        state.connections.clone(),
-        user.into_owned(),
-    ));
+    let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user.into_owned()));
     match reader.signed_url(&q.file_id).await {
         Ok(url) => Json(FileUrlResponse { url }).into_response(),
         Err(SourceError::NotConnected) => Error::NotConnected.into_response(),
