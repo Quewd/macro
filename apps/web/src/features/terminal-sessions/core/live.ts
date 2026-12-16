@@ -1,6 +1,8 @@
 import { SERVER_HOSTS } from '@core/constant/servers';
 import { fetchWithToken } from '@core/util/fetchWithToken';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { isLoopback } from '@core/util/localStorageUrl';
+import { isTauri } from '@core/util/platform';
 import { getMacroApiToken } from '@service-auth/fetch';
 import { type Accessor, createSignal, onCleanup, untrack } from 'solid-js';
 import {
@@ -32,13 +34,31 @@ const HERMES_TAIL_EVERY_MS = 5000;
 /** Rounds skipped after a failed Hermes call before trying again. */
 const FAILURE_BACKOFF_ROUNDS = 3;
 
-let shared: BridgeClient | undefined;
-export function bridgeClient(): BridgeClient {
-  shared ??= createBridgeClient(
+/**
+ * A client for the page it runs on. The bridge is a process on the Mac, for
+ * the desktop app and a page served from that Mac; the website never asks a
+ * visitor's computer for it.
+ */
+export function bridgeClientFor(page: {
+  hostname: string;
+  desktopApp: boolean;
+}): BridgeClient {
+  return createBridgeClient(
     (url, init) => fetch(url, init),
     // The signed-in person's Quewd token; signed out = no bridge.
-    () => getMacroApiToken().catch(() => undefined)
+    async () =>
+      page.desktopApp || isLoopback(page.hostname)
+        ? getMacroApiToken().catch(() => undefined)
+        : undefined
   );
+}
+
+let shared: BridgeClient | undefined;
+export function bridgeClient(): BridgeClient {
+  shared ??= bridgeClientFor({
+    hostname: window.location.hostname,
+    desktopApp: isTauri(),
+  });
   return shared;
 }
 
