@@ -53,7 +53,8 @@ function GoogleAccessNotice(
                 <span class="font-medium text-ink">
                   Your calendars and events
                 </span>
-                , to show them and to make the changes you ask for.
+                , to show them and to make the changes you ask for. Teammates
+                see when you are busy, unless you change that in Settings.
               </li>
             </Show>
           </ul>
