@@ -4,6 +4,7 @@ import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { isRecord, type PaneId, useSplitRouter } from '@app/lib/split-router';
 import { useIsAuthenticated } from '@core/auth';
 import { LoadingBlock } from '@core/component/LoadingBlock';
+import { hashRoute } from '@core/util/hashRoute';
 import { useNavigate } from '@solidjs/router';
 import {
   type Component,
@@ -29,13 +30,13 @@ export function usePageViewTracking(pageTitle: string) {
  * is base-relative so the router resolves it, and sign-in reopens it after.
  */
 export function signInPathForCurrentPage(
-  location: Pick<Location, 'pathname' | 'search'> = window.location
+  location: Pick<Location, 'pathname' | 'search' | 'hash'> = window.location
 ): string {
   const base = ROUTER_BASE_CONCAT.slice(0, -1);
   const path = location.pathname.startsWith(`${base}/`)
     ? location.pathname.slice(base.length)
     : location.pathname;
-  const here = `${path}${location.search}`;
+  const here = hashRoute(location) ?? `${path}${location.search}`;
   return here === '/' || here === ''
     ? '/welcome'
     : `/welcome?next=${encodeURIComponent(here)}`;

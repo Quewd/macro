@@ -1,6 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { webPagePath } from '@core/util/hashRoute';
 import { catchToResult } from '@core/util/result';
 import { getWebOrigin } from '@core/util/webOrigin';
 import ShareIcon from '@icon/share.svg';
@@ -160,7 +161,7 @@ export function TitleRowActions(
   const shareNow = async () => {
     const custom = share.open();
     if (custom) return custom();
-    const link = `${getWebOrigin()}${location.pathname}${location.search}`;
+    const link = `${getWebOrigin()}${webPagePath(window.location)}`;
     const copied = await catchToResult(() =>
       navigator.clipboard.writeText(link)
     );

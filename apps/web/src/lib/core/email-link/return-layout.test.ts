@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   consumeInboxLinkReturn,
+  inboxLinkReturnUrl,
   isRepeatedInboxLinkCallback,
   markInboxLinkHandled,
   readInboxLinkReturn,
@@ -15,6 +16,19 @@ beforeEach(() => {
 });
 
 describe('inbox link return layout', () => {
+  it('names the route to return to, in the website and in the desktop app', () => {
+    const toBase = (path: string) => path.replace(/^\/app/, '') || '/';
+    const from = (url: string) => inboxLinkReturnUrl(new URL(url), toBase);
+    expect(from('https://quewd.com/app/settings/mail?a=1#sel')).toBe(
+      '/settings/mail?a=1#sel'
+    );
+    // The desktop app keeps its route in the hash, whatever page holds it.
+    expect(from('https://quewd.com/app/#/settings/mail?a=1')).toBe(
+      '/settings/mail?a=1'
+    );
+    expect(from('http://tauri.localhost/#/home')).toBe('/home');
+  });
+
   it('round-trips the layout URL for the link that stashed it', () => {
     rememberInboxLinkReturn(LINK_ID, {
       url: '/calendar/view/component/documents?preview=0#sel',

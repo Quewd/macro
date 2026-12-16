@@ -361,6 +361,21 @@ describe('BasePathComponent', () => {
     expect(localStorage.getItem('nativePostLoginRedirect')).toBeNull();
   });
 
+  it('opens the page a desktop sign-in was for inside the app', async () => {
+    // A page load of `/task/pending` would leave the app's page for the
+    // browser and an empty window.
+    mocks.tauri = true;
+    mocks.desktop = true;
+    mocks.fetchUserInfo.mockResolvedValue({ authenticated: true });
+    setPostLoginRedirect('/task/pending?a=1');
+    renderRoute();
+    await vi.waitFor(() =>
+      expect(mocks.navigate).toHaveBeenCalledWith('/task/pending?a=1', {
+        replace: true,
+      })
+    );
+  });
+
   it('redirects an authenticated session to the default route', async () => {
     mocks.fetchUserInfo.mockResolvedValue({ authenticated: true });
 

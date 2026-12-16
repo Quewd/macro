@@ -4,7 +4,8 @@ const POST_LOGIN_REDIRECT_KEY = 'redirectUrl';
 const NATIVE_REDIRECT_KEY = 'nativePostLoginRedirect';
 const NATIVE_REDIRECT_TTL = 30 * 60 * 1000;
 
-function nativeRelativePath(value: string): string | null {
+/** The router path `value` names inside the native app, or null for another site. */
+export function nativeRelativePath(value: string): string | null {
   const current = new URL(window.location.href);
   const parsed = new URL(value, current);
   if (parsed.protocol !== current.protocol || parsed.host !== current.host)

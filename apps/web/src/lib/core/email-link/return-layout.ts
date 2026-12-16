@@ -1,3 +1,4 @@
+import { hashRoute } from '@core/util/hashRoute';
 import type { ConsentScopes } from '@service-auth/client';
 import type { InboxAddition } from './link-outcome';
 
@@ -26,6 +27,21 @@ export type InboxLinkReturn = {
   /** Set only for a plain add; see {@link InboxAddition}. */
   addition?: InboxAddition;
 };
+
+/**
+ * The {@link InboxLinkReturn.url} for the page at `location`. The native apps
+ * keep the route in the hash, so there the hash alone is the route; the path
+ * is only the address of the page that holds it.
+ */
+export function inboxLinkReturnUrl(
+  location: Pick<Location, 'pathname' | 'search' | 'hash'>,
+  toBaseRelative: (pathname: string) => string
+): string {
+  return (
+    hashRoute(location) ??
+    `${toBaseRelative(location.pathname)}${location.search}${location.hash}`
+  );
+}
 
 type StoredInboxLinkReturn = InboxLinkReturn & { linkId: string };
 

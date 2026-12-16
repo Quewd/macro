@@ -109,9 +109,9 @@ describe('desktop app links use the Quewd site origin', () => {
     );
   });
 
-  it('keeps the legacy origin only for allow-listed returns (phase C)', async () => {
+  it('allow-listed returns use quewd.com since the domain cutover (phase C)', async () => {
     const { origin } = await load();
-    expect(origin.getLegacyAppOrigin()).toBe('https://macro.com');
+    expect(origin.getLegacyAppOrigin()).toBe(SITE);
   });
 });
 

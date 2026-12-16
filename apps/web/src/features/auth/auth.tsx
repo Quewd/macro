@@ -12,7 +12,7 @@ import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { deepEqual } from '@core/util/compareUtils';
 import { getNativeMobilePlatform, isTauri } from '@core/util/platform';
-import { useNavigate, useSearchParams } from '@solidjs/router';
+import { useLocation, useNavigate, useSearchParams } from '@solidjs/router';
 import { createMemo, createSignal, onMount } from 'solid-js';
 import { match } from 'ts-pattern';
 import { AuthProvider, type AuthUser } from './context/auth-context';
@@ -59,6 +59,7 @@ function createOfferedProviders() {
 export function Login(props: { signupMode?: boolean }) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const email = typeof params.email === 'string' ? params.email : undefined;
   const microsoftSignup = useFeatureFlag(enableMicrosoftSignup);
   const providers = createOfferedProviders();
@@ -90,7 +91,7 @@ export function Login(props: { signupMode?: boolean }) {
         signupJourney={
           webSignup() ? (slots) => <OnboardingSignup {...slots} /> : undefined
         }
-        onSignIn={() => navigate(signInHref(window.location.search))}
+        onSignIn={() => navigate(signInHref(location.search))}
         onAgentSignup={() => navigate('/signup/agent')}
         // Sign-in's surface holds while the session resolves, so signing in
         // never shows the app's bare background before the page it opens.
