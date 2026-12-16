@@ -1,6 +1,5 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { openExternalUrl } from '@core/util/url';
 import { EntityRowIcon } from '@entity';
 import FolderIcon from '@icon/system/regular/folder.svg';
 import { Button, cn, Spinner } from '@ui';
@@ -28,20 +27,14 @@ import {
 import { driveItemKind } from '../drive-view/core/drive-items';
 import type { DriveMediaAlbum } from '../drive-view/core/drive-media-albums';
 import { DriveThumbnail } from '../drive-view/thumbnails/drive-thumbnail';
-import { quewdFileUrl } from './api';
 import { quewdFileAsEntity } from './imported-media';
 import { compareNames, type QuewdFile, toFile } from './model';
+import { openQuewdFile } from './open-file';
 import { useQuewdItems } from './queries';
 import { openQuewdFolder, quewdFolderId } from './sounds-open';
 
 /** Tiles drawn at a time; "Load more" adds the next page. Never thousands at once. */
 export const IMPORTED_PAGE_SIZE = 48;
-
-/** Opens an imported file from a fresh signed URL (none is stored). */
-export async function openQuewdFile(id: string) {
-  const result = await quewdFileUrl(id);
-  if (result.isOk()) openExternalUrl(result.value.url);
-}
 
 /** A page of a long list: the first `IMPORTED_PAGE_SIZE`, then more on request. */
 export function createPaged<T>(
@@ -124,7 +117,7 @@ export function QuewdMediaTile(props: {
     <button
       type="button"
       data-quewd-tile={props.file.id}
-      onClick={() => fireAndForget(openQuewdFile(props.file.id), 'quewd-media')}
+      onClick={() => fireAndForget(openQuewdFile(props.file), 'quewd-media')}
       class={cn(
         'group/tile flex min-w-0 flex-col overflow-hidden rounded-xl text-left',
         'transition-colors not-touch:hover:bg-hover',
@@ -169,12 +162,10 @@ export function QuewdFileCard(props: { file: QuewdFile }) {
       data-quewd-card={props.file.id}
       title={props.file.name}
       class="group/card relative z-[1] flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl transition-colors select-none not-touch:hover:bg-hover"
-      onClick={() =>
-        fireAndForget(openQuewdFile(props.file.id), 'quewd-folder')
-      }
+      onClick={() => fireAndForget(openQuewdFile(props.file), 'quewd-folder')}
       onKeyDown={(event) => {
         if (event.key === 'Enter')
-          fireAndForget(openQuewdFile(props.file.id), 'quewd-folder');
+          fireAndForget(openQuewdFile(props.file), 'quewd-folder');
       }}
     >
       <div class="relative flex h-28 w-full items-center justify-center overflow-hidden border-b border-edge-muted/60 bg-ink/[0.03]">
@@ -263,9 +254,7 @@ export function QuewdFileRow(props: { file: QuewdFile }) {
       data-quewd-file-row={props.file.id}
       title={props.file.name}
       class={IMPORTED_ROW_CLASS}
-      onClick={() =>
-        fireAndForget(openQuewdFile(props.file.id), 'quewd-folder')
-      }
+      onClick={() => fireAndForget(openQuewdFile(props.file), 'quewd-folder')}
     >
       {glyph(props.file, 'size-5 shrink-0')}
       <span class="min-w-0 flex-1 truncate text-ink">{props.file.name}</span>

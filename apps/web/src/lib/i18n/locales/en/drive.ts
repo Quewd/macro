@@ -326,6 +326,11 @@ export default {
   loadingMore: 'Loading more…',
   loadFailed: 'Assets couldn’t be loaded.',
   tryAgain: 'Try again',
+  openInBrowser: 'Open in browser',
+  closeFile: 'Close file',
+  fileNotOpened: 'This file couldn’t be opened.',
+  fileNotShown:
+    'This file can’t be shown here. Open it in the browser to view or download it.',
   loadMore: 'Load more',
   loadMoreInSection: 'Load more in {{section}}',
   tryAgainInSection: 'Try again loading {{section}}',

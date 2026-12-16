@@ -1,3 +1,4 @@
+import { QuewdFileViewer } from '@app/features/quewd-data/QuewdFileViewer';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { type JSX, Show } from 'solid-js';
 import { DriveDetailBreadcrumbScope } from './views/drive-breadcrumbs';
@@ -11,13 +12,16 @@ import { DriveRedesignWorkspace } from './views/redesign/drive-redesign-workspac
  */
 export function DriveRedesignEntry(props: { tour?: JSX.Element }) {
   return (
-    <Show
-      when={isTouchDevice()}
-      fallback={<DriveRedesignWorkspace tour={props.tour} />}
-    >
-      <DriveDetailBreadcrumbScope>
-        <DriveRedesignMobileWorkspace tour={props.tour} />
-      </DriveDetailBreadcrumbScope>
-    </Show>
+    <>
+      <Show
+        when={isTouchDevice()}
+        fallback={<DriveRedesignWorkspace tour={props.tour} />}
+      >
+        <DriveDetailBreadcrumbScope>
+          <DriveRedesignMobileWorkspace tour={props.tour} />
+        </DriveDetailBreadcrumbScope>
+      </Show>
+      <QuewdFileViewer />
+    </>
   );
 }
