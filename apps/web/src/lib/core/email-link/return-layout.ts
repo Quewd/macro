@@ -1,3 +1,4 @@
+import { hashRoute } from '@core/util/hashRoute';
 import type { ConsentScopes } from '@service-auth/client';
 import type { InboxAddition } from './link-outcome';
 
@@ -36,8 +37,10 @@ export function inboxLinkReturnUrl(
   location: Pick<Location, 'pathname' | 'search' | 'hash'>,
   toBaseRelative: (pathname: string) => string
 ): string {
-  if (location.hash.startsWith('#/')) return location.hash.slice(1);
-  return `${toBaseRelative(location.pathname)}${location.search}${location.hash}`;
+  return (
+    hashRoute(location) ??
+    `${toBaseRelative(location.pathname)}${location.search}${location.hash}`
+  );
 }
 
 type StoredInboxLinkReturn = InboxLinkReturn & { linkId: string };
