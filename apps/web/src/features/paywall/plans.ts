@@ -174,7 +174,7 @@ export const PLAN_ACTIVE_ROUTINES: Record<PlanTier, string> = {
 const PLAN_BENEFITS: Record<PlanTier, (usage: string | undefined) => string[]> =
   {
     free: (usage) => [
-      'Access to Haiku',
+      'Access to Gemini 4 Hydrogen',
       ...(usage ? [usage] : []),
       'MCP access',
       `${PLAN_ACTIVE_ROUTINES.free} active routines`,
@@ -220,7 +220,7 @@ const PLAN_FEATURE_ROWS: PlanFeature[] = [
   {
     label: 'AI Agent',
     values: {
-      free: 'Haiku',
+      free: 'Gemini 4 Hydrogen',
       premium: 'All models',
       business: 'All models',
       max: 'All models',
