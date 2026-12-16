@@ -448,3 +448,76 @@ async fn a_meeting_keeps_its_organizers_choice_to_not_record() {
 
     assert!(matches!(allocation, MeetingCallAllocation::Started(_)));
 }
+
+/// A server with nowhere to record to starts every call unrecorded, so nobody
+/// is told they are recorded or asked to agree to it. The owner's own choice
+/// is kept, next to the fact that it cannot apply yet.
+#[tokio::test]
+async fn a_server_that_cannot_record_starts_calls_unrecorded_and_says_so() {
+    let chosen = CallRecordingSettings {
+        recording_enabled: true,
+        require_consent: true,
+    };
+    let mut meeting = invitation_for_test();
+    meeting.call_id = None;
+    let organizer = meeting.user_id.clone();
+    let call = started_event_call(&organizer);
+    let mut repo = MockCallRepository::new();
+    repo.expect_get_recording_settings()
+        .times(2)
+        .returning(move |_| Box::pin(async move { Ok(chosen) }));
+    repo.expect_get_meeting_preparation()
+        .returning(|_| Box::pin(async { Ok(None) }));
+    repo.expect_get_or_create_meeting_call()
+        .times(1)
+        .return_once(move |_, _, recording| {
+            assert!(!recording.recording_enabled, "the call says it is recorded");
+            Box::pin(async move { Ok(MeetingCallAllocation::Started(call)) })
+        });
+    let mut rtc = MockCallRtcClient::new();
+    rtc.expect_create_room()
+        .times(1)
+        .returning(|_| Box::pin(async { Ok(()) }));
+    rtc.expect_dispatch_transcription_agent().never();
+    rtc.expect_start_room_composite_egress().never();
+    let service = service(repo, rtc).without_recording();
+
+    let actor = MacroUserIdStr::parse_from_str(&organizer).unwrap();
+    let shown = service.get_recording_settings(actor).await.unwrap();
+    assert!(!shown.recording_enabled, "Settings shows recording as on");
+    assert!(!shown.recording_available);
+
+    service.prepare_meeting_call(&meeting).await.unwrap();
+}
+
+/// A call that started as recorded, before a restart took the recorder away,
+/// tells nobody who joins or comes back that they are recorded, and starts no
+/// recorder or transcription agent when its meeting resumes.
+#[tokio::test]
+async fn a_call_that_outlives_its_recorder_stops_saying_it_is_recorded() {
+    let owner = invitation_for_test().user_id;
+    let call = started_event_call(&owner);
+    for stopped_at in [None, Some(chrono::Utc::now())] {
+        let mut repo = MockCallRepository::new();
+        repo.expect_get_call_recording().returning(move |_| {
+            let mut state = CallRecordingState::from(CallRecordingSettings {
+                recording_enabled: true,
+                require_consent: true,
+            });
+            state.stopped_at = stopped_at;
+            Box::pin(async move { Ok(Some(state)) })
+        });
+        let service = service(repo, MockCallRtcClient::new()).without_recording();
+
+        for person in [owner.as_str(), "macro|guest@example.com"] {
+            let told = service
+                .recording_for_participant(&call, person)
+                .await
+                .unwrap();
+            assert!(!told.recording_enabled, "{person} is told of a recording");
+            assert!(!told.consent_required && !told.stopped);
+            assert!(!told.can_stop && !told.can_resume);
+        }
+        assert!(!service.resumed_recording(&call).await.recording_enabled);
+    }
+}

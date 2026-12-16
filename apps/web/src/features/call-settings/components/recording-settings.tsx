@@ -1,6 +1,6 @@
 import { ListSkeleton } from '@app/components/view-shell/ListSkeleton';
 import { t } from '@app/lib/i18n';
-import type { CallRecordingSettings } from '@service-call/client';
+import type { OwnCallRecordingSettings } from '@service-call/client';
 import { Button, ToggleSwitch } from '@ui';
 import { Match, Show, Switch } from 'solid-js';
 import {
@@ -13,16 +13,19 @@ import {
  * Settings › Calls' recording section: whether calls the person starts or
  * organizes are recorded, and whether everyone else who joins is asked to
  * agree first. Asking only matters while recording is on, so it is disabled
- * otherwise.
+ * otherwise. Where the server cannot record, the switch is off and locked.
  */
 export function RecordingSettings(props: {
-  settings: CallRecordingSettings | undefined;
+  settings: OwnCallRecordingSettings | undefined;
   pending: boolean;
   error: boolean;
   onRetry: () => void;
-  onChange: (settings: CallRecordingSettings) => void;
+  onChange: (settings: OwnCallRecordingSettings) => void;
 }) {
   const recording = () => props.settings?.recordingEnabled ?? false;
+  // Off unless the server says it can record: an older one says nothing.
+  const unavailable = () =>
+    props.settings !== undefined && !props.settings.recordingAvailable;
   return (
     <SettingsSection
       title={t('calls.settingsRecording')}
@@ -35,8 +38,11 @@ export function RecordingSettings(props: {
           description={
             props.error
               ? t('calls.settingsLoadFailed')
-              : t('calls.settingsRecordCallsDescription')
+              : unavailable()
+                ? t('calls.settingsRecordCallsUnavailable')
+                : t('calls.settingsRecordCallsDescription')
           }
+          muted={unavailable()}
         >
           <Switch>
             <Match when={props.error}>
@@ -50,7 +56,8 @@ export function RecordingSettings(props: {
                   size="md"
                   label={t('calls.settingsRecordCalls')}
                   labelClass="sr-only"
-                  checked={settings().recordingEnabled}
+                  checked={!unavailable() && settings().recordingEnabled}
+                  disabled={unavailable()}
                   onChange={(recordingEnabled) =>
                     props.onChange({ ...settings(), recordingEnabled })
                   }
@@ -62,7 +69,7 @@ export function RecordingSettings(props: {
             </Match>
           </Switch>
         </SettingsRow>
-        <Show when={props.settings}>
+        <Show when={!unavailable() && props.settings}>
           {(settings) => (
             <SettingsRow
               label={t('calls.settingsRequireConsent')}

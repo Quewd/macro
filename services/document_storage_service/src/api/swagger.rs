@@ -1326,6 +1326,7 @@ use email_policy::EmailPolicySchemas;
             call::domain::models::ActiveCallSummary,
             call::domain::models::ActiveCallsResponse,
             call::domain::models::CallRecordingSettings,
+            call::domain::models::OwnCallRecordingSettings,
             call::domain::models::CallRecordingStopped,
             call::domain::models::CallRecordingResumed,
             call::domain::models::CallRecordingPart,

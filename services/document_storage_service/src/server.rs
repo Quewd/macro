@@ -954,9 +954,13 @@ async fn run_server() -> anyhow::Result<()> {
     if let Some(secret) = internal_call_secret {
         call_service_builder = call_service_builder.with_internal_call_secret(secret);
     }
-    if let Some(config) = egress_config {
-        call_service_builder = call_service_builder.with_egress(config);
-    }
+    call_service_builder = match egress_config {
+        Some(config) => call_service_builder.with_egress(config),
+        None => {
+            tracing::warn!("call recording is off: its storage settings are missing");
+            call_service_builder.without_recording()
+        }
+    };
     if let Some(base_url) = config::CallRingStatusBaseUrl::new() {
         call_service_builder =
             call_service_builder.with_ring_status_base_url(base_url.as_ref().to_owned());

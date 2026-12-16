@@ -67,8 +67,8 @@ use super::models::{
     CallTranscriptCustomSpeakerResult, EgressS3Config, EnrichedCallTranscript,
     GetBatchCallRecordPreviewRequest, GetBatchCallRecordPreviewResponse, GetCallRecordsRequest,
     JoinCallRequest, LeaveCallResponse, LiveCallKind, LiveCallParticipantsResponse,
-    LiveCallSummary, LiveCallsResponse, OnOtherCall, RingStatus, RingStatusResponse,
-    TranscriptSegmentRequest,
+    LiveCallSummary, LiveCallsResponse, OnOtherCall, OwnCallRecordingSettings, RingStatus,
+    RingStatusResponse, TranscriptSegmentRequest,
 };
 use super::ports::{
     CallRecordQueryService, CallRecordReader, CallRepository, CallRtcClient, CallService,
@@ -97,6 +97,7 @@ pub struct CallServiceImpl<
     recording_storage: S,
     server_url: String,
     egress_s3_config: Option<EgressS3Config>,
+    recording_available: bool,
     internal_call_secret: Option<String>,
     summarizer: Option<Sm>,
     voip_push_sender: Arc<V>,
@@ -138,6 +139,7 @@ impl<
             recording_storage,
             server_url: server_url.into(),
             egress_s3_config: None,
+            recording_available: true,
             internal_call_secret: None,
             summarizer: None,
             voip_push_sender: Arc::new(()),
@@ -192,6 +194,13 @@ impl<
         self
     }
 
+    /// Say that this server has nowhere to record to: no call is recorded,
+    /// transcribed or announced as recorded, whatever its owner chose.
+    pub fn without_recording(mut self) -> Self {
+        self.recording_available = false;
+        self
+    }
+
     /// Set the shared secret used to validate internal call requests.
     pub fn with_internal_call_secret(mut self, secret: String) -> Self {
         self.internal_call_secret = Some(secret);
@@ -228,6 +237,7 @@ impl<
             recording_storage: self.recording_storage,
             server_url: self.server_url,
             egress_s3_config: self.egress_s3_config,
+            recording_available: self.recording_available,
             internal_call_secret: self.internal_call_secret,
             summarizer: self.summarizer,
             voip_push_sender: Arc::new(sender),
@@ -255,6 +265,7 @@ impl<
             recording_storage: self.recording_storage,
             server_url: self.server_url,
             egress_s3_config: self.egress_s3_config,
+            recording_available: self.recording_available,
             internal_call_secret: self.internal_call_secret,
             summarizer: self.summarizer,
             voip_push_sender: self.voip_push_sender,
@@ -282,6 +293,7 @@ impl<
             recording_storage: self.recording_storage,
             server_url: self.server_url,
             egress_s3_config: self.egress_s3_config,
+            recording_available: self.recording_available,
             internal_call_secret: self.internal_call_secret,
             summarizer: self.summarizer,
             voip_push_sender: self.voip_push_sender,
@@ -825,8 +837,9 @@ impl<
     async fn get_recording_settings(
         &self,
         actor: MacroUserIdStr<'_>,
-    ) -> Result<CallRecordingSettings, CallError> {
-        self.owner_recording_settings(actor.as_ref()).await
+    ) -> Result<OwnCallRecordingSettings, CallError> {
+        let chosen = self.chosen_recording_settings(actor.as_ref()).await?;
+        Ok(self.own_recording_settings(chosen))
     }
 
     #[tracing::instrument(err, skip_all, fields(call.recording_enabled = settings.recording_enabled, call.require_consent = settings.require_consent))]
@@ -834,12 +847,12 @@ impl<
         &self,
         actor: MacroUserIdStr<'_>,
         settings: CallRecordingSettings,
-    ) -> Result<CallRecordingSettings, CallError> {
+    ) -> Result<OwnCallRecordingSettings, CallError> {
         self.repo
             .set_recording_settings(actor.as_ref(), settings)
             .await
             .map_err(|e| CallError::Internal(e.into()))?;
-        Ok(settings)
+        Ok(self.own_recording_settings(settings))
     }
 
     async fn stop_call_recording(
@@ -2346,8 +2359,7 @@ impl<
         // that began before a resume, adds nothing (nor a voice embedding). A segment without an end is taken
         // to end now.
         let recording = self
-            .repo
-            .get_call_recording(&call.id)
+            .live_recording(&call.id)
             .await
             .map_err(|e| CallError::Internal(e.into()))?;
         let ended_at = segment.ended_at.unwrap_or_else(chrono::Utc::now);

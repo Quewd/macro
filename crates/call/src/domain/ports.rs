@@ -40,8 +40,8 @@ use super::models::{
     CallRecordingStopped, CallTokenResponse, CallTranscriptCustomSpeakerResult, CallWebhookEvent,
     EgressS3Config, EnrichedCallTranscript, GetBatchCallRecordPreviewRequest,
     GetBatchCallRecordPreviewResponse, GetCallRecordsRequest, JoinCallRequest, LeaveCallResponse,
-    LiveCallParticipant, LiveCallParticipantsResponse, LiveCallsResponse, RecordingPartFile,
-    ResumedCallRecording, RingStatusResponse, RtcRoom, StoppedCallRecording,
+    LiveCallParticipant, LiveCallParticipantsResponse, LiveCallsResponse, OwnCallRecordingSettings,
+    RecordingPartFile, ResumedCallRecording, RingStatusResponse, RtcRoom, StoppedCallRecording,
     TranscriptSegmentRequest, VerifiedRingToken, VoipPushPayloadRequest,
 };
 
@@ -1059,14 +1059,14 @@ pub trait CallService: Send + Sync + 'static {
     fn get_recording_settings<'a>(
         &self,
         actor: MacroUserIdStr<'a>,
-    ) -> impl Future<Output = Result<CallRecordingSettings, CallError>> + Send;
+    ) -> impl Future<Output = Result<OwnCallRecordingSettings, CallError>> + Send;
     /// Save the actor's recording choices for calls they start from now on.
     /// Calls already running keep the choices they started with.
     fn set_recording_settings<'a>(
         &self,
         actor: MacroUserIdStr<'a>,
         settings: CallRecordingSettings,
-    ) -> impl Future<Output = Result<CallRecordingSettings, CallError>> + Send;
+    ) -> impl Future<Output = Result<OwnCallRecordingSettings, CallError>> + Send;
     /// Stop recording and transcribing a live call the actor owns, for the
     /// rest of the call. What was recorded so far is kept. Stopping again
     /// answers with the first stop.

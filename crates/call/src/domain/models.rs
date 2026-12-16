@@ -171,6 +171,23 @@ pub struct CallRecordingSettings {
     pub require_consent: bool,
 }
 
+/// A person's recording choices as their Settings show them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct OwnCallRecordingSettings {
+    /// Record and transcribe calls. Off starts no recording, transcript or
+    /// AI summary.
+    pub recording_enabled: bool,
+    /// Ask everyone else who joins to agree to be recorded before their
+    /// microphone, camera or screen is published. Has no effect while
+    /// recording is off.
+    pub require_consent: bool,
+    /// Whether this server can record at all. While false no call is
+    /// recorded, whatever the person chose.
+    pub recording_available: bool,
+}
+
 impl Default for CallRecordingSettings {
     /// Calls are recorded, and nobody is asked, as before the setting.
     fn default() -> Self {
