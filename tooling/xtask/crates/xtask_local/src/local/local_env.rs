@@ -274,8 +274,8 @@ impl InfraEnv {
             "LOCAL_AWS_PUBLIC_URL".into(),
             self.local_aws_public_url.clone(),
         );
-        // Document GET URLs skip CloudFront signing locally. Keep their base
-        // on this instance's published S3 endpoint, above the Doppler layer.
+        // Document GET URLs are signed with the local key below. Keep their
+        // base on this instance's published S3 endpoint, above the Doppler layer.
         env.insert(
             "DOCUMENT_STORAGE_SERVICE_CLOUDFRONT_DISTRIBUTION_URL".into(),
             format!(
@@ -797,21 +797,22 @@ impl BootStubEnv {
         // disabled so these are accepted but ignored (same as opensearch.rs).
         env.insert("OPENSEARCH_USERNAME".into(), "macrouser".into());
         env.insert("OPENSEARCH_PASSWORD".into(), "local".into());
-        // Local document URLs use the instance endpoint supplied by InfraEnv;
-        // signing is skipped by the `is_local_aws()` branch.
+        // Local document URLs use the instance endpoint supplied by InfraEnv
+        // and need a key the services can sign with.
         env.insert(
             "DOCUMENT_STORAGE_SERVICE_CLOUDFRONT_SIGNER_PUBLIC_KEY_ID".into(),
             "local-cloudfront-signer".into(),
         );
         env.insert(
             "DOCUMENT_STORAGE_SERVICE_CLOUDFRONT_SIGNER_PRIVATE_KEY".into(),
-            "local".into(),
+            identity::FILE_LINK_SIGNING_KEY.into(),
         );
         // The `ai_tools` tool-context env (document_storage_service builds one
-        // at boot) reads this as a separate secret-name var.
+        // at boot) reads this as a separate secret-name var, whose value is
+        // the key itself while `ENVIRONMENT` is `local`.
         env.insert(
             "DOCUMENT_STORAGE_SERVICE_CLOUDFRONT_SIGNER_PRIVATE_KEY_SECRET_NAME".into(),
-            "local-cloudfront-signer-private-key".into(),
+            identity::FILE_LINK_SIGNING_KEY.into(),
         );
         // Local stacks run a computer fleet, so the agents worker that takes
         // back agent teammates of released computers is on.
@@ -881,7 +882,7 @@ impl BootStubEnv {
         // A key the service can sign with: it signs every attachment link.
         env.insert(
             "EMAIL_SERVICE_CLOUDFRONT_SIGNER_PRIVATE_KEY".into(),
-            identity::ATTACHMENT_LINK_SIGNING_KEY.into(),
+            identity::FILE_LINK_SIGNING_KEY.into(),
         );
         env.insert(
             "EMAIL_SERVICE_CLOUDFRONT_SIGNER_PUBLIC_KEY_ID".into(),

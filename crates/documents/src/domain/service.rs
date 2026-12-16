@@ -459,17 +459,13 @@ impl<
         )
     }
 
+    /// A short-lived signed link to an object. Files kept in LocalStack get
+    /// the same signature: the edge in front of them checks it.
     fn make_presigned_url(&self, key: &str) -> anyhow::Result<String> {
-        let constructed_url = self.cloudfront_url_for_key(key);
-        let options = self.get_signed_options();
-
-        let signed_url = if !quewd_aws_config::is_local_object_storage() {
-            get_signed_url(&constructed_url, &options)?
-        } else {
-            constructed_url
-        };
-
-        Ok(signed_url)
+        Ok(get_signed_url(
+            &self.cloudfront_url_for_key(key),
+            &self.get_signed_options(),
+        )?)
     }
 
     async fn get_editable_url(

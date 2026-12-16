@@ -318,8 +318,7 @@ pub fn is_local_aws() -> bool {
 
 /// True when S3 objects live in LocalStack: `LOCAL_AWS_URL` is set and
 /// `OBJECT_STORAGE_ENDPOINT` has not moved storage elsewhere. Use this, not
-/// [`is_local_aws`], for storage shortcuts (unsigned CloudFront links,
-/// skipped copies and deletes): with remote storage they must run for real.
+/// [`is_local_aws`], for storage shortcuts (skipped copies and deletes): with remote storage they must run for real.
 pub fn is_local_object_storage() -> bool {
     is_local_object_storage_given(is_local_aws(), &ObjectStorage::from_env())
 }
@@ -373,6 +372,32 @@ pub fn transform_aws_url(url: &str) -> String {
     url.to_string()
 }
 
+/// The query an in-stack fetch sends to LocalStack. A CloudFront-style link
+/// loses its three signature parameters: the edge checks those, while LocalStack
+/// reads `Signature` and `Expires` as an S3 signature and refuses the request.
+/// An S3 link carries no `Key-Pair-Id` and is passed on as it is.
+fn query_for_storage(query: Option<&str>) -> String {
+    const CDN_PARAMETERS: [&str; 3] = ["Expires", "Signature", "Key-Pair-Id"];
+    fn name(pair: &str) -> &str {
+        pair.split('=').next().unwrap_or(pair)
+    }
+    let Some(query) = query else {
+        return String::new();
+    };
+    if !query.split('&').any(|pair| name(pair) == "Key-Pair-Id") {
+        return format!("?{query}");
+    }
+    let kept: Vec<&str> = query
+        .split('&')
+        .filter(|pair| !CDN_PARAMETERS.contains(&name(pair)))
+        .collect();
+    if kept.is_empty() {
+        String::new()
+    } else {
+        format!("?{}", kept.join("&"))
+    }
+}
+
 /// internal method to transform a browser-facing local url into one reachable
 /// from inside the docker network
 fn transform_internal_url(url: &str, local_aws_url: &str, public_url: Option<&str>) -> String {
@@ -380,7 +405,7 @@ fn transform_internal_url(url: &str, local_aws_url: &str, public_url: Option<&st
     let parsed = url::Url::parse(url).expect("valid url");
     let host = parsed.host_str().unwrap();
     let path = parsed.path();
-    let query = parsed.query().map(|q| format!("?{q}")).unwrap_or_default();
+    let query = query_for_storage(parsed.query());
 
     // The HTTPS app proxy exposes storage below a path prefix. Match only
     // that configured endpoint and remove its prefix before calling S3.

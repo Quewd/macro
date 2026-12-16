@@ -307,7 +307,10 @@ fn ses_endpoint_refuses_typos() {
 #[test]
 fn signing_credentials_unset_keeps_the_test_pair() {
     assert_eq!(local_signing_credentials_from(None, None), Ok(None));
-    assert_eq!(local_signing_credentials_from(Some(" "), Some("")), Ok(None));
+    assert_eq!(
+        local_signing_credentials_from(Some(" "), Some("")),
+        Ok(None)
+    );
 }
 
 #[test]
@@ -322,4 +325,41 @@ fn signing_credentials_both_set_are_used() {
 fn signing_credentials_half_set_is_refused() {
     assert!(local_signing_credentials_from(Some("test"), None).is_err());
     assert!(local_signing_credentials_from(None, Some("s3cret")).is_err());
+}
+
+/// LocalStack reads a CDN link's `Signature` and `Expires` as an S3 query
+/// signature and refuses the request, so an in-stack fetch drops them.
+#[test]
+fn an_internal_fetch_of_a_cdn_signed_link_drops_the_cdn_parameters() {
+    let endpoint = "https://files.example.test/local-storage";
+    assert_eq!(
+        transform_internal_url(
+            "https://files.example.test/local-storage/doc-storage/macro%7Cu%40e.com/d/1?Expires=2000000000&Signature=a-b~c_&Key-Pair-Id=k",
+            "http://localstack:4566",
+            Some(endpoint),
+        ),
+        "http://localstack:4566/doc-storage/macro%7Cu%40e.com/d/1"
+    );
+    assert_eq!(
+        transform_internal_url(
+            "http://localhost:4566/doc-storage/d/1?v=2&Expires=2000000000&Signature=a&Key-Pair-Id=k",
+            "http://localstack:4566",
+            None,
+        ),
+        "http://localstack:4566/doc-storage/d/1?v=2"
+    );
+}
+
+/// A link for anywhere else keeps its signature: that host checks it.
+#[test]
+fn a_cdn_signed_link_for_another_host_is_left_alone() {
+    let input = "https://d123.cloudfront.net/doc/1?Expires=2000000000&Signature=a&Key-Pair-Id=k";
+    assert_eq!(
+        transform_internal_url(
+            input,
+            "http://localstack:4566",
+            Some("https://files.example.test/local-storage")
+        ),
+        input
+    );
 }

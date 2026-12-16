@@ -27,10 +27,10 @@ pub const QUEWD_API_TOKEN_PUBLIC_KEY: &str =
 pub const MACRO_API_TOKEN_PRIVATE_KEY: &str =
     include_str!("identity/quewd-api-token.local.private.pem");
 
-/// An RSA key for signing email attachment links. The stack's storage checks
-/// no signature, but the email service signs every link it hands out. A test
-/// fixture, not a secret.
-pub const ATTACHMENT_LINK_SIGNING_KEY: &str = include_str!(
+/// The RSA key that signs the document and email attachment links services hand
+/// out. The local stack's storage checks no signature; a deployed stack's edge
+/// does (`infra/file-link-verifier`). A test fixture, not a secret.
+pub const FILE_LINK_SIGNING_KEY: &str = include_str!(
     "../../../../../../crates/call/src/outbound/s3_recording_storage/test_private_key.pem"
 );
 

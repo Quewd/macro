@@ -3766,6 +3766,60 @@ fn presigned_url_path_for_bot_and_team_owners_uses_their_principals() {
     );
 }
 
+/// Files served by the stack's own storage sit behind the same signature check
+/// as a CDN's, so a link without a signature opens nothing.
+#[test]
+fn a_document_link_is_signed_and_expires_when_files_live_in_local_storage() {
+    let mut service = make_test_service(make_mock_repo());
+    service.cloudfront_config.signer_private_key = LINK_SIGNING_KEY.to_string();
+    service.cloudfront_config.distribution_url =
+        "https://files.example.test/local-storage/doc-storage".to_string();
+
+    let before = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let link = with_local_storage(|| service.make_presigned_url("macro|owner one/doc-1/7"))
+        .expect("the link is signed");
+
+    let (file, query) = link.split_once('?').expect("the link carries a signature");
+    assert_eq!(
+        file,
+        "https://files.example.test/local-storage/doc-storage/macro%7Cowner%20one/doc-1/7"
+    );
+    let value = |name: &str| {
+        query
+            .split('&')
+            .filter_map(|pair| pair.split_once('='))
+            .find(|(key, _)| *key == name)
+            .map(|(_, value)| value.to_owned())
+    };
+    assert_eq!(value("Key-Pair-Id").as_deref(), Some("test-key-id"));
+    assert!(value("Signature").is_some_and(|signature| signature.len() > 100));
+    let expires: u64 = value("Expires").unwrap().parse().unwrap();
+    assert!((before + 60..=before + 70).contains(&expires), "{expires}");
+}
+
+#[test]
+fn no_document_link_is_handed_out_when_the_signing_key_is_unusable() {
+    let service = make_test_service(make_mock_repo());
+
+    assert!(with_local_storage(|| service.make_presigned_url("macro|owner one/doc-1/7")).is_err());
+}
+
+const LINK_SIGNING_KEY: &str =
+    include_str!("../../../../call/src/outbound/s3_recording_storage/test_private_key.pem");
+
+/// Runs `f` as a stack that keeps its files in LocalStack.
+fn with_local_storage<T>(f: impl FnOnce() -> T) -> T {
+    static ENV: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _held = ENV.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    // SAFETY: the variable is only set, to one value, under the lock, and no
+    // test in this crate depends on it being absent.
+    unsafe { std::env::set_var("LOCAL_AWS_URL", "http://localstack:4566") };
+    f()
+}
+
 /// A random (v4) id: the kind a collab surface could also hold.
 fn random_id(seed: u128) -> uuid::Uuid {
     uuid::Builder::from_random_bytes(seed.to_be_bytes()).into_uuid()

@@ -743,3 +743,18 @@ fn a_static_stack_presigns_files_for_this_machines_name() {
         )
     );
 }
+
+/// Every link signer gets one key it can sign with: a placeholder would make
+/// each document link an error.
+#[test]
+fn every_file_link_signer_gets_the_same_private_key() {
+    let env = local_env();
+
+    for name in [
+        "DOCUMENT_STORAGE_SERVICE_CLOUDFRONT_SIGNER_PRIVATE_KEY",
+        "DOCUMENT_STORAGE_SERVICE_CLOUDFRONT_SIGNER_PRIVATE_KEY_SECRET_NAME",
+        "EMAIL_SERVICE_CLOUDFRONT_SIGNER_PRIVATE_KEY",
+    ] {
+        assert_eq!(env[name], identity::FILE_LINK_SIGNING_KEY, "{name}");
+    }
+}

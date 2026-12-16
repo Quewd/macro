@@ -21,7 +21,8 @@ pub(crate) fn get_cloudfront_signed_options(
     })
 }
 
-/// Makes a cloudfront presigned url for the provided key
+/// Makes a cloudfront presigned url for the provided key. Files kept in
+/// LocalStack get the same signature: the edge in front of them checks it.
 #[tracing::instrument(skip(options), err)]
 pub(crate) fn get_presigned_url(
     cloudfront_distribution_url: &str,
@@ -30,11 +31,8 @@ pub(crate) fn get_presigned_url(
 ) -> anyhow::Result<String> {
     let constructed_url = format!("{}/{}", cloudfront_distribution_url, key);
 
-    let signed_url = if !quewd_aws_config::is_local_object_storage() {
-        get_signed_url(&constructed_url, options)?
-    } else {
-        constructed_url
-    };
-
-    Ok(signed_url)
+    Ok(get_signed_url(&constructed_url, options)?)
 }
+
+#[cfg(test)]
+mod test;

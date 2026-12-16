@@ -340,6 +340,15 @@ async fn get_document_presigned_url<
     }
 }
 
+/// Fetches a document link from inside the stack. The link itself is for the
+/// user's browser and goes through the public edge.
+async fn fetch_from_storage(presigned_url: &str) -> reqwest::Result<reqwest::Response> {
+    reqwest::get(quewd_aws_config::transform_aws_url_for_internal_fetch(
+        presigned_url,
+    ))
+    .await
+}
+
 /// Gets the document content from location
 #[tracing::instrument(skip(service_context), err)]
 async fn get_document_content_from_location<
@@ -356,7 +365,7 @@ async fn get_document_content_from_location<
             .await?;
 
     // Download the file and convert to UTF8
-    let response = reqwest::get(&presigned_url).await?;
+    let response = fetch_from_storage(&presigned_url).await?;
 
     if !response.status().is_success() {
         anyhow::bail!("Failed to download document: HTTP {}", response.status());
@@ -385,7 +394,7 @@ async fn get_document_inline_text_or_download<
         get_document_presigned_url(service_context, document_context, entity_access_receipt)
             .await?;
 
-    let mut response = reqwest::get(&presigned_url).await?;
+    let mut response = fetch_from_storage(&presigned_url).await?;
 
     if !response.status().is_success() {
         anyhow::bail!("Failed to download document: HTTP {}", response.status());
