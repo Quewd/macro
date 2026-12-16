@@ -12,7 +12,8 @@ export function EmailForm(props: {
   onEmailInput: (value: string) => void;
   onPasswordInput: (value: string) => void;
   onSubmit: () => void;
-  onBack: () => void;
+  /** Absent when email is the only way to sign in. */
+  onBack?: () => void;
 }) {
   return (
     <form
@@ -47,10 +48,14 @@ export function EmailForm(props: {
         Continue
         <ArrowRight class="size-5 shrink-0" />
       </AuthButton>
-      <AuthButton variant="secondary" onClick={props.onBack}>
-        <ArrowLeft class="size-5 shrink-0" />
-        Back to sign-in options
-      </AuthButton>
+      <Show when={props.onBack}>
+        {(onBack) => (
+          <AuthButton variant="secondary" onClick={() => onBack()()}>
+            <ArrowLeft class="size-5 shrink-0" />
+            Back to sign-in options
+          </AuthButton>
+        )}
+      </Show>
     </form>
   );
 }

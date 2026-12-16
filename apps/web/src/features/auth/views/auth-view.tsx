@@ -87,6 +87,11 @@ export function AuthView(props: {
     return session.t === 'signed-in' ? session.user : undefined;
   };
 
+  // The slides offer Microsoft only beside Google.
+  const offersProvider = () =>
+    props.showGoogle !== false ||
+    (!props.signupJourney && (props.showMicrosoft === true || props.showApple));
+
   const signedOut = () => (
     <Switch>
       <Match when={props.signupJourney}>
@@ -112,7 +117,7 @@ export function AuthView(props: {
                   transition={Stepper.transitions.scale}
                 >
                   <Stepper.Step>
-                    <EmailStep login={login} />
+                    <EmailStep login={login} canGoBack={offersProvider()} />
                   </Stepper.Step>
                   <Stepper.Step>
                     <VerifyStep login={login} />
@@ -156,7 +161,7 @@ export function AuthView(props: {
               />
             </Stepper.Step>
             <Stepper.Step>
-              <EmailStep login={login} />
+              <EmailStep login={login} canGoBack={offersProvider()} />
             </Stepper.Step>
             <Stepper.Step>
               <VerifyStep login={login} />
@@ -184,7 +189,7 @@ export function AuthView(props: {
 
 const STEP_INDEX = { choose: 0, email: 1, verify: 2 } as const;
 
-function EmailStep(props: { login: EmailLogin }) {
+function EmailStep(props: { login: EmailLogin; canGoBack: boolean }) {
   return (
     <EmailForm
       email={props.login.email()}
@@ -195,7 +200,7 @@ function EmailStep(props: { login: EmailLogin }) {
       onEmailInput={props.login.setEmail}
       onPasswordInput={props.login.setPassword}
       onSubmit={props.login.submitEmail}
-      onBack={props.login.back}
+      onBack={props.canGoBack ? props.login.back : undefined}
     />
   );
 }

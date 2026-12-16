@@ -191,6 +191,12 @@ for (const { name, path } of [
     if (path === '/?page=signup') {
       // The provider return is what opens the email form beside Google.
       await page.goto(`${path}&sso_error=failed`);
+    } else {
+      // There is nothing to go back to.
+      await expect(page.getByPlaceholder(/^you@/)).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'Back to sign-in options' })
+      ).toHaveCount(0);
     }
     await signInWithCode(page, 'founder@example.com', '424242');
 

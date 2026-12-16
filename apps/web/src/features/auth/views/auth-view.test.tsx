@@ -534,3 +534,24 @@ describe('after a failed provider sign-in', () => {
     );
   });
 });
+
+describe('a server with no provider set up', () => {
+  it('shows the email form without a way back to sign-in options', async () => {
+    setup({ showGoogle: false });
+
+    click('Continue with email');
+    await screen.findByPlaceholderText(/^you@/);
+    expect(
+      screen.queryByRole('button', { name: 'Back to sign-in options' })
+    ).toBeNull();
+  });
+
+  it('keeps the way back while one provider is on', async () => {
+    setup({ showGoogle: false, showMicrosoft: true });
+
+    click('Continue with email');
+    await screen.findByPlaceholderText(/^you@/);
+    click('Back to sign-in options');
+    await screen.findByRole('button', { name: 'Continue with Microsoft' });
+  });
+});

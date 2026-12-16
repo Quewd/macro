@@ -32,6 +32,25 @@ import { createAppAuthContext } from './create-app-auth-context';
 import { signInHref } from './sign-in-href';
 import { AuthView } from './views/auth-view';
 
+/** The providers this server has set up and this host can sign in with. */
+function createOfferedProviders() {
+  // Read outside the render path so the page never waits on it: only
+  // email shows until the auth service says which providers are set up.
+  const [configuredProviders, setConfiguredProviders] =
+    createSignal(NO_SIGN_IN_PROVIDERS);
+  onMount(() => {
+    void fetchSignInProviders(SERVER_HOSTS['auth-service']).then(
+      setConfiguredProviders
+    );
+  });
+  return () =>
+    offeredSignInProviders(
+      configuredProviders(),
+      window.location.hostname,
+      isTauri() || isNativeMobilePlatform()
+    );
+}
+
 /**
  * /login and /signup. Once authenticated, first-time web users (desktop and
  * phone browsers) continue into onboarding in place; the native apps proceed
@@ -42,21 +61,7 @@ export function Login(props: { signupMode?: boolean }) {
   const navigate = useNavigate();
   const email = typeof params.email === 'string' ? params.email : undefined;
   const microsoftSignup = useFeatureFlag(enableMicrosoftSignup);
-  // Read outside the render path so the page never waits on it: only
-  // email shows until the auth service says which providers are set up.
-  const [configuredProviders, setConfiguredProviders] =
-    createSignal(NO_SIGN_IN_PROVIDERS);
-  onMount(() => {
-    void fetchSignInProviders(SERVER_HOSTS['auth-service']).then(
-      setConfiguredProviders
-    );
-  });
-  const providers = () =>
-    offeredSignInProviders(
-      configuredProviders(),
-      window.location.hostname,
-      isTauri() || isNativeMobilePlatform()
-    );
+  const providers = createOfferedProviders();
   const webSignup = () =>
     props.signupMode === true && !isNativeMobilePlatform();
   return (
@@ -110,6 +115,7 @@ export function Login(props: { signupMode?: boolean }) {
  */
 export function AgentSignup() {
   const [params] = useSearchParams();
+  const providers = createOfferedProviders();
   const teamInvite = () =>
     typeof params.team_invite === 'string' ? params.team_invite : undefined;
   return (
@@ -117,6 +123,7 @@ export function AgentSignup() {
       <AuthView
         intent="agent-signup"
         showApple={false}
+        showGoogle={providers().google}
         compact={virtualKeyboardVisible()}
         token={sessionTokenParam(params.token)}
         signedIn={(user) => (
