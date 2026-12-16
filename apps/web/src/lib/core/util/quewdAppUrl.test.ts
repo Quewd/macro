@@ -137,6 +137,27 @@ describe('Quewd hosts', () => {
     });
   });
 
+  it('accepts them when the desktop app shows the live site itself', () => {
+    vi.mocked(isTauri).mockReturnValue(true);
+    const original = window.location;
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: new URL('https://quewd.com/app/#/home'),
+    });
+    try {
+      expect(isValidMacroAppHostname('app.quewd.com')).toBe(true);
+      expect(isValidMacroAppHostname('macro.com')).toBe(true);
+      expect(isValidMacroAppHostname('evil.com')).toBe(false);
+      vi.mocked(isTauri).mockReturnValue(false);
+      expect(isValidMacroAppHostname('macro.com')).toBe(false);
+    } finally {
+      Object.defineProperty(window, 'location', {
+        configurable: true,
+        value: original,
+      });
+    }
+  });
+
   it('names Quewd hosts, legacy hosts and the running host', () => {
     expect(isQuewdHost('quewd.com')).toBe(true);
     expect(isQuewdHost('macro.com')).toBe(true);
