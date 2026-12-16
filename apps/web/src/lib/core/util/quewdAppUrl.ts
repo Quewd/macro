@@ -67,11 +67,14 @@ export function isValidMacroAppHostname(hostname: string): boolean {
   // On Tauri, window.location.hostname is 'localhost' (custom tauri:// scheme)
   // or 'tauri.localhost' (http asset scheme, e.g. Windows/Android), but Quewd
   // links are built with the real web origin (quewd.com, or a legacy
-  // macro.com host for links made before the move). Accept any recognized
-  // Quewd host when running inside the native Tauri app.
+  // macro.com host for links made before the move). The desktop app can also
+  // show the live site itself, on quewd.com. Accept any recognized Quewd host
+  // when running inside the native Tauri app.
   if (
     isTauri() &&
-    (current === Hosts.Localhost || current === Hosts.TauriLocalhost)
+    (current === Hosts.Localhost ||
+      current === Hosts.TauriLocalhost ||
+      QUEWD_APP_HOSTS.has(current))
   ) {
     return QUEWD_APP_HOSTS.has(target);
   }

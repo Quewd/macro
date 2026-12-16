@@ -52,7 +52,7 @@ import {
   type EmailProvider,
   selectEmailProvider,
 } from './ProviderDialog';
-import { rememberInboxLinkReturn } from './return-layout';
+import { inboxLinkReturnUrl, rememberInboxLinkReturn } from './return-layout';
 import { requestShareInboxConfirmation } from './share-conflict';
 
 const [emailRefetchInterval, setEmailRefetchInterval] = createSignal<
@@ -486,7 +486,7 @@ export function useAddInboxFlow() {
       // Web consent unloads the app; the desktop deep link replaces its route.
       // Preserve the layout so either callback can put it back.
       rememberInboxLinkReturn(result.value.link_id, {
-        url: `${toBaseRelative(window.location.pathname)}${window.location.search}${window.location.hash}`,
+        url: inboxLinkReturnUrl(window.location, toBaseRelative),
         scopes,
         addition,
       });

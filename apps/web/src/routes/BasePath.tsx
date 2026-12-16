@@ -11,8 +11,11 @@ import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { hasLoginCookie } from '@core/util/cookies';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { lazy } from '@core/util/lazy';
-import { isDesktopPlatform } from '@core/util/platform';
-import { consumePostLoginRedirect } from '@core/util/postLoginRedirect';
+import { isDesktopPlatform, isTauri } from '@core/util/platform';
+import {
+  consumePostLoginRedirect,
+  nativeRelativePath,
+} from '@core/util/postLoginRedirect';
 import { thrownResultErrorHasCode } from '@core/util/result';
 import { releaseNotificationCover } from '@macro/tauri/push-api';
 import {
@@ -136,7 +139,12 @@ export function BasePathComponent() {
   const redirectUrl = isNativeMobilePlatform()
     ? null
     : consumePostLoginRedirect();
-  if (redirectUrl) {
+  // The desktop app routes in the hash: loading the path as a page would leave
+  // the app's own page.
+  const nativeRoute =
+    redirectUrl && isTauri() ? nativeRelativePath(redirectUrl) : null;
+  if (nativeRoute) return <Navigate href={nativeRoute} />;
+  if (redirectUrl && !isTauri()) {
     const relativeUrl = redirectUrl.replace(window.location.origin, '');
     window.location.href = relativeUrl;
     return;
