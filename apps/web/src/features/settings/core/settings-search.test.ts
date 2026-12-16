@@ -4,6 +4,11 @@ import { searchSettings } from './settings-search';
 
 const search = (query: string) => searchSettings(SETTINGS_TAB_GROUPS, query);
 describe('individual settings search', () => {
+  it('offers the desktop app and no phone app before one is published', () => {
+    const titles = search('download').map((result) => result.title);
+    expect(titles).toContain('Download the desktop app');
+    expect(titles).not.toContain('Get the mobile app');
+  });
   it('finds agent tools on the unified Integrations page', () => {
     expect(
       search('agent apps').find(

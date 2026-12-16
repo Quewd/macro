@@ -122,12 +122,15 @@ window.onboardingFixture = {
 };
 
 // `?handoff`: a phone browser's last screen, "Quewd is better on desktop";
-// `?handoff=android` shows the Google Play button. Kept in sessionStorage so
+// `?handoff=ios` and `?handoff=android` add the store button it has once the
+// app is published. Kept in sessionStorage so
 // it survives the simulated Stripe round-trip.
 if (params.handoff !== undefined) {
   sessionStorage.setItem(
     FIXTURE_KEYS.handoff,
-    params.handoff === 'android' ? 'android' : 'ios'
+    params.handoff === 'android' || params.handoff === 'ios'
+      ? params.handoff
+      : 'unpublished'
   );
 }
 const handoffPlatform = sessionStorage.getItem(FIXTURE_KEYS.handoff);
@@ -159,7 +162,9 @@ function Fixture() {
               storeUrl={
                 handoffPlatform === 'android'
                   ? 'https://play.google.com/store/apps/details?id=com.macro.workspace.mobile'
-                  : 'https://apps.apple.com/us/app/macro-app/id6743133649'
+                  : handoffPlatform === 'ios'
+                    ? 'https://apps.apple.com/us/app/macro-app/id6743133649'
+                    : undefined
               }
               platform={handoffPlatform === 'android' ? 'android' : 'ios'}
               onContinue={() => land({ t: 'app', target: target() })}

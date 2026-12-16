@@ -1,5 +1,6 @@
 import { t } from '@app/lib/i18n';
 import settingsNavMessages from '@app/lib/i18n/locales/en/settings-nav';
+import { MOBILE_APP_PUBLISHED } from '@core/mobile/native-update-link';
 import BellIcon from '@icon/system/regular/bell-simple.svg';
 import BugIcon from '@icon/system/regular/bug.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
@@ -459,7 +460,12 @@ export const useSettingsTabAvailable = () => {
       // desktop installers don't run there, and a phone can't scan its own
       // screen.
       case 'Downloads':
-        return !isNativeMobilePlatform() && !isTouchDevice();
+        return (
+          !isNativeMobilePlatform() &&
+          !isTouchDevice() &&
+          // The desktop app's page holds only the phone app.
+          (MOBILE_APP_PUBLISHED || !isPlatform('desktop'))
+        );
       // Only an installed app has a version, build and updates of its own.
       case 'Native App':
         return !isPlatform('web');

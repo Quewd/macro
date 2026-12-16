@@ -1,5 +1,11 @@
 import { invoke } from '@tauri-apps/api/core';
 
+/**
+ * Whether the app is in the phone stores under its own name. Until it is, no
+ * page offers it; only an installed app's own update prompt opens the listing.
+ */
+export const MOBILE_APP_PUBLISHED: boolean = false;
+
 /** Store listing for the app; HTTPS works even when the Play Store app is absent. */
 export function storeListingUrl(platform: 'ios' | 'android'): string {
   return platform === 'android'

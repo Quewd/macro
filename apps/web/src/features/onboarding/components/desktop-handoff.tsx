@@ -5,11 +5,12 @@ import { Show } from 'solid-js';
 import { QuewdMarkIcon } from './quewd-mark-icon';
 
 /**
- * The last screen for someone who onboarded in a phone browser: the app is
- * one tap away, and the browser still works.
+ * The last screen for someone who onboarded in a phone browser: the
+ * browser still works, and the app is one tap away once it is in the stores.
  */
 export function DesktopHandoff(props: {
-  storeUrl: string;
+  /** Absent until the app is in the stores. */
+  storeUrl: string | undefined;
   /** Picks the store's logo on the download button. */
   platform: 'ios' | 'android';
   onDownloadApp: () => void;
@@ -36,27 +37,32 @@ export function DesktopHandoff(props: {
         Quewd works best on a big screen.
       </h1>
       <p class="mt-5 max-w-[340px] font-[Inter_Variable] text-sm leading-6 text-ink-muted [text-wrap:balance]">
-        You’re all set. Open quewd.com on your computer, and install the app to
-        stay in the loop from your phone.
+        {props.storeUrl
+          ? 'You’re all set. Open quewd.com on your computer, and install the app to stay in the loop from your phone.'
+          : 'You’re all set. Open quewd.com on your computer, or keep going here.'}
       </p>
       <div class="mt-9 flex w-full max-w-xs flex-col items-stretch gap-3">
-        <a
-          href={props.storeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => props.onDownloadApp()}
-          class="flex min-h-14 items-center justify-center gap-3 rounded-full bg-ink px-6 py-4 text-base font-medium text-surface transition-opacity not-touch:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-        >
-          <Show
-            when={props.platform === 'android'}
-            fallback={
-              <AppleLogoIcon class="size-5 shrink-0" aria-hidden="true" />
-            }
-          >
-            <AndroidLogoIcon class="size-5 shrink-0" aria-hidden="true" />
-          </Show>
-          Download mobile app
-        </a>
+        <Show when={props.storeUrl}>
+          {(url) => (
+            <a
+              href={url()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => props.onDownloadApp()}
+              class="flex min-h-14 items-center justify-center gap-3 rounded-full bg-ink px-6 py-4 text-base font-medium text-surface transition-opacity not-touch:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            >
+              <Show
+                when={props.platform === 'android'}
+                fallback={
+                  <AppleLogoIcon class="size-5 shrink-0" aria-hidden="true" />
+                }
+              >
+                <AndroidLogoIcon class="size-5 shrink-0" aria-hidden="true" />
+              </Show>
+              Download mobile app
+            </a>
+          )}
+        </Show>
         <button
           type="button"
           onClick={() => props.onContinue()}

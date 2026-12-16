@@ -11,7 +11,6 @@ await quewd.me.update({ name: 'Your Name', profilePicture: image });`;
 const NEW_TOKEN_SNIPPET = `const { secret } = await quewd.apiKeys.create('my token');`;
 
 const PRODUCT_DOCS_URL = 'https://quewd.com/docs';
-const SDK_DOCS_URL = 'https://sdk.macro.com';
 /** The page's wording, translated where it renders. */
 export type AgentSetupCopy = {
   title: string;
@@ -22,7 +21,6 @@ export type AgentSetupCopy = {
   useToken: string;
   docsHeading: string;
   productDocs: string;
-  sdkDocs: string;
   setProfile: string;
   anotherToken: string;
   anotherTokenSettings: string;
@@ -75,7 +73,7 @@ export function agentSetupMarkdown(input: {
     codeBlock(NEW_TOKEN_SNIPPET, 'ts'),
     copy.anotherTokenSettings,
     `## ${copy.docsHeading}`,
-    `- [${copy.productDocs}](${PRODUCT_DOCS_URL})\n- [${copy.sdkDocs}](${SDK_DOCS_URL})`,
+    `- [${copy.productDocs}](${PRODUCT_DOCS_URL})`,
     `## ${copy.openApp}`,
     `[${copy.openAppLink}](${openAppUrl})`,
   ];

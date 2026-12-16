@@ -3,6 +3,7 @@ import type {
   SettingsTabGroup,
   SettingsTabItem,
 } from '@core/constant/settingsTabsConfig';
+import { MOBILE_APP_PUBLISHED } from '@core/mobile/native-update-link';
 import {
   AGENT_PINGS_EVENT_TYPE,
   NOTIFICATION_EVENT_GROUPS,
@@ -368,12 +369,16 @@ const SETTINGS: Setting[] = [
     target: 'Desktop app',
     keywords: 'download install mac macos linux computer latest release',
   },
-  {
-    tab: 'Downloads',
-    title: 'Get the mobile app',
-    target: 'Mobile app',
-    keywords: 'download phone ios android iphone qr code app store play',
-  },
+  ...(MOBILE_APP_PUBLISHED
+    ? [
+        {
+          tab: 'Downloads' as const,
+          title: 'Get the mobile app',
+          target: 'Mobile app',
+          keywords: 'download phone ios android iphone qr code app store play',
+        },
+      ]
+    : []),
   {
     tab: 'Native App',
     title: 'Version and build',

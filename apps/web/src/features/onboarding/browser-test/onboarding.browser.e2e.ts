@@ -986,9 +986,8 @@ test.describe('a phone browser finishing onboarding', () => {
     await expect(
       heading(page, 'Quewd works best on a big screen.')
     ).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: 'Download mobile app' })
-    ).toHaveAttribute('href', /apps\.apple\.com/);
+    await expect(page.getByRole('link')).toHaveCount(0);
+    await expect(page.getByText(/install the app/)).toHaveCount(0);
     const continueButton = page.getByRole('button', {
       name: 'Continue in browser',
     });
@@ -1001,6 +1000,13 @@ test.describe('a phone browser finishing onboarding', () => {
         .filter((e) => e.event === 'onboarding_v4_desktop_handoff')
         .map((e) => e.data)
     ).toEqual([{ action: 'viewed' }, { action: 'continue_in_browser' }]);
+  });
+  test('offers the app once it is in the stores', async ({ page }) => {
+    await openFixture(page, '/?view=flow&step=plan&handoff=ios');
+    await page.getByRole('button', { name: 'Start 30 day trial' }).click();
+    await expect(
+      page.getByRole('link', { name: 'Download mobile app' })
+    ).toHaveAttribute('href', /apps\.apple\.com/);
   });
   test('ends there after Continue with Free too', async ({ page }) => {
     await openFixture(page, '/?view=flow&step=plan&handoff');

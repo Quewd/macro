@@ -4,11 +4,12 @@ import { OnboardingShell } from '../components/onboarding-shell';
 import { useOnboardingContext } from '../context/onboarding-context';
 
 /**
- * After a phone-browser onboarding completes: point at desktop and the app
- * before entering the app here.
+ * After a phone-browser onboarding completes: point at desktop and, once
+ * there is one, the app before entering the app here.
  */
 export function DesktopHandoffView(props: {
-  storeUrl: string;
+  /** Absent until the app is in the stores. */
+  storeUrl: string | undefined;
   platform: 'ios' | 'android';
   onContinue: () => void;
 }) {

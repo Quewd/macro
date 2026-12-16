@@ -1,6 +1,9 @@
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
-import { storeListingUrl } from '@core/mobile/native-update-link';
+import {
+  MOBILE_APP_PUBLISHED,
+  storeListingUrl,
+} from '@core/mobile/native-update-link';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isPlatform } from '@core/util/platform';
 import { useCopyLink } from '@core/util/useCopyLink';
@@ -82,8 +85,8 @@ function downloadLabel(
 }
 
 /**
- * The desktop installer for this computer and the phone app's QR codes. The
- * desktop app itself gets only the QR codes; phones and the mobile apps have
+ * The desktop installer for this computer and, once the phone app is in the
+ * stores, its QR codes. The desktop app itself gets only the QR codes; phones and the mobile apps have
  * no Downloads page.
  */
 export function Downloads() {
@@ -93,23 +96,27 @@ export function Downloads() {
     <SettingsPage
       title={t('settingsDownloads.title')}
       description={
-        inDesktopApp
-          ? t('settingsDownloads.descriptionInDesktopApp')
-          : t('settingsDownloads.description')
+        !MOBILE_APP_PUBLISHED
+          ? undefined
+          : inDesktopApp
+            ? t('settingsDownloads.descriptionInDesktopApp')
+            : t('settingsDownloads.description')
       }
     >
       <Show when={!inDesktopApp}>
         <DesktopDownload />
       </Show>
-      <SettingsSection
-        title={t('settingsDownloads.mobileTitle')}
-        target="Mobile app"
-        description={t('settingsDownloads.scanDescription')}
-      >
-        <SettingsCard>
-          <StoreQrCode />
-        </SettingsCard>
-      </SettingsSection>
+      <Show when={MOBILE_APP_PUBLISHED}>
+        <SettingsSection
+          title={t('settingsDownloads.mobileTitle')}
+          target="Mobile app"
+          description={t('settingsDownloads.scanDescription')}
+        >
+          <SettingsCard>
+            <StoreQrCode />
+          </SettingsCard>
+        </SettingsSection>
+      </Show>
     </SettingsPage>
   );
 }

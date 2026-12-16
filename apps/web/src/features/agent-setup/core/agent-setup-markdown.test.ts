@@ -10,7 +10,7 @@ const COPY = new Proxy({} as AgentSetupCopy, {
 });
 
 describe('agentSetupMarkdown', () => {
-  it('gives the token, the SDK and docs, with no step that pairs a local agent', () => {
+  it('gives the token, the SDK and only our own docs, with no step that pairs a local agent', () => {
     const page = agentSetupMarkdown({
       copy: COPY,
       apiKey: 'token',
@@ -26,12 +26,7 @@ describe('agentSetupMarkdown', () => {
       markdownParts(markdown).flatMap((part) =>
         part.t === 'link' ? [part.url] : []
       )
-    ).toEqual(
-      expect.arrayContaining([
-        'https://quewd.com/docs',
-        'https://sdk.macro.com',
-      ])
-    );
+    ).toEqual(['https://quewd.com/docs', 'https://app.test/done']);
   });
 
   it('says an issued token was shown before and still links to confirming', () => {

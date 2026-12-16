@@ -1,7 +1,10 @@
 import { InviteOfferPanel } from '@app/features/gtm-invite/InviteOfferPanel';
 import { isMobile } from '@core/mobile/isMobile';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
-import { storeListingUrl } from '@core/mobile/native-update-link';
+import {
+  MOBILE_APP_PUBLISHED,
+  storeListingUrl,
+} from '@core/mobile/native-update-link';
 import { isTauri } from '@core/util/platform';
 import { openExternalUrl } from '@core/util/url';
 import { useUserInfoQuery } from '@queries/auth/user-info';
@@ -84,7 +87,9 @@ export function Onboarding(props: { next?: string }) {
       <Show when={handoffTarget()} keyed fallback={flow()}>
         {(target) => (
           <DesktopHandoffView
-            storeUrl={storeListingUrl(storePlatform)}
+            storeUrl={
+              MOBILE_APP_PUBLISHED ? storeListingUrl(storePlatform) : undefined
+            }
             platform={storePlatform}
             onContinue={() => navigate(target, { replace: true })}
           />

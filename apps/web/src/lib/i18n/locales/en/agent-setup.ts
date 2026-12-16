@@ -17,7 +17,6 @@ export default {
   useToken: '1. Use the token',
   docsHeading: 'Documentation',
   productDocs: 'Quewd documentation',
-  sdkDocs: 'SDK documentation and generated API reference',
   setProfile: '2. Set your name and profile picture',
   anotherToken: '3. Need another token later?',
   anotherTokenSettings: 'You can also create one in Settings → API Keys.',

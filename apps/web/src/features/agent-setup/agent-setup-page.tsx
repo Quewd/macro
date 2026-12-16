@@ -112,7 +112,6 @@ export function AgentSetupPage() {
         useToken: t('agentSetup.useToken'),
         docsHeading: t('agentSetup.docsHeading'),
         productDocs: t('agentSetup.productDocs'),
-        sdkDocs: t('agentSetup.sdkDocs'),
         setProfile: t('agentSetup.setProfile'),
         anotherToken: t('agentSetup.anotherToken'),
         anotherTokenSettings: t('agentSetup.anotherTokenSettings'),
