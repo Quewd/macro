@@ -37,6 +37,7 @@ import {
 } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { ExploreFableBand } from '../components/claude-band';
+import { ExploreAbout } from '../components/explore-about';
 import { ExploreHero, heroAsset } from '../components/explore-hero';
 import {
   ExploreCustom,
@@ -268,6 +269,7 @@ export function ExploreView() {
               </Match>
             </Switch>
           </Suspense>
+          <ExploreAbout />
         </div>
       </div>
       <Show when={video()}>
