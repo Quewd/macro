@@ -8,6 +8,7 @@ const [foldersReady, setFoldersReady] = createSignal(false);
 const [filesReady, setFilesReady] = createSignal(false);
 const [failed, setFailed] = createSignal(false);
 const [folderItems, setFolderItems] = createSignal<QuewdItem[]>([]);
+const [fileItems, setFileItems] = createSignal<QuewdItem[]>([]);
 
 vi.mock('@ui', () => ({
   cn: (...p: unknown[]) => p.filter(Boolean).join(' '),
@@ -33,8 +34,12 @@ vi.mock('../drive-view/components/redesign/drive-empty-state', () => ({
 }));
 vi.mock('./api', () => ({ quewdFileUrl: async () => ({ isOk: () => false }) }));
 vi.mock('./queries', () => ({
-  useQuewdFiles: () => ({
-    items: () => [],
+  // Answers like the server: only the files of the folder asked for.
+  useQuewdFiles: (place: () => { folderId: string } | undefined) => ({
+    items: () =>
+      fileItems().filter(
+        (item) => item.metadata.folderId === place()?.folderId
+      ),
     ready: () => filesReady(),
     error: () => failed(),
     retry: () => {
@@ -63,6 +68,7 @@ beforeEach(() => {
   setFilesReady(false);
   setFailed(false);
   setFolderItems([]);
+  setFileItems([]);
   state.retries = 0;
   openQuewdFolder('folder-raw-id');
 });
@@ -92,6 +98,25 @@ it('shows the folder name once loaded', () => {
   ]);
   const view = render(() => <QuewdFolderView />);
   expect(view.queryByTestId('skeleton')).toBeNull();
+});
+
+it('shows every file of the open folder and none of another', () => {
+  setFoldersReady(true);
+  setFilesReady(true);
+  const file = (name: string, folderId: string): QuewdItem => ({
+    quewdId: name,
+    kind: 'file',
+    metadata: { name, folderId },
+  });
+  setFileItems([
+    file('one.mp4', 'folder-raw-id'),
+    file('two.mp4', 'folder-raw-id'),
+    file('other.mp4', 'another-folder'),
+  ]);
+  const { container } = render(() => <QuewdFolderView />);
+  expect(container.textContent).toContain('one.mp4');
+  expect(container.textContent).toContain('two.mp4');
+  expect(container.textContent).not.toContain('other.mp4');
 });
 
 it('keeps the pages already shown when the same list grows or refetches, and starts over for another subject', async () => {
