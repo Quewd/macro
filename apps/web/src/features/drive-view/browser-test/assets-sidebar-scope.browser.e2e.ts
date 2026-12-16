@@ -108,11 +108,12 @@ for (const [label, width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto(`${FIXTURE_URL}&quewd&clients`);
     if (width < 700) {
-      // Phone size: the sidebar opens from the navigation control, if present.
+      // Phone size: the sidebar opens from the navigation control.
       const open = page
         .getByRole('button', { name: /menu|navigation/i })
         .first();
-      if (await open.isVisible().catch(() => false)) await open.click();
+      await expect(open).toBeVisible({ timeout: 60_000 });
+      await open.click();
     }
     const aside = width < 700 ? page.locator('body') : sidebar(page);
     const clients = aside.locator('[data-assets-category="clients"]');
@@ -127,32 +128,24 @@ for (const [label, width, height] of [
     // Folders directly inside the imported Clients are client folders.
     await expect(clients.locator('[data-quewd-folder="q3"]')).toBeVisible();
     await expect(clients.locator('[data-quewd-folder="q2"]')).toHaveCount(0);
-    // A file directly in imported Clients still shows (nothing vanishes).
-    await expect(clients.locator('[data-quewd-file="qf2"]')).toBeVisible();
     // Everything else is a project, including the folder named Quewd.
     await expect(projects.locator('[data-quewd-folder="q1"]')).toBeVisible();
     await expect(projects.locator('[data-quewd-folder="q6"]')).toBeVisible();
     await expect(projects.locator('[data-quewd-folder="q3"]')).toHaveCount(0);
-    // Files in no folder, or in an unlisted one, sit at the foot of Projects.
-    await expect(projects.locator('[data-quewd-file="qf3"]')).toBeVisible();
-    await expect(projects.locator('[data-quewd-file="qf4"]')).toBeVisible();
+    // The sidebar lists folders only; files show in the main area.
+    await expect(aside.locator('[data-quewd-file]')).toHaveCount(0);
     // Same path as a V2 folder with no subfolders: one row, which opens both.
     await expect(clients.getByText('acmeads', { exact: true })).toHaveCount(1);
     // A V2 folder with subfolders of its own keeps its row.
     await expect(projects.getByText('Product', { exact: true })).toHaveCount(2);
-    // Subfolders and files open as before.
+    // Subfolders open as before; one with nothing under it has no chevron.
     await clients
       .getByRole('button', { name: 'Expand shipforce', exact: true })
       .click();
-    const edits = clients.getByRole('button', {
-      name: 'Expand Edits',
-      exact: true,
-    });
-    await edits.click();
+    await expect(clients.getByText('Edits', { exact: true })).toBeVisible();
     await expect(
-      clients.getByRole('button', { name: 'Collapse Edits', exact: true })
-    ).toHaveAttribute('aria-expanded', 'true');
-    await expect(clients.locator('[data-quewd-file="qf1"]')).toBeVisible();
+      clients.getByRole('button', { name: 'Expand Edits', exact: true })
+    ).toHaveCount(0);
     // The old separate tree is gone; Refresh stays reachable.
     await expect(page.locator('[data-quewd-library]')).toHaveCount(0);
     await expect(
@@ -181,10 +174,28 @@ test('a folder opened by hand stays open after a search is cleared', async ({
     .click();
   await aside.getByRole('button', { name: 'Search folders' }).click();
   const box = aside.getByPlaceholder('Folders');
-  await box.fill('cut');
-  await expect(clients.locator('[data-quewd-file="qf1"]')).toBeVisible();
+  await box.fill('edits');
+  await expect(clients.getByText('Edits', { exact: true })).toBeVisible();
+  await expect(clients.getByText('acmeads', { exact: true })).toHaveCount(0);
   await box.fill('');
   await expect(
     clients.getByRole('button', { name: 'Collapse shipforce', exact: true })
   ).toBeVisible();
+});
+
+test('files in no folder, and files directly in Clients, show in the main area', async ({
+  page,
+}) => {
+  await signIn(page, []);
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  await page.goto(`${FIXTURE_URL}&quewd`);
+  const aside = sidebar(page);
+  const main = page.locator('#fixture-main');
+  const file = (id: string) =>
+    main.locator(`[data-quewd-card="${id}"], [data-quewd-file-row="${id}"]`);
+  await aside.getByText('Projects', { exact: true }).click({ timeout: 30_000 });
+  await expect(file('qf3')).toBeVisible();
+  await expect(file('qf4')).toBeVisible();
+  await aside.getByText('Clients', { exact: true }).click();
+  await expect(file('qf2')).toBeVisible();
 });

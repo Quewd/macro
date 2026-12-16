@@ -37,22 +37,35 @@ const openQuewdFolder = (id: string) => {
   setAssetsSideView('quewd-folder');
 };
 
-const FOLDERS_OPEN_KEY = 'quewd:assets-folders:open';
-const FOLDERS_OPEN_VALUE = z.enum(['true', 'false']);
+const OPEN_VALUE = z.enum(['true', 'false']);
 
-/** Whether the side panel's Assets row shows its folders; kept per device. */
-const [assetsFoldersOpen, setAssetsFoldersOpen] = createRoot(() =>
-  makePersistedState(createSignal(true), {
-    storages: {
-      restore: () => {
-        const parsed = FOLDERS_OPEN_VALUE.safeParse(
-          localStorage.getItem(FOLDERS_OPEN_KEY)
-        );
-        return parsed.success ? parsed.data === 'true' : undefined;
+/** An open or closed state kept per device. */
+const persistedOpen = (key: string, initial: boolean) =>
+  createRoot(() =>
+    makePersistedState(createSignal(initial), {
+      storages: {
+        restore: () => {
+          const parsed = OPEN_VALUE.safeParse(localStorage.getItem(key));
+          return parsed.success ? parsed.data === 'true' : undefined;
+        },
+        write: (value) => localStorage.setItem(key, String(value)),
       },
-      write: (value) => localStorage.setItem(FOLDERS_OPEN_KEY, String(value)),
-    },
-  })
+    })
+  );
+
+/** Whether the side panel's Assets row shows its folders: closed until opened. */
+const [assetsFoldersOpen, setAssetsFoldersOpen] = persistedOpen(
+  'quewd:assets-folders:open',
+  false
+);
+
+/**
+ * The same for the All row of the Assets sheet on a phone. The sheet is opened
+ * to see the folders, so it starts open.
+ */
+const [assetsSheetOpen, setAssetsSheetOpen] = persistedOpen(
+  'quewd:assets-sheet:open',
+  true
 );
 
 /** The Assets page shown in the side panel, while there is one. */
@@ -63,6 +76,7 @@ const [assetsPanel, setAssetsPanel] = createSignal<
 export {
   assetsFoldersOpen,
   assetsPanel,
+  assetsSheetOpen,
   assetsSideView,
   mediaOpen,
   openQuewdFolder,
@@ -70,6 +84,7 @@ export {
   quewdFolderOpen,
   setAssetsFoldersOpen,
   setAssetsPanel,
+  setAssetsSheetOpen,
   setAssetsSideView,
   setSoundsOpen,
   soundsOpen,

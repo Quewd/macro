@@ -28,8 +28,11 @@ export type QuewdFile = {
 
 export type QuewdClient = { id: string; name: string };
 
-/** One collator for every name sort: `localeCompare` builds one per pair. */
-const nameCollator = new Intl.Collator();
+/**
+ * One collator for every name sort: `localeCompare` builds one per pair.
+ * Numbers sort by value, so 57 comes before 101.
+ */
+const nameCollator = new Intl.Collator(undefined, { numeric: true });
 export const compareNames = (a: { name: string }, b: { name: string }) =>
   nameCollator.compare(a.name, b.name);
 
@@ -185,6 +188,39 @@ export function filterQuewdTree(
     }
   }
   return out;
+}
+
+/** A folder search that would draw more rows than this opens no branch. */
+const AUTO_OPEN_ROWS = 200;
+
+/**
+ * The folders a search opens: those with a match somewhere inside. A search
+ * that matches much of a large library opens none, so its rows are not all
+ * drawn at once.
+ */
+export function foldersAboveMatches(
+  nodes: readonly QuewdFolderNode[],
+  query: string
+): ReadonlySet<string> {
+  const needle = query.trim().toLowerCase();
+  const open = new Set<string>();
+  if (!needle) return open;
+  let rows = 0;
+  const holdsMatch = (node: QuewdFolderNode, whole: boolean): boolean => {
+    const matched = node.name.toLowerCase().includes(needle);
+    // A match keeps its whole subtree (`filterQuewdTree`), so all its rows.
+    const keepsAll = whole || matched;
+    const holding = node.children.filter((child) =>
+      holdsMatch(child, keepsAll)
+    ).length;
+    if (holding > 0) {
+      open.add(node.id);
+      rows += keepsAll ? node.children.length : holding;
+    }
+    return holding > 0 || matched;
+  };
+  for (const node of nodes) holdsMatch(node, false);
+  return rows > AUTO_OPEN_ROWS ? new Set() : open;
 }
 
 /**

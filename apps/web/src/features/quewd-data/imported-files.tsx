@@ -167,6 +167,7 @@ export function QuewdFileCard(props: { file: QuewdFile }) {
       role="gridcell"
       tabIndex={0}
       data-quewd-card={props.file.id}
+      title={props.file.name}
       class="group/card relative z-[1] flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl transition-colors select-none not-touch:hover:bg-hover"
       onClick={() =>
         fireAndForget(openQuewdFile(props.file.id), 'quewd-folder')
@@ -212,6 +213,7 @@ export function QuewdFolderCard(props: {
       role="gridcell"
       tabIndex={0}
       data-quewd-folder-card={props.id}
+      title={props.name}
       class="group/card relative z-[1] flex h-16 min-w-0 cursor-pointer items-center gap-3 rounded-xl px-3.5 transition-colors select-none not-touch:hover:bg-hover"
       onClick={open}
       onKeyDown={(event) => {
@@ -241,6 +243,7 @@ export function QuewdFolderRow(props: {
     <button
       type="button"
       data-quewd-folder-row={props.id}
+      title={props.name}
       class={IMPORTED_ROW_CLASS}
       onClick={() => props.onOpen(props.id)}
     >
@@ -258,6 +261,7 @@ export function QuewdFileRow(props: { file: QuewdFile }) {
     <button
       type="button"
       data-quewd-file-row={props.file.id}
+      title={props.file.name}
       class={IMPORTED_ROW_CLASS}
       onClick={() =>
         fireAndForget(openQuewdFile(props.file.id), 'quewd-folder')
@@ -277,7 +281,8 @@ export function QuewdFileRow(props: { file: QuewdFile }) {
  * and files as the same grid cards owned files use, a page at a time so a
  * folder of thousands never draws thousands of tiles.
  */
-export function QuewdFolderView() {
+export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
+  const list = () => props.mode === 'list';
   const folders = useQuewdItems('folder');
   const files = useQuewdItems('file');
   const ready = () => folders.ready() && files.ready();
@@ -331,7 +336,10 @@ export function QuewdFolderView() {
       <Show
         when={ready()}
         fallback={
-          <Show when={failed()} fallback={<DriveContentSkeleton mode="grid" />}>
+          <Show
+            when={failed()}
+            fallback={<DriveContentSkeleton mode={props.mode ?? 'grid'} />}
+          >
             <ImportedLoadNote ready={false} error={true} retry={retry} />
           </Show>
         }
@@ -349,11 +357,26 @@ export function QuewdFolderView() {
                   <h2 class="mb-2.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">
                     {t('drive.folders')}
                   </h2>
-                  <div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2.5">
+                  <Show
+                    when={list()}
+                    fallback={
+                      <div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2.5">
+                        <For each={n().children}>
+                          {(c) => <QuewdFolderCard id={c.id} name={c.name} />}
+                        </For>
+                      </div>
+                    }
+                  >
                     <For each={n().children}>
-                      {(c) => <QuewdFolderCard id={c.id} name={c.name} />}
+                      {(c) => (
+                        <QuewdFolderRow
+                          id={c.id}
+                          name={c.name}
+                          onOpen={openQuewdFolder}
+                        />
+                      )}
                     </For>
-                  </div>
+                  </Show>
                 </section>
               </Show>
               <Show
@@ -375,11 +398,20 @@ export function QuewdFolderView() {
                       {n().files.length}
                     </span>
                   </div>
-                  <div class="grid grid-cols-[repeat(auto-fill,minmax(216px,1fr))] gap-3">
+                  <Show
+                    when={list()}
+                    fallback={
+                      <div class="grid grid-cols-[repeat(auto-fill,minmax(216px,1fr))] gap-3">
+                        <For each={pagedFiles.shown()}>
+                          {(file) => <QuewdFileCard file={file} />}
+                        </For>
+                      </div>
+                    }
+                  >
                     <For each={pagedFiles.shown()}>
-                      {(file) => <QuewdFileCard file={file} />}
+                      {(file) => <QuewdFileRow file={file} />}
                     </For>
-                  </div>
+                  </Show>
                   <PagedFooter section={n().name} paged={pagedFiles} />
                 </section>
               </Show>

@@ -40,11 +40,20 @@ export function useImportedFolders() {
     pairFolders(owned(), roots(), clientsRootId())
   );
 
+  /**
+   * Shows an imported folder over the Assets root, not over the Trash, folder
+   * or filter that was open before.
+   */
+  const openImported = (id: string) => {
+    state.selectTab('owned');
+    openQuewdFolder(id);
+  };
+
   /** Opens an imported folder: as its V2 folder when it has one. */
   const open = (id: string) => {
     const native = twins().nativeFor(id);
     if (!native) {
-      openQuewdFolder(id);
+      openImported(id);
       return;
     }
     setAssetsSideView(undefined);
@@ -61,7 +70,7 @@ export function useImportedFolders() {
     if (native) {
       setAssetsSideView(undefined);
       state.selectFolder(native);
-    } else if (imported) openQuewdFolder(imported.id);
+    } else if (imported) openImported(imported.id);
     return Boolean(native ?? imported);
   };
 

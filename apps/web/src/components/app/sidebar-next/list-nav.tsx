@@ -292,11 +292,23 @@ export const ListNav = (props: ListNavProps) => {
   return (
     <Show when={props.tree} fallback={row()}>
       {(tree) => (
-        <div class="relative min-w-0">
+        <div
+          class="relative min-w-0"
+          onKeyDown={(event) => {
+            const opens = event.key === 'ArrowRight';
+            if (!opens && event.key !== 'ArrowLeft') return;
+            // Alt or Cmd with an arrow is the browser's Back and Forward, and
+            // the row's menu, drawn elsewhere, uses the arrows itself.
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            if (!event.currentTarget.contains(event.target as Node)) return;
+            event.preventDefault();
+            if (tree().open !== opens) tree().onToggle();
+          }}
+        >
           {row()}
           <span class="absolute right-(--sidebar-action-inset) top-1/2 flex -translate-y-1/2">
             <ViewSidebar.Control
-              class="rounded-md"
+              class="rounded-md after:absolute after:-inset-1"
               aria-label={t(
                 tree().open ? 'drive.collapseFolder' : 'drive.expandFolder',
                 {

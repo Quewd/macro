@@ -110,7 +110,12 @@ function AssetsListNav(props: ListNavProps) {
     <ListNav
       {...props}
       tree={{ open: open(), onToggle: toggle }}
-      onReopen={() => assetsPanel()?.openRoot()}
+      // Pressing the row on its own page closes or opens the whole section and
+      // shows the Assets root; the chevron leaves the page as it is.
+      onReopen={() => {
+        assetsPanel()?.openRoot();
+        toggle();
+      }}
     />
   );
 }

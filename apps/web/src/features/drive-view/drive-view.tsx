@@ -1,6 +1,10 @@
 import { listOwnedSlotName } from '@app/components/list';
 import { openEntityInSplitFromUnifiedList } from '@app/features/next-soup/utils';
 import {
+  quewdFolderOpen,
+  setAssetsSideView,
+} from '@app/features/quewd-data/sounds-open';
+import {
   type FacetSelection,
   useSoupListNavigationHotkeys,
 } from '@app/features/soup';
@@ -100,7 +104,12 @@ function DriveComposition(props: { route: DriveRouteState }) {
   const redesignFlag = useFeatureFlag(enableDriveRedesign);
   const isRedesignEnabled = () =>
     !redesignFlag().loading && redesignFlag().enabled;
-  const view = createDriveViewState(props.route, () => list.reset());
+  const view = createDriveViewState(props.route, () => {
+    list.reset();
+    // Back or a link went somewhere else: show that, not the imported folder
+    // that was open over the last place.
+    if (quewdFolderOpen()) setAssetsSideView(undefined);
+  });
   const isDedicatedRedesignTab = (
     location: ReturnType<typeof view.value>['location']
   ) =>
@@ -244,7 +253,11 @@ function DriveComposition(props: { route: DriveRouteState }) {
   });
   const actions = createDriveHostActions({
     projectId: () => state.projectId(),
-    selectFolder: (id) => state.selectFolder(id),
+    selectFolder: (id) => {
+      // An imported folder sits over the location; opening another leaves it.
+      setAssetsSideView(undefined);
+      state.selectFolder(id);
+    },
   });
   const list = withSplitPanelOwner(listOwnedSlotName('controller'), () =>
     createDriveList({

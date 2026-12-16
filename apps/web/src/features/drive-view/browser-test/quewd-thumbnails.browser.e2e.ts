@@ -178,7 +178,7 @@ async function openImages(page: Page) {
   })()`);
 }
 
-test('an imported folder opens in the main area as grid cards with thumbnails, and the sidebar still expands', async ({
+test('an imported folder opens in the main area as grid cards with thumbnails, and the sidebar lists folders only', async ({
   page,
 }) => {
   await signIn(page);
@@ -198,9 +198,10 @@ test('an imported folder opens in the main area as grid cards with thumbnails, a
     .locator('[data-quewd-folder="q4"]')
     .getByText('Edits', { exact: true })
     .click();
-  // Sidebar expanded as before ...
-  await expect(clients.locator('[data-quewd-file="qf1"]')).toBeVisible();
-  // ... and the contents show in the main area.
+  // The files show in the main area, never in the sidebar.
+  await page.getByRole('button', { name: 'View options', exact: true }).click();
+  await page.getByRole('button', { name: 'Grid', exact: true }).click();
+  await expect(aside.locator('[data-quewd-file]')).toHaveCount(0);
   const view = page.locator('[data-quewd-folder-view="q4"]');
   await expect(view.locator('[data-quewd-card="qf1"]')).toBeVisible({
     timeout: 15_000,

@@ -3,8 +3,11 @@ import {
   buildFolderTree,
   buildQuewdCategories,
   clientsFromBrands,
+  compareNames,
   filterQuewdTree,
+  foldersAboveMatches,
   type QuewdFile,
+  type QuewdFolderNode,
   type QuewdItem,
   quewdFileExtension,
   sharedFolderNames,
@@ -286,4 +289,38 @@ describe('quewdFileExtension', () => {
     expect(quewdFileExtension(f({ name: 'noext', type: 'video' }))).toBe('mp4');
     expect(quewdFileExtension(f({ name: 'noext' }))).toBe('');
   });
+});
+
+describe('foldersAboveMatches', () => {
+  const folder = (id: string, name: string, children: QuewdFolderNode[] = []) =>
+    ({ id, name, children, files: [] }) as unknown as QuewdFolderNode;
+
+  it('opens only the folders above a match', () => {
+    const tree = [
+      folder('a', 'Studio', [folder('b', 'Reels', [folder('c', 'work')])]),
+      folder('d', 'work', [folder('e', 'cuts')]),
+    ];
+    expect([...foldersAboveMatches(tree, 'work')].sort()).toEqual(['a', 'b']);
+    expect(foldersAboveMatches(tree, ' ').size).toBe(0);
+  });
+
+  it('opens none when a matching folder would draw thousands of rows', () => {
+    const many = Array.from({ length: 300 }, (_, i) => folder(`${i}`, `n${i}`));
+    const clips = folder('clips', 'Clips', [...many, folder('x', 'clip 7')]);
+    expect(foldersAboveMatches([clips], 'clip').size).toBe(0);
+  });
+
+  it('opens none when the search matches much of the library', () => {
+    const many = Array.from({ length: 300 }, (_, i) => folder(`${i}`, `t${i}`));
+    expect(foldersAboveMatches([folder('top', 'x', many)], 't').size).toBe(0);
+  });
+});
+
+it('sorts folder names by number', () => {
+  const names = ['101', '57', '59'].map((name) => ({ name }));
+  expect(names.sort(compareNames).map(({ name }) => name)).toEqual([
+    '57',
+    '59',
+    '101',
+  ]);
 });

@@ -1,4 +1,5 @@
 import { ViewSidebar } from '@app/components/view-shell';
+import { deepBranchClass } from '@app/components/view-shell/deep-branch';
 import type { CreateFolderDropTarget } from '@app/features/next-soup/actions';
 import { t } from '@app/lib/i18n';
 import { createEntityDraggable, type ProjectEntity } from '@entity';
@@ -18,6 +19,8 @@ import { InlineNameInput } from './inline-name-input';
 const SPRING_LOAD_DELAY_MS = 550;
 
 type RedesignFolderTreeProps = {
+  /** How many folders these are inside of, for the indent. */
+  depth?: number;
   nodes: DriveFolderNode[];
   foldersById: ReadonlyMap<string, DriveFolderMetadata>;
   subfolderCounts: ReadonlyMap<string, number>;
@@ -206,6 +209,7 @@ function FolderTreeNodeRow(props: {
         </div>
       </Show>
       <ViewSidebar.Branch
+        class={deepBranchClass(props.tree.depth ?? 0)}
         open={
           (open() && props.node.children.length > 0) || isCreatingChildHere()
         }
@@ -234,7 +238,11 @@ function FolderTreeNodeRow(props: {
           </div>
         </Show>
         <Show when={props.node.children.length > 0}>
-          <RedesignFolderTree {...props.tree} nodes={props.node.children} />
+          <RedesignFolderTree
+            {...props.tree}
+            nodes={props.node.children}
+            depth={(props.tree.depth ?? 0) + 1}
+          />
         </Show>
       </ViewSidebar.Branch>
     </li>

@@ -130,7 +130,9 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                       <DriveRedesignMedia />
                                     </Match>
                                     <Match when={quewdFolderOpen()}>
-                                      <QuewdFolderView />
+                                      <QuewdFolderView
+                                        mode={preferences.viewMode()}
+                                      />
                                     </Match>
                                     <Match when={emptySideView()}>
                                       {(view) => (

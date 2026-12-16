@@ -15,6 +15,8 @@ import {
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
 
+import { assetsTreeFixture } from './assets-tree-fixture';
+
 /** Imported media for the thumbnail proofs; `big` adds a 74,000-file library. */
 function importedMediaFixture(mode: string | null): QuewdItem[] {
   const file = (
@@ -67,6 +69,7 @@ const fixtureEmptySideView = () => {
 
 import { CollectionPanes, ViewShell } from '@app/components/view-shell';
 import { CreateContextProvider } from '@app/features/command/context/create-context';
+import { MobileSettingsProvider } from '@app/features/settings/context/mobile-settings';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
 import { PosthogProvider } from '@app/lib/analytics/posthog';
 import {
@@ -82,10 +85,15 @@ import {
   driveSplitRoute,
   legacyContentRoute,
 } from '@app/routes/routes';
+import { setGlobalSplitManager } from '@app/signal/splitLayout';
+import { SidePanel } from '@components/app/sidebar-next/side-panel';
+import { SidebarPrefsProvider } from '@components/app/sidebar-next/use-sidebar-prefs';
 import {
   SplitPanelContext,
   type SplitPanelContextType,
 } from '@components/app/split-layout/context';
+import type { SplitManager } from '@components/app/split-layout/layoutManager';
+import { ChannelDirectoryProvider } from '@core/context/channels';
 import { EmailLinksContextProvider } from '@core/context/emailLinks';
 import { UserContextProvider } from '@core/context/user';
 import {
@@ -99,6 +107,7 @@ import {
   KnownFoldersProvider,
 } from '@entity';
 import { TagSetsProvider } from '@property/tags/tag-sets-context';
+import { staticChannelDirectory } from '@queries/channel/directory';
 import type { TagSetResponse } from '@service-properties/generated/schemas/tagSetResponse';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import { MemoryRouter, Route } from '@solidjs/router';
@@ -171,6 +180,7 @@ import {
 } from '../views/redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../views/redesign/drive-redesign-side-empty';
 import {
+  DriveRedesignSidebar,
   DriveRedesignSidebarContent,
   DriveSidebarFooter,
 } from '../views/redesign/drive-redesign-sidebar';
@@ -183,6 +193,25 @@ const params = new URLSearchParams(location.search);
 const isMobileFixture = params.get('mobile') === '1';
 // The app's own sidebar instead of the stand-in navigation.
 const realSidebar = params.has('sidebar');
+// The window's own side panel, with its Assets row over the folders.
+const realPanel = params.has('panel');
+// The panel's rows ask the layout which page shows: here, always Assets.
+if (realPanel)
+  setGlobalSplitManager({
+    splits: () => [],
+    activeSplit: () => ({
+      id: 'fixture',
+      content: () => ({ type: 'component', id: 'documents' }),
+    }),
+    returnFocus: () => undefined,
+    listReturns: { returnToList: () => false },
+    preloadContent: () => undefined,
+  } as unknown as SplitManager);
+// A made-up library as large as the real one: 25,000 folders, 115,000 files.
+const ASSETS_TREE =
+  params.get('quewd') === 'tree'
+    ? assetsTreeFixture(Number(params.get('loose') ?? 220))
+    : undefined;
 // Thirty more root folders, documents, shared documents, trashed files and
 // favorites, so My Drive, Recent, Shared with me, Starred, Trash and the
 // sidebar outgrow a phone screen.
@@ -599,64 +628,68 @@ function DriveRedesignFixture() {
   ): QuewdItem => ({ quewdId, kind: 'folder', metadata: { name, path } });
   queryClient.setQueryData(
     ['quewd', 'items', 'folder'],
-    params.has('quewd')
-      ? [
-          quewdFolder('q1', 'Brand Films', 'Brand Films'),
-          quewdFolder('q2', 'Clients', 'Clients'),
-          quewdFolder('q3', 'shipforce', 'Clients/shipforce'),
-          quewdFolder('q4', 'Edits', 'Clients/shipforce/Edits'),
-          // Same name as a V2 client folder (?clients): both must show.
-          quewdFolder('q5', 'acmeads', 'Clients/acmeads'),
-          quewdFolder('q6', 'Quewd', 'Quewd'),
-          // Same name as a V2 project folder: both must show.
-          quewdFolder('q7', 'Product', 'Product'),
-        ]
-      : []
+    ASSETS_TREE
+      ? ASSETS_TREE.folders
+      : params.has('quewd')
+        ? [
+            quewdFolder('q1', 'Brand Films', 'Brand Films'),
+            quewdFolder('q2', 'Clients', 'Clients'),
+            quewdFolder('q3', 'shipforce', 'Clients/shipforce'),
+            quewdFolder('q4', 'Edits', 'Clients/shipforce/Edits'),
+            // Same name as a V2 client folder (?clients): both must show.
+            quewdFolder('q5', 'acmeads', 'Clients/acmeads'),
+            quewdFolder('q6', 'Quewd', 'Quewd'),
+            // Same name as a V2 project folder: both must show.
+            quewdFolder('q7', 'Product', 'Product'),
+          ]
+        : []
   );
   // ?slowfiles leaves the file list to the network, so a test can delay it.
   if (!params.has('slowfiles')) {
     queryClient.setQueryData(
       ['quewd', 'items', 'file'],
-      params.has('quewd')
-        ? [
-            {
-              quewdId: 'qf1',
-              kind: 'file',
-              metadata: {
-                name: 'cut.mp4',
-                type: 'video',
-                size: 5,
-                folderId: 'q4',
+      ASSETS_TREE
+        ? ASSETS_TREE.files
+        : params.has('quewd')
+          ? [
+              {
+                quewdId: 'qf1',
+                kind: 'file',
+                metadata: {
+                  name: 'cut.mp4',
+                  type: 'video',
+                  size: 5,
+                  folderId: 'q4',
+                },
               },
-            },
-            {
-              quewdId: 'qf3',
-              kind: 'file',
-              metadata: { name: 'no-folder.mp4', type: 'video', size: 2 },
-            },
-            {
-              quewdId: 'qf4',
-              kind: 'file',
-              metadata: {
-                name: 'unlisted-folder.mp4',
-                type: 'video',
-                size: 2,
-                folderId: 'not-listed',
+              {
+                quewdId: 'qf3',
+                kind: 'file',
+                metadata: { name: 'no-folder.mp4', type: 'video', size: 2 },
               },
-            },
-            {
-              quewdId: 'qf2',
-              kind: 'file',
-              metadata: {
-                name: 'notes.pdf',
-                type: 'document',
-                size: 3,
-                folderId: 'q2',
+              {
+                quewdId: 'qf4',
+                kind: 'file',
+                metadata: {
+                  name: 'unlisted-folder.mp4',
+                  type: 'video',
+                  size: 2,
+                  folderId: 'not-listed',
+                },
               },
-            },
-            ...importedMediaFixture(params.get('quewd')),
-          ]
-        : []
+              {
+                quewdId: 'qf2',
+                kind: 'file',
+                metadata: {
+                  name: 'notes.pdf',
+                  type: 'document',
+                  size: 3,
+                  folderId: 'q2',
+                },
+              },
+              ...importedMediaFixture(params.get('quewd')),
+            ]
+          : []
     );
   }
   const router = createSplitRouter({
@@ -1555,6 +1588,19 @@ function DriveRedesignFixture() {
                                 data-ask-ai-calls={askAiCalls()}
                                 class="flex h-screen w-screen overflow-hidden bg-page text-ink"
                               >
+                                <Show when={realPanel}>
+                                  <MobileSettingsProvider>
+                                    <ChannelDirectoryProvider
+                                      directory={staticChannelDirectory(
+                                        () => []
+                                      )}
+                                    >
+                                      <SidebarPrefsProvider>
+                                        <SidePanel />
+                                      </SidebarPrefsProvider>
+                                    </ChannelDirectoryProvider>
+                                  </MobileSettingsProvider>
+                                </Show>
                                 <div
                                   id="fixture-main"
                                   ref={attachSplit}
@@ -1571,20 +1617,28 @@ function DriveRedesignFixture() {
                                       >
                                         <ViewShell.Aside>
                                           <Show
-                                            when={!realSidebar}
+                                            when={!realSidebar && !realPanel}
                                             fallback={
-                                              <div class="flex h-full flex-col overflow-y-auto border-r border-edge-muted bg-panel p-2">
-                                                <div class="mb-2">
-                                                  <DriveRedesignCreateMenu
-                                                    presentation="sidebar"
-                                                    onStartInlineFolder={() =>
-                                                      undefined
-                                                    }
-                                                  />
+                                              realPanel ? (
+                                                <DriveRedesignSidebar
+                                                  onStartInlineFolder={
+                                                    startInlineFolder
+                                                  }
+                                                />
+                                              ) : (
+                                                <div class="flex h-full flex-col overflow-y-auto border-r border-edge-muted bg-panel p-2">
+                                                  <div class="mb-2">
+                                                    <DriveRedesignCreateMenu
+                                                      presentation="sidebar"
+                                                      onStartInlineFolder={() =>
+                                                        undefined
+                                                      }
+                                                    />
+                                                  </div>
+                                                  <DriveRedesignSidebarContent />
+                                                  <DriveSidebarFooter />
                                                 </div>
-                                                <DriveRedesignSidebarContent />
-                                                <DriveSidebarFooter />
-                                              </div>
+                                              )
                                             }
                                           >
                                             <nav
@@ -1700,7 +1754,9 @@ function DriveRedesignFixture() {
                                                           <Match
                                                             when={quewdFolderOpen()}
                                                           >
-                                                            <QuewdFolderView />
+                                                            <QuewdFolderView
+                                                              mode={preferences.viewMode()}
+                                                            />
                                                           </Match>
                                                           <Match
                                                             when={fixtureEmptySideView()}

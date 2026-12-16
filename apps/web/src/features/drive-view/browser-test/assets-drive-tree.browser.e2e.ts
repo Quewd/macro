@@ -1,0 +1,365 @@
+import { expect, type Locator, type Page, test } from '@playwright/test';
+
+const HTML = '/src/features/drive-view/browser-test/drive-redesign.html';
+const PANEL_URL = `${HTML}?panel&closed&theme=dark&quewd=tree`;
+const SHOTS = process.env.ASSETS_SHOTS_DIR;
+const CREATIONS = '110 - Sample Creations';
+
+test.describe.configure({ timeout: 180_000 });
+
+async function openFixture(page: Page, url = PANEL_URL) {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('fixture')) return;
+    sessionStorage.setItem('fixture', '1');
+    localStorage.clear();
+    localStorage.setItem('quewd:login', 'true');
+  });
+  // Nothing leaves the fixture's own server.
+  await page.route(
+    (to) => !['127.0.0.1', 'localhost'].includes(to.hostname),
+    (route) => route.abort()
+  );
+  await page.route('**/__macro_dev/**', (route) => route.abort());
+  await page.route('**/user/legacy_user_permissions*', (route) =>
+    route.fulfill({
+      json: {
+        userId: 'user-1',
+        email: 'person@example.test',
+        permissions: [],
+        licenseStatus: 'active',
+        tutorialComplete: true,
+      },
+    })
+  );
+  await page.goto(url);
+}
+
+const button = (scope: Locator, name: string) =>
+  scope.getByRole('button', { name, exact: true });
+/** The panel's own Assets row; the panel's title is also a button of that name. */
+const assetsRow = (side: Locator) =>
+  side.locator('[data-sidebar-next-item="documents"]');
+const rows = (scope: Locator) => scope.locator('[data-view-sidebar-item]');
+
+async function panel(page: Page): Promise<Locator> {
+  const side = page.locator('[data-ui="side-panel"]');
+  await expect(assetsRow(side)).toBeVisible({ timeout: 120_000 });
+  await expect(side.getByText('Trash', { exact: true })).toBeVisible();
+  return side;
+}
+
+/** Opens the whole section, then each named folder by its chevron. */
+async function expand(side: Locator, ...names: string[]) {
+  if (await button(side, 'Expand Assets').isVisible())
+    await button(side, 'Expand Assets').click();
+  for (const name of names) await button(side, `Expand ${name}`).click();
+}
+
+async function shot(page: Page, name: string) {
+  if (!SHOTS) return;
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${SHOTS}/${name}.png` });
+}
+
+test('one click on the word Assets closes the whole section, and opens it again', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openFixture(page);
+  const side = await panel(page);
+  await expand(side, 'Clients', 'Projects', 'Sample Studio', 'Portfolio');
+  expect(await rows(side).count()).toBeGreaterThan(1000);
+  const before = Date.now();
+  await assetsRow(side).click();
+  // Trash is below the section; every row of the section itself is gone.
+  await expect(rows(side)).toHaveCount(1);
+  expect(Date.now() - before).toBeLessThan(2000);
+  await expect(button(side, 'Expand Assets')).toBeVisible();
+  await shot(page, 'desktop-closed');
+  await assetsRow(side).click();
+  await expect(button(side, 'Collapse Sample Studio')).toBeVisible();
+  // The chevron does the same.
+  await button(side, 'Collapse Assets').click();
+  await expect(rows(side)).toHaveCount(1);
+});
+
+test('everything starts closed, and what was opened is still open after a reload', async ({
+  page,
+}) => {
+  await openFixture(page);
+  const side = await panel(page);
+  await expect(button(side, 'Expand Assets')).toBeVisible();
+  await expect(rows(side)).toHaveCount(1);
+  await expand(side);
+  for (const name of ['Clients', 'Favorites', 'Projects'])
+    await expect(button(side, `Expand ${name}`)).toBeVisible();
+  await expect(side.locator('[data-quewd-folder]')).toHaveCount(0);
+  await expand(side, 'Projects', 'Sample Studio');
+  await page.reload();
+  const again = await panel(page);
+  await expect(button(again, 'Collapse Assets')).toBeVisible();
+  await expect(button(again, 'Collapse Sample Studio')).toBeVisible();
+  await expect(button(again, 'Expand Portfolio')).toBeVisible();
+  await expect(button(again, 'Expand Clients')).toBeVisible();
+});
+
+test('the chevron only opens the branch; the name only opens the folder', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openFixture(page);
+  const side = await panel(page);
+  const main = page.locator('#fixture-main');
+  await expand(side, 'Projects', 'Sample Studio');
+  await expect(main.locator('[data-quewd-folder-view]')).toHaveCount(0);
+  await button(side, 'Portfolio').click();
+  await expect(main.locator('[data-quewd-folder-view]')).toBeVisible();
+  await expect(button(side, 'Expand Portfolio')).toBeVisible();
+  await expect(main.getByText('UPDATED 10.29').first()).toBeVisible();
+});
+
+test('only the path to the open folder opens by itself, and closes when you leave', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openFixture(page);
+  const side = await panel(page);
+  const main = page.locator('#fixture-main');
+  await expand(side, 'Projects');
+  await button(side, 'Sample Studio').click();
+  for (const name of ['Portfolio', 'UPDATED 10.29', CREATIONS])
+    await main.getByText(name, { exact: true }).first().click();
+  await expect(button(side, CREATIONS)).toHaveAttribute('aria-current', 'page');
+  await expect(button(side, `Expand ${CREATIONS}`)).toBeVisible();
+  await shot(page, 'desktop-deep-folder');
+  await button(side, 'Topic 1').click();
+  await expect(button(side, 'Expand Sample Studio')).toBeVisible();
+});
+
+test('folders sort 57, 59, 101, show their full name on hover and stay readable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openFixture(page);
+  const side = await panel(page);
+  const path = ['Sample Studio', 'Portfolio', 'UPDATED 10.29', CREATIONS];
+  await expand(side, 'Projects', ...path);
+  const reels = side.locator('[data-view-sidebar-item][title*="Recreation"]');
+  await expect(reels).toHaveCount(14);
+  const titles = await reels.evaluateAll((all) =>
+    all.map((row) => row.getAttribute('title') ?? '')
+  );
+  expect(titles.map((title) => Number.parseInt(title, 10))).toEqual([
+    57, 59, 62, 64, 67, 70, 72, 78, 79, 81, 82, 83, 101, 108,
+  ]);
+  const reel = titles[0] ?? '';
+  await expand(side, reel, 'work', 'second cut');
+  // Eight levels down, the name still has most of the row.
+  const deepest = button(side, 'Frames for review').locator('span').last();
+  const width = await deepest.evaluate((name) => [
+    name.scrollWidth,
+    name.clientWidth,
+  ]);
+  expect(width[1]).toBeGreaterThanOrEqual(width[0] ?? 0);
+  await shot(page, 'desktop-deep-tree');
+});
+
+test('arrow keys move through the tree, open and close folders', async ({
+  page,
+}) => {
+  await openFixture(page);
+  const side = await panel(page);
+  await expand(side, 'Projects');
+  await button(side, 'Sample Studio').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(button(side, 'Collapse Sample Studio')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(button(side, 'Portfolio')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(button(side, 'Topic 1')).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(button(side, 'Portfolio')).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(button(side, 'Sample Studio')).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(button(side, 'Expand Sample Studio')).toBeVisible();
+  await expect(button(side, 'Portfolio')).toHaveCount(0);
+  // A clicked chevron stands for its row.
+  await button(side, 'Expand Sample Studio').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(button(side, 'Topic 1')).toBeFocused();
+  // With Alt or Cmd the arrow belongs to the browser.
+  await assetsRow(side).focus();
+  await page.keyboard.press('Alt+ArrowLeft');
+  await expect(button(side, 'Collapse Assets')).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await expect(rows(side)).toHaveCount(1);
+  await page.keyboard.press('ArrowRight');
+  await expect(button(side, 'Collapse Assets')).toBeVisible();
+});
+
+test('the sidebar draws folders, never files, and nothing in a closed branch', async ({
+  page,
+}) => {
+  await openFixture(page, `${PANEL_URL}&loose=30000`);
+  const side = await panel(page);
+  await expand(side, 'Projects', 'Sample Studio');
+  await expect(side.locator('[data-quewd-file]')).toHaveCount(0);
+  // 121 top folders, Portfolio, the eight fixed rows and the person's own.
+  expect(await rows(side).count()).toBeLessThan(150);
+  await button(side, 'Collapse Assets').click();
+  await expect(rows(side)).toHaveCount(1, { timeout: 2000 });
+});
+
+/** List, Grid and Search sit behind the header's controls button. */
+const openControls = (page: Page) =>
+  page.getByRole('button', { name: 'View options', exact: true }).click();
+
+test('an imported folder lists folders first, as a grid or a list, under its path', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openFixture(page);
+  const side = await panel(page);
+  const main = page.locator('#fixture-main');
+  await expand(side, 'Projects');
+  await button(side, 'Sample Studio').click();
+  await openControls(page);
+  await page.getByRole('button', { name: 'Grid', exact: true }).click();
+  await expect(main.locator('[data-quewd-folder-card]')).toHaveCount(1);
+  await shot(page, 'desktop-grid');
+  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await expect(main.locator('[data-quewd-folder-card]')).toHaveCount(0);
+  const listed = main.locator('[data-quewd-folder-row], [data-quewd-file-row]');
+  await expect(listed.first()).toHaveAttribute('data-quewd-folder-row', /.+/);
+  await expect(listed.nth(1)).toHaveAttribute('data-quewd-file-row', /.+/);
+  await shot(page, 'desktop-list');
+  await listed.first().click();
+  await expect(
+    main.getByText('Portfolio', { exact: true }).first()
+  ).toBeVisible();
+  await main.getByRole('button', { name: 'Sample Studio' }).first().click();
+  await expect(listed.first()).toContainText('Portfolio');
+});
+
+test('the folder filter opens only what it found, and nothing for good', async ({
+  page,
+}) => {
+  await openFixture(page);
+  const side = await panel(page);
+  await expand(side, 'Projects');
+  await button(side, 'Collapse Projects').click();
+  await expand(side, 'Projects');
+  await side.getByRole('button', { name: 'Search folders' }).click();
+  const filter = side
+    .locator('[data-assets-category="projects"]')
+    .locator('input');
+  await filter.fill('a');
+  await expect(button(side, 'Expand Sample Studio')).toBeVisible();
+  // Clients and Projects' own folders, not the 24,000 under them.
+  expect(await rows(side).count()).toBeLessThan(1300);
+  await filter.fill('second cut');
+  await expect(button(side, 'second cut').first()).toBeVisible();
+  // A branch the search opened closes and opens, and none of it is kept.
+  await button(side, 'Collapse Sample Studio').click();
+  await expect(button(side, 'second cut')).toHaveCount(0);
+  await button(side, 'Expand Sample Studio').click();
+  await expect(button(side, 'second cut').first()).toBeVisible();
+  await filter.fill('');
+  await expect(button(side, 'Expand Sample Studio')).toBeVisible();
+  await filter.fill('second cut');
+  await button(side, 'Collapse Projects').click();
+  await expect(button(side, 'Expand Clients')).toBeVisible();
+  await expect(button(side, 'Expand Projects')).toBeVisible();
+});
+
+test('real size: closing and opening stay quick with many branches open', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openFixture(page);
+  const side = await panel(page);
+  const main = page.locator('#fixture-main');
+  const timed = async (what: string, act: () => Promise<void>) => {
+    const start = Date.now();
+    await act();
+    const ms = Date.now() - start;
+    console.log(`MEASURED ${what}: ${ms} ms`);
+    expect(ms).toBeLessThan(2000);
+  };
+  await timed('open Clients, 1,027 folders', async () => {
+    await expand(side, 'Clients');
+    await expect(button(side, 'client-1027')).toBeVisible();
+  });
+  await expand(side, 'Projects', 'Topic 1', 'Topic 2', 'Topic 3');
+  console.log(`MEASURED rows drawn: ${await rows(side).count()}`);
+  await timed('close Assets', async () => {
+    await assetsRow(side).click();
+    await expect(rows(side)).toHaveCount(1);
+  });
+  await timed('open Assets again', async () => {
+    await assetsRow(side).click();
+    await expect(button(side, 'client-1027')).toBeVisible();
+  });
+  await timed('open a folder of 4,025 files', async () => {
+    await button(side, 'Topic 2').click();
+    await expect(main.getByText(/^40[23]\d$/)).toBeVisible();
+  });
+});
+
+test('folders that moved or are gone leave nothing broken', async ({
+  page,
+}) => {
+  await openFixture(page);
+  const side = await panel(page);
+  await expand(side);
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'quewd:assets-folders:open-ids',
+      JSON.stringify(['gone-1', 'sorted-ab12', 'section:projects'])
+    )
+  );
+  await page.reload();
+  await panel(page);
+  await expect(button(side, 'Collapse Projects')).toBeVisible();
+  await expand(side, 'Sample Studio');
+  await expect(button(side, 'Portfolio')).toBeVisible();
+});
+
+test('phone: the same folders start closed, open by chevron and sort the same', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openFixture(page, `${HTML}?sidebar&closed&theme=dark&quewd=tree`);
+  const aside = page.locator('body');
+  // The sidebar opens from the page's navigation control.
+  const menu = page.getByRole('button', { name: /menu|navigation/i }).first();
+  await expect(menu).toBeVisible({ timeout: 120_000 });
+  await menu.click();
+  await expect(button(aside, 'Expand Projects')).toBeVisible();
+  await shot(page, 'phone-closed');
+  await expect(aside.locator('[data-quewd-folder]')).toHaveCount(0);
+  for (const name of [
+    'Projects',
+    'Sample Studio',
+    'Portfolio',
+    'UPDATED 10.29',
+    CREATIONS,
+  ])
+    await button(aside, `Expand ${name}`).click();
+  const reels = aside.locator('[data-view-sidebar-item][title*="Recreation"]');
+  await expect(reels.first()).toHaveAttribute('title', /^57 /);
+  await expect(aside.locator('[data-quewd-file]')).toHaveCount(0);
+  await shot(page, 'phone-deep-tree');
+  // The All row closes and opens the whole section, and it is remembered.
+  await button(aside, 'Collapse All').click();
+  await expect(aside.locator('[data-assets-category]')).toHaveCount(0);
+  await shot(page, 'phone-all-closed');
+  await page.reload();
+  await menu.click({ timeout: 120_000 });
+  await expect(button(aside, 'Expand All')).toBeVisible();
+  await expect(aside.locator('[data-assets-category]')).toHaveCount(0);
+  await button(aside, 'Expand All').click();
+  await expect(aside.locator('[data-assets-category]')).toHaveCount(2);
+  await expect(button(aside, 'Collapse Projects')).toBeVisible();
+});

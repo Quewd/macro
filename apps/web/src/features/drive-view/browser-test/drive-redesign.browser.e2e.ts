@@ -318,8 +318,12 @@ test('desktop sidebar subfolders show one row while they save, with the add butt
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${FIXTURE_URL}?sidebar`);
   const tree = page.getByRole('navigation', { name: 'Assets views' });
+  // Projects starts closed.
+  await tree
+    .getByRole('button', { name: 'Expand Projects', exact: true })
+    .click({ timeout: 15_000 });
   const product = tree.getByText('Product', { exact: true });
-  await expect(product).toBeVisible({ timeout: 15_000 });
+  await expect(product).toBeVisible();
   const input = page.getByLabel('New folder name');
   const pending = tree.locator('[aria-busy="true"]');
 
@@ -878,10 +882,13 @@ test('desktop Assets sidebar lists the quewd.com rows, with Clients and Projects
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${FIXTURE_URL}?sidebar&clients`);
   const nav = page.getByRole('navigation', { name: 'Assets views' });
-  // Clients starts closed.
+  // Clients and Projects start closed.
   await nav
     .getByRole('button', { name: 'Expand Clients', exact: true })
     .click({ timeout: 15_000 });
+  await nav
+    .getByRole('button', { name: 'Expand Projects', exact: true })
+    .click();
   await expect(nav.getByText('acmeads', { exact: true })).toBeVisible();
   const order = [
     'All',
