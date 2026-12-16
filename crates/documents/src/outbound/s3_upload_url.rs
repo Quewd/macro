@@ -39,9 +39,6 @@ impl S3UploadUrlAdapter {
 impl PresignedUploadUrlPort for S3UploadUrlAdapter {
     #[tracing::instrument(skip(self), err)]
     async fn delete_object(&self, key: &str) -> anyhow::Result<()> {
-        if quewd_aws_config::is_local_object_storage() {
-            return Ok(());
-        }
         self.client
             .delete_object()
             .bucket(&self.document_storage_bucket)
@@ -172,10 +169,6 @@ impl PresignedUploadUrlPort for S3UploadUrlAdapter {
 
     #[tracing::instrument(skip(self, bytes), err)]
     async fn upload_snapshot(&self, document_id: &str, bytes: Vec<u8>) -> anyhow::Result<()> {
-        if quewd_aws_config::is_local_object_storage() {
-            return Ok(());
-        }
-
         let key = snapshot_key(document_id);
         self.client
             .put_object()
@@ -215,3 +208,6 @@ async fn put_presigned_url(
 
     Ok(quewd_aws_config::transform_aws_url(presigned_url.uri()))
 }
+
+#[cfg(test)]
+mod test;

@@ -51,8 +51,8 @@ instead of an open address. The edge asks `infra/file-link-verifier` whether a
 signature is genuine, unexpired and made for that file and method. Server-side
 fetches drop the signature, which LocalStack refuses. Links now end, so the
 video player asks for a new one when its link dies on an open page. Copies run
-for real; only a source that was never stored is let through. Deletes and
-snapshot uploads are still skipped with LocalStack.
+for real; only a source that was never stored is let through. Snapshot uploads
+and the cleanup of a half-made canvas copy, skipped for the same reason, run too.
 
 ## How it was found
 
@@ -63,6 +63,8 @@ the cloud path only, and a local stack has no edge guard in front.
 
 - `a_document_link_is_signed_and_expires_when_files_live_in_local_storage` and
   its `cloudfront` twin: local storage must not change whether a link is signed.
+- `s3_upload_url`'s tests run themselves with `LOCAL_AWS_URL` set, so a storage
+  call skipped for LocalStack fails them.
 - `every_file_link_signer_gets_the_same_private_key`, and `rotate-env.py`
   setting all signers at once: a service left on a placeholder key cannot ship.
 - The player's browser tests let a link die in both ways a browser reports it:
