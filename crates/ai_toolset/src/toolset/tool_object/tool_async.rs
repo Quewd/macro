@@ -144,12 +144,12 @@ impl<ToolSetContext> ToolObject<AsyncDeserializer<ToolSetContext>> {
 }
 
 /// The event `#[tracing::instrument(err)]` emits, at its level and in its
-/// span, except inside `genai_telemetry::withhold_content`: a tool's error
+/// span, except with content off traces: a tool's error
 /// and serde's message can quote the call's content, and the event lands on
 /// the trace too, so there it says only what kind of failure it was.
 fn log_failure<T, E: std::fmt::Display>(result: &Result<T, E>, kind: &'static str) {
     if let Err(error) = result {
-        if genai_telemetry::content_withheld() {
+        if genai_telemetry::content_off_traces() {
             tracing::error!(error = kind);
         } else {
             tracing::error!(error = %error);

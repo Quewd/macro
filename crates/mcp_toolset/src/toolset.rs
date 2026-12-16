@@ -280,10 +280,10 @@ impl RemoteMcpToolSet {
     ) -> Result<CallToolResult, Error> {
         let result = self.send_tool_call(name, arguments).await;
         // The event `#[instrument(err)]` emits. A server's error can quote
-        // the call, so inside `genai_telemetry::withhold_content` it says
-        // only that the call failed.
+        // the call, so with content off traces it says only that the call
+        // failed.
         if let Err(error) = &result {
-            if genai_telemetry::content_withheld() {
+            if genai_telemetry::content_off_traces() {
                 tracing::error!(
                     error = "the tool call failed; its text is withheld with the call's content"
                 );

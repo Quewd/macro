@@ -2497,11 +2497,13 @@ impl CompaniesRepository for CompaniesRepositoryImpl {
             .map_err(|e| CrmError::StorageLayerError(e.into()))?;
         // One rename per team at a time, so two renames cannot both pass the
         // name check and then both write.
-        sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended('crm-company-name:' || $1::text, 0))")
-            .bind(team_id.to_string())
-            .execute(&mut *tx)
-            .await
-            .map_err(|e| CrmError::StorageLayerError(e.into()))?;
+        sqlx::query(
+            "SELECT pg_advisory_xact_lock(hashtextextended('crm-company-name:' || $1::text, 0))",
+        )
+        .bind(team_id.to_string())
+        .execute(&mut *tx)
+        .await
+        .map_err(|e| CrmError::StorageLayerError(e.into()))?;
         // The name a company shows is its override, else the directory name,
         // else its domain. Another company showing the same normalized name
         // makes two clients with one name.
@@ -3083,7 +3085,7 @@ impl CompaniesRepository for CompaniesRepositoryImpl {
         }))
     }
 
-    #[tracing::instrument(skip(self), err)]
+    #[tracing::instrument(skip(self, query), err)]
     async fn search_contacts_for_team(
         &self,
         team_id: &uuid::Uuid,

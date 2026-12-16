@@ -4,7 +4,7 @@ use model_owner::Owner;
 use sqlx::{Postgres, Transaction};
 
 /// Insert a new chat and return the generated chat ID.
-#[tracing::instrument(err, skip(tx))]
+#[tracing::instrument(err, skip(tx, name))]
 pub(crate) async fn insert_chat(
     tx: &mut Transaction<'_, Postgres>,
     owner: &Owner,

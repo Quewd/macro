@@ -83,7 +83,7 @@ where
         service_context: ServiceContext<ProjectToolContext<PSvc, ESvc, DSvc, EmSvc, DbSvc>>,
         request_context: RequestContext,
     ) -> ToolResult<Self::Output> {
-        tracing::info!(params=?self, "Create project");
+        tracing::info!("Create project");
 
         let user_id = request_context.user_id.clone();
 

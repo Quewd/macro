@@ -298,10 +298,9 @@ impl DynToolSetAdapter {
 
 /// A failed tool's error, at ERROR. Its text can quote the call (an MCP
 /// tool's error is its result), and the event lands on the turn's span too,
-/// so inside `genai_telemetry::withhold_content` it says only that the tool
-/// failed.
+/// so with content off traces it says only that the tool failed.
 fn log_tool_error(message: &'static str, error: &anyhow::Error) {
-    if genai_telemetry::content_withheld() {
+    if genai_telemetry::content_off_traces() {
         tracing::error!(
             error = "the tool failed; its text is withheld with the call's content",
             "{message}"

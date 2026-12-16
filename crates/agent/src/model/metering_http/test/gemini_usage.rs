@@ -360,6 +360,7 @@ async fn the_chat_span_records_the_final_chunks_cache_read_for_gemini() {
         .with_simple_exporter(exporter.clone())
         .build();
     let layer = tracing_opentelemetry::layer().with_tracer(provider.tracer("test"));
+    genai_telemetry::capture_content_for_tests();
     let _guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(layer));
     tracing::callsite::rebuild_interest_cache();
 

@@ -15,7 +15,8 @@
 //! This crate provides the shared pieces to record them:
 //!
 //! - [`attr`]: the `gen_ai.*` attribute names and well-known values, spelled once.
-//! - [`ContentPolicy`] / [`Limits`]: whether content may be captured (the
+//! - [`ContentPolicy`] / [`Limits`]: whether content may be captured (off
+//!   unless turned on with the
 //!   OpenTelemetry-standard `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`
 //!   switch) and how large a single attribute may grow. Content is always
 //!   bounded — a 12-turn agent run otherwise re-sends the whole conversation on
@@ -39,9 +40,11 @@ pub mod propagation;
 pub mod provider_account;
 mod span;
 
+#[cfg(feature = "testing")]
+pub use content::capture_content_for_tests;
 pub use content::{
     BoundedMessages, ContentPolicy, Limits, bound_messages, bound_tool_definitions,
-    bounded_json_string, content_withheld, truncate_bytes, truncate_chars, withhold_content,
-    withhold_content_if,
+    bounded_json_string, content_off_traces, content_withheld, truncate_bytes, truncate_chars,
+    withhold_content, withhold_content_if,
 };
 pub use span::{GenAiSpanExt, current_span_is_named};

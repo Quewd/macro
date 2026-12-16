@@ -4,6 +4,10 @@ name = "genai_telemetry"
 publish = false
 version = "0.1.0"
 
+[features]
+# `capture_content_for_tests`, for crates whose tests read recorded content.
+testing = []
+
 [dependencies]
 quewd_env_var = { path = "../quewd_env_var" }
 opentelemetry = { workspace = true, features = ["trace"] }

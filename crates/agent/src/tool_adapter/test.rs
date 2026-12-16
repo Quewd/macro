@@ -25,6 +25,7 @@ impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for Events {
 /// tool failed.
 #[tokio::test]
 async fn a_withheld_tools_error_is_logged_without_its_text() {
+    genai_telemetry::capture_content_for_tests();
     let events = Events::default();
     let _guard =
         tracing::subscriber::set_default(tracing_subscriber::registry().with(events.clone()));

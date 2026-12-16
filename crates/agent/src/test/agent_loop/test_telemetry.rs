@@ -56,6 +56,7 @@ fn otel_test_pipeline() -> (
         .with_simple_exporter(exporter.clone())
         .build();
     let layer = tracing_opentelemetry::layer().with_tracer(provider.tracer("test"));
+    genai_telemetry::capture_content_for_tests();
     let guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(layer));
     // Other tests in this binary run the same code paths with no subscriber
     // installed, which can cache "never interested" for a span callsite on

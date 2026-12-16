@@ -5,7 +5,7 @@ use aws_sdk_sesv2::{
 };
 
 /// Sends an email to the user
-#[tracing::instrument(skip(client, content))]
+#[tracing::instrument(skip(client, content, subject))]
 pub async fn send_email(
     client: &ses::Client,
     from_email: &str,

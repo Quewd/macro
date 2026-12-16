@@ -2,11 +2,11 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use connection_gateway::service::connection::ConnectionRepo;
-use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use model_notifications::AiResponseMetadata;
 use notification::domain::models::SendNotificationRequestBuilder;
 use notification::domain::service::NotificationIngress;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Summarize an AI response and send a notification to the chat owner in a background task.
 ///
@@ -42,7 +42,7 @@ pub fn notify(
 /// Checks the connection gateway for active WebSocket connections to the chat entity.
 /// If the owner is already connected, no notification is sent.
 /// The sender is the system AI user, and the recipient is the chat owner.
-#[tracing::instrument(err, skip(connection_repo, notification_ingress))]
+#[tracing::instrument(err, skip(connection_repo, notification_ingress, summary))]
 async fn send_chat_notification(
     connection_repo: &dyn ConnectionRepo,
     notification_ingress: &impl NotificationIngress,

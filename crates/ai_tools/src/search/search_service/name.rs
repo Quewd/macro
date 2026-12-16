@@ -8,10 +8,10 @@ use ai_toolset::{ToolAnnotated, ToolAnnotations};
 use async_trait::async_trait;
 use email::domain::ports::EmailService;
 use item_filters::{EmailFilters, EntityFilters};
-use quewd_user_id::user_id::MacroUserIdStr;
 use models_properties::service::tag_sets::{TagFilter, TagMatch};
 use models_search::channel::ChannelNameSearchRequest;
 use models_search::unified::{UnifiedSearchRequest, UnifiedSearchResponseItem};
+use quewd_user_id::user_id::MacroUserIdStr;
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -80,7 +80,7 @@ impl AsyncTool<SearchToolContext> for NameSearch {
         search_context: ServiceContext<SearchToolContext>,
         request_context: RequestContext,
     ) -> ToolResult<Self::Output> {
-        tracing::info!(self=?self, "Name search params");
+        tracing::info!(entity_types=?self.entity_types, "Name search");
 
         if self.name.trim().is_empty() {
             return Err(ToolCallError {

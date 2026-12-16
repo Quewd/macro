@@ -85,7 +85,7 @@ fn child_doc_body(args: &UpsertChatMessageArgs) -> serde_json::Value {
 /// the chat_id via `_routing` so they live on the same shard. Uses
 /// full-overwrite `index` semantics (not `update + doc_as_upsert`) so
 /// stale optional fields can't leak across writes.
-#[tracing::instrument(skip(client))]
+#[tracing::instrument(skip(client, args))]
 pub(crate) async fn upsert_chat_message(
     client: &opensearch::OpenSearch,
     args: &UpsertChatMessageArgs,
@@ -172,7 +172,7 @@ pub(crate) async fn upsert_chat_message(
 
 /// Updates the chat metadata for a chat. Title lives only on the parent
 /// doc so this is a single update by id, routed to the parent's shard.
-#[tracing::instrument(skip(client))]
+#[tracing::instrument(skip(client, title))]
 pub(crate) async fn update_chat_metadata(
     client: &opensearch::OpenSearch,
     chat_id: &str,

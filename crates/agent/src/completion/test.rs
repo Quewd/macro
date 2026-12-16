@@ -16,6 +16,7 @@ fn otel_test_pipeline() -> (
         .with_simple_exporter(exporter.clone())
         .build();
     let layer = tracing_opentelemetry::layer().with_tracer(provider.tracer("test"));
+    genai_telemetry::capture_content_for_tests();
     let guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(layer));
     tracing::callsite::rebuild_interest_cache();
     (exporter, provider, guard)

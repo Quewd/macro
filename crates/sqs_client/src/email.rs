@@ -222,7 +222,7 @@ impl SQS {
 
     /// Sends a notification message to the email sfs uploader queue
     #[cfg(feature = "sfs_uploader")]
-    #[tracing::instrument(skip(self))]
+    #[tracing::instrument(skip(self, message))]
     pub async fn enqueue_email_sfs_uploader_message(
         &self,
         message: SFSUploaderMessage,
@@ -329,7 +329,7 @@ pub async fn enqueue_scheduled_message(
 }
 
 #[cfg(feature = "sfs_uploader")]
-#[tracing::instrument(skip(sqs_client))]
+#[tracing::instrument(skip(sqs_client, message))]
 pub async fn enqueue_sfs_uploader_message(
     sqs_client: &aws_sdk_sqs::Client,
     queue_url: &str,

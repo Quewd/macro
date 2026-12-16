@@ -524,11 +524,11 @@ fn refused_call(error: ai_toolset::ToolSetError) -> rmcp::ErrorData {
 }
 
 /// A tool call whose arguments don't fit, as rmcp returns and logs it.
-/// serde quotes the value it refused, so inside
-/// `genai_telemetry::withhold_content` it says only what the input wanted;
+/// serde quotes the value it refused, so with content off traces
+/// (`genai_telemetry::content_off_traces`) it says only what the input wanted;
 /// the model still has the tool's schema to correct them by.
 fn invalid_arguments(error: serde_json::Error) -> rmcp::ErrorData {
-    let message = if genai_telemetry::content_withheld() {
+    let message = if genai_telemetry::content_off_traces() {
         format!(
             "error deserializing tool call (possible hallucination): {}; the value is withheld with the call's content",
             misfit_without_value(&error)

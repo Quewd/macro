@@ -761,7 +761,7 @@ where
         service_context: ServiceContext<SoupToolContext<T, E>>,
         request_context: RequestContext,
     ) -> ToolResult<Self::Output> {
-        tracing::info!(params=?self, "List entities");
+        tracing::info!(include_types=?self.include_types, "List entities");
 
         let sort_method = SimpleSortMethod::from(self.sort_by);
 

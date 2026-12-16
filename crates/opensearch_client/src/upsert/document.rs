@@ -255,7 +255,7 @@ pub(crate) async fn bulk_upsert_documents(
 /// 2-op bulk so both land in one request. Full-overwrite `index`
 /// semantics on the parent ensure omitted optional fields (e.g.
 /// `sub_type`) get cleared on Some→None transitions.
-#[tracing::instrument(skip(client))]
+#[tracing::instrument(skip(client, args))]
 pub(crate) async fn upsert_document(
     client: &opensearch::OpenSearch,
     args: &UpsertDocumentArgs,
@@ -316,7 +316,7 @@ fn parent_only_bulk_body(args: &UpsertDocumentArgs) -> Vec<String> {
 /// (e.g. archives, media). Writes the same full-overwrite parent body as
 /// the chunked paths — `node_id`/`content` on `args` are ignored — and
 /// touches no children.
-#[tracing::instrument(skip(client))]
+#[tracing::instrument(skip(client, args))]
 pub(crate) async fn upsert_parent_document(
     client: &opensearch::OpenSearch,
     args: &UpsertDocumentArgs,

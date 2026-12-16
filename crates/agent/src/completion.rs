@@ -292,13 +292,13 @@ async fn prompt_with_history<M: CompletionModel + 'static>(
         .map_err(failure)
 }
 
-/// A failed model call as its caller gets it. Inside
-/// [`genai_telemetry::withhold_content`] that is only the kind of failure:
+/// A failed model call as its caller gets it. With content off traces
+/// ([`genai_telemetry::content_off_traces`]) that is only the kind of failure:
 /// the model library's text can quote the request or the answer (a
 /// provider's error body, a response it couldn't read), and each caller up
 /// the stack records the error it is handed.
 fn failure(error: PromptError) -> anyhow::Error {
-    if !genai_telemetry::content_withheld() {
+    if !genai_telemetry::content_off_traces() {
         return error.into();
     }
     let kind = match &error {

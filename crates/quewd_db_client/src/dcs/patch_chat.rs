@@ -1,6 +1,6 @@
 use sqlx::{Pool, Postgres, Transaction};
 
-#[tracing::instrument(skip(db))]
+#[tracing::instrument(skip(db, name))]
 pub async fn patch_chat(
     db: &Pool<Postgres>,
     chat_id: &str,
@@ -24,7 +24,7 @@ pub async fn patch_chat(
 }
 
 /// Patches a chat
-#[tracing::instrument(skip(transaction))]
+#[tracing::instrument(skip(transaction, name))]
 pub async fn patch_chat_transaction(
     transaction: &mut Transaction<'_, Postgres>,
     chat_id: &str,

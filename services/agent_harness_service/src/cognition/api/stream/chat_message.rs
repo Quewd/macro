@@ -28,15 +28,15 @@ use axum::response::IntoResponse;
 use chat::domain::events::{ChatCreatedMetadata, ChatMacroEvent};
 use chat::domain::ports::MessageService;
 use futures::StreamExt;
+use memory::domain::MemoryService;
+use model_entity::{Entity, EntityType};
+use models_permissions::share_permission::SharePermissionV2;
+use models_permissions::share_permission::access_level::AccessLevel;
 use quewd_auth::headers::AccessTokenExtractor;
 use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::dcs::create_chat;
 use quewd_event_broker::MacroEventBroker;
 use quewd_user_id::user_id::MacroUserIdStr;
-use memory::domain::MemoryService;
-use model_entity::{Entity, EntityType};
-use models_permissions::share_permission::SharePermissionV2;
-use models_permissions::share_permission::access_level::AccessLevel;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::sync::Arc;
@@ -555,7 +555,6 @@ fn stream_and_save_message(
     durable_stream_id: StreamId,
     cancellation_sub: CancellationSubscription,
 ) {
-    tracing::trace!(request=?request, "streaming chat request");
     let tool_context = ctx.tool_service_context.clone();
     let static_tools = ctx.all_tools.clone();
     let connectors = ctx.connectors.clone();

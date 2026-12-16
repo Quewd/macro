@@ -231,7 +231,7 @@ where
         service_context: ServiceContext<CalendarToolContext<M, O, L>>,
         request_context: RequestContext,
     ) -> ToolResult<Self::Output> {
-        tracing::info!(params=?self, "List calendar events");
+        tracing::info!("List calendar events");
 
         let requester_id = request_context.user_id.to_string();
         let range = OccurrenceRange {

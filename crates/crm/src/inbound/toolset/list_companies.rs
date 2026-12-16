@@ -99,7 +99,7 @@ where
         service_context: ServiceContext<CrmToolContext<CSvc, ESvc, PSvc>>,
         request_context: RequestContext,
     ) -> ToolResult<Self::Output> {
-        tracing::info!(params=?self, "List CRM companies");
+        tracing::info!("List CRM companies");
 
         let (team_receipt, role) =
             caller_team_receipt(&*service_context.entity_access_service, &request_context).await?;

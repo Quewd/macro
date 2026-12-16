@@ -48,7 +48,7 @@ fn resolve_destination(index_override: Option<&str>) -> &str {
     index_override.unwrap_or(SearchIndex::CallRecords.as_ref())
 }
 
-#[tracing::instrument(skip(client))]
+#[tracing::instrument(skip(client, args))]
 pub(crate) async fn upsert_call_record_segment(
     client: &opensearch::OpenSearch,
     args: &UpsertCallRecordSegmentArgs,

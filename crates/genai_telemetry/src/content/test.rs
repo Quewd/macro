@@ -29,18 +29,36 @@ fn truncate_chars_cuts_on_char_boundaries_and_marks_the_cut() {
     );
 }
 
+/// Prompts, mail an agent read and tool results stay off traces until a host
+/// asks for them in so many words; a typo does not turn capture on.
 #[test]
-fn policy_parses_the_standard_switch() {
-    assert!(ContentPolicy::parse(None).capture);
-    assert!(ContentPolicy::parse(Some("true")).capture);
-    assert!(ContentPolicy::parse(Some("anything")).capture);
-    for off in ["false", "FALSE", " 0 ", "no", "Off"] {
+fn content_is_captured_only_when_the_switch_says_so() {
+    assert_eq!(ContentPolicy::default(), ContentPolicy::disabled());
+    assert_eq!(ContentPolicy::parse(None), ContentPolicy::disabled());
+    for off in [
+        "", "false", "FALSE", " 0 ", "no", "Off", "anything", "truee",
+    ] {
         assert!(
             !ContentPolicy::parse(Some(off)).capture,
-            "{off:?} should disable capture"
+            "{off:?} should leave capture off"
         );
     }
-    assert_eq!(ContentPolicy::parse(None).limits, Limits::default());
+    for on in ["true", "TRUE", " 1 ", "yes", "On"] {
+        assert!(
+            ContentPolicy::parse(Some(on)).capture,
+            "{on:?} should turn capture on"
+        );
+    }
+    assert_eq!(ContentPolicy::parse(Some("true")).limits, Limits::default());
+}
+
+/// With nothing configured, code that logs an error which can quote a call
+/// is told not to, outside `withhold_content` too.
+#[tokio::test]
+async fn an_unconfigured_process_keeps_content_off_traces() {
+    assert!(!ContentPolicy::from_env().capture);
+    assert!(!ContentPolicy::current().capture);
+    assert!(!content_withheld(), "the work itself asked for nothing");
 }
 
 #[test]

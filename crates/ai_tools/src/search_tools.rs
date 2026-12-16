@@ -58,7 +58,7 @@ impl ToolAnnotated for SearchTools {
 impl AsyncTool<ToolServiceContext> for SearchTools {
     type Output = SearchToolsResponse;
 
-    #[tracing::instrument(skip_all, fields(query = %self.query), err)]
+    #[tracing::instrument(skip_all, err)]
     async fn call(
         &self,
         _service_context: ServiceContext<ToolServiceContext>,

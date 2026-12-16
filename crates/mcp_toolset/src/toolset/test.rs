@@ -346,6 +346,7 @@ impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for Events {
 #[tokio::test]
 async fn a_withheld_calls_server_error_is_logged_without_its_text() {
     use tracing_subscriber::layer::SubscriberExt as _;
+    genai_telemetry::capture_content_for_tests();
     let events = Events::default();
     let _guard =
         tracing::subscriber::set_default(tracing_subscriber::registry().with(events.clone()));
@@ -448,6 +449,18 @@ async fn tools_are_listed_in_a_stable_order() {
             .collect::<Vec<_>>()
     };
     let expected = vec!["a/list_a", "a/list_z", "b/list_b", "b/list_m"];
-    assert_eq!(names(vec![listed("b", &["list_m", "list_b"]), listed("a", &["list_z", "list_a"])]), expected);
-    assert_eq!(names(vec![listed("a", &["list_a", "list_z"]), listed("b", &["list_b", "list_m"])]), expected);
+    assert_eq!(
+        names(vec![
+            listed("b", &["list_m", "list_b"]),
+            listed("a", &["list_z", "list_a"])
+        ]),
+        expected
+    );
+    assert_eq!(
+        names(vec![
+            listed("a", &["list_a", "list_z"]),
+            listed("b", &["list_b", "list_m"])
+        ]),
+        expected
+    );
 }

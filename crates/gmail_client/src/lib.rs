@@ -52,7 +52,6 @@ use crate::contacts::get_self_connection;
 use crate::messages::{get_message, get_message_label_ids, list_messages, list_messages_since};
 use crate::threads::get_thread;
 pub use error::GmailApiHttpError;
-use quewd_service_urls::{GmailApiUrl, GoogleOauthCertsUrl, GooglePeopleApiUrl};
 use models_email::gmail::contacts::{ConnectionsResponse, OtherContactsResponse, PersonResource};
 pub use models_email::gmail::filters::Filter;
 use models_email::gmail::inbox_sync::{
@@ -63,6 +62,7 @@ use models_email::gmail::{
     GmailUserProfile, HistoryListResponse, ListMessagesResponse, ListThreadsResponse,
     MessageResource, ThreadResource,
 };
+use quewd_service_urls::{GmailApiUrl, GoogleOauthCertsUrl, GooglePeopleApiUrl};
 
 #[derive(Clone, Debug)]
 pub struct GmailClient {
@@ -386,7 +386,7 @@ impl GmailClient {
     }
 
     /// Creates a new Gmail label from a raw Gmail label request.
-    #[tracing::instrument(skip(self, access_token), err)]
+    #[tracing::instrument(skip(self, access_token, request), err)]
     pub async fn create_label(
         &self,
         access_token: &str,

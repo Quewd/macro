@@ -15,7 +15,7 @@ fn attachment_type_to_entity_type(at: &AttachmentType) -> EntityType {
     }
 }
 
-#[tracing::instrument(skip(db), err)]
+#[tracing::instrument(skip(db, message), err)]
 pub async fn create_chat_message(
     db: PgPool,
     chat_id: &str,

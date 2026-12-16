@@ -122,9 +122,9 @@ impl ToolCallSpan {
             }
             Err(error @ ToolSetError::Deserialization(_)) => {
                 // The message quotes the arguments it could not read, and the
-                // event lands on the caller's span too: inside
-                // `withhold_content` it says only what kind of failure it was.
-                if genai_telemetry::content_withheld() {
+                // event lands on the caller's span too: with
+                // content off traces it says only what kind of failure it was.
+                if genai_telemetry::content_off_traces() {
                     tracing::warn!(
                         tool_name = %self.tool_name,
                         "tool call could not be dispatched: its arguments did not match the tool's schema"

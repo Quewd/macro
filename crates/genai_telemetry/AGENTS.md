@@ -9,7 +9,8 @@ for suspended or out-of-credit provider accounts, which
 
 ## Gotchas
 
-- Capture follows `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`;
+- Capture is off unless `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` is
+  `true`, because agents read people's mail;
   `ContentPolicy`/`Limits` (`src/content.rs`) bound it so a long
   conversation doesn't re-send itself on every span. `modelMedia` envelopes
   replace PNG data with byte counts and source before capture, nested tool
@@ -20,10 +21,10 @@ for suspended or out-of-credit provider accounts, which
   spawned from withheld work carries it with
   `withhold_content_if(content_withheld(), fut)`; a session's projector runs in
   its own task and follows the prompt's `withhold_content` marker instead.
-- Inside the scope, error events name only the failure kind, since a tool's
+- With capture off or inside the scope, error events name only the failure kind, since a tool's
   error or serde's refusal can quote the call: `ai_toolset`'s `log_failure`,
   `agent`'s `log_tool_error`, `mcp_toolset`'s `call_tool` and the harness's
-  `invalid_arguments` check `content_withheld()` first. A new error log on
+  `invalid_arguments` check `content_off_traces()` first. A new error log on
   that path must too.
 - `propagation::inject_mcp`/`set_parent_from_mcp` carry W3C context in an MCP
   request's `_meta` (SEP-414 `traceparent`/`tracestate`). A request sent inside

@@ -2526,6 +2526,7 @@ async fn assert_restore_persistence_failure_does_not_send_prompt(failure: Restor
 /// the runtime's answer closes it with what the agent said.
 #[tokio::test]
 async fn a_prompt_turn_is_traced_as_an_agent_span_under_its_command() {
+    genai_telemetry::capture_content_for_tests();
     use genai_telemetry::attr;
     use opentelemetry::trace::{TraceContextExt as _, TracerProvider as _};
     use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider};

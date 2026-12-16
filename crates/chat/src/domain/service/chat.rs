@@ -22,8 +22,6 @@ use entity_access::domain::models::{
     EntityPermission, OwnerAccessLevel, ViewAccessLevel,
 };
 use entity_access_management::domain::ports::EntityAccessManagementService;
-use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
-use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use model_owner::Owner;
 use models_permissions::share_permission::SharePermissionV2;
@@ -31,6 +29,8 @@ use models_permissions::share_permission::team_share::{
     AuthorizedTeamShareCommand, TeamShareLevel, TeamSharePolicyError, TeamShareRequest,
     authorize_team_share,
 };
+use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -161,7 +161,7 @@ impl<R: ChatRepo, ToolSetContext, Eam: EntityAccessManagementService, B: MacroEv
 where
     ToolSetContext: Clone + Send + Sync + 'static,
 {
-    #[tracing::instrument(err, skip(self))]
+    #[tracing::instrument(err, skip(self, args))]
     async fn create(&self, owner: Owner, args: CreateChatArgs) -> Result<String> {
         if args.name.graphemes(true).count() > 100 {
             return Err(ChatErr::BadRequest("name too long".to_string()));
@@ -373,7 +373,7 @@ where
         Ok(())
     }
 
-    #[tracing::instrument(err, skip(self))]
+    #[tracing::instrument(err, skip(self, args))]
     async fn patch(
         &self,
         entity_access_receipt: EntityAccessReceipt<OwnerAccessLevel>,

@@ -118,6 +118,7 @@ path = "src/bin/seed_jsonl.rs"
 required-features = ["cli"]
 
 [dev-dependencies]
+genai_telemetry = { path = "../genai_telemetry", features = ["testing"] }
 messages = { path = "../messages", features = ["outbound"] }
 entity_access = { path = "../entity_access", features = ["outbound"] }
 agent-client-protocol = { workspace = true }

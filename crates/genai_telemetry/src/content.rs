@@ -7,10 +7,10 @@
 //!
 //! - **Capture** — [`ContentPolicy::capture`], read once from the
 //!   OpenTelemetry-standard `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`
-//!   variable. It defaults to **on** here (the spec's default is off): the point
-//!   of the instrumentation is evaluation, which is impossible without content,
-//!   and traces already reach the same backend as the service logs. Set it to
-//!   `false` to export structure (spans, names, usage, ids) only.
+//!   variable. It is **off** unless that says `true`: agents read people's mail,
+//!   and Quewd's promise for Google data does not allow it in traces. Off,
+//!   structure (spans, names, usage, ids) is still exported. Turn it on only
+//!   where no real person's data is handled, such as an evaluation run.
 //! - **Size** — [`Limits`]. Every string leaf is cut to `max_part_chars`, and
 //!   a whole attribute to `max_attribute_bytes`; message lists shed their
 //!   oldest entries first so the most recent turn survives. Unbounded content
@@ -48,7 +48,16 @@ pub async fn withhold_content<F: Future>(work: F) -> F::Output {
     WITHHELD.scope((), work).await
 }
 
-/// Whether the current task runs inside [`withhold_content`].
+/// Whether an event logged now must not quote content: capture is off for the
+/// process, or the current task runs inside [`withhold_content`]. An error
+/// that can quote a call (its arguments, a tool's answer, serde's refusal)
+/// asks this before logging its text.
+pub fn content_off_traces() -> bool {
+    !ContentPolicy::current().capture
+}
+
+/// Whether the current task runs inside [`withhold_content`]. To decide what
+/// to log, ask [`content_off_traces`], which also knows the process's switch.
 pub fn content_withheld() -> bool {
     WITHHELD.try_with(|()| ()).is_ok()
 }
@@ -66,6 +75,16 @@ pub async fn withhold_content_if<F: Future>(withheld: bool, work: F) -> F::Outpu
 
 maybe_env_vars! {
     pub struct OtelInstrumentationGenaiCaptureMessageContent;
+}
+
+#[cfg(feature = "testing")]
+static CAPTURE_IN_TESTS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Turn capture on for the rest of this test process, as the environment
+/// switch would, so a test can read what was recorded.
+#[cfg(feature = "testing")]
+pub fn capture_content_for_tests() {
+    CAPTURE_IN_TESTS.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// Size budgets for content attributes.
@@ -99,9 +118,9 @@ pub struct ContentPolicy {
 }
 
 impl Default for ContentPolicy {
-    /// Capture on, default [`Limits`] — the same as an unset environment.
+    /// Capture off, default [`Limits`] — the same as an unset environment.
     fn default() -> Self {
-        Self::enabled()
+        Self::disabled()
     }
 }
 
@@ -127,8 +146,12 @@ impl ContentPolicy {
 
     /// The process-wide policy, read from
     /// `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` once and cached.
-    /// Unset means capture is on; see [`Self::parse`].
+    /// Unset means capture is off; see [`Self::parse`].
     pub fn from_env() -> Self {
+        #[cfg(feature = "testing")]
+        if CAPTURE_IN_TESTS.load(std::sync::atomic::Ordering::Relaxed) {
+            return Self::enabled();
+        }
         static POLICY: OnceLock<ContentPolicy> = OnceLock::new();
         *POLICY.get_or_init(|| {
             Self::parse(OtelInstrumentationGenaiCaptureMessageContent::new().as_deref())
@@ -145,20 +168,20 @@ impl ContentPolicy {
         }
     }
 
-    /// Interpret the capture switch: `false`, `0`, `no` and `off`
-    /// (case-insensitive) disable capture; anything else, including unset,
-    /// enables it.
+    /// Interpret the capture switch: `true`, `1`, `yes` and `on`
+    /// (case-insensitive) enable capture; anything else, including unset,
+    /// leaves it off.
     pub fn parse(value: Option<&str>) -> Self {
-        let off = value.is_some_and(|value| {
+        let on = value.is_some_and(|value| {
             matches!(
                 value.trim().to_ascii_lowercase().as_str(),
-                "false" | "0" | "no" | "off"
+                "true" | "1" | "yes" | "on"
             )
         });
-        if off {
-            Self::disabled()
-        } else {
+        if on {
             Self::enabled()
+        } else {
+            Self::disabled()
         }
     }
 }

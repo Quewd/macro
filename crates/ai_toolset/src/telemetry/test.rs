@@ -4,10 +4,10 @@ use crate::{
     ToolCallError, ToolSet as _,
 };
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
 use opentelemetry::Value;
 use opentelemetry::trace::{Status, TracerProvider as _};
 use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider, SpanData};
+use quewd_user_id::user_id::MacroUserIdStr;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::json;
@@ -90,6 +90,7 @@ fn otel_test_pipeline() -> (
         .with_simple_exporter(exporter.clone())
         .build();
     let layer = tracing_opentelemetry::layer().with_tracer(provider.tracer("test"));
+    genai_telemetry::capture_content_for_tests();
     let guard = tracing::subscriber::set_default(tracing_subscriber::registry().with(layer));
     // Other tests in this binary run the same code paths with no subscriber
     // installed, which can cache "never interested" for a span callsite on
@@ -394,6 +395,7 @@ impl AsyncTool<()> for TallyTool {
 /// what kind of failure it was.
 #[tokio::test]
 async fn a_withheld_calls_failures_are_logged_without_their_text() {
+    genai_telemetry::capture_content_for_tests();
     let events = Events::default();
     let _guard =
         tracing::subscriber::set_default(tracing_subscriber::registry().with(events.clone()));

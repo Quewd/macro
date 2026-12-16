@@ -3,7 +3,7 @@
 use sqlx::{Postgres, Transaction};
 
 /// Update a chat's `updatedAt`, and optionally its `name` and `projectId`.
-#[tracing::instrument(err, skip(tx))]
+#[tracing::instrument(err, skip(tx, name))]
 pub(crate) async fn patch_chat(
     tx: &mut Transaction<'_, Postgres>,
     chat_id: &str,

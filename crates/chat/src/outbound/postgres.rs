@@ -14,14 +14,14 @@ use agent::types::ChatMessageContent;
 use attachment::FormattedParts;
 use entity_registry::BotFacts;
 use entity_registry_db_utils::{NewEntityRecord, OwnedEntityRegistrar, RegisteredEntityType};
-use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
 use model::chat::ChatMessageWithAttachments;
 use model::chat::NewChatMessage;
 use model_owner::Owner;
 use models_permissions::share_permission::access_level::AccessLevel;
 use models_permissions::share_permission::team_share::TeamShareFacts;
 use models_permissions::share_permission::{SharePermissionV2, TeamLinkShareDefault};
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -115,7 +115,7 @@ impl<B: BotFacts + 'static> PgChatRepo<B> {
 }
 
 impl<B: BotFacts + 'static> ChatRepo for PgChatRepo<B> {
-    #[tracing::instrument(err, skip(self, share_permission))]
+    #[tracing::instrument(err, skip(self, share_permission, args))]
     async fn create(
         &self,
         owner: Owner,
@@ -207,7 +207,7 @@ impl<B: BotFacts + 'static> ChatRepo for PgChatRepo<B> {
             .map_err(to_chat_err)
     }
 
-    #[tracing::instrument(err, skip(self, share_permission))]
+    #[tracing::instrument(err, skip(self, share_permission, args))]
     async fn copy_chat(
         &self,
         owner: Owner,
@@ -367,7 +367,7 @@ impl<B: BotFacts + 'static> ChatRepo for PgChatRepo<B> {
             .map_err(to_chat_err)
     }
 
-    #[tracing::instrument(err, skip(self))]
+    #[tracing::instrument(err, skip(self, args))]
     async fn patch_message(&self, chat_id: &str, args: PatchChatMessageArgs) -> Result<()> {
         self.persist_message_content(chat_id, &args.message_id, &args.content, true)
             .await
@@ -465,7 +465,7 @@ impl<B: BotFacts + 'static> MessageRepo for PgChatRepo<B> {
             .await
     }
 
-    #[tracing::instrument(err, skip(self))]
+    #[tracing::instrument(err, skip(self, args))]
     async fn patch_message(&self, chat_id: &str, args: PatchChatMessageArgs) -> Result<()> {
         self.persist_message_content(chat_id, &args.message_id, &args.content, true)
             .await

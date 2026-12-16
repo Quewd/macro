@@ -9,7 +9,7 @@ use crate::{
 };
 
 impl OpensearchClient {
-    #[tracing::instrument(skip(self), err)]
+    #[tracing::instrument(skip(self, args), err)]
     pub async fn upsert_call_record_segment(
         &self,
         args: &UpsertCallRecordSegmentArgs,

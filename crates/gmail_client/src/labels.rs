@@ -98,7 +98,7 @@ pub async fn fetch_user_labels(
 }
 
 /// Creates a Gmail label from the supplied wire request.
-#[tracing::instrument(skip(client, access_token), err)]
+#[tracing::instrument(skip(client, access_token, request), err)]
 pub async fn create_label(
     client: &GmailClient,
     access_token: &str,

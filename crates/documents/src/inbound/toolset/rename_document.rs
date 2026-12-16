@@ -81,7 +81,7 @@ where
         service_context: ServiceContext<DocumentToolContext<DSvc, ESvc, EDSvc>>,
         request_context: RequestContext,
     ) -> ToolResult<Self::Output> {
-        tracing::info!(params=?self, "Rename document");
+        tracing::info!(document_id=?self.document_id, "Rename document");
 
         let document_id = self.document_id.to_string();
 

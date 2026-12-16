@@ -1577,7 +1577,7 @@ where
             .await
     }
 
-    #[tracing::instrument(skip(self, access), err)]
+    #[tracing::instrument(skip(self, access, query), err)]
     async fn search_contacts(
         &self,
         access: &CrmTeamReceipt<MemberTeamRole>,

@@ -1,13 +1,13 @@
 use super::append_attachment_to_chat::append_attachment_to_chat;
 use crate::history::{upsert_item_last_accessed, upsert_user_history};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use model::{IDWithTimeStamps, chat::NewChatAttachment};
 use model_entity::EntityType;
 use models_permissions::share_permission::SharePermissionV2;
 use models_permissions::share_permission::access_level::AccessLevel;
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use sqlx::{Pool, Postgres};
 
-#[tracing::instrument(skip(db))]
+#[tracing::instrument(skip(db, name))]
 #[expect(clippy::too_many_arguments, reason = "too annoying to fix")]
 pub async fn create_chat_v2(
     db: &Pool<Postgres>,
