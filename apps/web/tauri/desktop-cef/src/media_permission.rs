@@ -36,7 +36,7 @@ pub fn is_app_origin(url: &Url) -> bool {
         "tauri" => host == "localhost",
         "http" | "https" if host == "tauri.localhost" => true,
         "http" if host == "localhost" => matches!(url.port(), Some(3000..=3009)),
-        "https" => host == "app.quewd.com" && url.port().is_none(),
+        "https" => matches!(host, "quewd.com" | "app.quewd.com") && url.port().is_none(),
         _ => false,
     }
 }
@@ -254,6 +254,7 @@ mod tests {
             "http://localhost:3000/app",
             "http://localhost:3009/app/channels",
             "https://app.quewd.com/app",
+            "https://quewd.com/app/#/home",
         ] {
             assert!(is_app_origin(&url(allowed)), "{allowed} should be allowed");
         }
@@ -264,6 +265,9 @@ mod tests {
         for refused in [
             "https://example.com/",
             "https://quewd.com.evil.com/",
+            "http://quewd.com/app/",
+            "https://quewd.com:8443/app/",
+            "https://v2.quewd.com/app/",
             "https://evil.com/?next=https://app.quewd.com",
             "https://app.quewd.com.evil.com/",
             "https://evilapp.quewd.com/",

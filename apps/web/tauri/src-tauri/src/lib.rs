@@ -48,6 +48,7 @@ mod desktop;
 mod desktop_update;
 mod device;
 mod diagnostics;
+mod hosted_app;
 #[cfg(target_os = "linux")]
 mod linux_notification;
 mod logging;
@@ -195,10 +196,15 @@ static APP_LINK_HOSTS: &[&str] = &[
 ];
 
 /// The navigation policy of every webview the app opens.
-fn navigation_plugin() -> MacroNavigationPlugin {
-    MacroNavigationPlugin::new(ALLOWED_DOMAINS)
+/// `hosted_app` is the app's page when the build shows the live site.
+fn navigation_plugin(hosted_app: Option<Url>) -> MacroNavigationPlugin {
+    let plugin = MacroNavigationPlugin::new(ALLOWED_DOMAINS)
         .expect("Domains must be valid urls")
-        .with_app_link_hosts(APP_LINK_HOSTS)
+        .with_app_link_hosts(APP_LINK_HOSTS);
+    match hosted_app {
+        Some(page) => plugin.with_hosted_app(page),
+        None => plugin,
+    }
 }
 
 type Type = std::sync::OnceLock<
@@ -336,7 +342,8 @@ pub fn run_with_extensions(
         }
         (context, windows)
     };
-    let navigation = navigation_plugin();
+    let hosted_app = hosted_app::page(context.config().build.frontend_dist.as_ref());
+    let navigation = navigation_plugin(hosted_app);
     let mut builder = builder;
     #[cfg(desktop)]
     if let Some(force_reload) = force_reload {
@@ -838,6 +845,18 @@ fn install_cache_sync_opener<R: Runtime>(handle: &AppHandle<R>) {
     )));
 }
 
+/// The `Origin` a socket to `host` carries, for services that check it. The
+/// native client sends none by itself, unlike a browser.
+fn socket_origin(host: &str) -> Option<&'static str> {
+    match host {
+        "quewd.com" => Some("https://quewd.com"),
+        "services.macro.com" | "services-dev.macro.com" | "macroverse.workers.dev" => {
+            Some(AppEnvironment::current().web_origin())
+        }
+        _ => None,
+    }
+}
+
 /// fn to merge the headers from the http cookie store into the initial
 /// GET request to open a websocket
 fn merge_header_callback<R: Runtime>(url: String, headers: &mut HeaderMap, handle: &AppHandle<R>) {
@@ -848,16 +867,8 @@ fn merge_header_callback<R: Runtime>(url: String, headers: &mut HeaderMap, handl
     // These services (including the macroverse.workers.dev sync service) validate
     // Origin for auth, so set it to our web origin unconditionally — independent of
     // whether cookie state is available.
-    match parsed_url.host_str() {
-        Some("services.macro.com")
-        | Some("services-dev.macro.com")
-        | Some("macroverse.workers.dev") => {
-            headers.insert(
-                ORIGIN,
-                HeaderValue::from_static(AppEnvironment::current().web_origin()),
-            );
-        }
-        _ => {}
+    if let Some(origin) = parsed_url.host_str().and_then(socket_origin) {
+        headers.insert(ORIGIN, HeaderValue::from_static(origin));
     }
 
     // Cookie forwarding requires the HTTP plugin's cookie jar.

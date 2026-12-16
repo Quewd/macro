@@ -647,14 +647,23 @@ fn hosted_app_never_loads_another_page() {
     // Same host without TLS: anyone on the network could answer it.
     assert_ne!(destination(&plugin, "http://quewd.com/app/"), "page");
     // Encoded or dotted paths normalise before the check.
-    assert_ne!(destination(&plugin, "https://quewd.com/app/../x.html"), "page");
-    assert_ne!(destination(&plugin, "https://quewd.com/app/%2e%2e/x.html"), "page");
+    assert_ne!(
+        destination(&plugin, "https://quewd.com/app/../x.html"),
+        "page"
+    );
+    assert_ne!(
+        destination(&plugin, "https://quewd.com/app/%2e%2e/x.html"),
+        "page"
+    );
 }
 
 #[test]
 fn hosted_app_new_windows_do_not_open_a_second_app() {
     let plugin = hosted_plugin();
-    for url in ["https://quewd.com/app/", "https://quewd.com/app/channel/abc"] {
+    for url in [
+        "https://quewd.com/app/",
+        "https://quewd.com/app/channel/abc",
+    ] {
         assert!(
             matches!(
                 plugin.new_window_destination(&Url::parse(url).unwrap()),

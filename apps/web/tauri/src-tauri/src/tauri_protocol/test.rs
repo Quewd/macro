@@ -139,3 +139,16 @@ async fn timed_out_asset_read_keeps_route_lease_until_read_finishes() {
         Some(BundleSource::embedded(1))
     );
 }
+
+/// An app that shows the live site embeds nothing, so the offline page must
+/// not depend on the embedded assets.
+#[test]
+fn the_offline_page_is_served_without_embedded_assets() {
+    let uri = "http://tauri.localhost/app/offline.html?return=https%3A%2F%2Fquewd.com%2Fapp%2F"
+        .parse::<http::Uri>()
+        .unwrap();
+    assert!(is_offline_page(&request_asset_path(&uri).unwrap()));
+    let other = "http://tauri.localhost/app/index.html".parse().unwrap();
+    assert!(!is_offline_page(&request_asset_path(&other).unwrap()));
+    assert!(OFFLINE_PAGE.contains("id=\"retry\""));
+}

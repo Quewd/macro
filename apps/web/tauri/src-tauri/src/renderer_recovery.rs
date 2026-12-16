@@ -47,9 +47,10 @@ pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
             with_recovery(webview.app_handle(), webview.label(), |recovery| {
                 recovery.loaded(&url, Instant::now())
             });
-            // A dev page whose server is down finishes on Chromium's error page
-            // under its own address; ask the server to tell the two apart.
-            if is_local_dev_page(payload.url()) {
+            // A page whose server is down finishes under its own address, on
+            // Chromium's error page or the proxy's "502"; ask the server to
+            // tell them from the app.
+            if is_served_page(payload.url()) {
                 let app = webview.app_handle().clone();
                 let label = webview.label().to_owned();
                 let probe = payload.url().clone();
@@ -57,6 +58,9 @@ pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
                     if !reachable(&probe).await
                         && let Some(webview) = app_webview(&app, &label)
                     {
+                        if is_hosted_page(&probe) {
+                            show_offline_page(&webview, &probe);
+                        }
                         schedule(&webview, "page server unreachable");
                     }
                 });
@@ -93,12 +97,7 @@ pub fn main_frame_failed(label: &str, url: &url::Url) {
             with_recovery(&app, &label, |recovery| {
                 recovery.loaded(url.as_str(), Instant::now())
             });
-            if let Some(offline) = offline_page_url(APP_ORIGIN, &url) {
-                tracing::warn!(webview = %label, %url, "renderer recovery: showing offline page");
-                if let Err(error) = webview.navigate(offline) {
-                    tracing::error!(webview = %label, %error, "renderer recovery: offline page failed");
-                }
-            }
+            show_offline_page(&webview, &url);
             schedule(&webview, "navigation failed");
         }
     });
@@ -107,6 +106,17 @@ pub fn main_frame_failed(label: &str, url: &url::Url) {
 /// Where the embedded bundle is served in the Chromium (CEF) shell, the only
 /// shell that reports main-frame failures (see `lib.rs`, `window_origin`).
 const APP_ORIGIN: &str = "http://tauri.localhost";
+
+fn show_offline_page<R: Runtime>(webview: &Webview<R>, failed: &url::Url) {
+    let label = webview.label();
+    let Some(offline) = offline_page_url(APP_ORIGIN, failed) else {
+        return;
+    };
+    tracing::warn!(webview = %label, url = %failed, "renderer recovery: showing offline page");
+    if let Err(error) = webview.navigate(offline) {
+        tracing::error!(webview = %label, %error, "renderer recovery: offline page failed");
+    }
+}
 
 /// The bundled offline page (`apps/web/public/offline.html`, served under the
 /// app's `/app` base), carrying the failed address in `?return=`.
@@ -217,10 +227,16 @@ fn is_app_webview(label: &str) -> bool {
     !navigation_plugin::is_browser_webview(label)
 }
 
-/// A page served by a local dev server (`devUrl`); shipped builds load the
-/// embedded bundle and never need the probe.
-fn is_local_dev_page(url: &url::Url) -> bool {
-    url.scheme() == "http" && matches!(url.host_str(), Some("localhost" | "127.0.0.1"))
+/// A page that comes from a server: a local dev server (`devUrl`) or the live
+/// site. A build that embeds its bundle never needs the probe.
+fn is_served_page(url: &url::Url) -> bool {
+    is_hosted_page(url)
+        || (url.scheme() == "http" && matches!(url.host_str(), Some("localhost" | "127.0.0.1")))
+}
+
+fn is_hosted_page(url: &url::Url) -> bool {
+    url::Url::parse(crate::hosted_app::HOSTED_APP_URL)
+        .is_ok_and(|page| page.origin() == url.origin())
 }
 
 /// Asks twice, a second apart, so one slow answer does not reload a healthy
@@ -236,7 +252,13 @@ async fn reachable(url: &url::Url) -> bool {
         if attempt > 0 {
             tokio::time::sleep(Duration::from_secs(1)).await;
         }
-        if client.head(url.as_str()).send().await.is_ok() {
+        // The proxy answers 502-504 for an app server that is down.
+        if client
+            .head(url.as_str())
+            .send()
+            .await
+            .is_ok_and(|answer| !matches!(answer.status().as_u16(), 502..=504))
+        {
             return true;
         }
     }
@@ -257,6 +279,40 @@ mod offline_tests {
         assert_eq!(back.len(), 1);
         assert_eq!(back[0].0, "return");
         assert_eq!(back[0].1, failed.as_str());
+    }
+
+    /// A one-answer web server, for what the probe makes of each status.
+    async fn answering(status: &'static str) -> url::Url {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            while let Ok((mut socket, _)) = listener.accept().await {
+                let _ = socket.read(&mut [0; 1024]).await;
+                let answer = format!(
+                    "HTTP/1.1 {status}\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+                );
+                let _ = socket.write_all(answer.as_bytes()).await;
+            }
+        });
+        url::Url::parse(&format!("http://{address}/app/")).unwrap()
+    }
+
+    #[tokio::test]
+    async fn a_server_that_is_down_is_told_from_one_that_answers() {
+        assert!(reachable(&answering("200 OK").await).await);
+        assert!(reachable(&answering("404 Not Found").await).await);
+        assert!(!reachable(&answering("502 Bad Gateway").await).await);
+        assert!(!reachable(&url::Url::parse("http://127.0.0.1:9/app/").unwrap()).await);
+    }
+
+    #[test]
+    fn the_live_page_is_watched_for_a_dead_server() {
+        let watched = |url: &str| is_served_page(&url::Url::parse(url).unwrap());
+        assert!(watched("https://quewd.com/app/#/home"));
+        assert!(watched("http://localhost:3000/app/"));
+        assert!(!watched("http://tauri.localhost/app/"));
+        assert!(!watched("https://quewd.com.evil.test/app/"));
     }
 
     #[test]
