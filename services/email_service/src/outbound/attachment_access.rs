@@ -112,7 +112,13 @@ impl MailAttachmentFiles {
             "temp/{}/{}-{}",
             record.link.id,
             record.attachment.db_id,
-            record.attachment.filename.as_deref().unwrap_or_default()
+            // Proxies may read a backslash as a slash, so a link holding one is refused.
+            record
+                .attachment
+                .filename
+                .as_deref()
+                .unwrap_or_default()
+                .replace('\\', "_")
         )
     }
     fn url(&self, key: &str) -> Result<String, AttachmentError> {

@@ -35,10 +35,9 @@ export const getPresignedUrl = async ({
   }
 
   const url = data.presignedUrl;
-  if (isPresignedUrlExpired(url)) {
-    if (invalidateCache) {
-      throw new Error('already refreshed expired presigned url');
-    }
+  // A link just made that looks expired means this device's clock is ahead:
+  // use it, the server decides.
+  if (isPresignedUrlExpired(url) && !invalidateCache) {
     return getPresignedUrl({ documentId, versionId, invalidateCache: true });
   }
 

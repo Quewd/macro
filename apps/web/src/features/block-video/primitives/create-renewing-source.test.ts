@@ -124,6 +124,43 @@ describe('createRenewingSource', () => {
     expect(onFailed).not.toHaveBeenCalled();
   });
 
+  it('asks once when the device clock is ahead and every link looks old', async () => {
+    const renew = vi.fn(async () => 'link-2');
+    const { source, expire } = open(renew);
+    expire('link-1');
+
+    source.onStarved();
+    await tick();
+    source.onLoadedMetadata();
+    expire('link-2');
+    source.onStarved();
+    await tick();
+
+    expect(renew).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a seek and a pause made while the new link is fetched', async () => {
+    let deliver: (url: string) => void = () => {};
+    const { source, video } = open(
+      () =>
+        new Promise((resolve) => {
+          deliver = resolve;
+        })
+    );
+    video.currentTime = 10;
+
+    source.onError();
+    video.currentTime = 90;
+    video.paused = true;
+    deliver('link-2');
+    await tick();
+    video.currentTime = 0;
+    source.onLoadedMetadata();
+
+    expect(video.currentTime).toBe(90);
+    expect(video.play).not.toHaveBeenCalled();
+  });
+
   it('reports a failure when no new link is given, as after access is taken away', async () => {
     const { source, onFailed } = open(async () => {
       throw new Error('no access');

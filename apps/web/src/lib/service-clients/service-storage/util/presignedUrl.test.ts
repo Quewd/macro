@@ -33,3 +33,11 @@ it('gives real storage URLs unchanged', async () => {
     location.url
   );
 });
+
+it('uses the link it is given when the device clock is ahead of every link', async () => {
+  location.url =
+    'https://files.example.com/doc-storage/u/doc/54?Expires=1000&Signature=abc&Key-Pair-Id=k';
+  expect(await getPresignedUrl({ documentId: 'doc', versionId: 54 })).toBe(
+    location.url
+  );
+});

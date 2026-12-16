@@ -51,16 +51,16 @@ export function createRenewingSource(options: {
   ) => {
     renewing = true;
     const failedFile = file;
-    const position = {
-      time: element.currentTime,
-      paused: element.paused,
-      rate: element.playbackRate,
-    };
     try {
       const url = await renew();
       if (failedFile !== file) return;
       renewedAt = now();
-      resumeAt = position;
+      // Read now, not at the failure: the viewer may have moved meanwhile.
+      resumeAt = {
+        time: element.currentTime,
+        paused: element.paused,
+        rate: element.playbackRate,
+      };
       setRenewed(url);
     } catch {
       if (failedFile === file) options.onFailed();
@@ -69,23 +69,25 @@ export function createRenewingSource(options: {
     }
   };
 
+  const justRenewed = () =>
+    renewedAt !== undefined && now() - renewedAt < MINIMUM_LINK_LIFE_MS;
+
   const onError = async () => {
     if (renewing) return;
-    const brokenFile =
-      renewedAt !== undefined && now() - renewedAt < MINIMUM_LINK_LIFE_MS;
     const element = options.video();
-    if (!options.renew || brokenFile || !element) options.onFailed();
+    if (!options.renew || justRenewed() || !element) options.onFailed();
     else await renewSource(options.renew, element);
   };
 
   /**
    * The player ran out of video. A browser refused in the middle of a file
    * says nothing more than this, so an old link is renewed here; with a link
-   * still good it is a slow network, left alone.
+   * still good it is a slow network, left alone. So is one just fetched: it
+   * can only look old to a device whose clock is ahead.
    */
   const onStarved = async () => {
     const element = options.video();
-    if (renewing || !options.renew || !element) return;
+    if (renewing || justRenewed() || !options.renew || !element) return;
     if (options.isExpired(src())) await renewSource(options.renew, element);
   };
 

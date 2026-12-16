@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use anyhow::Context;
-use aws_sdk_s3::{presigning::PresigningConfig, primitives::ByteStream};
+use aws_sdk_s3::{error::ProvideErrorMetadata, presigning::PresigningConfig, primitives::ByteStream};
 use base64::Engine;
 use model::document::ContentType;
 use s3_key::{SYNC_SERVICE_SNAPSHOT_PREFIX, document_key_url_path};
@@ -111,11 +111,8 @@ impl PresignedUploadUrlPort for S3UploadUrlAdapter {
 
     #[tracing::instrument(skip(self), err)]
     async fn copy_object(&self, source_key: &str, destination_key: &str) -> anyhow::Result<()> {
-        if quewd_aws_config::is_local_object_storage() {
-            return Ok(());
-        }
-
-        self.client
+        let copied = self
+            .client
             .copy_object()
             .bucket(&self.document_storage_bucket)
             // S3 requires the copy source to be URL-encoded.
@@ -126,9 +123,23 @@ impl PresignedUploadUrlPort for S3UploadUrlAdapter {
             ))
             .key(destination_key)
             .send()
-            .await?;
+            .await;
 
-        Ok(())
+        match copied {
+            // A local stack may never have made the source (a Word file's
+            // converted PDF, a seeded document); the document still copies.
+            Err(error)
+                if quewd_aws_config::is_local_object_storage()
+                    && error.code() == Some("NoSuchKey") =>
+            {
+                tracing::warn!("nothing stored to copy");
+                Ok(())
+            }
+            copied => {
+                copied?;
+                Ok(())
+            }
+        }
     }
 
     #[tracing::instrument(skip(self), err)]

@@ -6,6 +6,7 @@ area: "files"
 crates:
   - "document_storage_service"
   - "documents"
+  - "email_service"
   - "quewd_aws_config"
   - "xtask_local"
   - "file-link-verifier"
@@ -14,6 +15,8 @@ paths:
   - "services/document_storage_service/src/service/cloudfront.rs"
   - "crates/documents/src/domain/service.rs"
   - "crates/documents/src/inbound/toolset/read_content.rs"
+  - "crates/documents/src/outbound/s3_upload_url.rs"
+  - "services/email_service/src/outbound/attachment_access.rs"
   - "crates/quewd_aws_config/src/lib.rs"
   - "tooling/xtask/crates/xtask_local/src/local/identity.rs"
   - "infra/file-link-verifier/deploy/rotate-env.py"
@@ -30,6 +33,7 @@ Not opened as a pull request; merged on the self-hosted release branch.
 
 Every uploaded file answered 403 when opened or downloaded, and videos stayed
 at 0:00. Uploads worked. A link with a made-up signature did open a file.
+Duplicating a file reported success, and the duplicate answered 404.
 
 ## Root cause
 
@@ -37,7 +41,8 @@ Two halves written apart. With `LOCAL_AWS_URL` set, the document service handed
 out the plain storage address, on the assumption that LocalStack is a
 developer's machine. The self-hosted stack also keeps its files in LocalStack,
 behind an edge that refuses unsigned links. The edge in turn only looked for a
-signature parameter and never checked it.
+signature parameter and never checked it. The same assumption made
+duplicating a file skip the copy in storage.
 
 ## Fix
 
@@ -45,7 +50,9 @@ Document links are always signed, and a key that cannot sign is an error
 instead of an open address. The edge asks `infra/file-link-verifier` whether a
 signature is genuine, unexpired and made for that file and method. Server-side
 fetches drop the signature, which LocalStack refuses. Links now end, so the
-video player asks for a new one when its link dies on an open page.
+video player asks for a new one when its link dies on an open page. Copies run
+for real; only a source that was never stored is let through. Deletes and
+snapshot uploads are still skipped with LocalStack.
 
 ## How it was found
 
