@@ -20,6 +20,9 @@ Design: [composed memory](../../docs/architecture/composed-memory.md).
   question and threshold per `Rule`) fails closed: no `TYPESAFE_API_KEY` or a failed
   call saves no memory (`ReviewUnavailable`, 503). Explicit memory is held only to the
   sensitive-information rules.
+- Teammates read reports and profiles, so research never sees mail or calendars.
+  `outbound/team_readable.rs` enforces it around the tools and refuses tools it does
+  not know; a new research tool needs a case there.
 - Explicit edits need a current revision, use one-based lines, and are never made by
   generation; deletion works even when older content would fail review.
 - Reads enroll a user for daily generation but never launch it. Current memberships

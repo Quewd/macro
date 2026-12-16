@@ -70,7 +70,12 @@ Later days cannot leapfrog a missing day. The initial rollout does not synthesiz
 historical activity predating enrollment.
 
 The generator uses an allowlist of read/search tools for daily evidence and a
-separate professional profile. All model work is metered as the Memory feature.
+separate professional profile. Teammates read both, so the allowlist holds no mail,
+calendar or call tool, and `TeamReadable` (`crates/memory/src/outbound/team_readable.rs`)
+wraps the rest: list and search calls are cut to documents, projects and channels,
+results of any other kind are dropped, and a file saved from mail cannot be opened.
+A channel message or document in which a person wrote about their mail is theirs to
+share and stays readable. All model work is metered as the Memory feature.
 A final privacy judge must accept each generated component before an atomic
 commit guarded by the profile revision:
 

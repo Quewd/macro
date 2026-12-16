@@ -1,14 +1,15 @@
 //! Memory composition root. The domain never depends on the combined tool host.
-use crate::{ToolEmailToolContext, ToolServiceContext, base_toolset};
-use quewd_user_id::user_id::MacroUserIdStr;
+use crate::{ToolServiceContext, base_toolset};
 use memory::{
     domain::{ports::*, service::MemoryServiceImpl},
     outbound::{
         generator::AgentMemoryGenerator,
         jev_judge::{JevMemoryJudge, UnconfiguredJudge},
         pg_memory_repo::PgMemoryRepo,
+        team_readable::{PgMailFiles, TeamReadable},
     },
 };
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 use teams::domain::team_repo::TeamRepository;
 
@@ -107,13 +108,10 @@ fn build_memory_judge(recorder: Arc<dyn ai_usage::UsageRecorder>) -> Arc<dyn Mem
     }
 }
 
-/// Build the daily generator with a deliberately bounded set of read capabilities.
-pub fn build_memory_service(
-    pool: sqlx::PgPool,
-    context: ToolServiceContext,
-) -> MemoryServiceImpl<PgMemoryRepo> {
-    let mut toolset = base_toolset()
-        .add_subtoolset::<ToolEmailToolContext>(email::inbound::toolset::mcp_toolset());
+/// The tools memory research may call, used only through [`TeamReadable`]:
+/// teammates read what research writes, so no mail or calendar is in reach.
+fn research_tools() -> ai_toolset::AsyncToolCollection<ToolServiceContext> {
+    let mut toolset = base_toolset();
     // No shell, nested agents, connector discovery, mutations, memory reads, or
     // lazy tool loading: research cannot edit preferences or recursively read itself.
     toolset.tools.retain(|name, _| {
@@ -124,18 +122,28 @@ pub fn build_memory_service(
                 | "ContentSearch"
                 | "ReadContent"
                 | "ReadMetadata"
-                | "GetThread"
                 | "ReadChannelMessages"
                 | "ReadChannelThread"
                 | "ReadChannelMessageContext"
         )
     });
     toolset.user_tools.clear();
+    toolset
+}
+
+/// Build the daily generator with a deliberately bounded set of read capabilities.
+pub fn build_memory_service(
+    pool: sqlx::PgPool,
+    context: ToolServiceContext,
+) -> MemoryServiceImpl<PgMemoryRepo> {
     let judge = build_memory_judge(context.recorder.clone());
     let generator = AgentMemoryGenerator {
         recorder: context.recorder.clone(),
         context,
-        tools: Arc::new(toolset),
+        tools: Arc::new(TeamReadable {
+            tools: research_tools(),
+            mail_files: PgMailFiles(pool.clone()),
+        }),
         tool_prompt: prompt::DIRECT_TOOL_USE_PROMPT.to_string(),
     };
     MemoryServiceImpl::new(

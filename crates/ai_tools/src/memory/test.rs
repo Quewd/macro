@@ -3,8 +3,8 @@
 use super::*;
 use activity::{Activity, Actor, CommonAction, EntityType, SeenLog};
 use chrono::{Duration, NaiveTime, Utc};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use memory::domain::models::MemoryKind;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::sync::Mutex;
 use uuid::Uuid;
@@ -146,4 +146,27 @@ async fn an_away_user_with_daily_agent_work_gets_no_memory_and_an_active_one_doe
     assert_eq!(ada.content, "");
     assert!(bea.days >= 2, "each of Bea's due days has a report");
     assert_eq!(bea.content, "Reviewed the launch plan");
+}
+
+/// Reports and profiles are read by teammates, so research holds no mail,
+/// calendar or call tool, and keeps the ones shared work needs.
+#[test]
+fn research_holds_no_mail_or_calendar_tool() {
+    let tools = research_tools();
+    let mut names: Vec<_> = tools.tools.keys().map(String::as_str).collect();
+    names.sort_unstable();
+    assert_eq!(
+        names,
+        [
+            "ContentSearch",
+            "ListEntities",
+            "NameSearch",
+            "ReadChannelMessageContext",
+            "ReadChannelMessages",
+            "ReadChannelThread",
+            "ReadContent",
+            "ReadMetadata",
+        ]
+    );
+    assert!(tools.user_tools.is_empty());
 }
