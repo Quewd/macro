@@ -14,17 +14,49 @@
 //!
 //! So app windows answer for themselves: the microphone and camera are allowed
 //! only while the main frame is on one of the app's own origins
-//! ([`is_app_origin`]) and macOS has granted that device to Quewd. The first
-//! request asks macOS (the system prompt appears once) and is refused for now;
-//! the page's next attempt goes through once the user allows it. Browser tabs
+//! ([`is_app_origin`]) and macOS has granted that device to Quewd. The runtime
+//! wants that answer at once, so before the first capture the page waits for
+//! macOS's own prompt ([`PAGE_SCRIPT`], [`quewd_media_access`]). A request that
+//! comes without waiting asks macOS too and is refused for now. Browser tabs
 //! are always refused ([`browser_tab_decision`]).
 //!
 //! The decision is pure ([`app_window_decision`]) so it is tested without CEF.
 
 use std::sync::{Arc, Mutex};
 
-use tauri::Url;
 use tauri::webview::{PermissionKind, PermissionResponse};
+use tauri::{Url, Webview};
+
+/// Makes the page's captures wait for the macOS prompt. App windows only.
+pub const PAGE_SCRIPT: &str = include_str!("media_access.js");
+
+/// The devices macOS has not been asked about yet, of those a page wants.
+fn unanswered(audio: bool, video: bool, os_access: impl Fn(Device) -> OsAccess) -> Vec<Device> {
+    [(audio, Device::Microphone), (video, Device::Camera)]
+        .into_iter()
+        .filter(|&(wanted, device)| wanted && os_access(device) == OsAccess::NotDetermined)
+        .map(|(_, device)| device)
+        .collect()
+}
+
+/// Shows the macOS prompt for each device the page wants and macOS has not
+/// been asked about, and returns once the person has answered. The capture
+/// that follows reports a refusal.
+#[tauri::command]
+pub async fn quewd_media_access(
+    caller: Webview<app_lib::AppRuntime>,
+    audio: bool,
+    video: bool,
+) -> Result<(), String> {
+    if navigation_plugin::is_browser_webview(caller.label()) {
+        return Err("only the app may use the microphone and camera".into());
+    }
+    for device in unanswered(audio, video, macos::access) {
+        // An error means macOS could not be asked; the capture then fails.
+        let _ = macos::request_access(device).await;
+    }
+    Ok(())
+}
 
 /// The app's own origins: the bundled app (`tauri://localhost`,
 /// `http(s)://tauri.localhost`), the dev server (`http://localhost:3000`-`3009`,
@@ -138,7 +170,8 @@ impl MainFrameUrl {
         let url = self.0.lock().unwrap_or_else(|e| e.into_inner()).clone();
         let decision = app_window_decision(url.as_ref(), kind, macos::access);
         if let Decision::AskMacOs(device) = decision {
-            macos::request_access(device);
+            // The answer is for the page's next attempt.
+            drop(macos::request_access(device));
         }
         if decision != Decision::NotOurs {
             tracing::info!(
@@ -156,11 +189,14 @@ impl MainFrameUrl {
 mod macos {
     //! `AVCaptureDevice` authorization, asked from the app's own process.
 
+    use std::sync::Mutex;
+
     use super::{Device, OsAccess};
     use block2::RcBlock;
     use objc2::msg_send;
     use objc2::runtime::{AnyClass, Bool};
     use objc2_foundation::NSString;
+    use tokio::sync::oneshot;
 
     #[link(name = "AVFoundation", kind = "framework")]
     unsafe extern "C" {
@@ -205,12 +241,18 @@ mod macos {
     }
 
     /// `+[AVCaptureDevice requestAccessForMediaType:completionHandler:]`:
-    /// shows the system prompt once; macOS remembers the answer.
-    pub fn request_access(device: Device) {
+    /// shows the system prompt once; macOS remembers the answer. The receiver
+    /// gets it when the person has answered.
+    pub fn request_access(device: Device) -> oneshot::Receiver<bool> {
+        let (answer, answered) = oneshot::channel();
         let Some(class) = capture_device() else {
-            return;
+            return answered;
         };
+        let answer = Mutex::new(Some(answer));
         let done = RcBlock::new(move |granted: Bool| {
+            if let Some(answer) = answer.lock().unwrap_or_else(|e| e.into_inner()).take() {
+                let _ = answer.send(granted.as_bool());
+            }
             tracing::info!(
                 ?device,
                 granted = granted.as_bool(),
@@ -222,6 +264,7 @@ mod macos {
         let () = unsafe {
             msg_send![class, requestAccessForMediaType: media_type(device), completionHandler: &*done]
         };
+        answered
     }
 }
 
@@ -233,7 +276,7 @@ mod macos {
         OsAccess::Unknown
     }
 
-    pub fn request_access(_: Device) {}
+    pub async fn request_access(_: Device) {}
 }
 
 #[cfg(test)]
@@ -242,6 +285,20 @@ mod tests {
 
     fn url(s: &str) -> Url {
         Url::parse(s).unwrap()
+    }
+
+    #[test]
+    fn macos_is_asked_only_about_wanted_devices_it_has_not_answered() {
+        let never_asked = |_| OsAccess::NotDetermined;
+        assert_eq!(unanswered(true, false, never_asked), [Device::Microphone]);
+        assert_eq!(
+            unanswered(true, true, never_asked),
+            [Device::Microphone, Device::Camera]
+        );
+        assert_eq!(unanswered(false, false, never_asked), []);
+        for answered in [OsAccess::Authorized, OsAccess::Denied, OsAccess::Restricted] {
+            assert_eq!(unanswered(true, true, |_| answered), []);
+        }
     }
 
     #[test]
