@@ -137,6 +137,9 @@ impl LocalEnv {
     pub fn to_env(&self) -> BTreeMap<String, String> {
         let mut env = BTreeMap::new();
         env.insert("ENVIRONMENT".into(), self.environment.into());
+        // People try MCP servers running on their own machine. A deployment
+        // must never set this, whatever its ENVIRONMENT says.
+        env.insert("ALLOW_PRIVATE_MCP_ADDRESSES".into(), "true".into());
         // The services are debug builds: a request that goes deep (a mailbox's
         // first backfill, a Soup query) overflows a worker thread's default
         // stack and aborts the process.

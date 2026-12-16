@@ -74,6 +74,7 @@ fn emits_required_keys() {
     let env = local_env();
     for key in [
         "ENVIRONMENT",
+        "ALLOW_PRIVATE_MCP_ADDRESSES",
         "PORT",
         "FRONTEND_PORT",
         "FRONTEND_ORIGIN",

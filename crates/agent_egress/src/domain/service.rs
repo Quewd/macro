@@ -11,12 +11,12 @@ use crate::domain::approval::{
 };
 use crate::domain::error::EgressError;
 use crate::domain::model::{
-    EgressTarget, MAX_MCP_REQUEST_BYTES, McpCaller, McpDestination, McpResolution, ProxyRequest,
-    ProxyResponse, SessionToken, TOOLS_CALL_METHOD, UpstreamCall, answered_initialize,
-    calls_connect_tool, connect_prompt_listing, connected_since_listing_text, content_type,
-    disconnected_text, ensure_method_allowed, is_event_stream, json_rpc_method_not_found,
-    json_rpc_result, not_connected_text, peek_json_rpc, sanitize_request_headers,
-    sanitize_response_headers, tool_result_response,
+    EgressTarget, MAX_MCP_REQUEST_BYTES, McpCaller, McpDestination, McpResolution, OwnStack,
+    ProxyRequest, ProxyResponse, SessionToken, TOOLS_CALL_METHOD, UpstreamCall,
+    answered_initialize, calls_connect_tool, connect_prompt_listing, connected_since_listing_text,
+    content_type, disconnected_text, ensure_method_allowed, is_event_stream,
+    json_rpc_method_not_found, json_rpc_result, not_connected_text, peek_json_rpc,
+    sanitize_request_headers, sanitize_response_headers, tool_result_response,
 };
 use crate::domain::observed_body::{ObservedBody, StreamIdentity};
 use crate::domain::ports::{Forwarder, GithubTokens, McpCredentials, SessionAuthority};
@@ -410,6 +410,10 @@ where
         // taken from the request.
         for (name, value) in call.scope_headers() {
             request.headers_mut().insert(name.clone(), value.clone());
+        }
+
+        if call.is_own_stack() {
+            request.extensions_mut().insert(OwnStack);
         }
 
         // A turn somebody other than the owner prompted spends the owner's

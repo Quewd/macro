@@ -957,6 +957,39 @@ async fn addresses_the_request_at_the_resolved_upstream_and_passes_the_status_ba
         service.forward.forwarded(|parts| parts.uri.to_string()),
         "https://mcp.example.com/mcp"
     );
+    assert!(
+        !service
+            .forward
+            .forwarded(|parts| parts.extensions.get::<OwnStack>().is_some())
+    );
+}
+
+#[tokio::test]
+async fn only_the_configured_local_preview_server_is_marked_as_our_own_stack() {
+    let service = EgressServiceImpl::new(
+        StubSessions::granting(),
+        SpyCredentials::knowing(),
+        SpyGithubTokens::default(),
+        SpyForwarder::answering(&[]),
+    )
+    .with_preview_mcp(
+        "http://agent-harness-service:8080/mcp".parse().unwrap(),
+        true,
+    )
+    .unwrap();
+    service
+        .proxy(
+            &SessionToken::new("session-token"),
+            EgressTarget::McpServer(McpDestination::Preview),
+            request(Method::POST, &[]),
+        )
+        .await
+        .unwrap();
+    assert!(
+        service
+            .forward
+            .forwarded(|parts| parts.extensions.get::<OwnStack>().is_some())
+    );
 }
 
 /// An upstream that answers the MCP event stream's GET with something other

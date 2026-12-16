@@ -53,3 +53,27 @@ fn only_public_unicast_is_public() {
         assert!(is_public(ip(allowed)), "{allowed} should be allowed");
     }
 }
+
+#[test]
+fn private_addresses_take_the_local_environment_and_the_switch() {
+    for environment in [
+        Environment::Local,
+        Environment::Develop,
+        Environment::Production,
+    ] {
+        assert_eq!(
+            AddressPolicy::new(environment, false),
+            AddressPolicy::PublicOnly
+        );
+    }
+    assert_eq!(
+        AddressPolicy::new(Environment::Local, true),
+        AddressPolicy::AnyAddress
+    );
+    for deployed in [Environment::Develop, Environment::Production] {
+        assert_eq!(
+            AddressPolicy::new(deployed, true),
+            AddressPolicy::PublicOnly
+        );
+    }
+}

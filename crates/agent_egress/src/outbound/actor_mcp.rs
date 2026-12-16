@@ -39,21 +39,28 @@ struct AccountSession {
 pub struct HttpActorMcpTransport {
     policy: AddressPolicy,
     client: TracedClient,
+    /// For calls to the deployment's own services on its own network.
+    own_stack: TracedClient,
     sessions: Mutex<lru::LruCache<AccountSession, Connection>>,
 }
 
 impl HttpActorMcpTransport {
     /// Reuse an HTTP client with bounded requests, no credential-bearing
-    /// redirects, and only the addresses `policy` allows.
+    /// redirects, and only the addresses `policy` allows. Calls to the
+    /// deployment's own services are exempt from the policy.
     pub fn new(policy: AddressPolicy) -> Result<Self, EgressError> {
-        let client = guarded_http::client_builder(policy)
-            .timeout(std::time::Duration::from_secs(30 * 60))
-            .connect_timeout(std::time::Duration::from_secs(15))
-            .build()
-            .map_err(|error| EgressError::Internal(rootcause::report!(error).into()))?;
+        let client = |policy| {
+            guarded_http::client_builder(policy)
+                .timeout(std::time::Duration::from_secs(30 * 60))
+                .connect_timeout(std::time::Duration::from_secs(15))
+                .build()
+                .map(TracedClient)
+                .map_err(|error| EgressError::Internal(rootcause::report!(error).into()))
+        };
         Ok(Self {
             policy,
-            client: TracedClient(client),
+            client: client(policy)?,
+            own_stack: client(AddressPolicy::AnyAddress)?,
             sessions: Mutex::new(lru::LruCache::new(
                 NonZeroUsize::new(128).expect("pool capacity is positive"),
             )),
@@ -66,7 +73,12 @@ impl HttpActorMcpTransport {
         actor: MacroUserIdStr<'static>,
         upstream: UpstreamCall,
     ) -> Result<Arc<Client>, EgressError> {
-        guarded_http::check_url(self.policy, upstream.url())
+        let (policy, http) = if upstream.is_own_stack() {
+            (AddressPolicy::AnyAddress, &self.own_stack)
+        } else {
+            (self.policy, &self.client)
+        };
+        guarded_http::check_url(policy, upstream.url())
             .map_err(|error| EgressError::Upstream(rootcause::report!(error).into()))?;
         let mut config = StreamableHttpClientTransportConfig::with_uri(upstream.url().to_string());
         for (name, value) in upstream.scope_headers() {
@@ -109,8 +121,7 @@ impl HttpActorMcpTransport {
         };
         cell.get_or_try_init(|| {
             async {
-                let transport =
-                    StreamableHttpClientTransport::with_client(self.client.clone(), config);
+                let transport = StreamableHttpClientTransport::with_client(http.clone(), config);
                 let client = tokio::time::timeout(
                     std::time::Duration::from_secs(30),
                     mcp_toolset::client_info().serve(transport),

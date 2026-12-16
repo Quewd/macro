@@ -1,6 +1,6 @@
 //! HTTP clients for reaching MCP servers, which users choose by URL.
 //!
-//! Outside local development a server, and every OAuth endpoint its metadata
+//! Unless the local development switch is set, a server, and every OAuth endpoint its metadata
 //! names, must be on the public internet. The check runs on the addresses
 //! reqwest actually connects to (its DNS resolver), so a name cannot answer
 //! public once and private the next time. IP-literal hosts never reach a

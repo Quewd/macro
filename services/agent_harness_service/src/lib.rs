@@ -587,10 +587,11 @@ pub async fn run() -> anyhow::Result<()> {
     // The connection services every consumer below binds on.
     let connectors_service = Arc::new(connectors.connectors.clone());
 
-    // Session egress reaches only public addresses, except on a local stack
-    // whose MCP and preview services sit on the compose network.
+    // What users connect is reached only at public addresses, unless the
+    // local development switch is set. Quewd's own MCP and preview servers,
+    // which may sit on the compose network, are exempt call by call.
     let mcp_address_policy =
-        connectors::guarded_http::AddressPolicy::for_environment(config.environment);
+        connectors::guarded_http::AddressPolicy::from_env(config.environment);
 
     // Every session's MCP servers: Quewd's own under the reserved `macro`
     // slug, then the owner's connections as the connectors decide them. The

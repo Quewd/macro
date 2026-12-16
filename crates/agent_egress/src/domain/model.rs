@@ -968,7 +968,13 @@ pub struct UpstreamCall {
     url: Url,
     authorization: UpstreamCredential,
     scope: Vec<(HeaderName, HeaderValue)>,
+    own_stack: bool,
 }
+
+/// Marks a request addressed by [`UpstreamCall::bearer_over_local_cleartext`]:
+/// it may reach a private address, which no URL a user typed may.
+#[derive(Debug, Clone, Copy)]
+pub struct OwnStack;
 
 impl UpstreamCall {
     /// A call authorized by a bearer token.
@@ -986,12 +992,15 @@ impl UpstreamCall {
     /// internet round trip to the same cleartext segment.
     ///
     /// The composition root must gate every call to this on
-    /// `ENVIRONMENT=local`. It is named this way so a grep for it audits that.
+    /// `ENVIRONMENT=local`, and take `url` from deployment configuration only:
+    /// the call is exempt from the public-address check. It is named this way
+    /// so a grep for it audits that.
     pub fn bearer_over_local_cleartext(url: Url, token: BearerToken) -> Self {
         Self {
             url,
             authorization: UpstreamCredential::Bearer(token),
             scope: Vec::new(),
+            own_stack: true,
         }
     }
 
@@ -1029,6 +1038,7 @@ impl UpstreamCall {
             url,
             authorization,
             scope: Vec::new(),
+            own_stack: false,
         })
     }
 
@@ -1054,6 +1064,11 @@ impl UpstreamCall {
     /// Where the request goes.
     pub fn url(&self) -> &Url {
         &self.url
+    }
+
+    /// Whether this goes to the deployment's own service on its own network.
+    pub fn is_own_stack(&self) -> bool {
+        self.own_stack
     }
 
     /// What gets stamped as `Authorization`.

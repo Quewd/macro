@@ -6,6 +6,12 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 #[cfg(test)]
 mod test;
 
+quewd_env_var::maybe_env_var! {
+    /// The development switch for MCP servers on this machine or its Docker
+    /// network. Set it only for a stack nobody else can reach.
+    struct AllowPrivateMcpAddresses;
+}
+
 /// Which addresses MCP traffic may connect to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AddressPolicy {
@@ -17,12 +23,18 @@ pub enum AddressPolicy {
 }
 
 impl AddressPolicy {
-    /// Local development reaches local servers; every deployed environment
-    /// is public-only.
-    pub fn for_environment(environment: Environment) -> Self {
+    /// Only public addresses, unless a local stack sets
+    /// `ALLOW_PRIVATE_MCP_ADDRESSES=true`. `ENVIRONMENT=local` alone is not
+    /// enough: a single-host deployment runs with it too.
+    pub fn from_env(environment: Environment) -> Self {
+        let allow_private = AllowPrivateMcpAddresses::new().is_some_and(|value| &*value == "true");
+        Self::new(environment, allow_private)
+    }
+
+    fn new(environment: Environment, allow_private: bool) -> Self {
         match environment {
-            Environment::Local => Self::AnyAddress,
-            Environment::Develop | Environment::Production => Self::PublicOnly,
+            Environment::Local if allow_private => Self::AnyAddress,
+            Environment::Local | Environment::Develop | Environment::Production => Self::PublicOnly,
         }
     }
 

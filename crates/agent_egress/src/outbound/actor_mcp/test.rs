@@ -48,7 +48,7 @@ async fn state_is_preserved_within_one_actor_and_isolated_across_actors() {
     let server = tokio::spawn(async move {
         axum::serve(listener, app).await.unwrap();
     });
-    let transport = HttpActorMcpTransport::new(AddressPolicy::AnyAddress).unwrap();
+    let transport = HttpActorMcpTransport::new(AddressPolicy::PublicOnly).unwrap();
     let session = McpCaller::Account;
     let owner = MacroUserIdStr::try_from_email("owner@example.com").unwrap();
     let requester = MacroUserIdStr::try_from_email("requester@example.com").unwrap();
@@ -130,7 +130,7 @@ async fn an_upstream_429_is_a_typed_rate_limit_carrying_retry_after() {
     let server = tokio::spawn(async move {
         axum::serve(listener, app).await.unwrap();
     });
-    let transport = HttpActorMcpTransport::new(AddressPolicy::AnyAddress).unwrap();
+    let transport = HttpActorMcpTransport::new(AddressPolicy::PublicOnly).unwrap();
 
     let result = transport
         .exchange(
@@ -168,4 +168,26 @@ fn retry_after_reads_seconds_and_http_dates() {
         Some(std::time::Duration::ZERO)
     );
     assert_eq!(retry_after("soon"), None);
+}
+
+#[tokio::test]
+async fn a_private_address_is_refused_unless_the_call_is_to_our_own_stack() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let transport = HttpActorMcpTransport::new(AddressPolicy::PublicOnly).unwrap();
+
+    for host in ["127.0.0.1", "localhost"] {
+        let url = url::Url::parse(&format!("https://{host}:{}/mcp", address.port())).unwrap();
+        let result = transport
+            .exchange(
+                McpCaller::Account,
+                MacroUserIdStr::try_from_email("owner@example.com").unwrap(),
+                UpstreamCall::anonymous(url).unwrap(),
+                json!({"method":"tools/list","params":{}}),
+            )
+            .await;
+        assert!(result.is_err(), "{host}");
+    }
+    let reached = tokio::time::timeout(std::time::Duration::from_millis(50), listener.accept());
+    assert!(reached.await.is_err(), "nothing may connect");
 }

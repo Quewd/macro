@@ -31,7 +31,7 @@ async fn serve(hits: Arc<AtomicUsize>) -> u16 {
 }
 
 #[tokio::test]
-async fn internal_upstreams_are_refused_outside_local_development() {
+async fn internal_upstreams_are_refused() {
     let hits = Arc::new(AtomicUsize::new(0));
     let port = serve(Arc::clone(&hits)).await;
     let forwarder = ReqwestForwarder::new(AddressPolicy::PublicOnly).unwrap();
@@ -54,6 +54,21 @@ async fn internal_upstreams_are_refused_outside_local_development() {
         assert!(forwarder.forward(get_request(&url)).await.is_err(), "{url}");
     }
     assert_eq!(hits.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test]
+async fn our_own_stack_is_reached_at_a_private_address() {
+    let hits = Arc::new(AtomicUsize::new(0));
+    let port = serve(Arc::clone(&hits)).await;
+    let forwarder = ReqwestForwarder::new(AddressPolicy::PublicOnly).unwrap();
+
+    for host in ["127.0.0.1", "localhost"] {
+        let mut request = get_request(&format!("http://{host}:{port}/"));
+        request.extensions_mut().insert(OwnStack);
+        let response = forwarder.forward(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK, "{host}");
+    }
+    assert_eq!(hits.load(Ordering::SeqCst), 2);
 }
 
 #[tokio::test]

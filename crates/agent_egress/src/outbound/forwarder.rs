@@ -9,13 +9,15 @@ use connectors::guarded_http::{self, AddressPolicy};
 use http_body_util::{BodyDataStream, BodyExt};
 
 use crate::domain::error::EgressError;
-use crate::domain::model::{BoxError, ProxyRequest, ProxyResponse};
+use crate::domain::model::{BoxError, OwnStack, ProxyRequest, ProxyResponse};
 use crate::domain::ports::Forwarder;
 
 /// Forwards over a shared reqwest client.
 pub struct ReqwestForwarder {
     policy: AddressPolicy,
     client: reqwest::Client,
+    /// For [`OwnStack`] requests, which may reach a private address.
+    own_stack: reqwest::Client,
 }
 
 impl ReqwestForwarder {
@@ -23,9 +25,9 @@ impl ReqwestForwarder {
     ///
     /// Three settings are load-bearing:
     ///
-    /// - [`guarded_http::client_builder`]: outside local development only
-    ///   public addresses are reached, judged on the address connected to,
-    ///   since a custom server's URL is whatever its owner typed.
+    /// - [`guarded_http::client_builder`]: only the addresses `policy` allows
+    ///   are reached, judged on the address connected to, since a custom
+    ///   server's URL is whatever its owner typed.
     /// - no redirects. reqwest follows up to ten redirects by
     ///   default, which would replay a request - stamped credential and all -
     ///   at whatever host the response named. A redirect is the upstream's
@@ -35,15 +37,21 @@ impl ReqwestForwarder {
     ///   event stream stays open for a tool call, a packfile takes as long as
     ///   the repository is big.
     pub fn new(policy: AddressPolicy) -> Result<Self, EgressError> {
-        let client = guarded_http::client_builder(policy)
-            .build()
-            .map_err(|error| {
-                EgressError::Internal(rootcause::report!(
-                    "could not build the egress http client: {error}"
-                ))
-            })?;
+        let client = |policy| {
+            guarded_http::client_builder(policy)
+                .build()
+                .map_err(|error| {
+                    EgressError::Internal(rootcause::report!(
+                        "could not build the egress http client: {error}"
+                    ))
+                })
+        };
 
-        Ok(Self { policy, client })
+        Ok(Self {
+            policy,
+            client: client(policy)?,
+            own_stack: client(AddressPolicy::AnyAddress)?,
+        })
     }
 }
 
@@ -54,6 +62,10 @@ impl Forwarder for ReqwestForwarder {
         status = tracing::field::Empty,
     ))]
     async fn forward(&self, request: ProxyRequest) -> Result<ProxyResponse, EgressError> {
+        let (policy, client) = match request.extensions().get::<OwnStack>() {
+            Some(OwnStack) => (AddressPolicy::AnyAddress, &self.own_stack),
+            None => (self.policy, &self.client),
+        };
         // Streamed both ways. `wrap_stream` rather than `Body::wrap` because
         // the latter wants a `Sync` body and a request body arriving off a
         // socket is not one; the cost is trailers, which neither MCP nor git
@@ -63,9 +75,9 @@ impl Forwarder for ReqwestForwarder {
             EgressError::Internal(rootcause::report!("request is not sendable: {error}"))
         })?;
 
-        guarded_http::check_url(self.policy, request.url())
+        guarded_http::check_url(policy, request.url())
             .map_err(|error| EgressError::Upstream(rootcause::report!(error).into()))?;
-        let response = self.client.execute(request).await.map_err(|error| {
+        let response = client.execute(request).await.map_err(|error| {
             EgressError::Upstream(rootcause::report!(
                 "upstream did not answer: {}",
                 with_causes(&error.without_url())
