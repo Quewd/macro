@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearFlowProgress, readSavedStep, saveStep } from './flow-storage';
+import {
+  clearFlowProgress,
+  readSavedStep,
+  readSignupDraft,
+  resumeSignupOnSignIn,
+  saveSignupDraft,
+  saveStep,
+} from './flow-storage';
 
 const VIEWER = 'macro|ada@acme.com';
 const realLocalStorage = window.localStorage;
@@ -47,5 +54,22 @@ describe('onboarding step storage', () => {
     saveStep(VIEWER, 'plan');
     expect(sessionStorage.getItem('onboarding-flow-step')).toContain('plan');
     expect(readSavedStep(VIEWER)).toBe('plan');
+  });
+});
+
+describe('an emailed sign-up code', () => {
+  it('marks the walked slides as done and keeps the accent', () => {
+    saveSignupDraft({ step: 'work', accent: '#b8a1ed' });
+    resumeSignupOnSignIn();
+    expect(readSignupDraft()).toEqual({
+      step: 'work',
+      accent: '#b8a1ed',
+      authenticating: true,
+    });
+  });
+
+  it('leaves the slides for a visitor who never walked them', () => {
+    resumeSignupOnSignIn();
+    expect(readSignupDraft()).toBeUndefined();
   });
 });

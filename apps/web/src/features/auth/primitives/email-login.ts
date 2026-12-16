@@ -37,7 +37,12 @@ export function createEmailLogin(
     initialEmail?: string;
     /** Send the code for `initialEmail` right away (dev persona links). */
     autoStart?: boolean;
-    /** After a verified sign-in, before the session swaps the page. */
+    /**
+     * A code is about to be checked, or a password just signed in. The session
+     * can change as soon as the server answers, so what it needs is set first.
+     */
+    beforeSignIn?: () => void;
+    /** After a verified sign-in. */
     onVerified?: () => void;
     /** A provider sign-in just failed: open on the email step and say why. */
     fallbackNotice?: string;
@@ -77,6 +82,7 @@ export function createEmailLogin(
   onCleanup(() => clearInterval(countdown));
 
   const finish = async () => {
+    options.beforeSignIn?.();
     await context.completeLogin({ method: 'email-code' });
     const session = context.session();
     if (session.t === 'signed-in') {
@@ -93,6 +99,7 @@ export function createEmailLogin(
     setVerifyError();
     const currentAttempt = attempt;
     if (verifiedAttempt !== currentAttempt) {
+      options.beforeSignIn?.();
       const result = await context.verifyEmailCode({
         email: address,
         code: value,

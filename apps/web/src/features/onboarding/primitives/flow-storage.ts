@@ -160,4 +160,17 @@ export const readSignupDraft = () =>
 export const saveSignupDraft = (draft: SignupDraft) =>
   writeSession(KEYS.signupDraft, serializeSignupDraft(draft));
 
+/**
+ * An emailed code is about to sign the new account in: onboarding resumes at
+ * the work step, as after a Google or Microsoft return, instead of repeating
+ * the slides. A visitor who never walked them still gets them. Call it before
+ * the session changes, since onboarding reads the draft as soon as it does; a
+ * rejected code leaves nothing behind, as only a signed-in flow reads it.
+ */
+export function resumeSignupOnSignIn() {
+  const draft = readSignupDraft();
+  if (draft?.step === 'work')
+    saveSignupDraft({ ...draft, authenticating: true });
+}
+
 export const clearSignupDraft = () => writeSession(KEYS.signupDraft, undefined);

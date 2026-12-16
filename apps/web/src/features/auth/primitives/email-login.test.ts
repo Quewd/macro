@@ -163,3 +163,36 @@ it('completes an emailed-code sign-in as an email-code login', async () => {
     dispose();
   }
 });
+
+it('prepares for the sign-in before the server can change the session', async () => {
+  const order: string[] = [];
+  const { login, dispose } = createRoot((dispose) => ({
+    login: createEmailLogin(
+      {
+        session: (): AuthSession => ({ t: 'signed-out' }),
+        sendEmailCode: async () => ({ t: 'code-sent' as const }),
+        verifyEmailCode: async () => {
+          order.push('verify');
+          return { t: 'verified' };
+        },
+        completeLogin: async () => {},
+        identify: vi.fn(),
+        track: vi.fn(),
+      },
+      {
+        intent: 'signup',
+        initialEmail: 'user@example.com',
+        beforeSignIn: () => order.push('prepare'),
+      }
+    ),
+    dispose,
+  }));
+  try {
+    login.setCode('424242');
+    login.verify();
+    await pending.at(-1);
+    expect(order.slice(0, 2)).toEqual(['prepare', 'verify']);
+  } finally {
+    dispose();
+  }
+});

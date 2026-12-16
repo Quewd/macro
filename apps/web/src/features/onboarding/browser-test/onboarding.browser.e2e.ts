@@ -14,7 +14,7 @@ test('a new user signs up, connects everything, and starts the trial', async ({
 }) => {
   await openFixture(page, '/?view=signup', { viewer: null });
 
-  await expect(heading(page, 'Create your workspace')).toBeVisible();
+  await expect(heading(page, 'Make Quewd yours')).toBeVisible();
   await accentSwatch(page, 'Coral').click();
   await expect(page.getByRole('radio', { name: 'Coral' })).toBeChecked();
   await page.getByRole('button', { name: 'Get started' }).click();
@@ -146,7 +146,7 @@ test('a work-email link shows the inbox that is already connected', async ({
 
 test('an unknown step link starts at welcome', async ({ page }) => {
   await openFixture(page, '/?view=flow&step=not-a-step');
-  await expect(heading(page, 'Create your workspace')).toBeVisible();
+  await expect(heading(page, 'Make Quewd yours')).toBeVisible();
 });
 
 // Screenshots for the change's proof page, when PROOF_DIR is set.
@@ -255,7 +255,7 @@ test('a new user without a team still creates a workspace', async ({
   page,
 }) => {
   await openFixture(page, '/?view=flow&teamsLatency=800');
-  await expect(heading(page, 'Create your workspace')).toBeVisible();
+  await expect(heading(page, 'Make Quewd yours')).toBeVisible();
   await expect(
     page.getByText(
       'Pick a workspace color. Next, you’ll connect accounts and invite teammates.'
@@ -468,7 +468,7 @@ test('staff can bypass onboarding from any step', async ({ page }) => {
       licensed: false,
     },
   });
-  await expect(heading(page, 'Create your workspace')).toBeVisible();
+  await expect(heading(page, 'Make Quewd yours')).toBeVisible();
   await page.getByRole('button', { name: 'Bypass' }).click();
   await expectLanded(page, 'Entered Quewd at /home');
   expect((await fakeWorld(page)).record.status).toBe('completed');
@@ -498,7 +498,7 @@ test.describe('with motion', () => {
       ['Continue', 'A workspace built to earn your trust.'],
       ['Continue', /Continue with your work/],
     ];
-    await expect(heading(page, 'Create your workspace')).toBeVisible();
+    await expect(heading(page, 'Make Quewd yours')).toBeVisible();
     for (const [button, next] of steps) {
       // A person clicks once the slide is visible, well before its flight ends.
       await page.waitForTimeout(400);

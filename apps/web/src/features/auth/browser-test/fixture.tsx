@@ -5,6 +5,7 @@ import { createSignal, For, Match, onMount, Show, Switch } from 'solid-js';
 import { unwrap } from 'solid-js/store';
 import { render } from 'solid-js/web';
 import { OnboardingProvider } from '../../onboarding/context/onboarding-context';
+import { resumeSignupOnSignIn } from '../../onboarding/primitives/flow-storage';
 import { createFakeOnboarding } from '../../onboarding/tests/fake-onboarding-context';
 import { renderInviteOfferStub } from '../../onboarding/tests/invite-offer-stub';
 import { OnboardingFlowView } from '../../onboarding/views/onboarding-flow-view';
@@ -201,12 +202,18 @@ function Fixture() {
           <AuthView
             intent={page === 'signup' ? 'signup' : 'login'}
             showApple={params.apple !== undefined}
+            showGoogle={params.providers !== 'none'}
             // On, as in dev builds; `?microsoft=off` is the production default.
-            showMicrosoft={params.microsoft !== 'off'}
+            showMicrosoft={
+              params.microsoft !== 'off' && params.providers !== 'none'
+            }
             compact={false}
             initialEmail={params.email}
             token={sessionTokenParam(params.token)}
             ssoFallbackNotice={ssoFallbackNotice(params.sso_error)}
+            beforeSignIn={
+              page === 'signup' ? resumeSignupOnSignIn : undefined
+            }
             signupJourney={
               page === 'signup'
                 ? (slots) => <SignupJourney {...slots} />

@@ -28,6 +28,8 @@ To click through by hand, run
   email fallback after a Google or Microsoft sign-in comes back without a code.
 - Add `&verifyLatency=300` to make code checks take a network round trip.
 - Add `&microsoft=off` for `enable-microsoft-signup` off (no Microsoft button).
+- Add `&providers=none` for a server with no provider set up: email only, as on
+  a new host.
 - Add `&cleanupFailure=once` to keep the verified session gated through a failed
   login cleanup, then retry local completion in the same mounted view. The fake
   server rejects an already-consumed code; changing the email or sending a new

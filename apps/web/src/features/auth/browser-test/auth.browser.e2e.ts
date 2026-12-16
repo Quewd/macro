@@ -28,7 +28,7 @@ test('email verification retries cleanup without reusing a consumed code', async
   await expect(page.getByLabel('One-time code')).toHaveValue('424242');
   await verify.click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Create your workspace' })
+    page.getByRole('heading', { level: 1, name: 'Make Quewd yours' })
   ).toBeVisible();
   expect(
     (await fakeCalls(page)).filter((call) => call.startsWith('verify:'))
@@ -47,7 +47,7 @@ test('changing the email after cleanup failure starts fresh verification', async
   await page.getByRole('button', { name: 'Change email', exact: true }).click();
   await signInWithCode(page, 'second@example.com', '424242');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Create your workspace' })
+    page.getByRole('heading', { level: 1, name: 'Make Quewd yours' })
   ).toBeVisible();
   expect(
     (await fakeCalls(page)).filter((call) => call.startsWith('verify:'))
@@ -137,7 +137,7 @@ test('a new user who signs in by email continues into onboarding', async ({
   await page.getByRole('button', { name: 'Continue with email' }).click();
   await signInWithCode(page, 'fresh@acme.com', '424242');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Create your workspace' })
+    page.getByRole('heading', { level: 1, name: 'Make Quewd yours' })
   ).toBeVisible();
 });
 
@@ -173,12 +173,49 @@ test('desktop sign-up: slides, Google, then onboarding resumes at the work inbox
   ).toBe('#b8a1ed');
 });
 
+for (const { name, path } of [
+  { name: 'with Google offered', path: '/?page=signup' },
+  { name: 'with no provider set up', path: '/?page=signup&providers=none' },
+]) {
+  test(`email sign-up ${name} resumes onboarding after the slides it walked`, async ({
+    page,
+  }) => {
+    await openFixture(page, path);
+    await page
+      .locator('label')
+      .filter({ has: page.getByRole('radio', { name: 'Lilac' }) })
+      .click();
+    await page.getByRole('button', { name: 'Get started' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    if (path === '/?page=signup') {
+      // The provider return is what opens the email form beside Google.
+      await page.goto(`${path}&sso_error=failed`);
+    }
+    await signInWithCode(page, 'founder@example.com', '424242');
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Connect your work/ })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Make Quewd yours' })
+    ).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        () =>
+          JSON.parse(sessionStorage.getItem('auth-fixture:onboarding') ?? '{}')
+            .accent
+      )
+    ).toBe('#b8a1ed');
+  });
+}
+
 test('a returning visitor on sign-up can switch to sign in', async ({
   page,
 }) => {
   await openFixture(page, '/?page=signup');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Create your workspace' })
+    page.getByRole('heading', { level: 1, name: 'Make Quewd yours' })
   ).toBeVisible();
   await page.getByRole('button', { name: 'Sign in instead' }).click();
   await expect(

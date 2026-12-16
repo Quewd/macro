@@ -52,6 +52,8 @@ export function AuthView(props: {
   ssoFallbackNotice?: string;
   /** The session code an SSO return put on the URL. */
   token?: string;
+  /** An email sign-in is about to complete; the page still shows this view. */
+  beforeSignIn?: () => void;
   onVerified?: () => void;
   /** Desktop sign-up: onboarding's slides host Google and the email form. */
   signupJourney?: (slots: SignupJourneySlots) => JSX.Element;
@@ -72,6 +74,7 @@ export function AuthView(props: {
     intent: props.intent,
     initialEmail: props.initialEmail,
     autoStart: props.autoStart,
+    beforeSignIn: () => props.beforeSignIn?.(),
     onVerified: props.onVerified,
     fallbackNotice: props.ssoFallbackNotice,
   });
