@@ -51,8 +51,9 @@ instead of an open address. The edge asks `infra/file-link-verifier` whether a
 signature is genuine, unexpired and made for that file and method. Server-side
 fetches drop the signature, which LocalStack refuses. Links now end, so the
 video player asks for a new one when its link dies on an open page. Copies run
-for real; only a source that was never stored is let through. Snapshot uploads
-and the cleanup of a half-made canvas copy, skipped for the same reason, run too.
+for real; only a source that was never stored is let through. Snapshot uploads,
+skipped for the same reason, run too. Deletes are still skipped with LocalStack
+on purpose: removing stored files for good is a decision of its own.
 
 ## How it was found
 

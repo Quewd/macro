@@ -318,8 +318,9 @@ pub fn is_local_aws() -> bool {
 
 /// True when S3 objects live in LocalStack: `LOCAL_AWS_URL` is set and
 /// `OBJECT_STORAGE_ENDPOINT` has not moved storage elsewhere. Use this, not
-/// [`is_local_aws`], to allow for objects a local stack never made. Never skip a
-/// copy, delete or upload on it: a self-hosted stack keeps its real files there.
+/// [`is_local_aws`], to allow for objects a local stack never made and to keep
+/// every stored object. Never skip a copy or upload on it: a self-hosted stack
+/// keeps its real files there.
 pub fn is_local_object_storage() -> bool {
     is_local_object_storage_given(is_local_aws(), &ObjectStorage::from_env())
 }
