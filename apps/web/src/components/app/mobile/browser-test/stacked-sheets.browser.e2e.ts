@@ -240,6 +240,23 @@ test('Keep editing after a drag on the composer keeps its edits, and Discard clo
   await expect(page.locator('[data-corvu-drawer-overlay]')).toHaveCount(0);
 });
 
+for (const row of ['Profile', 'Settings', 'Log out']) {
+  test(`the first tap on ${row} in the account sheet over the menu presses it`, async ({
+    page,
+  }) => {
+    await page.goto('/?scenario=account');
+    const menu = page.getByRole('dialog', { name: 'Menu' });
+    await settled(menu);
+    await tap(page, menu.getByRole('button', { name: 'Alex Morgan' }));
+    const account = page.getByRole('dialog', { name: 'Account' });
+    await settled(account);
+
+    await tap(page, account.getByRole('button', { name: row }));
+
+    await expect(pressed(page)).toHaveText(row);
+  });
+}
+
 test('a swipe does not hide a confirmation that is still pending', async ({
   page,
 }) => {

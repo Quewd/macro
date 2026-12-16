@@ -22,7 +22,15 @@ import {
   openDialog,
   useImperativeDialog,
 } from '@ui';
-import { createSignal, getOwner, Match, onMount, Show, Switch } from 'solid-js';
+import {
+  createSignal,
+  For,
+  getOwner,
+  Match,
+  onMount,
+  Show,
+  Switch,
+} from 'solid-js';
 import { render } from 'solid-js/web';
 import { macroLightTheme } from '../../../../features/theme/themes/quewd-light';
 import { ConfirmDrawer } from '../ConfirmDrawer';
@@ -290,6 +298,45 @@ function UncontrolledScenario() {
   );
 }
 
+/** Shaped like the phone website's menu: the account sheet opens over it. */
+function AccountScenario() {
+  const [menu, setMenu] = createSignal(true);
+  const [account, setAccount] = createSignal(false);
+  return (
+    <>
+      <MobileDrawer side="left" open={menu()} onOpenChange={setMenu}>
+        <MobileDrawer.Portal>
+          <MobileDrawer.Overlay />
+          <MobileDrawer.Content aria-label="Menu" class="w-72">
+            <Button class="mt-20" onClick={() => setAccount(true)}>
+              Alex Morgan
+            </Button>
+          </MobileDrawer.Content>
+        </MobileDrawer.Portal>
+      </MobileDrawer>
+      <MobileDrawer side="bottom" open={account()} onOpenChange={setAccount}>
+        <MobileDrawer.Portal>
+          <MobileDrawer.Overlay />
+          <MobileDrawer.Content aria-label="Account">
+            <MobileDrawer.Handle />
+            <For each={['Profile', 'Settings', 'Log out']}>
+              {(label) => (
+                <MobileDrawer.Close
+                  as={MobileDrawer.Item}
+                  aria-label={label}
+                  onClick={() => press(label)}
+                >
+                  {label}
+                </MobileDrawer.Close>
+              )}
+            </For>
+          </MobileDrawer.Content>
+        </MobileDrawer.Portal>
+      </MobileDrawer>
+    </>
+  );
+}
+
 /** Shaped like the Android share sheet: closing it asks to discard first. */
 function DiscardScenario() {
   const [open, setOpen] = createSignal(true);
@@ -512,6 +559,9 @@ function Fixture() {
         </Match>
         <Match when={scenario === 'settings'}>
           <SettingsScenario />
+        </Match>
+        <Match when={scenario === 'account'}>
+          <AccountScenario />
         </Match>
         <Match when={scenario === 'discard'}>
           <DiscardScenario />

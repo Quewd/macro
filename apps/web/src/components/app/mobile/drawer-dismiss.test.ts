@@ -35,12 +35,12 @@ describe('a tap outside a drawer', () => {
     );
   });
 
-  it('closes the drawer when it lands inside another drawer sheet', () => {
+  it('keeps the drawer when it lands inside a sheet opened over it', () => {
     const sheet = mount(
       '<div role="dialog" data-corvu-drawer-content><button>Row</button></div>'
     );
     expect(dismissesDrawer(pointerOn(sheet.querySelector('button')!))).toBe(
-      true
+      false
     );
   });
 

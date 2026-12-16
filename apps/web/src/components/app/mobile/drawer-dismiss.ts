@@ -1,6 +1,5 @@
-/** An open dialog other than a drawer's own content. */
-const OTHER_DIALOG =
-  '[role="dialog"]:not([data-corvu-drawer-content]), [role="alertdialog"]';
+/** Corvu reports only pointers outside the drawer, so any dialog is another. */
+const OTHER_DIALOG = '[role="dialog"], [role="alertdialog"]';
 
 /**
  * A Kobalte menu, select, or popover opened inside a drawer portals to
@@ -13,9 +12,9 @@ const OTHER_DIALOG =
  */
 export function dismissesDrawer(event: PointerEvent) {
   if (event.target === document.documentElement) return false;
-  // A dialog opened from inside a drawer (the Assets import sheet) portals
-  // beside it. A tap inside that dialog belongs to it: closing the drawer
-  // would unmount the dialog and swallow the tap before its click.
+  // A dialog or another sheet opened over a drawer (the Assets import sheet,
+  // the account sheet over the menu) portals beside it. A tap inside it belongs
+  // to it: closing the drawer would swallow the tap before its click.
   if (
     event.target instanceof Element &&
     event.target.isConnected &&
