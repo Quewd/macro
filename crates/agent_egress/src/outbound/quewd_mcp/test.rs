@@ -255,6 +255,39 @@ async fn refuses_a_cleartext_url_unless_local_dev_permits_it() {
     assert_eq!(call.url().as_str(), "http://mcp-service:8080/mcp");
 }
 
+/// A single-host stack names its own server by a public https address that
+/// resolves to a private one. Only that exact destination is exempt from the
+/// public-address check, and only there.
+#[tokio::test]
+async fn the_configured_server_is_our_own_stack_whatever_its_scheme() {
+    for (url, local, own_stack) in [
+        ("http://mcp-service:8080/mcp", true, true),
+        ("https://app.example.test/mcp", true, true),
+        ("https://app.example.test/mcp", false, false),
+    ] {
+        let tokens = CountingTokens::fresh();
+        let inner = SpyInner::default();
+        let credentials =
+            WithMacroMcp::new(&inner, &tokens, Url::parse(url).expect("url"), local).expect(url);
+        let McpResolution::Connected(call) = credentials
+            .resolve(
+                &owner(),
+                McpCaller::Session {
+                    agent: BotId::TEST_A,
+                    session: AgentSessionId::new_from_uuid(uuid::Uuid::nil()),
+                },
+                &Selection::All,
+                &McpDestination::Macro,
+            )
+            .await
+            .expect("resolved")
+        else {
+            panic!("Quewd's own server is always connected");
+        };
+        assert_eq!(call.is_own_stack(), own_stack, "{url}");
+    }
+}
+
 #[test]
 fn reads_the_expiry_off_a_minted_token() {
     let expires = Utc::now().timestamp() + 900;

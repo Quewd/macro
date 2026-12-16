@@ -58,7 +58,7 @@ async fn state_is_preserved_within_one_actor_and_isolated_across_actors() {
         (owner, "1"),
         (requester.clone(), "3"),
     ] {
-        let upstream = UpstreamCall::bearer_over_local_cleartext(
+        let upstream = UpstreamCall::bearer_to_own_stack(
             url::Url::parse(&format!("http://{address}/mcp")).unwrap(),
             crate::domain::model::BearerToken::new("same-test-credential"),
         );
@@ -77,7 +77,7 @@ async fn state_is_preserved_within_one_actor_and_isolated_across_actors() {
         .exchange(
             session,
             requester,
-            UpstreamCall::bearer_over_local_cleartext(
+            UpstreamCall::bearer_to_own_stack(
                 url::Url::parse(&format!("http://{address}/mcp")).unwrap(),
                 crate::domain::model::BearerToken::new("same-test-credential"),
             ),
@@ -136,7 +136,7 @@ async fn an_upstream_429_is_a_typed_rate_limit_carrying_retry_after() {
         .exchange(
             McpCaller::Account,
             MacroUserIdStr::try_from_email("owner@example.com").unwrap(),
-            UpstreamCall::bearer_over_local_cleartext(
+            UpstreamCall::bearer_to_own_stack(
                 url::Url::parse(&format!("http://{address}/mcp")).unwrap(),
                 crate::domain::model::BearerToken::new("test-credential"),
             ),

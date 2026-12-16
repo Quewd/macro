@@ -971,7 +971,7 @@ pub struct UpstreamCall {
     own_stack: bool,
 }
 
-/// Marks a request addressed by [`UpstreamCall::bearer_over_local_cleartext`]:
+/// Marks a request addressed by [`UpstreamCall::bearer_to_own_stack`]:
 /// it may reach a private address, which no URL a user typed may.
 #[derive(Debug, Clone, Copy)]
 pub struct OwnStack;
@@ -982,11 +982,12 @@ impl UpstreamCall {
         Self::new(url, UpstreamCredential::Bearer(token))
     }
 
-    /// A call authorized by a bearer token, permitted over cleartext http.
+    /// A call authorized by a bearer token, permitted over cleartext http and
+    /// to a private address.
     ///
-    /// The one sanctioned exception to the https rule, for a destination that
-    /// never leaves the machine: a local dev stack's own Quewd MCP server,
-    /// dialed across the compose bridge. TLS there would be theater - the
+    /// The one sanctioned exception to both rules, for a destination that
+    /// never leaves the machine: a single-host stack's own MCP server, dialed
+    /// across the compose bridge, or by an https name that resolves to it. TLS there would be theater - the
     /// bytes never touch a wire anyone else can see - and the alternative,
     /// looping through a public tunnel for a same-host hop, only *adds* an
     /// internet round trip to the same cleartext segment.
@@ -995,7 +996,7 @@ impl UpstreamCall {
     /// `ENVIRONMENT=local`, and take `url` from deployment configuration only:
     /// the call is exempt from the public-address check. It is named this way
     /// so a grep for it audits that.
-    pub fn bearer_over_local_cleartext(url: Url, token: BearerToken) -> Self {
+    pub fn bearer_to_own_stack(url: Url, token: BearerToken) -> Self {
         Self {
             url,
             authorization: UpstreamCredential::Bearer(token),

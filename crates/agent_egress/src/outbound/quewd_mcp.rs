@@ -60,9 +60,9 @@ pub struct WithMacroMcp<Inner, Tokens> {
     inner: Inner,
     tokens: Tokens,
     url: Url,
-    /// Whether [`UpstreamCall::bearer_over_local_cleartext`] is permitted.
+    /// Whether [`UpstreamCall::bearer_to_own_stack`] is permitted.
     /// Set only by a composition root that has checked `ENVIRONMENT=local`.
-    local_cleartext: bool,
+    own_stack: bool,
     /// Keyed by owner, agent, and session: a cached credential cannot attribute
     /// another session's code-mode invocation to this one. Bounded, so
     /// the map cannot grow with every owner ever seen; freshness still comes
@@ -89,9 +89,9 @@ where
     /// Wrap `inner`, answering [`McpDestination::Macro`] at `url` with tokens
     /// from `tokens`.
     ///
-    /// `local_cleartext` permits an `http` URL, and the caller must gate it on
-    /// `ENVIRONMENT=local` - it exists for the one destination that never
-    /// leaves the machine, the local stack's own `mcp-service` across the
+    /// `own_stack` permits an `http` URL or a private address, and the caller
+    /// must gate it on `ENVIRONMENT=local` - it exists for the one destination
+    /// that never leaves the machine, the local stack's own `mcp-service` across the
     /// compose bridge. Refused here, at boot, rather than at the first tool
     /// call: a deployed environment with a cleartext URL is misconfigured,
     /// not unlucky.
@@ -99,9 +99,9 @@ where
         inner: Inner,
         tokens: Tokens,
         url: Url,
-        local_cleartext: bool,
+        own_stack: bool,
     ) -> Result<Self, EgressError> {
-        if url.scheme() != "https" && !local_cleartext {
+        if url.scheme() != "https" && !own_stack {
             return Err(EgressError::InsecureUpstream(url));
         }
 
@@ -109,7 +109,7 @@ where
             inner,
             tokens,
             url,
-            local_cleartext,
+            own_stack,
             cached: Mutex::new(LruCache::new(
                 NonZeroUsize::new(CACHE_CAPACITY).expect("a nonzero capacity"),
             )),
@@ -200,8 +200,8 @@ where
 
         let token = BearerToken::new(self.token(owner, agent, session.as_uuid()).await?);
         // Every session has Quewd's own server; there is no grant to lack.
-        let call = if self.local_cleartext && self.url.scheme() != "https" {
-            UpstreamCall::bearer_over_local_cleartext(self.url.clone(), token)
+        let call = if self.own_stack {
+            UpstreamCall::bearer_to_own_stack(self.url.clone(), token)
         } else {
             UpstreamCall::bearer(self.url.clone(), token)?
         };

@@ -270,10 +270,7 @@ where
                 // The destination is deployment configuration, never supplied by an agent.
                 let bearer = crate::domain::model::BearerToken::new(token.as_str());
                 if *local {
-                    crate::domain::model::UpstreamCall::bearer_over_local_cleartext(
-                        url.clone(),
-                        bearer,
-                    )
+                    crate::domain::model::UpstreamCall::bearer_to_own_stack(url.clone(), bearer)
                 } else {
                     crate::domain::model::UpstreamCall::bearer(url.clone(), bearer)?
                 }
