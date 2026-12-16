@@ -8,6 +8,7 @@ import {
   SettingsRow,
   SettingsSection,
 } from '../../settings/primitives';
+import { recordingUnavailable } from '../recording-availability';
 
 /**
  * Settings › Calls' recording section: whether calls the person starts or
@@ -23,9 +24,7 @@ export function RecordingSettings(props: {
   onChange: (settings: OwnCallRecordingSettings) => void;
 }) {
   const recording = () => props.settings?.recordingEnabled ?? false;
-  // Off unless the server says it can record: an older one says nothing.
-  const unavailable = () =>
-    props.settings !== undefined && !props.settings.recordingAvailable;
+  const unavailable = () => recordingUnavailable(props.settings);
   return (
     <SettingsSection
       title={t('calls.settingsRecording')}

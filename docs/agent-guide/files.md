@@ -602,9 +602,9 @@ development, off in deployed environments), Drive mounts a rebuilt desktop and
 touch workspace via `drive-redesign-entry.tsx` (FE-70) while leaving the
 existing workspace intact when the flag is off.
 
-- **Unified browsing**: **My Drive** defaults to **Browse** mode (top-level
-  owned folders alongside unfiled files, with **Folders first** ordering) and
-  offers a one-click **All files** flat view. **Shared with me** surfaces
+- **Unified browsing**: **My Assets** always opens on category cards that
+  mirror the sidebar's top-level entries. Its **Projects** card opens the
+  top-level owned folders. **Shared with me** surfaces
   shared folders alongside shared files, and the sidebar splits **My folders**
   from **Shared folders** with drag-and-drop spring-loaded auto-expand and
   hover `+` subfolder creation. While a new subfolder's name saves, its field
