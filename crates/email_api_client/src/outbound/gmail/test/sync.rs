@@ -27,6 +27,30 @@ async fn reads_profile_thread_count() {
 }
 
 #[tokio::test]
+async fn reads_the_profile_history_id_as_the_current_cursor() {
+    let (server, repository) = repository().await;
+    Mock::given(method("GET"))
+        .and(path("/users/me/profile"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_raw(include_str!("fixtures/profile.json"), "application/json"),
+        )
+        .mount(&server)
+        .await;
+    let expected: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/profile.json")).unwrap();
+
+    assert_eq!(
+        repository
+            .get_current_cursor(&AccessToken::new("token"))
+            .await
+            .unwrap()
+            .as_str(),
+        expected["historyId"].as_str().unwrap()
+    );
+}
+
+#[tokio::test]
 async fn reads_and_partitions_one_history_page_at_a_time() {
     let (server, repository) = repository().await;
     Mock::given(method("GET"))

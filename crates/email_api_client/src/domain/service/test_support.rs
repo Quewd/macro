@@ -157,6 +157,10 @@ impl MailboxSyncClient for FakeRepository {
         self.unavailable("get_thread_count")
     }
 
+    async fn get_current_cursor(&self, _: &AccessToken) -> Result<SyncCursor, EmailApiError> {
+        self.unavailable("get_current_cursor")
+    }
+
     async fn list_changes_page(
         &self,
         _: &AccessToken,

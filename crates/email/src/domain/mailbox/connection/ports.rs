@@ -110,6 +110,12 @@ pub trait ConnectionProvider: Send + Sync + 'static {
         &self,
         link: &Link,
     ) -> impl Future<Output = Result<String, EmailApiError>> + Send;
+    /// The mailbox's current history cursor, read with a fresh token. Needs
+    /// the same grant as the watch but none of its notification setup.
+    fn current_cursor(
+        &self,
+        link: &Link,
+    ) -> impl Future<Output = Result<String, EmailApiError>> + Send;
     fn fresh_token(
         &self,
         link: Uuid,

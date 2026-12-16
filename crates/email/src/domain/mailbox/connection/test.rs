@@ -1,4 +1,5 @@
 use super::*;
+use email_api_client::domain::models::EmailApiError;
 use fixtures::*;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -737,5 +738,82 @@ async fn a_promotion_that_finds_the_inbox_departing_connects_nothing() {
     let calls = fake.0.lock().unwrap().calls.clone();
     for effect in ["relocate", "create", "watch", "consume"] {
         assert!(!calls.iter().any(|call| call == effect), "{calls:?}");
+    }
+}
+
+/// Every way Google refuses the watch while the mailbox itself is readable: a
+/// topic it does not know, a topic it may not publish to, and an outage.
+fn watch_refusals() -> [EmailApiError; 3] {
+    [
+        EmailApiError::Permanent {
+            message: "Gmail API returned 400: Invalid topicName".into(),
+        },
+        EmailApiError::Forbidden,
+        EmailApiError::Transient {
+            message: "Gmail API returned 503".into(),
+        },
+    ]
+}
+
+#[tokio::test]
+async fn an_inbox_connects_and_syncs_when_google_refuses_the_watch() {
+    for refusal in watch_refusals() {
+        for (attempt, owner, stored) in [
+            (true, None, "create"),
+            (false, None, "create"),
+            (true, Some("macro|child@example.com"), "bootstrap"),
+        ] {
+            let (service, fake) = service(Data {
+                owner: owner.map(str::to_owned),
+                watch_refusal: Some(refusal.clone()),
+                ..Data::default()
+            });
+            assert_eq!(
+                service.connect(request(attempt)).await.unwrap(),
+                ConnectionOutcome {
+                    link_id: LINK,
+                    backfill_job_id: Some(JOB)
+                },
+                "{refusal:?}"
+            );
+            let calls = fake.0.lock().unwrap().calls.clone();
+            let position = |call: &str| calls.iter().position(|made| made == call);
+            assert!(position("watch") < position("cursor"), "{calls:?}");
+            assert!(position("cursor") < position(stored), "{calls:?}");
+            assert_eq!(calls.last().map(String::as_str), Some("backfill"));
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_missing_or_revoked_grant_never_creates_an_inbox() {
+    let revoked = [
+        // The watch itself reports the dead grant.
+        (Some(EmailApiError::AuthRequired), None),
+        // The watch fails for its own reason, and the mailbox then refuses.
+        (
+            Some(EmailApiError::Forbidden),
+            Some(EmailApiError::Forbidden),
+        ),
+        (
+            Some(EmailApiError::Transient {
+                message: "outage".into(),
+            }),
+            Some(EmailApiError::AuthRequired),
+        ),
+    ];
+    for (watch_refusal, cursor_refusal) in revoked {
+        let (service, fake) = service(Data {
+            watch_refusal,
+            cursor_refusal,
+            ..Data::default()
+        });
+        assert!(matches!(
+            service.connect(request(true)).await,
+            Err(ConnectionError::NoGmailGrant)
+        ));
+        let calls = fake.0.lock().unwrap().calls.clone();
+        assert!(!calls.iter().any(|call| call == "create"), "{calls:?}");
+        assert!(!calls.iter().any(|call| call == "backfill"), "{calls:?}");
     }
 }

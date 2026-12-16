@@ -61,6 +61,7 @@ pub mod signature_settings;
 /// Backfill-job persistence and initialization publication.
 pub mod backfill_jobs;
 pub mod gmail_push;
+pub mod gmail_watches;
 pub mod inbox_connection;
 /// The lock timeout of the writes that connect an inbox.
 pub(crate) mod link_lock;

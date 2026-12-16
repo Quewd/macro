@@ -37,6 +37,10 @@ pub(super) struct Data {
     pub scopes: Vec<String>,
     pub update_failures: usize,
     pub watched: Option<Link>,
+    /// How Google refuses to register the watch.
+    pub watch_refusal: Option<EmailApiError>,
+    /// How Google refuses the mailbox itself.
+    pub cursor_refusal: Option<EmailApiError>,
     pub departing: bool,
     pub departing_at_promotion: bool,
 }
@@ -64,6 +68,8 @@ impl Default for Data {
             scopes: Vec::new(),
             update_failures: 0,
             watched: None,
+            watch_refusal: None,
+            cursor_refusal: None,
             departing: false,
             departing_at_promotion: false,
         }
@@ -239,8 +245,20 @@ impl ConnectionProvider for Fake {
     async fn register_watch(&self, link: &Link) -> Result<String, EmailApiError> {
         self.record("watch")
             .map_err(|_| EmailApiError::AuthRequired)?;
-        self.0.lock().unwrap().watched = Some(link.clone());
-        Ok("cursor".into())
+        let mut data = self.0.lock().unwrap();
+        data.watched = Some(link.clone());
+        data.watch_refusal
+            .clone()
+            .map_or_else(|| Ok("cursor".into()), Err)
+    }
+    async fn current_cursor(&self, link: &Link) -> Result<String, EmailApiError> {
+        self.record("cursor")
+            .map_err(|_| EmailApiError::AuthRequired)?;
+        let data = self.0.lock().unwrap();
+        assert_eq!(data.watched.as_ref().unwrap().id, link.id);
+        data.cursor_refusal
+            .clone()
+            .map_or_else(|| Ok("cursor".into()), Err)
     }
     async fn fresh_token(&self, _: Uuid) -> Result<AccessToken, EmailApiError> {
         self.record("token")

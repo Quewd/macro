@@ -1,8 +1,9 @@
+use models_email::service::link::Link;
 use uuid::Uuid;
 
-use super::super::models::{ChangeBatch, EmailApiError, InboxChanges, SyncCursor};
+use super::super::models::{ChangeBatch, EmailApiError, InboxChanges, SyncCursor, TokenFreshness};
 use super::super::ports::{MailboxSyncClient, ProviderRequestGate, ProviderTokenSource};
-use super::{ApiOperationKind, EmailApiClientServiceImpl};
+use super::{ApiOperationKind, EmailApiClientServiceImpl, log_operation_error};
 
 impl<R, T, L> EmailApiClientServiceImpl<R, T, L>
 where
@@ -17,6 +18,46 @@ where
             self.repository.get_thread_count(&token).await
         })
         .await
+    }
+
+    /// Returns the linked mailbox's current change cursor, so its changes can
+    /// be listed without a notification subscription.
+    #[tracing::instrument(skip(self), fields(retry_count = tracing::field::Empty, gate_in_flight = tracing::field::Empty, gate_cap = tracing::field::Empty))]
+    pub async fn current_cursor(&self, link_id: Uuid) -> Result<SyncCursor, EmailApiError> {
+        self.read_with_token(link_id, ApiOperationKind::GetProfile, |token| async move {
+            self.repository.get_current_cursor(&token).await
+        })
+        .await
+    }
+
+    /// Returns the mailbox's current change cursor using a freshly fetched
+    /// token.
+    ///
+    /// This is intended for mailbox initialization, where a cached access token
+    /// could outlive a revoked provider grant.
+    #[tracing::instrument(skip(self, link), fields(link_id = %link.id, gate_in_flight = tracing::field::Empty, gate_cap = tracing::field::Empty))]
+    pub async fn current_cursor_without_cache(
+        &self,
+        link: &Link,
+    ) -> Result<SyncCursor, EmailApiError> {
+        let token = async {
+            self.token_source
+                .get_access_token_for_link(link, TokenFreshness::Fresh)
+                .await
+                .map_err(super::map_token_error)
+        };
+        self.attempt(
+            link.id,
+            ApiOperationKind::GetProfile,
+            token,
+            |token| async move {
+                self.repository
+                    .get_current_cursor(&token)
+                    .await
+                    .inspect_err(log_operation_error)
+            },
+        )
+        .await?
     }
 
     /// Lists mailbox changes following `cursor`.

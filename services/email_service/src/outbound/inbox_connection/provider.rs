@@ -24,6 +24,13 @@ impl ConnectionProvider for GoogleConnectionProvider {
             .map(|subscription| subscription.cursor.as_str().to_owned())
     }
 
+    async fn current_cursor(&self, link: &Link) -> Result<String, EmailApiError> {
+        self.gmail
+            .current_cursor_without_cache(link)
+            .await
+            .map(|cursor| cursor.as_str().to_owned())
+    }
+
     async fn fresh_token(&self, link: Uuid) -> Result<AccessToken, EmailApiError> {
         self.gmail
             .get_access_token(link, TokenFreshness::Fresh)

@@ -380,6 +380,16 @@ async fn main() -> anyhow::Result<()> {
             worker_cancellation_token.clone(),
         ));
     }
+    // Google notifies only the inboxes whose watch it accepted. Upkeep registers
+    // the watches and polls the inboxes, so mail arrives without one.
+    worker_tracker.spawn(email_service::mailbox_sync_worker::run_gmail_watches(
+        email::domain::mailbox::gmail_watches::GmailWatchService::new(
+            email::outbound::mailbox_pg::PgMailboxSync::new(db.clone()),
+            email_service::outbound::gmail_watches::GmailWatches(email_api_sync.clone()),
+            email_service::outbound::gmail_push::GmailPushNotifications(sqs_client.clone()),
+        ),
+        worker_cancellation_token.clone(),
+    ));
     // iCloud has no push: its folders are polled. With no iCloud mailbox
     // connected the engine finds nothing to claim. Sync and sends share the
     // mailbox sessions.

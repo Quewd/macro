@@ -18,6 +18,7 @@ mod contacts;
 mod credentials;
 mod drafts;
 mod gmail_history;
+mod gmail_watches;
 mod ingest;
 mod lifecycle;
 mod progress;

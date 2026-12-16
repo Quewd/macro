@@ -21,6 +21,18 @@ impl MailboxSyncClient for GmailApiClientRepository {
         })
     }
 
+    async fn get_current_cursor(
+        &self,
+        access_token: &AccessToken,
+    ) -> Result<SyncCursor, EmailApiError> {
+        let profile = self
+            .client
+            .get_profile(access_token.expose_secret())
+            .await
+            .map_err(map_gmail_error)?;
+        Ok(SyncCursor::gmail(profile.history_id))
+    }
+
     async fn list_changes_page(
         &self,
         access_token: &AccessToken,

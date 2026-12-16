@@ -32,6 +32,14 @@ impl MailboxSyncClient for SyncClient {
         Ok(42)
     }
 
+    async fn get_current_cursor(
+        &self,
+        access_token: &AccessToken,
+    ) -> Result<SyncCursor, EmailApiError> {
+        assert_eq!(access_token.expose_secret(), "token");
+        Ok(SyncCursor::gmail("987"))
+    }
+
     async fn list_changes_page(
         &self,
         access_token: &AccessToken,
@@ -110,6 +118,27 @@ async fn get_thread_count_uses_profile_quota_and_forwards_link_id() {
             .get_thread_count(link_id)
             .await,
         Ok(42)
+    );
+    assert_eq!(
+        *calls.lock().unwrap(),
+        vec![
+            Call::Acquire(link_id, ApiOperationKind::GetProfile),
+            Call::Token(link_id, TokenFreshness::Cached),
+            Call::Finish(link_id, None),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn current_cursor_uses_profile_quota_and_forwards_link_id() {
+    let calls = call_log();
+    let link_id = Uuid::new_v4();
+
+    assert_eq!(
+        service(SyncClient::default(), &calls)
+            .current_cursor(link_id)
+            .await,
+        Ok(SyncCursor::gmail("987"))
     );
     assert_eq!(
         *calls.lock().unwrap(),

@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            WITH due AS (\n                SELECT l.id, (w.link_id IS NULL OR w.next_registration_at <= now()) AS register,\n                    COALESCE(w.expires_at > now(), false) AS watched\n                FROM email_links l\n                LEFT JOIN email_gmail_watches w ON w.link_id = l.id\n                WHERE l.provider = 'GMAIL' AND l.is_sync_active AND NOT l.needs_reauth\n                    AND l.disconnect_requested_at IS NULL AND l.deleting_at IS NULL\n                    AND (w.link_id IS NULL OR w.next_poll_at <= now() OR w.next_registration_at <= now())\n                ORDER BY w.next_poll_at NULLS FIRST\n                LIMIT $1\n            ), claimed AS (\n                INSERT INTO email_gmail_watches AS w (link_id, next_registration_at, next_poll_at)\n                SELECT id, now() + make_interval(secs => $2),\n                    now() + make_interval(secs => CASE WHEN watched THEN $3::float8 ELSE $4::float8 END)\n                FROM due\n                ON CONFLICT (link_id) DO UPDATE SET\n                    next_registration_at = CASE WHEN w.next_registration_at <= now()\n                        THEN EXCLUDED.next_registration_at ELSE w.next_registration_at END,\n                    next_poll_at = EXCLUDED.next_poll_at,\n                    updated_at = now()\n                -- Another worker may have taken the row since `due` read it.\n                WHERE w.next_poll_at <= now() OR w.next_registration_at <= now()\n                RETURNING w.link_id\n            )\n            SELECT due.id AS \"link_id!\", due.register AS \"register!\"\n            FROM due JOIN claimed ON claimed.link_id = due.id\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "link_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "register!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Float8",
+        "Float8",
+        "Float8"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "6fe5b8d6847d46a2e9fdaa8532c1c36ea3a4dfaddd03f36a7fedb2fce3bcd2c8"
+}

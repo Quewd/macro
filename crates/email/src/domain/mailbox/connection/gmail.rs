@@ -1,5 +1,6 @@
 use super::*;
 use anyhow::Context;
+use email_api_client::domain::models::EmailApiError;
 use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use models_email::service::link::{Link, UserProvider};
 
@@ -93,11 +94,7 @@ where
                 .to_string();
             let provisional =
                 new_gmail_link(child_fusion_id, child_macro_id_owned, linked_email.clone())?;
-            let cursor = service
-                .provider
-                .register_watch(&provisional)
-                .await
-                .map_err(classify_provider_init_error)?;
+            let cursor = first_cursor(&service.provider, &provisional).await?;
             service
                 .transactions
                 .bootstrap(
@@ -185,11 +182,7 @@ where
                 request.actor_macro_id.clone(),
                 linked_email,
             )?;
-            let cursor = service
-                .provider
-                .register_watch(&provisional)
-                .await
-                .map_err(classify_provider_init_error)?;
+            let cursor = first_cursor(&service.provider, &provisional).await?;
             service
                 .transactions
                 .create(&request.actor_id, provisional, &cursor)
@@ -210,11 +203,7 @@ where
             request.actor_macro_id.clone(),
             email,
         )?;
-        let cursor = service
-            .provider
-            .register_watch(&provisional)
-            .await
-            .map_err(classify_provider_init_error)?;
+        let cursor = first_cursor(&service.provider, &provisional).await?;
         service
             .transactions
             .create(&request.actor_id, provisional, &cursor)
@@ -230,6 +219,31 @@ where
         link_id: link.id,
         backfill_job_id: Some(job),
     })
+}
+
+/// The cursor the new inbox syncs from. Google returns one with the watch, and
+/// only a watch brings live updates, but a refused watch (a missing Pub/Sub
+/// topic, one Gmail may not publish to, an outage) says nothing about the
+/// mailbox. The mailbox is then asked for its cursor itself, which needs the
+/// same grant, so a missing or revoked one still refuses the connection.
+/// Watch upkeep polls the inbox and registers its watch again later.
+async fn first_cursor(
+    provider: &impl ConnectionProvider,
+    link: &Link,
+) -> Result<String, ConnectionError> {
+    let refusal = match provider.register_watch(link).await {
+        Ok(cursor) => return Ok(cursor),
+        Err(EmailApiError::AuthRequired) => return Err(ConnectionError::NoGmailGrant),
+        Err(refusal) => refusal,
+    };
+    tracing::warn!(
+        error = %refusal,
+        "Gmail watch refused while connecting an inbox; connecting it without live updates"
+    );
+    provider
+        .current_cursor(link)
+        .await
+        .map_err(classify_provider_init_error)
 }
 
 /// A departing link is purged with everything attached to it, so nothing

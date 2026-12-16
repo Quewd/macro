@@ -27,6 +27,12 @@ pub trait MailboxSyncClient: Send + Sync + 'static {
         access_token: &AccessToken,
     ) -> impl Future<Output = Result<u64, EmailApiError>> + Send;
 
+    /// Returns the mailbox's current change cursor without subscribing to it.
+    fn get_current_cursor(
+        &self,
+        access_token: &AccessToken,
+    ) -> impl Future<Output = Result<SyncCursor, EmailApiError>> + Send;
+
     /// Returns one page of the mailbox changes that follow `cursor`. Pass the
     /// previous page's `next_page_token` to continue.
     fn list_changes_page(
@@ -394,6 +400,10 @@ fn unavailable() -> EmailApiError {
 
 impl MailboxSyncClient for NoOpMailboxClient {
     async fn get_thread_count(&self, _: &AccessToken) -> Result<u64, EmailApiError> {
+        Err(unavailable())
+    }
+
+    async fn get_current_cursor(&self, _: &AccessToken) -> Result<SyncCursor, EmailApiError> {
         Err(unavailable())
     }
 

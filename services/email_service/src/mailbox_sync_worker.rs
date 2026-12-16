@@ -286,6 +286,23 @@ pub async fn run_watches<R, G>(
     }
 }
 
+/// Keep Gmail inboxes fresh: register their watches and poll them.
+pub async fn run_gmail_watches<R, G, Q>(
+    service: email::domain::mailbox::gmail_watches::GmailWatchService<R, G, Q>,
+    cancellation: CancellationToken,
+) where
+    R: email::domain::mailbox::gmail_watches::GmailWatchRepository,
+    G: email::domain::mailbox::gmail_watches::GmailWatchGateway,
+    Q: email::domain::mailbox::gmail_push::GmailPushQueue,
+{
+    loop {
+        let worked = tokio::select! {biased;_ = cancellation.cancelled()=>return,result=service.execute_once()=>record(result)};
+        if !worked {
+            tokio::select! {biased;_ = cancellation.cancelled()=>return,_ = tokio::time::sleep(Duration::from_secs(5))=>{}}
+        }
+    }
+}
+
 /// Resolve the retired delivery identity independently of destination saves.
 pub async fn run_transfers<R, G>(
     service: email::domain::draft_transfer::DraftRetirementService<R, G>,
