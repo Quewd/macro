@@ -245,9 +245,9 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
           <LockIcon class="size-5 text-ink-muted" aria-hidden="true" />
           <h2 class="mt-3 text-xs font-medium leading-5 text-ink">Encrypted</h2>
           <p class="mt-1 text-[11px] leading-[1.6] text-ink-extra-muted sm:text-xs">
-            In transit
+            On the way
             <br />
-            and at rest
+            to Quewd.
           </p>
         </div>
         <div data-privacy-item class="flex min-w-0 flex-col items-center">

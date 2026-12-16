@@ -87,7 +87,7 @@ describe('sign-up starts before authentication', () => {
         name: 'Quewd is built to earn your trust.',
       })
     ).toBeTruthy();
-    expect(screen.getByText('Encrypted')).toBeTruthy();
+    expect(screen.getByText('Encrypted connection')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(google).not.toHaveBeenCalled();
     fireEvent.click(
