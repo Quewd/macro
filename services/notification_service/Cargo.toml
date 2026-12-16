@@ -88,6 +88,7 @@ rootcause = { workspace = true }
 secretsmanager_client = { path = "../../crates/secretsmanager_client" }
 serde = { workspace = true }
 serde_json = { workspace = true }
+ses_client = { path = "../../crates/ses_client" }
 sha2 = { workspace = true }
 sns_client = { path = "../../crates/sns_client" }
 sqlx = { workspace = true }
@@ -108,4 +109,5 @@ attention_feed = { path = "../../crates/attention_feed", features = ["outbound",
 quewd_auth = { path = "../../crates/quewd_auth", features = ["testing"] }
 quewd_db_migrator = { path = "../../crates/quewd_db_migrator" }
 rate_limit = { path = "../../crates/rate_limit", features = ["testing"] }
+ses_client = { path = "../../crates/ses_client", features = ["testing"] }
 work_feed = { path = "../../crates/work_feed" }

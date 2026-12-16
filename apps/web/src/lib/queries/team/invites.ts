@@ -48,7 +48,8 @@ export function useInviteToTeamMutation(callbacks?: InviteToTeamCallbacks) {
       {
         onSuccess: (_data, { teamId }) => {
           fireAndForget(invalidateTeamInvites(teamId), 'team-invitations');
-          toast.success('Invitation sent');
+          // The email is queued; whether it left is not known here.
+          toast.success('Sending invitation');
         },
 
         onError: (error) => {
@@ -74,7 +75,7 @@ export function useResendTeamInviteMutation() {
 
     onSuccess: (_data: void, { teamId }: ResendTeamInviteArgs) => {
       fireAndForget(invalidateTeamInvites(teamId), 'team-invitations');
-      toast.success('Invitation resent');
+      toast.success('Sending invitation again');
     },
 
     onError: (error: Error) => {

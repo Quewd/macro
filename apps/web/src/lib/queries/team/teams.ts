@@ -578,7 +578,7 @@ export function useCreateTeamWithInvitesMutation(
           invalidateUserTeams();
           const hasInvites = invites && invites.length > 0;
           toast.success(
-            hasInvites ? 'Team created and invitations sent' : 'Team created'
+            hasInvites ? 'Team created. Sending invitations.' : 'Team created'
           );
         },
 

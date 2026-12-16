@@ -3,6 +3,9 @@ use quewd_env::Environment;
 use std::sync::LazyLock;
 
 pub static SENDER_ADDRESS: LazyLock<String> = LazyLock::new(|| {
+    if let Some(sender) = ses_client::configured_sender() {
+        return sender;
+    }
     let prefix = match Environment::new_or_prod() {
         Environment::Production => "",
         Environment::Develop => "-dev",

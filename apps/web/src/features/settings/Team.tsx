@@ -613,7 +613,7 @@ export function InviteToTeamDialog(props: {
 }
 
 /**
- * The invite dialog's second step: the email is on its way, now nudge the
+ * The invite dialog's second step: the email is queued, now nudge the
  * inviter to send the team's invite link through a channel the invitees
  * already read.
  */
@@ -630,15 +630,15 @@ function InviteHeadsUpStep(props: {
             <div class="text-sm text-ink">
               <Show
                 when={props.emails.length === 1}
-                fallback={`Invites sent to ${props.emails.length} people`}
+                fallback={`Sending invites to ${props.emails.length} people`}
               >
-                Invite sent to{' '}
+                Sending an invite to{' '}
                 <span class="font-medium">{props.emails[0]}</span>
               </Show>
             </div>
             <div class="text-sm text-ink-muted">
-              Invite emails from Quewd are easy to miss. Send the invite link in
-              Slack, a text, or your own email so they know to look for it.
+              Invite emails can arrive late or be missed. Send the invite link
+              in Slack, a text, or your own email so they can join either way.
             </div>
           </div>
           <Show when={props.emails.length > 1}>

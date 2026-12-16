@@ -15103,6 +15103,7 @@ dependencies = [
  "secretsmanager_client",
  "serde",
  "serde_json",
+ "ses_client",
  "sha2 0.10.9",
  "sns_client",
  "soup",
@@ -20156,6 +20157,7 @@ dependencies = [
  "mockall",
  "quewd_env_var",
  "quewd_service_urls",
+ "tokio",
  "tracing",
  "workspace-hack",
 ]

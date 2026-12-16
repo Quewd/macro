@@ -35,6 +35,7 @@ use std::sync::Arc;
 
 mod api;
 mod config;
+mod email_transport;
 mod env;
 mod model;
 mod notification;
@@ -236,7 +237,7 @@ pub async fn main() -> anyhow::Result<()> {
     let ses_client = aws_sdk_sesv2::Client::new(&quewd_aws_config::ses_config(&aws_config));
     let email_adapter = SignedUnsubscribeLinks::new(
         EmailAdapter::new(
-            ses_client,
+            email_transport::EmailTransport::new(ses_client::SmtpRelay::from_env(), ses_client),
             crate::env::SENDER_ADDRESS.clone(),
             config.ses_configuration_set.value().map(str::to_owned),
         ),

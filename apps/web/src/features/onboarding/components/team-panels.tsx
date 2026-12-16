@@ -37,8 +37,8 @@ export function OnTeamPanel(props: {
         >
           <p class="max-w-xs text-xs text-ink-muted leading-snug">
             {props.invited === 1
-              ? 'Invite sent. Give your teammate a heads-up: send them the invite link in Slack or a text so they know to look for the email.'
-              : `Invites sent to ${props.invited} teammates. Give them a heads-up: send the invite link in Slack or a text so they know to look for the email.`}
+              ? 'We’re emailing your teammate. Send them the invite link in Slack or a text too, so they can join even if the email is late.'
+              : `We’re emailing ${props.invited} teammates. Send them the invite link in Slack or a text too, so they can join even if the email is late.`}
           </p>
         </Show>
       </div>

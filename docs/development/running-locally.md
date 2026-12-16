@@ -787,6 +787,10 @@ Computers use a separate local-only HTTP listener on the same Caddy proxy:
 avoids guest host-DNS entries, importing the local TLS CA, or bypassing TLS.
 `OVERRIDE_CONNECTION_GATEWAY_WEBSOCKET_URL` uses `ws(s)`;
 `OVERRIDE_MCP_SERVICE_URL` is a service base (the consumer appends `/mcp`).
+Sign-in and notification emails leave over SMTP when `SMTP_HOST` is set (here,
+Mailpit), else SES. `MAIL_FROM_ADDRESS` sets one From address for all of them,
+for a relay that accepts a single sender.
+
 `ALLOW_PRIVATE_MCP_ADDRESSES=true` lets people here connect MCP servers on this
 machine. A deployment never sets it, even one running `ENVIRONMENT=local`.
 Regenerate the instance env and Compose config after changing fleets or URL

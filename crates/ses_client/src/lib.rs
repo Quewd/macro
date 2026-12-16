@@ -1,14 +1,21 @@
 mod invite_user;
 mod send_email;
 mod send_email_smtp;
+#[cfg(test)]
+mod test;
+#[cfg(any(test, feature = "testing"))]
+pub mod testing;
 
 use aws_sdk_sesv2 as ses;
 #[allow(unused_imports)]
 use mockall::automock;
+pub use send_email_smtp::{SmtpEmail, SmtpRelay};
 
 quewd_env_var::maybe_env_vars! {
     struct SmtpHost;
     struct SmtpPort;
+    /// The one address all mail leaves from. Unset keeps each caller's own.
+    struct MailFromAddress;
 }
 
 #[cfg(test)]
@@ -16,38 +23,38 @@ pub use MockSesClient as Ses;
 #[cfg(not(test))]
 pub use SesClient as Ses;
 
-/// How outbound mail is delivered. SES in dev/prod; SMTP to a local Mailpit in
-/// local mode (selected by the `SMTP_HOST` env var).
+/// The address all mail must leave from (`MAIL_FROM_ADDRESS`), for a mail
+/// provider that accepts a single verified sender.
+pub fn configured_sender() -> Option<String> {
+    let sender = MailFromAddress::new()?.value()?.to_owned();
+    (!sender.is_empty()).then_some(sender)
+}
+
+/// How outbound mail is delivered: SMTP when `SMTP_HOST` is set, else SES.
 #[derive(Clone, Debug)]
 enum Transport {
     Ses(ses::Client),
-    Smtp { host: String, port: u16 },
+    Smtp(SmtpRelay),
 }
 
 #[derive(Clone, Debug)]
 pub struct SesClient {
     transport: Transport,
+    sender: Option<String>,
     invite_email: Option<String>,
     environment: String,
 }
 
 #[cfg_attr(test, automock)]
 impl SesClient {
-    /// Construct from the environment: route to local SMTP (Mailpit) when
-    /// `SMTP_HOST` is set, otherwise SES. The SES client is still passed in (and
-    /// kept for the SES path) so callers don't branch.
+    /// Construct from the environment: route to SMTP when `SMTP_HOST` is set,
+    /// otherwise SES. The SES client is still passed in (and kept for the SES
+    /// path) so callers don't branch.
     pub fn from_env(inner: ses::Client, environment: &str) -> Self {
-        let transport = match SmtpHost::new().and_then(|host| host.value().map(str::to_string)) {
-            Some(host) if !host.is_empty() => {
-                let port = SmtpPort::new()
-                    .and_then(|p| p.value().and_then(|p| p.parse().ok()))
-                    .unwrap_or(1025);
-                Transport::Smtp { host, port }
-            }
-            _ => Transport::Ses(inner),
-        };
+        let transport = SmtpRelay::from_env().map_or(Transport::Ses(inner), Transport::Smtp);
         Self {
             transport,
+            sender: configured_sender(),
             invite_email: None,
             environment: environment.to_string(),
         }
@@ -100,15 +107,22 @@ impl SesClient {
         subject: &str,
         content: &str,
     ) -> anyhow::Result<()> {
+        let from_email = self.sender.as_deref().unwrap_or(from_email);
         match &self.transport {
             Transport::Ses(client) => {
                 send_email::send_email(client, from_email, to_email, subject, content).await
             }
-            Transport::Smtp { host, port } => {
-                send_email_smtp::send_email_smtp(
-                    host, *port, from_email, to_email, subject, content,
-                )
-                .await
+            Transport::Smtp(relay) => {
+                relay
+                    .send(&SmtpEmail {
+                        from: from_email,
+                        to: to_email,
+                        reply_to: None,
+                        subject,
+                        html: content,
+                        text: None,
+                    })
+                    .await
             }
         }
     }

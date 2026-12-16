@@ -1,10 +1,15 @@
 # ses_client
 
-Outbound email for `authentication_service`: SES in dev and prod, local SMTP
-(Mailpit) when `SMTP_HOST` is set. A new kind of email builds its HTML and
-calls `Ses::send_email`; don't add a transport branch per email kind.
+Outbound email for `authentication_service`: SMTP when `SMTP_HOST` is set (the
+local mail catcher, or a relay on the deployment's private network), else SES.
+`notification_service` sends through the same `SmtpRelay`. A new kind of email
+builds its HTML and calls `Ses::send_email`; don't add a transport branch per
+email kind.
 
-- `#[cfg(test)] pub use MockSesClient as Ses`: tests always get the mock, so
-  the real `SesClient` can't be exercised under `cargo test`.
-- The local SMTP transport is plaintext (`builder_dangerous`): never route
-  through it outside local dev.
+- `#[cfg(test)] pub use MockSesClient as Ses`: callers inside this crate get the
+  mock under `cargo test`; test the real one as `SesClient` over
+  `testing::TestRelay`.
+- SMTP is plaintext without a login (`builder_dangerous`): point it only at
+  this machine or a private network, never across the internet.
+- `MAIL_FROM_ADDRESS` replaces every caller's From address, for a relay that
+  accepts one verified sender.
