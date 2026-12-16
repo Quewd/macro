@@ -4,6 +4,8 @@
 mod browser;
 #[cfg(target_os = "macos")]
 mod browser_agent;
+#[cfg(target_os = "macos")]
+mod teleprompter;
 
 // CEF re-launches this binary for its renderer, GPU, and utility processes;
 // the entry point runs those and returns before the app starts.
@@ -21,10 +23,13 @@ fn main() {
         ),
         configure_window,
         app_lib::Extensions {
-            commands: Some(browser::commands()),
+            commands: Some(commands()),
             setup: Some(Box::new(|app| {
                 if let Err(error) = app.handle().plugin(browser::close_tabs_on_reload()) {
                     tracing::warn!(%error, "browser tab cleanup is off");
+                }
+                if let Err(error) = app.handle().plugin(teleprompter::plugin()) {
+                    tracing::warn!(%error, "the teleprompter's window and pedal are off");
                 }
                 browser_agent::start(app.handle());
             })),
@@ -33,6 +38,47 @@ fn main() {
     );
     #[cfg(not(target_os = "macos"))]
     compile_error!("desktop-cef is the macOS build; other platforms build ../src-tauri");
+}
+
+/// The command names [`commands`] answers.
+#[cfg(target_os = "macos")]
+const COMMANDS: &[&str] = &[
+    "quewd_browser_available",
+    "quewd_browser_open",
+    "quewd_browser_place",
+    "quewd_browser_navigate",
+    "quewd_browser_action",
+    "quewd_browser_close",
+    "quewd_browser_capture",
+    "quewd_teleprompter_displays",
+    "quewd_teleprompter_open",
+    "quewd_teleprompter_close",
+    "quewd_teleprompter_pedal_watch",
+    "quewd_teleprompter_pedal_release",
+];
+
+/// This build's own commands, for `app_lib::run_with_extensions`.
+#[cfg(target_os = "macos")]
+fn commands() -> app_lib::ExtraCommands {
+    use browser::*;
+    use teleprompter::*;
+    app_lib::ExtraCommands {
+        names: COMMANDS,
+        handler: Box::new(tauri::generate_handler![
+            quewd_browser_available,
+            quewd_browser_open,
+            quewd_browser_place,
+            quewd_browser_navigate,
+            quewd_browser_action,
+            quewd_browser_close,
+            quewd_browser_capture,
+            quewd_teleprompter_displays,
+            quewd_teleprompter_open,
+            quewd_teleprompter_close,
+            quewd_teleprompter_pedal_watch,
+            quewd_teleprompter_pedal_release,
+        ]),
+    }
 }
 
 /// View > Force Reload: asks Chromium to reload the page and refetch every

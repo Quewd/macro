@@ -87,6 +87,7 @@ import {
   TasksDetailRouteView,
   TasksRouteView,
   TasksTimeTaskRouteView,
+  TeleprompterRouteView,
 } from './lazy-route-views';
 import {
   BookingReceiptRoutePage,
@@ -226,6 +227,7 @@ import {
   tasksTimeRoute,
   tasksTimeTaskRoute,
   teamInviteRoute,
+  teleprompterRoute,
   termsRoute,
   welcomeRoute,
 } from './routes';
@@ -528,6 +530,10 @@ export function appRouteElements(): JSX.Element {
           component={BookingLinksRouteView}
         />
         <Route definition={ordersRoute} component={OrdersRouteView} />
+        <Route
+          definition={teleprompterRoute}
+          component={TeleprompterRouteView}
+        />
         <Route definition={orderDetailRoute} component={OrderRouteView} />
         <Route definition={checkoutRoute} component={CheckoutRouteView} />
         <Route

@@ -78,6 +78,7 @@ import teamJoin from './en/team-join';
 import teamMembers from './en/team-members';
 import teammatePeople from './en/teammate-people';
 import teammateSidebar from './en/teammate-sidebar';
+import teleprompter from './en/teleprompter';
 import timeTracking from './en/time-tracking';
 import tutorials from './en/tutorials';
 import video from './en/video';
@@ -167,6 +168,7 @@ export default {
   teamMembers,
   teammatePeople,
   teammateSidebar,
+  teleprompter,
   timeTracking,
   tutorials,
   video,

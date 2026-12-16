@@ -2,6 +2,7 @@ pub mod marketplace_orders;
 pub mod paypal_billing;
 pub mod signup_policy;
 pub mod subscription_checkout;
+pub mod teleprompter;
 pub mod user;
 
 pub mod subscription_plan;

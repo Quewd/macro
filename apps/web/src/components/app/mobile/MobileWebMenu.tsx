@@ -6,6 +6,7 @@ import {
   openQThread,
   syncQThread,
 } from '@app/features/q-assistant/primitives/q-thread';
+import { useTeleprompterEntry } from '@app/features/teleprompter/primitives/use-teleprompter-entry';
 import { t } from '@app/lib/i18n';
 import { closeSheetsForNavigation } from '@app/lib/split-router/solid/use-history-sheet';
 import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
@@ -15,6 +16,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
+import ProjectorScreenIcon from '@icon/system/regular/projector-screen.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
 import { isRealNamePart, useOwnUserName } from '@queries/auth/user-name-self';
 import { Button, cn } from '@ui';
@@ -135,6 +137,7 @@ export function MobileWebMenu() {
   const userId = useUserId();
   const gates = useNavItemGates();
   const unread = useNavigationUnread();
+  const teleprompter = useTeleprompterEntry();
   const [moreOpen, setMoreOpen] = createSignal(false);
   const [profileOpen, setProfileOpen] = createSignal(false);
   const close = () => MobileWebMenuState.setOpen(false);
@@ -340,6 +343,19 @@ export function MobileWebMenu() {
                       )}
                     </For>
                   </Show>
+                </Show>
+                {/* For its owner only, as on the desktop sidebar's last line. */}
+                <Show when={teleprompter.available()}>
+                  <MenuRow
+                    icon={ProjectorScreenIcon}
+                    label={t('teleprompter.title')}
+                    current={foregroundPageId() === 'teleprompter'}
+                    onClick={() => {
+                      closeForNavigation();
+                      teleprompter.open();
+                    }}
+                    attributes={{ 'data-mobile-web-menu-item': 'teleprompter' }}
+                  />
                 </Show>
               </nav>
               {/* The page's own list: Home's feed, or a view's navigation. */}

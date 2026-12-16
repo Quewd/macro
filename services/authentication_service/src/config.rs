@@ -100,6 +100,9 @@ maybe_env_vars! {
     /// Stripe price id of the annual Business seat ($80/month billed
     /// yearly). Until it is set, annual Business checkout answers 400.
     pub struct StripeBusinessYearlyPriceId;
+    /// The one account that owns the purchased SFX library and the
+    /// teleprompter. Unset: the teleprompter is off for everyone.
+    pub struct SfxLibraryOwnerId;
     /// PayPal REST app client id. With its secret, webhook id and both
     /// Premium plans set, personal plans are paid through PayPal instead of
     /// Stripe; with none of them set, Stripe stays in place.
@@ -195,6 +198,8 @@ pub struct Config {
     /// refresh tokens and iCloud app-specific passwords, each under its own
     /// encryption context.
     pub microsoft_token_kms_key_id: MicrosoftTokenKmsKeyId,
+    /// The teleprompter's only account (see [`SfxLibraryOwnerId`]).
+    pub sfx_library_owner_id: SfxLibraryOwnerId,
     /// PayPal REST app client id (see [`PaypalClientId`]).
     pub paypal_client_id: PaypalClientId,
     /// PayPal REST app secret.

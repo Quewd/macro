@@ -30,6 +30,10 @@ export const CheckoutRouteView = lazyNamed(
   () => import('@app/features/orders/route-views'),
   'CheckoutRouteView'
 );
+export const TeleprompterRouteView = lazyNamed(
+  () => import('@app/features/teleprompter/route-views'),
+  'TeleprompterRouteView'
+);
 export const ExternalRouteView = lazyNamed(
   () => import('@app/features/external-view/route-views'),
   'ExternalRouteView'
@@ -236,6 +240,7 @@ export const OTHER_APP_VIEWS = [
   OrdersRouteView,
   OrderRouteView,
   CheckoutRouteView,
+  TeleprompterRouteView,
   ExternalRouteView,
   ExternalChatRouteView,
   PasswordsRouteView,

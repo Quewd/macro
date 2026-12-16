@@ -298,6 +298,8 @@ pub(crate) use super::login::providers::SignInProviders;
 #[derive(Clone, FromRef)]
 pub(crate) struct ApiContext {
     pub db: PgPool,
+    /// The owner's scripts to film.
+    pub teleprompter: TeleprompterType,
     pub inbox_connections:
         Arc<email::domain::inbox_entitlement::InboxConnectionService<email::outbound::EmailPgRepo>>,
     pub github_link_service: Arc<GithubLinkServiceType>,
@@ -412,6 +414,11 @@ pub(crate) type PayPalBillingType = crate::service::paypal_billing::PayPalBillin
 /// Marketplace orders paid through PayPal Orders, over MacroDB.
 pub(crate) type MarketplaceOrdersType = crate::service::marketplace_orders::MarketplaceOrders<
     crate::outbound::paypal_api::HttpPayPalApi,
+    crate::outbound::marketplace_order_store::PgOrderStore,
+>;
+
+/// The owner's teleprompter scripts, over the same orders.
+pub(crate) type TeleprompterType = crate::service::teleprompter::Teleprompter<
     crate::outbound::marketplace_order_store::PgOrderStore,
 >;
 

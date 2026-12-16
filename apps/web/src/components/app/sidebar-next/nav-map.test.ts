@@ -53,6 +53,7 @@ describe('nav map', () => {
   it('gives Routines a Back parent without lighting a rail button', () => {
     expect(navBackTarget('routines')).toBe('agents');
     expect(navBackTarget('routine')).toBe('routines');
+    expect(navBackTarget('teleprompter')).toBe('orders');
     expect(navSectionOf('routines')).toBeUndefined();
     expect(navSectionOf('routine')).toBeUndefined();
   });

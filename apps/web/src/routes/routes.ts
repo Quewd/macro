@@ -946,6 +946,12 @@ export const ordersRoute = defineRoute({
   path: 'orders',
 });
 
+/** The owner's teleprompter; the server refuses every other account. */
+export const teleprompterRoute = defineRoute({
+  id: 'view-teleprompter',
+  path: 'teleprompter',
+});
+
 /** One order; PayPal returns the buyer here (`?paypal=return|cancel`). */
 export const orderDetailRoute = defineRoute({
   id: 'view-order',

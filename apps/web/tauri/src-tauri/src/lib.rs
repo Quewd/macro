@@ -66,7 +66,7 @@ mod test;
 mod update_server;
 mod whatsapp_passkey;
 #[cfg(desktop)]
-mod window_state;
+pub mod window_state;
 #[cfg(target_os = "windows")]
 mod windows_notification;
 
