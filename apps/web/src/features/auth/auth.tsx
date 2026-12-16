@@ -81,7 +81,11 @@ export function Login(props: { signupMode?: boolean }) {
         ssoFallbackNotice={ssoFallbackNotice(
           typeof params.sso_error === 'string' ? params.sso_error : undefined
         )}
-        beforeSignIn={webSignup() ? resumeSignupOnSignIn : undefined}
+        // On /login too: someone who started signing up and went to sign in
+        // instead continues where they were.
+        beforeSignIn={
+          isNativeMobilePlatform() ? undefined : resumeSignupOnSignIn
+        }
         onVerified={() => {
           const referral = new URLSearchParams(window.location.search).get(
             'referral'
