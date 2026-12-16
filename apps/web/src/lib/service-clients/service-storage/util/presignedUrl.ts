@@ -3,22 +3,7 @@ import {
   pageStorageContext,
 } from '@core/util/localStorageUrl';
 import { storageServiceClient } from '../client';
-
-// we expire slightly before the actual expiry to avoid race condition
-const EXPIRE_OFFSET_SECONDS = 10;
-
-const parseExpiryTimeFromPresignedUrl = (blobUrl: string): Date | undefined => {
-  try {
-    const url = new URL(blobUrl);
-    const expires = url.searchParams.get('Expires');
-    let expiresAtSeconds = expires ? parseInt(expires, 10) : null;
-    if (!expiresAtSeconds) return undefined;
-    expiresAtSeconds -= EXPIRE_OFFSET_SECONDS;
-    return new Date(expiresAtSeconds * 1000);
-  } catch {
-    return undefined;
-  }
-};
+import { isPresignedUrlExpired } from './presignedUrlExpiry';
 
 export const getPresignedUrl = async ({
   documentId,
@@ -50,8 +35,7 @@ export const getPresignedUrl = async ({
   }
 
   const url = data.presignedUrl;
-  const expires = parseExpiryTimeFromPresignedUrl(url);
-  if (expires && new Date() > expires) {
+  if (isPresignedUrlExpired(url)) {
     if (invalidateCache) {
       throw new Error('already refreshed expired presigned url');
     }

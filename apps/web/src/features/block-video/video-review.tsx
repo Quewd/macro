@@ -14,6 +14,8 @@ import { DesktopVideoReview } from './views/video-review';
 export function VideoReview(props: {
   /** Absent for a format the browser can't play. */
   videoUrl: string | undefined;
+  /** Fetches a new link to the same video once this one stops working. */
+  renewVideoUrl?: () => Promise<string>;
   fileType: string | null | undefined;
   comments: VideoCommentStore;
   /**
@@ -47,12 +49,17 @@ export function VideoReview(props: {
           fallback={
             <DesktopVideoReview
               videoUrl={videoUrl()}
+              renewVideoUrl={props.renewVideoUrl}
               comments={props.comments}
               headerActions={props.headerActions}
             />
           }
         >
-          <MobileVideoReview videoUrl={videoUrl()} comments={props.comments} />
+          <MobileVideoReview
+            videoUrl={videoUrl()}
+            renewVideoUrl={props.renewVideoUrl}
+            comments={props.comments}
+          />
         </Show>
       )}
     </Show>

@@ -35,6 +35,7 @@ export default function BlockVideo() {
             <div class="relative min-h-0 w-full grow overflow-hidden">
               <MacroVideoReview
                 documentId={documentId}
+                versionId={blockData()?.documentMetadata.documentVersionId}
                 videoUrl={blockData()?.videoUrl}
                 fileType={blockData()?.documentMetadata.fileType}
                 canComment={canComment()}

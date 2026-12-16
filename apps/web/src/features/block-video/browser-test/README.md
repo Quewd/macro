@@ -24,6 +24,8 @@ Open `http://127.0.0.1:3147/`. Query parameters:
   together, one on the whole video);
 - `?readonly`: a viewer who may not comment;
 - `?unsupported`: a format with nothing to play;
+- `?expiring=<unix seconds>`: plays `/link-1.webm`, which says it expires then,
+  and `/link-2.webm` once that stops working; a test answers both;
 - `?width=600px`: the width of the pane the review sits in;
 - `?pane`: the header bar and a bottom bar float over the review, with their
   heights reserved as the app does on touch;

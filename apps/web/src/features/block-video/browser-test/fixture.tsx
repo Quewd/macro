@@ -26,8 +26,8 @@ import { authKeys, type UserInfoData } from '@queries/auth/user-info';
 import { staticChannelDirectory } from '@queries/channel/directory';
 import { queryClient } from '@queries/client';
 import { Router } from '@solidjs/router';
-import { DragDropProvider } from '@thisbeyond/solid-dnd';
 import { QueryClientProvider } from '@tanstack/solid-query';
+import { DragDropProvider } from '@thisbeyond/solid-dnd';
 import { cn } from '@ui';
 import { createSignal, type ParentProps, Show } from 'solid-js';
 import { Portal, render } from 'solid-js/web';
@@ -134,8 +134,13 @@ function Fixture() {
                         >
                           <VideoReview
                             videoUrl={
-                              params.has('unsupported') ? undefined : sampleUrl
+                              params.has('unsupported')
+                                ? undefined
+                                : params.has('expiring')
+                                  ? `${location.origin}/link-1.webm?Expires=${Number(params.get('expiring'))}`
+                                  : sampleUrl
                             }
+                            renewVideoUrl={async () => '/link-2.webm'}
                             fileType="webm"
                             comments={comments.store}
                             headerActions={HeaderActions}

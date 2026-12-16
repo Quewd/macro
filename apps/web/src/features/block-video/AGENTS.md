@@ -38,6 +38,8 @@ optional `region`). Not here: thread and composer UI (`lib/core/messages`,
   (`video-stage.tsx`); a raw `keydown` never sees keys another scope owns.
 - Timeline marks and the slider thumb share one track width; keep the marks'
   container unpadded.
+- File links live for minutes: `create-renewing-source.ts` fetches a new one
+  when the player's stops working. Never put a link in `src` around it.
 - Playback is `block-call`'s `createRecordingPlayback`; it accepts only
   `RECORDING_PLAYBACK_RATES`.
 

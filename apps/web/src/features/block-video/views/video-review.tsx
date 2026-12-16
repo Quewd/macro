@@ -18,6 +18,8 @@ import { VideoStage } from './shared/video-stage';
 
 export function DesktopVideoReview(props: {
   videoUrl: string;
+  /** Fetches a new link to the same video once this one stops working. */
+  renewVideoUrl?: () => Promise<string>;
   comments: VideoCommentStore;
   /** Puts its children among the host header's actions. */
   headerActions?: ParentComponent;
@@ -58,6 +60,7 @@ export function DesktopVideoReview(props: {
         <div class="min-h-0 min-w-0 flex-1">
           <VideoStage
             videoUrl={props.videoUrl}
+            renewVideoUrl={props.renewVideoUrl}
             session={session}
             drawOnPausedFrame
             volumeLevel

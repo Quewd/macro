@@ -9,6 +9,7 @@ import { RECORDING_PLAYBACK_RATES } from '@block-call/primitives/recording-playb
 import { toast } from '@core/component/Toast/Toast';
 import { registerHotkey, useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import type { ValidHotkey } from '@core/hotkey/types';
+import { isPresignedUrlExpired } from '@service-storage/util/presignedUrlExpiry';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button } from '@ui';
 import { createSignal, type JSX, Show } from 'solid-js';
@@ -16,6 +17,7 @@ import { CommentTimeline } from '../../components/comment-timeline';
 import { PlayerControls } from '../../components/player-controls';
 import { RegionLayer } from '../../components/region-layer';
 import { frameRect, type Size } from '../../core/comments';
+import { createRenewingSource } from '../../primitives/create-renewing-source';
 import type { VideoSession } from '../../primitives/create-video-session';
 
 /** Seconds the arrow keys move playback. */
@@ -23,6 +25,8 @@ const SKIP_SECONDS = 5;
 
 export function VideoStage(props: {
   videoUrl: string;
+  /** Fetches a new link to the same video once this one stops working. */
+  renewVideoUrl?: () => Promise<string>;
   session: VideoSession;
   /**
    * A drag on a paused frame draws a region without choosing the tool first.
@@ -37,6 +41,14 @@ export function VideoStage(props: {
   const session = () => props.session;
   const playback = () => session().playback;
   const review = () => session().review;
+
+  const source = createRenewingSource({
+    url: () => props.videoUrl,
+    video: () => session().video(),
+    renew: props.renewVideoUrl && (() => props.renewVideoUrl!()),
+    isExpired: isPresignedUrlExpired,
+    onFailed: () => toast.failure(t('video.playbackFailed')),
+  });
 
   const [stage, setStage] = createSignal<HTMLDivElement>();
   const stageSize = createElementSize(stage);
@@ -135,14 +147,17 @@ export function VideoStage(props: {
           playsinline
           autoplay
           preload="metadata"
-          src={props.videoUrl}
-          onLoadedMetadata={(event) =>
+          src={source.src()}
+          onLoadedMetadata={(event) => {
             setVideoSize({
               width: event.currentTarget.videoWidth,
               height: event.currentTarget.videoHeight,
-            })
-          }
-          onError={() => toast.failure(t('video.playbackFailed'))}
+            });
+            source.onLoadedMetadata();
+          }}
+          onError={source.onError}
+          onStalled={source.onStarved}
+          onWaiting={source.onStarved}
         />
         <RegionLayer
           frame={frame()}

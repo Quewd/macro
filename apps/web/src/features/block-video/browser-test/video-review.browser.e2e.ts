@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { expect, type Page, test } from '@playwright/test';
 
 const video = (page: Page) => page.locator('video');
@@ -503,3 +505,67 @@ test.describe('phone', () => {
     });
   }
 });
+
+const CLIP_CHUNK_BYTES = 32 * 1024;
+
+/**
+ * Answers range requests for the clip as storage does, up to `validBytes`;
+ * past that it refuses them, as the edge does once a link has expired.
+ */
+async function serveClip(page: Page, link: string, validBytes = Infinity) {
+  const clip = await readFile(
+    fileURLToPath(new URL('./sample.webm', import.meta.url))
+  );
+  const statuses: number[] = [];
+  await page.route(`**${link}`, async (route) => {
+    const range = route.request().headers().range ?? 'bytes=0-';
+    const start = Number(/bytes=(\d+)-/.exec(range)?.[1] ?? 0);
+    if (start >= validBytes) {
+      statuses.push(403);
+      await route.fulfill({ status: 403, body: 'Forbidden' });
+      return;
+    }
+    const end = Math.min(clip.length, start + CLIP_CHUNK_BYTES);
+    statuses.push(206);
+    await route.fulfill({
+      status: 206,
+      contentType: 'video/webm',
+      headers: {
+        'accept-ranges': 'bytes',
+        'content-range': `bytes ${start}-${end - 1}/${clip.length}`,
+      },
+      body: clip.subarray(start, end),
+    });
+  });
+  return statuses;
+}
+
+for (const { name, expires } of [
+  { name: 'runs dry on an expired link', expires: 1 },
+  { name: 'is refused while its link says it is good', expires: 2_000_000_000 },
+]) {
+  test(`a player that ${name} fetches a new one and goes on`, async ({
+    page,
+  }) => {
+    const first = await serveClip(page, '/link-1.webm*', CLIP_CHUNK_BYTES);
+    const second = await serveClip(page, '/link-2.webm');
+
+    await page.goto(`/?expiring=${expires}`);
+    await expect.poll(() => first.includes(403)).toBe(true);
+    await video(page).evaluate(async (element: HTMLVideoElement) => {
+      await element.play();
+    });
+    // Past everything the first link delivered.
+    if (expires !== 1)
+      await video(page).evaluate((element: HTMLVideoElement) => {
+        element.currentTime = 15;
+      });
+
+    await expect.poll(() => second.length).toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await playbackState(page)).time)
+      .toBeGreaterThan(expires === 1 ? 5 : 15);
+    expect((await playbackState(page)).paused).toBe(false);
+    await expect(page.getByText('Video playback failed')).toHaveCount(0);
+  });
+}

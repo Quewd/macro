@@ -12,6 +12,8 @@ import { VideoStage } from '../shared/video-stage';
 
 export function MobileVideoReview(props: {
   videoUrl: string;
+  /** Fetches a new link to the same video once this one stops working. */
+  renewVideoUrl?: () => Promise<string>;
   comments: VideoCommentStore;
 }) {
   const session = createVideoSession(props.comments);
@@ -21,6 +23,7 @@ export function MobileVideoReview(props: {
       <div class="h-1/2 min-h-0 shrink-0">
         <VideoStage
           videoUrl={props.videoUrl}
+          renewVideoUrl={props.renewVideoUrl}
           session={session}
           drawOnPausedFrame={false}
           // Phones and tablets set volume with their own keys.

@@ -65,6 +65,7 @@ export function VideoDetailDocument(props: {
       })}
       <MacroVideoReview
         documentId={props.documentId}
+        versionId={props.data.documentMetadata.documentVersionId}
         videoUrl={props.data.videoUrl}
         fileType={props.data.documentMetadata.fileType}
         canComment={can(Permissions.CAN_COMMENT)}

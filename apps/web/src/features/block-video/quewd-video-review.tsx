@@ -7,6 +7,7 @@
 import { t } from '@app/lib/i18n';
 import { SidePanel } from '@components/app/side-panel';
 import { getDisplayName, tryMacroId } from '@core/user';
+import { getPresignedUrl } from '@service-storage/util/presignedUrl';
 import { VideoReview } from './video-review';
 import { useMacroComments } from './views/quewd-comments';
 
@@ -16,6 +17,7 @@ const displayName = (userId: string) =>
 
 export function MacroVideoReview(props: {
   documentId: string;
+  versionId: number | undefined;
   videoUrl: string | undefined;
   fileType: string | null | undefined;
   canComment: boolean;
@@ -29,9 +31,17 @@ export function MacroVideoReview(props: {
     displayName,
   });
 
+  // The link is asked for again, so it is refused once access is gone.
+  const renewVideoUrl = async () => {
+    const { documentId, versionId } = props;
+    if (versionId === undefined) throw new Error('no version id');
+    return getPresignedUrl({ documentId, versionId, invalidateCache: true });
+  };
+
   return (
     <VideoReview
       videoUrl={props.videoUrl}
+      renewVideoUrl={renewVideoUrl}
       fileType={props.fileType}
       comments={comments}
       headerActions={SidePanel.HeaderActions}

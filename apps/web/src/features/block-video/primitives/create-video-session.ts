@@ -40,6 +40,7 @@ export function createVideoSession(
   });
 
   return {
+    video,
     setVideo,
     player,
     setPlayer,
