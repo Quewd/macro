@@ -579,3 +579,117 @@ fn web_pages_load_only_in_browser_webviews() {
         assert_eq!(plugin.browser_navigation(label, &page), None, "{label}");
     }
 }
+
+/// The release app's config: the live site is the app's own page.
+fn hosted_plugin() -> MacroNavigationPlugin {
+    MacroNavigationPlugin::new(&["http://tauri.localhost"])
+        .unwrap()
+        .with_app_link_hosts(&["quewd.com", "app.quewd.com", "macro.com"])
+        .with_hosted_app(Url::parse("https://quewd.com/app/").unwrap())
+}
+
+fn destination(plugin: &MacroNavigationPlugin, url: &str) -> &'static str {
+    match plugin.get_destination(&Url::parse(url).unwrap()) {
+        NavigationOutput::External(_) => "system browser",
+        NavigationOutput::Internal => "page",
+        NavigationOutput::AppLink(_) => "router",
+        NavigationOutput::Blocked => "blocked",
+    }
+}
+
+/// If this breaks, the release app opens on an empty window.
+#[test]
+fn hosted_app_loads_the_live_page_as_its_own() {
+    let plugin = hosted_plugin();
+    for url in [
+        "https://quewd.com/app",
+        "https://quewd.com/app/",
+        "https://quewd.com/app/#/home",
+        "https://quewd.com/app/?upgrade=true#/home",
+        "https://quewd.com/app/index.html",
+        "https://quewd.com/app/teleprompter-screen.html",
+    ] {
+        assert_eq!(destination(&plugin, url), "page", "{url}");
+    }
+}
+
+#[test]
+fn hosted_app_sends_links_to_its_screens_to_the_router() {
+    let plugin = hosted_plugin();
+    for url in [
+        "https://quewd.com/app/channel/abc?message=1",
+        "https://www.quewd.com/app/channel/abc",
+        "https://app.quewd.com/app/channel/abc",
+        "https://macro.com/app/channel/abc",
+        "quewd:///inbox-link-callback?link_id=1",
+        "macro:///inbox-link-callback?link_id=1",
+    ] {
+        assert_eq!(destination(&plugin, url), "router", "{url}");
+    }
+}
+
+#[test]
+fn hosted_app_never_loads_another_page() {
+    let plugin = hosted_plugin();
+    for url in [
+        "https://quewd.com/",
+        "https://quewd.com/apple",
+        "https://quewd.com/auth/login/sso?idp_id=1",
+        "https://quewd.com/local-storage/bucket/page.html",
+        "https://quewd.com.evil.test/app/",
+        "https://evil.test/app/",
+        "https://quewd.com:8443/app/",
+        "http://quewd.com:8080/",
+        "https://user@evil.test/app/",
+    ] {
+        assert_ne!(destination(&plugin, url), "page", "{url}");
+    }
+    // Same host without TLS: anyone on the network could answer it.
+    assert_ne!(destination(&plugin, "http://quewd.com/app/"), "page");
+    // Encoded or dotted paths normalise before the check.
+    assert_ne!(destination(&plugin, "https://quewd.com/app/../x.html"), "page");
+    assert_ne!(destination(&plugin, "https://quewd.com/app/%2e%2e/x.html"), "page");
+}
+
+#[test]
+fn hosted_app_new_windows_do_not_open_a_second_app() {
+    let plugin = hosted_plugin();
+    for url in ["https://quewd.com/app/", "https://quewd.com/app/channel/abc"] {
+        assert!(
+            matches!(
+                plugin.new_window_destination(&Url::parse(url).unwrap()),
+                NavigationOutput::AppLink(_)
+            ),
+            "{url}"
+        );
+    }
+}
+
+/// Tauri answers the hosted origin's native calls, so an in-app browser tab
+/// must never load any page of it.
+#[test]
+fn browser_tabs_never_load_the_hosted_origin() {
+    let plugin = hosted_plugin();
+    let tab = |url: &str| plugin.browser_navigation("quewd-browser-1", &Url::parse(url).unwrap());
+    for url in [
+        "https://quewd.com/",
+        "https://quewd.com/app/",
+        "https://quewd.com/local-storage/bucket/page.html",
+        "http://tauri.localhost/",
+    ] {
+        assert_eq!(tab(url), Some(false), "{url}");
+    }
+    assert_eq!(tab("https://example.com/"), Some(true));
+}
+
+#[test]
+fn builds_with_their_own_pages_still_route_the_site_in_app() {
+    assert_eq!(
+        destination(&test_plugin(), "https://quewd.com/app/"),
+        "system browser"
+    );
+    let bundled = MacroNavigationPlugin::new(&["tauri://localhost"])
+        .unwrap()
+        .with_app_link_hosts(&["quewd.com"]);
+    assert_eq!(destination(&bundled, "https://quewd.com/app/"), "router");
+}
