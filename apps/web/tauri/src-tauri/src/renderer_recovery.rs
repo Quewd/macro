@@ -31,15 +31,28 @@ pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
             Ok(())
         })
         .on_page_load(|webview, payload| {
-            if payload.event() != PageLoadEvent::Finished || !is_app_webview(webview.label()) {
+            if !is_app_webview(webview.label()) {
+                return;
+            }
+            // The bundled offline page is a stop on the way back, not a page
+            // to return to: wait there and keep trying the page it names.
+            if is_offline_page(payload.url()) {
+                if payload.event() == PageLoadEvent::Started {
+                    crate::hold_deep_links(webview.app_handle());
+                } else {
+                    if let Some(back) = page_to_return_to(payload.url()) {
+                        with_recovery(webview.app_handle(), webview.label(), |recovery| {
+                            recovery.return_to(&back)
+                        });
+                    }
+                    schedule(webview, "page is offline");
+                }
+                return;
+            }
+            if payload.event() != PageLoadEvent::Finished {
                 return;
             }
             let url = payload.url().to_string();
-            // The bundled offline page is a stop on the way back, not a page
-            // to return to.
-            if is_offline_page(payload.url()) {
-                return;
-            }
             if policy::is_error_page(&url) {
                 schedule(webview, "page failed to load");
                 return;
@@ -47,20 +60,18 @@ pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
             with_recovery(webview.app_handle(), webview.label(), |recovery| {
                 recovery.loaded(&url, Instant::now())
             });
-            let app = webview.app_handle().clone();
-            let label = webview.label().to_owned();
             let page = payload.url().clone();
             if is_hosted_page(&page) {
                 // The live page's own document says whether it is the app: the
                 // server's error page and Chromium's both finish under the
                 // app's address.
-                if_page_is_gone(webview, move || {
-                    leave_for_offline_page(&app, &label, &page, "page is an error page");
-                });
+                leave_if_error_page(webview, &page);
             } else if is_local_dev_page(&page) {
                 // A dev page whose server is down finishes on Chromium's error
                 // page under its own address; ask the server to tell the two
                 // apart.
+                let app = webview.app_handle().clone();
+                let label = webview.label().to_owned();
                 tauri::async_runtime::spawn(async move {
                     if !reachable(&page).await
                         && let Some(webview) = app_webview(&app, &label)
@@ -81,10 +92,7 @@ pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
 /// Called from CEF's UI thread: returns at once and does the work on the
 /// async runtime.
 pub fn main_frame_failed(label: &str, url: &url::Url) {
-    if !is_app_webview(label)
-        || !matches!(url.scheme(), "http" | "https")
-        || is_offline_page(url)
-    {
+    if !is_app_webview(label) || !matches!(url.scheme(), "http" | "https") || is_offline_page(url) {
         return;
     }
     let Some(app) = APP.get() else {
@@ -94,66 +102,49 @@ pub fn main_frame_failed(label: &str, url: &url::Url) {
     let label = label.to_owned();
     let url = url.clone();
     tauri::async_runtime::spawn(async move {
-        if !is_hosted_page(&url) {
-            if !reachable(&url).await {
-                leave_for_offline_page(&app, &label, &url, "navigation failed");
-            }
-            return;
-        }
-        // Chromium reports the failure before its error page commits.
-        tokio::time::sleep(ERROR_PAGE_COMMITS).await;
+        let gone = if is_hosted_page(&url) {
+            // Chromium reports the failure before its error page commits.
+            tokio::time::sleep(ERROR_PAGE_COMMITS).await;
+            None
+        } else {
+            Some(!reachable(&url).await)
+        };
         let Some(webview) = app_webview(&app, &label) else {
             return;
         };
-        if_page_is_gone(&webview, move || {
-            leave_for_offline_page(&app, &label, &url, "navigation failed");
-        });
+        match gone {
+            Some(true) => show_offline_page(&webview, &url),
+            Some(false) => {}
+            None => leave_if_error_page(&webview, &url),
+        }
     });
 }
 
 const ERROR_PAGE_COMMITS: Duration = Duration::from_millis(300);
 
-/// The document in the window, in its own words: 599 for Chromium's error
-/// page, else the HTTP status it was served with (0 when unknown).
-const DOCUMENT_STATUS: &str = "location.protocol === 'chrome-error:' ? 599 \
-    : (performance.getEntriesByType('navigation')[0]?.responseStatus ?? 0)";
-
-/// Whether [`DOCUMENT_STATUS`]'s answer means the window shows an error page.
-/// Only the document is asked, never the server: the server's state a moment
-/// later says nothing about a page that loaded and that someone may be typing
-/// in. No answer keeps the page.
-fn is_error_document(status: &str) -> bool {
-    status
-        .trim()
-        .parse::<u16>()
-        .is_ok_and(|status| status >= 500)
-}
-
-fn if_page_is_gone<R: Runtime>(webview: &Webview<R>, then: impl Fn() + Send + 'static) {
-    let asked = webview.eval_with_callback(DOCUMENT_STATUS, move |status| {
-        if is_error_document(&status) {
-            then();
-        }
-    });
-    if let Err(error) = asked {
+/// Sends the window to the offline page if the document in it is an error
+/// page: Chromium's own, or one the server answered with. The document itself
+/// is asked and it leaves by itself, so a page that works, and that someone may
+/// be typing in, cannot be taken away. A request beside it could not tell: the
+/// server's state a moment later says nothing about a page that loaded.
+fn leave_if_error_page<R: Runtime>(webview: &Webview<R>, page: &url::Url) {
+    let Some(offline) = offline_page_url(APP_ORIGIN, page) else {
+        return;
+    };
+    // Not `eval_with_callback`: the CEF runtime's crashes the app (it frees
+    // the lock it is holding when the answer arrives).
+    if let Err(error) = webview.eval(leave_script(&offline)) {
         tracing::warn!(%error, "renderer recovery: could not ask the page");
     }
 }
 
-/// Replaces a page that is gone with the bundled offline page, to come back to
-/// `url`, and starts the backoff reload.
-fn leave_for_offline_page<R: Runtime>(
-    app: &AppHandle<R>,
-    label: &str,
-    url: &url::Url,
-    cause: &'static str,
-) {
-    let Some(webview) = app_webview(app, label) else {
-        return;
-    };
-    with_recovery(app, label, |recovery| recovery.return_to(url.as_str()));
-    show_offline_page(&webview, url);
-    schedule(&webview, cause);
+fn leave_script(offline: &url::Url) -> String {
+    format!(
+        "if (location.protocol === 'chrome-error:' || \
+         performance.getEntriesByType('navigation')[0]?.responseStatus >= 500) \
+         location.replace({})",
+        serde_json::Value::from(offline.as_str())
+    )
 }
 
 /// Where the embedded bundle is served in the Chromium (CEF) shell, the only
@@ -166,7 +157,6 @@ fn show_offline_page<R: Runtime>(webview: &Webview<R>, failed: &url::Url) {
         return;
     };
     tracing::warn!(webview = %label, url = %failed, "renderer recovery: showing offline page");
-    crate::hold_deep_links(webview.app_handle());
     if let Err(error) = webview.navigate(offline) {
         tracing::error!(webview = %label, %error, "renderer recovery: offline page failed");
     }
@@ -175,9 +165,20 @@ fn show_offline_page<R: Runtime>(webview: &Webview<R>, failed: &url::Url) {
 /// The bundled offline page (`apps/web/public/offline.html`, served under the
 /// app's `/app` base), carrying the failed address in `?return=`.
 fn offline_page_url(origin: &str, failed: &url::Url) -> Option<url::Url> {
-    let mut page = url::Url::parse(origin).ok()?.join("/app/offline.html").ok()?;
-    page.query_pairs_mut().append_pair("return", failed.as_str());
+    let mut page = url::Url::parse(origin)
+        .ok()?
+        .join("/app/offline.html")
+        .ok()?;
+    page.query_pairs_mut()
+        .append_pair("return", failed.as_str());
     Some(page)
+}
+
+/// The address an offline page was shown for, if it is one of the app's pages.
+fn page_to_return_to(offline: &url::Url) -> Option<String> {
+    let (_, back) = offline.query_pairs().find(|(key, _)| key == "return")?;
+    let page = url::Url::parse(&back).ok()?;
+    (is_hosted_page(&page) || is_local_dev_page(&page)).then(|| back.into_owned())
 }
 
 fn is_offline_page(url: &url::Url) -> bool {
@@ -334,15 +335,28 @@ mod offline_tests {
         assert_eq!(back[0].1, failed.as_str());
     }
 
-    /// If this breaks, a page someone is typing in is taken away.
     #[test]
-    fn only_a_document_that_is_an_error_page_is_replaced() {
-        for works in ["200", "0", "304", "404", "", "null", "\"200\"", "{}"] {
-            assert!(!is_error_document(works), "{works:?}");
+    fn the_offline_page_returns_only_to_the_apps_own_pages() {
+        let back = |page: &str| {
+            let page = url::Url::parse(page).unwrap();
+            page_to_return_to(&offline_page_url(APP_ORIGIN, &page).unwrap())
+        };
+        for page in [
+            "https://quewd.com/app/#/tasks?x=1",
+            "http://localhost:3000/app/",
+        ] {
+            assert_eq!(back(page).as_deref(), Some(page));
         }
-        for gone in ["599", "500", "502", "503", "522", " 530 "] {
-            assert!(is_error_document(gone), "{gone:?}");
-        }
+        assert_eq!(back("https://evil.test/app/"), None);
+    }
+
+    /// The address is data in the script, whatever it contains.
+    #[test]
+    fn the_failed_address_cannot_add_to_the_script() {
+        let page = url::Url::parse("https://quewd.com/app/#/\");alert(1);(\"").unwrap();
+        let script = leave_script(&offline_page_url(APP_ORIGIN, &page).unwrap());
+        assert_eq!(script.matches('"').count(), 2, "{script}");
+        assert!(script.ends_with("\")"), "{script}");
     }
 
     /// The live page is never judged by a request made beside it.
@@ -362,8 +376,14 @@ mod offline_tests {
 
     #[test]
     fn offline_page_is_recognised() {
-        let page = offline_page_url(APP_ORIGIN, &url::Url::parse("http://localhost:3000/").unwrap()).unwrap();
+        let page = offline_page_url(
+            APP_ORIGIN,
+            &url::Url::parse("http://localhost:3000/").unwrap(),
+        )
+        .unwrap();
         assert!(is_offline_page(&page));
-        assert!(!is_offline_page(&url::Url::parse("http://tauri.localhost/app/home").unwrap()));
+        assert!(!is_offline_page(
+            &url::Url::parse("http://tauri.localhost/app/home").unwrap()
+        ));
     }
 }
