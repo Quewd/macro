@@ -3,7 +3,9 @@ use super::{
     import_fakes::job,
     *,
 };
-use email_api_client::domain::models::{EmailApiError, RateLimitOrigin};
+use email_api_client::domain::models::{
+    ChangeBatch, EmailApiError, InboxChanges, RateLimitOrigin, SyncCursor,
+};
 fn names(calls: &[Call]) -> Vec<&'static str> {
     calls
         .iter()
@@ -57,6 +59,44 @@ async fn incremental_history_reads_and_accepts_changes_on_the_stored_catalog() {
         names(&fake.calls()),
         vec!["history", "claim_catalog_refresh", "changes", "accept"]
     );
+}
+/// A poll names only the mailbox's newest history id, so everything since the
+/// stored cursor must be read, not just what that id names.
+#[tokio::test]
+async fn every_message_between_two_polls_is_accepted() {
+    let (svc, fake) = make_service(false);
+    {
+        let mut s = fake.0.lock().unwrap();
+        s.import.history = Some("10".into());
+        s.import.changes = Ok(ChangeBatch::new(
+            InboxChanges {
+                message_ids_to_upsert: ["first".to_owned(), "second".to_owned()].into(),
+                ..InboxChanges::default()
+            },
+            SyncCursor::gmail("42"),
+        ));
+    }
+    assert!(matches!(
+        svc.process(Ok(input(gmail_notification()))).await,
+        InboxSyncDisposition::DoneDelete
+    ));
+    let calls = fake.calls();
+    let imported = |wanted: &str| {
+        calls
+            .iter()
+            .find_map(|call| match call {
+                Call::Import(name, value) if *name == wanted => Some(value.to_string()),
+                _ => None,
+            })
+            .unwrap()
+    };
+    assert!(
+        imported("changes").contains("\"10\""),
+        "read from the cursor"
+    );
+    let accepted = imported("accept");
+    assert!(accepted.contains("\"first\"") && accepted.contains("\"second\""));
+    assert!(accepted.contains("\"42\""), "and moved to the new one");
 }
 #[tokio::test]
 async fn a_due_catalog_refresh_reconciles_the_catalog_before_reading_changes() {
