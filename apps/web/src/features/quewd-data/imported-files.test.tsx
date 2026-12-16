@@ -33,6 +33,14 @@ vi.mock('../drive-view/components/redesign/drive-empty-state', () => ({
 }));
 vi.mock('./api', () => ({ quewdFileUrl: async () => ({ isOk: () => false }) }));
 vi.mock('./queries', () => ({
+  useQuewdFiles: () => ({
+    items: () => [],
+    ready: () => filesReady(),
+    error: () => failed(),
+    retry: () => {
+      state.retries++;
+    },
+  }),
   useQuewdItems: (kind: string) => ({
     items: () => (kind === 'folder' ? folderItems() : []),
     ready: () => (kind === 'folder' ? foldersReady() : filesReady()),

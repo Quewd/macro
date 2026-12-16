@@ -7,7 +7,7 @@ import {
   compareNames,
   toFile,
 } from '@app/features/quewd-data/model';
-import { useQuewdItems } from '@app/features/quewd-data/queries';
+import { useQuewdFiles, useQuewdItems } from '@app/features/quewd-data/queries';
 import {
   openQuewdFolder,
   quewdFolderId,
@@ -104,8 +104,6 @@ export function useImportedFolders() {
 export function useImportedContents(options: { listsMatches: () => boolean }) {
   const { state } = useDriveView();
   const imported = useImportedFolders();
-  const files = useQuewdItems('file');
-
   const isRoot = () => {
     const { location } = state.value();
     return (
@@ -118,6 +116,16 @@ export function useImportedContents(options: { listsMatches: () => boolean }) {
     const id = state.projectId();
     return id ? imported.owned().some((folder) => folder.id === id) : isRoot();
   };
+
+  // Only the files of the folder on screen; a search reads every name.
+  const files = useQuewdFiles(() => {
+    if (!applies() || !imported.folders.ready()) return undefined;
+    if (query()) return 'all';
+    const id = state.projectId();
+    if (!id) return 'loose';
+    const node = imported.twins().importedFor(id);
+    return node && { folderId: node.id };
+  });
 
   const contents = createMemo(() => {
     if (!applies() || !imported.folders.ready()) return undefined;
