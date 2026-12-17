@@ -53,6 +53,7 @@ export function ReviewPage(props: { id: string }) {
   let tries = 0;
   let gone = false;
   let fileId = props.id;
+  let linkedName = '';
   let resumeAt = 0;
   let renewed = false;
 
@@ -73,23 +74,37 @@ export function ReviewPage(props: { id: string }) {
     setState('ready');
   };
 
+  const readRow = (id: string) =>
+    storageServiceClient.getForeignEntityBySource({
+      source: 'quewd',
+      foreignEntityId: `file:${id}`,
+    });
+
+  const nameOf = (metadata: unknown) => {
+    const value = (metadata as { name?: unknown } | null)?.name;
+    return typeof value === 'string' ? value : '';
+  };
+
   const show = async (draft?: Version) => {
     setShown(draft);
     fileId = draft?.fileId ?? props.id;
     resumeAt = 0;
     renewed = false;
+    // The title is the shown draft's, which may not be the one linked.
+    if (fileId !== props.id) {
+      const row = await readRow(fileId);
+      if (gone) return;
+      if (row.isOk()) setName(nameOf(row.value.metadata));
+    } else setName(linkedName);
     await sign();
   };
 
   const load = async () => {
-    const row = await storageServiceClient.getForeignEntityBySource({
-      source: 'quewd',
-      foreignEntityId: `file:${props.id}`,
-    });
+    const row = await readRow(props.id);
     if (gone) return;
     if (row.isErr()) return stop(row.error);
+    linkedName = nameOf(row.value.metadata);
     const metadata = (row.value.metadata ?? {}) as Record<string, unknown>;
-    setName(typeof metadata.name === 'string' ? metadata.name : '');
     const stack = versions(metadata.stack);
     setDrafts(stack);
     await show(pickVersion(stack, wanted));

@@ -36,7 +36,9 @@ async function fake(page: Page, signedIn: boolean) {
         ? route.fulfill({
             json: {
               metadata: {
-                name: 'Sample cut.mp4',
+                name: url.pathname.includes(NEWEST)
+                  ? 'Sample cut v2.mp4'
+                  : 'Sample cut v1.mp4',
                 stack: [
                   [1, ID],
                   [2, NEWEST],
@@ -88,6 +90,7 @@ for (const [label, size] of [
       .poll(() => player.evaluate((v: HTMLVideoElement) => v.videoWidth))
       .toBeGreaterThan(0);
     expect(new Set(seen.asked)).toEqual(new Set([NEWEST]));
+    await expect(page.getByRole('heading')).toHaveText('Sample cut v2.mp4');
     await expect.poll(() => seen.launched[0]).toBe(`quewd:///review/${ID}`);
     // Asking for draft 1 shows draft 1.
     await page.goto(`${BASE}/app/review/${ID}?v=1`);
