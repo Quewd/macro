@@ -7,7 +7,7 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
 use connectors::fake::{FakeConnection, FakeConnectors};
-use import_quewd::ids::{foreign_id, link_id};
+use import_quewd::ids::{effective as ids_effective, foreign_id, link_id};
 use import_quewd::inbound::{QuewdRouterState, quewd_router};
 use import_quewd::pg::PgLinkStore;
 use import_quewd::{QuewdReader, QuewdSource, SourceError, sync_once};
@@ -437,6 +437,36 @@ async fn moves_carry_their_contents_and_undo_cleanly() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        row(&db, "dr-cat", "folder", "c-deep").await.get("local"),
+        None
+    );
+
+    // A folder renamed by name alone: its path and everything inside follow.
+    let (status, body) = edit(
+        &router,
+        "dr-cat",
+        json!([{"quewdId": "c-sub", "name": "Renamed"}]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["items"][0]["metadata"]["path"], "Clients/Renamed");
+    assert_eq!(body["descendants"], 2);
+    assert_eq!(
+        ids_effective(&row(&db, "dr-cat", "folder", "c-deep").await)["path"],
+        "Clients/Renamed/Deep"
+    );
+    let (status, _) = edit(
+        &router,
+        "dr-cat",
+        json!([{"quewdId": "c-sub", "name": "Sub"}]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        row(&db, "dr-cat", "folder", "c-sub").await.get("local"),
+        None
+    );
     assert_eq!(
         row(&db, "dr-cat", "folder", "c-deep").await.get("local"),
         None
