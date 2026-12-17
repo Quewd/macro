@@ -52,7 +52,7 @@ function pagedOptions(queryKey: readonly unknown[], path: string) {
 }
 
 const feedOptions = (tab: FeedTab) => ({
-  ...pagedOptions(quipsKeys.feed(tab).queryKey, `/?tab=${tab}`),
+  ...pagedOptions(quipsKeys.feed(tab).queryKey, `?tab=${tab}`),
   placeholderData: keepPreviousData,
 });
 
@@ -98,7 +98,7 @@ function useQuipsMutation<V, T>(run: (value: V) => Promise<T>) {
 
 export const usePostQuipMutation = () =>
   useQuipsMutation((quip: { body: string; parentId?: string }) =>
-    send<Quip>('POST', '/', quip)
+    send<Quip>('POST', '', quip)
   );
 
 export const useDeleteQuipMutation = () =>

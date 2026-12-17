@@ -16,11 +16,13 @@ export function QuipsPage(
       <SplitPanel.Body>
         <div class="size-full overflow-y-auto">
           <div class="mx-auto flex min-h-full w-full max-w-[600px] flex-col border-edge pb-24 sm:border-x">
-            <header class="flex min-h-13 items-center gap-2 px-4 py-2">
+            {/* A phone floats the app's own menu and back buttons over the top. */}
+            <header class="flex min-h-13 items-center gap-2 px-4 py-2 touch:max-sm:pt-[calc(var(--safe-top,0px)+var(--mobile-chrome-button-size)+var(--mobile-chrome-gap))]">
               <Show when={props.back}>
                 <Button
                   variant="ghost"
                   size="sm"
+                  class="touch:max-sm:hidden"
                   aria-label={t('quips.back')}
                   onClick={() => paneGoBack(panel.handle)}
                 >
