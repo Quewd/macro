@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM quip_follow WHERE follower_id = $1 AND followed_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f352d92f60dfe26aa692409c11812b1d4bcca5885974daad5e437d37d6c2743d"
+}

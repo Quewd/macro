@@ -7410,6 +7410,7 @@ dependencies = [
  "quewd_tower_layers",
  "quewd_user_id",
  "quewd_uuid",
+ "quips",
  "rate_limit",
  "rayon",
  "readonly_pool",
@@ -17880,6 +17881,25 @@ dependencies = [
  "socket2 0.6.3",
  "tracing",
  "windows-sys 0.59.0",
+]
+
+[[package]]
+name = "quips"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "quewd_authorization",
+ "quewd_db_migrator",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+ "utoipa",
+ "uuid",
+ "workspace-hack",
 ]
 
 [[package]]

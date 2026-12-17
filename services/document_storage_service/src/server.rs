@@ -3009,6 +3009,10 @@ async fn run_server() -> anyhow::Result<()> {
         .with_favorites_reader(Arc::new(
             service::soup_favorites_reader::DssSoupFavoritesReader(favorites_service.clone()),
         )),
+        quips_state: quips::inbound::axum_router::QuipsRouterState::new(
+            quips::outbound::pg_quips_repo::PgQuipsRepo::new(db.clone()),
+            authorization_state.clone(),
+        ),
         favorites_state: FavoritesRouterState::new(
             favorites_service.clone(),
             entity_access_service.clone(),

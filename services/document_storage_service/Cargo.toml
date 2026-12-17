@@ -152,6 +152,10 @@ entity_access_management = { path = "../../crates/entity_access_management" }
 entity_mutation = { path = "../../crates/entity_mutation" }
 entity_registry = { path = "../../crates/entity_registry/entity_registry" }
 entity_registry_db_utils = { path = "../../crates/entity_registry/entity_registry_db_utils" }
+quips = { path = "../../crates/quips", features = [
+  "inbound",
+  "postgres",
+] }
 favorites = { path = "../../crates/favorites", features = [
   "inbound",
   "postgres",

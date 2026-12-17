@@ -356,6 +356,10 @@ fn api_router(state: ApiContext) -> Router {
             ),
         )
         .nest(
+            "/quips",
+            quips::inbound::axum_router::quips_router(state.quips_state.clone()),
+        )
+        .nest(
             "/favorites",
             favorites::inbound::axum_router::favorites_router(state.favorites_state.clone()),
         )

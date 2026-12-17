@@ -742,6 +742,12 @@ pub(crate) type DssTimeReportState = time_tracking::inbound::report_router::Time
 pub(crate) type DssFavoritesState =
     FavoritesRouterState<FavoritesServiceType, EntityAccessService, AuthorizationService>;
 
+/// Type alias for the quips router state.
+pub(crate) type DssQuipsState = quips::inbound::axum_router::QuipsRouterState<
+    quips::outbound::pg_quips_repo::PgQuipsRepo,
+    AuthorizationService,
+>;
+
 /// Type alias for the account manager service.
 pub(crate) type AccountManagerServiceType = AccountManagerServiceImpl<
     PgAccountManagerRepo,
@@ -1073,6 +1079,7 @@ pub(crate) struct ApiContext {
     pub activity_reader: DssActivityReader,
     pub graphql_entity_mutation_service: Arc<DssEntityMutationService>,
     pub favorites_state: DssFavoritesState,
+    pub quips_state: DssQuipsState,
     pub favorites_service: Arc<FavoritesServiceType>,
     pub favorites_mutation_service: Arc<FavoritesMutationServiceType>,
     pub channel_labels_state: DssChannelLabelsState,
