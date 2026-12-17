@@ -54,28 +54,36 @@ impl LinkStore for PgLinkStore {
             let ids: Vec<Uuid> = rows.iter().map(|r| r.id).collect();
             let fids: Vec<String> = rows.iter().map(|r| r.foreign_id.clone()).collect();
             let meta: Vec<String> = rows.iter().map(|r| r.metadata.to_string()).collect();
-            sqlx::query!(
+            // The person's own edits (`local`) are kept even when a rename lands
+            // between this sync's read and its write.
+            sqlx::query(
                 "INSERT INTO foreign_entity (id, foreign_entity_id, foreign_entity_source, metadata, stored_for_id, stored_for_auth_entity) \
                  SELECT t.id, t.fid, $4, t.meta::jsonb, $5, 'user' FROM UNNEST($1::uuid[], $2::text[], $3::text[]) AS t(id, fid, meta) \
-                 ON CONFLICT (id) DO UPDATE SET metadata = EXCLUDED.metadata, updated_at = NOW() \
+                 ON CONFLICT (id) DO UPDATE SET metadata = CASE \
+                   WHEN jsonb_typeof(foreign_entity.metadata) = 'object' AND foreign_entity.metadata ? 'local' \
+                    AND jsonb_typeof(EXCLUDED.metadata) = 'object' \
+                   THEN EXCLUDED.metadata || jsonb_build_object('local', foreign_entity.metadata->'local') \
+                   ELSE EXCLUDED.metadata END, updated_at = NOW() \
                  WHERE foreign_entity.stored_for_id = EXCLUDED.stored_for_id AND foreign_entity.foreign_entity_source = EXCLUDED.foreign_entity_source",
-                &ids,
-                &fids,
-                &meta,
-                SOURCE,
-                owner,
             )
+            .bind(&ids)
+            .bind(&fids)
+            .bind(&meta)
+            .bind(SOURCE)
+            .bind(owner)
             .execute(&mut *tx)
             .await
             .map_err(|_| StoreError)?;
         }
         if !remove.is_empty() {
-            sqlx::query!(
-                "DELETE FROM foreign_entity WHERE id = ANY($1) AND foreign_entity_source = $2 AND stored_for_id = $3",
-                &remove,
-                SOURCE,
-                owner,
+            // Folders made in the app are never dropped by a sync.
+            sqlx::query(
+                "DELETE FROM foreign_entity WHERE id = ANY($1) AND foreign_entity_source = $2 AND stored_for_id = $3 \
+                 AND foreign_entity_id NOT LIKE 'folder:app-%'",
             )
+            .bind(&remove)
+            .bind(SOURCE)
+            .bind(owner)
             .execute(&mut *tx)
             .await
             .map_err(|_| StoreError)?;
