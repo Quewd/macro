@@ -543,8 +543,13 @@ async fn search_finds_folders_first_and_filters_by_type() {
     let (_, folders) = get(&router, "/quewd/search?q=davidhuston&type=folder", "dr-dee").await;
     assert_eq!(names(&folders, "results"), ["davidhuston"]);
 
+    // One or two letters: the start of a word in the name (not the folder path).
     let (_, two) = get(&router, "/quewd/search?q=da", "dr-dee").await;
-    assert_eq!(names(&two, "results").len(), found.len());
+    let two = names(&two, "results");
+    assert_eq!(two.len(), 5, "{two:?}");
+    assert!(!two.contains(&"frame-0001.png".to_string()));
+    let (_, mid) = get(&router, "/quewd/search?q=no", "dr-dee").await;
+    assert_eq!(names(&mid, "results"), ["davidhuston notes.ts"]);
     let (_, words) = get(&router, "/quewd/search?q=intro%20david", "dr-dee").await;
     assert_eq!(names(&words, "results"), ["davidhuston intro.mp4"]);
 
@@ -640,6 +645,7 @@ async fn explain_search_at_library_size() {
             0,
         )
         .build_query_scalar()
+        .persistent(false)
         .fetch_all(&db)
         .await
         .unwrap();
@@ -650,6 +656,7 @@ async fn explain_search_at_library_size() {
             let rows: Vec<(String, Value, String)> =
                 import_quewd::drive::search_sql(&me, &words, kind, 50, 0)
                     .build_query_as()
+                    .persistent(false)
                     .fetch_all(&db)
                     .await
                     .unwrap();
@@ -658,6 +665,7 @@ async fn explain_search_at_library_size() {
         }
         let first: Vec<String> = import_quewd::drive::search_sql(&me, &words, kind, 50, 0)
             .build_query_as::<(String, Value, String)>()
+            .persistent(false)
             .fetch_all(&db)
             .await
             .unwrap()

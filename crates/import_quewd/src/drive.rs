@@ -18,18 +18,27 @@ use sqlx::{Postgres, QueryBuilder};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
-/// The text a search matches: the name and the folder path as the person
-/// sees them, in lower case. The search index is built on exactly this
-/// expression (migration `quewd_search_trgm`).
-const HAYSTACK: &str = "lower(COALESCE(f.metadata->'local'->>'name', f.metadata->>'name', '') || ' ' || COALESCE(f.metadata->'local'->>'path', f.metadata->>'path', ''))";
+/// What a search matches, as the person sees it (their own edits first), in
+/// lower case, with `- _ . / ( ) [ ] , +` read as spaces and a space in front,
+/// so ` cl` is "a word starting with cl". The two search indexes are built on
+/// exactly these expressions (migrations `quewd_search_trgm` and
+/// `quewd_search_name_trgm`): change them together.
+/// Name and folder path: words of three letters or more match anywhere.
+const HAYSTACK: &str = "(' ' || translate(lower(COALESCE(f.metadata->'local'->>'name', f.metadata->>'name', '') || ' ' || COALESCE(f.metadata->'local'->>'path', f.metadata->>'path', '')), '-_./()[],+', '          '))";
+/// Name only: one- and two-letter words match the start of a word in the
+/// name, as Drive does (two letters anywhere would match nearly everything).
+const NAME_WORDS: &str = "(' ' || translate(lower(COALESCE(f.metadata->'local'->>'name', f.metadata->>'name', '')), '-_./()[],+', '          '))";
 const NAME: &str = "COALESCE(f.metadata->'local'->>'name', f.metadata->>'name', '')";
 const PATH: &str = "COALESCE(f.metadata->'local'->>'path', f.metadata->>'path', '')";
 
 // The kinds the web shows, by extension (apps/web drive-items.ts and
-// drive-facets.ts): `.ts` and other code are documents, never video.
-const VIDEO: &str = "'mp4','mkv','webm','avi','mov','wmv','mpg','mpeg','m4v','flv','f4v'";
-const IMAGE: &str = "'png','jpg','jpeg','gif','svg','webp','avif','bmp','ico'";
-const AUDIO: &str = "'mp3','wav','ogg','flac','aac','m4a','wma','mid','midi'";
+// drive-facets.ts): `.ts` and other code are documents, never video. Suffix
+// checks, not a regex per row: a word can match 50,000 rows.
+const VIDEO: &str = "'{%.mp4,%.mkv,%.webm,%.avi,%.mov,%.wmv,%.mpg,%.mpeg,%.m4v,%.flv,%.f4v}'";
+const IMAGE: &str = "'{%.png,%.jpg,%.jpeg,%.gif,%.svg,%.webp,%.avif,%.bmp,%.ico}'";
+const AUDIO: &str = "'{%.mp3,%.wav,%.ogg,%.flac,%.aac,%.m4a,%.wma,%.mid,%.midi}'";
+/// Read as spaces in the search text, the same as in [`HAYSTACK`].
+const SEPARATORS: &[char] = &['-', '_', '.', '/', '(', ')', '[', ']', ',', '+'];
 
 const MAX_WORDS: usize = 8;
 const MAX_CHANGES: usize = 500;
@@ -86,7 +95,9 @@ pub fn words(q: &str) -> Vec<String> {
         .collect()
 }
 
-/// The search SQL for `words` (one LIKE per word, all must match).
+/// The search SQL for `words`: every word must match. Keys are worked out
+/// once per row (the `OFFSET 0` subqueries keep Postgres from repeating
+/// them), and the page's metadata is read for its rows only.
 pub fn search_sql<'a>(
     owner: &'a str,
     words: &'a [String],
@@ -107,49 +118,63 @@ pub fn search_sql_with<'a>(
     offset: i64,
 ) -> QueryBuilder<'a, Postgres> {
     let mut b = QueryBuilder::new(format!(
-        "{prefix}WITH hit AS (SELECT f.foreign_entity_id AS fid, f.metadata, lower({NAME}) AS lname, \
-         lower(substring({NAME} from '\\.([A-Za-z0-9]{{1,6}})$')) AS ext, \
-         lower(COALESCE(f.metadata->>'mime', '')) AS mime, COALESCE(f.metadata->>'type', '') AS ftype \
-         FROM foreign_entity f WHERE f.foreign_entity_source = 'quewd' AND f.stored_for_id = "
+        "{prefix}WITH page AS (SELECT f.id, f.foreign_entity_id AS fid, c.cat, c.low, c.tier, \
+         CASE c.cat WHEN 'folder' THEN 0 WHEN 'video' THEN 1 WHEN 'image' THEN 2 WHEN 'audio' THEN 2 ELSE 3 END AS rank, \
+         length(n.lname) AS len, n.lname FROM foreign_entity f \
+         CROSS JOIN LATERAL (SELECT lower({NAME}) AS lname OFFSET 0) n \
+         CROSS JOIN LATERAL (SELECT CASE WHEN f.foreign_entity_id LIKE 'folder:%' THEN 'folder' \
+           WHEN n.lname LIKE ANY({VIDEO}) THEN 'video' WHEN n.lname LIKE ANY({IMAGE}) THEN 'image' \
+           WHEN n.lname LIKE ANY({AUDIO}) THEN 'audio' WHEN n.lname ~ '\\.[a-z0-9]{{1,6}}$' THEN 'document' \
+           WHEN lower(COALESCE(f.metadata->>'mime', '')) LIKE 'video/%' OR f.metadata->>'type' = 'video' THEN 'video' \
+           WHEN lower(COALESCE(f.metadata->>'mime', '')) LIKE 'image/%' OR f.metadata->>'type' = 'image' THEN 'image' \
+           WHEN lower(COALESCE(f.metadata->>'mime', '')) LIKE 'audio/%' OR f.metadata->>'type' = 'audio' THEN 'audio' \
+           ELSE 'document' END AS cat, \
+           (n.lname LIKE '%.json' OR (n.lname LIKE 'frame%' AND (substr(n.lname, 6, 1) BETWEEN '0' AND '9' \
+             OR (substr(n.lname, 6, 1) IN ('-', '_', ' ') AND substr(n.lname, 7, 1) BETWEEN '0' AND '9')))) AS low, \
+           CASE WHEN n.lname = "
     ));
-    b.push_bind(owner);
-    // `'quewd'` is written out, not bound, so the planner can always use the
-    // partial search index (a bound value hides it from a generic plan).
-    b.push(" AND f.stored_for_auth_entity = 'user' AND (f.foreign_entity_id LIKE 'file:%' OR f.foreign_entity_id LIKE 'folder:%')");
-    for word in words {
-        b.push(format!(" AND {HAYSTACK} LIKE "));
-        b.push_bind(contains(word));
-    }
-    b.push(format!(
-        "), typed AS (SELECT *, CASE WHEN fid LIKE 'folder:%' THEN 'folder' \
-         WHEN ext IN ({VIDEO}) THEN 'video' WHEN ext IN ({IMAGE}) THEN 'image' WHEN ext IN ({AUDIO}) THEN 'audio' \
-         WHEN ext IS NULL AND (mime LIKE 'video/%' OR ftype = 'video') THEN 'video' \
-         WHEN ext IS NULL AND (mime LIKE 'image/%' OR ftype = 'image') THEN 'image' \
-         WHEN ext IS NULL AND (mime LIKE 'audio/%' OR ftype = 'audio') THEN 'audio' \
-         ELSE 'document' END AS cat FROM hit) \
-         SELECT fid, metadata, cat FROM typed WHERE ("
-    ));
-    b.push_bind(kind);
-    b.push("::text IS NULL OR cat = ");
-    b.push_bind(kind);
-    b.push(")");
     // Frames and json sink below everything; then a name that is the query,
     // starts with it, holds every word, or only its folder path does; then
     // folders, videos, pictures and sound, documents; then shorter names.
     let whole = words.join(" ");
-    b.push(" ORDER BY (COALESCE(ext = 'json', false) OR lname ~ '^frame[-_ ]?[0-9]')::int, CASE WHEN lname = ");
     b.push_bind(whole.clone());
-    b.push(" THEN 0 WHEN lname LIKE ");
+    b.push(" THEN 0 WHEN n.lname LIKE ");
     b.push_bind(format!("{}%", literal(&whole)));
-    b.push(" THEN 1 WHEN lname LIKE ALL(");
+    b.push(" THEN 1 WHEN n.lname LIKE ALL(");
     b.push_bind(words.iter().map(|w| contains(w)).collect::<Vec<_>>());
+    // `'quewd'` is written out, not bound, so the planner can always use the
+    // partial search indexes.
     b.push(
-        ") THEN 2 ELSE 3 END, CASE cat WHEN 'folder' THEN 0 WHEN 'video' THEN 1 WHEN 'image' THEN 2 WHEN 'audio' THEN 2 ELSE 3 END, \
-         length(lname), lname, fid LIMIT ",
+        ") THEN 2 ELSE 3 END AS tier OFFSET 0) c \
+         WHERE f.foreign_entity_source = 'quewd' AND f.stored_for_id = ",
     );
+    b.push_bind(owner);
+    b.push(" AND f.stored_for_auth_entity = 'user' AND (f.foreign_entity_id LIKE 'file:%' OR f.foreign_entity_id LIKE 'folder:%')");
+    for word in words {
+        let spaced: String = word
+            .chars()
+            .map(|c| if SEPARATORS.contains(&c) { ' ' } else { c })
+            .collect();
+        if spaced.trim().chars().count() < 3 {
+            b.push(format!(" AND {NAME_WORDS} LIKE "));
+            b.push_bind(format!("% {}%", literal(spaced.trim())));
+        } else {
+            b.push(format!(" AND {HAYSTACK} LIKE "));
+            b.push_bind(contains(&spaced));
+        }
+    }
+    b.push(" AND (");
+    b.push_bind(kind);
+    b.push("::text IS NULL OR c.cat = ");
+    b.push_bind(kind);
+    b.push(") ORDER BY low, tier, rank, len, lname, fid LIMIT ");
     b.push_bind(limit + 1);
     b.push(" OFFSET ");
     b.push_bind(offset);
+    b.push(
+        ") SELECT p.fid, f.metadata, p.cat FROM page p JOIN foreign_entity f ON f.id = p.id \
+         ORDER BY p.low, p.tier, p.rank, p.len, p.lname, p.fid",
+    );
     b
 }
 
@@ -209,6 +234,8 @@ pub(crate) async fn search_handler<S: McpConnectionsService, Auth: MacroAuthoriz
     let rows: Vec<(String, Value, String)> =
         search_sql(&owner, &words, kind.as_deref(), limit, offset)
             .build_query_as()
+            // A fresh plan every time: a generic plan could skip the index.
+            .persistent(false)
             .fetch_all(&state.db)
             .await
             .map_err(|error| {
