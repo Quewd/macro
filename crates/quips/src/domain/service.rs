@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use super::{
     models::{FeedTab, Profile, ProfileUpdate, Quip, QuipFilter, QuipPage, QuipThread, QuipsError},
-    ports::QuipsRepo,
+    ports::{DirectMessages, QuipsRepo},
 };
 
 /// Characters in one quip.
@@ -207,6 +207,22 @@ impl<R: QuipsRepo> QuipsService<R> {
         let viewer = self.repo.ensure_profile(user_id).await?;
         let id = self.resolve(viewer, who).await?;
         self.read_profile(viewer, id).await
+    }
+
+    /// The direct message with the person `who` names; its channel id.
+    pub async fn message(
+        &self,
+        user_id: &str,
+        who: &str,
+        messages: &impl DirectMessages,
+    ) -> Result<String, QuipsError> {
+        let profile = self.profile(user_id, who).await?;
+        if profile.is_me {
+            return Err(QuipsError::Invalid(
+                "there is no conversation with yourself",
+            ));
+        }
+        messages.open(user_id, &profile.user_id).await
     }
 
     /// What a person wrote.

@@ -233,13 +233,10 @@ async fn message<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessage
     user: User<Auth>,
     Path(who): Path<String>,
 ) -> Result<Json<Conversation>, QuipsError> {
-    let profile = state.service.profile(me!(user), &who).await?;
-    if profile.is_me {
-        return Err(QuipsError::Invalid(
-            "there is no conversation with yourself",
-        ));
-    }
-    let channel_id = state.messages.open(me!(user), &profile.user_id).await?;
+    let channel_id = state
+        .service
+        .message(me!(user), &who, state.messages.as_ref())
+        .await?;
     Ok(Json(Conversation { channel_id }))
 }
 

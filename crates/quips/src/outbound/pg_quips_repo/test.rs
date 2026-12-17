@@ -5,6 +5,7 @@ use uuid::Uuid;
 use super::PgQuipsRepo;
 use crate::domain::{
     models::{FeedTab, ProfileUpdate, QuipsError},
+    ports::DirectMessages,
     service::QuipsService,
 };
 
@@ -314,4 +315,27 @@ async fn replies_page_and_blank_quips_are_refused(pool: PgPool) {
     assert_eq!(rest.replies.len(), 1);
     assert_eq!(rest.replies[0].body, "reply 30");
     assert!(rest.next_cursor.is_none());
+}
+
+/// Records who was to be connected.
+#[derive(Default)]
+struct Opened(std::sync::Mutex<Vec<(String, String)>>);
+
+impl DirectMessages for Opened {
+    async fn open(&self, from: &str, to: &str) -> Result<String, QuipsError> {
+        self.0.lock().unwrap().push((from.into(), to.into()));
+        Ok("channel".into())
+    }
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_message_goes_to_the_account_behind_the_handle(pool: PgPool) {
+    let quips = setup(&pool).await;
+    let ben = quips.profile(BEN, "me").await.unwrap().handle;
+    let opened = Opened::default();
+    assert_eq!(quips.message(ANA, &ben, &opened).await.unwrap(), "channel");
+    for who in ["me", "nobody_here", BEN] {
+        assert!(quips.message(ANA, who, &opened).await.is_err());
+    }
+    assert_eq!(*opened.0.lock().unwrap(), [(ANA.into(), BEN.into())]);
 }
