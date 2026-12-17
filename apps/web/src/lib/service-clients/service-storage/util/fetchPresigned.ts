@@ -47,13 +47,22 @@ function fetchExceptionToError(
   ]);
 }
 
+/**
+ * A player or an image reads the same link without CORS, and the browser would
+ * hand that cached answer, which names no allowed origin, to this request.
+ */
+const pastCache = (init?: RequestInit): RequestInit => ({
+  cache: 'no-store',
+  ...init,
+});
+
 export async function fetchPresigned<K extends keyof ResultMap>(
   url: string,
   responseType: K,
   init?: RequestInit
 ): Promise<Result<ResultMap[K], ResultError<FetchError>[]>> {
   try {
-    const response = await platformFetch(url, init);
+    const response = await platformFetch(url, pastCache(init));
 
     if (!response.ok) {
       return httpStatusToError(response.status);
@@ -79,7 +88,7 @@ export async function fetchPresignedBlobWithProgress(
   maxBytes = Infinity
 ): Promise<Result<Blob, ResultError<FetchError>[]>> {
   try {
-    const response = await platformFetch(url, init);
+    const response = await platformFetch(url, pastCache(init));
 
     if (!response.ok) {
       return httpStatusToError(response.status);
