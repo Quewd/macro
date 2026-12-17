@@ -21,8 +21,8 @@ use uuid::Uuid;
 /// What a search matches, as the person sees it (their own edits first), in
 /// lower case, with `- _ . / ( ) [ ] , +` read as spaces and a space in front,
 /// so ` cl` is "a word starting with cl". The two search indexes are built on
-/// exactly these expressions (migrations `quewd_search_trgm` and
-/// `quewd_search_name_trgm`): change them together.
+/// exactly these expressions (migration `quewd_search_trgm`, one index
+/// with both): change them together.
 /// Name and folder path: words of three letters or more match anywhere.
 const HAYSTACK: &str = "(' ' || translate(lower(COALESCE(f.metadata->'local'->>'name', f.metadata->>'name', '') || ' ' || COALESCE(f.metadata->'local'->>'path', f.metadata->>'path', '')), '-_./()[],+', '          '))";
 /// Name only: one- and two-letter words match the start of a word in the
@@ -33,10 +33,10 @@ const PATH: &str = "COALESCE(f.metadata->'local'->>'path', f.metadata->>'path', 
 
 // The kinds the web shows, by extension (apps/web drive-items.ts and
 // drive-facets.ts): `.ts` and other code are documents, never video. Suffix
-// checks, not a regex per row: a word can match 50,000 rows.
-const VIDEO: &str = "'{%.mp4,%.mkv,%.webm,%.avi,%.mov,%.wmv,%.mpg,%.mpeg,%.m4v,%.flv,%.f4v}'";
-const IMAGE: &str = "'{%.png,%.jpg,%.jpeg,%.gif,%.svg,%.webp,%.avif,%.bmp,%.ico}'";
-const AUDIO: &str = "'{%.mp3,%.wav,%.ogg,%.flac,%.aac,%.m4a,%.wma,%.mid,%.midi}'";
+// from plain string cuts, not a regex per row: a word can match 50,000 rows.
+const VIDEO: &str = "'mp4','mkv','webm','avi','mov','wmv','mpg','mpeg','m4v','flv','f4v'";
+const IMAGE: &str = "'png','jpg','jpeg','gif','svg','webp','avif','bmp','ico'";
+const AUDIO: &str = "'mp3','wav','ogg','flac','aac','m4a','wma','mid','midi'";
 /// Read as spaces in the search text, the same as in [`HAYSTACK`].
 const SEPARATORS: &[char] = &['-', '_', '.', '/', '(', ')', '[', ']', ',', '+'];
 
@@ -122,14 +122,16 @@ pub fn search_sql_with<'a>(
          CASE c.cat WHEN 'folder' THEN 0 WHEN 'video' THEN 1 WHEN 'image' THEN 2 WHEN 'audio' THEN 2 ELSE 3 END AS rank, \
          length(n.lname) AS len, n.lname FROM foreign_entity f \
          CROSS JOIN LATERAL (SELECT lower({NAME}) AS lname OFFSET 0) n \
+         CROSS JOIN LATERAL (SELECT CASE WHEN strpos(n.lname, '.') > 0 THEN reverse(split_part(reverse(n.lname), '.', 1)) END AS ext OFFSET 0) e \
          CROSS JOIN LATERAL (SELECT CASE WHEN f.foreign_entity_id LIKE 'folder:%' THEN 'folder' \
-           WHEN n.lname LIKE ANY({VIDEO}) THEN 'video' WHEN n.lname LIKE ANY({IMAGE}) THEN 'image' \
-           WHEN n.lname LIKE ANY({AUDIO}) THEN 'audio' WHEN n.lname ~ '\\.[a-z0-9]{{1,6}}$' THEN 'document' \
+           WHEN e.ext IN ({VIDEO}) THEN 'video' WHEN e.ext IN ({IMAGE}) THEN 'image' \
+           WHEN e.ext IN ({AUDIO}) THEN 'audio' \
+           WHEN length(e.ext) BETWEEN 1 AND 6 AND e.ext !~ '[^a-z0-9]' THEN 'document' \
            WHEN lower(COALESCE(f.metadata->>'mime', '')) LIKE 'video/%' OR f.metadata->>'type' = 'video' THEN 'video' \
            WHEN lower(COALESCE(f.metadata->>'mime', '')) LIKE 'image/%' OR f.metadata->>'type' = 'image' THEN 'image' \
            WHEN lower(COALESCE(f.metadata->>'mime', '')) LIKE 'audio/%' OR f.metadata->>'type' = 'audio' THEN 'audio' \
            ELSE 'document' END AS cat, \
-           (n.lname LIKE '%.json' OR (n.lname LIKE 'frame%' AND (substr(n.lname, 6, 1) BETWEEN '0' AND '9' \
+           (e.ext = 'json' OR (n.lname LIKE 'frame%' AND (substr(n.lname, 6, 1) BETWEEN '0' AND '9' \
              OR (substr(n.lname, 6, 1) IN ('-', '_', ' ') AND substr(n.lname, 7, 1) BETWEEN '0' AND '9')))) AS low, \
            CASE WHEN n.lname = "
     ));

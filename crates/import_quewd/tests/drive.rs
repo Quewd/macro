@@ -632,6 +632,7 @@ async fn explain_search_at_library_size() {
         ("da", None),
         ("clip 123", None),
         ("folder 12", None),
+        ("folder", None),
         ("clip", Some("video")),
         ("zzzz", None),
     ] {
