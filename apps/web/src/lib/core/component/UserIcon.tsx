@@ -1,3 +1,5 @@
+import { profileContent } from '@app/features/quips/navigation';
+import { useSplitLayout } from '@components/app/split-layout/layout';
 import { ENABLE_PROFILE_PICTURES } from '@core/constant/featureFlags';
 import { isBotPrincipalId } from '@core/constant/quewdAgent';
 import { staticFileSizedUrl } from '@core/constant/servers';
@@ -151,7 +153,7 @@ function UserIconContent(props: {
 }
 
 /**
- * User avatar with profile picture, tooltip, and DM click behavior.
+ * User avatar with profile picture, tooltip, and a click that opens the person.
  * For pure styling without user-specific behavior, use `<Avatar>` from @ui.
  */
 export function UserIcon(props: UserIconProps) {
@@ -166,10 +168,20 @@ export function UserIcon(props: UserIconProps) {
   const email = createMemo(() => getShownEmailFor(props.id, props.email));
 
   const openDirectMessage = useOpenDirectMessage();
+  const { openWithSplit } = useSplitLayout();
   const isConnectedSecondaryInbox = useIsConnectedSecondaryInbox();
 
-  const openDm = (event: MouseEvent) => {
+  const openPerson = (event: MouseEvent) => {
     if (!props.id || isConnectedSecondaryInbox(props.id)) return;
+    // A person opens their profile, which has the Message button; an agent
+    // has no profile, so it still opens the conversation.
+    if (tryMacroId(props.id)) {
+      openWithSplit(profileContent(props.id), {
+        activate: true,
+        preferNewSplit: event.shiftKey,
+      });
+      return;
+    }
     fireAndForget(
       openDirectMessage(props.id, {
         activate: true,
@@ -185,7 +197,7 @@ export function UserIcon(props: UserIconProps) {
   // On touch the tap belongs to the user card, which offers the DM as one of
   // its actions rather than jumping straight into a conversation.
   const avatarMouseDown = () =>
-    props.suppressClick || isTouchDevice() ? undefined : openDm;
+    props.suppressClick || isTouchDevice() ? undefined : openPerson;
 
   const triggerClass = () =>
     size() === 'fill' ? 'size-full' : 'inline-flex shrink-0';
@@ -220,7 +232,7 @@ export function UserIcon(props: UserIconProps) {
         <Avatar
           size={size()}
           class={props.class}
-          onMouseDown={props.suppressClick ? undefined : openDm}
+          onMouseDown={props.suppressClick ? undefined : openPerson}
         >
           <UserIconContent
             name={props.name}
