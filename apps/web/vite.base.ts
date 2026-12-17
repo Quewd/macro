@@ -291,33 +291,6 @@ export function startupChunkCycle(
   return undefined;
 }
 
-/** A chunk the shared leaf chunk imports that no entry loads at startup. */
-export function sharedLeafStray(
-  chunks: readonly Pick<
-    Rolldown.OutputChunk,
-    'fileName' | 'name' | 'isEntry' | 'imports'
-  >[]
-): string | null {
-  const byName = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
-  const startup = new Set<string>();
-  const pending = chunks.filter((c) => c.isEntry).map((c) => c.fileName);
-  for (let name = pending.pop(); name !== undefined; name = pending.pop()) {
-    if (startup.has(name)) continue;
-    startup.add(name);
-    pending.push(...(byName.get(name)?.imports ?? []));
-  }
-  const leaves = chunks.filter((c) => c.name.startsWith(SHARED_LEAF_CHUNK));
-  for (const leaf of leaves) {
-    const stray = leaf.imports.find(
-      (name) =>
-        !startup.has(name) &&
-        !byName.get(name)?.name.startsWith(SHARED_LEAF_CHUNK)
-    );
-    if (stray !== undefined) return stray;
-  }
-  return null;
-}
-
 /** Fails the build if startup chunks import each other in a cycle. */
 function acyclicStartupChunks(): Plugin {
   return {
@@ -327,12 +300,6 @@ function acyclicStartupChunks(): Plugin {
       const chunks = Object.values(bundle).filter(
         (file): file is Rolldown.OutputChunk => file.type === 'chunk'
       );
-      const stray = sharedLeafStray(chunks);
-      if (stray) {
-        this.error(
-          `The ${SHARED_LEAF_CHUNK} chunk imports ${stray}, which is not loaded at startup, so it could close an import cycle. Check sharedLeafFilter().`
-        );
-      }
       const cycle = startupChunkCycle(chunks);
       if (!cycle) return;
       this.error(
@@ -348,11 +315,6 @@ const isGeneratedSource = (id: string) =>
 
 /** The startup chunk a module moves to, and the group that captures it. */
 type StartupPart = { name: string; rank: number };
-/** The planned moves, and every module an entry loads at startup. */
-type StartupPlan = {
-  parts: Map<string, StartupPart>;
-  startup: Set<string>;
-};
 
 /**
  * Module code per startup chunk, before minification. Smaller chunks start the
@@ -366,58 +328,6 @@ type StartupPlan = {
 export const STARTUP_PART_CODE_BYTES = 800_000;
 /** Groups available to startup chunks; the plan fails the build if it needs more. */
 const STARTUP_PART_GROUPS = 48;
-
-/** The chunk small shared modules of lazy code move to. */
-export const SHARED_LEAF_CHUNK = 'shared-leaf';
-/** Longest module (characters after transform) that counts as small. */
-export const SHARED_LEAF_MODULE_BYTES = 4_000;
-
-/** What the bundler knows about a module when it plans chunks. */
-type LeafModuleInfo = {
-  importedIds: readonly string[];
-  importers: readonly string[];
-  dynamicImporters: readonly string[];
-  dynamicallyImportedIds: readonly string[];
-  code: string | null;
-};
-
-/**
- * Lazy code shares hundreds of icons and tiny helpers, and Rolldown gives each
- * set of users its own chunk: a view then asks for dozens of files under 1 KB.
- * These are the modules that can safely move into one shared chunk: small,
- * used by two or more modules, never the target of `import()`, no styles, and
- * everything they import is either loaded at startup or moving with them. So
- * the chunk imports only startup chunks and cannot close an import cycle.
- */
-export function sharedLeafFilter(
-  infoOf: (id: string) => LeafModuleInfo | null | undefined,
-  isStartup: (id: string) => boolean
-): (id: string) => boolean {
-  const known = new Map<string, boolean>();
-  // An SVG imported as a component or a plain script; never styles or assets.
-  const isScript = (id: string) =>
-    /\.([cm]?[jt]sx?|svg)$/.test(id.split('?')[0]) &&
-    !/[?&](url|raw)\b/.test(id);
-  const fits = (id: string): boolean => {
-    const done = known.get(id);
-    if (done !== undefined) return done;
-    // A module met again while it is being judged is in a cycle: it stays.
-    known.set(id, false);
-    const info = infoOf(id);
-    const result =
-      !!info &&
-      !isStartup(id) &&
-      isScript(id) &&
-      info.code !== null &&
-      info.code.length <= SHARED_LEAF_MODULE_BYTES &&
-      info.dynamicImporters.length === 0 &&
-      info.dynamicallyImportedIds.length === 0 &&
-      info.importedIds.every((dep) => isStartup(dep) || fits(dep));
-    known.set(id, result);
-    return result;
-  };
-  return (id) => (infoOf(id)?.importers.length ?? 0) >= 2 && fits(id);
-}
 
 /** A module being visited and the next of its imports to visit. */
 type ImportFrame = { id: string; imports: readonly string[]; next: number };
@@ -544,7 +454,9 @@ function startupChunks(
 ): Rolldown.CodeSplittingOptions {
   const entryIds = new Set(Object.values(entries));
   const entryCount = entryIds.size;
-  const planChunks = (context: Rolldown.ChunkingContext): StartupPlan => {
+  const planChunks = (
+    context: Rolldown.ChunkingContext
+  ): Map<string, StartupPart> => {
     const imports = (id: string) =>
       context.getModuleInfo(id)?.importedIds ?? [];
     const loadedBy = new Map<string, string[]>();
@@ -621,10 +533,13 @@ function startupChunks(
         `startupChunks() planned ${rank} startup chunks but has ${STARTUP_PART_GROUPS} groups; raise STARTUP_PART_GROUPS or STARTUP_PART_CODE_BYTES.`
       );
     }
-    return { parts: plan, startup: new Set(loadedBy.keys()) };
+    return plan;
   };
   // Rolldown reuses one context for every call of a chunking pass.
-  const plans = new WeakMap<Rolldown.ChunkingContext, StartupPlan>();
+  const plans = new WeakMap<
+    Rolldown.ChunkingContext,
+    Map<string, StartupPart>
+  >();
   const planFor = (context: Rolldown.ChunkingContext) => {
     let plan = plans.get(context);
     if (!plan) {
@@ -633,47 +548,25 @@ function startupChunks(
     }
     return plan;
   };
-  const leafFilters = new WeakMap<
-    Rolldown.ChunkingContext,
-    (id: string) => boolean
-  >();
-  const sharedLeaf: Rolldown.CodeSplittingGroup = {
-    debugName: 'shared leaf modules',
-    name: (id, context) => {
-      let fits = leafFilters.get(context);
-      if (!fits) {
-        const { startup } = planFor(context);
-        fits = sharedLeafFilter(
-          (module) => context.getModuleInfo(module),
-          (module) => startup.has(module)
-        );
-        leafFilters.set(context, fits);
-      }
-      return fits(id) ? SHARED_LEAF_CHUNK : null;
-    },
-    // Below every startup group.
-    priority: 0,
-    entriesAware: true,
-    entriesAwareMergeThreshold: 100000,
+  return {
+    groups: Array.from(
+      { length: STARTUP_PART_GROUPS },
+      (_, rank): Rolldown.CodeSplittingGroup => ({
+        debugName: `startup chunk ${rank + 1}`,
+        name: (id, context) => {
+          const part = planFor(context).get(id);
+          return part?.rank === rank ? part.name : null;
+        },
+        tags: ['$initial'],
+        priority: STARTUP_PART_GROUPS - rank,
+        // Rolldown's default, spelled out: the group also takes the modules its
+        // modules import that no group claimed, such as Vite's preload helper.
+        // acyclicStartupChunks() checks on every build that startup chunks
+        // still import each other in one direction.
+        includeDependenciesRecursively: true,
+      })
+    ),
   };
-  const startupGroups = Array.from(
-    { length: STARTUP_PART_GROUPS },
-    (_, rank): Rolldown.CodeSplittingGroup => ({
-      debugName: `startup chunk ${rank + 1}`,
-      name: (id, context) => {
-        const part = planFor(context).parts.get(id);
-        return part?.rank === rank ? part.name : null;
-      },
-      tags: ['$initial'],
-      priority: STARTUP_PART_GROUPS - rank,
-      // Rolldown's default, spelled out: the group also takes the modules its
-      // modules import that no group claimed, such as Vite's preload helper.
-      // acyclicStartupChunks() checks on every build that startup chunks
-      // still import each other in one direction.
-      includeDependenciesRecursively: true,
-    })
-  );
-  return { groups: [...startupGroups, sharedLeaf] };
 }
 
 /**
