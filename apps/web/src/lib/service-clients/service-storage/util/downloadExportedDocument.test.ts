@@ -33,7 +33,7 @@ describe('downloadExportedDocument', () => {
     expect(mocks.exportDocument).toHaveBeenCalledWith({ documentId: 'doc' });
     expect(mocks.platformFetch).toHaveBeenCalledWith(
       'https://bucket/export.docx',
-      undefined
+      { cache: 'no-store' }
     );
   });
 
