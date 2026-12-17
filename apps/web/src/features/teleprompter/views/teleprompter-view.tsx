@@ -2,7 +2,6 @@ import { t } from '@app/lib/i18n';
 import { COMPOSER_STORAGE_CLEARED } from '@core/auth/clear-composer-storage';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
-import PanelIcon from '@icon/system/regular/sidebar-simple.svg';
 import { makeEventListener } from '@solid-primitives/event-listener';
 import { confirmDialog } from '@ui';
 import { cn } from '@ui/utils/classname';
@@ -10,15 +9,18 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  For,
   on,
   onCleanup,
   onMount,
   Show,
 } from 'solid-js';
-import { CameraTab } from '../components/camera-tab';
+import {
+  CameraSections,
+  CameraViewer,
+  NEUTRAL_PICTURE,
+} from '../components/camera';
 import { ChapterEditor } from '../components/chapter-editor';
-import { PALETTE, Section, ToolButton } from '../components/controls';
+import { PALETTE, Section } from '../components/controls';
 import {
   AppearanceSection,
   DisplaySection,
@@ -27,15 +29,11 @@ import {
   ScrollingSection,
 } from '../components/prompter-panel';
 import { PrompterStage } from '../components/prompter-stage';
-import {
-  orderDay,
-  ScriptPicker,
-  scriptName,
-} from '../components/script-picker';
+import { ScriptPicker } from '../components/script-picker';
 import { Transport } from '../components/transport';
 import { type Action, pedalAction } from '../core/controls';
 import { pickDisplay } from '../core/displays';
-import { countWords, hasScript } from '../core/script';
+import { hasScript } from '../core/script';
 import {
   listScripts,
   type OrderScript,
@@ -46,6 +44,7 @@ import {
 import { Look, type TeleprompterSettings } from '../core/settings';
 import { rowHeight } from '../core/stage';
 import { positionOfWord, scriptWords, wordAt } from '../core/voice';
+import { createCamera } from '../primitives/create-camera';
 import { createDesktopEvents } from '../primitives/create-desktop-events';
 import { createPrompter } from '../primitives/create-prompter';
 import { createPrompterKeys } from '../primitives/create-prompter-keys';
@@ -70,9 +69,9 @@ export function TeleprompterView(props: {
     toast.failure(t('teleprompter.notSaved'))
   );
   const [selectedId, setSelectedId] = createSignal<string>();
-  const [tab, setTab] = createSignal<'camera' | 'prompter'>('prompter');
-  // Unset follows the width: shown beside the script, tucked away on a phone.
-  const [panel, setPanel] = createSignal<boolean>();
+  const [panel, setPanel] = createSignal(true);
+  const camera = createCamera();
+  const [picture, setPicture] = createSignal(NEUTRAL_PICTURE);
   const [preview, setPreview] = createSignal(false);
   const [pickedDisplay, setPickedDisplay] = createSignal<string>();
 
@@ -204,7 +203,10 @@ export function TeleprompterView(props: {
   );
   // Takes the keyboard from the button that opened this page, for pedals that
   // type keys.
-  onMount(() => page?.focus({ preventScroll: true }));
+  onMount(() => {
+    page?.focus({ preventScroll: true });
+    fireAndForget(camera.start(), 'teleprompter-camera');
+  });
   onCleanup(() => {
     if (link.open() && props.desktop)
       fireAndForget(props.desktop.close(), 'teleprompter-screen');
@@ -265,12 +267,6 @@ export function TeleprompterView(props: {
     if (closed.isErr()) toast.failure(t('teleprompter.screenFailed'));
   };
 
-  const detail = (item: ScriptItem) => {
-    const count = t('teleprompter.words', { count: countWords(item.text) });
-    return item.kind === 'order'
-      ? `${item.order.title} · ${orderDay(item.order)} · ${count}`
-      : count;
-  };
   /** The selected order, when its script was changed here. */
   const original = () => {
     const item = selected();
@@ -280,14 +276,12 @@ export function TeleprompterView(props: {
   const select = (item: ScriptItem) => {
     stop();
     setSelectedId(item.id);
-    setPanel(undefined);
   };
   const create = () => {
     const script = { id: crypto.randomUUID(), text: '' };
     stop();
     saved.setDrafts((drafts) => ({ ...drafts, own: [script, ...drafts.own] }));
     setSelectedId(script.id);
-    setPanel(undefined);
   };
   const edit = (item: ScriptItem, text: string) =>
     saved.setDrafts((drafts) => withText(drafts, item, text));
@@ -307,27 +301,6 @@ export function TeleprompterView(props: {
     }));
   };
 
-  const panelClass = () =>
-    cn(
-      'w-full shrink-0 flex-col gap-2 overflow-y-auto p-2 @3xl:w-[20rem]',
-      panel() === undefined && 'hidden @3xl:flex',
-      panel() === true && 'flex',
-      panel() === false && 'hidden'
-    );
-  const mainClass = () =>
-    cn(
-      'min-h-0 min-w-0 flex-1 flex-col',
-      panel() === true ? 'hidden @3xl:flex' : 'flex'
-    );
-  const togglePanel = () => {
-    const wide = (page?.clientWidth ?? 0) >= 768;
-    setPanel((shown) => !(shown ?? wide));
-  };
-  const tabs = [
-    { id: 'camera', name: () => t('teleprompter.camera') },
-    { id: 'prompter', name: () => t('teleprompter.prompter') },
-  ] as const;
-
   return (
     <div
       ref={page}
@@ -336,109 +309,98 @@ export function TeleprompterView(props: {
       style={PALETTE}
       data-testid="teleprompter"
     >
-      <div class="flex shrink-0 items-center gap-2 border-(--tp-line) border-b px-2 py-2">
-        <div role="tablist" class="flex gap-1">
-          <For each={tabs}>
-            {(entry) => (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab() === entry.id}
-                onClick={() => {
-                  if (entry.id === 'camera') stop();
-                  setTab(entry.id);
-                }}
-                class={cn(
-                  'h-8 rounded-md border border-(--tp-line) px-4 font-semibold text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-(--tp-blue)',
-                  tab() === entry.id
-                    ? 'bg-(--tp-blue) text-[white]'
-                    : 'text-(--tp-muted)'
-                )}
-              >
-                {entry.name()}
-              </button>
-            )}
-          </For>
-        </div>
-        <ToolButton label={t('teleprompter.panel')} onClick={togglePanel}>
-          <PanelIcon class="size-4" />
-        </ToolButton>
-      </div>
-      <div class="flex min-h-0 flex-1">
-        <Show
-          when={tab() === 'prompter'}
-          fallback={
-            <CameraTab panelClass={panelClass()} mainClass={mainClass()} />
-          }
+      {/* One screen: camera, script and controls, never one at a time. */}
+      <div class="flex min-h-0 flex-1 flex-col @3xl:flex-row">
+        <aside
+          class={cn(
+            'order-last h-[34%] w-full shrink-0 flex-col gap-2 overflow-y-auto p-2 @3xl:order-first @3xl:h-auto @3xl:w-[20rem]',
+            panel() ? 'flex' : 'hidden'
+          )}
+          data-testid="controls"
         >
-          <aside class={panelClass()}>
-            <DisplaySection
-              settings={settings()}
-              onChange={prompter.change}
-              displays={props.desktop?.displays()}
-              displayId={display()?.id}
-              onDisplay={chooseDisplay}
-              open={link.open()}
-              onPower={(on) =>
-                fireAndForget(
-                  on ? openScreen() : closeScreen(),
-                  'teleprompter-screen'
-                )
+          <DisplaySection
+            settings={settings()}
+            onChange={prompter.change}
+            displays={props.desktop?.displays()}
+            displayId={display()?.id}
+            onDisplay={chooseDisplay}
+            open={link.open()}
+            onPower={(on) =>
+              fireAndForget(
+                on ? openScreen() : closeScreen(),
+                'teleprompter-screen'
+              )
+            }
+          />
+          <Section title={t('teleprompter.content')}>
+            <ScriptPicker
+              orders={lists().orders}
+              own={lists().own}
+              selected={selected()}
+              onSelect={select}
+              onCreate={create}
+              onRemove={(item) =>
+                fireAndForget(remove(item), 'teleprompter-delete')
               }
             />
-            <Section title={t('teleprompter.content')}>
-              <ScriptPicker
-                orders={lists().orders}
-                own={lists().own}
-                selected={selected()}
-                onSelect={select}
-                onCreate={create}
-                onRemove={(item) =>
-                  fireAndForget(remove(item), 'teleprompter-delete')
-                }
+          </Section>
+          <AppearanceSection settings={settings()} onChange={prompter.change} />
+          <ScrollingSection
+            settings={settings()}
+            onChange={prompter.change}
+            voice={voice.status()}
+            onMode={setMode}
+          />
+          <OverlaySection settings={settings()} onChange={prompter.change} />
+          <PedalSection
+            pedal={settings().pedal}
+            onChange={(pedal) => prompter.change({ pedal })}
+            status={pedalStatus?.()}
+          />
+          <CameraSections
+            camera={camera}
+            picture={picture()}
+            onPicture={setPicture}
+          />
+        </aside>
+        <main class="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div class="flex h-[26%] shrink-0 gap-px @3xl:h-[40%]">
+            <CameraViewer camera={camera} picture={picture()} class="flex-1" />
+            <div
+              class={cn(
+                'relative min-w-0 overflow-hidden bg-[black]',
+                preview() ? 'flex-1' : 'w-0'
+              )}
+              data-testid="preview"
+            >
+              <PrompterStage
+                lines={prompter.script().lines}
+                look={look()}
+                velocity={prompter.velocity()}
+                playback={prompter.playback()}
+                onMeasure={prompter.measured}
               />
-            </Section>
-            <AppearanceSection
-              settings={settings()}
-              onChange={prompter.change}
-            />
-            <ScrollingSection
-              settings={settings()}
-              onChange={prompter.change}
-              voice={voice.status()}
-              onMode={setMode}
-            />
-            <OverlaySection settings={settings()} onChange={prompter.change} />
-            <PedalSection
-              pedal={settings().pedal}
-              onChange={(pedal) => prompter.change({ pedal })}
-              status={pedalStatus?.()}
-            />
-          </aside>
-        </Show>
-        {/* Stays in the page on the Camera tab: the script keeps its place. */}
-        <main class={cn(mainClass(), tab() !== 'prompter' && 'hidden')}>
-          <Show when={selected()}>
-            {(item) => (
-              <header class="flex shrink-0 items-baseline gap-2 px-3 py-2">
-                <h1 class="truncate font-semibold text-sm">
-                  {scriptName(item())}
-                </h1>
-                <p class="min-w-0 flex-1 truncate text-(--tp-muted) text-xs">
-                  {detail(item())}
-                </p>
-                <Show when={original()}>
-                  {(order) => (
-                    <button
-                      type="button"
-                      class="shrink-0 text-(--tp-blue) text-xs underline"
-                      onClick={() => edit(order(), order().order.brief)}
-                    >
-                      {t('teleprompter.useOriginal')}
-                    </button>
-                  )}
-                </Show>
-              </header>
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label={t('teleprompter.preview')}
+            aria-expanded={preview()}
+            title={t('teleprompter.preview')}
+            onClick={() => setPreview((open) => !open)}
+            class="flex h-4 shrink-0 items-center justify-center bg-(--tp-panel) outline-none focus-visible:ring-2 focus-visible:ring-(--tp-blue)"
+          >
+            <span class="h-1.5 w-12 rounded-full border border-(--tp-muted)" />
+          </button>
+          <Show when={original()}>
+            {(order) => (
+              <button
+                type="button"
+                class="shrink-0 self-end px-3 py-1 text-(--tp-blue) text-xs underline"
+                onClick={() => edit(order(), order().order.brief)}
+              >
+                {t('teleprompter.useOriginal')}
+              </button>
             )}
           </Show>
           <div class="min-h-0 flex-1 overflow-y-auto bg-(--tp-panel) px-3 py-2">
@@ -471,31 +433,6 @@ export function TeleprompterView(props: {
               )}
             </Show>
           </div>
-          <div
-            class={cn(
-              'relative w-full shrink-0 overflow-hidden bg-[black]',
-              preview() ? 'h-[45%]' : 'h-0'
-            )}
-            data-testid="preview"
-          >
-            <PrompterStage
-              lines={prompter.script().lines}
-              look={look()}
-              velocity={prompter.velocity()}
-              playback={prompter.playback()}
-              onMeasure={prompter.measured}
-            />
-          </div>
-          <button
-            type="button"
-            aria-label={t('teleprompter.preview')}
-            aria-expanded={preview()}
-            title={t('teleprompter.preview')}
-            onClick={() => setPreview((open) => !open)}
-            class="flex h-4 shrink-0 items-center justify-center bg-(--tp-panel) outline-none focus-visible:ring-2 focus-visible:ring-(--tp-blue)"
-          >
-            <span class="h-1.5 w-12 rounded-full border border-(--tp-muted)" />
-          </button>
           <Transport
             playing={running()}
             disabled={!hasScript(prompter.text())}
@@ -507,6 +444,7 @@ export function TeleprompterView(props: {
             voice={settings().mode === 'voice'}
             onVoice={(on) => setMode(on ? 'voice' : 'constant')}
             onAction={act}
+            onPanel={() => setPanel((shown) => !shown)}
           />
         </main>
       </div>

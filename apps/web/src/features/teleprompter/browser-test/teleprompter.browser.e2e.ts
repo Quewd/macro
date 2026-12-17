@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
+import { expectOneScreen } from './one-screen';
 
 /** Set to keep screenshots and the measurement as proof. */
 const PROOF = process.env.TELEPROMPTER_PROOF_DIR;
@@ -304,15 +305,15 @@ test('closes the prompter window when the page goes away', async ({ page }) => {
 
 test('keeps the script being read when the orders change', async ({ page }) => {
   await page.goto('/?later');
-  const title = page.getByRole('heading', { level: 1 });
-  await expect(title).toHaveText('Sample Client B');
+  const title = page.locator('[data-testid="script-row"][aria-current]');
+  await expect(title).toContainText('Sample Client B');
   // A sooner order arrives, then the one being read leaves the list.
   await page.evaluate(() => window.setOrders(['order-1', 'order-2']));
   await expect(page.getByTestId('script-row')).toHaveCount(2);
-  await expect(title).toHaveText('Sample Client B');
+  await expect(title).toContainText('Sample Client B');
   await page.evaluate(() => window.setOrders(['order-1', 'order-3']));
   await expect(page.getByTestId('script-row')).toHaveCount(3);
-  await expect(title).toHaveText('Sample Client B');
+  await expect(title).toContainText('Sample Client B');
 });
 
 test('a pedal press leaves the typing and plays', async ({ page }) => {
@@ -753,25 +754,43 @@ test('Voice Sync listens for a voice where words can’t be recognised', async (
   await expect.poll(() => drawn(page), { timeout: 10_000 }).toBeGreaterThan(0);
 });
 
-test('shows the camera on its tab and keeps the script’s place', async ({
+test('one screen holds the camera, the script and the controls', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 720],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await noCountdown(page);
+    await expect(page.getByTestId('camera-preview')).toBeVisible();
+    await expectOneScreen(page);
+    if (PROOF)
+      await page.screenshot({
+        path: `${PROOF}/shots/one-screen-${width}x${height}.png`,
+      });
+    // Reading does not take any of them away.
+    await page.getByTestId('prompter-toggle').click();
+    await expect(page.getByTestId('camera-preview')).toBeVisible();
+    await expectOneScreen(page);
+    if (PROOF)
+      await page.screenshot({
+        path: `${PROOF}/shots/one-screen-${width}x${height}-reading.png`,
+      });
+  }
+});
+
+test('shows the camera’s picture with the settings given to it', async ({
   page,
 }) => {
   await page.goto('/');
-  await chapters(page).nth(1).click();
-  const at = await settled(page);
-  await page.getByRole('tab', { name: 'Camera' }).click();
   await expect(page.getByTestId('camera-preview')).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Input' })).not.toHaveValue(
-    ''
-  );
-  await slider(page, 'Brightness').fill('75');
+  await slider(page, 'Camera Brightness').fill('60');
   await expect(page.getByTestId('camera-preview')).toHaveAttribute(
     'style',
-    /brightness\(1\.5\)/
+    /brightness\(1\.2\)/
   );
-  await shoot(page, 'camera-1440');
-  await page.getByRole('tab', { name: 'Prompter' }).click();
-  expect(await settled(page)).toBeCloseTo(at, 0);
 });
 
 test('says there is no signal without a camera', async ({ page }) => {
@@ -782,7 +801,6 @@ test('says there is no signal without a camera', async ({ page }) => {
     navigator.mediaDevices.enumerateDevices = async () => [];
   });
   await page.goto('/');
-  await page.getByRole('tab', { name: 'Camera' }).click();
   await expect(page.getByText('No video signal')).toBeVisible();
   await shoot(page, 'camera-no-signal-1440');
 });

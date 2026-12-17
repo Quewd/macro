@@ -21,7 +21,14 @@ export const PALETTE = {
 const FOCUS =
   'outline-none focus-visible:ring-2 focus-visible:ring-(--tp-blue)';
 const FIELD = cn(
-  'h-8 not-touch:h-7 w-full min-w-0 rounded-md border border-(--tp-line) bg-(--tp-field) px-2 text-(--tp-ink) text-[13px]',
+  'h-8 not-touch:h-7 w-full min-w-0 appearance-none rounded-md border border-(--tp-line) bg-(--tp-field) pr-6 pl-2 text-(--tp-ink) text-[13px]',
+  FOCUS
+);
+/** A thin track with an upright handle, as studio software draws it. */
+export const SLIDER = cn(
+  'h-5 min-w-0 cursor-pointer appearance-none bg-transparent',
+  '[&::-webkit-slider-runnable-track]:h-0.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-(--tp-muted)/50',
+  '[&::-webkit-slider-thumb]:-mt-[7px] [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-1.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-sm [&::-webkit-slider-thumb]:bg-(--tp-ink)',
   FOCUS
 );
 
@@ -58,6 +65,8 @@ export function Row(props: { label: string; children: JSX.Element }) {
 
 export function SliderRow(props: {
   label: string;
+  /** What it is called where the label alone would say too little. */
+  name?: string;
   value: number;
   range: { min: number; max: number; step: number };
   unit: string;
@@ -71,18 +80,18 @@ export function SliderRow(props: {
     <Row label={props.label}>
       <input
         type="range"
-        aria-label={props.label}
+        aria-label={props.name ?? props.label}
         min={props.range.min}
         max={props.range.max}
         step={props.range.step}
         value={props.value}
         onInput={(event) => set(event.currentTarget.valueAsNumber)}
-        class={cn('h-4 min-w-0 flex-1 accent-(--tp-blue)', FOCUS)}
+        class={cn(SLIDER, 'flex-1')}
       />
       <span class="flex w-[4.5rem] shrink-0 items-center rounded-md border border-(--tp-line) bg-(--tp-field) pr-1">
         <input
           type="number"
-          aria-label={props.label}
+          aria-label={props.name ?? props.label}
           min={props.range.min}
           max={props.range.max}
           step={props.range.step}
@@ -156,7 +165,7 @@ export function Segmented<T extends string>(props: {
             aria-pressed={props.value === option.id}
             onClick={() => props.onChange(option.id)}
             class={cn(
-              'h-7 whitespace-nowrap rounded px-2.5 font-medium text-xs',
+              'h-7 whitespace-nowrap rounded px-1.5 font-medium text-xs',
               props.value === option.id
                 ? 'bg-(--tp-blue) text-[white]'
                 : 'text-(--tp-muted)',
@@ -179,24 +188,27 @@ export function Select(props: {
   onChange: (value: string) => void;
 }) {
   return (
-    <select
-      aria-label={props.label}
-      class={FIELD}
-      onChange={(event) => props.onChange(event.currentTarget.value)}
-    >
-      <Show when={props.placeholder && !props.value}>
-        <option value="" selected disabled>
-          {props.placeholder}
-        </option>
-      </Show>
-      <For each={props.options}>
-        {(option) => (
-          <option value={option.id} selected={option.id === props.value}>
-            {option.name}
+    <span class="relative flex w-full min-w-0">
+      <select
+        aria-label={props.label}
+        class={FIELD}
+        onChange={(event) => props.onChange(event.currentTarget.value)}
+      >
+        <Show when={props.placeholder && !props.value}>
+          <option value="" selected disabled>
+            {props.placeholder}
           </option>
-        )}
-      </For>
-    </select>
+        </Show>
+        <For each={props.options}>
+          {(option) => (
+            <option value={option.id} selected={option.id === props.value}>
+              {option.name}
+            </option>
+          )}
+        </For>
+      </select>
+      <CaretRightIcon class="pointer-events-none absolute top-1/2 right-2 size-3 -translate-y-1/2 rotate-90 text-(--tp-muted)" />
+    </span>
   );
 }
 
@@ -213,7 +225,7 @@ export function Swatch(props: {
         value={props.value}
         onInput={(event) => props.onChange(event.currentTarget.value)}
         class={cn(
-          'h-8 not-touch:h-6 w-10 cursor-pointer rounded-md border border-(--tp-line) bg-(--tp-field) p-0.5',
+          'size-8 not-touch:size-6 cursor-pointer appearance-none border-0 bg-transparent p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-sm [&::-webkit-color-swatch]:border-(--tp-line)',
           FOCUS
         )}
       />

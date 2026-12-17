@@ -2,8 +2,9 @@ import { t } from '@app/lib/i18n';
 import ToBottomIcon from '@icon/system/regular/arrow-line-down.svg';
 import ToTopIcon from '@icon/system/regular/arrow-line-up.svg';
 import CenterIcon from '@icon/system/regular/arrows-in-line-horizontal.svg';
+import InfoIcon from '@icon/system/regular/info.svg';
 import { cn } from '@ui/utils/classname';
-import { For, type JSX, Match, Show, Switch } from 'solid-js';
+import { createSignal, For, type JSX, Match, Show, Switch } from 'solid-js';
 import {
   PEDAL_CHOICES,
   type PedalChoice,
@@ -179,6 +180,7 @@ export function ScrollingSection(
           ? t('teleprompter.countdownOff')
           : t('teleprompter.seconds', { count: seconds }),
     }));
+  const [info, setInfo] = createSignal(false);
   return (
     <Section title={t('teleprompter.scrolling')}>
       <Row label={t('teleprompter.mode')}>
@@ -191,7 +193,20 @@ export function ScrollingSection(
           }))}
           onChange={props.onMode}
         />
+        <ToolButton
+          label={t('teleprompter.voiceInfo')}
+          onClick={() => setInfo((open) => !open)}
+          active={info()}
+          class="-ml-1 size-6 shrink-0"
+        >
+          <InfoIcon class="size-4" />
+        </ToolButton>
       </Row>
+      <Show when={info()}>
+        <p class="text-(--tp-muted) text-[11px]">
+          {t('teleprompter.voiceAbout')}
+        </p>
+      </Show>
       <Show when={props.settings.mode === 'voice'}>
         <p class="text-(--tp-muted) text-[11px]" data-testid="voice-status">
           {t(`teleprompter.voice_${props.voice}`)}

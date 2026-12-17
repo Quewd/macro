@@ -20,6 +20,11 @@ export default defineConfig({
         '--use-fake-device-for-media-stream',
         '--use-fake-ui-for-media-stream',
         '--mute-audio',
+        // Draw with the graphics card as the real Mac does: without it the
+        // camera picture halves the frame rate of everything else.
+        ...(process.platform === 'darwin'
+          ? ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist']
+          : []),
       ],
     },
   },

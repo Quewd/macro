@@ -1,6 +1,8 @@
 export default {
-  camera: 'Camera',
-  prompter: 'Prompter',
+  cameraSetting: 'Camera {{setting}}',
+  voiceInfo: 'About Voice Sync',
+  voiceAbout:
+    'Voice Sync scrolls as you speak. Where this app can recognise words it follows them; elsewhere it scrolls while it hears a voice. Chrome sends the audio to Google to recognise it.',
   panel: 'Show or hide the controls',
   preview: 'Preview',
   content: 'Content',
