@@ -131,7 +131,7 @@ pub fn search_sql_with<'a>(
            WHEN lower(COALESCE(f.metadata->>'mime', '')) LIKE 'image/%' OR f.metadata->>'type' = 'image' THEN 'image' \
            WHEN lower(COALESCE(f.metadata->>'mime', '')) LIKE 'audio/%' OR f.metadata->>'type' = 'audio' THEN 'audio' \
            ELSE 'document' END AS cat, \
-           (e.ext = 'json' OR (n.lname LIKE 'frame%' AND (substr(n.lname, 6, 1) BETWEEN '0' AND '9' \
+           (COALESCE(e.ext = 'json', false) OR (n.lname LIKE 'frame%' AND (substr(n.lname, 6, 1) BETWEEN '0' AND '9' \
              OR (substr(n.lname, 6, 1) IN ('-', '_', ' ') AND substr(n.lname, 7, 1) BETWEEN '0' AND '9')))) AS low, \
            CASE WHEN n.lname = "
     ));
