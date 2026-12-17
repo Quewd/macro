@@ -205,3 +205,27 @@ test('the Claude band opens Quewd MCP and Message us opens Messages', async ({
     'https://quewd.com/messages'
   );
 });
+
+test('a section just below the fold has its posters before it is reached', async ({
+  page,
+}) => {
+  await expect(page.getByTestId('explore-offers')).toBeAttached();
+  // Scroll so that a section without posters yet starts 400px below the fold.
+  const index = await page.evaluate(() => {
+    const scroller = document.querySelector('[data-explore-scroll]');
+    const videos = [...document.querySelectorAll('.explore-home video')];
+    const at = videos.findIndex((v) => !v.getAttribute('poster'));
+    const section = videos[at]?.closest('section');
+    if (!scroller || !section) return -1;
+    scroller.scrollTop +=
+      section.getBoundingClientRect().top - window.innerHeight - 400;
+    return at;
+  });
+  expect(index).toBeGreaterThanOrEqual(0);
+  const video = page.locator('.explore-home video').nth(index);
+  await expect.poll(() => video.getAttribute('poster')).toBeTruthy();
+  const top = await video.evaluate(
+    (v) => v.closest('section')?.getBoundingClientRect().top ?? 0
+  );
+  expect(top).toBeGreaterThan(page.viewportSize()?.height ?? 0);
+});

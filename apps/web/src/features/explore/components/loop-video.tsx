@@ -1,5 +1,5 @@
 import { cn } from '@ui/utils/classname';
-import { createEffect, on, onCleanup } from 'solid-js';
+import { createEffect, createSignal, on, onCleanup } from 'solid-js';
 import { releaseLoopSlot, requestLoopSlot } from '../core/loop-budget';
 import { useExploreVideo } from '../explore-video-context';
 
@@ -35,26 +35,33 @@ export function LoopVideo(props: {
 
   const { isOpen } = useExploreVideo();
 
+  const [wantsPoster, setWantsPoster] = createSignal(false);
+  const watchPoster = (video: HTMLVideoElement) => {
+    if (typeof IntersectionObserver === 'undefined') {
+      setWantsPoster(true);
+      return;
+    }
+    posterObserver = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setWantsPoster(true);
+        posterObserver?.disconnect();
+      },
+      // The margin only reaches ahead when the root is the box that scrolls.
+      {
+        root: video.closest('[data-explore-scroll]'),
+        rootMargin: POSTER_MARGIN,
+      }
+    );
+    posterObserver.observe(video.closest('section') ?? video);
+  };
+
   const attach = (video: HTMLVideoElement) => {
     // Muted must be a property before play(), or autoplay is refused.
     video.muted = true;
     video.defaultMuted = true;
-    if (typeof IntersectionObserver === 'undefined') {
-      video.poster = props.poster;
-    } else {
-      posterObserver = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some((entry) => entry.isIntersecting)) return;
-          video.poster = props.poster;
-          posterObserver?.disconnect();
-        },
-        { rootMargin: POSTER_MARGIN }
-      );
-      // The ref runs before the tile is in the page: find its section after.
-      queueMicrotask(() =>
-        posterObserver?.observe(video.closest('section') ?? video)
-      );
-    }
+    // The ref runs before the tile is in the page: find its section after.
+    queueMicrotask(() => watchPoster(video));
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let near = false;
@@ -95,6 +102,7 @@ export function LoopVideo(props: {
     <video
       ref={attach}
       class={cn('size-full object-cover', props.class)}
+      poster={wantsPoster() ? props.poster : undefined}
       muted
       loop
       playsinline
