@@ -454,8 +454,21 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
             return Err(Error::NotFound);
         };
         let mut metadata = metadata.clone();
+        let mut new_path = change.path.clone();
         if let Some(name) = &change.name {
-            set_local(&mut metadata, "name", &check_name(name)?);
+            let name = check_name(name)?;
+            // A renamed folder's path ends in its new name, as in Drive,
+            // unless the change says where it goes.
+            if kind == "folder"
+                && new_path.is_none()
+                && let Some(old) = path_of(&rows[&change.quewd_id].2)
+            {
+                new_path = Some(match old.rsplit_once('/') {
+                    Some((parent, _)) => format!("{parent}/{name}"),
+                    None => name.clone(),
+                });
+            }
+            set_local(&mut metadata, "name", &name);
         }
         if let Some(folder) = &change.folder_id {
             if kind == "folder" {
@@ -463,7 +476,7 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
             }
             set_local(&mut metadata, "folderId", folder);
         }
-        if let Some(path) = &change.path {
+        if let Some(path) = &new_path {
             let path = check_path(path)?;
             if kind == "folder"
                 && let Some(old) = path_of(&rows[&change.quewd_id].2)
@@ -482,6 +495,9 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
 
     // What was inside a moved folder moves with it.
     let changed: Vec<Uuid> = write.iter().map(|(id, _)| *id).collect();
+    // A row inside two moved folders (one inside the other) moves once, with
+    // the first, outer move.
+    let mut moved: BTreeSet<Uuid> = changed.iter().copied().collect();
     let mut descendants = 0;
     for (old, new) in &moved_folders {
         let inside: Vec<(Uuid, Value)> = sqlx::query_as(&format!(
@@ -499,6 +515,9 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
         .await
         .map_err(|_| Error::Failed)?;
         for (id, mut metadata) in inside {
+            if !moved.insert(id) {
+                continue;
+            }
             let Some(path) = path_of(&metadata) else {
                 continue;
             };
