@@ -298,7 +298,7 @@ pub struct EditResponse {
 }
 
 /// A name the app accepts: not empty, no `/`, no control characters.
-pub fn check_name(name: &str) -> Result<String, Error> {
+pub(crate) fn check_name(name: &str) -> Result<String, Error> {
     let name = name.trim();
     if name.is_empty() {
         return Err(Error::Invalid("a name cannot be empty"));
@@ -313,7 +313,7 @@ pub fn check_name(name: &str) -> Result<String, Error> {
 }
 
 /// A folder path the app accepts: `A/B/C`, no empty parts.
-pub fn check_path(path: &str) -> Result<String, Error> {
+pub(crate) fn check_path(path: &str) -> Result<String, Error> {
     let path = path.trim();
     if path.is_empty() || path.len() > 4096 || path.split('/').any(|part| part.trim().is_empty()) {
         return Err(Error::Invalid("a path is names joined by /"));
