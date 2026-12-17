@@ -30,7 +30,7 @@ import { DriveThumbnail } from '../drive-view/thumbnails/drive-thumbnail';
 import { quewdFileAsEntity } from './imported-media';
 import { compareNames, type QuewdFile, toFile } from './model';
 import { openQuewdFile } from './open-file';
-import { useQuewdItems } from './queries';
+import { useQuewdFiles, useQuewdItems } from './queries';
 import { openQuewdFolder, quewdFolderId } from './sounds-open';
 
 /** Tiles drawn at a time; "Load more" adds the next page. Never thousands at once. */
@@ -273,7 +273,10 @@ export function QuewdFileRow(props: { file: QuewdFile }) {
 export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
   const list = () => props.mode === 'list';
   const folders = useQuewdItems('folder');
-  const files = useQuewdItems('file');
+  const files = useQuewdFiles(() => {
+    const folderId = quewdFolderId();
+    return folderId ? { folderId } : undefined;
+  });
   const ready = () => folders.ready() && files.ready();
   const failed = () => !ready() && (folders.error() || files.error());
   const retry = () => {

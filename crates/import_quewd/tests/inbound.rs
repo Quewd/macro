@@ -153,6 +153,102 @@ async fn routes_refuse_strangers_and_scope_items_to_the_person() {
     assert_eq!(items[0]["metadata"]["name"], "Ann Co");
 }
 
+/// The ids a file-list request answers with.
+async fn file_ids(router: &Router, query: &str, who: &str) -> Vec<String> {
+    let (s, body) = get(router, &format!("/quewd/items?kind=file{query}"), Some(who)).await;
+    assert_eq!(s, StatusCode::OK);
+    let items = body["items"].as_array().unwrap();
+    items
+        .iter()
+        .map(|i| i["quewdId"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[tokio::test]
+async fn files_can_be_asked_for_one_folder_at_a_time() {
+    let (router, db) = app(true, true).await;
+    clear(&db, &[uid("gus"), uid("hal")]).await;
+    link(&db, "gus", "folder", "d1", r#"{"name":"One","path":"One"}"#).await;
+    link(
+        &db,
+        "hal",
+        "folder",
+        "gone",
+        r#"{"name":"Hal's","path":"Hal's"}"#,
+    )
+    .await;
+    let full = r#"{"name":"a.mp4","type":"video","mime":"video/mp4","size":7,"folderId":"d1","projectId":"p","linked":true,"org":"o","bucket":"media","key":"k/a.mp4"}"#;
+    link(&db, "gus", "file", "f-in", full).await;
+    link(
+        &db,
+        "gus",
+        "file",
+        "f-none",
+        r#"{"name":"b.mp4","folderId":null}"#,
+    )
+    .await;
+    // Only someone else has a folder of this id, so for gus it is not listed.
+    link(
+        &db,
+        "gus",
+        "file",
+        "f-unlisted",
+        r#"{"name":"c.mp4","folderId":"gone"}"#,
+    )
+    .await;
+    link(
+        &db,
+        "hal",
+        "file",
+        "f-hal",
+        r#"{"name":"d.mp4","folderId":"d1"}"#,
+    )
+    .await;
+
+    assert_eq!(
+        file_ids(&router, "", "gus").await,
+        ["f-in", "f-none", "f-unlisted"]
+    );
+    assert_eq!(file_ids(&router, "&folderId=d1", "gus").await, ["f-in"]);
+    assert_eq!(
+        file_ids(&router, "&loose=true", "gus").await,
+        ["f-none", "f-unlisted"]
+    );
+    assert!(file_ids(&router, "&folderId=nope", "gus").await.is_empty());
+
+    // The app trusts an answer to be one folder's only when it says so.
+    for (place, scoped) in [("", false), ("&folderId=d1", true), ("&loose=true", true)] {
+        let (_, body) = get(
+            &router,
+            &format!("/quewd/items?kind=file{place}"),
+            Some("gus"),
+        )
+        .await;
+        assert_eq!(body["scoped"], scoped, "{place}");
+    }
+
+    // Every field the app reads, and not where the bytes are stored.
+    let (_, body) = get(&router, "/quewd/items?kind=file&folderId=d1", Some("gus")).await;
+    assert_eq!(
+        body["items"][0]["metadata"],
+        serde_json::json!({"name":"a.mp4","type":"video","mime":"video/mp4","size":7,"folderId":"d1"})
+    );
+    // A row whose details are not an object does not take the whole list down.
+    link(&db, "gus", "file", "f-odd", "7").await;
+    assert_eq!(
+        file_ids(&router, "&loose=true", "gus").await,
+        ["f-none", "f-odd", "f-unlisted"]
+    );
+    // The folder filters are for files; folders themselves are always listed.
+    let (_, body) = get(
+        &router,
+        "/quewd/items?kind=folder&folderId=x&loose=true",
+        Some("gus"),
+    )
+    .await;
+    assert_eq!(body["items"].as_array().unwrap().len(), 1);
+}
+
 #[tokio::test]
 async fn file_url_signs_only_files_the_person_has_linked() {
     let (router, db) = app(true, true).await;

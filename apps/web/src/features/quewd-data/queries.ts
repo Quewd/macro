@@ -1,7 +1,7 @@
 import { throwOnErr } from '@core/util/result';
-import { useQuery } from '@tanstack/solid-query';
-import { listQuewdItems } from './api';
-import type { QuewdKind } from './model';
+import { useQuery, useQueryClient } from '@tanstack/solid-query';
+import { listQuewdFilesIn, listQuewdItems, type QuewdFilePlace } from './api';
+import type { QuewdItem, QuewdKind } from './model';
 import { listPacks, listSounds, type SoundQuery } from './sounds-api';
 
 /** Link rows of one kind. Empty until loaded; `ready` says which. */
@@ -17,6 +17,58 @@ export function useQuewdItems(kind: QuewdKind) {
   }));
   return {
     items: () => query.data ?? [],
+    ready: () => query.isSuccess,
+    error: () => query.isError,
+    retry: () => void query.refetch(),
+  };
+}
+
+const FILES_FRESH_MS = 10 * 60_000;
+const ALL_FILES_KEY = ['quewd', 'items', 'file'];
+
+/** The files of a place out of the whole list. Loose files need the folder
+ * list to tell, so there the caller picks them out, as it always did. */
+const filesIn = (place: QuewdFilePlace, all: QuewdItem[]) =>
+  place === 'loose'
+    ? all
+    : all.filter((file) => file.metadata.folderId === place.folderId);
+
+/**
+ * The imported files of the place on screen; nothing is asked while `place` is
+ * undefined. Use this, not `useQuewdItems('file')`, to show a folder: the whole
+ * list is 50 MB at 113,000 files and froze the page for over a second.
+ */
+export function useQuewdFiles(place: () => QuewdFilePlace | undefined) {
+  const client = useQueryClient();
+  const readPlace = async (at: QuewdFilePlace): Promise<QuewdItem[]> => {
+    // A whole list already here holds this place too.
+    const all = client.getQueryState<QuewdItem[]>(ALL_FILES_KEY);
+    if (
+      all?.data &&
+      !all.isInvalidated &&
+      Date.now() - all.dataUpdatedAt < FILES_FRESH_MS
+    )
+      return filesIn(at, all.data);
+    const answer = await throwOnErr(async () => await listQuewdFilesIn(at));
+    if (answer.scoped) return answer.items;
+    // An older server sent every file: keep that once, not once per folder.
+    client.setQueryData(ALL_FILES_KEY, answer.items);
+    return filesIn(at, answer.items);
+  };
+  const query = useQuery(() => {
+    const at = place();
+    return {
+      queryKey: [...ALL_FILES_KEY, at ?? 'none'],
+      queryFn: async () => (at ? await readPlace(at) : []),
+      enabled: at !== undefined,
+      staleTime: FILES_FRESH_MS,
+      refetchOnWindowFocus: false,
+    };
+  });
+  return {
+    // Read only once loaded: reading earlier suspends, and every folder opened
+    // would blank the page around it.
+    items: () => (query.isSuccess ? query.data : []),
     ready: () => query.isSuccess,
     error: () => query.isError,
     retry: () => void query.refetch(),

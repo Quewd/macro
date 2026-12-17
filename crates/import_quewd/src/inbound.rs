@@ -78,14 +78,27 @@ pub struct SyncResponse {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ItemsQuery {
     /// brand | project | folder | file | task
     pub kind: String,
+    /// With `kind=file`: only the files shown in this folder.
+    pub folder_id: Option<String>,
+    /// With `kind=file`: only the files in no folder, or in one that is not listed.
+    #[serde(default)]
+    pub loose: bool,
 }
+
+/// What a file row holds that the app never reads. Left out of the answer: at
+/// 113,000 files they were more than half of 50 MB.
+const FILE_FIELDS_NOT_SENT: [&str; 5] = ["bucket", "key", "linked", "org", "projectId"];
 
 #[derive(Serialize)]
 pub struct ItemsResponse {
     pub items: Vec<ItemResponse>,
+    /// Whether `items` is only the place asked for (`folder_id` or `loose`).
+    /// Servers from before those parameters never say so and send every file.
+    pub scoped: bool,
 }
 
 #[derive(Serialize)]
@@ -166,18 +179,36 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
     ) {
         return Err(Error::BadKind);
     }
+    let files = q.kind == "file";
+    let scoped = files && (q.loose || q.folder_id.is_some());
+    let not_sent: Vec<String> = FILE_FIELDS_NOT_SENT
+        .iter()
+        .filter(|_| files)
+        .map(|field| field.to_string())
+        .collect();
     let rows = sqlx::query!(
-        "SELECT foreign_entity_id, metadata FROM foreign_entity \
-         WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND stored_for_auth_entity = 'user' \
-         AND foreign_entity_id LIKE $3 ORDER BY foreign_entity_id",
+        r#"SELECT f.foreign_entity_id, CASE WHEN jsonb_typeof(f.metadata) = 'object' THEN f.metadata - $4::text[] ELSE f.metadata END AS "metadata!"
+         FROM foreign_entity f
+         WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user'
+         AND f.foreign_entity_id LIKE $3
+         AND ($5::text IS NULL OR f.metadata->>'folderId' = $5)
+         AND (NOT $6 OR NOT EXISTS (
+             SELECT 1 FROM foreign_entity d
+             WHERE d.foreign_entity_source = $1 AND d.stored_for_id = $2 AND d.stored_for_auth_entity = 'user'
+             AND d.foreign_entity_id = 'folder:' || (f.metadata->>'folderId')))
+         ORDER BY f.foreign_entity_id"#,
         SOURCE,
         user_key(&authorization),
         format!("{}:%", q.kind),
+        &not_sent,
+        q.folder_id.filter(|_| files),
+        files && q.loose,
     )
     .fetch_all(&state.db)
     .await
     .map_err(|_| Error::Failed)?;
     Ok(Json(ItemsResponse {
+        scoped,
         items: rows
             .into_iter()
             .map(|r| {
