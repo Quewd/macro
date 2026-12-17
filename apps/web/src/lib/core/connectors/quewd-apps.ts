@@ -6,7 +6,6 @@
  * connected through it.
  */
 export const NEEDS_QUEWD_APP = {
-  gmail: 'a Google OAuth client with the Gmail and Calendar scopes',
   outlook: 'a Microsoft Entra app with the Mail and Calendar scopes',
   github: 'a GitHub OAuth app and a GitHub App (pull request sync)',
   slack: 'a Pipedream Connect project (or a Slack app)',

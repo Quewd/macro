@@ -33,6 +33,12 @@ const GITHUB = { apps: false, github: true, directApps: [] };
 const DIRECT = { apps: false, github: false, directApps: ['linear', 'stripe'] };
 
 describe('isIntegrationReady', () => {
+  it('offers Gmail on a build with no switch set: the Google app exists', () => {
+    expect(isIntegrationReady('gmail', undefined)).toBe(true);
+    expect(isIntegrationReady('gmail', '', NOTHING)).toBe(true);
+    expect(isIntegrationReady('outlook', undefined)).toBe(false);
+  });
+
   it('holds back every row that needs a Quewd app until it is set up', () => {
     for (const id of Object.keys(NEEDS_QUEWD_APP))
       expect(isIntegrationReady(id, undefined, NOTHING)).toBe(false);
