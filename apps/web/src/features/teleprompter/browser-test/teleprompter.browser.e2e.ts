@@ -519,3 +519,31 @@ test('scrolls evenly on the prompter window', async ({ page }) => {
   expect(report.frameMs.median).toBeLessThan(17.5);
   expect(report.frameMs.p99).toBeLessThan(50);
 });
+
+test('highlights the reading line and marks the lens, on both screens', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const stage = page.getByTestId('prompter-stage');
+  await expect(stage.getByTestId('prompter-marker')).toHaveCount(0);
+  await page
+    .getByRole('switch', { name: 'Lens marker' })
+    .click({ force: true });
+  await page.getByTestId('edit-script').click();
+  await page
+    .getByTestId('script-text')
+    .fill(
+      Array(8).fill('This line is read out loud to the camera.').join('\n')
+    );
+  await page.getByTestId('edit-script').click();
+  const screen = await openScreen(page);
+  await expect(screen.getByTestId('prompter-marker')).toBeVisible();
+  const mask = await screen
+    .getByTestId('prompter-text')
+    .evaluate(
+      (text) => getComputedStyle(text.parentElement!.parentElement!).maskImage
+    );
+  expect(mask).toContain('linear-gradient');
+  await shoot(screen, 'screen-highlight-marker');
+  await shoot(page, 'desktop-highlight-marker');
+});

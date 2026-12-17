@@ -87,6 +87,11 @@ export function ScreenView() {
             playback={shown().playback}
             mirrorX={shown().mirrorX}
             mirrorY={shown().mirrorY}
+            readingLine={shown().readingLine}
+            margin={shown().margin}
+            highlight={shown().highlight}
+            marker={shown().marker}
+            markerHeight={shown().markerHeight}
           />
         )}
       </Show>

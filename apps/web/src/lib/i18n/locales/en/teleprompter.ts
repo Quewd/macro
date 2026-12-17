@@ -44,6 +44,11 @@ export default {
     other: '{{count}} lines a minute',
   },
   fontSize: 'Text size',
+  readingLine: 'Reading line height',
+  margin: 'Side margins',
+  highlight: 'Highlight the line being read',
+  marker: 'Lens marker',
+  markerHeight: 'Marker height',
   countdown: 'Countdown',
   countdownOff: 'Off',
   seconds: {

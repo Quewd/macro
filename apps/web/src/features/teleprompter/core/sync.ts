@@ -11,6 +11,11 @@ const ScreenState = z.object({
   speed: z.number(),
   mirrorX: z.boolean(),
   mirrorY: z.boolean(),
+  readingLine: z.number(),
+  margin: z.number(),
+  highlight: z.boolean(),
+  marker: z.boolean(),
+  markerHeight: z.number(),
   /** The app theme's accent, a CSS color: the window has no theme. */
   accent: z.string(),
   playback: z.object({

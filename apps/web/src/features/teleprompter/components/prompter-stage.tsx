@@ -20,7 +20,7 @@ import { isHeading, shownLine } from '../core/script';
 import {
   fitStage,
   LINE_HEIGHT,
-  READING_LINE,
+  readingMask,
   STAGE_HEIGHT,
   STAGE_WIDTH,
   type StageLayout,
@@ -44,6 +44,13 @@ export function PrompterStage(props: {
   playback: Playback;
   mirrorX?: boolean;
   mirrorY?: boolean;
+  /** Percent of the height from the top. */
+  readingLine: number;
+  /** Stage pixels on each side. */
+  margin: number;
+  highlight: boolean;
+  marker: boolean;
+  markerHeight: number;
   onMeasure?: (layout: StageLayout) => void;
   class?: string;
 }) {
@@ -123,6 +130,12 @@ export function PrompterStage(props: {
     });
   });
 
+  const rowTop = () => (STAGE_HEIGHT * props.readingLine) / 100;
+  const mask = () =>
+    props.highlight
+      ? readingMask(rowTop(), props.fontSize * LINE_HEIGHT)
+      : 'none';
+
   const transform = createMemo(() => {
     const x = props.mirrorX ? -scale() : scale();
     const y = props.mirrorY ? -scale() : scale();
@@ -143,43 +156,55 @@ export function PrompterStage(props: {
           transform: transform(),
         }}
       >
-        <div
-          class="absolute inset-x-40"
-          style={{ top: `${STAGE_HEIGHT * READING_LINE}px` }}
-        >
+        <div class="absolute inset-0" style={{ 'mask-image': mask() }}>
           <div
-            ref={column}
-            class="relative whitespace-pre-wrap break-words font-semibold will-change-transform"
+            class="absolute"
             style={{
-              'font-size': `${props.fontSize}px`,
-              'line-height': LINE_HEIGHT,
+              top: `${rowTop()}px`,
+              left: `${props.margin}px`,
+              right: `${props.margin}px`,
             }}
-            data-testid="prompter-text"
           >
-            <Index each={props.lines}>
-              {(line) => (
-                <p
-                  class={isHeading(line()) ? 'opacity-50' : undefined}
-                  style={{ 'min-height': `${props.fontSize * LINE_HEIGHT}px` }}
-                >
-                  {shownLine(line())}
-                </p>
-              )}
-            </Index>
+            <div
+              ref={column}
+              class="relative whitespace-pre-wrap break-words font-semibold will-change-transform"
+              style={{
+                'font-size': `${props.fontSize}px`,
+                'line-height': LINE_HEIGHT,
+              }}
+              data-testid="prompter-text"
+            >
+              <Index each={props.lines}>
+                {(line) => (
+                  <p
+                    class={isHeading(line()) ? 'opacity-50' : undefined}
+                    style={{
+                      'min-height': `${props.fontSize * LINE_HEIGHT}px`,
+                    }}
+                  >
+                    {shownLine(line())}
+                  </p>
+                )}
+              </Index>
+            </div>
           </div>
         </div>
         <div
           class="absolute left-12 size-0 border-y-[28px] border-y-transparent border-l-[44px] border-l-accent"
           style={{
-            top: `${
-              STAGE_HEIGHT * READING_LINE +
-              (props.fontSize * LINE_HEIGHT) / 2 -
-              28
-            }px`,
+            top: `${rowTop() + (props.fontSize * LINE_HEIGHT) / 2 - 28}px`,
           }}
           aria-hidden="true"
           data-testid="prompter-arrow"
         />
+        <Show when={props.marker}>
+          <div
+            class="absolute left-1/2 size-24 -translate-x-1/2 -translate-y-1/2 border-4 border-accent/60"
+            style={{ top: `${props.markerHeight}%` }}
+            aria-hidden="true"
+            data-testid="prompter-marker"
+          />
+        </Show>
         <Show when={countdown() > 0}>
           <div
             class="absolute inset-0 flex items-center justify-center bg-[black]/70 font-bold text-[480px] tabular-nums"

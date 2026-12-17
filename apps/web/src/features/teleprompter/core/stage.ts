@@ -5,8 +5,6 @@
  */
 export const STAGE_WIDTH = 1920;
 export const STAGE_HEIGHT = 1080;
-/** The line being read sits here, as a share of the height. */
-export const READING_LINE = 0.36;
 export const LINE_HEIGHT = 1.35;
 
 /** Where each script line sits inside the text column, in stage pixels. */
@@ -20,6 +18,12 @@ export interface StageLayout {
 /** The scale that fits the whole page into a box. */
 export function fitStage(width: number, height: number): number {
   return Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT);
+}
+
+/** Dims every row but the one on the reading line, `top` stage pixels down. */
+export function readingMask(top: number, row: number): string {
+  const dim = 'rgb(0 0 0 / 0.45)';
+  return `linear-gradient(to bottom, ${dim} ${top}px, black ${top}px, black ${top + row}px, ${dim} ${top + row}px)`;
 }
 
 /** The script line at `position`. */

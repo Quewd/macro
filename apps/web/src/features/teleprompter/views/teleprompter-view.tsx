@@ -117,13 +117,28 @@ export function TeleprompterView(props: {
 
   const link = createScreenLink({
     state: () => {
-      const { speed, fontSize, mirrorX, mirrorY } = saved.settings();
+      const {
+        speed,
+        fontSize,
+        mirrorX,
+        mirrorY,
+        readingLine,
+        margin,
+        highlight,
+        marker,
+        markerHeight,
+      } = saved.settings();
       return {
         text: prompter.text(),
         speed,
         fontSize,
         mirrorX,
         mirrorY,
+        readingLine,
+        margin,
+        highlight,
+        marker,
+        markerHeight,
         accent: formatOklch(resolvedThemeColors().accent),
         playback: prompter.playback(),
       };
@@ -321,6 +336,11 @@ export function TeleprompterView(props: {
                     <PrompterStage
                       lines={prompter.script().lines}
                       fontSize={saved.settings().fontSize}
+                      readingLine={saved.settings().readingLine}
+                      margin={saved.settings().margin}
+                      highlight={saved.settings().highlight}
+                      marker={saved.settings().marker}
+                      markerHeight={saved.settings().markerHeight}
                       velocity={prompter.velocity()}
                       playback={prompter.playback()}
                       onMeasure={prompter.measured}

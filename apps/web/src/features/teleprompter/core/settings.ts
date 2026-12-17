@@ -4,6 +4,12 @@ import { DEFAULT_PEDAL_MAP, PEDAL_CHOICES, type PedalMap } from './controls';
 export const SPEED = { min: 4, max: 120, step: 1, initial: 24 } as const;
 export const FONT_SIZE = { min: 48, max: 200, step: 4, initial: 96 } as const;
 export const COUNTDOWNS = [0, 3, 5, 10] as const;
+/** Where the line being read sits, as a percent of the height from the top. */
+export const READING = { min: 10, max: 80, step: 1, initial: 36 } as const;
+/** Stage pixels left empty on each side of the text. */
+export const MARGIN = { min: 80, max: 720, step: 40, initial: 160 } as const;
+/** Where the mark for the lens sits, as a percent of the height from the top. */
+export const MARKER = { min: 5, max: 95, step: 1, initial: 55 } as const;
 
 /** Faster and slower keys change the speed by this many rows a minute. */
 export const SPEED_STEP = 2;
@@ -19,6 +25,12 @@ const Settings = z.object({
   fontSize: between(FONT_SIZE),
   mirrorX: z.boolean().catch(false),
   mirrorY: z.boolean().catch(false),
+  readingLine: between(READING),
+  margin: between(MARGIN),
+  /** Only the line being read is at full strength. */
+  highlight: z.boolean().catch(true),
+  marker: z.boolean().catch(false),
+  markerHeight: between(MARKER),
   /** Seconds before the text starts to move. */
   countdown: z.union(COUNTDOWNS.map((value) => z.literal(value))).catch(3),
   pedal: z

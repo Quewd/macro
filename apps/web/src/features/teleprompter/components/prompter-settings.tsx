@@ -16,6 +16,9 @@ import type { PromptDisplay } from '../core/displays';
 import {
   COUNTDOWNS,
   FONT_SIZE,
+  MARGIN,
+  MARKER,
+  READING,
   SPEED,
   type TeleprompterSettings,
 } from '../core/settings';
@@ -93,6 +96,53 @@ export function TextSettings(props: {
             onChange={(fontSize) => props.onChange({ fontSize })}
           />
         </SettingsRow>
+        <SettingsRow label={t('teleprompter.readingLine')} stackOnNarrow>
+          <ValueSlider
+            label={t('teleprompter.readingLine')}
+            value={props.settings.readingLine}
+            valueLabel={String(props.settings.readingLine)}
+            range={READING}
+            onChange={(readingLine) => props.onChange({ readingLine })}
+          />
+        </SettingsRow>
+        <SettingsRow label={t('teleprompter.margin')} stackOnNarrow>
+          <ValueSlider
+            label={t('teleprompter.margin')}
+            value={props.settings.margin}
+            valueLabel={String(props.settings.margin)}
+            range={MARGIN}
+            onChange={(margin) => props.onChange({ margin })}
+          />
+        </SettingsRow>
+        <SettingsRow label={t('teleprompter.highlight')}>
+          <ToggleSwitch
+            size="md"
+            label={t('teleprompter.highlight')}
+            labelClass="sr-only"
+            checked={props.settings.highlight}
+            onChange={(highlight) => props.onChange({ highlight })}
+          />
+        </SettingsRow>
+        <SettingsRow label={t('teleprompter.marker')}>
+          <ToggleSwitch
+            size="md"
+            label={t('teleprompter.marker')}
+            labelClass="sr-only"
+            checked={props.settings.marker}
+            onChange={(marker) => props.onChange({ marker })}
+          />
+        </SettingsRow>
+        <Show when={props.settings.marker}>
+          <SettingsRow label={t('teleprompter.markerHeight')} stackOnNarrow>
+            <ValueSlider
+              label={t('teleprompter.markerHeight')}
+              value={props.settings.markerHeight}
+              valueLabel={String(props.settings.markerHeight)}
+              range={MARKER}
+              onChange={(markerHeight) => props.onChange({ markerHeight })}
+            />
+          </SettingsRow>
+        </Show>
         <SettingsRow label={t('teleprompter.countdown')}>
           <SettingsSelect
             class="w-36"
