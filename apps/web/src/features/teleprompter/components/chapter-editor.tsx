@@ -2,8 +2,8 @@ import { t } from '@app/lib/i18n';
 import ArticleIcon from '@icon/system/regular/article.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import { cn } from '@ui/utils/classname';
-import { createEffect, createSignal, Index, on } from 'solid-js';
-import { joinBlocks, splitBlocks } from '../core/script';
+import { createEffect, createMemo, createSignal, Index, on } from 'solid-js';
+import { joinBlocks, sameScript, splitBlocks } from '../core/script';
 
 /**
  * The script as chapter blocks, each with a handle in the gutter that puts it
@@ -24,19 +24,16 @@ export function ChapterEditor(props: {
     const next = splitBlocks(text);
     setBlocks(next.length > 0 ? next : ['']);
   };
-  createEffect(
-    on(
-      () => props.id,
-      () => read(props.text)
-    )
-  );
+  // A memo: the script's row is rebuilt at every keystroke, its id is not.
+  const id = createMemo(() => props.id);
+  createEffect(on(id, () => read(props.text)));
   // Text from elsewhere replaces the blocks; what was typed here does not, or
   // a paragraph break would move the cursor to another block mid-word.
   createEffect(
     on(
       () => props.text,
       (text) => {
-        if (text !== joinBlocks(blocks())) read(text);
+        if (!sameScript(text, joinBlocks(blocks()))) read(text);
       },
       { defer: true }
     )

@@ -141,9 +141,15 @@ export function TeleprompterView(props: {
           Math.max(positionNow(), positionOfWord(word, layout, row))
         );
     },
-    speaking: (now) => (now ? prompter.play(0) : prompter.pause()),
+    speaking: (now) => {
+      if (!now) return prompter.pause();
+      // Talking after the last line is not another take.
+      const { end } = prompter.layout();
+      if (end === 0 || positionNow() < end) prompter.play(0);
+    },
   });
-  const listening = () => voice.status() !== 'off';
+  const listening = () =>
+    voice.status() === 'words' || voice.status() === 'level';
   const positionNow = () => prompter.positionNow();
   const running = () =>
     settings().mode === 'voice' ? listening() : prompter.playback().playing;
@@ -293,6 +299,8 @@ export function TeleprompterView(props: {
       tone: 'danger',
     });
     if (!confirmed) return;
+    // It must not scroll on once it is gone.
+    if (item.id === selected()?.id) stop();
     saved.setDrafts((drafts) => ({
       ...drafts,
       own: drafts.own.filter((script) => script.id !== item.id),

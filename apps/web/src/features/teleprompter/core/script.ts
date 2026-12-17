@@ -52,6 +52,10 @@ export function splitBlocks(text: string): string[] {
 export const joinBlocks = (blocks: string[]) =>
   blocks.filter((block) => block.trim() !== '').join('\n\n');
 
+/** Whether two scripts differ only in the blank lines around their blocks. */
+export const sameScript = (a: string, b: string) =>
+  joinBlocks(splitBlocks(a)) === joinBlocks(splitBlocks(b));
+
 /** The script's lines and the line each block starts at. */
 export function parseScript(text: string): Script {
   const lines = text.replace(/\r\n?/g, '\n').trimEnd().split('\n');

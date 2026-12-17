@@ -127,6 +127,48 @@ test('shows the picked script word for word and never edits it by itself', async
   );
 });
 
+test('keeps every Enter typed, and no edit once the words are the client’s again', async ({
+  page,
+}) => {
+  await page.goto('/?empty');
+  await page.getByRole('button', { name: 'New script' }).click();
+  await firstBlock(page).pressSequentially('First line');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Second line');
+  await expect(firstBlock(page)).toHaveValue('First line\nSecond line');
+  await expect(page.getByTestId('prompter-text').locator('p')).toHaveText([
+    'First line',
+    'Second line',
+  ]);
+  // On an order: a letter typed and taken back, and an Enter at the end.
+  await page.goto('/');
+  await firstBlock(page).click();
+  await page.keyboard.press('End');
+  const before = await firstBlock(page).inputValue();
+  await page.keyboard.type('x');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Enter');
+  await expect(firstBlock(page)).toHaveValue(`${before}\n`);
+  expect(await storedDrafts(page)).not.toContain('order-');
+  await page.keyboard.type('More.');
+  await expect(firstBlock(page)).toHaveValue(`${before}\nMore.`);
+});
+
+test('a script deleted while it plays leaves the prompter', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await noCountdown(page);
+  await page.getByRole('button', { name: 'New script' }).click();
+  await firstBlock(page).fill('Words that will be deleted.');
+  await page.getByTestId('prompter-toggle').click();
+  await page.getByRole('button', { name: 'Delete script' }).click();
+  await page.getByRole('button', { name: 'Delete script' }).last().click();
+  await expect(page.getByTestId('prompter-text')).not.toContainText(
+    'will be deleted'
+  );
+});
+
 test('keeps an own script, chapter by chapter', async ({ page }) => {
   await page.goto('/?empty');
   await expect(page.getByText('No orders to film right now.')).toBeVisible();
@@ -146,6 +188,7 @@ test('keeps an own script, chapter by chapter', async ({ page }) => {
   await expect(chapters(page)).toHaveCount(3);
   await page.getByRole('button', { name: 'Delete script' }).click();
   await page.getByRole('button', { name: 'Delete script' }).last().click();
+  await expect(page.getByTestId('script-row')).toHaveCount(0);
 });
 
 test('plays, pauses, jumps and steps from the keyboard', async ({ page }) => {

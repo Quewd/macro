@@ -87,7 +87,11 @@ export function SliderRow(props: {
           max={props.range.max}
           step={props.range.step}
           value={props.value}
-          onChange={(event) => set(event.currentTarget.valueAsNumber)}
+          onChange={(event) => {
+            set(event.currentTarget.valueAsNumber);
+            // The number is in: the next pedal press is for the prompter.
+            event.currentTarget.blur();
+          }}
           class={cn(
             'h-8 not-touch:h-6 w-full min-w-0 rounded-md bg-transparent pl-2 text-(--tp-ink) text-[13px] tabular-nums',
             FOCUS

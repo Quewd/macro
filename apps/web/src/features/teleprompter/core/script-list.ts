@@ -1,3 +1,4 @@
+import { sameScript } from './script';
 import type { TeleprompterDrafts } from './settings';
 
 /** An order to film, as the server sends it: soonest due first. */
@@ -57,8 +58,8 @@ export function listScripts(
 }
 
 /**
- * The drafts after `item`'s text became `text`. Text equal to the client's
- * own brief keeps no edit, so a later change by the client shows.
+ * The drafts after `item`'s text became `text`. Text that says what the
+ * client's brief says keeps no edit, so a later change by the client shows.
  */
 export function withText(
   drafts: TeleprompterDrafts,
@@ -76,7 +77,9 @@ export function withText(
   const { [item.id]: _, ...edits } = drafts.edits;
   return {
     ...drafts,
-    edits: text === item.order.brief ? edits : { ...edits, [item.id]: text },
+    edits: sameScript(text, item.order.brief)
+      ? edits
+      : { ...edits, [item.id]: text },
   };
 }
 

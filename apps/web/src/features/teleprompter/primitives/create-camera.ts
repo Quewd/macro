@@ -1,3 +1,4 @@
+import { fireAndForget } from '@core/util/fireAndForget';
 import { createSignal, onCleanup } from 'solid-js';
 
 export type CameraState = 'starting' | 'live' | 'none' | 'denied';
@@ -31,6 +32,12 @@ export function createCamera() {
         return;
       }
       setStream(next);
+      // Unplugged while showing.
+      next.getVideoTracks()[0]?.addEventListener('ended', () => {
+        if (mine !== session) return;
+        release();
+        setState('none');
+      });
       setState('live');
       setDeviceId(next.getVideoTracks()[0]?.getSettings().deviceId ?? id);
     } catch (error) {
@@ -39,6 +46,10 @@ export function createCamera() {
         error instanceof DOMException && error.name === 'NotAllowedError';
       setState(denied ? 'denied' : 'none');
     }
+    await list(mine);
+  };
+
+  const list = async (mine: number) => {
     try {
       const all = await navigator.mediaDevices.enumerateDevices();
       if (mine !== session) return;
@@ -55,7 +66,16 @@ export function createCamera() {
     }
   };
 
+  // A camera plugged in: show it if there was none, else just list it.
+  const changed = () => {
+    if (state() === 'none') fireAndForget(start(), 'teleprompter-camera');
+    else if (state() === 'live')
+      fireAndForget(list(session), 'teleprompter-camera');
+  };
+  navigator.mediaDevices?.addEventListener('devicechange', changed);
+
   onCleanup(() => {
+    navigator.mediaDevices?.removeEventListener('devicechange', changed);
     session++;
     release();
   });

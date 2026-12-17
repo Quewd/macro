@@ -1,3 +1,4 @@
+import { fireAndForget } from '@core/util/fireAndForget';
 import { createSignal, onCleanup } from 'solid-js';
 import { followWords, wordsOf } from '../core/voice';
 
@@ -56,6 +57,8 @@ export function createVoiceSync(on: {
     };
     if (mine !== session) return release();
     const context = new AudioContext();
+    // One made after a wait may start asleep.
+    fireAndForget(context.resume(), 'teleprompter-voice');
     const analyser = context.createAnalyser();
     context.createMediaStreamSource(stream).connect(analyser);
     const samples = new Float32Array(analyser.fftSize);
@@ -75,7 +78,7 @@ export function createVoiceSync(on: {
     stopCurrent = () => {
       clearInterval(timer);
       release();
-      void context.close();
+      fireAndForget(context.close(), 'teleprompter-voice');
     };
     setStatus('level');
   };
@@ -99,7 +102,8 @@ export function createVoiceSync(on: {
     // The browser ends a session by itself now and then.
     recognition.onend = () => {
       if (mine !== session || status() === 'denied') return;
-      if (fallBack) return void listenToLevel(mine);
+      if (fallBack)
+        return fireAndForget(listenToLevel(mine), 'teleprompter-voice');
       recognition.start();
     };
     stopCurrent = () => recognition.abort();
@@ -107,7 +111,7 @@ export function createVoiceSync(on: {
       recognition.start();
       setStatus('words');
     } catch {
-      void listenToLevel(mine);
+      fireAndForget(listenToLevel(mine), 'teleprompter-voice');
     }
   };
 
@@ -126,7 +130,7 @@ export function createVoiceSync(on: {
     const make = SpeechRecognition ?? webkitSpeechRecognition;
     if (make) return listenToWords(make, mine);
     setStatus('level');
-    void listenToLevel(mine);
+    fireAndForget(listenToLevel(mine), 'teleprompter-voice');
   };
 
   onCleanup(stop);

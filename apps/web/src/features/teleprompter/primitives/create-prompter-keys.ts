@@ -4,10 +4,10 @@ import { type Action, keyAction } from '../core/controls';
 
 /** Typing, and open menus and dialogs, always keep the keyboard. */
 const KEEPS_KEYS =
-  'input:not([type="checkbox"], [type="range"]), textarea, [contenteditable=""], [contenteditable="true"], [role="listbox"], [role="menu"], [role="dialog"]';
+  'input:not([type="checkbox"], [type="range"], [type="color"]), textarea, [contenteditable=""], [contenteditable="true"], [role="listbox"], [role="menu"], [role="dialog"]';
 /** Controls worked with the arrows, once someone tabbed to them. */
 const USES_ARROWS =
-  '[role="slider"], [type="range"], [aria-haspopup="listbox"]';
+  '[role="slider"], [type="range"], select, [aria-haspopup="listbox"]';
 
 function keepsKey(target: Element, key: string, tabbed: boolean): boolean {
   if (target.closest(KEEPS_KEYS)) return true;
