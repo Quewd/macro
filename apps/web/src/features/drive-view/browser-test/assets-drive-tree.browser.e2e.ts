@@ -277,9 +277,21 @@ test('real size: closing and opening stay quick with many branches open', async 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  // PROFILE_OUT=<file> saves a CPU profile of loading Assets, for comparing builds.
+  const profiling = process.env.PROFILE_OUT;
+  const cdp = profiling ? await page.context().newCDPSession(page) : undefined;
+  await cdp?.send('Profiler.enable');
+  await cdp?.send('Profiler.start');
   await openFixture(page);
   const side = await panel(page);
   const main = page.locator('#fixture-main');
+  if (cdp && profiling) {
+    await expand(side, 'Clients');
+    await expect(button(side, 'client-1027')).toBeVisible();
+    const { profile } = await cdp.send('Profiler.stop');
+    (await import('node:fs')).writeFileSync(profiling, JSON.stringify(profile));
+    await button(side, 'Collapse Clients').click();
+  }
   const timed = async (what: string, act: () => Promise<void>) => {
     const start = Date.now();
     await act();

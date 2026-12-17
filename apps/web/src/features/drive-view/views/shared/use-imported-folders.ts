@@ -1,10 +1,13 @@
 import {
+  type FolderTwins,
   importedOnly,
   pairFolders,
 } from '@app/features/quewd-data/folder-twins';
 import {
   buildFolderTree,
   compareNames,
+  type QuewdFolderNode,
+  type QuewdItem,
   toFile,
 } from '@app/features/quewd-data/model';
 import { useQuewdFiles, useQuewdItems } from '@app/features/quewd-data/queries';
@@ -19,6 +22,36 @@ import { useDriveView } from '../../context/drive-context';
 import { resolveClientsRootId } from '../../core/asset-categories';
 import { splitOwnedAndSharedFolders } from '../../core/drive-items';
 import { rememberedClientsRoot } from '../../primitives/client-folder-tasks-app';
+
+// The sidebar, header, cards and page each ask for the tree. Built once per
+// answer: at 25,000 folders a build took about 280 ms.
+const trees = new WeakMap<readonly QuewdItem[], QuewdFolderNode[]>();
+function folderTreeOf(items: readonly QuewdItem[]): QuewdFolderNode[] {
+  let tree = trees.get(items);
+  if (!tree) {
+    tree = buildFolderTree(items as QuewdItem[], []);
+    trees.set(items, tree);
+  }
+  return tree;
+}
+
+let lastPairing:
+  | { key: string; roots: QuewdFolderNode[]; twins: FolderTwins }
+  | undefined;
+function pairOnce(
+  owned: Parameters<typeof pairFolders>[0],
+  roots: QuewdFolderNode[],
+  clientsRootId: string | undefined
+): FolderTwins {
+  const key = `${clientsRootId ?? ''}|${owned
+    .map((folder) => `${folder.id}:${folder.parentId ?? ''}:${folder.name}`)
+    .join('/')}`;
+  if (lastPairing?.roots === roots && lastPairing.key === key)
+    return lastPairing.twins;
+  const twins = pairFolders(owned, roots, clientsRootId);
+  lastPairing = { key, roots, twins };
+  return twins;
+}
 
 /** The imported quewd.com folders, paired with the person's own V2 folders. */
 export function useImportedFolders() {
@@ -35,10 +68,8 @@ export function useImportedFolders() {
       rememberedClientsRoot(actions.userId())
     )
   );
-  const roots = createMemo(() => buildFolderTree(folders.items(), []));
-  const twins = createMemo(() =>
-    pairFolders(owned(), roots(), clientsRootId())
-  );
+  const roots = createMemo(() => folderTreeOf(folders.items()));
+  const twins = createMemo(() => pairOnce(owned(), roots(), clientsRootId()));
 
   /**
    * Shows an imported folder over the Assets root, not over the Trash, folder

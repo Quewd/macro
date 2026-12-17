@@ -4,19 +4,31 @@ import { listQuewdFilesIn, listQuewdItems, type QuewdFilePlace } from './api';
 import type { QuewdItem, QuewdKind } from './model';
 import { listPacks, listSounds, type SoundQuery } from './sounds-api';
 
+/**
+ * A list handed to the page as is. The query keeps each answer in a store,
+ * and making that store walks every row: at 25,000 folders about 25 ms for
+ * each place that asks, again on every answer. A class is left unwalked.
+ */
+class Rows {
+  constructor(readonly items: QuewdItem[]) {}
+}
+// One function for every query, so each answer is boxed once per observer.
+const boxRows = (items: QuewdItem[]) => new Rows(items);
+
 /** Link rows of one kind. Empty until loaded; `ready` says which. */
 export function useQuewdItems(kind: QuewdKind) {
   const query = useQuery(() => ({
     queryKey: ['quewd', 'items', kind],
     queryFn: async () =>
       (await throwOnErr(async () => await listQuewdItems(kind))).items,
+    select: boxRows,
     // The file list is about 40 MB at 100,000 files: do not refetch it on every
     // focus; Refresh (or a page load) reads it again.
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,
   }));
   return {
-    items: () => query.data ?? [],
+    items: (): QuewdItem[] => query.data?.items ?? [],
     ready: () => query.isSuccess,
     error: () => query.isError,
     retry: () => void query.refetch(),
@@ -61,6 +73,7 @@ export function useQuewdFiles(place: () => QuewdFilePlace | undefined) {
       queryKey: [...ALL_FILES_KEY, at ?? 'none'],
       queryFn: async () => (at ? await readPlace(at) : []),
       enabled: at !== undefined,
+      select: boxRows,
       staleTime: FILES_FRESH_MS,
       refetchOnWindowFocus: false,
     };
@@ -68,7 +81,7 @@ export function useQuewdFiles(place: () => QuewdFilePlace | undefined) {
   return {
     // Read only once loaded: reading earlier suspends, and every folder opened
     // would blank the page around it.
-    items: () => (query.isSuccess ? query.data : []),
+    items: (): QuewdItem[] => (query.isSuccess ? query.data.items : []),
     ready: () => query.isSuccess,
     error: () => query.isError,
     retry: () => void query.refetch(),
