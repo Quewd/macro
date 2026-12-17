@@ -11,24 +11,25 @@ import {
   AT_START,
   countdownAt,
   type Playback,
-  pixelsPerSecond,
   positionAt,
   remainingMs,
   stepPosition,
+  stopPosition,
   topsOf,
 } from '../core/playback';
 import { hasScript, parseScript } from '../core/script';
 import {
   clampTo,
-  SPEED,
+  RANGES,
   SPEED_STEP,
   type TeleprompterSettings,
 } from '../core/settings';
 import {
-  LINE_HEIGHT,
   lineAt,
   movePosition,
+  rowHeight as rowHeightOf,
   type StageLayout,
+  scrollVelocity,
 } from '../core/stage';
 
 const NO_LAYOUT: StageLayout = { tops: [], heights: [], end: 0 };
@@ -50,8 +51,8 @@ export function createPrompter(options: {
 
   const text = () => loaded().text;
   const script = createMemo(() => parseScript(text()));
-  const rowHeight = () => settings().fontSize * LINE_HEIGHT;
-  const velocity = () => pixelsPerSecond(settings().speed, rowHeight());
+  const rowHeight = () => rowHeightOf(settings());
+  const velocity = () => scrollVelocity(settings());
   const position = (at: number) =>
     positionAt(playback(), velocity(), layout().end, at);
 
@@ -94,7 +95,7 @@ export function createPrompter(options: {
     setPlayback({ position: position(at), playing: false, at });
   };
 
-  const play = () => {
+  const play = (countdown: number = settings().countdown) => {
     if (!hasScript(text())) return;
     const at = Date.now();
     const from = position(at);
@@ -102,7 +103,7 @@ export function createPrompter(options: {
       // Playing again from the end means another take, from the top.
       position: layout().end > 0 && from >= layout().end ? 0 : from,
       playing: true,
-      at: at + settings().countdown * 1000,
+      at: at + countdown * 1000,
     });
   };
 
@@ -115,7 +116,8 @@ export function createPrompter(options: {
   const step = (direction: -1 | 1) =>
     moveTo(
       stepPosition({
-        chapterTops: chapterTops(),
+        // One chapter is no place to jump between: step a few rows instead.
+        chapterTops: script().chapters.length > 1 ? chapterTops() : [],
         position: position(Date.now()),
         direction,
         rowHeight: rowHeight(),
@@ -130,7 +132,10 @@ export function createPrompter(options: {
 
   const stepSpeed = (direction: -1 | 1) =>
     change({
-      speed: clampTo(SPEED, settings().speed + direction * SPEED_STEP),
+      scrollSpeed: clampTo(
+        RANGES.scrollSpeed,
+        settings().scrollSpeed + direction * SPEED_STEP
+      ),
     });
 
   const actions: Record<Action, () => void> = {
@@ -151,8 +156,22 @@ export function createPrompter(options: {
     }
     setNow(Date.now());
     const progress = setInterval(() => setNow(Date.now()), PROGRESS_MS);
-    const left = remainingMs(playback(), velocity(), layout().end, Date.now());
-    const finish = setTimeout(pause, left);
+    const { autoChapter, autoLoop } = settings();
+    const { end } = layout();
+    const started = Date.now();
+    const stop = stopPosition(
+      chapterTops(),
+      position(Math.max(started, playback().at)),
+      end,
+      autoChapter
+    );
+    const left = remainingMs(playback(), velocity(), stop, started);
+    const finish = setTimeout(() => {
+      if (autoLoop && stop >= end && end > 0)
+        return setPlayback({ position: 0, playing: true, at: Date.now() });
+      const at = Date.now();
+      setPlayback({ position: stop, playing: false, at });
+    }, left);
     onCleanup(() => {
       clearInterval(progress);
       clearTimeout(finish);
@@ -168,6 +187,10 @@ export function createPrompter(options: {
     measured,
     change,
     pause,
+    play,
+    moveTo,
+    layout,
+    positionNow: () => position(Date.now()),
     act: (action: Action) => actions[action](),
     jumpToChapter: (index: number) => moveTo(chapterTops()[index] ?? 0),
     countdown: () => countdownAt(playback(), now()),

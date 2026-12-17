@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ACTIONS } from './controls';
+import { Look } from './settings';
 
 /** The channel between the teleprompter page and its prompter window. */
 export const CHANNEL = 'quewd:teleprompter';
@@ -7,17 +8,7 @@ export const CHANNEL = 'quewd:teleprompter';
 /** Everything the prompter window draws. */
 const ScreenState = z.object({
   text: z.string(),
-  fontSize: z.number(),
-  speed: z.number(),
-  mirrorX: z.boolean(),
-  mirrorY: z.boolean(),
-  readingLine: z.number(),
-  margin: z.number(),
-  highlight: z.boolean(),
-  marker: z.boolean(),
-  markerHeight: z.number(),
-  /** The app theme's accent, a CSS color: the window has no theme. */
-  accent: z.string(),
+  look: Look,
   playback: z.object({
     position: z.number(),
     playing: z.boolean(),

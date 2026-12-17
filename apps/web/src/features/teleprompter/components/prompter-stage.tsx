@@ -17,40 +17,33 @@ import {
   positionAt,
 } from '../core/playback';
 import { isHeading, shownLine } from '../core/script';
+import type { Look } from '../core/settings';
 import {
   fitStage,
-  LINE_HEIGHT,
+  lineHeight,
   readingMask,
   STAGE_HEIGHT,
   STAGE_WIDTH,
   type StageLayout,
+  textWindow,
 } from '../core/stage';
+import { PointerMark } from './pointer-mark';
 
 const NO_LAYOUT: StageLayout = { tops: [], heights: [], end: 0 };
 
 /**
- * The prompter's picture: the script on black, scrolling under a fixed reading
- * line. It fills its container, scaled from one 1920 × 1080 page.
+ * The prompter's picture: the script, scrolling through a window in the middle
+ * of the page. It fills its container, scaled from one 1920 × 1080 page.
  *
  * Scrolling writes one transform per animation frame, from the frame's own
  * time. Nothing else runs per frame: no layout, no signals, no messages.
  */
 export function PrompterStage(props: {
   lines: string[];
-  /** Stage pixels. */
-  fontSize: number;
+  look: Look;
   /** Stage pixels per second. */
   velocity: number;
   playback: Playback;
-  mirrorX?: boolean;
-  mirrorY?: boolean;
-  /** Percent of the height from the top. */
-  readingLine: number;
-  /** Stage pixels on each side. */
-  margin: number;
-  highlight: boolean;
-  marker: boolean;
-  markerHeight: number;
   onMeasure?: (layout: StageLayout) => void;
   class?: string;
 }) {
@@ -61,13 +54,15 @@ export function PrompterStage(props: {
   const [countdown, setCountdown] = createSignal(0);
 
   const measure = () => {
+    // Hidden behind the Camera tab: nothing is laid out to measure.
+    if (column.offsetHeight === 0) return;
     const rows = Array.from(column.children) as HTMLElement[];
     const next: StageLayout = {
       tops: rows.map((row) => row.offsetTop),
       heights: rows.map((row) => row.offsetHeight),
       end: Math.max(
         0,
-        Math.round(column.offsetHeight - props.fontSize * LINE_HEIGHT)
+        Math.round(column.offsetHeight - textWindow(props.look).row)
       ),
     };
     if (JSON.stringify(next) === JSON.stringify(layout())) return;
@@ -115,7 +110,18 @@ export function PrompterStage(props: {
     )
   );
 
-  createEffect(on([() => props.lines, () => props.fontSize], measure));
+  createEffect(
+    on(
+      [
+        () => props.lines,
+        () => props.look.font,
+        () => props.look.textSize,
+        () => props.look.lineSpacing,
+        () => props.look.marginX,
+      ],
+      measure
+    )
+  );
   onMount(() => {
     const sizes = new ResizeObserver(() => {
       setScale(fitStage(frame.clientWidth, frame.clientHeight));
@@ -130,47 +136,61 @@ export function PrompterStage(props: {
     });
   });
 
-  const rowTop = () => (STAGE_HEIGHT * props.readingLine) / 100;
+  const view = createMemo(() => textWindow(props.look));
   const mask = () =>
-    props.highlight
-      ? readingMask(rowTop(), props.fontSize * LINE_HEIGHT)
-      : 'none';
+    props.look.highlight ? readingMask(view().reading, view().row) : 'none';
 
   const transform = createMemo(() => {
-    const x = props.mirrorX ? -scale() : scale();
-    const y = props.mirrorY ? -scale() : scale();
+    const x = props.look.mirrorX ? -scale() : scale();
+    const y = props.look.mirrorY ? -scale() : scale();
     return `translate(-50%, -50%) scale(${x}, ${y})`;
   });
 
   return (
     <div
       ref={frame}
-      class={cn('relative size-full overflow-hidden bg-[black]', props.class)}
+      class={cn('relative size-full overflow-hidden', props.class)}
+      style={{
+        'background-color': props.look.background,
+        // A filter on the whole picture, so brightness dims the background too.
+        filter: `brightness(${props.look.brightness / 100}) contrast(${props.look.contrast / 50})`,
+      }}
       data-testid="prompter-stage"
     >
       <div
-        class="absolute top-1/2 left-1/2 overflow-hidden text-[white]"
+        class="absolute top-1/2 left-1/2 overflow-hidden"
         style={{
           width: `${STAGE_WIDTH}px`,
           height: `${STAGE_HEIGHT}px`,
           transform: transform(),
         }}
       >
-        <div class="absolute inset-0" style={{ 'mask-image': mask() }}>
+        <div
+          class="absolute inset-x-0 overflow-hidden"
+          style={{
+            top: `${view().top}px`,
+            height: `${view().height}px`,
+            'mask-image': mask(),
+            opacity: props.look.textOpacity / 100,
+          }}
+          data-testid="prompter-window"
+        >
           <div
             class="absolute"
             style={{
-              top: `${rowTop()}px`,
-              left: `${props.margin}px`,
-              right: `${props.margin}px`,
+              top: `${view().reading}px`,
+              left: `${view().side}px`,
+              right: `${view().side}px`,
             }}
           >
             <div
               ref={column}
-              class="relative whitespace-pre-wrap break-words font-semibold will-change-transform"
+              class="relative whitespace-pre-wrap break-words will-change-transform"
               style={{
-                'font-size': `${props.fontSize}px`,
-                'line-height': LINE_HEIGHT,
+                color: props.look.textColor,
+                'font-family': `"${props.look.font}", Arial, sans-serif`,
+                'font-size': `${props.look.textSize}px`,
+                'line-height': lineHeight(props.look),
               }}
               data-testid="prompter-text"
             >
@@ -178,9 +198,7 @@ export function PrompterStage(props: {
                 {(line) => (
                   <p
                     class={isHeading(line()) ? 'opacity-50' : undefined}
-                    style={{
-                      'min-height': `${props.fontSize * LINE_HEIGHT}px`,
-                    }}
+                    style={{ 'min-height': `${view().row}px` }}
                   >
                     {shownLine(line())}
                   </p>
@@ -189,25 +207,23 @@ export function PrompterStage(props: {
             </div>
           </div>
         </div>
-        <div
-          class="absolute left-12 size-0 border-y-[28px] border-y-transparent border-l-[44px] border-l-accent"
-          style={{
-            top: `${rowTop() + (props.fontSize * LINE_HEIGHT) / 2 - 28}px`,
-          }}
-          aria-hidden="true"
-          data-testid="prompter-arrow"
-        />
-        <Show when={props.marker}>
+        <Show when={props.look.overlay}>
           <div
-            class="absolute left-1/2 size-24 -translate-x-1/2 -translate-y-1/2 border-4 border-accent/60"
-            style={{ top: `${props.markerHeight}%` }}
-            aria-hidden="true"
+            class="absolute size-[72px] -translate-x-1/2 -translate-y-1/2"
+            style={{
+              left: `${props.look.pointerX}%`,
+              top: `${props.look.pointerY}%`,
+              color: props.look.pointerColor,
+              opacity: props.look.pointerOpacity / 100,
+            }}
             data-testid="prompter-marker"
-          />
+          >
+            <PointerMark pointer={props.look.pointer} class="size-full" />
+          </div>
         </Show>
         <Show when={countdown() > 0}>
           <div
-            class="absolute inset-0 flex items-center justify-center bg-[black]/70 font-bold text-[480px] tabular-nums"
+            class="absolute inset-0 flex items-center justify-center bg-[black]/70 font-bold text-[480px] text-[white] tabular-nums"
             role="timer"
           >
             {countdown()}

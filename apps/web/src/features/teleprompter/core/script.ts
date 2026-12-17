@@ -30,21 +30,43 @@ function labelOf(line: string): string {
 }
 
 /**
- * Chapters are the lines that start with `#`. A script without any has one
- * chapter per paragraph, as long as it has more than one paragraph.
+ * The script as the blocks it is written and jumped in: one per `#` heading,
+ * or without any, one per paragraph.
  */
+export function splitBlocks(text: string): string[] {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const headed = lines.some(isHeading);
+  const blocks: string[][] = [];
+  lines.forEach((line, index) => {
+    const starts = headed
+      ? isHeading(line)
+      : line.trim() !== '' && !lines[index - 1]?.trim();
+    if (starts || blocks.length === 0) blocks.push([]);
+    blocks.at(-1)?.push(line);
+  });
+  return blocks
+    .map((block) => block.join('\n').replace(/^\n+|\n+$/g, ''))
+    .filter((block) => block.trim() !== '');
+}
+
+export const joinBlocks = (blocks: string[]) =>
+  blocks.filter((block) => block.trim() !== '').join('\n\n');
+
+/** The script's lines and the line each block starts at. */
 export function parseScript(text: string): Script {
   const lines = text.replace(/\r\n?/g, '\n').trimEnd().split('\n');
-  const headings = lines.flatMap((line, index) => {
+  const headed = lines.some(isHeading);
+  const chapters = lines.flatMap((line, index) => {
     const heading = HEADING.exec(line);
-    return heading ? [{ label: heading[1], line: index }] : [];
-  });
-  if (headings.length > 0) return { lines, chapters: headings };
-  const paragraphs = lines.flatMap((line, index) => {
+    if (headed) return heading ? [{ label: heading[1], line: index }] : [];
     const starts = line.trim() !== '' && !lines[index - 1]?.trim();
     return starts ? [{ label: labelOf(line), line: index }] : [];
   });
-  return { lines, chapters: paragraphs.length > 1 ? paragraphs : [] };
+  // Words before the first heading are a chapter too.
+  const first = lines.findIndex((line) => line.trim() !== '');
+  if (headed && first >= 0 && first < (chapters[0]?.line ?? 0))
+    chapters.unshift({ label: labelOf(lines[first]), line: first });
+  return { lines, chapters };
 }
 
 export const hasScript = (text: string) => text.trim() !== '';
