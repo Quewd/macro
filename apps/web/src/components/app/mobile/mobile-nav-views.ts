@@ -12,6 +12,7 @@ export const MOBILE_NAV_VIEW_IDS = [
   'channels',
   'agents',
   'explore',
+  'quips',
   'documents',
   'passwords',
   'tasks',

@@ -11,11 +11,12 @@ import {
 import { DEFAULT_HIDDEN_IDS } from './use-sidebar-prefs';
 
 describe('nav map', () => {
-  it('puts the five sections on the rail and Profile last in the dock', () => {
+  it('puts the six sections on the rail and Profile last in the dock', () => {
     expect(NAV_RAIL_IDS).toEqual([
       'home',
       'tasks',
       'explore',
+      'quips',
       'channels',
       'documents',
     ]);

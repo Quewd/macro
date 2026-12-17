@@ -15,6 +15,7 @@ export type NavSectionId =
   | 'home'
   | 'quew'
   | 'explore'
+  | 'quips'
   | 'messages'
   | 'assets'
   | 'profile';
@@ -89,6 +90,15 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     pages: ['explore'],
   },
   {
+    id: 'quips',
+    railId: 'quips',
+    get label() {
+      return t('nav.quips');
+    },
+    placement: 'top',
+    pages: ['quips'],
+  },
+  {
     id: 'messages',
     railId: 'channels',
     get label() {
@@ -131,6 +141,8 @@ export const NAV_ITEM_PAGES: Readonly<Record<string, NavPage>> = {
   email: { section: 'messages', panel: 'details', back: 'mail' },
   chat: { section: 'home', panel: 'none', back: 'home' },
   company: { section: 'assets', panel: 'details', back: 'companies' },
+  'quips-person': { section: 'quips', panel: 'none', back: 'quips' },
+  'quips-post': { section: 'quips', panel: 'none', back: 'quips' },
 };
 
 const SECTION_BY_PAGE = new Map<string, NavSectionId>(

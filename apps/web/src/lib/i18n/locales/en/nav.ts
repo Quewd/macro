@@ -11,6 +11,7 @@ export default {
   channels: 'Channels',
   tasks: 'quewd',
   explore: 'Explore',
+  quips: 'Quips',
   calendar: 'Calendar',
   agents: 'Agents',
   customers: 'Customers',

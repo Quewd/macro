@@ -310,6 +310,20 @@ export function splitLocationFromContent(
     };
   }
 
+  if (content.type === 'component' && content.id === 'quips-person') {
+    const who = content.params?.who;
+    if (typeof who === 'string' && who.length > 0) {
+      return { route: paneRoute({ id: 'quips-person', params: { who } }) };
+    }
+  }
+
+  if (content.type === 'component' && content.id === 'quips-post') {
+    const quipId = content.params?.quipId;
+    if (typeof quipId === 'string' && quipId.length > 0) {
+      return { route: paneRoute({ id: 'quips-post', params: { quipId } }) };
+    }
+  }
+
   if (content.type === 'component' && content.id === AGENT_SCREEN_ROUTE_ID) {
     const harnessId = content.params?.harnessId;
     if (typeof harnessId === 'string' && harnessId.length > 0) {
@@ -505,6 +519,20 @@ export function splitContentFromLocation(
       };
     }
     throw new Error('Invalid agent screen split route');
+  }
+  if (root.id === 'quips-person') {
+    const { who } = routeParams(location.route);
+    if (typeof who === 'string' && who.length > 0) {
+      return { type: 'component', id: 'quips-person', params: { who } };
+    }
+    throw new Error('Invalid Quips profile split route');
+  }
+  if (root.id === 'quips-post') {
+    const { quipId } = routeParams(location.route);
+    if (typeof quipId === 'string' && quipId.length > 0) {
+      return { type: 'component', id: 'quips-post', params: { quipId } };
+    }
+    throw new Error('Invalid quip split route');
   }
   if (root.id === 'call-detail') {
     const { callId } = routeParams(location.route);

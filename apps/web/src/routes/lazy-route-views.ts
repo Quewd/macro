@@ -183,6 +183,18 @@ export const ExploreRouteView = lazyNamed(
   () => import('@app/features/explore/route-views'),
   'ExploreRouteView'
 );
+export const QuipsRouteView = lazyNamed(
+  () => import('@app/features/quips/route-views'),
+  'QuipsRouteView'
+);
+export const QuipsPersonRouteView = lazyNamed(
+  () => import('@app/features/quips/route-views'),
+  'QuipsPersonRouteView'
+);
+export const QuipsPostRouteView = lazyNamed(
+  () => import('@app/features/quips/route-views'),
+  'QuipsPostRouteView'
+);
 export const PasswordsRouteView = lazyNamed(
   () => import('@app/features/passwords/route-views'),
   'PasswordsRouteView'
@@ -245,4 +257,7 @@ export const OTHER_APP_VIEWS = [
   ExternalChatRouteView,
   PasswordsRouteView,
   ExploreRouteView,
+  QuipsRouteView,
+  QuipsPersonRouteView,
+  QuipsPostRouteView,
 ];

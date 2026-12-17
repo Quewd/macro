@@ -178,8 +178,8 @@ describe('sidebar visibility preferences', () => {
     expect(
       visibleNavItems(gates)
         .map((item) => item.id)
-        .slice(0, 4)
-    ).toEqual(['home', 'tasks', 'explore', 'booking-links']);
+        .slice(0, 5)
+    ).toEqual(['home', 'tasks', 'explore', 'quips', 'booking-links']);
     expect(
       moreMenuItems(gates).some((item) => item.id === 'booking-links')
     ).toBe(false);
@@ -219,11 +219,12 @@ describe('orderNavItems', () => {
       'documents',
     ]);
 
-    expect(ordered.map((item) => item.id).slice(0, 6)).toEqual([
+    expect(ordered.map((item) => item.id).slice(0, 7)).toEqual([
       'mail',
       'home',
       'tasks',
       'explore',
+      'quips',
       'for-you',
       'documents',
     ]);
@@ -232,10 +233,11 @@ describe('orderNavItems', () => {
   it('keeps Home first in an order without it, and For you where the person put it', () => {
     const ordered = orderNavItems(SIDEBAR_NEXT_NAV_ITEMS, ['tasks', 'for-you']);
 
-    expect(ordered.map((item) => item.id).slice(0, 4)).toEqual([
+    expect(ordered.map((item) => item.id).slice(0, 5)).toEqual([
       'home',
       'tasks',
       'explore',
+      'quips',
       'for-you',
     ]);
   });
@@ -246,10 +248,11 @@ it('lists For you only when suggestions are on', () => {
   const shown = visibleNavItems(defaultGates({ showForYou: true }));
 
   expect(hidden.some((item) => item.id === 'for-you')).toBe(false);
-  expect(shown.map((item) => item.id).slice(0, 4)).toEqual([
+  expect(shown.map((item) => item.id).slice(0, 5)).toEqual([
     'home',
     'tasks',
     'explore',
+    'quips',
     'for-you',
   ]);
 });
@@ -275,10 +278,11 @@ describe('Passwords on the rail', () => {
       (item) => item.id
     );
     // Quew, Explore and For you sit under Home in an order saved before them.
-    expect(ids.slice(0, 9)).toEqual([
+    expect(ids.slice(0, 10)).toEqual([
       'home',
       'tasks',
       'explore',
+      'quips',
       'for-you',
       'agents',
       'mail',
@@ -293,7 +297,7 @@ describe('Passwords on the rail', () => {
     const ids = orderNavItems(SIDEBAR_NEXT_NAV_ITEMS, order).map(
       (item) => item.id
     );
-    const placed = ['for-you', 'tasks', 'explore'];
+    const placed = ['for-you', 'tasks', 'explore', 'quips'];
     expect(ids.filter((id) => !placed.includes(id)).slice(0, 5)).toEqual(order);
   });
 });
@@ -349,15 +353,17 @@ describe('the default page', () => {
 describe('Quew and Explore on the rail', () => {
   it('puts quewd (the tasks) directly below Home and Explore below it; the phone dock keeps that order', () => {
     const items = visibleNavItems(defaultGates());
-    expect(items.slice(0, 3).map((item) => item.id)).toEqual([
+    expect(items.slice(0, 4).map((item) => item.id)).toEqual([
       'home',
       'tasks',
       'explore',
+      'quips',
     ]);
-    expect(items.slice(0, 3).map((item) => item.label)).toEqual([
+    expect(items.slice(0, 4).map((item) => item.label)).toEqual([
       'Home',
       'quewd',
       'Explore',
+      'Quips',
     ]);
   });
 
@@ -379,7 +385,13 @@ describe('Quew and Explore on the rail', () => {
     const ids = orderNavItems(SIDEBAR_NEXT_NAV_ITEMS, order).map(
       (item) => item.id
     );
-    expect(ids.slice(0, 4)).toEqual(['home', 'tasks', 'explore', 'for-you']);
+    expect(ids.slice(0, 5)).toEqual([
+      'home',
+      'tasks',
+      'explore',
+      'quips',
+      'for-you',
+    ]);
     const kept = ids.filter((id) =>
       ['mail', 'calendar', 'channels'].includes(id)
     );

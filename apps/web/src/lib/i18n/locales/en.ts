@@ -50,6 +50,7 @@ import planRaise from './en/plan-raise';
 import promptBlock from './en/prompt-block';
 import publicSite from './en/public-site';
 import qAssistant from './en/q-assistant';
+import quips from './en/quips';
 import routineDrafts from './en/routine-drafts';
 import routineFilters from './en/routine-filters';
 import routineMenu from './en/routine-menu';
@@ -128,6 +129,7 @@ export default {
   entityActions,
   entityIcons,
   explore,
+  quips,
   publicSite,
   orders,
   importJobs,

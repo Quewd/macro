@@ -79,6 +79,9 @@ import {
   PrDetailRouteView,
   ProjectDetailRouteView,
   ProjectTaskRouteView,
+  QuipsPersonRouteView,
+  QuipsPostRouteView,
+  QuipsRouteView,
   RecentRouteView,
   ReviewsPrDetailRouteView,
   ReviewsRouteView,
@@ -208,6 +211,9 @@ import {
   publicBookingRoute,
   publicRoute,
   publicSiteRoute,
+  quipRoute,
+  quipsPersonRoute,
+  quipsRoute,
   recentRoute,
   reviewsPrRoute,
   reviewsSplitRoute,
@@ -461,6 +467,9 @@ export function appRouteElements(): JSX.Element {
         <Route definition={activityRoute} component={ActivityRouteView} />
         <Route definition={passwordsRoute} component={PasswordsRouteView} />
         <Route definition={exploreRoute} component={ExploreRouteView} />
+        <Route definition={quipsRoute} component={QuipsRouteView} />
+        <Route definition={quipsPersonRoute} component={QuipsPersonRouteView} />
+        <Route definition={quipRoute} component={QuipsPostRouteView} />
         <Route
           definition={notificationsRoute}
           component={NotificationsRouteView}

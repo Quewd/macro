@@ -718,6 +718,34 @@ export const exploreRoute = defineRoute({
   claim: () => ({ namespace: 'component', id: 'explore' }),
 });
 
+export const quipsRoute = defineRoute({
+  info: OPEN_TO_AGENTS,
+  id: 'view-quips',
+  path: 'quips',
+  claim: () => ({ namespace: 'component', id: 'quips' }),
+});
+
+/** A person's one profile. */
+export const quipsPersonRoute = defineRoute({
+  id: 'quips-person',
+  path: 'quips/u/:who',
+  params: z.object({ who: z.string().min(1) }),
+  remountKey: ({ who }) => who,
+  claim: ({ who }) => ({ namespace: 'component', id: `quips-person:${who}` }),
+});
+
+/** One quip and its replies. */
+export const quipRoute = defineRoute({
+  id: 'quips-post',
+  path: 'quips/post/:quipId',
+  params: z.object({ quipId: z.string().uuid() }),
+  remountKey: ({ quipId }) => quipId,
+  claim: ({ quipId }) => ({
+    namespace: 'component',
+    id: `quips-post:${quipId}`,
+  }),
+});
+
 export const activityRoute = defineRoute({
   info: OPEN_TO_AGENTS,
   id: 'view-activity',

@@ -22,8 +22,10 @@ import PasswordIcon from '@icon/system/regular/lock.svg';
 import PhoneCallIcon from '@icon/system/regular/phone-call.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
 import PulseIcon from '@icon/system/regular/pulse.svg';
+import QuotesIcon from '@icon/system/regular/quotes.svg';
 import AgentIcon from '@icon/system/regular/sparkle.svg';
 import PulseFillIcon from '@phosphor-fill/pulse-fill.svg';
+import QuotesFillIcon from '@phosphor-fill/quotes-fill.svg';
 import type { NavIcon } from './nav-glyph';
 import {
   QuewdAssetsIcon,
@@ -102,6 +104,15 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
     href: '/explore',
     icon: QuewdExploreOutlineIcon,
     iconActive: QuewdExploreIcon,
+  },
+  {
+    id: 'quips',
+    get label() {
+      return t('nav.quips');
+    },
+    href: '/quips',
+    icon: QuotesIcon,
+    iconActive: QuotesFillIcon,
   },
   {
     id: 'for-you',
@@ -316,6 +327,17 @@ const withQuewAndExplore = (order: readonly string[]): readonly string[] => {
   ];
 };
 
+/**
+ * Quips joined the rail after people saved custom orders. A saved order
+ * without it places it directly under Explore.
+ */
+const withQuips = (order: readonly string[]): readonly string[] => {
+  if (order.includes('quips')) return order;
+  const explore = order.indexOf('explore');
+  if (explore === -1) return order;
+  return [...order.slice(0, explore + 1), 'quips', ...order.slice(explore + 1)];
+};
+
 /** The Assets destination id — kept last in the nav, Google Drive style. */
 export const ASSETS_NAV_ID = 'documents';
 
@@ -352,11 +374,10 @@ export const orderNavItems = (
   };
 
   const ids = order.includes('home') ? order : ['home', ...order];
-  const migrated = withQuewAndExplore(withPasswords(ids));
+  const migrated = withQuips(withQuewAndExplore(withPasswords(ids)));
   // For you follows Home, or Quew and Explore when those were just placed
   // under Home, until the person gives it a place of its own.
-  const forYouAnchor =
-    migrated === ids || order.includes('explore') ? 'home' : 'explore';
+  const forYouAnchor = order.includes('explore') ? 'home' : 'quips';
   for (const id of migrated) {
     push(id);
     if (id === forYouAnchor && !order.includes('for-you')) push('for-you');

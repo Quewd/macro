@@ -24,6 +24,8 @@ import GearIcon from '@icon/system/regular/gear.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import LockIcon from '@icon/system/regular/lock.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
+import QuotesIcon from '@icon/system/regular/quotes.svg';
+import QuotesFillIcon from '@phosphor-fill/quotes-fill.svg';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import { createMemo } from 'solid-js';
 import {
@@ -61,6 +63,14 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
     },
     icon: QuewdExploreOutlineIcon,
     iconActive: QuewdExploreIcon,
+  },
+  {
+    id: 'quips',
+    get label() {
+      return t('nav.quips');
+    },
+    icon: QuotesIcon,
+    iconActive: QuotesFillIcon,
   },
   {
     id: 'settings',

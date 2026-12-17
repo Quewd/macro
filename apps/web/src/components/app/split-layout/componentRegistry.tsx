@@ -58,6 +58,18 @@ const ExploreRouteView = lazyNamed(
   () => import('@app/features/explore/route-views'),
   'ExploreRouteView'
 );
+const QuipsRouteView = lazyNamed(
+  () => import('@app/features/quips/route-views'),
+  'QuipsRouteView'
+);
+const QuipsPersonView = lazyNamed(
+  () => import('@app/features/quips/route-views'),
+  'QuipsPersonView'
+);
+const QuipsPostView = lazyNamed(
+  () => import('@app/features/quips/route-views'),
+  'QuipsPostView'
+);
 const PasswordsRouteView = lazyNamed(
   () => import('@app/features/passwords/route-views'),
   'PasswordsRouteView'
@@ -376,6 +388,17 @@ registerComponent(
 );
 registerComponent('activity', () => <ActivityRouteView />);
 registerComponent('explore', () => <ExploreRouteView />);
+registerComponent('quips', () => <QuipsRouteView />);
+registerComponent('quips-person', (params) => (
+  <QuipsPersonView who={typeof params.who === 'string' ? params.who : 'me'} />
+));
+registerComponent('quips-post', (params) =>
+  typeof params.quipId === 'string' ? (
+    <QuipsPostView quipId={params.quipId} />
+  ) : (
+    <NotFound />
+  )
+);
 registerComponent(
   'passwords',
   () => <PasswordsRouteView />,
