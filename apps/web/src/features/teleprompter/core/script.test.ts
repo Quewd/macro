@@ -2,9 +2,11 @@ import { expect, it } from 'vitest';
 import {
   countWords,
   hasScript,
+  joinBlocks,
   parseScript,
   scriptTitle,
   shownLine,
+  splitBlocks,
 } from './script';
 
 it('makes a chapter of every heading, keeping the text as written', () => {
@@ -28,9 +30,12 @@ it('makes a chapter of every paragraph when there are no headings', () => {
   ]);
 });
 
-it('has no chapters for a single paragraph or a hashtag', () => {
-  expect(parseScript('One paragraph only.').chapters).toEqual([]);
-  expect(parseScript('#1 reason to buy').chapters).toEqual([]);
+it('has one chapter for a single paragraph, and none when blank', () => {
+  expect(parseScript('One paragraph only.').chapters).toHaveLength(1);
+  expect(parseScript('#1 reason to buy').chapters).toEqual([
+    { label: '#1 reason to buy', line: 0 },
+  ]);
+  expect(parseScript(' \n ').chapters).toEqual([]);
 });
 
 it('reads Windows line endings', () => {
@@ -53,4 +58,22 @@ it('hides the mark of a chapter, and no other character', () => {
   expect(shownLine('## Offer ##')).toBe('Offer');
   expect(shownLine('#1 reason to buy')).toBe('#1 reason to buy');
   expect(shownLine('  Two  spaces ')).toBe('  Two  spaces ');
+});
+
+const CLIENT_SCRIPTS = [
+  'One line.',
+  'First.\n\nSecond,  with  two spaces.\nSame block.\n\n\n\nThird.',
+  'Said before any heading.\n\n# Hook\nStop.\n\nStill the hook.\n\n## Offer ##\nBuy.',
+  '\n\n  Indented start.\r\n\r\n#1 reason to buy  \n',
+];
+
+it('never loses, adds or reorders a word when it cuts a script into chapters', () => {
+  const words = (text: string) => text.split(/\s+/).filter(Boolean);
+  for (const text of CLIENT_SCRIPTS) {
+    const blocks = splitBlocks(text);
+    expect(words(joinBlocks(blocks))).toEqual(words(text));
+    // Cutting what was joined gives the same chapters: the editor is stable.
+    expect(splitBlocks(joinBlocks(blocks))).toEqual(blocks);
+    expect(parseScript(text).chapters).toHaveLength(blocks.length);
+  }
 });

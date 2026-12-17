@@ -15,13 +15,14 @@ it('starts from the defaults when nothing or nonsense is saved', () => {
 
 it('keeps the good values next to a damaged one', () => {
   const saved = {
-    speed: 9999,
-    fontSize: 120,
+    scrollSpeed: 9999,
+    textSize: 120,
+    pointerColor: 'red; }',
     pedal: ['start', 'toggle', 'none'],
   };
   expect(parseSettings(JSON.stringify(saved))).toEqual({
     ...DEFAULT_SETTINGS,
-    fontSize: 120,
+    textSize: 120,
     pedal: ['start', 'toggle', 'none'],
   });
 });

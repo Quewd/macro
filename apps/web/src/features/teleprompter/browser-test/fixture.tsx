@@ -2,6 +2,7 @@ import '@fontsource-variable/inter';
 import '../../../index.css';
 import { clearComposerStorage } from '@core/auth/clear-composer-storage';
 import { ToastRegion } from '@core/component/Toast/ToastRegion';
+import { ImperativeDialogHost } from '@ui/components/ImperativeDialog';
 import { err, ok, okAsync } from 'neverthrow';
 import { batch, createSignal, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
@@ -157,6 +158,7 @@ function Fixture() {
         delivered={delivered()}
         desktop={desktop}
       />
+      <ImperativeDialogHost />
       <Show when={query.has('toasts')}>
         <ToastRegion />
       </Show>

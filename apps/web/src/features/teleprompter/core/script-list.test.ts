@@ -45,6 +45,17 @@ it('edits a copy, and forgets the edit when it matches the brief again', () => {
   ).toEqual(NO_DRAFTS);
 });
 
+it('keeps no edit that only moves blank lines between blocks', () => {
+  const brief = '# One\r\nHello.\r\n# Two\r\nBye.\n';
+  const item = only([order('a', brief)]);
+  expect(withText(NO_DRAFTS, item, '# One\nHello.\n\n# Two\nBye.')).toEqual(
+    NO_DRAFTS
+  );
+  expect(
+    withText(NO_DRAFTS, item, '# One\nHello there.\n\n# Two\nBye.')
+  ).not.toEqual(NO_DRAFTS);
+});
+
 it('edits an own script in place', () => {
   const drafts = {
     own: [

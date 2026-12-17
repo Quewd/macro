@@ -3,16 +3,16 @@ import {
   countdownAt,
   glideOffset,
   type Playback,
-  pixelsPerSecond,
   positionAt,
   remainingMs,
   stepPosition,
+  stopPosition,
 } from './playback';
 
 const playing: Playback = { position: 100, playing: true, at: 10_000 };
 
 it('moves the same distance in every frame', () => {
-  const velocity = pixelsPerSecond(24, 130);
+  const velocity = 52;
   const frames = Array.from({ length: 600 }, (_, frame) =>
     positionAt(playing, velocity, 1e6, 10_000 + (frame * 1000) / 60)
   );
@@ -75,4 +75,12 @@ it('steps a few rows when there are no chapters', () => {
   expect(step(1000, -1, [])).toBe(500);
   expect(step(100, -1, [])).toBe(0);
   expect(step(1900, 1, [])).toBe(2000);
+});
+
+it('stops at the next chapter only when chapters don’t follow by themselves', () => {
+  const tops = [0, 500, 1200];
+  expect(stopPosition(tops, 0, 2000, true)).toBe(2000);
+  expect(stopPosition(tops, 0, 2000, false)).toBe(500);
+  expect(stopPosition(tops, 500, 2000, false)).toBe(1200);
+  expect(stopPosition(tops, 1300, 2000, false)).toBe(2000);
 });

@@ -4,9 +4,8 @@ import { makeEventListener } from '@solid-primitives/event-listener';
 import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import { PrompterStage } from '../components/prompter-stage';
 import { keyAction } from '../core/controls';
-import { pixelsPerSecond } from '../core/playback';
 import { parseScript } from '../core/script';
-import { LINE_HEIGHT } from '../core/stage';
+import { scrollVelocity } from '../core/stage';
 import {
   CHANNEL,
   parseSyncMessage,
@@ -70,7 +69,6 @@ export function ScreenView() {
   return (
     <div
       class="fixed inset-0 cursor-none bg-[black]"
-      style={{ '--color-accent': state()?.accent }}
       onDblClick={() =>
         fireAndForget(toggleFullScreen(), 'teleprompter-full-screen')
       }
@@ -79,19 +77,9 @@ export function ScreenView() {
         {(shown) => (
           <PrompterStage
             lines={script().lines}
-            fontSize={shown().fontSize}
-            velocity={pixelsPerSecond(
-              shown().speed,
-              shown().fontSize * LINE_HEIGHT
-            )}
+            look={shown().look}
+            velocity={scrollVelocity(shown().look)}
             playback={shown().playback}
-            mirrorX={shown().mirrorX}
-            mirrorY={shown().mirrorY}
-            readingLine={shown().readingLine}
-            margin={shown().margin}
-            highlight={shown().highlight}
-            marker={shown().marker}
-            markerHeight={shown().markerHeight}
           />
         )}
       </Show>

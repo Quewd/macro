@@ -18,10 +18,6 @@ export interface Playback {
 
 export const AT_START: Playback = { position: 0, playing: false, at: 0 };
 
-/** Stage pixels per second for a speed in rows per minute. */
-export const pixelsPerSecond = (rowsPerMinute: number, rowHeight: number) =>
-  (rowsPerMinute / 60) * rowHeight;
-
 export function positionAt(
   playback: Playback,
   velocity: number,
@@ -88,6 +84,20 @@ export function stepPosition(args: {
   const current = before.at(-1) ?? 0;
   const inside = position - current > BACK_TO_TOP_ROWS * rowHeight;
   return clamp(inside ? current : (before.at(-2) ?? 0));
+}
+
+/**
+ * Where the scroll stops by itself: the end of the script, or, when chapters
+ * don't follow on by themselves, the start of the next chapter.
+ */
+export function stopPosition(
+  chapterTops: number[],
+  position: number,
+  end: number,
+  autoChapter: boolean
+): number {
+  if (autoChapter) return end;
+  return chapterTops.find((top) => top > position + 1) ?? end;
 }
 
 export const topsOf = (layout: StageLayout, lines: number[]) =>

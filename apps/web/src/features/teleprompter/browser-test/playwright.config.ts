@@ -15,6 +15,17 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     launchOptions: {
       executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+      // A made-up camera and microphone: no real one is ever opened.
+      args: [
+        '--use-fake-device-for-media-stream',
+        '--use-fake-ui-for-media-stream',
+        '--mute-audio',
+        // Draw with the graphics card as the real Mac does: without it the
+        // camera picture halves the frame rate of everything else.
+        ...(process.platform === 'darwin'
+          ? ['--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist']
+          : []),
+      ],
     },
   },
   webServer: {
