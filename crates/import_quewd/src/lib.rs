@@ -2,6 +2,8 @@
 
 pub mod ids;
 #[cfg(feature = "axum")]
+pub mod drive;
+#[cfg(feature = "axum")]
 pub mod inbound;
 #[cfg(feature = "mcp")]
 pub mod mcp;
