@@ -8,7 +8,7 @@ const MEDIA = process.env.THUMB_MEDIA_DIR ?? '';
 test.skip(!MEDIA, 'THUMB_MEDIA_DIR holds the sample picture and clip');
 test.describe.configure({ timeout: 180_000 });
 
-type Serve = 'clip' | 'broken' | 'refused';
+type Serve = 'clip' | 'hevc' | 'broken' | 'refused';
 
 /** Opens Sample Studio, a folder of made-up videos, with its files served as asked. */
 async function openFolder(page: Page, serve: { as: Serve }, phone = false) {
@@ -46,7 +46,12 @@ async function openFolder(page: Page, serve: { as: Serve }, phone = false) {
             contentType: 'video/webm',
             body: readFileSync(`${MEDIA}/clip.webm`),
           }
-        : { contentType: 'video/mp4', body: 'not a video' }
+        : route.request().url().endsWith('hevc')
+          ? {
+              contentType: 'video/mp4',
+              body: readFileSync(`${MEDIA}/hevc.mp4`),
+            }
+          : { contentType: 'video/mp4', body: 'not a video' }
     )
   );
   await page.goto(
@@ -91,6 +96,22 @@ for (const [label, size] of [
       .toBeGreaterThan(1);
     await shot(page, `${label}-viewer`);
     expect(context.pages()).toHaveLength(1);
+    if (label === 'desktop') {
+      // The next file of the folder, and back.
+      await viewer.getByRole('button', { name: 'Next media' }).click();
+      const next = page
+        .getByRole('dialog')
+        .filter({ hasNot: page.getByText(name, { exact: true }) });
+      await expect(page.getByRole('dialog')).not.toHaveAccessibleName(name);
+      await expect(next.locator('video')).toBeVisible();
+      await page.getByRole('button', { name: 'Previous media' }).click();
+      await expect(viewer).toBeVisible();
+      // The arrows step too, and Escape still works after a step.
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByRole('dialog')).not.toHaveAccessibleName(name);
+      await page.keyboard.press('ArrowLeft');
+      await expect(viewer).toBeVisible();
+    }
     await page.keyboard.press('Escape');
     await expect(viewer).toHaveCount(0);
     await expect(file).toBeVisible();
@@ -123,4 +144,38 @@ test('a file whose address fails says so, and Try again works', async ({
   serve.as = 'clip';
   await viewer.getByRole('button', { name: 'Try again' }).click();
   await expect(viewer.locator('video')).toBeVisible();
+});
+
+test('HEVC plays where the engine can, and otherwise says so', async ({
+  page,
+  browserName,
+}) => {
+  const file = await openFolder(page, { as: 'hevc' });
+  await file.click();
+  const viewer = page.getByRole('dialog');
+  const played = viewer
+    .locator('video')
+    .evaluate(
+      (v: HTMLVideoElement) =>
+        new Promise<boolean>((done) => {
+          if (v.readyState > 1) done(true);
+          v.addEventListener('loadeddata', () => done(true));
+          v.addEventListener('error', () => done(false));
+        })
+    )
+    .catch(() => false);
+  const outcome = await Promise.race([
+    played.then((ok) => (ok ? 'plays' : 'error')),
+    viewer
+      .getByRole('alert')
+      .waitFor()
+      .then(() => 'says so'),
+  ]);
+  console.log(`HEVC in ${browserName}: ${outcome}`);
+  if (browserName === 'webkit') expect(outcome).toBe('plays');
+  else if (outcome !== 'plays')
+    await expect(viewer.getByRole('alert')).toContainText(
+      'can’t be shown here'
+    );
+  await shot(page, `${browserName}-hevc`);
 });

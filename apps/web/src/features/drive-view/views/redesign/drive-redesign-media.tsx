@@ -154,6 +154,7 @@ export function MediaAlbum(props: {
             {(file, index) => (
               <QuewdMediaTile
                 file={file}
+                siblings={fileTiles()}
                 album={props.album}
                 class={
                   props.full

@@ -8,6 +8,8 @@ import {
   STATIC_IMAGE,
   STATIC_VIDEO,
 } from '@core/store/cacheChannelInput';
+import type { DownloadSource } from '@core/util/createFileDownload';
+import type { JSX } from 'solid-js';
 
 export type MediaItem = {
   id: string;
@@ -22,6 +24,22 @@ export type MediaItem = {
   /** Loads the bytes for copy and download when `fullSrc` can expire. */
   getBlob?: () => Promise<Blob | undefined>;
   kind: 'image' | 'video';
+  /** The file's name, for the viewer's label. */
+  title?: string;
+  /** Shown in place of the picture or player: loading, or why it cannot be shown. */
+  notice?: JSX.Element;
+  /** The picture or player could not load `fullSrc`; the second a video was at. */
+  onLoadError?: (at: number, network: boolean) => void;
+  /** The player read the details; `width` is 0 when there is no picture. */
+  onLoaded?: (width: number) => void;
+  /** The file played. */
+  onPlaying?: () => void;
+  /** Where a video starts, as after its address was renewed. */
+  startAt?: number;
+  /** How Download gets the file; `null` hides it. The channel's own files by default. */
+  download?: DownloadSource | null;
+  /** More buttons for the toolbar. */
+  actions?: JSX.Element;
   width?: number | null;
   height?: number | null;
 };

@@ -37,6 +37,14 @@ type LightboxProps = {
   // "2/5" style indicator — rendered when provided
   indexLabel?: Accessor<string>;
   navigationHidden?: boolean;
+  // The dialog's label, such as the file's name.
+  label?: string;
+  // The image could not be loaded.
+  onError?: () => void;
+  // Extra toolbar buttons for this image.
+  actions?: JSX.Element;
+  // Copy and download; off for images the page cannot fetch itself.
+  imageActions?: boolean;
 };
 
 export function Lightbox(props: LightboxProps) {
@@ -45,7 +53,14 @@ export function Lightbox(props: LightboxProps) {
     ZoompinchHandle | undefined
   >();
 
-  const images = createImageActions(props);
+  // Without copy and download there is nothing to fetch ahead of a tap.
+  const images = createImageActions({
+    imageId: props.imageId,
+    get getBlob() {
+      return props.getBlob;
+    },
+    src: () => (props.imageActions === false ? undefined : props.src()),
+  });
   const zoom = createZoomModel(zoompinchHandle);
   const momentum = createMomentum(zoompinchHandle);
   const gestures = createGestures({
@@ -80,11 +95,14 @@ export function Lightbox(props: LightboxProps) {
       }}
     >
       <Dialog.Content
-        aria-label="Lightbox image viewer"
+        aria-label={props.label ?? 'Lightbox image viewer'}
         class="flex items-center justify-center bg-surface rounded-md overflow-hidden"
       >
         <LightboxToolbar isVisible={true}>
-          <ImageActionButtons actions={images} />
+          {props.actions}
+          <Show when={props.imageActions !== false}>
+            <ImageActionButtons actions={images} />
+          </Show>
           <Dialog.CloseButton
             aria-label="Close"
             tooltip="Close"
@@ -153,6 +171,7 @@ export function Lightbox(props: LightboxProps) {
                 src={props.src()}
                 alt="preview"
                 onLoad={(e) => zoom.handleImageLoad(e.currentTarget)}
+                onError={() => props.onError?.()}
               />
             </Zoompinch>
           </Show>

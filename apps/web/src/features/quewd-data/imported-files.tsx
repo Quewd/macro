@@ -108,6 +108,8 @@ const glyph = (file: QuewdFile, class_?: string) => (
 /** An imported file as a Media-album tile: the same look as an owned tile. */
 export function QuewdMediaTile(props: {
   file: QuewdFile;
+  /** The files a step away in the viewer: the list this one is shown in. */
+  siblings?: readonly QuewdFile[];
   album: DriveMediaAlbum;
   class?: string;
 }) {
@@ -117,7 +119,9 @@ export function QuewdMediaTile(props: {
     <button
       type="button"
       data-quewd-tile={props.file.id}
-      onClick={() => fireAndForget(openQuewdFile(props.file), 'quewd-media')}
+      onClick={() =>
+        fireAndForget(openQuewdFile(props.file, props.siblings), 'quewd-media')
+      }
       class={cn(
         'group/tile flex min-w-0 flex-col overflow-hidden rounded-xl text-left',
         'transition-colors not-touch:hover:bg-hover',
@@ -152,7 +156,10 @@ export function QuewdMediaTile(props: {
 }
 
 /** An imported file as an Assets grid card (same card as an owned file). */
-export function QuewdFileCard(props: { file: QuewdFile }) {
+export function QuewdFileCard(props: {
+  file: QuewdFile;
+  siblings?: readonly QuewdFile[];
+}) {
   const entity = () => quewdFileAsEntity(props.file);
   const kind = () => driveItemKind(entity());
   return (
@@ -162,10 +169,15 @@ export function QuewdFileCard(props: { file: QuewdFile }) {
       data-quewd-card={props.file.id}
       title={props.file.name}
       class="group/card relative z-[1] flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl transition-colors select-none not-touch:hover:bg-hover"
-      onClick={() => fireAndForget(openQuewdFile(props.file), 'quewd-folder')}
+      onClick={() =>
+        fireAndForget(openQuewdFile(props.file, props.siblings), 'quewd-folder')
+      }
       onKeyDown={(event) => {
         if (event.key === 'Enter')
-          fireAndForget(openQuewdFile(props.file), 'quewd-folder');
+          fireAndForget(
+            openQuewdFile(props.file, props.siblings),
+            'quewd-folder'
+          );
       }}
     >
       <div class="relative flex h-28 w-full items-center justify-center overflow-hidden border-b border-edge-muted/60 bg-ink/[0.03]">
@@ -247,14 +259,19 @@ export function QuewdFolderRow(props: {
 }
 
 /** An imported file as a List row. */
-export function QuewdFileRow(props: { file: QuewdFile }) {
+export function QuewdFileRow(props: {
+  file: QuewdFile;
+  siblings?: readonly QuewdFile[];
+}) {
   return (
     <button
       type="button"
       data-quewd-file-row={props.file.id}
       title={props.file.name}
       class={IMPORTED_ROW_CLASS}
-      onClick={() => fireAndForget(openQuewdFile(props.file), 'quewd-folder')}
+      onClick={() =>
+        fireAndForget(openQuewdFile(props.file, props.siblings), 'quewd-folder')
+      }
     >
       {glyph(props.file, 'size-5 shrink-0')}
       <span class="min-w-0 flex-1 truncate text-ink">{props.file.name}</span>
@@ -395,13 +412,17 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
                     fallback={
                       <div class="grid grid-cols-[repeat(auto-fill,minmax(216px,1fr))] gap-3">
                         <For each={pagedFiles.shown()}>
-                          {(file) => <QuewdFileCard file={file} />}
+                          {(file) => (
+                            <QuewdFileCard file={file} siblings={n().files} />
+                          )}
                         </For>
                       </div>
                     }
                   >
                     <For each={pagedFiles.shown()}>
-                      {(file) => <QuewdFileRow file={file} />}
+                      {(file) => (
+                        <QuewdFileRow file={file} siblings={n().files} />
+                      )}
                     </For>
                   </Show>
                   <PagedFooter section={n().name} paged={pagedFiles} />
