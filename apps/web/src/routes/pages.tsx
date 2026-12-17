@@ -24,6 +24,7 @@ import {
   listingRoute,
   profileRoute,
   publicBookingRoute,
+  reviewRoute,
   shareNamedRoute,
   shareRoute,
   taskSlugRoute,
@@ -182,6 +183,16 @@ export function ProfileRoutePage() {
 export function ListingRoutePage() {
   const params = useRouteParams(listingRoute);
   return <ListingPage store={params.store} listing={params.listing} />;
+}
+
+const ReviewPage = lazy(async () => ({
+  default: (await import('@app/features/quewd-data/review/ReviewPage'))
+    .ReviewPage,
+}));
+
+export function ReviewRoutePage() {
+  const params = useRouteParams(reviewRoute);
+  return <ReviewPage id={params.id} />;
 }
 
 const SharePage = lazy(async () => ({

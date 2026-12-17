@@ -327,6 +327,10 @@ export default {
   loadFailed: 'Assets couldn’t be loaded.',
   tryAgain: 'Try again',
   openInBrowser: 'Open in browser',
+  reviewSignIn: 'Sign in to watch',
+  reviewNotHereYet: 'This file is not here yet. This page keeps checking.',
+  reviewOpenInApp: 'Open in the desktop app',
+  reviewAllAssets: 'All assets',
   fileNotOpened: 'This file couldn’t be opened.',
   fileNotShown:
     'This file can’t be shown here. Open it in the browser to view or download it.',

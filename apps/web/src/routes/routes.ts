@@ -191,6 +191,13 @@ export const shareRoute = defineRoute({
   externalSearch: '*',
 });
 
+/** One file's review page: quewd.com/assets/<id>/review is sent here. */
+export const reviewRoute = defineRoute({
+  id: 'review',
+  path: 'review/:id',
+  externalSearch: '*',
+});
+
 export const shareNamedRoute = defineRoute({
   id: 'public-share-named',
   path: 'share/:token/:title/:shareId',

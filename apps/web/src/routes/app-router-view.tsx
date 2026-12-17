@@ -108,6 +108,7 @@ import {
   PrivacyRoutePage,
   ProfileRoutePage,
   PublicBookingRoutePage,
+  ReviewRoutePage,
   ShareNamedRoutePage,
   ShareRoutePage,
   SignupPage,
@@ -215,6 +216,7 @@ import {
   quipsPersonRoute,
   quipsRoute,
   recentRoute,
+  reviewRoute,
   reviewsPrRoute,
   reviewsSplitRoute,
   routineCreateRoute,
@@ -298,6 +300,7 @@ export function appRouteElements(): JSX.Element {
           definition={bookingReceiptRoute}
           component={BookingReceiptRoutePage}
         />
+        <Route definition={reviewRoute} component={ReviewRoutePage} />
       </Route>
       <Route definition={publicSiteRoute} component={PublicSiteShell}>
         <Route definition={privacyRoute} component={PrivacyRoutePage} />
