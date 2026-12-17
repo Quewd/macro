@@ -1,14 +1,46 @@
-/** A review link: `/review/<file id>`, the id from the old quewd.com link. */
+/**
+ * A review link: `/review/<file id>`, the id from the old quewd.com link. As
+ * on the old site, the link of any draft opens the newest one.
+ */
 
 export type ReviewKind = 'video' | 'image' | 'audio' | 'other';
 
+const reviewPath = (id: string, version?: number) =>
+  `/review/${encodeURIComponent(id)}${version ? `?v=${version}` : ''}`;
+
 /** The app's own link for one file; the desktop app opens the same route. */
-export const desktopReviewLink = (id: string) =>
-  `quewd:///review/${encodeURIComponent(id)}`;
+export const desktopReviewLink = (id: string, version?: number) =>
+  `quewd://${reviewPath(id, version)}`;
 
 /** Where sign-in returns to. */
-export const signInPath = (id: string) =>
-  `/login?next=${encodeURIComponent(`/review/${encodeURIComponent(id)}`)}`;
+export const signInPath = (id: string, version?: number) =>
+  `/login?redirect=${encodeURIComponent(reviewPath(id, version))}`;
+
+/** `?v=N` from a review link: one draft instead of the newest. */
+export const wantedVersion = (search: string): number | undefined => {
+  const value = Number(new URLSearchParams(search).get('v'));
+  return Number.isInteger(value) && value > 0 ? value : undefined;
+};
+
+export type Version = { number: number; fileId: string };
+
+/** The drafts of this file's stack, oldest first; none when it has no stack. */
+export function versions(stack: unknown): Version[] {
+  if (!Array.isArray(stack)) return [];
+  return stack
+    .flatMap((entry): Version[] =>
+      Array.isArray(entry) &&
+      typeof entry[0] === 'number' &&
+      typeof entry[1] === 'string'
+        ? [{ number: entry[0], fileId: entry[1] }]
+        : []
+    )
+    .sort((a, b) => a.number - b.number);
+}
+
+/** The asked draft, else (none asked, or no such number) the newest. */
+export const pickVersion = (stack: Version[], wanted?: number) =>
+  stack.find((entry) => entry.number === wanted) ?? stack.at(-1);
 
 const KINDS: Record<string, ReviewKind> = {
   mp4: 'video',
