@@ -21,7 +21,7 @@ export const PALETTE = {
 const FOCUS =
   'outline-none focus-visible:ring-2 focus-visible:ring-(--tp-blue)';
 const FIELD = cn(
-  'h-8 w-full min-w-0 rounded-md border border-(--tp-line) bg-(--tp-field) px-2 text-(--tp-ink) text-[13px]',
+  'h-8 not-touch:h-7 w-full min-w-0 rounded-md border border-(--tp-line) bg-(--tp-field) px-2 text-(--tp-ink) text-[13px]',
   FOCUS
 );
 
@@ -33,14 +33,14 @@ export function Section(props: { title: string; children: JSX.Element }) {
     >
       <summary
         class={cn(
-          'flex h-10 cursor-pointer select-none list-none items-center gap-2 px-3 font-semibold text-(--tp-ink) text-[13px]',
+          'flex h-10 not-touch:h-8 cursor-pointer select-none list-none items-center gap-2 px-3 font-semibold text-(--tp-ink) text-[13px]',
           FOCUS
         )}
       >
         <CaretRightIcon class="size-3 transition-transform group-open:rotate-90" />
         {props.title}
       </summary>
-      <div class="flex flex-col gap-2.5 border-(--tp-line) border-t px-3 py-3">
+      <div class="flex flex-col gap-2.5 not-touch:gap-1 border-(--tp-line) border-t px-3 py-3 not-touch:py-2">
         {props.children}
       </div>
     </details>
@@ -49,7 +49,7 @@ export function Section(props: { title: string; children: JSX.Element }) {
 
 export function Row(props: { label: string; children: JSX.Element }) {
   return (
-    <div class="grid min-h-8 grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-2">
+    <div class="grid min-h-8 not-touch:min-h-7 grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-2">
       <span class="text-(--tp-muted) text-xs leading-tight">{props.label}</span>
       <div class="flex min-w-0 items-center gap-2">{props.children}</div>
     </div>
@@ -89,7 +89,7 @@ export function SliderRow(props: {
           value={props.value}
           onChange={(event) => set(event.currentTarget.valueAsNumber)}
           class={cn(
-            'h-8 w-full min-w-0 rounded-md bg-transparent pl-2 text-(--tp-ink) text-[13px] tabular-nums',
+            'h-8 not-touch:h-6 w-full min-w-0 rounded-md bg-transparent pl-2 text-(--tp-ink) text-[13px] tabular-nums',
             FOCUS
           )}
         />
@@ -209,7 +209,7 @@ export function Swatch(props: {
         value={props.value}
         onInput={(event) => props.onChange(event.currentTarget.value)}
         class={cn(
-          'h-8 w-10 cursor-pointer rounded-md border border-(--tp-line) bg-(--tp-field) p-0.5',
+          'h-8 not-touch:h-6 w-10 cursor-pointer rounded-md border border-(--tp-line) bg-(--tp-field) p-0.5',
           FOCUS
         )}
       />
