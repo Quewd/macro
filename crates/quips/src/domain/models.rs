@@ -69,6 +69,15 @@ pub struct QuipThread {
     pub replies: Vec<Quip>,
 }
 
+/// Who to open a direct message with, asked for only to message someone.
+#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct Contact {
+    /// The account id.
+    pub user_id: String,
+}
+
 /// A person's profile: the one profile of their account.
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
@@ -76,7 +85,9 @@ pub struct QuipThread {
 pub struct Profile {
     /// Profile id.
     pub id: Uuid,
-    /// The account, for opening a direct message.
+    /// The account. It holds an email address, so it is never part of a
+    /// profile read: see [`Contact`].
+    #[serde(skip)]
     pub user_id: String,
     /// Unique handle, without the `@`.
     pub handle: String,

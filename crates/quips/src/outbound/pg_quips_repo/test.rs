@@ -71,6 +71,14 @@ async fn one_profile_per_account_and_no_email_in_the_feed(pool: PgPool) {
     let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
     let thread = quips.thread(ANA, posted.id).await.unwrap();
     let theirs = quips.profile_quips(ANA, BEN, None).await.unwrap();
+    let profile = quips.profile(ANA, "me").await.unwrap();
+    let ben = quips
+        .profile(ANA, &theirs.quips[0].author.handle)
+        .await
+        .unwrap();
+    for json in [profile, ben].map(|p| serde_json::to_string(&p).unwrap()) {
+        assert!(!json.contains("example.com"), "email leaked: {json}");
+    }
     for json in [
         serde_json::to_string(&feed).unwrap(),
         serde_json::to_string(&thread).unwrap(),

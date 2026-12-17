@@ -16,7 +16,7 @@ use serde::Deserialize;
 use uuid::Uuid;
 
 use crate::domain::{
-    models::{FeedTab, Profile, ProfileUpdate, Quip, QuipPage, QuipThread, QuipsError},
+    models::{Contact, FeedTab, Profile, ProfileUpdate, Quip, QuipPage, QuipThread, QuipsError},
     ports::QuipsRepo,
     service::QuipsService,
 };
@@ -119,6 +119,7 @@ where
             get(my_profile::<R, Auth>).patch(update_profile::<R, Auth>),
         )
         .route("/profiles/{who}", get(profile::<R, Auth>))
+        .route("/profiles/{who}/contact", get(contact::<R, Auth>))
         .route("/profiles/{who}/quips", get(profile_quips::<R, Auth>))
         .route(
             "/profiles/{who}/follow",
@@ -191,6 +192,17 @@ async fn my_profile<R: QuipsRepo, Auth: MacroAuthorizationService>(
     user: User<Auth>,
 ) -> Result<Json<Profile>, QuipsError> {
     Ok(Json(state.service.profile(me!(user), "me").await?))
+}
+
+async fn contact<R: QuipsRepo, Auth: MacroAuthorizationService>(
+    State(state): Ctx<R, Auth>,
+    user: User<Auth>,
+    Path(who): Path<String>,
+) -> Result<Json<Contact>, QuipsError> {
+    let profile = state.service.profile(me!(user), &who).await?;
+    Ok(Json(Contact {
+        user_id: profile.user_id,
+    }))
 }
 
 async fn update_profile<R: QuipsRepo, Auth: MacroAuthorizationService>(

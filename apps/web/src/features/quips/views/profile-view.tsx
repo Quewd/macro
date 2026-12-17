@@ -3,6 +3,7 @@ import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
 import { useOpenDirectMessage } from '@core/util/open-direct-message';
 import {
+  fetchQuipsContact,
   useFollowMutation,
   useProfileQuipsQuery,
   useQuipsProfileQuery,
@@ -21,7 +22,8 @@ export function ProfileView(props: { who: string }) {
   const panel = useSplitPanelOrThrow();
   const profile = useQuipsProfileQuery(() => props.who);
   const quips = useProfileQuipsQuery(() => props.who);
-  const data = () => (profile.isSuccess ? profile.data : undefined);
+  const data = () =>
+    profile.isPending || profile.isLoadingError ? undefined : profile.data;
 
   // An account id holds an email address: the address bar gets the handle.
   createEffect(() => {
@@ -37,10 +39,16 @@ export function ProfileView(props: { who: string }) {
   return (
     <QuipsPage title={data()?.name ?? t('quips.title')} back>
       <Switch>
-        <Match when={profile.isError}>
+        <Match when={profile.isLoadingError}>
           <p class="px-4 py-10 text-center text-ink-muted text-sm">
             {t('quips.notFoundProfile')}
           </p>
+          {/* A contact with no account has no profile but can be written. */}
+          <Show when={props.who.includes('|')}>
+            <div class="flex justify-center">
+              <MessageAccount userId={props.who} />
+            </div>
+          </Show>
         </Match>
         <Match when={data()}>
           {(loaded) => (
@@ -56,6 +64,19 @@ export function ProfileView(props: { who: string }) {
         </Match>
       </Switch>
     </QuipsPage>
+  );
+}
+
+function MessageAccount(props: { userId: string }) {
+  const openDirectMessage = useOpenDirectMessage();
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => void openDirectMessage(props.userId, { activate: true })}
+    >
+      {t('quips.message')}
+    </Button>
   );
 }
 
@@ -99,9 +120,11 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
               size="sm"
               data-testid="quips-message"
               onClick={() =>
-                void openDirectMessage(props.profile.userId, {
-                  activate: true,
-                })
+                void fetchQuipsContact(props.profile.handle)
+                  .then(({ userId }) =>
+                    openDirectMessage(userId, { activate: true })
+                  )
+                  .catch(() => toast.failure(t('quips.actionFailed')))
               }
             >
               {t('quips.message')}

@@ -56,6 +56,10 @@ const feedOptions = (tab: FeedTab) => ({
   placeholderData: keepPreviousData,
 });
 
+/** The account to message, asked for only when someone presses Message. */
+export const fetchQuipsContact = (handle: string) =>
+  get<{ userId: string }>(`/profiles/${who(handle)}/contact`);
+
 const profileQuipsOptions = (ref: string) =>
   pagedOptions(
     quipsKeys.profileQuips(ref).queryKey,
@@ -92,7 +96,11 @@ function useQuipsMutation<V, T>(run: (value: V) => Promise<T>) {
   const client = useQueryClient();
   return useMutation(() => ({
     mutationFn: run,
-    onSettled: () => client.invalidateQueries({ queryKey: quipsKeys._def }),
+    // Not returned: a caller's own `onSuccess` runs before the refetch can
+    // take its component away (a renamed handle, a deleted quip).
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: quipsKeys._def });
+    },
   }));
 }
 

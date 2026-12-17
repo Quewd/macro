@@ -10,21 +10,23 @@ import { QuipsPage } from './quips-page';
 export function ThreadView(props: { quipId: string }) {
   const panel = useSplitPanelOrThrow();
   const thread = useQuipThreadQuery(() => props.quipId);
+  // A failed refresh keeps what is on screen, and a half-typed reply.
+  const loaded = () => !thread.isPending && !thread.isLoadingError;
   // Replies by id, so a refresh keeps each card.
   const replyIds = () =>
-    thread.isSuccess ? thread.data.replies.map((reply) => reply.id) : [];
+    loaded() && thread.data ? thread.data.replies.map((reply) => reply.id) : [];
   const reply = (id: string) =>
     thread.data?.replies.find((entry) => entry.id === id);
 
   return (
     <QuipsPage title={t('quips.title')} back>
       <Switch>
-        <Match when={thread.isError}>
+        <Match when={thread.isLoadingError}>
           <p class="px-4 py-10 text-center text-ink-muted text-sm">
             {t('quips.notFoundQuip')}
           </p>
         </Match>
-        <Match when={thread.isSuccess && thread.data}>
+        <Match when={loaded() && thread.data}>
           {(data) => (
             <>
               <Show when={data().parent}>

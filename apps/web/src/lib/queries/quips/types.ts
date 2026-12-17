@@ -28,7 +28,6 @@ export type QuipThread = {
 
 export type QuipsProfile = {
   id: string;
-  userId: string;
   handle: string;
   name: string;
   avatarUrl: string | null;

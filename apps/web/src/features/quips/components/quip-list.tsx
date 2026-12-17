@@ -12,7 +12,7 @@ export function QuipList(props: {
 }) {
   // Kept by id so a refresh leaves a card's open confirm alone.
   const ids = createMemo(() =>
-    props.query.isSuccess
+    !props.query.isPending && !props.query.isLoadingError
       ? props.query.data.pages.flatMap((page) =>
           page.quips.map((quip) => quip.id)
         )
@@ -21,7 +21,7 @@ export function QuipList(props: {
   const byId = createMemo(
     () =>
       new Map(
-        props.query.isSuccess
+        !props.query.isPending && !props.query.isLoadingError
           ? props.query.data.pages.flatMap((page) =>
               page.quips.map((quip) => [quip.id, quip] as const)
             )
@@ -30,8 +30,11 @@ export function QuipList(props: {
   );
 
   return (
-    <Show when={!props.query.isError} fallback={<QuipsFailed {...props} />}>
-      <Show when={props.query.isSuccess}>
+    <Show
+      when={!props.query.isLoadingError}
+      fallback={<QuipsFailed {...props} />}
+    >
+      <Show when={!props.query.isPending && !props.query.isLoadingError}>
         <For
           each={ids()}
           fallback={

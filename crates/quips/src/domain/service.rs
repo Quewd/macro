@@ -214,11 +214,12 @@ impl<R: QuipsRepo> QuipsService<R> {
             .handle
             .map(|h| h.trim().trim_start_matches('@').to_ascii_lowercase());
         if let Some(handle) = &handle
-            && !valid_handle(handle) {
-                return Err(QuipsError::Invalid(
-                    "a handle is 3 to 20 letters, numbers or underscores",
-                ));
-            }
+            && !valid_handle(handle)
+        {
+            return Err(QuipsError::Invalid(
+                "a handle is 3 to 20 letters, numbers or underscores",
+            ));
+        }
         let bio = update.bio.map(|b| clean_text(&b));
         if bio.as_ref().is_some_and(|b| b.chars().count() > MAX_BIO) {
             return Err(QuipsError::Invalid("a bio is at most 160 characters"));
