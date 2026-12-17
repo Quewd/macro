@@ -46,6 +46,9 @@ vi.mock('@queries/bots/profiles', () => ({
 vi.mock('@queries/team/teams', () => ({
   useUserTeamsQuery: () => mocks.teams,
 }));
+vi.mock('@queries/quips/quips', () => ({
+  lookupQuipsProfile: async () => ({ handle: 'peter' }),
+}));
 vi.mock('@components/app/split-layout/layout', () => ({
   useSplitLayout: () => ({ openWithSplit: mocks.openWithSplit }),
 }));
@@ -192,7 +195,7 @@ describe('OwnerLabel', () => {
     expect(textOf('system:nightly')).toBe('?Unknown');
   });
 
-  it('opens a profile only from a user avatar that allows it', () => {
+  it('opens a profile only from a user avatar that allows it', async () => {
     mocks.botProfiles.set(
       DEPLOY_BOT,
       settled({ name: 'Deploy Bot', avatarUrl: undefined, deleted: false })
@@ -212,9 +215,11 @@ describe('OwnerLabel', () => {
     fireEvent.mouseDown(getByText('Engineering'));
 
     expect(container.querySelectorAll('[data-slot="avatar"]').length).toBe(3);
-    expect(mocks.openWithSplit.mock.calls).toEqual([
-      [profileContent(PETER), { activate: true, preferNewSplit: false }],
-    ]);
+    await vi.waitFor(() =>
+      expect(mocks.openWithSplit.mock.calls).toEqual([
+        [profileContent('peter'), { activate: true, preferNewSplit: false }],
+      ])
+    );
     expect(mocks.openDm).not.toHaveBeenCalled();
   });
 });

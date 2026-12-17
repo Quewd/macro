@@ -67,15 +67,17 @@ pub struct QuipThread {
     pub quip: Quip,
     /// Its replies, oldest first.
     pub replies: Vec<Quip>,
+    /// Pass as `after` for the replies that follow.
+    pub next_cursor: Option<Uuid>,
 }
 
-/// Who to open a direct message with, asked for only to message someone.
+/// The conversation with someone.
 #[derive(Debug, Clone, Serialize)]
 #[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
 #[serde(rename_all = "camelCase")]
-pub struct Contact {
-    /// The account id.
-    pub user_id: String,
+pub struct Conversation {
+    /// Direct message channel id.
+    pub channel_id: String,
 }
 
 /// A person's profile: the one profile of their account.
@@ -86,7 +88,7 @@ pub struct Profile {
     /// Profile id.
     pub id: Uuid,
     /// The account. It holds an email address, so it is never part of a
-    /// profile read: see [`Contact`].
+    /// profile read.
     #[serde(skip)]
     pub user_id: String,
     /// Unique handle, without the `@`.

@@ -40,9 +40,38 @@ async fn account(pool: &PgPool, id: &str, name: Option<(&str, &str)>) {
     }
 }
 
+/// Put two accounts in one team.
+async fn together(pool: &PgPool, a: &str, b: &str) {
+    // One team per owner: a second call adds to it.
+    sqlx::query(
+        "INSERT INTO team (id, name, owner_id) VALUES ($1, 't', $2) ON CONFLICT (owner_id) DO NOTHING",
+    )
+    .bind(Uuid::now_v7())
+    .bind(a)
+    .execute(pool)
+    .await
+    .expect("team");
+    let team: Uuid = sqlx::query_scalar("SELECT id FROM team WHERE owner_id = $1")
+        .bind(a)
+        .fetch_one(pool)
+        .await
+        .expect("team id");
+    for user in [a, b] {
+        sqlx::query(
+            "INSERT INTO team_user (user_id, team_id, team_role) VALUES ($1, $2, 'member') ON CONFLICT DO NOTHING",
+        )
+        .bind(user)
+        .bind(team)
+        .execute(pool)
+        .await
+        .expect("member");
+    }
+}
+
 async fn setup(pool: &PgPool) -> QuipsService<PgQuipsRepo> {
     account(pool, ANA, Some(("Ana", "Lee"))).await;
     account(pool, BEN, None).await;
+    together(pool, ANA, BEN).await;
     QuipsService::new(PgQuipsRepo::new(pool.clone()))
 }
 
@@ -54,7 +83,7 @@ async fn one_profile_per_account_and_no_email_in_the_feed(pool: PgPool) {
     let (a, b, c) = tokio::join!(
         quips.profile(BEN, "me"),
         quips.profile(BEN, "me"),
-        quips.profile(ANA, BEN),
+        quips.lookup(ANA, BEN),
     );
     let id = a.unwrap().id;
     assert_eq!(b.unwrap().id, id);
@@ -69,8 +98,11 @@ async fn one_profile_per_account_and_no_email_in_the_feed(pool: PgPool) {
     let posted = quips.post(BEN, "hello", None).await.unwrap();
     quips.post(BEN, "and again", Some(posted.id)).await.unwrap();
     let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
-    let thread = quips.thread(ANA, posted.id).await.unwrap();
-    let theirs = quips.profile_quips(ANA, BEN, None).await.unwrap();
+    let thread = quips.thread(ANA, posted.id, None).await.unwrap();
+    let theirs = quips
+        .profile_quips(ANA, &posted.author.handle, None)
+        .await
+        .unwrap();
     let profile = quips.profile(ANA, "me").await.unwrap();
     let ben = quips
         .profile(ANA, &theirs.quips[0].author.handle)
@@ -99,12 +131,12 @@ async fn profiles_are_named_from_the_account(pool: PgPool) {
         ("analee", "Ana Lee")
     );
     assert!(ana.is_me);
-    let ben = quips.profile(ANA, BEN).await.unwrap();
+    let ben = quips.lookup(ANA, BEN).await.unwrap();
     assert!(ben.handle.starts_with("member_"), "{}", ben.handle);
     assert_eq!(ben.name, ben.handle);
     assert!(!ben.is_me);
     assert!(matches!(
-        quips.profile(ANA, "macro|nobody@example.com").await,
+        quips.lookup(ANA, "macro|nobody@example.com").await,
         Err(QuipsError::NotFound)
     ));
 
@@ -137,10 +169,10 @@ async fn post_reply_like_delete(pool: PgPool) {
         (1, 1, true)
     );
 
-    let thread = quips.thread(ANA, first.id).await.unwrap();
+    let thread = quips.thread(ANA, first.id, None).await.unwrap();
     assert_eq!(thread.replies.len(), 1);
     assert!(!thread.quip.liked_by_me && thread.quip.is_mine);
-    let up = quips.thread(ANA, reply.id).await.unwrap();
+    let up = quips.thread(ANA, reply.id, None).await.unwrap();
     assert_eq!(up.parent.map(|p| p.id), Some(first.id));
     // Replies stay out of the feed.
     let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
@@ -156,7 +188,7 @@ async fn post_reply_like_delete(pool: PgPool) {
     ));
     quips.delete(ANA, first.id).await.unwrap();
     assert!(matches!(
-        quips.thread(ANA, first.id).await,
+        quips.thread(ANA, first.id, None).await,
         Err(QuipsError::NotFound)
     ));
     assert!(matches!(
@@ -233,4 +265,53 @@ async fn editing_the_profile(pool: PgPool) {
         quips.update_profile(BEN, update("no spaces")).await,
         Err(QuipsError::Invalid(_))
     ));
+}
+
+/// An account id from a stranger answers nothing and makes nothing.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn strangers_cannot_be_looked_up(pool: PgPool) {
+    let quips = setup(&pool).await;
+    const CY: &str = "macro|cy@example.com";
+    account(&pool, CY, Some(("Cy", "Ng"))).await;
+    assert!(matches!(
+        quips.lookup(ANA, CY).await,
+        Err(QuipsError::NotFound)
+    ));
+    // Nor through the handle route, which never takes an account id.
+    assert!(matches!(
+        quips.profile(ANA, CY).await,
+        Err(QuipsError::NotFound)
+    ));
+    let made: i64 = sqlx::query_scalar("SELECT count(*) FROM quip_profile WHERE user_id = $1")
+        .bind(CY)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(made, 0);
+    together(&pool, ANA, CY).await;
+    assert_eq!(quips.lookup(ANA, CY).await.unwrap().name, "Cy Ng");
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn replies_page_and_blank_quips_are_refused(pool: PgPool) {
+    let quips = setup(&pool).await;
+    for blank in ["  ", "\u{200B}\u{200D}", "\u{2800}\u{3164}"] {
+        assert!(matches!(
+            quips.post(ANA, blank, None).await,
+            Err(QuipsError::Invalid(_))
+        ));
+    }
+    let root = quips.post(ANA, "root", None).await.unwrap();
+    for n in 0..31 {
+        quips
+            .post(BEN, &format!("reply {n}"), Some(root.id))
+            .await
+            .unwrap();
+    }
+    let first = quips.thread(ANA, root.id, None).await.unwrap();
+    assert_eq!(first.replies.len(), 30);
+    let rest = quips.thread(ANA, root.id, first.next_cursor).await.unwrap();
+    assert_eq!(rest.replies.len(), 1);
+    assert_eq!(rest.replies[0].body, "reply 30");
+    assert!(rest.next_cursor.is_none());
 }

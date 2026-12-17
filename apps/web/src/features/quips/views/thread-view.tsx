@@ -2,6 +2,7 @@ import { t } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { paneGoBack } from '@components/app/split-layout/pane-back';
 import { useQuipThreadQuery } from '@queries/quips/quips';
+import { Button } from '@ui/components/Button';
 import { For, Match, Show, Switch } from 'solid-js';
 import { QuipCard } from '../components/quip-card';
 import { QuipComposer } from '../components/quip-composer';
@@ -12,11 +13,15 @@ export function ThreadView(props: { quipId: string }) {
   const thread = useQuipThreadQuery(() => props.quipId);
   // A failed refresh keeps what is on screen, and a half-typed reply.
   const loaded = () => !thread.isPending && !thread.isLoadingError;
+  const pages = () => (loaded() && thread.data ? thread.data.pages : []);
   // Replies by id, so a refresh keeps each card.
-  const replyIds = () =>
-    loaded() && thread.data ? thread.data.replies.map((reply) => reply.id) : [];
-  const reply = (id: string) =>
-    thread.data?.replies.find((entry) => entry.id === id);
+  const replies = () =>
+    new Map(
+      pages().flatMap((page) =>
+        page.replies.map((entry) => [entry.id, entry] as const)
+      )
+    );
+  const replyIds = () => [...replies().keys()];
 
   return (
     <QuipsPage title={t('quips.title')} back>
@@ -26,7 +31,7 @@ export function ThreadView(props: { quipId: string }) {
             {t('quips.notFoundQuip')}
           </p>
         </Match>
-        <Match when={loaded() && thread.data}>
+        <Match when={pages()[0]}>
           {(data) => (
             <>
               <Show when={data().parent}>
@@ -50,11 +55,23 @@ export function ThreadView(props: { quipId: string }) {
                 }
               >
                 {(id) => (
-                  <Show when={reply(id)}>
+                  <Show when={replies().get(id)}>
                     {(entry) => <QuipCard quip={entry()} />}
                   </Show>
                 )}
               </For>
+              <Show when={thread.hasNextPage}>
+                <div class="flex justify-center py-3">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={thread.isFetchingNextPage}
+                    onClick={() => void thread.fetchNextPage()}
+                  >
+                    {t('quips.showMore')}
+                  </Button>
+                </div>
+              </Show>
             </>
           )}
         </Match>

@@ -15,6 +15,13 @@ pub trait QuipsRepo: Send + Sync + 'static {
         user_id: &str,
     ) -> impl Future<Output = Result<Uuid, QuipsError>> + Send;
 
+    /// Whether two accounts are in a team or a conversation together.
+    fn shares_space(
+        &self,
+        user_id: &str,
+        other_id: &str,
+    ) -> impl Future<Output = Result<bool, QuipsError>> + Send;
+
     /// The profile id that has `handle`.
     fn profile_by_handle(
         &self,
@@ -76,4 +83,11 @@ pub trait QuipsRepo: Send + Sync + 'static {
         followed: Uuid,
         following: bool,
     ) -> impl Future<Output = Result<(), QuipsError>> + Send;
+}
+
+/// The app's direct messages.
+pub trait DirectMessages: Send + Sync + 'static {
+    /// The channel between two accounts, made when they have none.
+    fn open(&self, from: &str, to: &str)
+    -> impl Future<Output = Result<String, QuipsError>> + Send;
 }

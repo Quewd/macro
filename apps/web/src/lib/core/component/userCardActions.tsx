@@ -1,6 +1,6 @@
 import { createScreenUserCardAction } from '@app/features/agent-screen/screen-user-action';
 import { createCrmUserCardActions } from '@app/features/crm/crm-user-action';
-import { profileContent } from '@app/features/quips/navigation';
+import { useOpenPerson } from '@app/features/quips/use-open-person';
 import { createBotSettingsUserCardAction } from '@app/features/settings/bot-settings-user-action';
 import { t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
@@ -80,7 +80,8 @@ export function useUserCardActions(
 ): Accessor<UserCardAction[]> {
   const currentUserId = useUserId();
   const isConnectedSecondaryInbox = useIsConnectedSecondaryInbox();
-  const { popoverSplit, openWithSplit } = useSplitLayout();
+  const { popoverSplit } = useSplitLayout();
+  const openPerson = useOpenPerson();
   const openDm = useOpenDirectMessage();
 
   const userId = () => target().id;
@@ -151,9 +152,7 @@ export function useUserCardActions(
         onSelect: (event) => {
           event.preventDefault();
           event.stopPropagation();
-          openWithSplit(profileContent(id), {
-            preferNewSplit: event.shiftKey,
-          });
+          void openPerson(id, { preferNewSplit: event.shiftKey });
         },
       });
     }

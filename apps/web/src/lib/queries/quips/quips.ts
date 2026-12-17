@@ -56,9 +56,16 @@ const feedOptions = (tab: FeedTab) => ({
   placeholderData: keepPreviousData,
 });
 
-/** The account to message, asked for only when someone presses Message. */
-export const fetchQuipsContact = (handle: string) =>
-  get<{ userId: string }>(`/profiles/${who(handle)}/contact`);
+/**
+ * The profile of an account from a team or conversation of yours. The id holds
+ * an email address, so it travels in the body, never in an address.
+ */
+export const lookupQuipsProfile = (userId: string) =>
+  send<QuipsProfile>('POST', '/lookup', { userId });
+
+/** The direct message with a profile's owner, made when there is none. */
+export const openQuipsConversation = (handle: string) =>
+  send<{ channelId: string }>('POST', `/profiles/${who(handle)}/message`);
 
 const profileQuipsOptions = (ref: string) =>
   pagedOptions(
@@ -74,7 +81,10 @@ const profileOptions = (ref: string) => ({
 
 const threadOptions = (id: string) => ({
   queryKey: quipsKeys.thread(id).queryKey,
-  queryFn: () => get<QuipThread>(`/${id}`),
+  queryFn: ({ pageParam }: { pageParam: string }) =>
+    get<QuipThread>(`/${id}${pageParam ? `?after=${pageParam}` : ''}`),
+  initialPageParam: '',
+  getNextPageParam: (page: QuipThread) => page.nextCursor ?? undefined,
   retry: 1,
   refetchInterval: REFRESH_MS,
 });
@@ -89,7 +99,7 @@ export const useQuipsProfileQuery = (ref: Accessor<string>) =>
   useQuery(() => profileOptions(ref()));
 
 export const useQuipThreadQuery = (id: Accessor<string>) =>
-  useQuery(() => threadOptions(id()));
+  useInfiniteQuery(() => threadOptions(id()));
 
 /** Every change can show in several lists, so all quips reads run again. */
 function useQuipsMutation<V, T>(run: (value: V) => Promise<T>) {

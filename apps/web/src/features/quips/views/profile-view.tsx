@@ -1,9 +1,12 @@
 import { formatLocale, t } from '@app/lib/i18n';
+import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
-import { useOpenDirectMessage } from '@core/util/open-direct-message';
+import { fireAndForget } from '@core/util/fireAndForget';
+import { thrownResultErrorHasCode } from '@core/util/result';
+import { refreshChannelDirectory } from '@queries/channel/directory';
 import {
-  fetchQuipsContact,
+  openQuipsConversation,
   useFollowMutation,
   useProfileQuipsQuery,
   useQuipsProfileQuery,
@@ -11,7 +14,7 @@ import {
 } from '@queries/quips/quips';
 import type { QuipsProfile } from '@queries/quips/types';
 import { Button } from '@ui/components/Button';
-import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
+import { createSignal, Match, Show, Switch } from 'solid-js';
 import { QuipAvatar } from '../components/quip-avatar';
 import { QuipList } from '../components/quip-list';
 import { profileContent } from '../navigation';
@@ -25,17 +28,6 @@ export function ProfileView(props: { who: string }) {
   const data = () =>
     profile.isPending || profile.isLoadingError ? undefined : profile.data;
 
-  // An account id holds an email address: the address bar gets the handle.
-  createEffect(() => {
-    const loaded = data();
-    if (loaded && props.who.includes('|')) {
-      panel.handle.replace({
-        next: profileContent(loaded.handle),
-        mergeHistory: true,
-      });
-    }
-  });
-
   return (
     <QuipsPage title={data()?.name ?? t('quips.title')} back>
       <Switch>
@@ -43,12 +35,6 @@ export function ProfileView(props: { who: string }) {
           <p class="px-4 py-10 text-center text-ink-muted text-sm">
             {t('quips.notFoundProfile')}
           </p>
-          {/* A contact with no account has no profile but can be written. */}
-          <Show when={props.who.includes('|')}>
-            <div class="flex justify-center">
-              <MessageAccount userId={props.who} />
-            </div>
-          </Show>
         </Match>
         <Match when={data()}>
           {(loaded) => (
@@ -67,22 +53,23 @@ export function ProfileView(props: { who: string }) {
   );
 }
 
-function MessageAccount(props: { userId: string }) {
-  const openDirectMessage = useOpenDirectMessage();
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={() => void openDirectMessage(props.userId, { activate: true })}
-    >
-      {t('quips.message')}
-    </Button>
-  );
-}
-
 function ProfileHeader(props: { profile: QuipsProfile }) {
   const follow = useFollowMutation();
-  const openDirectMessage = useOpenDirectMessage();
+  const { openWithSplit } = useSplitLayout();
+  const [messaging, setMessaging] = createSignal(false);
+  const message = async () => {
+    setMessaging(true);
+    try {
+      const { channelId } = await openQuipsConversation(props.profile.handle);
+      // The conversation may be new: the channel list has to hear of it.
+      fireAndForget(refreshChannelDirectory([channelId]), 'channel-list');
+      openWithSplit({ type: 'channel', id: channelId }, { activate: true });
+    } catch {
+      toast.failure(t('quips.actionFailed'));
+    } finally {
+      setMessaging(false);
+    }
+  };
   const [editing, setEditing] = createSignal(false);
   const joined = () =>
     new Intl.DateTimeFormat(formatLocale(), {
@@ -119,13 +106,8 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
               variant="ghost"
               size="sm"
               data-testid="quips-message"
-              onClick={() =>
-                void fetchQuipsContact(props.profile.handle)
-                  .then(({ userId }) =>
-                    openDirectMessage(userId, { activate: true })
-                  )
-                  .catch(() => toast.failure(t('quips.actionFailed')))
-              }
+              disabled={messaging()}
+              onClick={() => void message()}
             >
               {t('quips.message')}
             </Button>
@@ -210,7 +192,14 @@ function ProfileForm(props: { profile: QuipsProfile; onDone: () => void }) {
                 });
               }
             },
-            onError: () => toast.failure(t('quips.handleTaken')),
+            onError: (error) =>
+              toast.failure(
+                thrownResultErrorHasCode(error, 'CONFLICT')
+                  ? t('quips.handleTaken')
+                  : thrownResultErrorHasCode(error, 'HTTP_ERROR')
+                    ? t('quips.handleRefused')
+                    : t('quips.saveFailed')
+              ),
           }
         );
       }}

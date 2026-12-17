@@ -38,6 +38,8 @@ export default {
   retry: 'Try again',
   postFailed: 'Your quip did not post.',
   actionFailed: 'That did not work. Try again.',
-  handleTaken: 'That handle is taken or not allowed.',
+  handleTaken: 'That handle is taken.',
+  handleRefused: 'That handle is not allowed.',
+  saveFailed: 'Your profile did not save. Try again.',
   handleRules: 'A handle is 3 to 20 letters, numbers or underscores.',
 } as const;

@@ -24,6 +24,7 @@ export type QuipThread = {
   parent: Quip | null;
   quip: Quip;
   replies: Quip[];
+  nextCursor: string | null;
 };
 
 export type QuipsProfile = {

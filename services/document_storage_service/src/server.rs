@@ -3011,6 +3011,7 @@ async fn run_server() -> anyhow::Result<()> {
         )),
         quips_state: quips::inbound::axum_router::QuipsRouterState::new(
             quips::outbound::pg_quips_repo::PgQuipsRepo::new(db.clone()),
+            crate::quips_dm::QuipsDirectMessages(channels_service.clone()),
             authorization_state.clone(),
         ),
         favorites_state: FavoritesRouterState::new(

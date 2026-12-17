@@ -746,6 +746,7 @@ pub(crate) type DssFavoritesState =
 pub(crate) type DssQuipsState = quips::inbound::axum_router::QuipsRouterState<
     quips::outbound::pg_quips_repo::PgQuipsRepo,
     AuthorizationService,
+    crate::quips_dm::QuipsDirectMessages,
 >;
 
 /// Type alias for the account manager service.

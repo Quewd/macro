@@ -1,5 +1,4 @@
-import { profileContent } from '@app/features/quips/navigation';
-import { useSplitLayout } from '@components/app/split-layout/layout';
+import { useOpenPerson } from '@app/features/quips/use-open-person';
 import { ENABLE_PROFILE_PICTURES } from '@core/constant/featureFlags';
 import { isBotPrincipalId } from '@core/constant/quewdAgent';
 import { staticFileSizedUrl } from '@core/constant/servers';
@@ -168,7 +167,7 @@ export function UserIcon(props: UserIconProps) {
   const email = createMemo(() => getShownEmailFor(props.id, props.email));
 
   const openDirectMessage = useOpenDirectMessage();
-  const { openWithSplit } = useSplitLayout();
+  const openPersonProfile = useOpenPerson();
   const isConnectedSecondaryInbox = useIsConnectedSecondaryInbox();
 
   const openPerson = (event: MouseEvent) => {
@@ -176,10 +175,10 @@ export function UserIcon(props: UserIconProps) {
     // A person opens their profile, which has the Message button; an agent
     // has no profile, so it still opens the conversation.
     if (tryMacroId(props.id)) {
-      openWithSplit(profileContent(props.id), {
-        activate: true,
-        preferNewSplit: event.shiftKey,
-      });
+      fireAndForget(
+        openPersonProfile(props.id, { preferNewSplit: event.shiftKey }),
+        'quips-open-person'
+      );
       return;
     }
     fireAndForget(

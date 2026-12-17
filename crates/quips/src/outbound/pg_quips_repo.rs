@@ -113,6 +113,25 @@ impl QuipsRepo for PgQuipsRepo {
         Err(QuipsError::Internal("no free handle".into()))
     }
 
+    async fn shares_space(&self, user_id: &str, other_id: &str) -> Result<bool, QuipsError> {
+        sqlx::query_scalar!(
+            r#"SELECT EXISTS (
+                 SELECT 1 FROM team_user a JOIN team_user b ON b.team_id = a.team_id
+                 WHERE a.user_id = $1 AND b.user_id = $2
+               ) OR EXISTS (
+                 SELECT 1 FROM comms_channel_participants a
+                 JOIN comms_channel_participants b ON b.channel_id = a.channel_id
+                 WHERE a.user_id = $1 AND b.user_id = $2
+                   AND a.left_at IS NULL AND b.left_at IS NULL
+               ) AS "shares!""#,
+            user_id,
+            other_id
+        )
+        .fetch_one(&self.pool)
+        .await
+        .map_err(internal)
+    }
+
     async fn profile_by_handle(&self, handle: &str) -> Result<Option<Uuid>, QuipsError> {
         sqlx::query_scalar!("SELECT id FROM quip_profile WHERE handle = $1", handle)
             .fetch_optional(&self.pool)
@@ -221,8 +240,9 @@ impl QuipsRepo for PgQuipsRepo {
                 limit
             ),
             QuipFilter::Replies(parent) => select!(
-                "q.parent_id = $2 ORDER BY q.id LIMIT $3",
+                "q.parent_id = $2 AND ($3::uuid IS NULL OR q.id > $3) ORDER BY q.id LIMIT $4",
                 parent,
+                before,
                 limit
             ),
             QuipFilter::One(id) => select!("q.id = $2 LIMIT $3", id, limit),
