@@ -739,3 +739,54 @@ async fn rate_limited_calls_wait_and_retry_instead_of_failing_the_sync() {
     assert_eq!(kinds(&store, "file"), 450);
     assert!(*hits.lock().unwrap() > 5);
 }
+
+/// The person's own edits sit under `local`; a sync rewrites quewd.com's
+/// values around them and never drops them.
+#[tokio::test]
+async fn a_sync_keeps_the_persons_own_edits() {
+    let (r, store) = (reader(Fixtures::default()), MemoryLinkStore::default());
+    sync_once(&r, &store, OWNER).await.unwrap();
+    let file = store
+        .0
+        .lock()
+        .unwrap()
+        .values()
+        .find(|row| row.foreign_id.starts_with("file:"))
+        .unwrap()
+        .id;
+    store.0.lock().unwrap().get_mut(&file).unwrap().metadata["local"] =
+        json!({"name": "Renamed.mp4"});
+    let again = sync_once(&r, &store, OWNER).await.unwrap();
+    assert_eq!(again.updated, 0, "an edit alone is not a change upstream");
+    let row = store.0.lock().unwrap()[&file].clone();
+    assert_eq!(row.metadata["local"]["name"], "Renamed.mp4");
+    assert_eq!(
+        import_quewd::ids::effective(&row.metadata)["name"],
+        "Renamed.mp4"
+    );
+}
+
+/// Folders made in the app are not on quewd.com: a sync never drops them,
+/// and they do not count when a listing is judged too short.
+#[tokio::test]
+async fn a_sync_never_drops_folders_made_in_the_app() {
+    let (r, store) = (reader(Fixtures::default()), MemoryLinkStore::default());
+    sync_once(&r, &store, OWNER).await.unwrap();
+    let mut made = Vec::new();
+    for i in 0..50 {
+        let quewd_id = format!("app-{i}");
+        let row = LinkRow {
+            id: link_id(OWNER, "folder", &quewd_id),
+            source: "quewd".into(),
+            foreign_id: format!("folder:{quewd_id}"),
+            owner: OWNER.into(),
+            metadata: json!({"name": format!("New {i}"), "path": format!("New {i}"), "fileCount": 0}),
+        };
+        made.push(row.id);
+        store.0.lock().unwrap().insert(row.id, row);
+    }
+    let report = sync_once(&r, &store, OWNER).await.unwrap();
+    assert_eq!(report.removed, 0);
+    let rows = store.0.lock().unwrap();
+    assert!(made.iter().all(|id| rows.contains_key(id)));
+}

@@ -1,7 +1,7 @@
 //! Reconcile: read everything, then in one transaction upsert one link row per
 //! item and drop rows for items that vanished. Rows only; quewd.com is never written.
 
-use crate::ids::{SOURCE, foreign_id, link_id};
+use crate::ids::{LOCAL, SOURCE, foreign_id, is_app_made, link_id};
 use crate::reader::QuewdReader;
 use crate::source::{QuewdSource, SourceError};
 use async_trait::async_trait;
@@ -259,9 +259,15 @@ pub async fn sync_once_full<S: QuewdSource>(
     let mut report = SyncReport::default();
     let mut seen = BTreeSet::new();
     let mut write = Vec::new();
-    for r in rows {
+    for mut r in rows {
         if !seen.insert(r.id) {
             continue;
+        }
+        // The person's own edits (a rename, a move) outlive quewd.com's values.
+        if let Some(local) = before.get(&r.id).and_then(|old| old.metadata.get(LOCAL))
+            && let Some(object) = r.metadata.as_object_mut()
+        {
+            object.insert(LOCAL.into(), local.clone());
         }
         match before.get(&r.id) {
             None => report.created += 1,
@@ -273,16 +279,22 @@ pub async fn sync_once_full<S: QuewdSource>(
         }
         write.push(r);
     }
-    let remove: Vec<Uuid> = before
-        .keys()
-        .filter(|id| !seen.contains(id))
-        .copied()
+    // Folders made in the app are not on quewd.com: never dropped, and not
+    // counted when judging whether a listing came back too short.
+    let synced: Vec<&LinkRow> = before
+        .values()
+        .filter(|r| !is_app_made(&r.foreign_id))
         .collect();
-    let limit = (before.len() * MASS_DELETE_PERCENT / 100).max(MASS_DELETE_FLOOR);
+    let remove: Vec<Uuid> = synced
+        .iter()
+        .map(|r| r.id)
+        .filter(|id| !seen.contains(id))
+        .collect();
+    let limit = (synced.len() * MASS_DELETE_PERCENT / 100).max(MASS_DELETE_FLOOR);
     if remove.len() > limit {
         return Err(SyncError::MassDelete {
             removing: remove.len(),
-            existing: before.len(),
+            existing: synced.len(),
         });
     }
     report.removed = remove.len();
