@@ -177,10 +177,16 @@ test('loops are muted, play on screen, and wait off screen', async ({
     )
   );
   for (const video of state) {
-    expect(video.muted && video.loop && video.poster).toBe(true);
+    expect(video.muted && video.loop).toBe(true);
+    if (!video.below) expect(video.poster).toBe(true);
     if (video.below) expect(video.attached).toBe(false);
   }
   expect(state.some((v) => v.below)).toBe(true);
+
+  // Posters far down the page are fetched when the reader gets there.
+  const last = page.locator('.explore-home video').last();
+  await last.scrollIntoViewIfNeeded();
+  await expect.poll(() => last.getAttribute('poster')).toBeTruthy();
 });
 
 test('the Claude band opens Quewd MCP and Message us opens Messages', async ({

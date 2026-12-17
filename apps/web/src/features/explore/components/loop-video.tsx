@@ -7,9 +7,13 @@ import { useExploreVideo } from '../explore-video-context';
 const PRELOAD_MARGIN = '150px 0px';
 /** Ratios the observer reports, so the budget can rank tiles by visibility. */
 const VISIBILITY_THRESHOLDS = [0, 0.25, 0.5, 0.75, 1];
+/** How far down the page a section's posters are fetched ahead of the reader. */
+const POSTER_MARGIN = '800px 0px';
 
 /**
- * A muted, looping, autoplaying tile video. The poster shows first; the file is
+ * A muted, looping, autoplaying tile video. The poster shows first, fetched when
+ * the tile's section is near the screen (by section, so a sideways row has all
+ * of its posters before it is swiped); the file is
  * attached only when the tile wins a play slot from the shared loop budget (so a
  * page of 4K loops never streams more than a few at once) and pauses when it
  * leaves the viewport, loses its slot, or a video opens over the page. If the
@@ -22,8 +26,10 @@ export function LoopVideo(props: {
 }) {
   const id = Symbol('loop-tile');
   let observer: IntersectionObserver | undefined;
+  let posterObserver: IntersectionObserver | undefined;
   onCleanup(() => {
     observer?.disconnect();
+    posterObserver?.disconnect();
     releaseLoopSlot(id);
   });
 
@@ -33,6 +39,22 @@ export function LoopVideo(props: {
     // Muted must be a property before play(), or autoplay is refused.
     video.muted = true;
     video.defaultMuted = true;
+    if (typeof IntersectionObserver === 'undefined') {
+      video.poster = props.poster;
+    } else {
+      posterObserver = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          video.poster = props.poster;
+          posterObserver?.disconnect();
+        },
+        { rootMargin: POSTER_MARGIN }
+      );
+      // The ref runs before the tile is in the page: find its section after.
+      queueMicrotask(() =>
+        posterObserver?.observe(video.closest('section') ?? video)
+      );
+    }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let near = false;
@@ -73,7 +95,6 @@ export function LoopVideo(props: {
     <video
       ref={attach}
       class={cn('size-full object-cover', props.class)}
-      poster={props.poster}
       muted
       loop
       playsinline
