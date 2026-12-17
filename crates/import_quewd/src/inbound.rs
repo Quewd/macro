@@ -63,8 +63,23 @@ where
         .route("/quewd/sync", post(sync_handler::<S, Auth>))
         .route("/quewd/items", get(items_handler::<S, Auth>))
         .route("/quewd/file-url", get(file_url_handler::<S, Auth>))
-        .route("/quewd/order-file-url", get(order_file_url_handler::<S, Auth>))
+        .route(
+            "/quewd/order-file-url",
+            get(order_file_url_handler::<S, Auth>),
+        )
         .route("/quewd/share/{token}", get(share_handler::<S, Auth>))
+        .route(
+            "/quewd/search",
+            get(crate::drive::search_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/items/edit",
+            post(crate::drive::edit_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/folders",
+            post(crate::drive::new_folder_handler::<S, Auth>),
+        )
         .with_state(state)
 }
 
@@ -91,7 +106,7 @@ pub struct ItemsQuery {
 
 /// What a file row holds that the app never reads. Left out of the answer: at
 /// 113,000 files they were more than half of 50 MB.
-const FILE_FIELDS_NOT_SENT: [&str; 5] = ["bucket", "key", "linked", "org", "projectId"];
+pub(crate) const FILE_FIELDS_NOT_SENT: [&str; 5] = ["bucket", "key", "linked", "org", "projectId"];
 
 #[derive(Serialize)]
 pub struct ItemsResponse {
@@ -109,12 +124,16 @@ pub struct ItemResponse {
     pub metadata: Value,
 }
 
-enum Error {
+pub(crate) enum Error {
     NotConnected,
     Busy,
     Failed,
     BadKind,
     NotStored,
+    /// The request itself is wrong (an empty name, a folder into itself).
+    Invalid(&'static str),
+    /// Not one of the caller's own files or folders.
+    NotFound,
 }
 
 impl IntoResponse for Error {
@@ -131,12 +150,14 @@ impl IntoResponse for Error {
             ),
             Error::BadKind => (StatusCode::BAD_REQUEST, "unknown kind"),
             Error::NotStored => (StatusCode::NOT_FOUND, "this file has no stored copy"),
+            Error::Invalid(why) => (StatusCode::BAD_REQUEST, why),
+            Error::NotFound => (StatusCode::NOT_FOUND, "not found"),
         };
         (code, text).into_response()
     }
 }
 
-fn user_key<Auth: MacroAuthorizationService>(
+pub(crate) fn user_key<Auth: MacroAuthorizationService>(
     a: &MacroAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> String {
     a.authorization.user.macro_user_id.as_ref().to_owned()
@@ -186,24 +207,25 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
         .filter(|_| files)
         .map(|field| field.to_string())
         .collect();
-    let rows = sqlx::query!(
-        r#"SELECT f.foreign_entity_id, CASE WHEN jsonb_typeof(f.metadata) = 'object' THEN f.metadata - $4::text[] ELSE f.metadata END AS "metadata!"
+    // The person's own edits count: a moved file is listed in its new folder.
+    let rows: Vec<(String, Value)> = sqlx::query_as(
+        r#"SELECT f.foreign_entity_id, CASE WHEN jsonb_typeof(f.metadata) = 'object' THEN f.metadata - $4::text[] ELSE f.metadata END
          FROM foreign_entity f
          WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user'
          AND f.foreign_entity_id LIKE $3
-         AND ($5::text IS NULL OR f.metadata->>'folderId' = $5)
+         AND ($5::text IS NULL OR COALESCE(f.metadata->'local'->>'folderId', f.metadata->>'folderId') = $5)
          AND (NOT $6 OR NOT EXISTS (
              SELECT 1 FROM foreign_entity d
              WHERE d.foreign_entity_source = $1 AND d.stored_for_id = $2 AND d.stored_for_auth_entity = 'user'
-             AND d.foreign_entity_id = 'folder:' || (f.metadata->>'folderId')))
+             AND d.foreign_entity_id = 'folder:' || COALESCE(f.metadata->'local'->>'folderId', f.metadata->>'folderId')))
          ORDER BY f.foreign_entity_id"#,
-        SOURCE,
-        user_key(&authorization),
-        format!("{}:%", q.kind),
-        &not_sent,
-        q.folder_id.filter(|_| files),
-        files && q.loose,
     )
+    .bind(SOURCE)
+    .bind(user_key(&authorization))
+    .bind(format!("{}:%", q.kind))
+    .bind(&not_sent)
+    .bind(q.folder_id.filter(|_| files))
+    .bind(files && q.loose)
     .fetch_all(&state.db)
     .await
     .map_err(|_| Error::Failed)?;
@@ -211,13 +233,10 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
         scoped,
         items: rows
             .into_iter()
-            .map(|r| {
-                let id = r.foreign_entity_id;
-                ItemResponse {
-                    quewd_id: id.split_once(':').map(|(_, i)| i.to_owned()).unwrap_or(id),
-                    kind: q.kind.clone(),
-                    metadata: r.metadata,
-                }
+            .map(|(id, metadata)| ItemResponse {
+                quewd_id: id.split_once(':').map(|(_, i)| i.to_owned()).unwrap_or(id),
+                kind: q.kind.clone(),
+                metadata: crate::ids::effective(&metadata),
             })
             .collect(),
     }))
@@ -353,7 +372,10 @@ async fn order_file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizati
     let Ok(user) = MacroUserIdStr::parse_from_str(&row.stored_for_id) else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user.into_owned()));
+    let reader = QuewdReader::new(McpQuewdSource::new(
+        state.connections.clone(),
+        user.into_owned(),
+    ));
     match reader.signed_url(&q.file_id).await {
         Ok(url) => Json(FileUrlResponse { url }).into_response(),
         Err(SourceError::NotConnected) => Error::NotConnected.into_response(),
