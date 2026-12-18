@@ -1,4 +1,9 @@
 //! Postgres storage for quips.
+//!
+//! The feed, profile, tag and search queries are assembled at run time from fixed
+//! fragments (who is muted or blocked, who is followed), so `query!` cannot check
+//! them. They use `query_as` with `FromRow`; the database tests in `test` run each one.
+#![allow(clippy::disallowed_methods)]
 
 #[cfg(test)]
 mod test;
@@ -918,7 +923,7 @@ impl QuipsRepo for PgQuipsRepo {
         .bind(viewer)
         .fetch_all(&self.pool)
         .await
-        .map_err(|e| internal(e))?;
+        .map_err(internal)?;
         let who_to_follow = self
             .cards(
                 "AND p.id <> $1
