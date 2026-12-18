@@ -2,26 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { splitShowsBackdrop } from './split-backdrop';
 
 describe('the cell field behind a split', () => {
-  it('shows on every page, Explore included', () => {
+  it('is off on every page, so the top bar is plain black', () => {
     for (const id of [
       'home',
       'agents',
-      'tasks',
       'drive',
-      'channels',
       'notifications',
       'settings',
+      'explore',
+      'quips',
     ])
-      expect(splitShowsBackdrop({ type: 'component', id }, false)).toBe(true);
+      expect(splitShowsBackdrop({ type: 'component', id }, false)).toBe(false);
     expect(splitShowsBackdrop({ type: 'chat', id: 'session-1' }, false)).toBe(
-      true
+      false
     );
-    expect(
-      splitShowsBackdrop({ type: 'component', id: 'explore' }, false)
-    ).toBe(true);
   });
 
-  it('stays off a spotlight floating over a page', () => {
+  it('is off on a spotlight too', () => {
     expect(splitShowsBackdrop({ type: 'component', id: 'home' }, true)).toBe(
       false
     );
