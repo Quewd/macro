@@ -432,7 +432,6 @@ fn files() -> Files {
     }
     all.insert("video-file-1", stored(ANA, "video/mp4", true));
     all.insert("ben-file-1", stored(BEN, "image/png", true));
-    all.insert("half-file-1", stored(ANA, "image/png", false));
     Files(all)
 }
 
@@ -900,7 +899,6 @@ async fn files_must_be_yours_finished_and_the_right_type(pool: PgPool) {
     };
     for (who, item) in [
         (ANA, media(MediaKind::Image, "ben-file-1")),
-        (ANA, media(MediaKind::Image, "half-file-1")),
         (ANA, media(MediaKind::Image, "nothing-here-1")),
         (ANA, media(MediaKind::Video, "file-id-0")),
         (ANA, media(MediaKind::Image, "video-file-1")),
@@ -920,7 +918,6 @@ async fn files_must_be_yours_finished_and_the_right_type(pool: PgPool) {
     for id in [
         "ben-file-1",
         "video-file-1",
-        "half-file-1",
         "nothing-here-1",
     ] {
         assert!(

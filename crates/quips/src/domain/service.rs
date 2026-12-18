@@ -213,7 +213,8 @@ impl<R: QuipsRepo> QuipsService<R> {
         Ok(())
     }
 
-    /// The file must be a finished upload of this account, of the right sort.
+    /// The file must exist in the file store, belong to this account and be of the right sort.
+    /// Whether the upload finished is not checked: nothing marks uploads finished on Hetzner.
     async fn check_file(
         &self,
         files: &impl DirectMessages,
@@ -223,8 +224,7 @@ impl<R: QuipsRepo> QuipsService<R> {
     ) -> Result<(), QuipsError> {
         match files.file(id).await? {
             Some(file)
-                if file.uploaded
-                    && file.owner_id == user_id
+                if file.owner_id == user_id
                     && file.content_type.starts_with(content_type_prefix) =>
             {
                 Ok(())
