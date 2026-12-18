@@ -103,6 +103,13 @@ maybe_env_vars! {
     /// The one account that owns the purchased SFX library and the
     /// teleprompter. Unset: the teleprompter is off for everyone.
     pub struct SfxLibraryOwnerId;
+    /// The one account store reviewers sign in with (see
+    /// `service::reviewer_login`). Unset: the reviewer sign-in is off.
+    pub struct ReviewerLoginEmail;
+    /// SHA-256 (hex) of the reviewer account's fixed sign-in code.
+    pub struct ReviewerLoginCodeHash;
+    /// `true` is the hard switch: the reviewer sign-in is off whatever else is set.
+    pub struct ReviewerLoginDisabled;
     /// PayPal REST app client id. With its secret, webhook id and both
     /// Premium plans set, personal plans are paid through PayPal instead of
     /// Stripe; with none of them set, Stripe stays in place.
@@ -200,6 +207,12 @@ pub struct Config {
     pub microsoft_token_kms_key_id: MicrosoftTokenKmsKeyId,
     /// The teleprompter's only account (see [`SfxLibraryOwnerId`]).
     pub sfx_library_owner_id: SfxLibraryOwnerId,
+    /// The reviewer sign-in's address (see [`ReviewerLoginEmail`]).
+    pub reviewer_login_email: ReviewerLoginEmail,
+    /// The reviewer sign-in's code hash.
+    pub reviewer_login_code_hash: ReviewerLoginCodeHash,
+    /// The reviewer sign-in's hard switch.
+    pub reviewer_login_disabled: ReviewerLoginDisabled,
     /// PayPal REST app client id (see [`PaypalClientId`]).
     pub paypal_client_id: PaypalClientId,
     /// PayPal REST app secret.
