@@ -226,7 +226,11 @@ function HeroStage(props: {
   };
   let neighboursDue = false;
   let neighbourTimer = 0;
+  // Nothing attaches a file before the posters have had the line: the data
+  // arriving, a flip of the ring and the first timer all call syncVideos.
+  let videosAllowed = false;
   const syncVideos = () => {
+    if (!videosAllowed) return;
     const count = clips().length;
     const frontVideo = videos[front()];
     if (frontVideo && frontVideo.readyState < 3 && !neighboursDue) {
@@ -324,7 +328,10 @@ function HeroStage(props: {
 
   onMount(() => {
     // The posters first: the cards' videos start once they have had the line.
-    const firstVideos = window.setTimeout(syncVideos, FIRST_VIDEOS_MS);
+    const firstVideos = window.setTimeout(() => {
+      videosAllowed = true;
+      syncVideos();
+    }, FIRST_VIDEOS_MS);
     onCleanup(() => {
       window.clearTimeout(firstVideos);
       window.clearTimeout(neighbourTimer);
