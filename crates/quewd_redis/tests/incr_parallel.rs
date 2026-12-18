@@ -47,10 +47,16 @@ async fn giving_back_a_slot_never_goes_below_zero() {
     let Some(client) = client() else { return };
     let key = format!("test_decr_floor:{}", std::process::id());
 
-    assert_eq!(incr_with_expiry_returning(&client, &key, 60).await.unwrap(), 1);
+    assert_eq!(
+        incr_with_expiry_returning(&client, &key, 60).await.unwrap(),
+        1
+    );
     decr_floor_zero(&client, &key).await.unwrap();
     decr_floor_zero(&client, &key).await.unwrap();
-    assert_eq!(incr_with_expiry_returning(&client, &key, 60).await.unwrap(), 1);
+    assert_eq!(
+        incr_with_expiry_returning(&client, &key, 60).await.unwrap(),
+        1
+    );
 
     let _: () = redis::cmd("DEL")
         .arg(&key)

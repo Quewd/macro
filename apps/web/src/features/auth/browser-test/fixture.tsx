@@ -1,4 +1,17 @@
+import { ToastRegion } from '@core/component/Toast/ToastRegion';
+import { UserContextProvider } from '@core/context/user';
+import { authKeys } from '@queries/auth/keys';
+import { queryClient } from '@queries/client';
+import { QueryClientProvider } from '@tanstack/solid-query';
+import { ImperativeDialogHost } from '@ui';
+import { Layer } from '@ui/components/Layer';
+import { PasswordCard } from '../../settings/components/password-card';
+import { SettingsCard } from '../../settings/primitives';
+import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { themeCssVars } from '../../theme/utils/themeCssVars';
+import { rememberPasswordPrompt } from '../core/password-prompt';
 import { ssoFallbackNotice } from '../core/sso-fallback';
+import { PasswordPrompt } from '../PasswordPrompt';
 import '@fontsource-variable/inter';
 import '../../../index.css';
 import { createSignal, For, Match, onMount, Show, Switch } from 'solid-js';
@@ -199,6 +212,9 @@ function Fixture() {
             Entered Quewd at {read<string>(FIXTURE_KEYS.landed)}
           </main>
         </Match>
+        <Match when={page === 'settings-password' || page === 'prompt'}>
+          <InAppFixture />
+        </Match>
         <Match when={page === 'set-password'}>
           <SetPasswordFixture />
         </Match>
@@ -316,6 +332,67 @@ function SetPasswordFixture() {
         onSaved={() => setSaved(true)}
       />
     </main>
+  );
+}
+
+/**
+ * The Settings > Account password row and the "Add a password" prompt, as the
+ * app mounts them: the real components inside the app's theme, user context
+ * and toast region. The sign-in service is answered in the page (`?has_password=1`
+ * for an account that already has one).
+ */
+function InAppFixture() {
+  const hasPassword = params.has_password === '1';
+  for (const [key, token] of Object.entries(themeCssVars(macroLightTheme)))
+    document.documentElement.style.setProperty(key, token);
+  document.documentElement.dataset.themeLight = 'true';
+  const future = `h.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }))}.s`;
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith('/jwt/refresh'))
+      return Response.json({ access_token: future, refresh_token: 'refresh' });
+    if (url.endsWith('/jwt/macro_api_token'))
+      return Response.json({ macro_api_token: future });
+    if (url.endsWith('/user/password') && (init?.method ?? 'GET') === 'GET')
+      return Response.json({ has_password: hasPassword });
+    return realFetch(input, init);
+  };
+  localStorage.setItem(
+    'macroAccessToken',
+    JSON.stringify({
+      accessToken: future,
+      refreshToken: 'refresh',
+      expiresAt: Date.now() + 3_600_000,
+    })
+  );
+  queryClient.setQueryData(authKeys.userInfo.queryKey, {
+    id: 'macro|demo@example.com',
+    email: 'demo@example.com',
+    authenticated: true,
+  });
+  // What a sign-in by code leaves for the app shell.
+  if (page === 'prompt') rememberPasswordPrompt('offer');
+  return (
+    <QueryClientProvider client={queryClient}>
+      <UserContextProvider>
+        <Layer>
+          <main class="mx-auto max-w-2xl bg-panel p-8 text-ink">
+            <Show when={page === 'settings-password'}>
+              <PasswordCard />
+            </Show>
+            <Show when={page === 'prompt'}>
+              <SettingsCard>
+                <p class="p-4 text-sm">Your workspace.</p>
+              </SettingsCard>
+              <PasswordPrompt />
+            </Show>
+          </main>
+          <ImperativeDialogHost />
+          <ToastRegion />
+        </Layer>
+      </UserContextProvider>
+    </QueryClientProvider>
   );
 }
 

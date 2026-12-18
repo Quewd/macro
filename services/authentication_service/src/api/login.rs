@@ -14,6 +14,7 @@ pub(in crate::api) mod apple;
 pub(in crate::api) mod password;
 pub(in crate::api) mod passwordless;
 pub(crate) mod providers;
+pub(in crate::api) mod sign_in_method;
 pub(in crate::api) mod sso;
 
 pub fn router(state: ApiContext) -> Router<ApiContext> {
@@ -47,6 +48,7 @@ pub fn router(state: ApiContext) -> Router<ApiContext> {
             "/apple",
             post(apple::handler).layer(ServiceBuilder::new().layer(CookieManagerLayer::new())),
         )
+        .route("/sign-in-method", get(sign_in_method::handler))
         .route("/sso", get(sso::handler))
         .route("/sso/providers", get(providers::handler))
 }

@@ -4,8 +4,9 @@ use crate::{
         utils::{create_access_token_cookie, create_refresh_token_cookie},
     },
     service::password_login::{
-        FRESH_SIGN_IN_SECONDS, IP_WINDOW_SECONDS, LOCKOUT_SECONDS, REFUSAL_FLOOR, counts_as_failure,
-        hold_to_floor, ip_limited, locked_out, refusal, too_many_tries, unavailable,
+        FRESH_SIGN_IN_SECONDS, IP_WINDOW_SECONDS, LOCKOUT_SECONDS, REFUSAL_FLOOR,
+        counts_as_failure, hold_to_floor, ip_limited, locked_out, new_fresh_proof, refusal,
+        too_many_tries, unavailable,
     },
 };
 use axum::{
@@ -14,12 +15,14 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use fusionauth::error::FusionAuthClientError;
+use fusionauth::{FusionAuthClient, error::FusionAuthClientError};
 use model::{
     authentication::login::request::PasswordRequest,
     response::{ErrorResponse, UserTokensResponse},
 };
+use quewd_cache_client::MacroCache;
 use quewd_middleware::tracking::ClientIp;
+use sqlx::PgPool;
 use tokio::time::Instant;
 use tower_cookies::Cookies;
 
@@ -50,9 +53,36 @@ pub async fn handler(
     cookies: Cookies,
     extract::Json(req): extract::Json<PasswordRequest>,
 ) -> Result<Response, Response> {
+    let deps = PasswordSignInDeps {
+        auth_client: &ctx.auth_client,
+        cache: &ctx.macro_cache_client,
+        db: &ctx.db,
+    };
+    let tokens = sign_in(&deps, &ip_context.origin_ip().to_string(), req).await?;
+
+    cookies.add(create_access_token_cookie(&tokens.access_token));
+    cookies.add(create_refresh_token_cookie(&tokens.refresh_token));
+    Ok((StatusCode::OK, Json(tokens)).into_response())
+}
+
+/// What password sign-in needs, so it can be tested without the whole service.
+pub(crate) struct PasswordSignInDeps<'a> {
+    pub auth_client: &'a FusionAuthClient,
+    pub cache: &'a MacroCache,
+    pub db: &'a PgPool,
+}
+
+/// The whole password sign-in: validation, the tries counted, the block list,
+/// FusionAuth, then the lock cleared. Returns the tokens or the refusal.
+pub(crate) async fn sign_in(
+    deps: &PasswordSignInDeps<'_>,
+    ip: &str,
+    req: PasswordRequest,
+) -> Result<UserTokensResponse, Response> {
     let started = Instant::now();
 
-    if !email_validator::is_valid_email(&req.email) || !crate::service::password_login::password_fits(&req.password)
+    if !email_validator::is_valid_email(&req.email)
+        || !crate::service::password_login::password_fits(&req.password)
     {
         return Err((
             StatusCode::BAD_REQUEST,
@@ -65,15 +95,13 @@ pub async fn handler(
 
     // All emails in fusionauth are stored lowercase
     let lowercase_email = req.email.to_lowercase();
-    let ip = ip_context.origin_ip().to_string();
 
     // Counted first and decided from the count each request got back, so a
     // burst of parallel guesses cannot all see an empty count. If the count
     // cannot be kept the answer is no, never a free try: the code still works.
     let (attempts, held) = match tokio::try_join!(
-        ctx.macro_cache_client
-            .take_password_ip_attempt(&ip, IP_WINDOW_SECONDS),
-        ctx.macro_cache_client
+        deps.cache.take_password_ip_attempt(ip, IP_WINDOW_SECONDS),
+        deps.cache
             .reserve_password_attempt(&lowercase_email, LOCKOUT_SECONDS),
     ) {
         Ok(counts) => counts,
@@ -99,7 +127,7 @@ pub async fn handler(
         .map(|email| email.to_string())
         .unwrap_or_else(|| lowercase_email.clone());
     let blocked = quewd_db_client::blocked_email::get_blocked_emails(
-        &ctx.db,
+        deps.db,
         &[&lowercase_email, &without_alias],
     )
     .await
@@ -109,11 +137,16 @@ pub async fn handler(
     })?;
     if !blocked.is_empty() {
         tracing::warn!("password sign-in for a blocked email");
-        return Err(refused(&ctx, &lowercase_email, started, &FusionAuthClientError::IncorrectCode)
-            .await);
+        return Err(refused(
+            deps,
+            &lowercase_email,
+            started,
+            &FusionAuthClientError::IncorrectCode,
+        )
+        .await);
     }
 
-    let session = match ctx
+    let session = match deps
         .auth_client
         .password_login_session(&lowercase_email, &req.password)
         .await
@@ -121,15 +154,15 @@ pub async fn handler(
         Ok(session) => session,
         // The password was right but the account is not yet registered to the app.
         Err(FusionAuthClientError::UserNotRegistered) => {
-            if let Err(e) = ctx
+            if let Err(e) = deps
                 .auth_client
                 .register_user_from_email(&lowercase_email)
                 .await
             {
                 tracing::error!(error=?e, "unable to register user");
-                return Err(refused(&ctx, &lowercase_email, started, &e).await);
+                return Err(refused(deps, &lowercase_email, started, &e).await);
             }
-            ctx.auth_client
+            deps.auth_client
                 .password_login_session(&lowercase_email, &req.password)
                 .await
                 .map_err(|e| {
@@ -139,50 +172,42 @@ pub async fn handler(
         }
         Err(e) => {
             tracing::trace!(error=?e, "unable to login user");
-            return Err(refused(&ctx, &lowercase_email, started, &e).await);
+            return Err(refused(deps, &lowercase_email, started, &e).await);
         }
     };
 
     // A good sign-in forgets the wrong guesses and counts as a fresh one.
-    if let Err(e) = ctx
-        .macro_cache_client
-        .clear_password_failures(&lowercase_email)
-        .await
-    {
+    if let Err(e) = deps.cache.clear_password_failures(&lowercase_email).await {
         tracing::error!(error=?e, "unable to clear sign-in failures");
     }
+
+    let (fresh_proof, fresh_hash) = new_fresh_proof();
     if let Some(user_id) = &session.user_id
-        && let Err(e) = ctx
-            .macro_cache_client
-            .mark_fresh_sign_in(user_id, FRESH_SIGN_IN_SECONDS)
+        && let Err(e) = deps
+            .cache
+            .mark_fresh_sign_in(user_id, &fresh_hash, FRESH_SIGN_IN_SECONDS)
             .await
     {
         tracing::error!(error=?e, "unable to mark fresh sign-in");
     }
 
-    cookies.add(create_access_token_cookie(&session.token));
-    cookies.add(create_refresh_token_cookie(&session.refresh_token));
-
-    Ok((
-        StatusCode::OK,
-        Json(UserTokensResponse {
-            access_token: session.token,
-            refresh_token: session.refresh_token,
-        }),
-    )
-        .into_response())
+    Ok(UserTokensResponse {
+        access_token: session.token,
+        refresh_token: session.refresh_token,
+        fresh_proof: Some(fresh_proof),
+    })
 }
 
 /// Answers a refused sign-in no sooner than the floor. A wrong password
 /// keeps the slot it took; any other refusal gives it back.
 async fn refused(
-    ctx: &ApiContext,
+    deps: &PasswordSignInDeps<'_>,
     email: &str,
     started: Instant,
     error: &FusionAuthClientError,
 ) -> Response {
     if !counts_as_failure(error)
-        && let Err(e) = ctx.macro_cache_client.release_password_attempt(email).await
+        && let Err(e) = deps.cache.release_password_attempt(email).await
     {
         tracing::error!(error=?e, "unable to give back the sign-in slot");
     }

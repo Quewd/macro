@@ -12,6 +12,11 @@ pub struct UserTokensResponse {
     pub access_token: String,
     /// The users refresh token
     pub refresh_token: String,
+    /// Handed only to the browser or app that just signed in by password or
+    /// emailed code. Setting a password without the current one needs it, so
+    /// another session of the same person cannot.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fresh_proof: Option<String>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Eq, PartialEq, Debug, ToSchema, Clone)]

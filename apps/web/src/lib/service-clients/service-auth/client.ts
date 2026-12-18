@@ -26,7 +26,7 @@ import type {
   SubscriptionStatus,
   TeamMemberPlan,
 } from './ai-billing-types';
-import { fetchWithAuth as _fetchWithAuth } from './fetch';
+import { fetchWithAuth as _fetchWithAuth, resetMacroApiToken } from './fetch';
 import type {
   CheckoutSessionV2Response,
   CursorApiKeyStatus,
@@ -89,6 +89,7 @@ import type { PublicGtmInviteLink } from './generated/schemas/publicGtmInviteLin
 import type { PutProfilePictureParams } from './generated/schemas/putProfilePictureParams';
 import type { PutUserNameQueryParams } from './generated/schemas/putUserNameQueryParams';
 import type { SendDomainNoticeResponse } from './generated/schemas/sendDomainNoticeResponse';
+import type { SignInMethod } from './generated/schemas/signInMethod';
 import type { StatusUpdate } from './generated/schemas/statusUpdate';
 import type { SystemStatus } from './generated/schemas/systemStatus';
 import type { SystemStatusHistory } from './generated/schemas/systemStatusHistory';
@@ -108,6 +109,31 @@ import type { UserTokensResponse } from './generated/schemas/userTokensResponse'
 import { readTooManyPendingLinks } from './pending-links-refusal';
 
 const authHost = SERVER_HOSTS['auth-service'];
+
+/**
+ * Proof that this device just signed in (by password or emailed code). The
+ * server hands it out once per sign-in and keeps only its hash; it lets the
+ * person set a password without typing the current one. Kept in this tab's
+ * session storage so a reload does not lose it, and never in local storage.
+ */
+const FRESH_PROOF_KEY = 'quewdFreshSignIn';
+
+export function getFreshProof(): string | undefined {
+  try {
+    return sessionStorage.getItem(FRESH_PROOF_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function rememberFreshProof(proof: string | null | undefined) {
+  try {
+    if (proof) sessionStorage.setItem(FRESH_PROOF_KEY, proof);
+    else sessionStorage.removeItem(FRESH_PROOF_KEY);
+  } catch {
+    // No session storage: the person confirms with a code or password instead.
+  }
+}
 
 /**
  * Which permissions a Google consent screen asks for. `calendar` covers an
@@ -424,6 +450,7 @@ export const authServiceClient = {
     // token cookie even once it has expired. `endServerSession` refreshes
     // and retries once if an older server answers 401.
     setAccessTokenData(null);
+    rememberFreshProof(null);
     return authApiFetch<EmptyResponse>(`/logout`, { method: 'POST' });
   },
   async getUserInfo() {
@@ -504,6 +531,7 @@ export const authServiceClient = {
         refreshToken: result.value.refresh_token,
         expiresAt: getExpiresAt(result.value.access_token),
       });
+      rememberFreshProof(result.value.fresh_proof);
     }
     return result;
   },
@@ -517,16 +545,38 @@ export const authServiceClient = {
    * carries the sign-in service's own wording, safe to show.
    */
   async setPassword(args: { password: string; currentPassword?: string }) {
-    return fetchWithAuth<EmptyResponse, PasswordChangeErrorCode>(
-      `${authHost}/user/password`,
-      {
-        method: 'PUT',
-        body: JSON.stringify({
-          password: args.password,
-          current_password: args.currentPassword,
-        }),
-        errorResponseHandler: passwordChangeErrorResponseHandler,
+    const result = await fetchWithAuth<
+      Partial<UserTokensResponse>,
+      PasswordChangeErrorCode
+    >(`${authHost}/user/password`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        password: args.password,
+        current_password: args.currentPassword,
+        fresh_proof: getFreshProof(),
+      }),
+      errorResponseHandler: passwordChangeErrorResponseHandler,
+    });
+    // A new password ends every other session, this one included; the server
+    // signs this device back in, and the tokens it sends replace the old ones.
+    if (result.isOk()) {
+      const { access_token, refresh_token, fresh_proof } = result.value;
+      if (access_token && refresh_token) {
+        setAccessTokenData({
+          accessToken: access_token,
+          refreshToken: refresh_token,
+          expiresAt: getExpiresAt(access_token),
+        });
+        resetMacroApiToken();
+        rememberFreshProof(fresh_proof);
       }
+    }
+    return result;
+  },
+  /** Whether an address signs in with the emailed code alone (store review). */
+  async signInMethod(email: string) {
+    return authApiFetch<SignInMethod>(
+      `/login/sign-in-method?email=${encodeURIComponent(email)}`
     );
   },
   async passwordlessCallback({ code, email }: { code: string; email: string }) {
@@ -549,6 +599,7 @@ export const authServiceClient = {
         refreshToken: result.value.refresh_token,
         expiresAt: getExpiresAt(result.value.access_token),
       });
+      rememberFreshProof(result.value.fresh_proof);
     }
     return result;
   },

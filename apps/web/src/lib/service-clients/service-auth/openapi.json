@@ -3469,6 +3469,7 @@
       "post": {
         "tags": ["login::password"],
         "summary": "Performs a password login",
+        "description": "A wrong password and an address with no account get the same answer after\nthe same wait. Ten wrong passwords lock the address for 15 minutes; one\nnetwork address may try 30 times a minute.",
         "operationId": "password_login",
         "requestBody": {
           "content": {
@@ -3502,6 +3503,16 @@
             }
           },
           "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
             "description": "",
             "content": {
               "application/json": {
@@ -3586,6 +3597,45 @@
               "text/plain": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login/sign-in-method": {
+      "get": {
+        "tags": ["login::sign_in_method"],
+        "summary": "Whether an address signs in with the emailed code alone",
+        "operationId": "sign_in_method",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInMethod"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -3683,6 +3733,24 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login/sso/providers": {
+      "get": {
+        "tags": ["login::providers"],
+        "operationId": "sso_sign_in_providers",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInProviders"
                 }
               }
             }
@@ -8221,6 +8289,132 @@
         }
       }
     },
+    "/user/password": {
+      "get": {
+        "tags": ["user::password"],
+        "summary": "Whether the calling account has chosen a password",
+        "operationId": "get_password_status",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasswordStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["user::password"],
+        "summary": "Chooses or changes the calling account's password",
+        "operationId": "put_password",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "New tokens: every other session was ended, this one signed in again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserTokensResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/user/paypal/cancel": {
       "post": {
         "tags": ["user::paypal"],
@@ -11690,6 +11884,17 @@
           }
         }
       },
+      "PasswordStatus": {
+        "type": "object",
+        "description": "Whether the person has chosen a password.",
+        "required": ["has_password"],
+        "properties": {
+          "has_password": {
+            "type": "boolean",
+            "description": "`false` for an account that has only ever signed in with emailed codes."
+          }
+        }
+      },
       "PasswordlessRequest": {
         "type": "object",
         "required": ["email", "redirect_uri"],
@@ -12551,6 +12756,25 @@
           }
         }
       },
+      "SetPasswordRequest": {
+        "type": "object",
+        "description": "Choose or change a password.",
+        "required": ["password"],
+        "properties": {
+          "current_password": {
+            "type": ["string", "null"],
+            "description": "The current password. Not needed right after signing in (with a code,\nwhich is how \"forgot password\" works)."
+          },
+          "fresh_proof": {
+            "type": ["string", "null"],
+            "description": "The `fresh_proof` the sign-in handed this device (a password or an\nemailed code). It stands in for the current password for a few minutes."
+          },
+          "password": {
+            "type": "string",
+            "description": "The new password. FusionAuth's password policy decides what is allowed."
+          }
+        }
+      },
       "SetupProgress": {
         "type": "object",
         "description": "Setup progress, for invite and purchase flows to show.",
@@ -12583,6 +12807,31 @@
         "type": "string",
         "description": "Steps a new computer goes through, in order.",
         "enum": ["creating", "booting", "connecting", "ready"]
+      },
+      "SignInMethod": {
+        "type": "object",
+        "description": "How an address signs in.",
+        "required": ["code_only"],
+        "properties": {
+          "code_only": {
+            "type": "boolean",
+            "description": "`true` only for the store-review account, which has no password and\ngoes straight to the emailed code. Every other address is `false`,\nwhether or not it has an account, so this tells nothing about who\nhas one."
+          }
+        }
+      },
+      "SignInProviders": {
+        "type": "object",
+        "required": ["google", "microsoft"],
+        "properties": {
+          "google": {
+            "type": "boolean",
+            "description": "\"Continue with Google\" works: a real Google OAuth client is configured."
+          },
+          "microsoft": {
+            "type": "boolean",
+            "description": "\"Continue with Microsoft\" works: a real Microsoft OAuth client is configured."
+          }
+        }
       },
       "SsoRequiredResponse": {
         "type": "object",
@@ -14115,6 +14364,10 @@
           "access_token": {
             "type": "string",
             "description": "The users access token"
+          },
+          "fresh_proof": {
+            "type": ["string", "null"],
+            "description": "Handed only to the browser or app that just signed in by password or\nemailed code. Setting a password without the current one needs it, so\nanother session of the same person cannot."
           },
           "refresh_token": {
             "type": "string",

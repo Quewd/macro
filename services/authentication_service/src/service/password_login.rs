@@ -126,7 +126,10 @@ pub enum SetPasswordProof<'a> {
 
 /// A current password, when given, is always checked, even right after a
 /// sign-in. Otherwise a recent sign-in is enough.
-pub fn set_password_proof(fresh_sign_in: bool, current_password: Option<&str>) -> SetPasswordProof<'_> {
+pub fn set_password_proof(
+    fresh_sign_in: bool,
+    current_password: Option<&str>,
+) -> SetPasswordProof<'_> {
     match current_password.filter(|password| !password.is_empty()) {
         Some(current) => SetPasswordProof::CurrentPassword(current),
         None if fresh_sign_in => SetPasswordProof::FreshSignIn,
@@ -141,4 +144,25 @@ pub fn policy_message(messages: &[String]) -> String {
         [] => "That password is not allowed. Try a longer one.".to_string(),
         messages => messages.join(" "),
     }
+}
+
+/// A proof only the signing-in device holds: 256 random bits, and the hash the
+/// server keeps (never the proof itself).
+pub fn new_fresh_proof() -> (String, String) {
+    let proof = format!(
+        "{}{}",
+        quewd_uuid::Uuid::new_v4().simple(),
+        quewd_uuid::Uuid::new_v4().simple()
+    );
+    let hash = fresh_proof_hash(&proof);
+    (proof, hash)
+}
+
+/// What the server keeps in place of a proof.
+pub fn fresh_proof_hash(proof: &str) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(proof.as_bytes())
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
 }

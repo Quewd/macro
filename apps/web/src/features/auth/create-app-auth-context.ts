@@ -13,6 +13,7 @@ import { match } from 'ts-pattern';
 import type { AuthContext, AuthSession } from './context/auth-context';
 import {
   exchangeSessionCode,
+  isCodeOnlyAddress,
   sendEmailCode,
   signInWithPassword,
   verifyEmailCode,
@@ -74,6 +75,7 @@ export function createAppAuthContext(): AuthContext {
       return startSsoFor(idpName);
     },
     sendEmailCode,
+    isCodeOnlyAddress,
     signInWithPassword,
     verifyEmailCode,
     redeemSessionToken: async (token) => {

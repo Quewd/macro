@@ -147,10 +147,12 @@ pub async fn handler(
 
     // Proving the inbox is a fresh sign-in: it may choose a new password
     // ("forgot password") without the old one.
+    let (fresh_proof, fresh_hash) = crate::service::password_login::new_fresh_proof();
     if let Err(e) = ctx
         .macro_cache_client
         .mark_fresh_sign_in(
             &passwordless_response.user.id,
+            &fresh_hash,
             crate::service::password_login::FRESH_SIGN_IN_SECONDS,
         )
         .await
@@ -204,6 +206,7 @@ pub async fn handler(
             Json(UserTokensResponse {
                 access_token: passwordless_response.token,
                 refresh_token: passwordless_response.refresh_token,
+                fresh_proof: Some(fresh_proof),
             }),
         )
             .into_response());

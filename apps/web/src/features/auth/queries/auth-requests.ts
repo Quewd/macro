@@ -135,14 +135,30 @@ export async function sendEmailCode(input: {
   return { t: 'code-sent' };
 }
 
+/** Addresses the server said sign in by code alone, for this page's life. */
+const codeOnlyAddresses = new Set<string>();
+
+/** Asks the server whether this address skips the password step. A failed ask means "no": the person sees the normal password step. */
+export async function isCodeOnlyAddress(email: string): Promise<boolean> {
+  const address = email.trim().toLowerCase();
+  const method = await authServiceClient
+    .signInMethod(address)
+    .catch(() => undefined);
+  const codeOnly = method?.isOk() === true && method.value.code_only;
+  if (codeOnly) codeOnlyAddresses.add(address);
+  return codeOnly;
+}
+
 export async function verifyEmailCode(input: {
   email: string;
   code: string;
 }): Promise<VerifyCodeResult> {
   const result = await authServiceClient.passwordlessCallback(input);
   if (result.isOk()) {
-    // Signed in by code: offer a password to anyone without one.
-    rememberPasswordPrompt('offer');
+    // Signed in by code: offer a password to anyone without one. The review
+    // account has none and never will.
+    if (!codeOnlyAddresses.has(input.email.trim().toLowerCase()))
+      rememberPasswordPrompt('offer');
     return { t: 'verified' };
   }
   const code = result.error[0]?.code;

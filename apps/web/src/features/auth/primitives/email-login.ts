@@ -27,6 +27,7 @@ type EmailLoginCapabilities = Pick<
   | 'session'
   | 'sendEmailCode'
   | 'signInWithPassword'
+  | 'isCodeOnlyAddress'
   | 'verifyEmailCode'
   | 'completeLogin'
   | 'identify'
@@ -180,6 +181,25 @@ export function createEmailLogin(
     }
   };
 
+  /**
+   * Where a login address goes next: the password step, or for the store
+   * review account (no password) straight to the emailed code.
+   */
+  const continueToSignInStep = async (address: string) => {
+    setSending(true);
+    const codeOnly = await context
+      .isCodeOnlyAddress(address)
+      .catch(() => false);
+    setSending(false);
+    // The address was edited or Back was pressed while asking.
+    if (email() !== address || step() !== 'email') return;
+    if (codeOnly) {
+      await send();
+      return;
+    }
+    setStep('password');
+  };
+
   /** Signs in with the password typed on the password step. */
   const signInWithPassword = async () => {
     const address = email().trim();
@@ -274,7 +294,7 @@ export function createEmailLogin(
       setSendError();
       setPassword('');
       setPasswordError();
-      setStep('password');
+      fireAndForget(continueToSignInStep(address), 'email-login');
     },
     signInWithPassword: () =>
       fireAndForget(signInWithPassword(), 'email-login'),

@@ -22,6 +22,7 @@ function setup() {
     session: (): AuthSession => ({ t: 'signed-out' }),
     sendEmailCode: vi.fn(async () => ({ t: 'code-sent' as const })),
     signInWithPassword: vi.fn(),
+    isCodeOnlyAddress: vi.fn(async () => false),
     // The server consumes a successful code before local cleanup runs.
     verifyEmailCode: vi
       .fn<() => Promise<VerifyCodeResult>>()
@@ -156,6 +157,7 @@ it('prepares for the sign-in before the server can change the session', async ()
       {
         session: (): AuthSession => ({ t: 'signed-out' }),
         signInWithPassword: vi.fn(),
+        isCodeOnlyAddress: async () => false,
         sendEmailCode: async () => ({ t: 'code-sent' as const }),
         verifyEmailCode: async () => {
           order.push('verify');

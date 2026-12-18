@@ -105,10 +105,19 @@ fn a_current_password_is_always_checked_a_fresh_sign_in_alone_is_enough_and_noth
         set_password_proof(false, Some("old")),
         SetPasswordProof::CurrentPassword("old")
     );
-    assert_eq!(set_password_proof(true, None), SetPasswordProof::FreshSignIn);
-    assert_eq!(set_password_proof(true, Some("")), SetPasswordProof::FreshSignIn);
+    assert_eq!(
+        set_password_proof(true, None),
+        SetPasswordProof::FreshSignIn
+    );
+    assert_eq!(
+        set_password_proof(true, Some("")),
+        SetPasswordProof::FreshSignIn
+    );
     assert_eq!(set_password_proof(false, None), SetPasswordProof::Missing);
-    assert_eq!(set_password_proof(false, Some("")), SetPasswordProof::Missing);
+    assert_eq!(
+        set_password_proof(false, Some("")),
+        SetPasswordProof::Missing
+    );
 }
 
 #[test]

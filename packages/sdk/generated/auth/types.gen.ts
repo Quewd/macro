@@ -12,6 +12,161 @@ export type AbGroup = 'A' | 'B';
 export type AccountStatus = 'active' | 'deactivated';
 
 /**
+ * AI usage per person.
+ */
+export type AdminAiUsage = {
+    /**
+     * Cost of every priced completion in the window, in US dollars.
+     */
+    costUsd: number;
+    /**
+     * Window in days the totals cover.
+     */
+    days: number;
+    /**
+     * People with any usage in the window.
+     */
+    people: number;
+    /**
+     * Completions in the window with no recorded price, left out of the cost.
+     */
+    unpriced: number;
+    /**
+     * The costliest people, one row each, up to the limit.
+     */
+    usage: Array<AiUsageSummary>;
+};
+
+/**
+ * One PayPal subscription.
+ */
+export type AdminPaypalSubscription = {
+    /**
+     * Access end for a cancelled subscription.
+     */
+    accessUntil?: string | null;
+    /**
+     * Created.
+     */
+    createdAt: string;
+    /**
+     * Subscriber's email.
+     */
+    email?: string | null;
+    /**
+     * Whether it pays for a team.
+     */
+    forTeam: boolean;
+    /**
+     * PayPal subscription id (`I-...`).
+     */
+    id: string;
+    /**
+     * Next charge.
+     */
+    nextBillingTime?: string | null;
+    /**
+     * PayPal plan id (`P-...`).
+     */
+    planId: string;
+    /**
+     * The plan's name from the billing config; `None` for an unknown id.
+     */
+    planName?: string | null;
+    /**
+     * Seats.
+     */
+    quantity: number;
+    /**
+     * PayPal status, e.g. `ACTIVE`.
+     */
+    status: string;
+    /**
+     * Team it pays for.
+     */
+    team?: string | null;
+    /**
+     * Last changed.
+     */
+    updatedAt: string;
+    /**
+     * Subscriber's user id.
+     */
+    userId: string;
+};
+
+/**
+ * PayPal subscriptions.
+ */
+export type AdminPaypalSubscriptions = {
+    /**
+     * The subscriptions on this page.
+     */
+    subscriptions: Array<AdminPaypalSubscription>;
+    /**
+     * Subscriptions across every page.
+     */
+    total: number;
+};
+
+/**
+ * One person, as the admin users list shows them.
+ */
+export type AdminUser = {
+    /**
+     * When the account was created.
+     */
+    createdAt?: string | null;
+    /**
+     * When the account was deactivated, if it was.
+     */
+    deactivatedAt?: string | null;
+    /**
+     * Sign-in email.
+     */
+    email: string;
+    /**
+     * User id, e.g. `macro|ada@example.com`.
+     */
+    id: string;
+    /**
+     * When a signed-in client was last connected.
+     */
+    lastSeenAt?: string | null;
+    /**
+     * Display name, when set.
+     */
+    name?: string | null;
+    quota?: null | UserQuota;
+    /**
+     * Role ids held.
+     */
+    roles: Array<string>;
+    /**
+     * Team name, when on a team.
+     */
+    team?: string | null;
+    /**
+     * Role on that team.
+     */
+    teamRole?: string | null;
+};
+
+/**
+ * People.
+ */
+export type AdminUsers = {
+    /**
+     * People matching the search across every page.
+     */
+    total: number;
+    /**
+     * The people on this page.
+     */
+    users: Array<AdminUser>;
+};
+
+/**
  * An agent's API key, and whether its turns can run on it.
  */
 export type AgentApiKey = {
@@ -77,6 +232,44 @@ export type AiBillingErrorBody = {
      * Human-readable error description.
      */
     error: string;
+};
+
+/**
+ * AI usage and cost for one person over a window.
+ */
+export type AiUsageSummary = {
+    /**
+     * Completions recorded.
+     */
+    completions: number;
+    /**
+     * Cost in US dollars of the priced completions.
+     */
+    costUsd: number;
+    /**
+     * Sign-in email, when the user still exists.
+     */
+    email?: string | null;
+    /**
+     * Input tokens, including cache reads and writes.
+     */
+    inputTokens: number;
+    /**
+     * Most recent completion.
+     */
+    lastUsedAt: string;
+    /**
+     * Output tokens.
+     */
+    outputTokens: number;
+    /**
+     * Completions with no recorded price, left out of `cost_usd`.
+     */
+    unpriced: number;
+    /**
+     * User id.
+     */
+    userId: string;
 };
 
 export type AppleLoginRequest = {
@@ -150,6 +343,11 @@ export type AutoReloadSnapshot = {
  * How often a subscription bills.
  */
 export type BillingInterval = 'month' | 'year';
+
+/**
+ * The payment provider behind a subscription.
+ */
+export type BillingProvider = 'stripe' | 'paypal';
 
 /**
  * The country an agent's browser should exit in, as a team admin sets it:
@@ -447,6 +645,30 @@ export type ComputerUsage = {
      * reading (it did not run).
      */
     points: Array<null | UsagePoint>;
+};
+
+/**
+ * The iCloud Mail address and its app-specific password.
+ */
+export type ConnectIcloudRequest = {
+    /**
+     * An app-specific password made at account.apple.com.
+     */
+    app_password: string;
+    /**
+     * The iCloud Mail address.
+     */
+    email: string;
+};
+
+/**
+ * The attempt to pass to the email service's inbox connection.
+ */
+export type ConnectIcloudResponse = {
+    /**
+     * The connect attempt; the email service turns it into an inbox.
+     */
+    link_id: string;
 };
 
 /**
@@ -772,6 +994,10 @@ export type DenyReason = 'allowance_exhausted' | 'free_allowance_exhausted' | 'o
  */
 export type EmailConnectionProviders = {
     gmail: boolean;
+    /**
+     * Whether this deployment offers new iCloud Mail connections.
+     */
+    icloud: boolean;
     /**
      * Whether this user may start a new Outlook connection: the deployment
      * switch and their `enable-outlook` flag.
@@ -1707,6 +1933,16 @@ export type PasswordRequest = {
     password: string;
 };
 
+/**
+ * Whether the person has chosen a password.
+ */
+export type PasswordStatus = {
+    /**
+     * `false` for an account that has only ever signed in with emailed codes.
+     */
+    has_password: boolean;
+};
+
 export type PasswordlessRequest = {
     /**
      * The email to initiate passwordless authentication for
@@ -1864,6 +2100,56 @@ export type PatchUserTutorialRequest = {
      * If the user has completed the tutorial
      */
     tutorialComplete: boolean;
+};
+
+/**
+ * Where PayPal sends the owner back after the seat-count approval.
+ */
+export type PayPalSeatsRequest = {
+    /**
+     * The billing settings page.
+     */
+    returnUrl: string;
+};
+
+/**
+ * The team subscription's billed seats against the team's members.
+ */
+export type PayPalSeatsResponse = {
+    /**
+     * PayPal's page where the owner approves the new seat count; absent
+     * when nothing changes.
+     */
+    approveUrl?: string | null;
+    /**
+     * Seats PayPal bills now.
+     */
+    billed: number;
+    /**
+     * Seats the team has.
+     */
+    members: number;
+};
+
+/**
+ * The subscription PayPal's return URL named (`subscription_id`); without
+ * one, the caller's subscriptions awaiting approval are synced.
+ */
+export type PayPalSyncRequest = {
+    /**
+     * `I-...`.
+     */
+    subscriptionId?: string | null;
+};
+
+/**
+ * Whether the caller's plan is live after the sync.
+ */
+export type PayPalSyncResponse = {
+    /**
+     * The plan is granted (live, or cancelled but still within its period).
+     */
+    active: boolean;
 };
 
 export type Permission = {
@@ -2325,6 +2611,26 @@ export type SetGithubPullRequestStateResponse = {
 };
 
 /**
+ * Choose or change a password.
+ */
+export type SetPasswordRequest = {
+    /**
+     * The current password. Not needed right after signing in (with a code,
+     * which is how "forgot password" works).
+     */
+    current_password?: string | null;
+    /**
+     * The `fresh_proof` the sign-in handed this device (a password or an
+     * emailed code). It stands in for the current password for a few minutes.
+     */
+    fresh_proof?: string | null;
+    /**
+     * The new password. FusionAuth's password policy decides what is allowed.
+     */
+    password: string;
+};
+
+/**
  * Setup progress, for invite and purchase flows to show.
  */
 export type SetupProgress = {
@@ -2350,6 +2656,30 @@ export type SetupProgress = {
  * Steps a new computer goes through, in order.
  */
 export type SetupStep = 'creating' | 'booting' | 'connecting' | 'ready';
+
+/**
+ * How an address signs in.
+ */
+export type SignInMethod = {
+    /**
+     * `true` only for the store-review account, which has no password and
+     * goes straight to the emailed code. Every other address is `false`,
+     * whether or not it has an account, so this tells nothing about who
+     * has one.
+     */
+    code_only: boolean;
+};
+
+export type SignInProviders = {
+    /**
+     * "Continue with Google" works: a real Google OAuth client is configured.
+     */
+    google: boolean;
+    /**
+     * "Continue with Microsoft" works: a real Microsoft OAuth client is configured.
+     */
+    microsoft: boolean;
+};
 
 export type SsoRequiredResponse = {
     /**
@@ -2477,13 +2807,28 @@ export type SubscriptionSeatTotal = {
  * Current renewal and scheduled change; empty for accounts without a subscription.
  */
 export type SubscriptionStatus = {
+    /**
+     * Seats PayPal bills a team subscription for (PayPal only; Stripe
+     * reports them in `billing`).
+     */
+    billedSeats?: number | null;
     billing?: null | SubscriptionBilling;
+    /**
+     * A cancelled subscription keeps its plan until this, then ends.
+     */
+    cancelsAt?: string | null;
     interval?: null | BillingInterval;
+    provider?: null | BillingProvider;
     /**
      * Provider-confirmed subscription renewal date.
      */
     renewalDate?: string | null;
     scheduledChange?: null | ScheduledSeatPlan;
+    /**
+     * Seats the team has now; differs from `billed_seats` until the owner
+     * approves the new count at PayPal.
+     */
+    teamSeats?: number | null;
     /**
      * When the free trial ends, while the subscription is still in it. Its
      * first seat above Pro (Business or Max) ends the trial at once.
@@ -3416,10 +3761,102 @@ export type UserTokensResponse = {
      */
     access_token: string;
     /**
+     * Handed only to the browser or app that just signed in by password or
+     * emailed code. Setting a password without the current one needs it, so
+     * another session of the same person cannot.
+     */
+    fresh_proof?: string | null;
+    /**
      * The users refresh token
      */
     refresh_token: string;
 };
+
+export type AdminAiUsageData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Window in days (1-365, default 30).
+         */
+        days?: number | null;
+        /**
+         * Most rows (1-200, default 50).
+         */
+        limit?: number | null;
+    };
+    url: '/admin/ai-usage';
+};
+
+export type AdminAiUsageErrors = {
+    401: ErrorResponse;
+    403: ErrorResponse;
+    500: ErrorResponse;
+};
+
+export type AdminAiUsageError = AdminAiUsageErrors[keyof AdminAiUsageErrors];
+
+export type AdminAiUsageResponses = {
+    200: AdminAiUsage;
+};
+
+export type AdminAiUsageResponse = AdminAiUsageResponses[keyof AdminAiUsageResponses];
+
+export type AdminPaypalSubscriptionsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Most rows (1-200, default 50).
+         */
+        limit?: number | null;
+    };
+    url: '/admin/paypal-subscriptions';
+};
+
+export type AdminPaypalSubscriptionsErrors = {
+    401: ErrorResponse;
+    403: ErrorResponse;
+    500: ErrorResponse;
+};
+
+export type AdminPaypalSubscriptionsError = AdminPaypalSubscriptionsErrors[keyof AdminPaypalSubscriptionsErrors];
+
+export type AdminPaypalSubscriptionsResponses = {
+    200: AdminPaypalSubscriptions;
+};
+
+export type AdminPaypalSubscriptionsResponse = AdminPaypalSubscriptionsResponses[keyof AdminPaypalSubscriptionsResponses];
+
+export type AdminListUsersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Part of an email or name.
+         */
+        q?: string | null;
+        /**
+         * Most rows (1-200, default 50).
+         */
+        limit?: number | null;
+    };
+    url: '/admin/users';
+};
+
+export type AdminListUsersErrors = {
+    401: ErrorResponse;
+    403: ErrorResponse;
+    500: ErrorResponse;
+};
+
+export type AdminListUsersError = AdminListUsersErrors[keyof AdminListUsersErrors];
+
+export type AdminListUsersResponses = {
+    200: AdminUsers;
+};
+
+export type AdminListUsersResponse = AdminListUsersResponses[keyof AdminListUsersResponses];
 
 export type DeleteAgentApiKeyData = {
     body?: never;
@@ -4622,6 +5059,31 @@ export type CheckGmailLinkStatusResponses = {
 
 export type CheckGmailLinkStatusResponse = CheckGmailLinkStatusResponses[keyof CheckGmailLinkStatusResponses];
 
+export type ConnectIcloudData = {
+    body: ConnectIcloudRequest;
+    path?: never;
+    query?: never;
+    url: '/link/icloud';
+};
+
+export type ConnectIcloudErrors = {
+    400: ErrorResponse;
+    401: ErrorResponse;
+    402: ErrorResponse;
+    404: ErrorResponse;
+    422: ErrorResponse;
+    429: TooManyPendingLinksResponse;
+    503: UpstreamErrorResponse;
+};
+
+export type ConnectIcloudError = ConnectIcloudErrors[keyof ConnectIcloudErrors];
+
+export type ConnectIcloudResponses = {
+    200: ConnectIcloudResponse;
+};
+
+export type ConnectIcloudResponse2 = ConnectIcloudResponses[keyof ConnectIcloudResponses];
+
 export type InitOutlookLinkData = {
     body?: never;
     path?: never;
@@ -4690,6 +5152,7 @@ export type PasswordLoginData = {
 export type PasswordLoginErrors = {
     400: ErrorResponse;
     401: ErrorResponse;
+    429: ErrorResponse;
     500: ErrorResponse;
 };
 
@@ -4722,6 +5185,27 @@ export type PasswordlessLoginResponses = {
 };
 
 export type PasswordlessLoginResponse = PasswordlessLoginResponses[keyof PasswordlessLoginResponses];
+
+export type SignInMethodData = {
+    body?: never;
+    path?: never;
+    query: {
+        email: string;
+    };
+    url: '/login/sign-in-method';
+};
+
+export type SignInMethodErrors = {
+    500: ErrorResponse;
+};
+
+export type SignInMethodError = SignInMethodErrors[keyof SignInMethodErrors];
+
+export type SignInMethodResponses = {
+    200: SignInMethod;
+};
+
+export type SignInMethodResponse = SignInMethodResponses[keyof SignInMethodResponses];
 
 export type SsoLoginData = {
     body?: never;
@@ -4769,6 +5253,19 @@ export type SsoLoginError = SsoLoginErrors[keyof SsoLoginErrors];
 export type SsoLoginResponses = {
     200: unknown;
 };
+
+export type SsoSignInProvidersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/login/sso/providers';
+};
+
+export type SsoSignInProvidersResponses = {
+    200: SignInProviders;
+};
+
+export type SsoSignInProvidersResponse = SsoSignInProvidersResponses[keyof SsoSignInProvidersResponses];
 
 export type LogoutData = {
     body?: never;
@@ -6560,6 +7057,115 @@ export type GetUserOrganizationResponses = {
 };
 
 export type GetUserOrganizationResponse = GetUserOrganizationResponses[keyof GetUserOrganizationResponses];
+
+export type GetPasswordStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/user/password';
+};
+
+export type GetPasswordStatusErrors = {
+    401: string;
+    500: ErrorResponse;
+};
+
+export type GetPasswordStatusError = GetPasswordStatusErrors[keyof GetPasswordStatusErrors];
+
+export type GetPasswordStatusResponses = {
+    200: PasswordStatus;
+};
+
+export type GetPasswordStatusResponse = GetPasswordStatusResponses[keyof GetPasswordStatusResponses];
+
+export type PutPasswordData = {
+    body: SetPasswordRequest;
+    path?: never;
+    query?: never;
+    url: '/user/password';
+};
+
+export type PutPasswordErrors = {
+    400: ErrorResponse;
+    401: ErrorResponse;
+    403: ErrorResponse;
+    422: ErrorResponse;
+    429: ErrorResponse;
+    500: ErrorResponse;
+};
+
+export type PutPasswordError = PutPasswordErrors[keyof PutPasswordErrors];
+
+export type PutPasswordResponses = {
+    /**
+     * New tokens: every other session was ended, this one signed in again
+     */
+    200: UserTokensResponse;
+};
+
+export type PutPasswordResponse = PutPasswordResponses[keyof PutPasswordResponses];
+
+export type CancelPaypalSubscriptionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/user/paypal/cancel';
+};
+
+export type CancelPaypalSubscriptionErrors = {
+    404: ErrorResponse;
+    502: ErrorResponse;
+};
+
+export type CancelPaypalSubscriptionError = CancelPaypalSubscriptionErrors[keyof CancelPaypalSubscriptionErrors];
+
+export type CancelPaypalSubscriptionResponses = {
+    200: PayPalSyncResponse;
+};
+
+export type CancelPaypalSubscriptionResponse = CancelPaypalSubscriptionResponses[keyof CancelPaypalSubscriptionResponses];
+
+export type SyncPaypalSeatsData = {
+    body: PayPalSeatsRequest;
+    path?: never;
+    query?: never;
+    url: '/user/paypal/seats';
+};
+
+export type SyncPaypalSeatsErrors = {
+    400: ErrorResponse;
+    404: ErrorResponse;
+    502: ErrorResponse;
+};
+
+export type SyncPaypalSeatsError = SyncPaypalSeatsErrors[keyof SyncPaypalSeatsErrors];
+
+export type SyncPaypalSeatsResponses = {
+    200: PayPalSeatsResponse;
+};
+
+export type SyncPaypalSeatsResponse = SyncPaypalSeatsResponses[keyof SyncPaypalSeatsResponses];
+
+export type SyncPaypalSubscriptionData = {
+    body: PayPalSyncRequest;
+    path?: never;
+    query?: never;
+    url: '/user/paypal/sync';
+};
+
+export type SyncPaypalSubscriptionErrors = {
+    403: ErrorResponse;
+    404: ErrorResponse;
+    502: ErrorResponse;
+};
+
+export type SyncPaypalSubscriptionError = SyncPaypalSubscriptionErrors[keyof SyncPaypalSubscriptionErrors];
+
+export type SyncPaypalSubscriptionResponses = {
+    200: PayPalSyncResponse;
+};
+
+export type SyncPaypalSubscriptionResponse = SyncPaypalSubscriptionResponses[keyof SyncPaypalSubscriptionResponses];
 
 export type PutProfilePictureData = {
     body?: never;

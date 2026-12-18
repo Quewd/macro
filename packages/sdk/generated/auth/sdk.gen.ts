@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client/index.js';
-import type { AgentSetupData, AgentSetupErrors, AgentSetupResponses, AppleLoginData, AppleLoginErrors, AppleLoginResponses, CancelCodexLoginData, CancelCodexLoginResponses, ChangePlanData, ChangePlanErrors, ChangePlanResponses, CheckGithubLinkStatusData, CheckGithubLinkStatusErrors, CheckGithubLinkStatusResponses, CheckGmailLinkStatusData, CheckGmailLinkStatusErrors, CheckGmailLinkStatusResponses, CompleteTeamComputerSetupData, CompleteTeamComputerSetupErrors, CompleteTeamComputerSetupResponses, ConfigureCodexData, ConfigureCodexResponses, CreateAiCreditCheckoutData, CreateAiCreditCheckoutErrors, CreateAiCreditCheckoutResponses, CreateCheckoutSessionV2Data, CreateCheckoutSessionV2Errors, CreateCheckoutSessionV2Responses, CreateGtmInviteLinkData, CreateGtmInviteLinkErrors, CreateGtmInviteLinkResponses, CreateInProgressLinkData, CreateInProgressLinkErrors, CreateInProgressLinkResponses, CreateMergeRequestData, CreateMergeRequestErrors, CreateMergeRequestResponses, CreatePortalSessionData, CreatePortalSessionErrors, CreatePortalSessionResponses, CreateProfilePictureUploadData, CreateProfilePictureUploadErrors, CreateProfilePictureUploadResponses, CreateTeamAgentData, CreateTeamAgentErrors, CreateTeamAgentResponses, CreateTeamData, CreateTeamErrors, CreateTeamInviteLinkData, CreateTeamInviteLinkErrors, CreateTeamInviteLinkResponses, CreateTeamResponses, DeleteAgentApiKeyData, DeleteAgentApiKeyErrors, DeleteAgentApiKeyResponses, DeleteCursorApiKeyData, DeleteCursorApiKeyErrors, DeleteCursorApiKeyResponses, DeleteGithubLinkData, DeleteGithubLinkErrors, DeleteGithubLinkResponses, DeleteTeamAgentData, DeleteTeamAgentErrors, DeleteTeamAgentResponses, DeleteTeamData, DeleteTeamErrors, DeleteTeamInviteHandlerData, DeleteTeamInviteHandlerErrors, DeleteTeamInviteHandlerResponses, DeleteTeamInviteLinkData, DeleteTeamInviteLinkErrors, DeleteTeamInviteLinkResponses, DeleteTeamResponses, DeleteUserData, DeleteUserErrors, DeleteUserResponses, DisconnectCodexData, DisconnectCodexResponses, EmailConnectionProvidersData, EmailConnectionProvidersErrors, EmailConnectionProvidersResponses, EnrichGithubPullRequestsData, EnrichGithubPullRequestsErrors, EnrichGithubPullRequestsResponses, GenerateEmailLinkData, GenerateEmailLinkErrors, GenerateEmailLinkResponses, GetAgentApiKeyData, GetAgentApiKeyErrors, GetAgentApiKeyResponses, GetAiBillingPlansData, GetAiBillingPlansResponses, GetAiBillingSummaryData, GetAiBillingSummaryErrors, GetAiBillingSummaryResponses, GetCodexConnectionData, GetCodexConnectionResponses, GetCursorApiKeyData, GetCursorApiKeyErrors, GetCursorApiKeyResponses, GetGithubPullRequestMergeabilityData, GetGithubPullRequestMergeabilityErrors, GetGithubPullRequestMergeabilityResponses, GetGithubPullRequestMergeOptionsData, GetGithubPullRequestMergeOptionsErrors, GetGithubPullRequestMergeOptionsResponses, GetGithubPullRequestMergeStatusData, GetGithubPullRequestMergeStatusErrors, GetGithubPullRequestMergeStatusResponses, GetGtmInviteOfferData, GetGtmInviteOfferErrors, GetGtmInviteOfferResponses, GetLegacyUserPermissionsData, GetLegacyUserPermissionsErrors, GetLegacyUserPermissionsResponses, GetOwnTeamAgentCostsData, GetOwnTeamAgentCostsErrors, GetOwnTeamAgentCostsResponses, GetPermissionsData, GetPermissionsErrors, GetPermissionsResponses, GetReferralCodeData, GetReferralCodeErrors, GetReferralCodeResponses, GetSubscriptionStatusData, GetSubscriptionStatusErrors, GetSubscriptionStatusResponses, GetSystemStatusData, GetSystemStatusErrors, GetSystemStatusResponses, GetTeamAgentBrowserCountryData, GetTeamAgentBrowserCountryErrors, GetTeamAgentBrowserCountryResponses, GetTeamAgentCostsData, GetTeamAgentCostsErrors, GetTeamAgentCostsResponses, GetTeamAgentMailboxData, GetTeamAgentMailboxErrors, GetTeamAgentMailboxResponses, GetTeamAgentMailMessageData, GetTeamAgentMailMessageErrors, GetTeamAgentMailMessageResponses, GetTeamAgentVoiceData, GetTeamAgentVoiceErrors, GetTeamAgentVoiceResponses, GetTeamByInviteLinkData, GetTeamByInviteLinkErrors, GetTeamByInviteLinkResponses, GetTeamComputerOfferData, GetTeamComputerOfferErrors, GetTeamComputerOfferResponses, GetTeamComputerRolloutData, GetTeamComputerRolloutResponses, GetTeamData, GetTeamErrors, GetTeamInviteLinkData, GetTeamInviteLinkErrors, GetTeamInviteLinkResponses, GetTeamInvitesData, GetTeamInvitesErrors, GetTeamInvitesResponses, GetTeamResponses, GetTrialEligibilityData, GetTrialEligibilityErrors, GetTrialEligibilityResponses, GetUserInfoData, GetUserInfoErrors, GetUserInfoResponses, GetUserInvitesData, GetUserInvitesErrors, GetUserInvitesResponses, GetUserLanguageData, GetUserLanguageErrors, GetUserLanguageResponses, GetUserLinkExistsData, GetUserLinkExistsErrors, GetUserLinkExistsResponses, GetUserNameData, GetUserNameErrors, GetUserNameResponses, GetUserNamesData, GetUserNamesErrors, GetUserNamesResponses, GetUserNamesWithEmailData, GetUserNamesWithEmailErrors, GetUserNamesWithEmailResponses, GetUserOrganizationData, GetUserOrganizationErrors, GetUserOrganizationResponses, GetUserPermissionsData, GetUserPermissionsErrors, GetUserPermissionsResponses, GetUserQuotaData, GetUserQuotaErrors, GetUserQuotaResponses, GetUserTeamsData, GetUserTeamsErrors, GetUserTeamsResponses, HealthHandlerData, HealthHandlerResponses, InitGithubLinkData, InitGithubLinkErrors, InitGithubLinkResponses, InitGmailLinkData, InitGmailLinkErrors, InitGmailLinkResponses, InitOutlookLinkData, InitOutlookLinkErrors, InitOutlookLinkResponses, InviteToTeamData, InviteToTeamErrors, InviteToTeamResponses, JoinTeamByInviteLinkData, JoinTeamByInviteLinkErrors, JoinTeamByInviteLinkResponses, JoinTeamData, JoinTeamErrors, JoinTeamResponses, ListCodexEnvironmentsData, ListCodexEnvironmentsResponses, ListCursorModelsData, ListCursorModelsErrors, ListCursorModelsResponses, ListGtmInviteLinksData, ListGtmInviteLinksErrors, ListGtmInviteLinksResponses, ListSystemStatusHistoryData, ListSystemStatusHistoryErrors, ListSystemStatusHistoryResponses, ListTeamAgentMailData, ListTeamAgentMailErrors, ListTeamAgentMailResponses, ListTeamAgentsData, ListTeamAgentsErrors, ListTeamAgentsResponses, ListTeamComputersData, ListTeamComputersErrors, ListTeamComputersResponses, ListTeamComputerUsageData, ListTeamComputerUsageErrors, ListTeamComputerUsageResponses, LogoutData, LogoutErrors, LogoutResponses, MacroApiTokenData, MacroApiTokenErrors, MacroApiTokenResponses, MergeGithubPullRequestData, MergeGithubPullRequestErrors, MergeGithubPullRequestResponses, Oauth2CallbackData, Oauth2CallbackErrors, Oauth2CallbackResponses, OauthRedirectData, OauthRedirectErrors, OauthRedirectResponses, PasswordlessCallbackData, PasswordlessCallbackErrors, PasswordlessCallbackResponses, PasswordlessLoginData, PasswordlessLoginErrors, PasswordlessLoginResponses, PasswordLoginData, PasswordLoginErrors, PasswordLoginResponses, PatchTeamCrmSettingsData, PatchTeamCrmSettingsErrors, PatchTeamCrmSettingsResponses, PatchTeamData, PatchTeamErrors, PatchTeamMemberPlanData, PatchTeamMemberPlanErrors, PatchTeamMemberPlanResponses, PatchTeamResponses, PatchUserGroupData, PatchUserGroupErrors, PatchUserGroupResponses, PatchUserOnboardingData, PatchUserOnboardingErrors, PatchUserOnboardingResponses, PatchUserTutorialData, PatchUserTutorialErrors, PatchUserTutorialResponses, PollCodexLoginData, PollCodexLoginResponses, PostProfilePicturesData, PostProfilePicturesErrors, PostProfilePicturesResponses, PurchaseAiCreditsData, PurchaseAiCreditsErrors, PurchaseAiCreditsResponses, PurchaseTeamComputerData, PurchaseTeamComputerErrors, PurchaseTeamComputerResponses, PutAgentApiKeyData, PutAgentApiKeyErrors, PutAgentApiKeyResponses, PutCursorApiKeyData, PutCursorApiKeyErrors, PutCursorApiKeyResponses, PutCursorDefaultModelData, PutCursorDefaultModelErrors, PutCursorDefaultModelResponses, PutProfilePictureData, PutProfilePictureErrors, PutProfilePictureFileData, PutProfilePictureFileErrors, PutProfilePictureFileResponses, PutProfilePictureResponses, PutUserLanguageData, PutUserLanguageErrors, PutUserLanguageResponses, PutUserNameData, PutUserNameErrors, PutUserNameResponses, RedeemGtmInviteLinkData, RedeemGtmInviteLinkErrors, RedeemGtmInviteLinkResponses, RefreshData, RefreshErrors, RefreshResponses, RejectInvitationData, RejectInvitationErrors, RejectInvitationResponses, ReleaseTeamComputerData, ReleaseTeamComputerErrors, ReleaseTeamComputerResponses, RemoveUserFromTeamData, RemoveUserFromTeamErrors, RemoveUserFromTeamResponses, ReportTeamAgentOnlineData, ReportTeamAgentOnlineErrors, ReportTeamAgentOnlineResponses, ResendFusionauthVerifyUserEmailData, ResendFusionauthVerifyUserEmailErrors, ResendFusionauthVerifyUserEmailResponses, ResolveGtmInviteLinkData, ResolveGtmInviteLinkErrors, ResolveGtmInviteLinkResponses, RetryTeamComputerData, RetryTeamComputerErrors, RetryTeamComputerResponses, RevokeGtmInviteLinkData, RevokeGtmInviteLinkErrors, RevokeGtmInviteLinkResponses, SendMobileWelcomeEmailData, SendMobileWelcomeEmailErrors, SendMobileWelcomeEmailResponses, SendReferralCodeData, SendReferralCodeErrors, SendReferralCodeResponses, SendTeamDomainNoticeData, SendTeamDomainNoticeErrors, SendTeamDomainNoticeResponses, SessionCreationData, SessionCreationErrors, SessionCreationResponses, SessionLoginData, SessionLoginErrors, SessionLoginResponses, SetGithubPullRequestAutoMergeData, SetGithubPullRequestAutoMergeErrors, SetGithubPullRequestAutoMergeResponses, SetGithubPullRequestDraftData, SetGithubPullRequestDraftErrors, SetGithubPullRequestDraftResponses, SetGithubPullRequestStateData, SetGithubPullRequestStateErrors, SetGithubPullRequestStateResponses, SetSystemStatusData, SetSystemStatusErrors, SetSystemStatusResponses, SetTeamAgentBrowserCountryData, SetTeamAgentBrowserCountryErrors, SetTeamAgentBrowserCountryResponses, SetTeamAgentVoiceData, SetTeamAgentVoiceErrors, SetTeamAgentVoiceResponses, SetTeamComputerPowerData, SetTeamComputerPowerResponses, SsoLoginData, SsoLoginErrors, SsoLoginResponses, StartCodexLoginData, StartCodexLoginResponses, ToggleTeamAutoJoinDomainData, ToggleTeamAutoJoinDomainErrors, ToggleTeamAutoJoinDomainResponses, ToggleTeamNonAdminInvitesData, ToggleTeamNonAdminInvitesErrors, ToggleTeamNonAdminInvitesResponses, UpdateAiBillingAutoReloadData, UpdateAiBillingAutoReloadErrors, UpdateAiBillingAutoReloadResponses, UpdateAiBillingOverageData, UpdateAiBillingOverageErrors, UpdateAiBillingOverageResponses, UpdateOwnTeamAgentData, UpdateOwnTeamAgentErrors, UpdateOwnTeamAgentResponses, UpdateTeamAgentData, UpdateTeamAgentErrors, UpdateTeamAgentResponses, VerifyEmailLinkData, VerifyEmailLinkErrors, VerifyEmailLinkResponses, VerifyFusionauthUserEmailData, VerifyFusionauthUserEmailErrors, VerifyFusionauthUserEmailResponses, VerifyMergeRequestData, VerifyMergeRequestErrors, VerifyMergeRequestResponses } from './types.gen.js';
+import type { AdminAiUsageData, AdminAiUsageErrors, AdminAiUsageResponses, AdminListUsersData, AdminListUsersErrors, AdminListUsersResponses, AdminPaypalSubscriptionsData, AdminPaypalSubscriptionsErrors, AdminPaypalSubscriptionsResponses, AgentSetupData, AgentSetupErrors, AgentSetupResponses, AppleLoginData, AppleLoginErrors, AppleLoginResponses, CancelCodexLoginData, CancelCodexLoginResponses, CancelPaypalSubscriptionData, CancelPaypalSubscriptionErrors, CancelPaypalSubscriptionResponses, ChangePlanData, ChangePlanErrors, ChangePlanResponses, CheckGithubLinkStatusData, CheckGithubLinkStatusErrors, CheckGithubLinkStatusResponses, CheckGmailLinkStatusData, CheckGmailLinkStatusErrors, CheckGmailLinkStatusResponses, CompleteTeamComputerSetupData, CompleteTeamComputerSetupErrors, CompleteTeamComputerSetupResponses, ConfigureCodexData, ConfigureCodexResponses, ConnectIcloudData, ConnectIcloudErrors, ConnectIcloudResponses, CreateAiCreditCheckoutData, CreateAiCreditCheckoutErrors, CreateAiCreditCheckoutResponses, CreateCheckoutSessionV2Data, CreateCheckoutSessionV2Errors, CreateCheckoutSessionV2Responses, CreateGtmInviteLinkData, CreateGtmInviteLinkErrors, CreateGtmInviteLinkResponses, CreateInProgressLinkData, CreateInProgressLinkErrors, CreateInProgressLinkResponses, CreateMergeRequestData, CreateMergeRequestErrors, CreateMergeRequestResponses, CreatePortalSessionData, CreatePortalSessionErrors, CreatePortalSessionResponses, CreateProfilePictureUploadData, CreateProfilePictureUploadErrors, CreateProfilePictureUploadResponses, CreateTeamAgentData, CreateTeamAgentErrors, CreateTeamAgentResponses, CreateTeamData, CreateTeamErrors, CreateTeamInviteLinkData, CreateTeamInviteLinkErrors, CreateTeamInviteLinkResponses, CreateTeamResponses, DeleteAgentApiKeyData, DeleteAgentApiKeyErrors, DeleteAgentApiKeyResponses, DeleteCursorApiKeyData, DeleteCursorApiKeyErrors, DeleteCursorApiKeyResponses, DeleteGithubLinkData, DeleteGithubLinkErrors, DeleteGithubLinkResponses, DeleteTeamAgentData, DeleteTeamAgentErrors, DeleteTeamAgentResponses, DeleteTeamData, DeleteTeamErrors, DeleteTeamInviteHandlerData, DeleteTeamInviteHandlerErrors, DeleteTeamInviteHandlerResponses, DeleteTeamInviteLinkData, DeleteTeamInviteLinkErrors, DeleteTeamInviteLinkResponses, DeleteTeamResponses, DeleteUserData, DeleteUserErrors, DeleteUserResponses, DisconnectCodexData, DisconnectCodexResponses, EmailConnectionProvidersData, EmailConnectionProvidersErrors, EmailConnectionProvidersResponses, EnrichGithubPullRequestsData, EnrichGithubPullRequestsErrors, EnrichGithubPullRequestsResponses, GenerateEmailLinkData, GenerateEmailLinkErrors, GenerateEmailLinkResponses, GetAgentApiKeyData, GetAgentApiKeyErrors, GetAgentApiKeyResponses, GetAiBillingPlansData, GetAiBillingPlansResponses, GetAiBillingSummaryData, GetAiBillingSummaryErrors, GetAiBillingSummaryResponses, GetCodexConnectionData, GetCodexConnectionResponses, GetCursorApiKeyData, GetCursorApiKeyErrors, GetCursorApiKeyResponses, GetGithubPullRequestMergeabilityData, GetGithubPullRequestMergeabilityErrors, GetGithubPullRequestMergeabilityResponses, GetGithubPullRequestMergeOptionsData, GetGithubPullRequestMergeOptionsErrors, GetGithubPullRequestMergeOptionsResponses, GetGithubPullRequestMergeStatusData, GetGithubPullRequestMergeStatusErrors, GetGithubPullRequestMergeStatusResponses, GetGtmInviteOfferData, GetGtmInviteOfferErrors, GetGtmInviteOfferResponses, GetLegacyUserPermissionsData, GetLegacyUserPermissionsErrors, GetLegacyUserPermissionsResponses, GetOwnTeamAgentCostsData, GetOwnTeamAgentCostsErrors, GetOwnTeamAgentCostsResponses, GetPasswordStatusData, GetPasswordStatusErrors, GetPasswordStatusResponses, GetPermissionsData, GetPermissionsErrors, GetPermissionsResponses, GetReferralCodeData, GetReferralCodeErrors, GetReferralCodeResponses, GetSubscriptionStatusData, GetSubscriptionStatusErrors, GetSubscriptionStatusResponses, GetSystemStatusData, GetSystemStatusErrors, GetSystemStatusResponses, GetTeamAgentBrowserCountryData, GetTeamAgentBrowserCountryErrors, GetTeamAgentBrowserCountryResponses, GetTeamAgentCostsData, GetTeamAgentCostsErrors, GetTeamAgentCostsResponses, GetTeamAgentMailboxData, GetTeamAgentMailboxErrors, GetTeamAgentMailboxResponses, GetTeamAgentMailMessageData, GetTeamAgentMailMessageErrors, GetTeamAgentMailMessageResponses, GetTeamAgentVoiceData, GetTeamAgentVoiceErrors, GetTeamAgentVoiceResponses, GetTeamByInviteLinkData, GetTeamByInviteLinkErrors, GetTeamByInviteLinkResponses, GetTeamComputerOfferData, GetTeamComputerOfferErrors, GetTeamComputerOfferResponses, GetTeamComputerRolloutData, GetTeamComputerRolloutResponses, GetTeamData, GetTeamErrors, GetTeamInviteLinkData, GetTeamInviteLinkErrors, GetTeamInviteLinkResponses, GetTeamInvitesData, GetTeamInvitesErrors, GetTeamInvitesResponses, GetTeamResponses, GetTrialEligibilityData, GetTrialEligibilityErrors, GetTrialEligibilityResponses, GetUserInfoData, GetUserInfoErrors, GetUserInfoResponses, GetUserInvitesData, GetUserInvitesErrors, GetUserInvitesResponses, GetUserLanguageData, GetUserLanguageErrors, GetUserLanguageResponses, GetUserLinkExistsData, GetUserLinkExistsErrors, GetUserLinkExistsResponses, GetUserNameData, GetUserNameErrors, GetUserNameResponses, GetUserNamesData, GetUserNamesErrors, GetUserNamesResponses, GetUserNamesWithEmailData, GetUserNamesWithEmailErrors, GetUserNamesWithEmailResponses, GetUserOrganizationData, GetUserOrganizationErrors, GetUserOrganizationResponses, GetUserPermissionsData, GetUserPermissionsErrors, GetUserPermissionsResponses, GetUserQuotaData, GetUserQuotaErrors, GetUserQuotaResponses, GetUserTeamsData, GetUserTeamsErrors, GetUserTeamsResponses, HealthHandlerData, HealthHandlerResponses, InitGithubLinkData, InitGithubLinkErrors, InitGithubLinkResponses, InitGmailLinkData, InitGmailLinkErrors, InitGmailLinkResponses, InitOutlookLinkData, InitOutlookLinkErrors, InitOutlookLinkResponses, InviteToTeamData, InviteToTeamErrors, InviteToTeamResponses, JoinTeamByInviteLinkData, JoinTeamByInviteLinkErrors, JoinTeamByInviteLinkResponses, JoinTeamData, JoinTeamErrors, JoinTeamResponses, ListCodexEnvironmentsData, ListCodexEnvironmentsResponses, ListCursorModelsData, ListCursorModelsErrors, ListCursorModelsResponses, ListGtmInviteLinksData, ListGtmInviteLinksErrors, ListGtmInviteLinksResponses, ListSystemStatusHistoryData, ListSystemStatusHistoryErrors, ListSystemStatusHistoryResponses, ListTeamAgentMailData, ListTeamAgentMailErrors, ListTeamAgentMailResponses, ListTeamAgentsData, ListTeamAgentsErrors, ListTeamAgentsResponses, ListTeamComputersData, ListTeamComputersErrors, ListTeamComputersResponses, ListTeamComputerUsageData, ListTeamComputerUsageErrors, ListTeamComputerUsageResponses, LogoutData, LogoutErrors, LogoutResponses, MacroApiTokenData, MacroApiTokenErrors, MacroApiTokenResponses, MergeGithubPullRequestData, MergeGithubPullRequestErrors, MergeGithubPullRequestResponses, Oauth2CallbackData, Oauth2CallbackErrors, Oauth2CallbackResponses, OauthRedirectData, OauthRedirectErrors, OauthRedirectResponses, PasswordlessCallbackData, PasswordlessCallbackErrors, PasswordlessCallbackResponses, PasswordlessLoginData, PasswordlessLoginErrors, PasswordlessLoginResponses, PasswordLoginData, PasswordLoginErrors, PasswordLoginResponses, PatchTeamCrmSettingsData, PatchTeamCrmSettingsErrors, PatchTeamCrmSettingsResponses, PatchTeamData, PatchTeamErrors, PatchTeamMemberPlanData, PatchTeamMemberPlanErrors, PatchTeamMemberPlanResponses, PatchTeamResponses, PatchUserGroupData, PatchUserGroupErrors, PatchUserGroupResponses, PatchUserOnboardingData, PatchUserOnboardingErrors, PatchUserOnboardingResponses, PatchUserTutorialData, PatchUserTutorialErrors, PatchUserTutorialResponses, PollCodexLoginData, PollCodexLoginResponses, PostProfilePicturesData, PostProfilePicturesErrors, PostProfilePicturesResponses, PurchaseAiCreditsData, PurchaseAiCreditsErrors, PurchaseAiCreditsResponses, PurchaseTeamComputerData, PurchaseTeamComputerErrors, PurchaseTeamComputerResponses, PutAgentApiKeyData, PutAgentApiKeyErrors, PutAgentApiKeyResponses, PutCursorApiKeyData, PutCursorApiKeyErrors, PutCursorApiKeyResponses, PutCursorDefaultModelData, PutCursorDefaultModelErrors, PutCursorDefaultModelResponses, PutPasswordData, PutPasswordErrors, PutPasswordResponses, PutProfilePictureData, PutProfilePictureErrors, PutProfilePictureFileData, PutProfilePictureFileErrors, PutProfilePictureFileResponses, PutProfilePictureResponses, PutUserLanguageData, PutUserLanguageErrors, PutUserLanguageResponses, PutUserNameData, PutUserNameErrors, PutUserNameResponses, RedeemGtmInviteLinkData, RedeemGtmInviteLinkErrors, RedeemGtmInviteLinkResponses, RefreshData, RefreshErrors, RefreshResponses, RejectInvitationData, RejectInvitationErrors, RejectInvitationResponses, ReleaseTeamComputerData, ReleaseTeamComputerErrors, ReleaseTeamComputerResponses, RemoveUserFromTeamData, RemoveUserFromTeamErrors, RemoveUserFromTeamResponses, ReportTeamAgentOnlineData, ReportTeamAgentOnlineErrors, ReportTeamAgentOnlineResponses, ResendFusionauthVerifyUserEmailData, ResendFusionauthVerifyUserEmailErrors, ResendFusionauthVerifyUserEmailResponses, ResolveGtmInviteLinkData, ResolveGtmInviteLinkErrors, ResolveGtmInviteLinkResponses, RetryTeamComputerData, RetryTeamComputerErrors, RetryTeamComputerResponses, RevokeGtmInviteLinkData, RevokeGtmInviteLinkErrors, RevokeGtmInviteLinkResponses, SendMobileWelcomeEmailData, SendMobileWelcomeEmailErrors, SendMobileWelcomeEmailResponses, SendReferralCodeData, SendReferralCodeErrors, SendReferralCodeResponses, SendTeamDomainNoticeData, SendTeamDomainNoticeErrors, SendTeamDomainNoticeResponses, SessionCreationData, SessionCreationErrors, SessionCreationResponses, SessionLoginData, SessionLoginErrors, SessionLoginResponses, SetGithubPullRequestAutoMergeData, SetGithubPullRequestAutoMergeErrors, SetGithubPullRequestAutoMergeResponses, SetGithubPullRequestDraftData, SetGithubPullRequestDraftErrors, SetGithubPullRequestDraftResponses, SetGithubPullRequestStateData, SetGithubPullRequestStateErrors, SetGithubPullRequestStateResponses, SetSystemStatusData, SetSystemStatusErrors, SetSystemStatusResponses, SetTeamAgentBrowserCountryData, SetTeamAgentBrowserCountryErrors, SetTeamAgentBrowserCountryResponses, SetTeamAgentVoiceData, SetTeamAgentVoiceErrors, SetTeamAgentVoiceResponses, SetTeamComputerPowerData, SetTeamComputerPowerResponses, SignInMethodData, SignInMethodErrors, SignInMethodResponses, SsoLoginData, SsoLoginErrors, SsoLoginResponses, SsoSignInProvidersData, SsoSignInProvidersResponses, StartCodexLoginData, StartCodexLoginResponses, SyncPaypalSeatsData, SyncPaypalSeatsErrors, SyncPaypalSeatsResponses, SyncPaypalSubscriptionData, SyncPaypalSubscriptionErrors, SyncPaypalSubscriptionResponses, ToggleTeamAutoJoinDomainData, ToggleTeamAutoJoinDomainErrors, ToggleTeamAutoJoinDomainResponses, ToggleTeamNonAdminInvitesData, ToggleTeamNonAdminInvitesErrors, ToggleTeamNonAdminInvitesResponses, UpdateAiBillingAutoReloadData, UpdateAiBillingAutoReloadErrors, UpdateAiBillingAutoReloadResponses, UpdateAiBillingOverageData, UpdateAiBillingOverageErrors, UpdateAiBillingOverageResponses, UpdateOwnTeamAgentData, UpdateOwnTeamAgentErrors, UpdateOwnTeamAgentResponses, UpdateTeamAgentData, UpdateTeamAgentErrors, UpdateTeamAgentResponses, VerifyEmailLinkData, VerifyEmailLinkErrors, VerifyEmailLinkResponses, VerifyFusionauthUserEmailData, VerifyFusionauthUserEmailErrors, VerifyFusionauthUserEmailResponses, VerifyMergeRequestData, VerifyMergeRequestErrors, VerifyMergeRequestResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -55,6 +55,27 @@ export class Sdk extends HeyApiClient {
     }) {
         super(args);
         Sdk.__registry.set(this, args?.key);
+    }
+
+    /**
+     * AI usage and cost per person. Admin only.
+     */
+    public adminAiUsage<ThrowOnError extends boolean = false>(options?: Options<AdminAiUsageData, ThrowOnError>): RequestResult<AdminAiUsageResponses, AdminAiUsageErrors, ThrowOnError> {
+        return (options?.client ?? this.client).get<AdminAiUsageResponses, AdminAiUsageErrors, ThrowOnError>({ url: '/admin/ai-usage', ...options });
+    }
+
+    /**
+     * PayPal subscriptions. Admin only.
+     */
+    public adminPaypalSubscriptions<ThrowOnError extends boolean = false>(options?: Options<AdminPaypalSubscriptionsData, ThrowOnError>): RequestResult<AdminPaypalSubscriptionsResponses, AdminPaypalSubscriptionsErrors, ThrowOnError> {
+        return (options?.client ?? this.client).get<AdminPaypalSubscriptionsResponses, AdminPaypalSubscriptionsErrors, ThrowOnError>({ url: '/admin/paypal-subscriptions', ...options });
+    }
+
+    /**
+     * People with roles, team, quota and last sign-in. Admin only.
+     */
+    public adminListUsers<ThrowOnError extends boolean = false>(options?: Options<AdminListUsersData, ThrowOnError>): RequestResult<AdminListUsersResponses, AdminListUsersErrors, ThrowOnError> {
+        return (options?.client ?? this.client).get<AdminListUsersResponses, AdminListUsersErrors, ThrowOnError>({ url: '/admin/users', ...options });
     }
 
     /**
@@ -576,6 +597,21 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
+     * Checks the address and app-specific password with iCloud, stores the
+     * password encrypted, and starts an inbox connect attempt.
+     */
+    public connectIcloud<ThrowOnError extends boolean = false>(options: Options<ConnectIcloudData, ThrowOnError>): RequestResult<ConnectIcloudResponses, ConnectIcloudErrors, ThrowOnError> {
+        return (options.client ?? this.client).post<ConnectIcloudResponses, ConnectIcloudErrors, ThrowOnError>({
+            url: '/link/icloud',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
      * Initiates a Microsoft Outlook account link for an authenticated user.
      */
     public initOutlookLink<ThrowOnError extends boolean = false>(options?: Options<InitOutlookLinkData, ThrowOnError>): RequestResult<InitOutlookLinkResponses, InitOutlookLinkErrors, ThrowOnError> {
@@ -598,6 +634,10 @@ export class Sdk extends HeyApiClient {
 
     /**
      * Performs a password login
+     *
+     * A wrong password and an address with no account get the same answer after
+     * the same wait. Ten wrong passwords lock the address for 15 minutes; one
+     * network address may try 30 times a minute.
      */
     public passwordLogin<ThrowOnError extends boolean = false>(options: Options<PasswordLoginData, ThrowOnError>): RequestResult<PasswordLoginResponses, PasswordLoginErrors, ThrowOnError> {
         return (options.client ?? this.client).post<PasswordLoginResponses, PasswordLoginErrors, ThrowOnError>({
@@ -625,10 +665,21 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
+     * Whether an address signs in with the emailed code alone
+     */
+    public signInMethod<ThrowOnError extends boolean = false>(options: Options<SignInMethodData, ThrowOnError>): RequestResult<SignInMethodResponses, SignInMethodErrors, ThrowOnError> {
+        return (options.client ?? this.client).get<SignInMethodResponses, SignInMethodErrors, ThrowOnError>({ url: '/login/sign-in-method', ...options });
+    }
+
+    /**
      * Initiates an SSO login
      */
     public ssoLogin<ThrowOnError extends boolean = false>(options: Options<SsoLoginData, ThrowOnError>): RequestResult<SsoLoginResponses, SsoLoginErrors, ThrowOnError> {
         return (options.client ?? this.client).get<SsoLoginResponses, SsoLoginErrors, ThrowOnError>({ url: '/login/sso', ...options });
+    }
+
+    public ssoSignInProviders<ThrowOnError extends boolean = false>(options?: Options<SsoSignInProvidersData, ThrowOnError>): RequestResult<SsoSignInProvidersResponses, unknown, ThrowOnError> {
+        return (options?.client ?? this.client).get<SsoSignInProvidersResponses, unknown, ThrowOnError>({ url: '/login/sso/providers', ...options });
     }
 
     /**
@@ -1427,6 +1478,66 @@ export class Sdk extends HeyApiClient {
      */
     public getUserOrganization<ThrowOnError extends boolean = false>(options?: Options<GetUserOrganizationData, ThrowOnError>): RequestResult<GetUserOrganizationResponses, GetUserOrganizationErrors, ThrowOnError> {
         return (options?.client ?? this.client).get<GetUserOrganizationResponses, GetUserOrganizationErrors, ThrowOnError>({ url: '/user/organization', ...options });
+    }
+
+    /**
+     * Whether the calling account has chosen a password
+     */
+    public getPasswordStatus<ThrowOnError extends boolean = false>(options?: Options<GetPasswordStatusData, ThrowOnError>): RequestResult<GetPasswordStatusResponses, GetPasswordStatusErrors, ThrowOnError> {
+        return (options?.client ?? this.client).get<GetPasswordStatusResponses, GetPasswordStatusErrors, ThrowOnError>({ url: '/user/password', ...options });
+    }
+
+    /**
+     * Chooses or changes the calling account's password
+     */
+    public putPassword<ThrowOnError extends boolean = false>(options: Options<PutPasswordData, ThrowOnError>): RequestResult<PutPasswordResponses, PutPasswordErrors, ThrowOnError> {
+        return (options.client ?? this.client).put<PutPasswordResponses, PutPasswordErrors, ThrowOnError>({
+            url: '/user/password',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Cancel the caller's PayPal subscription. The plan stays until the end of
+     * the period (or trial) already granted.
+     */
+    public cancelPaypalSubscription<ThrowOnError extends boolean = false>(options?: Options<CancelPaypalSubscriptionData, ThrowOnError>): RequestResult<CancelPaypalSubscriptionResponses, CancelPaypalSubscriptionErrors, ThrowOnError> {
+        return (options?.client ?? this.client).post<CancelPaypalSubscriptionResponses, CancelPaypalSubscriptionErrors, ThrowOnError>({ url: '/user/paypal/cancel', ...options });
+    }
+
+    /**
+     * Bill the caller's team subscription for one seat per member, as Stripe
+     * does on joins and removals. PayPal asks the owner to approve the change.
+     */
+    public syncPaypalSeats<ThrowOnError extends boolean = false>(options: Options<SyncPaypalSeatsData, ThrowOnError>): RequestResult<SyncPaypalSeatsResponses, SyncPaypalSeatsErrors, ThrowOnError> {
+        return (options.client ?? this.client).post<SyncPaypalSeatsResponses, SyncPaypalSeatsErrors, ThrowOnError>({
+            url: '/user/paypal/seats',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Read the caller's subscription back from PayPal and apply it. Called by
+     * the app when PayPal returns the buyer, so access does not wait on the
+     * webhook; the subscription must be one created for the caller.
+     */
+    public syncPaypalSubscription<ThrowOnError extends boolean = false>(options: Options<SyncPaypalSubscriptionData, ThrowOnError>): RequestResult<SyncPaypalSubscriptionResponses, SyncPaypalSubscriptionErrors, ThrowOnError> {
+        return (options.client ?? this.client).post<SyncPaypalSubscriptionResponses, SyncPaypalSubscriptionErrors, ThrowOnError>({
+            url: '/user/paypal/sync',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
     }
 
     /**

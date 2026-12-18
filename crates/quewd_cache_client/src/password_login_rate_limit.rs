@@ -26,6 +26,17 @@ macro_rules! fresh_sign_in_key {
 }
 
 impl MacroCache {
+    /// Slots held against this address in the window (a read, for checks).
+    pub async fn get_password_failures(&self, email: &str) -> anyhow::Result<u64> {
+        let normalized =
+            email_validator::normalize_email(email).context("unable to normalize email")?;
+        Ok(
+            quewd_redis::get::get_optional::<u64>(&self.inner, &password_failures_key!(normalized))
+                .await?
+                .unwrap_or(0),
+        )
+    }
+
     /// Takes a slot against this address before the password is checked and
     /// returns how many are now held in the window. Counting first and
     /// deciding from the answer is what keeps parallel guesses from all
@@ -80,28 +91,30 @@ impl MacroCache {
         Ok(u64::try_from(count).unwrap_or(0))
     }
 
-    /// Records that this user has just signed in.
+    /// Records that this user has just signed in, as the hash of a proof only
+    /// the device that signed in was given.
     pub async fn mark_fresh_sign_in(
         &self,
         user_id: &str,
+        proof_hash: &str,
         expiry_seconds: u64,
     ) -> anyhow::Result<()> {
         quewd_redis::set::set_with_expiry(
             &self.inner,
             &fresh_sign_in_key!(user_id),
-            "1",
+            proof_hash,
             expiry_seconds,
         )
         .await
     }
 
-    /// Whether this user has signed in recently enough to set a password
-    /// without giving the current one.
-    pub async fn has_fresh_sign_in(&self, user_id: &str) -> anyhow::Result<bool> {
+    /// Whether `proof_hash` is the one stored by the latest sign-in of this
+    /// user, still in its window.
+    pub async fn has_fresh_sign_in(&self, user_id: &str, proof_hash: &str) -> anyhow::Result<bool> {
         Ok(
             quewd_redis::get::get_optional::<String>(&self.inner, &fresh_sign_in_key!(user_id))
                 .await?
-                .is_some(),
+                .is_some_and(|stored| stored == proof_hash),
         )
     }
 }

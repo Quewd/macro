@@ -1,4 +1,3 @@
-import { SetPasswordDialog } from '@app/features/auth/components/set-password-dialog';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import type { AccountDeletionReason } from '@app/lib/analytics/app-events';
 import { usePending } from '@app/observability/flow';
@@ -39,7 +38,6 @@ import { authServiceClient } from '@service-auth/client';
 import { Button, Dialog, Dropdown, HoldButton, Panel, Tooltip } from '@ui';
 import {
   createEffect,
-  createResource,
   createSignal,
   For,
   type JSX,
@@ -56,6 +54,7 @@ import {
   performAccountDeletion,
 } from './account-deletion-feedback';
 import { CurrentPlanCard } from './components/current-plan-card';
+import { PasswordCard } from './components/password-card';
 import { resolvePlanTier } from './core/billing-state';
 import {
   SettingsCard,
@@ -765,45 +764,5 @@ function NameInput(props: {
         </Transition>
       </div>
     </div>
-  );
-}
-
-/** Set or change the password; the emailed code keeps working either way. */
-function PasswordCard() {
-  const email = useEmail();
-  const [status, { refetch }] = createResource(async () => {
-    const result = await authServiceClient.getPasswordStatus();
-    return result.isOk() ? result.value.has_password : undefined;
-  });
-  const [open, setOpen] = createSignal(false);
-  const hasPassword = () => status() === true;
-  return (
-    <SettingsCard>
-      <SettingsRow
-        label="Password"
-        description={
-          hasPassword()
-            ? 'Sign in with your email and password. You can still sign in with an emailed code.'
-            : 'Add a password for faster sign-in. Without one you sign in with an emailed code.'
-        }
-      >
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={status.loading}
-          onClick={() => setOpen(true)}
-        >
-          {hasPassword() ? 'Change password' : 'Add password'}
-        </Button>
-      </SettingsRow>
-      <SetPasswordDialog
-        open={open()}
-        onOpenChange={setOpen}
-        title={hasPassword() ? 'Change password' : 'Add a password'}
-        needsCurrent={hasPassword()}
-        email={email()}
-        onSaved={() => void refetch()}
-      />
-    </SettingsCard>
   );
 }

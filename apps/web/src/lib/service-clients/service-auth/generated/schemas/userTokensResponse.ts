@@ -4,10 +4,15 @@
  * authentication_service
  * OpenAPI spec version: 0.1.0
  */
+import type { UserTokensResponseFreshProof } from './userTokensResponseFreshProof';
 
 export interface UserTokensResponse {
   /** The users access token */
   access_token: string;
+  /** Handed only to the browser or app that just signed in by password or
+emailed code. Setting a password without the current one needs it, so
+another session of the same person cannot. */
+  fresh_proof?: UserTokensResponseFreshProof;
   /** The users refresh token */
   refresh_token: string;
 }

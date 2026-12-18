@@ -12,6 +12,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use fusionauth::{FusionAuthClient, error::FusionAuthClientError};
+use model::response::UserTokensResponse;
 use quewd_auth::{
     error::MacroAuthError,
     middleware::decode_jwt::{
@@ -19,7 +20,6 @@ use quewd_auth::{
         validate_macro_access_token,
     },
 };
-use model::response::UserTokensResponse;
 use std::{sync::Arc, time::Duration};
 use tower_cookies::Cookies;
 
@@ -91,6 +91,7 @@ pub async fn handler(
             return Ok(Json(UserTokensResponse {
                 access_token: token_context.access_token.clone(),
                 refresh_token: token_context.refresh_token.clone(),
+                fresh_proof: None,
             }));
         }
         Err(MacroAuthError::JwtExpired) => {}
@@ -170,5 +171,6 @@ pub async fn handler(
     Ok(Json(UserTokensResponse {
         access_token,
         refresh_token,
+        fresh_proof: None,
     }))
 }

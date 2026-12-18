@@ -591,6 +591,22 @@ describe('password sign-in', () => {
     );
   });
 
+  it('sends the store-review account straight to its code, with no password step', async () => {
+    const { fake } = setup({
+      world: {
+        accounts: { 'reviewer@example.com': { tutorialComplete: true } },
+        codeOnlyAddresses: ['reviewer@example.com'],
+      },
+    });
+    click('Continue with email');
+    await typeEmail('reviewer@example.com');
+    click('Continue');
+
+    await screen.findByLabelText(/code/i);
+    expect(screen.queryByPlaceholderText('Password')).toBeNull();
+    expect(fake.calls()).toContain('sendCode:reviewer@example.com');
+  });
+
   it('signs in with the right password', async () => {
     const { fake, verified } = setup({ world });
     await toPassword();

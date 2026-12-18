@@ -9,9 +9,15 @@ import { authServiceClient, getExpiresAt } from './client';
 
 const { fetchCheckout } = vi.hoisted(() => ({ fetchCheckout: vi.fn() }));
 vi.mock('@core/util/fetchWithToken', () => ({ fetchWithToken: fetchCheckout }));
-vi.mock('./fetch', () => ({ fetchWithAuth: fetchCheckout }));
+vi.mock('./fetch', () => ({
+  fetchWithAuth: fetchCheckout,
+  resetMacroApiToken: vi.fn(),
+}));
 
-beforeEach(() => fetchCheckout.mockReset());
+beforeEach(() => {
+  fetchCheckout.mockReset();
+  sessionStorage.clear();
+});
 
 function jwt(exp: unknown) {
   const payload = btoa(JSON.stringify({ exp }));
@@ -367,10 +373,68 @@ describe('choosing a password', () => {
     const [url, init] = fetchCheckout.mock.calls[0] ?? [];
     expect(String(url)).toMatch(/\/user\/password$/);
     expect(init.method).toBe('PUT');
-    expect(JSON.parse(init.body)).toEqual({
+    expect(JSON.parse(init.body)).toMatchObject({
       password: 'new-password-1',
       current_password: 'old-password-1',
     });
+  });
+
+  test('sends the proof this device was given at sign-in, never one it was not', async () => {
+    fetchCheckout.mockResolvedValue(ok({}));
+    await authServiceClient.setPassword({ password: 'new-password-1' });
+    expect(JSON.parse(fetchCheckout.mock.calls[0][1].body).fresh_proof).toBe(
+      undefined
+    );
+
+    const access = jwt(Math.floor(Date.now() / 1000) + 3600);
+    const fetch = vi.spyOn(window, 'fetch').mockResolvedValueOnce(
+      Response.json({
+        access_token: access,
+        refresh_token: 'r1',
+        fresh_proof: 'proof-1',
+      })
+    );
+    await authServiceClient.passwordLogin({
+      email: 'member@example.com',
+      password: 'a-long-password',
+    });
+    fetch.mockRestore();
+    expect(sessionStorage.getItem('quewdFreshSignIn')).toBe('proof-1');
+    expect(localStorage.getItem('quewdFreshSignIn')).toBe(null);
+
+    await authServiceClient.setPassword({ password: 'new-password-1' });
+    expect(JSON.parse(fetchCheckout.mock.calls[1][1].body).fresh_proof).toBe(
+      'proof-1'
+    );
+  });
+
+  test('takes the new session the server signs this device back into, since every other one ended', async () => {
+    const access = jwt(Math.floor(Date.now() / 1000) + 3600);
+    fetchCheckout.mockResolvedValueOnce(
+      ok({
+        access_token: access,
+        refresh_token: 'fresh-refresh',
+        fresh_proof: 'proof-2',
+      })
+    );
+    await authServiceClient.setPassword({ password: 'new-password-1' });
+
+    expect(
+      JSON.parse(localStorage.getItem('macroAccessToken') ?? 'null')
+    ).toMatchObject({ accessToken: access, refreshToken: 'fresh-refresh' });
+    expect(sessionStorage.getItem('quewdFreshSignIn')).toBe('proof-2');
+  });
+
+  test('keeps the session when the server sent none back', async () => {
+    localStorage.setItem(
+      'macroAccessToken',
+      JSON.stringify({ accessToken: 'a', refreshToken: 'r', expiresAt: 1 })
+    );
+    fetchCheckout.mockResolvedValueOnce(ok({}));
+    await authServiceClient.setPassword({ password: 'new-password-1' });
+    expect(
+      JSON.parse(localStorage.getItem('macroAccessToken') ?? 'null')
+    ).toMatchObject({ accessToken: 'a', refreshToken: 'r' });
   });
 
   test('passes the sign-in service’s own words for a refused password', async () => {

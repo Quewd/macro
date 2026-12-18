@@ -54,6 +54,12 @@ export type AuthContext = {
     isAgent: boolean;
     reason?: 'sign-in' | 'reset-password';
   }): Promise<SendCodeResult>;
+  /**
+   * Whether this address signs in with the emailed code alone (the store
+   * review account). It goes straight to the code, with no password step and
+   * no offer to add a password.
+   */
+  isCodeOnlyAddress(email: string): Promise<boolean>;
   signInWithPassword(input: {
     email: string;
     password: string;

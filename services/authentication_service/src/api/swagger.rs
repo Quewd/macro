@@ -97,6 +97,7 @@ use model::user::{
                 login::sso::handler,
                 login::providers::handler,
                 login::password::handler,
+                login::sign_in_method::handler,
                 login::apple::handler,
 
                 /// /logout
@@ -288,6 +289,7 @@ use model::user::{
                         PasswordRequest,
                         user::password::PasswordStatus,
                         user::password::SetPasswordRequest,
+                        login::sign_in_method::SignInMethod,
                         SsoRequiredResponse,
                         EmptyResponse,
                         ErrorResponse,

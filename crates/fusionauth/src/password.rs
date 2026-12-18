@@ -83,6 +83,15 @@ async fn login(
         reqwest::StatusCode::NOT_FOUND | reqwest::StatusCode::LOCKED => {
             Err(FusionAuthClientError::IncorrectCode)
         }
+        // 203: the password must be changed. 213: the account is locked by
+        // login rules. 242: a second factor is required. FusionAuth answers
+        // these only for an account whose password was right, so a distinct
+        // answer would tell a guesser which accounts exist. Same refusal; the
+        // person signs in with the emailed code (or resets the password).
+        _ if matches!(status.as_u16(), 203 | 213 | 242) => {
+            tracing::warn!(status=%status, "password sign-in needs more than a password");
+            Err(FusionAuthClientError::IncorrectCode)
+        }
         _ => {
             let headers = res.headers().clone();
             let body = res.text().await.map_err(FusionAuthClientError::transport)?;
@@ -125,7 +134,6 @@ impl FusionAuthClient {
         .await
     }
 }
-
 
 /// `user.data` key that records the person chose their own password.
 pub const PASSWORD_SET_KEY: &str = "passwordSet";
@@ -292,12 +300,59 @@ impl FusionAuthClient {
                     .json::<serde_json::Value>()
                     .await
                     .map_err(FusionAuthClientError::transport)?;
-                Ok(body
-                    .pointer(&format!("/user/data/{PASSWORD_SET_KEY}"))
-                    .and_then(serde_json::Value::as_bool)
-                    .unwrap_or(false))
+                Ok(password_was_chosen(&body))
             }
             reqwest::StatusCode::NOT_FOUND => Err(FusionAuthClientError::UserDoesNotExist),
+            _ => Err(FusionAuthClientError::unexpected_response(res).await),
+        }
+    }
+}
+
+/// How long after an account is created its password may change and still be
+/// the one given at creation (a random one, set while the account is made).
+const CREATION_SLACK_MS: i64 = 10_000;
+
+/// Whether the person has a password of their own: they chose one in the
+/// app (`passwordSet`), or the password was changed some time after the
+/// account was made, which covers accounts that had one before the flag
+/// existed and passwords FusionAuth itself reset.
+fn password_was_chosen(user_body: &serde_json::Value) -> bool {
+    if user_body
+        .pointer(&format!("/user/data/{PASSWORD_SET_KEY}"))
+        .and_then(serde_json::Value::as_bool)
+        == Some(true)
+    {
+        return true;
+    }
+    let instant = |field: &str| {
+        user_body
+            .pointer(&format!("/user/{field}"))
+            .and_then(serde_json::Value::as_i64)
+    };
+    match (
+        instant("passwordLastUpdateInstant"),
+        instant("insertInstant"),
+    ) {
+        (Some(updated), Some(created)) => updated - created > CREATION_SLACK_MS,
+        _ => false,
+    }
+}
+
+impl FusionAuthClient {
+    /// Ends every session of the user: all their refresh tokens. A user
+    /// FusionAuth has no tokens for counts as done.
+    /// https://fusionauth.io/docs/apis/jwt/revoke-refresh-tokens
+    pub async fn revoke_user_refresh_tokens(&self, user_id: &str) -> Result<()> {
+        let res = self
+            .auth_client
+            .client()
+            .delete(format!("{}/api/jwt/refresh", self.fusion_auth_base_url))
+            .query(&[("userId", user_id)])
+            .send()
+            .await
+            .map_err(FusionAuthClientError::transport)?;
+        match res.status() {
+            reqwest::StatusCode::OK | reqwest::StatusCode::NOT_FOUND => Ok(()),
             _ => Err(FusionAuthClientError::unexpected_response(res).await),
         }
     }

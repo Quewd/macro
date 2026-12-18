@@ -62,6 +62,7 @@ pub async fn handler(
         Json(UserTokensResponse {
             access_token,
             refresh_token,
+            fresh_proof: None,
         }),
     )
         .into_response())

@@ -26,6 +26,7 @@ vi.mock('./queries/auth-requests', () => ({
   exchangeSessionCode: mocks.exchangeSessionCode,
   sendEmailCode: vi.fn(),
   signInWithPassword: vi.fn(),
+  isCodeOnlyAddress: vi.fn(),
   verifyEmailCode: vi.fn(),
 }));
 vi.mock('./useSsoLogin', () => ({ useSsoLogin: () => mocks.startSso }));

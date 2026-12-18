@@ -24,6 +24,8 @@ export type FakeAuthWorld = {
   codeAttempts: Record<string, number>;
   /** The password each address has chosen. */
   passwordAccounts: Record<string, string>;
+  /** Addresses that sign in by code alone (the store review account). */
+  codeOnlyAddresses: string[];
   /** Wrong passwords allowed per address before it is locked, as on the auth service. */
   passwordFailureLimit: number;
   passwordFailures: Record<string, number>;
@@ -48,6 +50,7 @@ export function defaultFakeAuthWorld(): FakeAuthWorld {
     codeAttemptLimit: 5,
     codeAttempts: {},
     passwordAccounts: {},
+    codeOnlyAddresses: [],
     passwordFailureLimit: 10,
     passwordFailures: {},
     ssoDomains: [],
@@ -130,6 +133,10 @@ export function createFakeAuth(
       if (options.ssoRedirect)
         return options.ssoRedirect(provider, intent, email);
       signIn(email);
+    },
+    isCodeOnlyAddress: async (email) => {
+      call(`code-only?:${email}`);
+      return world.codeOnlyAddresses.includes(email);
     },
     signInWithPassword: async ({ email, password }) => {
       call(`password:${email}`);

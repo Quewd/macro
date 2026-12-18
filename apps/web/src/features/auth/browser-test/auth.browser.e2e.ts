@@ -451,3 +451,57 @@ test('a sign-in too old to set a password asks for a code first, then saves', as
   await page.getByRole('button', { name: 'Save password' }).click();
   await expect(page.getByTestId('saved')).toHaveText('saved');
 });
+
+test('Settings shows "Add password" for an account with none, "Change password" for one with a password', async ({
+  page,
+}) => {
+  await page.goto('/?page=settings-password');
+  await expect(
+    page.getByText('Add a password for faster sign-in')
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Add password' })
+  ).toBeEnabled();
+  await page.getByRole('button', { name: 'Add password' }).click();
+  await expect(page.getByLabel('New password', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Current password')).toHaveCount(0);
+
+  await page.goto('/?page=settings-password&has_password=1');
+  await expect(
+    page.getByRole('button', { name: 'Change password' })
+  ).toBeEnabled();
+  await page.getByRole('button', { name: 'Change password' }).click();
+  await expect(page.getByLabel('Current password')).toBeVisible();
+});
+
+test('after a code sign-in the app offers a password once; "Not now" is remembered', async ({
+  page,
+}) => {
+  await page.goto('/?page=prompt');
+  const offer = page.getByText(/Add a password for faster sign-in/);
+  await expect(offer).toBeVisible();
+  await page.getByRole('button', { name: 'Not now' }).click();
+  await expect(offer).toHaveCount(0);
+  // The dismissal is kept: the same sign-in path offers nothing again.
+  await page.evaluate(() =>
+    sessionStorage.setItem('quewd.password-prompt', 'offer')
+  );
+  await page.reload();
+  await expect(page.getByText(/Add a password for faster sign-in/)).toHaveCount(
+    0
+  );
+});
+
+test('the store-review account goes straight to its code with no password step', async ({
+  page,
+}) => {
+  await openFixture(page, '/?page=login', {
+    codeOnlyAddresses: ['reviewer@example.com'],
+    accounts: { 'reviewer@example.com': { tutorialComplete: true } },
+  });
+  await page.getByRole('button', { name: 'Continue with email' }).click();
+  await page.getByPlaceholder(/^you@/).fill('reviewer@example.com');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByLabel('One-time code')).toBeVisible();
+  await expect(page.getByPlaceholder('Password')).toHaveCount(0);
+});

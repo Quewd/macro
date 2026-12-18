@@ -91,6 +91,7 @@ import type {
   PasswordlessRequest,
   PasswordlessStartedResponse,
   PasswordRequest,
+  PasswordStatus,
   PatchTeamCrmSettingsRequest,
   PatchTeamCrmSettingsResponse,
   PatchTeamMemberPlanRequest,
@@ -130,6 +131,10 @@ import type {
   SetGithubPullRequestDraftResponse,
   SetGithubPullRequestStateRequest,
   SetGithubPullRequestStateResponse,
+  SetPasswordRequest,
+  SignInMethod,
+  SignInMethodParams,
+  SignInProviders,
   SsoLoginParams,
   SsoRequiredResponse,
   StatusUpdate,
@@ -3921,6 +3926,9 @@ export const appleLogin = async (
 };
 
 /**
+ * A wrong password and an address with no account get the same answer after
+the same wait. Ten wrong passwords lock the address for 15 minutes; one
+network address may try 30 times a minute.
  * @summary Performs a password login
  */
 export type passwordLoginResponse200 = {
@@ -3938,6 +3946,11 @@ export type passwordLoginResponse401 = {
   status: 401;
 };
 
+export type passwordLoginResponse429 = {
+  data: ErrorResponse;
+  status: 429;
+};
+
 export type passwordLoginResponse500 = {
   data: ErrorResponse;
   status: 500;
@@ -3949,6 +3962,7 @@ export type passwordLoginResponseSuccess = passwordLoginResponse200 & {
 export type passwordLoginResponseError = (
   | passwordLoginResponse400
   | passwordLoginResponse401
+  | passwordLoginResponse429
   | passwordLoginResponse500
 ) & {
   headers: Headers;
@@ -4055,6 +4069,65 @@ export const passwordlessLogin = async (
 };
 
 /**
+ * @summary Whether an address signs in with the emailed code alone
+ */
+export type signInMethodResponse200 = {
+  data: SignInMethod;
+  status: 200;
+};
+
+export type signInMethodResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type signInMethodResponseSuccess = signInMethodResponse200 & {
+  headers: Headers;
+};
+export type signInMethodResponseError = signInMethodResponse500 & {
+  headers: Headers;
+};
+
+export type signInMethodResponse =
+  | signInMethodResponseSuccess
+  | signInMethodResponseError;
+
+export const getSignInMethodUrl = (params: SignInMethodParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/login/sign-in-method?${stringifiedParams}`
+    : `/login/sign-in-method`;
+};
+
+export const signInMethod = async (
+  params: SignInMethodParams,
+  options?: RequestInit
+): Promise<signInMethodResponse> => {
+  const res = await fetch(getSignInMethodUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: signInMethodResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as signInMethodResponse;
+};
+
+/**
  * @summary Initiates an SSO login
  */
 export type ssoLoginResponse200 = {
@@ -4113,6 +4186,40 @@ export const ssoLogin = async (
 
   const data: ssoLoginResponse['data'] = body ? JSON.parse(body) : {};
   return { data, status: res.status, headers: res.headers } as ssoLoginResponse;
+};
+
+export type ssoSignInProvidersResponse200 = {
+  data: SignInProviders;
+  status: 200;
+};
+
+export type ssoSignInProvidersResponseSuccess =
+  ssoSignInProvidersResponse200 & {
+    headers: Headers;
+  };
+
+export type ssoSignInProvidersResponse = ssoSignInProvidersResponseSuccess;
+
+export const getSsoSignInProvidersUrl = () => {
+  return `/login/sso/providers`;
+};
+
+export const ssoSignInProviders = async (
+  options?: RequestInit
+): Promise<ssoSignInProvidersResponse> => {
+  const res = await fetch(getSsoSignInProvidersUrl(), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: ssoSignInProvidersResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as ssoSignInProvidersResponse;
 };
 
 /**
@@ -9248,6 +9355,141 @@ export const getUserOrganization = async (
     status: res.status,
     headers: res.headers,
   } as getUserOrganizationResponse;
+};
+
+/**
+ * @summary Whether the calling account has chosen a password
+ */
+export type getPasswordStatusResponse200 = {
+  data: PasswordStatus;
+  status: 200;
+};
+
+export type getPasswordStatusResponse401 = {
+  data: string;
+  status: 401;
+};
+
+export type getPasswordStatusResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type getPasswordStatusResponseSuccess = getPasswordStatusResponse200 & {
+  headers: Headers;
+};
+export type getPasswordStatusResponseError = (
+  | getPasswordStatusResponse401
+  | getPasswordStatusResponse500
+) & {
+  headers: Headers;
+};
+
+export type getPasswordStatusResponse =
+  | getPasswordStatusResponseSuccess
+  | getPasswordStatusResponseError;
+
+export const getGetPasswordStatusUrl = () => {
+  return `/user/password`;
+};
+
+export const getPasswordStatus = async (
+  options?: RequestInit
+): Promise<getPasswordStatusResponse> => {
+  const res = await fetch(getGetPasswordStatusUrl(), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getPasswordStatusResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getPasswordStatusResponse;
+};
+
+/**
+ * @summary Chooses or changes the calling account's password
+ */
+export type putPasswordResponse200 = {
+  data: UserTokensResponse;
+  status: 200;
+};
+
+export type putPasswordResponse400 = {
+  data: ErrorResponse;
+  status: 400;
+};
+
+export type putPasswordResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type putPasswordResponse403 = {
+  data: ErrorResponse;
+  status: 403;
+};
+
+export type putPasswordResponse422 = {
+  data: ErrorResponse;
+  status: 422;
+};
+
+export type putPasswordResponse429 = {
+  data: ErrorResponse;
+  status: 429;
+};
+
+export type putPasswordResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type putPasswordResponseSuccess = putPasswordResponse200 & {
+  headers: Headers;
+};
+export type putPasswordResponseError = (
+  | putPasswordResponse400
+  | putPasswordResponse401
+  | putPasswordResponse403
+  | putPasswordResponse422
+  | putPasswordResponse429
+  | putPasswordResponse500
+) & {
+  headers: Headers;
+};
+
+export type putPasswordResponse =
+  | putPasswordResponseSuccess
+  | putPasswordResponseError;
+
+export const getPutPasswordUrl = () => {
+  return `/user/password`;
+};
+
+export const putPassword = async (
+  setPasswordRequest: SetPasswordRequest,
+  options?: RequestInit
+): Promise<putPasswordResponse> => {
+  const res = await fetch(getPutPasswordUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(setPasswordRequest),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: putPasswordResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as putPasswordResponse;
 };
 
 /**
