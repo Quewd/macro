@@ -7,8 +7,8 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use model::response::ErrorResponse;
 use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use model::response::ErrorResponse;
 use stripe_inbox::domain::model::{Consumer, OrderingKey};
 use stripe_inbox::domain::ports::Replayed;
 

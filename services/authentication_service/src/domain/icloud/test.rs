@@ -89,15 +89,7 @@ fn service(
     verifier: MockIcloudLoginVerifier,
     enabled: bool,
 ) -> IcloudAuthService<MockIcloudGrantRepository, MockIcloudLoginVerifier> {
-    limited_service(
-        repo,
-        verifier,
-        enabled,
-        Arc::new(FakeChecks {
-            max: 100,
-            ..Default::default()
-        }),
-    )
+    limited_service(repo, verifier, enabled, Arc::new(FakeChecks { max: 100, ..Default::default() }))
 }
 
 fn limited_service(
@@ -111,10 +103,7 @@ fn limited_service(
 
 #[tokio::test]
 async fn refused_passwords_run_out_of_checks_before_icloud_is_asked_again() {
-    let checks = Arc::new(FakeChecks {
-        max: 3,
-        ..Default::default()
-    });
+    let checks = Arc::new(FakeChecks { max: 3, ..Default::default() });
     let mut repo = MockIcloudGrantRepository::new();
     repo.expect_connection_facts()
         .returning(|_, _| Ok(facts(false, 0)));

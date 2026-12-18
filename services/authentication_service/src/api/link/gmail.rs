@@ -6,9 +6,9 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use calendar_events::domain::models::google_calendar_scope_parameter;
-use model::response::ErrorResponse;
 use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
+use model::response::ErrorResponse;
 use roles_and_permissions::domain::model::PermissionId;
 use serde_utils::urlencode::UrlEncoded;
 use tracing::Level;

@@ -121,10 +121,7 @@ async fn captures_once_with_the_orders_idempotency_key() {
     let api = api(&server).await;
     Mock::given(method("POST"))
         .and(path("/v2/checkout/orders/5O190127TN364715T/capture"))
-        .and(header(
-            "PayPal-Request-Id",
-            format!("capture-{ORDER}").as_str(),
-        ))
+        .and(header("PayPal-Request-Id", format!("capture-{ORDER}").as_str()))
         .respond_with(ResponseTemplate::new(201).set_body_json(completed()))
         .expect(1)
         .mount(&server)

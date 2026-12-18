@@ -1,8 +1,8 @@
 use axum::{Json, extract::State, http::StatusCode};
-use model::response::{EmptyResponse, ErrorResponse};
-use models_sfs::FileMetadata;
 use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::user::update_profile_picture::update_profile_picture;
+use model::response::{EmptyResponse, ErrorResponse};
+use models_sfs::FileMetadata;
 
 use rate_limit::domain::{
     models::{RateLimitConfig, RateLimitKey},

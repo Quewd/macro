@@ -14,11 +14,11 @@ use axum::{
 };
 use cookie::Cookie;
 use fusionauth::FusionAuthClient;
-use model::response::EmptyResponse;
 use quewd_auth::{
     headers::AccessTokenExtractor,
     middleware::decode_jwt::{JwtValidationArgs, fusionauth_user_of_access_token_allow_expired},
 };
+use model::response::EmptyResponse;
 use tower_cookies::{CookieManagerLayer, Cookies};
 use tracing::field::Empty;
 

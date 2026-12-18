@@ -8,11 +8,11 @@ use axum::{
     middleware::Next,
     response::{IntoResponse, Response},
 };
-use model::response::ErrorResponse;
 use quewd_authorization::{
     AnyPrincipal, MacroAuthorization, MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
     is_program_run,
 };
+use model::response::ErrorResponse;
 
 #[cfg(test)]
 mod test;

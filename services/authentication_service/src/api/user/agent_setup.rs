@@ -3,9 +3,9 @@ use axum::{
     extract::{Query, State},
     http::StatusCode,
 };
-use model::response::ErrorResponse;
 use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
 use quewd_user_id::user_id::MacroUserIdStr;
+use model::response::ErrorResponse;
 use teams::domain::team_repo::TeamService;
 use user_api_key::domain::{ports::UserApiKeyService, service::UserApiKeyServiceImpl};
 use user_api_key::outbound::pg_user_api_keys_repo::PgUserApiKeysRepo;
