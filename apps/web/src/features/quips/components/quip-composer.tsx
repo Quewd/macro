@@ -222,19 +222,17 @@ export function QuipComposer(props: {
           )}
         </Show>
         <div class="flex items-center gap-2">
-          <Show when={!props.parentId || true}>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              class="text-accent"
-              data-testid="quip-attach"
-              aria-label={t('quips.addMedia')}
-              disabled={full()}
-              onClick={pick}
-            >
-              <ImageIcon class="size-5" />
-            </Button>
-          </Show>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            class="text-accent"
+            data-testid="quip-attach"
+            aria-label={t('quips.addMedia')}
+            disabled={full()}
+            onClick={pick}
+          >
+            <ImageIcon class="size-5" />
+          </Button>
           <span
             class={`ml-auto text-xs tabular-nums ${left() < 0 ? 'text-failure' : left() < 20 ? 'text-ink' : 'text-ink-muted'}`}
           >

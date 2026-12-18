@@ -577,6 +577,8 @@ impl<R: QuipsRepo> QuipsService<R> {
         if id == viewer {
             return Err(QuipsError::Invalid("you cannot follow yourself"));
         }
+        // Someone who blocked you looks the same as someone who does not exist.
+        self.read_profile(viewer, id).await?;
         if following && self.repo.blocked_between(viewer, id).await? {
             return Err(QuipsError::Forbidden);
         }
@@ -611,7 +613,8 @@ impl<R: QuipsRepo> QuipsService<R> {
         }
         let display_name = update
             .display_name
-            .map(|n| clean_text(&n).replace('\n', " "));
+            .map(|n| clean_text(&n).replace('\n', " "))
+            .map(|n| if is_blank(&n) { String::new() } else { n });
         if display_name
             .as_ref()
             .is_some_and(|n| n.chars().count() > MAX_DISPLAY_NAME)

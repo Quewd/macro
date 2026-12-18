@@ -701,7 +701,7 @@ async fn mute_block_and_report(pool: PgPool) {
     ));
     assert!(matches!(
         quips.follow(BEN, &ana.handle, true).await,
-        Err(QuipsError::Forbidden)
+        Err(QuipsError::NotFound) // someone who blocked you looks like no one
     ));
     assert!(matches!(
         quips.follow(ANA, &ben.handle, true).await,
@@ -805,4 +805,22 @@ async fn own_name_picture_and_the_pinned_official_post(pool: PgPool) {
             .handle,
         handle
     );
+}
+
+/// A name that is really an email address is never shown; the handle is.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn an_email_stored_as_a_name_is_not_shown(pool: PgPool) {
+    account(
+        &pool,
+        "macro|odd@example.com",
+        Some(("odd@example.com", "")),
+    )
+    .await;
+    account(&pool, ANA, None).await;
+    let quips = QuipsService::new(PgQuipsRepo::new(pool.clone()));
+    quips.profile(ANA, "me").await.unwrap();
+    let odd = quips.profile("macro|odd@example.com", "me").await.unwrap();
+    assert_eq!(odd.name, odd.handle);
+    let json = serde_json::to_string(&odd).unwrap();
+    assert!(!json.contains('@'), "email shown as a name: {json}");
 }
