@@ -204,12 +204,29 @@ export const NotFound = lazy(
 );
 
 /**
+ * Explore's data: the catalog, the portfolio and the signed addresses of its
+ * pictures. Read while the app is idle, so Explore opens with its first tiles'
+ * posters already on their way instead of waiting for them after the click.
+ */
+export const ExploreDataWarm = {
+  preload: async () => {
+    const { loadSignedExplore } = await import(
+      '@app/features/public-site/queries/signed-data'
+    );
+    await loadSignedExplore();
+  },
+};
+
+/**
  * Views a session is likely to open next. Fetching them while the browser is
  * idle keeps the first navigation as fast as it was with one big bundle.
  */
 export const LIKELY_NEXT_VIEWS = [
   // First: the first search after a load waited ~1.5 s for this code.
   SearchRouteView,
+  // Explore is the front door: the code, then its data.
+  ExploreRouteView,
+  ExploreDataWarm,
   HomeEntityDetailRouteView,
   ChannelsRouteView,
   ChannelDetailRouteView,

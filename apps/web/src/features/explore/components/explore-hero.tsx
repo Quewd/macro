@@ -181,6 +181,10 @@ export function ExploreHero(props: {
   );
 }
 
+/** How long the cards' own pictures have the connection to themselves. */
+const FIRST_VIDEOS_MS = 1500;
+/** The longest the neighbours wait for the front card's video. */
+const NEIGHBOURS_AFTER_MS = 4000;
 const SHUFFLE_FIRST_MS = 900;
 const SHUFFLE_REST_MS = 2800;
 const SHUFFLE_RESUME_MS = 2500;
@@ -210,18 +214,53 @@ function HeroStage(props: {
     typeof matchMedia === 'function' &&
     matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /**
+   * The front card and its two neighbours play; every other card is its poster
+   * only. A card's 4K file (tens of MB) is attached when it plays and dropped
+   * when it stops: a paused video keeps downloading, and eleven of them kept the
+   * connection from the posters, the open video and the click.
+   */
+  const frontPlaying = () => {
+    const frontVideo = videos[front()];
+    return !frontVideo || frontVideo.readyState >= 3 || neighboursDue;
+  };
+  let neighboursDue = false;
+  let neighbourTimer = 0;
   const syncVideos = () => {
     const count = clips().length;
+    const frontVideo = videos[front()];
+    if (frontVideo && frontVideo.readyState < 3 && !neighboursDue) {
+      frontVideo.addEventListener('canplay', syncVideos, { once: true });
+      window.clearTimeout(neighbourTimer);
+      neighbourTimer = window.setTimeout(() => {
+        neighboursDue = true;
+        syncVideos();
+      }, NEIGHBOURS_AFTER_MS);
+    } else if (frontVideo && frontVideo.readyState >= 3) {
+      neighboursDue = false;
+    }
     videos.forEach((video, index) => {
       if (!video) return;
       const near =
         !isOpen() &&
         !spinning() &&
         Math.abs(ringOffset(index, front(), count)) <= 1;
-      if (near) {
-        video.preload = 'auto';
+      const clip = clips()[index];
+      const isFrontCard = index === front();
+      // The neighbours wait for the front card's first frames, so a slow
+      // connection spends itself on the card that is growing, not three at once.
+      const waits = !isFrontCard && !frontPlaying();
+      const src = near && !waits && clip ? props.mediaOf(clip)?.src : undefined;
+      if (src) {
+        if (video.getAttribute('src') !== src) video.src = src;
         video.play()?.catch(() => undefined);
-      } else video.pause();
+        return;
+      }
+      video.pause();
+      if (video.getAttribute('src')) {
+        video.removeAttribute('src');
+        video.load();
+      }
     });
   };
   const show = (index: number) => {
@@ -284,7 +323,12 @@ function HeroStage(props: {
   createEffect(on([isOpen, frontSrc], syncVideos, { defer: true }));
 
   onMount(() => {
-    syncVideos();
+    // The posters first: the cards' videos start once they have had the line.
+    const firstVideos = window.setTimeout(syncVideos, FIRST_VIDEOS_MS);
+    onCleanup(() => {
+      window.clearTimeout(firstVideos);
+      window.clearTimeout(neighbourTimer);
+    });
     later(SHUFFLE_FIRST_MS);
     // A slight 3D tilt that follows the pointer.
     let tx = 0;
@@ -369,8 +413,7 @@ function HeroStage(props: {
                   muted
                   loop
                   playsinline
-                  preload="none"
-                  src={media()?.src}
+                  preload="auto"
                 />
                 <Button
                   variant="accent"
