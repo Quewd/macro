@@ -9,6 +9,7 @@ describe('speed beacon privacy', () => {
     expect(screenName('/app/explore')).toBe('explore');
     expect(screenName('/app/assets/folder/1234')).toBe('assets');
     expect(screenName('/app/p/someone')).toBe('other');
+    expect(screenName('/app/some-person-slug')).toBe('other');
   });
 
   it('never lets an id or odd segment through as a screen name', () => {
@@ -19,12 +20,11 @@ describe('speed beacon privacy', () => {
 
   it('strips ids and query strings from API shapes', () => {
     expect(apiShape('https://quewd.com/dss/items/soup/graphql?x=secret')).toBe(
-      'dss/items/soup/graphql'
+      'dss/items'
     );
-    expect(apiShape('https://quewd.com/dss/documents/0198f3a2/comments')).toBe(
-      'dss/documents/x/comments'
-    );
-    expect(apiShape(`https://quewd.com/auth/${HANDLE}`)).toBe('auth/x');
+    expect(apiShape('https://quewd.com/dss/0198f3a2/comments')).toBe('dss');
+    expect(apiShape(`https://quewd.com/auth/${HANDLE}`)).toBe('auth');
+    expect(apiShape('https://quewd.com/some-handle/profile')).toBe('x');
   });
 
   it('keeps only browser family, major version and OS', () => {

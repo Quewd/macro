@@ -26,7 +26,58 @@ const SCREEN_GIVE_UP_MS = 20_000;
 const LOAD_WINDOW_MS = 10_000;
 /** A placeholder anywhere on the page means a screen is still loading. */
 const LOADING_SELECTOR = '.skeleton-shimmer, [aria-busy="true"]';
-const SCREEN_NAME = /^[a-z][a-z-]{1,24}$/;
+/** The only screen names that may leave the app: our own first path words. */
+const SCREEN_NAMES = new Set([
+  'home',
+  'explore',
+  'quips',
+  'drive',
+  'channels',
+  'mail',
+  'tasks',
+  'agents',
+  'calendar',
+  'notifications',
+  'calls',
+  'folders',
+  'companies',
+  'settings',
+  'activity',
+  'reviews',
+  'booking-links',
+  'orders',
+  'teleprompter',
+  'projects',
+  'search',
+  'assets',
+  'login',
+  'welcome',
+  'services',
+  'pricing',
+  'studio',
+]);
+/** The only API services whose name may leave the app. */
+const API_SERVICES = new Set([
+  'auth',
+  'agent-harness',
+  'ai-editing',
+  'calendar',
+  'contacts',
+  'cognition',
+  'dss',
+  'email',
+  'image-proxy',
+  'lexical',
+  'notification',
+  'scheduled-action',
+  'sync',
+  'unfurl',
+  'local-storage',
+  'static-file',
+  'connection-gateway',
+  'preview',
+]);
+const API_WORD = /^[a-z][a-z_-]{0,23}$/;
 const SLOW_API_COUNT = 3;
 
 type State = {
@@ -44,6 +95,7 @@ type State = {
 };
 
 let state: State | undefined;
+let summaryTimer: ReturnType<typeof setTimeout> | undefined;
 
 let settleFirstScreen: () => void = () => {};
 const firstScreenSettled = new Promise<void>((resolve) => {
@@ -72,17 +124,17 @@ function randomId(): string {
   return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** A path as a fixed word: the first segment if it is a plain word, else `other`. */
+/** A path as a fixed word: the first segment if it is one of our screens, else `other`. */
 export function screenName(pathname: string, base = '/app'): string {
   const rest = pathname.startsWith(base)
     ? pathname.slice(base.length)
     : pathname;
   const first = rest.split('/').filter(Boolean)[0];
   if (!first) return 'home';
-  return SCREEN_NAME.test(first) ? first : 'other';
+  return SCREEN_NAMES.has(first) ? first : 'other';
 }
 
-/** An API address without its ids: segments with digits or long ones become `x`. */
+/** An API address as its service and first word only; anything else becomes `x`. */
 export function apiShape(url: string): string {
   let path: string;
   try {
@@ -90,12 +142,9 @@ export function apiShape(url: string): string {
   } catch {
     return 'x';
   }
-  return path
-    .split('/')
-    .filter(Boolean)
-    .slice(0, 4)
-    .map((segment) => (/^[a-z][a-z_-]{0,23}$/.test(segment) ? segment : 'x'))
-    .join('/');
+  const [service, action] = path.split('/').filter(Boolean);
+  if (!service || !API_SERVICES.has(service)) return 'x';
+  return action && API_WORD.test(action) ? `${service}/${action}` : service;
 }
 
 /** Browser family and major version, window bucket, and nothing else of the agent string. */
@@ -204,6 +253,9 @@ function send(params: Record<string, string>): void {
 function sendSummary(kind: 'load' | 'end'): void {
   if (!state) return;
   const s = state;
+  if (kind === 'load' && s.summarySent) return;
+  if (kind === 'end' && s.screens.length === s.sentScreens) return;
+  clearTimeout(summaryTimer);
   const params: Record<string, string> = { k: kind };
   if (!s.summarySent) {
     s.summarySent = true;
@@ -341,8 +393,10 @@ export function startSpeedBeacon(): void {
     const e = entries[0] as PerformanceEventTiming | undefined;
     if (e && state) state.inputDelay = e.processingStart - e.startTime;
   });
+  // Keep every request of the load in the browser's list, so the counts are whole.
+  performance.setResourceTimingBufferSize?.(3000);
   watchNavigation();
-  setTimeout(
+  summaryTimer = setTimeout(
     () => sendSummary('load'),
     Math.max(0, SUMMARY_AT_MS - performance.now())
   );
