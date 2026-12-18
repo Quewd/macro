@@ -56,7 +56,7 @@ export function QuipsPage(
           <div class="mx-auto flex min-h-full w-full max-w-[940px] items-start justify-center gap-6 px-0 @[860px]:px-4">
             <div
               data-testid="quips-column"
-              class="flex min-h-full w-full max-w-[600px] min-w-0 flex-1 flex-col border-edge-muted pb-24 sm:border-x"
+              class="flex min-h-full w-full max-w-[600px] min-w-0 flex-1 flex-col border-edge-muted pb-24 sm:border-x touch:max-sm:pt-[calc(var(--safe-top,0px)+var(--mobile-chrome-button-size)+var(--mobile-chrome-gap))]"
             >
               <Show when={props.back}>
                 <div class="border-edge-muted border-b px-4 py-2">
