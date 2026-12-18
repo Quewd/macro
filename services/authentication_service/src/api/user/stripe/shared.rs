@@ -154,6 +154,8 @@ pub enum StripeOperationError {
     TeamPlanErr(#[from] SetTeamMemberPlanError),
     #[error("{0}")]
     PayPal(#[from] PayPalBillingError),
+    #[error("Store billing error")]
+    Store(#[from] crate::service::store_billing::StoreBillingError),
 }
 
 impl IntoResponse for StripeOperationError {
@@ -181,6 +183,7 @@ impl IntoResponse for StripeOperationError {
             StripeOperationError::AmbiguousSubscription => StatusCode::CONFLICT,
             StripeOperationError::NotTeamAdmin => StatusCode::FORBIDDEN,
             StripeOperationError::TeamOwnerBills => StatusCode::CONFLICT,
+            StripeOperationError::Store(_) => StatusCode::SERVICE_UNAVAILABLE,
             StripeOperationError::PayPal(e) => match e {
                 PayPalBillingError::PlanUnavailable => StatusCode::BAD_REQUEST,
                 PayPalBillingError::NoSubscription => StatusCode::NOT_FOUND,

@@ -3,6 +3,7 @@ use std::sync::Mutex;
 use chrono::{Duration, TimeZone};
 
 use super::*;
+use crate::service::subscription_status::billing::BillingInterval;
 
 const USER: &str = "macro|buyer@example.com";
 const OTHER: &str = "macro|other@example.com";
@@ -93,6 +94,23 @@ impl StorePurchases for &Fake {
         }
         world.notifications.push(id.into());
         Ok(true)
+    }
+
+    async fn live_plan(
+        &self,
+        user_id: &str,
+        now: DateTime<Utc>,
+    ) -> Result<Option<StoredPurchase>, PortError> {
+        let world = self.0.lock().unwrap();
+        Ok(world
+            .rows
+            .iter()
+            .find(|r| {
+                r.user_id == user_id
+                    && matches!(r.state, StoreState::Active | StoreState::Grace)
+                    && r.expires_at.is_none_or(|until| until > now)
+            })
+            .cloned())
     }
 
     async fn forget_notification(&self, _: Platform, id: &str) -> Result<(), PortError> {
@@ -536,5 +554,30 @@ async fn a_notification_that_failed_is_applied_when_the_store_redelivers() {
             .await
             .unwrap(),
         Outcome::Duplicate
+    );
+}
+
+#[tokio::test]
+async fn a_phone_plan_reads_back_as_the_subscription() {
+    let fake = Fake::default();
+    let service = service(&fake);
+    assert!(service.status(&user(USER), now()).await.unwrap().is_none());
+    let mut plan = facts("p.premium", StoreState::Active, PAYER);
+    plan.expires_at = Some(now() + Duration::days(30));
+    service
+        .apply_for_caller(&user(USER), &plan, now())
+        .await
+        .unwrap();
+    let status = service.status(&user(USER), now()).await.unwrap().unwrap();
+    assert_eq!(status.provider, Some(BillingProvider::Apple));
+    assert_eq!(status.renewal_date, plan.expires_at);
+    assert_eq!(status.interval, Some(BillingInterval::Month));
+    // Once it lapses it is no longer the account's plan.
+    assert!(
+        service
+            .status(&user(USER), now() + Duration::days(31))
+            .await
+            .unwrap()
+            .is_none()
     );
 }

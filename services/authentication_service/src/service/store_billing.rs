@@ -16,6 +16,8 @@ use crate::domain::store_purchases::{
     Decision, Environment, Platform, ProductKind, PurchaseFacts, Refusal, StoreProducts,
     StoreState, StoredPurchase, check_owner, decide, ledger_id,
 };
+use crate::service::subscription_status::billing::BillingInterval;
+use crate::service::subscription_status::{BillingProvider, SubscriptionStatus};
 
 #[cfg(test)]
 mod test;
@@ -105,6 +107,12 @@ pub trait StorePurchases: Send + Sync {
         platform: Platform,
         notification_id: &str,
     ) -> impl Future<Output = Result<(), PortError>> + Send;
+    /// The user's live plan lineage, the one renewing last.
+    fn live_plan(
+        &self,
+        user_id: &str,
+        now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<Option<StoredPurchase>, PortError>> + Send;
     /// Lineages of a plan still holding access whose period ended by `now`.
     fn lapsed(
         &self,
@@ -280,6 +288,31 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
         caller: &MacroUserIdStr<'_>,
     ) -> Result<Option<Uuid>, StoreBillingError> {
         Ok(self.access.payer_id(caller).await?)
+    }
+
+    /// The caller's plan bought in a phone app, as the billing screen reads
+    /// it; `None` when they hold none.
+    pub async fn status(
+        &self,
+        user: &MacroUserIdStr<'_>,
+        now: DateTime<Utc>,
+    ) -> Result<Option<SubscriptionStatus>, StoreBillingError> {
+        let Some(live) = self.store.live_plan(user.as_ref(), now).await? else {
+            return Ok(None);
+        };
+        Ok(Some(SubscriptionStatus {
+            renewal_date: live.expires_at,
+            interval: match self.products.interval(&live.product_id) {
+                Some("year") => Some(BillingInterval::Year),
+                _ => Some(BillingInterval::Month),
+            },
+            trial_end: live.trial.then_some(live.expires_at).flatten(),
+            provider: Some(match live.platform {
+                Platform::Apple => BillingProvider::Apple,
+                Platform::Google => BillingProvider::Google,
+            }),
+            ..SubscriptionStatus::default()
+        }))
     }
 
     /// The stored lineage, if any.

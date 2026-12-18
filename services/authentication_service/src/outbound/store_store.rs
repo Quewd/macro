@@ -185,6 +185,32 @@ impl StorePurchases for PgStorePurchases {
         Ok(())
     }
 
+    async fn live_plan(
+        &self,
+        user_id: &str,
+        now: DateTime<Utc>,
+    ) -> Result<Option<StoredPurchase>, PortError> {
+        let row = sqlx::query_as!(
+            Row,
+            r#"SELECT t.id AS "id!", t.platform AS "platform!", t.store_ref AS "store_ref!",
+                      t.user_id AS "user_id!", m.id AS "payer!", t.product_id AS "product_id!",
+                      t.status AS "status!", t.expires_at, t.last_event_at AS "last_event_at!",
+                      t.credits_granted_at, t.credits_reversed_at, t.trial AS "trial!"
+               FROM store_transaction t
+               JOIN "User" u ON u.id = t.user_id
+               JOIN macro_user m ON m.id = u.macro_user_id
+               WHERE t.user_id = $1 AND t.kind = 'plan' AND t.status IN ('active', 'grace')
+                 AND (t.expires_at IS NULL OR t.expires_at > $2)
+               ORDER BY t.expires_at DESC NULLS FIRST LIMIT 1"#,
+            user_id,
+            now,
+        )
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(PortError::new)?;
+        row.map(purchase).transpose()
+    }
+
     async fn lapsed(&self, now: DateTime<Utc>) -> Result<Vec<StoredPurchase>, PortError> {
         let rows = sqlx::query_as!(
             Row,

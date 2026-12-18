@@ -90,6 +90,10 @@ pub enum BillingProvider {
     Stripe,
     /// PayPal Subscriptions.
     Paypal,
+    /// The App Store (an in-app purchase).
+    Apple,
+    /// Google Play (an in-app purchase).
+    Google,
 }
 
 /// Resolves the caller's payer and scope before reading subscription facts.

@@ -27,6 +27,12 @@ pub async fn subscription_status(
 ) -> Result<Json<SubscriptionStatus>, StripeOperationError> {
     let user = &user.authorization.user.macro_user_id;
     let now = chrono::Utc::now();
+    // A plan bought in a phone app is read from the store purchase.
+    if let Some(store) = &ctx.store
+        && let Some(status) = store.billing.status(user, now).await?
+    {
+        return Ok(Json(status));
+    }
     // PayPal subscribers read PayPal; everyone else (a Stripe subscriber, a
     // Stripe-billed team's member) reads Stripe.
     if let Some(paypal) = &ctx.paypal
