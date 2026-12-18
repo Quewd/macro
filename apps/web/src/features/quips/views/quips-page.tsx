@@ -10,7 +10,7 @@ import { SplitPanel } from '@components/app/split-panel';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import QuotesIcon from '@icon/system/regular/quotes.svg';
 import { Button } from '@ui/components/Button';
-import { type JSX, type ParentProps, Show } from 'solid-js';
+import { createEffect, type JSX, type ParentProps, Show } from 'solid-js';
 import { QuipsSideColumn } from '../components/quips-side-column';
 
 /**
@@ -26,6 +26,7 @@ export function QuipsPage(
   }>
 ) {
   const panel = useSplitPanelOrThrow();
+  createEffect(() => panel.handle.setDisplayName(props.title));
   return (
     <SplitPanel.Root>
       {/* The page's own top bar, like Assets and Chat: its title on the left, its actions on the right. */}
