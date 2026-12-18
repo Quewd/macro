@@ -240,12 +240,20 @@ function Notifications() {
   const mark = useMarkNotificationsReadMutation();
   const items = (): QuipNotification[] =>
     query.isSuccess ? query.data.pages.flatMap((p) => p.notifications) : [];
+  // What was unread when the list opened stays highlighted while it is open.
+  const [fresh, setFresh] = createSignal<string[]>([]);
   // Opening the list is what reads it.
   createEffect(
     on(
       () => query.isSuccess,
       (ok) => {
-        if (ok) mark.mutate(undefined);
+        if (!ok) return;
+        setFresh(
+          items()
+            .filter((item) => !item.read)
+            .map((item) => item.id)
+        );
+        mark.mutate(undefined);
       }
     )
   );
@@ -261,7 +269,9 @@ function Notifications() {
           </Show>
         }
       >
-        {(item) => <NotificationRow item={item} />}
+        {(item) => (
+          <NotificationRow item={item} fresh={fresh().includes(item.id)} />
+        )}
       </For>
       <Show when={query.hasNextPage}>
         <div class="flex justify-center py-3">
@@ -278,7 +288,7 @@ function Notifications() {
   );
 }
 
-function NotificationRow(props: { item: QuipNotification }) {
+function NotificationRow(props: { item: QuipNotification; fresh: boolean }) {
   const panel = useSplitPanelOrThrow();
   const open = () =>
     props.item.quip
@@ -291,7 +301,7 @@ function NotificationRow(props: { item: QuipNotification }) {
       type="button"
       data-testid="quips-notification"
       class={`flex gap-3 border-edge-muted border-b px-4 py-3 text-left hover:bg-hover ${
-        props.item.read ? '' : 'bg-accent/5'
+        props.fresh ? 'bg-accent/5' : ''
       }`}
       onClick={open}
     >

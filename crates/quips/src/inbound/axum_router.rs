@@ -18,7 +18,7 @@ use uuid::Uuid;
 use crate::domain::{
     models::{
         Conversation, Discover, FeedTab, NewQuip, NotificationPage, Profile, ProfileTab,
-        ProfileUpdate, Quip, QuipPage, QuipThread, QuipsError, SearchResults,
+        ProfileUpdate, Quip, QuipPage, QuipThread, QuipsError, ReportEntry, SearchResults,
     },
     ports::{DirectMessages, QuipsRepo},
     service::QuipsService,
@@ -65,6 +65,7 @@ impl IntoResponse for QuipsError {
             Self::Forbidden => StatusCode::FORBIDDEN,
             Self::Invalid(_) => StatusCode::BAD_REQUEST,
             Self::HandleTaken => StatusCode::CONFLICT,
+            Self::TooMany => StatusCode::TOO_MANY_REQUESTS,
             Self::Internal(error) => {
                 tracing::error!(error = %error, "quips request failed");
                 StatusCode::INTERNAL_SERVER_ERROR
@@ -151,6 +152,7 @@ where
     Router::new()
         .route("/", get(feed::<R, Auth, D>).post(post::<R, Auth, D>))
         .route("/search", get(search::<R, Auth, D>))
+        .route("/reports", get(reports::<R, Auth, D>))
         .route("/discover", get(discover::<R, Auth, D>))
         .route("/tags/{tag}", get(tag::<R, Auth, D>))
         .route(
@@ -215,7 +217,12 @@ async fn post<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
     user: User<Auth>,
     Json(new): Json<NewQuip>,
 ) -> Result<Json<Quip>, QuipsError> {
-    Ok(Json(state.service.post(me!(user), new).await?))
+    Ok(Json(
+        state
+            .service
+            .post(me!(user), new, state.messages.as_ref())
+            .await?,
+    ))
 }
 
 async fn thread<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
@@ -288,7 +295,12 @@ async fn update_profile<R: QuipsRepo, Auth: MacroAuthorizationService, D: Direct
     user: User<Auth>,
     Json(update): Json<ProfileUpdate>,
 ) -> Result<Json<Profile>, QuipsError> {
-    Ok(Json(state.service.update_profile(me!(user), update).await?))
+    Ok(Json(
+        state
+            .service
+            .update_profile(me!(user), update, state.messages.as_ref())
+            .await?,
+    ))
 }
 
 async fn profile<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
@@ -353,6 +365,13 @@ async fn report<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
 ) -> Result<StatusCode, QuipsError> {
     state.service.report(me!(user), id, &body.reason).await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+async fn reports<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+    State(state): Ctx<R, Auth, D>,
+    user: User<Auth>,
+) -> Result<Json<Vec<ReportEntry>>, QuipsError> {
+    Ok(Json(state.service.reports(me!(user)).await?))
 }
 
 async fn search<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(

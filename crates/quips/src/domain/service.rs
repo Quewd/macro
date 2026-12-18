@@ -5,8 +5,8 @@ use uuid::Uuid;
 use super::{
     models::{
         Discover, FeedTab, MediaKind, NewQuip, NotificationKind, NotificationPage, Profile,
-        ProfileTab, ProfileUpdate, Quip, QuipFilter, QuipPage, QuipThread, QuipsError,
-        SearchResults,
+        ProfileTab, ProfileUpdate, Quip, QuipFilter, QuipPage, QuipThread, QuipsError, RateKind,
+        ReportEntry, SearchResults,
     },
     ports::{DirectMessages, QuipsRepo, StoredQuip},
 };
@@ -23,6 +23,12 @@ const PAGE: i64 = 30;
 /// Stands in for the text of a quip that is only pictures, video or a quote;
 /// stored bodies are never empty. The apps show nothing for it.
 pub const EMPTY_BODY: &str = "\u{200B}";
+/// Most posts, follows and reports one person can make in `RATE_WINDOW` seconds.
+const RATE_WINDOW: i64 = 60;
+const MAX_POSTS: i64 = 10;
+const MAX_FOLLOWS: i64 = 30;
+const MAX_REPORTS: i64 = 10;
+const RESERVED_NAMES: [&str; 5] = ["quewd", "support", "admin", "official", "quips"];
 const RESERVED_HANDLES: [&str; 6] = ["me", "admin", "quewd", "quips", "support", "official"];
 
 /// Nothing a reader would see: spaces and zero-width or filler characters.
@@ -142,8 +148,8 @@ impl<R: QuipsRepo> QuipsService<R> {
     ) -> Result<QuipPage, QuipsError> {
         let viewer = self.repo.ensure_profile(user_id).await?;
         let mut page = self.page(viewer, QuipFilter::Feed(tab), before).await?;
-        if before.is_none() && matches!(tab, FeedTab::Latest) {
-            // The official welcome post stays on top of the first page.
+        if matches!(tab, FeedTab::Latest) {
+            // The official welcome post stays on top of the first page, and shows once.
             if let Some(pinned) = self
                 .repo
                 .quips(viewer, QuipFilter::Pinned, None, 1)
@@ -152,7 +158,9 @@ impl<R: QuipsRepo> QuipsService<R> {
             {
                 page.quips
                     .retain(|q| q.id != pinned.id || q.reposted_by.is_some());
-                page.quips.insert(0, pinned);
+                if before.is_none() {
+                    page.quips.insert(0, pinned);
+                }
             }
         }
         Ok(page)
@@ -165,7 +173,7 @@ impl<R: QuipsRepo> QuipsService<R> {
         body: &str,
         parent: Option<Uuid>,
     ) -> Result<Quip, QuipsError> {
-        self.post(
+        self.create(
             user_id,
             NewQuip {
                 body: body.to_string(),
@@ -177,7 +185,55 @@ impl<R: QuipsRepo> QuipsService<R> {
     }
 
     /// Post a quip: text, with pictures or a video, a reply, or a quote.
-    pub async fn post(&self, user_id: &str, new: NewQuip) -> Result<Quip, QuipsError> {
+    pub async fn post(
+        &self,
+        user_id: &str,
+        new: NewQuip,
+        files: &impl DirectMessages,
+    ) -> Result<Quip, QuipsError> {
+        let viewer = self.repo.ensure_profile(user_id).await?;
+        self.limit(viewer, RateKind::Post, MAX_POSTS).await?;
+        for media in &new.media {
+            let kind = if media.kind == MediaKind::Video {
+                "video/"
+            } else {
+                "image/"
+            };
+            self.check_file(files, user_id, &media.file_id, kind)
+                .await?;
+        }
+        self.create(user_id, new).await
+    }
+
+    /// Fail with `TooMany` when `who` did `kind` at least `max` times lately.
+    async fn limit(&self, who: Uuid, kind: RateKind, max: i64) -> Result<(), QuipsError> {
+        if self.repo.recent_actions(who, kind, RATE_WINDOW).await? >= max {
+            return Err(QuipsError::TooMany);
+        }
+        Ok(())
+    }
+
+    /// The file must be a finished upload of this account, of the right sort.
+    async fn check_file(
+        &self,
+        files: &impl DirectMessages,
+        user_id: &str,
+        id: &str,
+        content_type_prefix: &str,
+    ) -> Result<(), QuipsError> {
+        match files.file(id).await? {
+            Some(file)
+                if file.uploaded
+                    && file.owner_id == user_id
+                    && file.content_type.starts_with(content_type_prefix) =>
+            {
+                Ok(())
+            }
+            _ => Err(QuipsError::Invalid("that file cannot be used")),
+        }
+    }
+
+    async fn create(&self, user_id: &str, new: NewQuip) -> Result<Quip, QuipsError> {
         let mut body = clean_text(&new.body);
         let has_media = !new.media.is_empty();
         if is_blank(&body) {
@@ -370,8 +426,19 @@ impl<R: QuipsRepo> QuipsService<R> {
         if quip.is_mine {
             return Err(QuipsError::Invalid("that is your own quip"));
         }
+        self.limit(viewer, RateKind::Report, MAX_REPORTS).await?;
         let reason: String = clean_text(reason).chars().take(200).collect();
+        tracing::warn!(quip = %id, reporter = %viewer, reason = %reason, "quip reported");
         self.repo.report(viewer, id, &reason).await
+    }
+
+    /// The newest reports; only the official account may read them.
+    pub async fn reports(&self, user_id: &str) -> Result<Vec<ReportEntry>, QuipsError> {
+        let viewer = self.repo.ensure_profile(user_id).await?;
+        if !self.repo.is_official(viewer).await? {
+            return Err(QuipsError::NotFound);
+        }
+        self.repo.reports(100).await
     }
 
     /// Quips with a hashtag.
@@ -582,6 +649,9 @@ impl<R: QuipsRepo> QuipsService<R> {
         if following && self.repo.blocked_between(viewer, id).await? {
             return Err(QuipsError::Forbidden);
         }
+        if following {
+            self.limit(viewer, RateKind::Follow, MAX_FOLLOWS).await?;
+        }
         self.repo.set_follow(viewer, id, following).await?;
         if following {
             self.repo
@@ -596,6 +666,7 @@ impl<R: QuipsRepo> QuipsService<R> {
         &self,
         user_id: &str,
         update: ProfileUpdate,
+        files: &impl DirectMessages,
     ) -> Result<Profile, QuipsError> {
         let handle = update
             .handle
@@ -628,7 +699,16 @@ impl<R: QuipsRepo> QuipsService<R> {
         {
             return Err(QuipsError::Invalid("that picture cannot be used"));
         }
+        if let Some(file) = avatar_file_id.as_deref().filter(|a| !a.is_empty()) {
+            self.check_file(files, user_id, file, "image/").await?;
+        }
         let viewer = self.repo.ensure_profile(user_id).await?;
+        if let Some(name) = display_name.as_deref()
+            && RESERVED_NAMES.contains(&name.trim().to_lowercase().as_str())
+            && !self.repo.is_official(viewer).await?
+        {
+            return Err(QuipsError::Invalid("that name is reserved"));
+        }
         // Keeping your own reserved handle is fine; taking one is not.
         if let Some(handle) = &handle {
             let current = self.read_profile(viewer, viewer).await?.handle;

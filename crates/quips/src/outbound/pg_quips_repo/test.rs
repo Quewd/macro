@@ -5,7 +5,8 @@ use uuid::Uuid;
 use super::PgQuipsRepo;
 use crate::domain::{
     models::{
-        FeedTab, Media, MediaKind, NewQuip, NotificationKind, ProfileTab, ProfileUpdate, QuipsError,
+        FeedTab, Media, MediaKind, NewQuip, NotificationKind, ProfileTab, ProfileUpdate,
+        QuipsError, StoredFile,
     },
     ports::DirectMessages,
     service::{QuipsService, tags_and_mentions},
@@ -144,6 +145,7 @@ async fn one_profile_per_account_and_no_email_in_the_feed(pool: PgPool) {
                 quote_id: Some(tagged.id),
                 media: vec![],
             },
+            &files(),
         )
         .await
         .unwrap();
@@ -335,18 +337,23 @@ async fn editing_the_profile(pool: PgPool) {
         bio: Some(" hi ".to_string()),
         ..ProfileUpdate::default()
     };
-    let ana = quips.update_profile(ANA, update("@Ana_1")).await.unwrap();
+    let ana = quips
+        .update_profile(ANA, update("@Ana_1"), &files())
+        .await
+        .unwrap();
     assert_eq!((ana.handle.as_str(), ana.bio.as_str()), ("ana_1", "hi"));
     assert!(matches!(
-        quips.update_profile(BEN, update("ana_1")).await,
+        quips.update_profile(BEN, update("ana_1"), &files()).await,
         Err(QuipsError::HandleTaken)
     ));
     assert!(matches!(
-        quips.update_profile(BEN, update("quewd")).await,
+        quips.update_profile(BEN, update("quewd"), &files()).await,
         Err(QuipsError::HandleTaken)
     ));
     assert!(matches!(
-        quips.update_profile(BEN, update("no spaces")).await,
+        quips
+            .update_profile(BEN, update("no spaces"), &files())
+            .await,
         Err(QuipsError::Invalid(_))
     ));
 }
@@ -400,11 +407,52 @@ async fn replies_page_and_blank_quips_are_refused(pool: PgPool) {
     assert!(rest.next_cursor.is_none());
 }
 
+/// The file store: ANA owns the files these tests use, BEN owns one.
+struct Files(std::collections::HashMap<&'static str, StoredFile>);
+
+fn stored(owner: &str, content_type: &str, uploaded: bool) -> StoredFile {
+    StoredFile {
+        owner_id: owner.into(),
+        content_type: content_type.into(),
+        uploaded,
+    }
+}
+
+fn files() -> Files {
+    let mut all = std::collections::HashMap::new();
+    for id in [
+        "file-id-0",
+        "file-id-1",
+        "file-id-2",
+        "file-id-3",
+        "file-id-4",
+        "avatar-file-1",
+    ] {
+        all.insert(id, stored(ANA, "image/png", true));
+    }
+    all.insert("video-file-1", stored(ANA, "video/mp4", true));
+    all.insert("ben-file-1", stored(BEN, "image/png", true));
+    all.insert("half-file-1", stored(ANA, "image/png", false));
+    Files(all)
+}
+
+impl DirectMessages for Files {
+    async fn file(&self, id: &str) -> Result<Option<StoredFile>, QuipsError> {
+        Ok(self.0.get(id).cloned())
+    }
+    async fn open(&self, _from: &str, _to: &str) -> Result<String, QuipsError> {
+        Ok("channel".into())
+    }
+}
+
 /// Records who was to be connected.
 #[derive(Default)]
 struct Opened(std::sync::Mutex<Vec<(String, String)>>);
 
 impl DirectMessages for Opened {
+    async fn file(&self, _id: &str) -> Result<Option<StoredFile>, QuipsError> {
+        Ok(None)
+    }
     async fn open(&self, from: &str, to: &str) -> Result<String, QuipsError> {
         self.0.lock().unwrap().push((from.into(), to.into()));
         Ok("channel".into())
@@ -449,7 +497,7 @@ async fn pictures_and_video_ride_on_a_quip(pool: PgPool) {
     let images: Vec<Media> = (0..4)
         .map(|n| media(MediaKind::Image, &format!("file-id-{n}")))
         .collect();
-    let q = quips.post(ANA, new(images)).await.unwrap();
+    let q = quips.post(ANA, new(images), &files()).await.unwrap();
     assert_eq!(q.media.len(), 4);
     assert_eq!(q.media[2].file_id, "file-id-2");
     // Picture-only is allowed; five pictures, video plus picture, and bad ids are not.
@@ -460,6 +508,7 @@ async fn pictures_and_video_ride_on_a_quip(pool: PgPool) {
                 media: vec![media(MediaKind::Video, "video-file-1")],
                 ..NewQuip::default()
             },
+            &files(),
         )
         .await
         .unwrap();
@@ -476,7 +525,7 @@ async fn pictures_and_video_ride_on_a_quip(pool: PgPool) {
         vec![media(MediaKind::Image, "../etc/passwd")],
     ] {
         assert!(matches!(
-            quips.post(ANA, new(bad)).await,
+            quips.post(ANA, new(bad), &files()).await,
             Err(QuipsError::Invalid(_))
         ));
     }
@@ -528,6 +577,7 @@ async fn reposts_and_quotes(pool: PgPool) {
                 quote_id: Some(first.id),
                 ..NewQuip::default()
             },
+            &files(),
         )
         .await
         .unwrap();
@@ -739,6 +789,7 @@ async fn own_name_picture_and_the_pinned_official_post(pool: PgPool) {
                 avatar_file_id: Some("avatar-file-1".into()),
                 ..ProfileUpdate::default()
             },
+            &files(),
         )
         .await
         .unwrap();
@@ -751,7 +802,8 @@ async fn own_name_picture_and_the_pinned_official_post(pool: PgPool) {
                 ProfileUpdate {
                     avatar_file_id: Some("a/b".into()),
                     ..ProfileUpdate::default()
-                }
+                },
+                &files()
             )
             .await,
         Err(QuipsError::Invalid(_))
@@ -764,6 +816,7 @@ async fn own_name_picture_and_the_pinned_official_post(pool: PgPool) {
                 display_name: Some(String::new()),
                 ..ProfileUpdate::default()
             },
+            &files(),
         )
         .await
         .unwrap();
@@ -823,4 +876,249 @@ async fn an_email_stored_as_a_name_is_not_shown(pool: PgPool) {
     assert_eq!(odd.name, odd.handle);
     let json = serde_json::to_string(&odd).unwrap();
     assert!(!json.contains('@'), "email shown as a name: {json}");
+}
+
+/// Files must exist, be finished, belong to the caller and be the right sort.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn files_must_be_yours_finished_and_the_right_type(pool: PgPool) {
+    let quips = setup(&pool).await;
+    let post = |who: &'static str, item: Media| {
+        let quips = &quips;
+        async move {
+            quips
+                .post(
+                    who,
+                    NewQuip {
+                        body: "x".into(),
+                        media: vec![item],
+                        ..NewQuip::default()
+                    },
+                    &files(),
+                )
+                .await
+        }
+    };
+    for (who, item) in [
+        (ANA, media(MediaKind::Image, "ben-file-1")),
+        (ANA, media(MediaKind::Image, "half-file-1")),
+        (ANA, media(MediaKind::Image, "nothing-here-1")),
+        (ANA, media(MediaKind::Video, "file-id-0")),
+        (ANA, media(MediaKind::Image, "video-file-1")),
+    ] {
+        assert!(
+            matches!(post(who, item).await, Err(QuipsError::Invalid(_))),
+            "{who} should be refused"
+        );
+    }
+    post(BEN, media(MediaKind::Image, "ben-file-1"))
+        .await
+        .unwrap();
+    let avatar = |id: &str| ProfileUpdate {
+        avatar_file_id: Some(id.into()),
+        ..ProfileUpdate::default()
+    };
+    for id in [
+        "ben-file-1",
+        "video-file-1",
+        "half-file-1",
+        "nothing-here-1",
+    ] {
+        assert!(
+            matches!(
+                quips.update_profile(ANA, avatar(id), &files()).await,
+                Err(QuipsError::Invalid(_))
+            ),
+            "{id} as a picture"
+        );
+    }
+    quips
+        .update_profile(ANA, avatar("avatar-file-1"), &files())
+        .await
+        .unwrap();
+    // Clearing the picture needs no file.
+    quips
+        .update_profile(ANA, avatar(""), &files())
+        .await
+        .unwrap();
+}
+
+/// Posting, following and reporting are limited per minute; a quip notifies at most ten.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn actions_are_rate_limited(pool: PgPool) {
+    let quips = setup(&pool).await;
+    let ben = quips.profile(BEN, "me").await.unwrap();
+    let text = |body: String| NewQuip {
+        body,
+        ..NewQuip::default()
+    };
+    for n in 0..10 {
+        quips
+            .post(ANA, text(format!("n{n}")), &files())
+            .await
+            .unwrap();
+    }
+    assert!(matches!(
+        quips.post(ANA, text("one more".into()), &files()).await,
+        Err(QuipsError::TooMany)
+    ));
+    // Someone else is not slowed down by it.
+    quips
+        .post(BEN, text("fine".into()), &files())
+        .await
+        .unwrap();
+
+    // Reports: ten, then slow down.
+    let mut ids = vec![];
+    for n in 0..11 {
+        ids.push(
+            quips
+                .post_text(BEN, &format!("r{n}"), None)
+                .await
+                .unwrap()
+                .id,
+        );
+    }
+    for id in &ids[..10] {
+        quips.report(ANA, *id, "spam").await.unwrap();
+    }
+    assert!(matches!(
+        quips.report(ANA, ids[10], "spam").await,
+        Err(QuipsError::TooMany)
+    ));
+    // Follows: thirty a minute.
+    sqlx::query("DELETE FROM quip_follow")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let ana = quips.profile(ANA, "me").await.unwrap();
+    for n in 0..30 {
+        let who = format!("macro|f{n}@example.com");
+        account(&pool, &who, None).await;
+        together(&pool, ANA, &who).await;
+        let handle = quips.profile(&who, "me").await.unwrap().handle;
+        quips.follow(ANA, &handle, true).await.unwrap();
+    }
+    assert!(matches!(
+        quips.follow(ANA, &ben.handle, true).await,
+        Err(QuipsError::TooMany)
+    ));
+    let _ = ana;
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_quip_mentions_at_most_ten_people(pool: PgPool) {
+    let quips = setup(&pool).await;
+    let mut tags = String::new();
+    for n in 0..12 {
+        let who = format!("macro|m{n}@example.com");
+        account(&pool, &who, None).await;
+        together(&pool, ANA, &who).await;
+        let handle = quips.profile(&who, "me").await.unwrap().handle;
+        tags.push_str(&format!("@{handle} "));
+    }
+    quips.post_text(ANA, &tags, None).await.unwrap();
+    let notified: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM quip_notification WHERE kind = 'mention'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(notified, 10);
+}
+
+/// Only the official account reads reports; names like "Quewd" are kept for it.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn reports_are_read_by_the_official_account_only(pool: PgPool) {
+    let quips = setup(&pool).await;
+    let ben = quips.profile(BEN, "me").await.unwrap();
+    let theirs = quips.post_text(BEN, "rude", None).await.unwrap();
+    quips.report(ANA, theirs.id, "harassment").await.unwrap();
+    assert!(matches!(
+        quips.reports(ANA).await,
+        Err(QuipsError::NotFound)
+    ));
+    sqlx::query("INSERT INTO quip_profile_ext (profile_id, official) VALUES ($1, true)")
+        .bind(ben.id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let seen = quips.reports(BEN).await.unwrap();
+    assert_eq!(seen.len(), 1);
+    assert_eq!(
+        (seen[0].reason.as_str(), seen[0].body.as_str()),
+        ("harassment", "rude")
+    );
+    let json = serde_json::to_string(&seen).unwrap();
+    assert!(!json.contains("example.com"), "email leaked: {json}");
+
+    let name = |n: &str| ProfileUpdate {
+        display_name: Some(n.into()),
+        ..ProfileUpdate::default()
+    };
+    quips
+        .update_profile(ANA, name(" Quewd Support "), &files())
+        .await
+        .unwrap();
+    assert!(matches!(
+        quips.update_profile(ANA, name("QUEWD"), &files()).await,
+        Err(QuipsError::Invalid(_))
+    ));
+    quips
+        .update_profile(BEN, name("Quewd"), &files())
+        .await
+        .unwrap();
+}
+
+/// A muted person's notifications are hidden; the pinned post shows once and not from a block.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn mute_hides_notifications_and_the_pinned_post_shows_once(pool: PgPool) {
+    let quips = setup(&pool).await;
+    let ana = quips.profile(ANA, "me").await.unwrap();
+    let ben = quips.profile(BEN, "me").await.unwrap();
+    quips.follow(BEN, &ana.handle, true).await.unwrap();
+    assert_eq!(
+        quips
+            .notifications(ANA, None)
+            .await
+            .unwrap()
+            .notifications
+            .len(),
+        1
+    );
+    quips.mute(ANA, &ben.handle, true).await.unwrap();
+    let page = quips.notifications(ANA, None).await.unwrap();
+    assert_eq!((page.notifications.len(), page.unread), (0, 0));
+    quips.mute(ANA, &ben.handle, false).await.unwrap();
+
+    // The pinned post comes first on page one, and only once over every page.
+    let welcome = quips.post_text(BEN, "Welcome", None).await.unwrap();
+    sqlx::query("INSERT INTO quip_pinned (quip_id) VALUES ($1)")
+        .bind(welcome.id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    for n in 0..35 {
+        quips
+            .post_text(BEN, &format!("later {n}"), None)
+            .await
+            .unwrap();
+    }
+    let first = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
+    assert_eq!(first.quips[0].id, welcome.id);
+    let second = quips
+        .feed(ANA, FeedTab::Latest, first.next_cursor)
+        .await
+        .unwrap();
+    let all = first.quips.iter().chain(second.quips.iter());
+    assert_eq!(all.filter(|q| q.id == welcome.id).count(), 1);
+    // Blocking the official account removes its pinned post too.
+    quips.block(ANA, &ben.handle, true).await.unwrap();
+    assert!(
+        quips
+            .feed(ANA, FeedTab::Latest, None)
+            .await
+            .unwrap()
+            .quips
+            .iter()
+            .all(|q| q.id != welcome.id)
+    );
 }

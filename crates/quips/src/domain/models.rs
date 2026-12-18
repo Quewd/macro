@@ -409,7 +409,53 @@ pub enum QuipsError {
     /// Someone else has the handle.
     #[error("that handle is taken")]
     HandleTaken,
+    /// Too many of the same action in a short while.
+    #[error("slow down for a moment")]
+    TooMany,
     /// The store failed.
     #[error("quips are unavailable")]
     Internal(#[source] Box<dyn std::error::Error + Send + Sync>),
+}
+
+/// A file kept by the app's file store, as far as quips need to know.
+#[derive(Debug, Clone)]
+pub struct StoredFile {
+    /// The account that uploaded it.
+    pub owner_id: String,
+    /// Its mime type, as declared at upload.
+    pub content_type: String,
+    /// Whether the bytes arrived.
+    pub uploaded: bool,
+}
+
+/// The actions that are counted against a short-term limit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RateKind {
+    /// Posting or replying.
+    Post,
+    /// Following someone.
+    Follow,
+    /// Reporting a quip.
+    Report,
+}
+
+/// One report, for the official account to read.
+#[derive(Debug, Clone, Serialize)]
+#[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ReportEntry {
+    /// The reported quip.
+    pub quip_id: Uuid,
+    /// Its text.
+    pub body: String,
+    /// Who wrote it.
+    pub author: QuipAuthor,
+    /// Who reported it.
+    pub reporter: QuipAuthor,
+    /// The reason given.
+    pub reason: String,
+    /// When.
+    pub created_at: DateTime<Utc>,
+    /// Whether the quip has since been deleted.
+    pub deleted: bool,
 }

@@ -23,7 +23,8 @@ import type {
   SearchResults,
 } from './types';
 
-const REFRESH_MS = 30_000;
+/** Only the bell polls: it is one small request. Lists refresh on focus and after your own actions. */
+const REFRESH_MS = 60_000;
 
 const get = <T extends Record<string, unknown>>(path: string) =>
   throwOnErr(() => dssFetch<T>(`/quips${path}`, { method: 'GET' }));
@@ -53,7 +54,6 @@ function pagedOptions(queryKey: readonly unknown[], path: string) {
     },
     initialPageParam: '',
     getNextPageParam: (page: QuipPage) => page.nextCursor ?? undefined,
-    refetchInterval: REFRESH_MS,
   };
 }
 
@@ -92,7 +92,6 @@ const threadOptions = (id: string) => ({
   initialPageParam: '',
   getNextPageParam: (page: QuipThread) => page.nextCursor ?? undefined,
   retry: 1,
-  refetchInterval: REFRESH_MS,
 });
 
 export const useQuipsFeedQuery = (tab: Accessor<FeedTab>) =>
@@ -143,7 +142,6 @@ export const useQuipsNotificationsQuery = () =>
       ),
     initialPageParam: '',
     getNextPageParam: (page: NotificationPage) => page.nextCursor ?? undefined,
-    refetchInterval: REFRESH_MS,
   }));
 
 /** How many notifications are waiting, for the bell. */

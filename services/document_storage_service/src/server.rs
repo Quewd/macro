@@ -3011,7 +3011,13 @@ async fn run_server() -> anyhow::Result<()> {
         )),
         quips_state: quips::inbound::axum_router::QuipsRouterState::new(
             quips::outbound::pg_quips_repo::PgQuipsRepo::new(db.clone()),
-            crate::quips_dm::QuipsDirectMessages(channels_service.clone()),
+            crate::quips_dm::QuipsDirectMessages(
+                channels_service.clone(),
+                static_file_service_client::StaticFileServiceClient::new(
+                    config.internal_api_key.to_string(),
+                    StaticFileServiceUrl::new()?.to_string(),
+                ),
+            ),
             authorization_state.clone(),
         ),
         favorites_state: FavoritesRouterState::new(

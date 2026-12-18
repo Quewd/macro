@@ -22,7 +22,8 @@ import {
 } from '@queries/quips/quips';
 import type { Quip } from '@queries/quips/types';
 import { Button, Dropdown } from '@ui';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
+import { match } from 'ts-pattern';
 import { quipAge } from '../core/format';
 import { isEmptyBody } from '../core/text';
 import { setQuipsHomeView } from '../core/view-state';
@@ -34,6 +35,15 @@ import { QuipMedia } from './quip-media';
 import { QuoteEmbed } from './quote-embed';
 
 /** One quip: who, when, what, and what you can do with it. */
+const REPORT_REASONS = ['spam', 'abuse', 'other'] as const;
+
+const reasonLabel = (reason: (typeof REPORT_REASONS)[number]) =>
+  match(reason)
+    .with('spam', () => t('quips.reasonSpam'))
+    .with('abuse', () => t('quips.reasonAbuse'))
+    .with('other', () => t('quips.reasonOther'))
+    .exhaustive();
+
 export function QuipCard(props: {
   quip: Quip;
   /** The quip the page is about: larger text, not clickable. */
@@ -49,7 +59,9 @@ export function QuipCard(props: {
   const report = useReportMutation();
   const mute = useMuteMutation();
   const block = useBlockMutation();
-  const [confirming, setConfirming] = createSignal(false);
+  const [asking, setAsking] = createSignal<
+    'delete' | 'block' | 'report' | null
+  >(null);
   const [quoting, setQuoting] = createSignal(false);
   const openThread = () =>
     panel.handle.replace({ next: quipContent(props.quip.id) });
@@ -150,34 +162,13 @@ export function QuipCard(props: {
                             {t('quips.mute')}
                           </Dropdown.ItemLabel>
                         </Dropdown.Item>
-                        <Dropdown.Item
-                          onSelect={() =>
-                            block.mutate(
-                              {
-                                handle: props.quip.author.handle,
-                                blocked: true,
-                              },
-                              { onError: failed }
-                            )
-                          }
-                        >
+                        <Dropdown.Item onSelect={() => setAsking('block')}>
                           <ProhibitIcon class="size-4" />
                           <Dropdown.ItemLabel>
                             {t('quips.block')}
                           </Dropdown.ItemLabel>
                         </Dropdown.Item>
-                        <Dropdown.Item
-                          onSelect={() =>
-                            report.mutate(
-                              { id: props.quip.id, reason: 'reported' },
-                              {
-                                onSuccess: () =>
-                                  toast.alert(t('quips.reportSent')),
-                                onError: failed,
-                              }
-                            )
-                          }
-                        >
+                        <Dropdown.Item onSelect={() => setAsking('report')}>
                           <FlagIcon class="size-4" />
                           <Dropdown.ItemLabel>
                             {t('quips.report')}
@@ -186,7 +177,7 @@ export function QuipCard(props: {
                       </>
                     }
                   >
-                    <Dropdown.Item onSelect={() => setConfirming(true)}>
+                    <Dropdown.Item onSelect={() => setAsking('delete')}>
                       <TrashIcon class="size-4" />
                       <Dropdown.ItemLabel>
                         {t('quips.delete')}
@@ -229,14 +220,10 @@ export function QuipCard(props: {
           <Show when={props.quip.quote}>
             {(quote) => <QuoteEmbed quote={quote()} link />}
           </Show>
-          <Show when={confirming()}>
+          <Show when={asking() === 'delete'}>
             <div class="flex items-center gap-2 text-xs">
               <span>{t('quips.deleteConfirm')}</span>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setConfirming(false)}
-              >
+              <Button size="sm" variant="ghost" onClick={() => setAsking(null)}>
                 {t('quips.cancel')}
               </Button>
               <Button
@@ -253,6 +240,65 @@ export function QuipCard(props: {
                 }
               >
                 {t('quips.delete')}
+              </Button>
+            </div>
+          </Show>
+          <Show when={asking() === 'block'}>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span>
+                {t('quips.blockConfirm', {
+                  handle: props.quip.author.handle,
+                })}
+              </span>
+              <Button size="sm" variant="ghost" onClick={() => setAsking(null)}>
+                {t('quips.cancel')}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                class="text-failure"
+                data-testid="quip-block-confirm"
+                disabled={block.isPending}
+                onClick={() =>
+                  block.mutate(
+                    { handle: props.quip.author.handle, blocked: true },
+                    { onSuccess: () => setAsking(null), onError: failed }
+                  )
+                }
+              >
+                {t('quips.block')}
+              </Button>
+            </div>
+          </Show>
+          <Show when={asking() === 'report'}>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span>{t('quips.reportWhy')}</span>
+              <For each={REPORT_REASONS}>
+                {(reason) => (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    data-testid={`quip-report-${reason}`}
+                    disabled={report.isPending}
+                    onClick={() =>
+                      report.mutate(
+                        { id: props.quip.id, reason },
+                        {
+                          onSuccess: () => {
+                            setAsking(null);
+                            toast.alert(t('quips.reportSent'));
+                          },
+                          onError: failed,
+                        }
+                      )
+                    }
+                  >
+                    {reasonLabel(reason)}
+                  </Button>
+                )}
+              </For>
+              <Button size="sm" variant="ghost" onClick={() => setAsking(null)}>
+                {t('quips.cancel')}
               </Button>
             </div>
           </Show>

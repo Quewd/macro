@@ -18,7 +18,7 @@ use crate::domain::{
     models::{
         Discover, FeedTab, Media, MediaKind, Notification, NotificationKind, NotificationQuip,
         PersonCard, Profile, ProfileTab, ProfileUpdate, Quip, QuipAuthor, QuipFilter, QuipsError,
-        QuotedQuip, TrendingTag,
+        QuotedQuip, RateKind, ReportEntry, TrendingTag,
     },
     ports::{QuipsRepo, StoredQuip},
 };
@@ -198,10 +198,12 @@ fn items_sql(filter: &QuipFilter) -> String {
                AND EXISTS (SELECT 1 FROM quip_media m WHERE m.quip_id = q.id)
              ORDER BY q.id DESC LIMIT $3"
         ),
-        QuipFilter::Pinned => "SELECT q.id AS cursor, q.id AS quip_id, NULL::uuid AS reposter_id
+        QuipFilter::Pinned => format!(
+            "SELECT q.id AS cursor, q.id AS quip_id, NULL::uuid AS reposter_id
              FROM quip_pinned pn JOIN quip q ON q.id = pn.quip_id
-             WHERE q.deleted_at IS NULL ORDER BY pn.created_at DESC LIMIT $3"
-            .to_string(),
+             WHERE q.deleted_at IS NULL AND {} ORDER BY pn.created_at DESC LIMIT $3",
+            seen("q.author_id")
+        ),
         QuipFilter::Tag(_) => format!(
             "SELECT q.id AS cursor, q.id AS quip_id, NULL::uuid AS reposter_id
              FROM quip_hashtag h JOIN quip q ON q.id = h.quip_id
@@ -771,6 +773,83 @@ impl QuipsRepo for PgQuipsRepo {
         .map_err(internal)
     }
 
+    async fn recent_actions(
+        &self,
+        who: Uuid,
+        kind: RateKind,
+        seconds: i64,
+    ) -> Result<i64, QuipsError> {
+        let sql = match kind {
+            RateKind::Post => {
+                "SELECT count(*) FROM quip WHERE author_id = $1 AND created_at > now() - make_interval(secs => $2)"
+            }
+            RateKind::Follow => {
+                "SELECT count(*) FROM quip_follow WHERE follower_id = $1 AND created_at > now() - make_interval(secs => $2)"
+            }
+            RateKind::Report => {
+                "SELECT count(*) FROM quip_report WHERE reporter_id = $1 AND created_at > now() - make_interval(secs => $2)"
+            }
+        };
+        sqlx::query_scalar(sql)
+            .bind(who)
+            .bind(seconds as f64)
+            .fetch_one(&self.pool)
+            .await
+            .map_err(internal)
+    }
+
+    async fn is_official(&self, who: Uuid) -> Result<bool, QuipsError> {
+        sqlx::query_scalar(
+            "SELECT COALESCE((SELECT official FROM quip_profile_ext WHERE profile_id = $1), false)",
+        )
+        .bind(who)
+        .fetch_one(&self.pool)
+        .await
+        .map_err(internal)
+    }
+
+    async fn reports(&self, limit: i64) -> Result<Vec<ReportEntry>, QuipsError> {
+        #[derive(FromRow)]
+        struct Row {
+            quip_id: Uuid,
+            body: String,
+            author_id: Uuid,
+            reporter_id: Uuid,
+            reason: String,
+            created_at: DateTime<Utc>,
+            deleted: bool,
+        }
+        let rows: Vec<Row> = sqlx::query_as(
+            "SELECT r.quip_id, q.body, q.author_id, r.reporter_id, r.reason, r.created_at,
+                    q.deleted_at IS NOT NULL AS deleted
+             FROM quip_report r JOIN quip q ON q.id = r.quip_id
+             ORDER BY r.created_at DESC LIMIT $1",
+        )
+        .bind(limit)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(internal)?;
+        let ids: Vec<Uuid> = rows
+            .iter()
+            .flat_map(|r| [r.author_id, r.reporter_id])
+            .collect();
+        let people = self.authors(&ids).await?;
+        Ok(rows
+            .into_iter()
+            .filter_map(|r| {
+                Some(ReportEntry {
+                    quip_id: r.quip_id,
+                    body: r.body,
+                    author: people.get(&r.author_id)?.clone(),
+                    reporter: people.get(&r.reporter_id)?.clone(),
+                    reason: r.reason,
+                    created_at: r.created_at,
+                    deleted: r.deleted,
+                })
+            })
+            .collect())
+    }
+
     async fn report(&self, viewer: Uuid, quip: Uuid, reason: &str) -> Result<(), QuipsError> {
         sqlx::query(
             "INSERT INTO quip_report (quip_id, reporter_id, reason) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
@@ -839,7 +918,7 @@ impl QuipsRepo for PgQuipsRepo {
              WHERE n.recipient_id = $1 AND ($2::uuid IS NULL OR n.id < $2)
                AND (n.quip_id IS NULL OR q.id IS NOT NULL) AND {}
              ORDER BY n.id DESC LIMIT $3",
-            not_blocked("n.actor_id")
+            seen("n.actor_id")
         ))
         .bind(viewer)
         .bind(before)
@@ -871,7 +950,7 @@ impl QuipsRepo for PgQuipsRepo {
         sqlx::query_scalar(&format!(
             "SELECT count(*) FROM quip_notification n LEFT JOIN quip q ON q.id = n.quip_id AND q.deleted_at IS NULL
              WHERE n.recipient_id = $1 AND n.read_at IS NULL AND (n.quip_id IS NULL OR q.id IS NOT NULL) AND {}",
-            not_blocked("n.actor_id")
+            seen("n.actor_id")
         ))
         .bind(viewer)
         .fetch_one(&self.pool)

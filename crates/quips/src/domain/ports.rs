@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::models::{
     Discover, Notification, NotificationKind, PersonCard, Profile, ProfileUpdate, Quip, QuipFilter,
-    QuipsError,
+    QuipsError, RateKind, ReportEntry, StoredFile,
 };
 
 /// A quip ready to store: text already cleaned, tags and mentions already read.
@@ -138,6 +138,23 @@ pub trait QuipsRepo: Send + Sync + 'static {
         b: Uuid,
     ) -> impl Future<Output = Result<bool, QuipsError>> + Send;
 
+    /// How many of `kind` this person did in the last `seconds`.
+    fn recent_actions(
+        &self,
+        who: Uuid,
+        kind: RateKind,
+        seconds: i64,
+    ) -> impl Future<Output = Result<i64, QuipsError>> + Send;
+
+    /// Whether this is the official account.
+    fn is_official(&self, who: Uuid) -> impl Future<Output = Result<bool, QuipsError>> + Send;
+
+    /// The newest reports.
+    fn reports(
+        &self,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<ReportEntry>, QuipsError>> + Send;
+
     /// Record a report; repeating is harmless.
     fn report(
         &self,
@@ -182,8 +199,12 @@ pub trait QuipsRepo: Send + Sync + 'static {
     fn discover(&self, viewer: Uuid) -> impl Future<Output = Result<Discover, QuipsError>> + Send;
 }
 
-/// The app's direct messages.
+/// The app's direct messages and file store.
 pub trait DirectMessages: Send + Sync + 'static {
+    /// What the file store says about a file; `None` when it has no such file.
+    fn file(&self, id: &str)
+    -> impl Future<Output = Result<Option<StoredFile>, QuipsError>> + Send;
+
     /// The channel between two accounts, made when they have none.
     fn open(&self, from: &str, to: &str)
     -> impl Future<Output = Result<String, QuipsError>> + Send;

@@ -110,6 +110,7 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
     }
   };
   const [editing, setEditing] = createSignal(false);
+  const [blocking, setBlocking] = createSignal(false);
   const joined = () =>
     new Intl.DateTimeFormat(formatLocale(), {
       month: 'long',
@@ -173,13 +174,12 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
                   </Dropdown.Item>
                   <Dropdown.Item
                     onSelect={() =>
-                      block.mutate(
-                        {
-                          handle: props.profile.handle,
-                          blocked: !props.profile.blockedByMe,
-                        },
-                        { onError: failed }
-                      )
+                      props.profile.blockedByMe
+                        ? block.mutate(
+                            { handle: props.profile.handle, blocked: false },
+                            { onError: failed }
+                          )
+                        : setBlocking(true)
                     }
                   >
                     <ProhibitIcon class="size-4" />
@@ -235,6 +235,34 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
         </h2>
         <p class="truncate text-ink-muted text-sm">@{props.profile.handle}</p>
       </div>
+      <Show when={blocking()}>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span>
+            {t('quips.blockConfirm', { handle: props.profile.handle })}
+          </span>
+          <Button size="sm" variant="ghost" onClick={() => setBlocking(false)}>
+            {t('quips.cancel')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            class="text-failure"
+            data-testid="quips-block-confirm"
+            disabled={block.isPending}
+            onClick={() =>
+              block.mutate(
+                { handle: props.profile.handle, blocked: true },
+                {
+                  onSuccess: () => setBlocking(false),
+                  onError: failed,
+                }
+              )
+            }
+          >
+            {t('quips.block')}
+          </Button>
+        </div>
+      </Show>
       <Show
         when={editing()}
         fallback={
@@ -275,8 +303,13 @@ function ProfileForm(props: { profile: QuipsProfile; onDone: () => void }) {
     'w-full rounded-md border border-edge bg-transparent px-3 py-2 text-base text-ink outline-none focus:border-accent';
   const preview = () => {
     const chosen = avatarFileId();
+    if (chosen === '') return props.profile.avatarUrl ?? null;
     return chosen ? quipFileUrl(chosen) : authorPicture(props.profile);
   };
+  const hasOwnPicture = () =>
+    avatarFileId() === undefined
+      ? Boolean(props.profile.avatarFileId)
+      : avatarFileId() !== '';
 
   const pickPicture = () =>
     openFilePicker({ acceptedMimeTypes: ['image/*'] }, async (files) => {
@@ -344,6 +377,18 @@ function ProfileForm(props: { profile: QuipsProfile; onDone: () => void }) {
         >
           {uploading() ? t('quips.uploading') : t('quips.changePicture')}
         </Button>
+        <Show when={hasOwnPicture()}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            data-testid="quips-avatar-remove"
+            disabled={uploading()}
+            onClick={() => setAvatarFileId('')}
+          >
+            {t('quips.removePicture')}
+          </Button>
+        </Show>
       </div>
       <label class="flex flex-col gap-1 text-ink-muted text-xs">
         {t('quips.displayName')}

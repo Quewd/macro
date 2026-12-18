@@ -7,11 +7,15 @@ use channels::domain::{
     ports::ChannelService,
 };
 use quewd_user_id::user_id::MacroUserIdStr;
-use quips::domain::{models::QuipsError, ports::DirectMessages};
+use quips::domain::{
+    models::{QuipsError, StoredFile},
+    ports::DirectMessages,
+};
+use static_file_service_client::StaticFileServiceClient;
 
 use crate::api::context::DssChannelService;
 
-pub(crate) struct QuipsDirectMessages(pub Arc<DssChannelService>);
+pub(crate) struct QuipsDirectMessages(pub Arc<DssChannelService>, pub StaticFileServiceClient);
 
 fn account(id: &str) -> Result<Sender, QuipsError> {
     let id = MacroUserIdStr::try_from(id.to_string())
@@ -20,6 +24,19 @@ fn account(id: &str) -> Result<Sender, QuipsError> {
 }
 
 impl DirectMessages for QuipsDirectMessages {
+    async fn file(&self, id: &str) -> Result<Option<StoredFile>, QuipsError> {
+        let found = self
+            .1
+            .get_file_metadata(id)
+            .await
+            .map_err(|error| QuipsError::Internal(error.into()))?;
+        Ok(found.map(|file| StoredFile {
+            owner_id: file.owner_id,
+            content_type: file.content_type,
+            uploaded: file.is_uploaded,
+        }))
+    }
+
     async fn open(&self, from: &str, to: &str) -> Result<String, QuipsError> {
         let request = GetOrCreateDmRequest {
             recipient_id: account(to)?,
