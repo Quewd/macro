@@ -1,20 +1,20 @@
 import { t } from '@app/lib/i18n';
 import type { useQuipsFeedQuery } from '@queries/quips/quips';
 import { Button } from '@ui/components/Button';
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, For, type JSX, Show } from 'solid-js';
 import { QuipCard } from './quip-card';
 
 /** Pages of quips with their loading, empty and failed states. */
 export function QuipList(props: {
   query: ReturnType<typeof useQuipsFeedQuery>;
-  empty: string;
+  empty: JSX.Element;
   showReplyingTo?: boolean;
 }) {
   // Kept by id so a refresh leaves a card's open confirm alone.
   const ids = createMemo(() =>
     !props.query.isPending && !props.query.isLoadingError
       ? props.query.data.pages.flatMap((page) =>
-          page.quips.map((quip) => quip.id)
+          page.quips.map((quip) => quip.cursor)
         )
       : []
   );
@@ -23,7 +23,7 @@ export function QuipList(props: {
       new Map(
         !props.query.isPending && !props.query.isLoadingError
           ? props.query.data.pages.flatMap((page) =>
-              page.quips.map((quip) => [quip.id, quip] as const)
+              page.quips.map((quip) => [quip.cursor, quip] as const)
             )
           : []
       )
@@ -38,9 +38,9 @@ export function QuipList(props: {
         <For
           each={ids()}
           fallback={
-            <p class="px-4 py-10 text-center text-ink-muted text-sm">
+            <div class="px-4 py-10 text-center text-ink-muted text-sm">
               {props.empty}
-            </p>
+            </div>
           }
         >
           {(id) => (

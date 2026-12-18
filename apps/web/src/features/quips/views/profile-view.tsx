@@ -2,29 +2,46 @@ import { formatLocale, t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
+import { createStaticFile } from '@core/util/create';
+import { openFilePicker } from '@core/util/filePicker';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode } from '@core/util/result';
+import DotsIcon from '@icon/system/regular/dots-three.svg';
+import ProhibitIcon from '@icon/system/regular/prohibit.svg';
+import SpeakerSlashIcon from '@icon/system/regular/speaker-slash.svg';
 import { refreshChannelDirectory } from '@queries/channel/directory';
 import {
   openQuipsConversation,
+  useBlockMutation,
   useFollowMutation,
+  useMuteMutation,
   useProfileQuipsQuery,
   useQuipsProfileQuery,
   useUpdateProfileMutation,
 } from '@queries/quips/quips';
-import type { QuipsProfile } from '@queries/quips/types';
-import { Button } from '@ui/components/Button';
-import { createSignal, Match, Show, Switch } from 'solid-js';
+import type { ProfileTab, QuipsProfile } from '@queries/quips/types';
+import { Button, Dropdown } from '@ui';
+import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { QuipAvatar } from '../components/quip-avatar';
 import { QuipList } from '../components/quip-list';
+import { authorPicture, quipFileUrl } from '../core/media';
 import { profileContent } from '../navigation';
 import { QuipsPage } from './quips-page';
 
+const TABS: readonly ProfileTab[] = ['quips', 'replies', 'media'];
+
+const tabLabel = (tab: ProfileTab): string =>
+  tab === 'quips'
+    ? t('quips.tabQuips')
+    : tab === 'replies'
+      ? t('quips.tabReplies')
+      : t('quips.tabMedia');
+
 /** The one profile of an account: who they are and what they wrote. */
 export function ProfileView(props: { who: string }) {
-  const panel = useSplitPanelOrThrow();
   const profile = useQuipsProfileQuery(() => props.who);
-  const quips = useProfileQuipsQuery(() => props.who);
+  const [tab, setTab] = createSignal<ProfileTab>('quips');
+  const quips = useProfileQuipsQuery(() => props.who, tab);
   const data = () =>
     profile.isPending || profile.isLoadingError ? undefined : profile.data;
 
@@ -40,6 +57,26 @@ export function ProfileView(props: { who: string }) {
           {(loaded) => (
             <>
               <ProfileHeader profile={loaded()} />
+              <div role="tablist" class="flex border-edge-muted border-b">
+                <For each={TABS}>
+                  {(value) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      data-testid={`quips-tab-${value}`}
+                      aria-selected={tab() === value}
+                      class={`flex-1 border-b-2 py-3 font-semibold text-sm ${
+                        tab() === value
+                          ? 'border-accent text-ink'
+                          : 'border-transparent text-ink-muted'
+                      }`}
+                      onClick={() => setTab(value)}
+                    >
+                      {tabLabel(value)}
+                    </button>
+                  )}
+                </For>
+              </div>
               <QuipList
                 query={quips}
                 empty={t('quips.emptyProfile')}
@@ -55,6 +92,8 @@ export function ProfileView(props: { who: string }) {
 
 function ProfileHeader(props: { profile: QuipsProfile }) {
   const follow = useFollowMutation();
+  const mute = useMuteMutation();
+  const block = useBlockMutation();
   const { openWithSplit } = useSplitLayout();
   const [messaging, setMessaging] = createSignal(false);
   const message = async () => {
@@ -76,19 +115,20 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
       month: 'long',
       year: 'numeric',
     }).format(new Date(props.profile.joinedAt));
+  const failed = () => toast.failure(t('quips.actionFailed'));
 
   return (
     <section
       data-testid="quips-profile"
-      class="flex flex-col gap-3 border-edge border-b px-4 pt-2 pb-4"
+      class="flex flex-col gap-3 border-edge-muted border-b px-4 pt-4 pb-4"
     >
       <div class="flex items-start justify-between gap-3">
         <QuipAvatar
           name={props.profile.name}
-          url={props.profile.avatarUrl}
+          url={authorPicture(props.profile)}
           class="size-20 text-2xl"
         />
-        <div class="flex flex-wrap justify-end gap-2">
+        <div class="flex flex-wrap items-center justify-end gap-2">
           <Show
             when={!props.profile.isMe}
             fallback={
@@ -102,11 +142,61 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
               </Button>
             }
           >
+            <Dropdown placement="bottom-end">
+              <Dropdown.Trigger
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t('quips.more')}
+                data-testid="quips-profile-more"
+              >
+                <DotsIcon class="size-4 pointer-events-none" />
+              </Dropdown.Trigger>
+              <Dropdown.Content class="min-w-48">
+                <Dropdown.Group>
+                  <Dropdown.Item
+                    onSelect={() =>
+                      mute.mutate(
+                        {
+                          handle: props.profile.handle,
+                          muted: !props.profile.mutedByMe,
+                        },
+                        { onError: failed }
+                      )
+                    }
+                  >
+                    <SpeakerSlashIcon class="size-4" />
+                    <Dropdown.ItemLabel>
+                      {props.profile.mutedByMe
+                        ? t('quips.unmute')
+                        : t('quips.mute')}
+                    </Dropdown.ItemLabel>
+                  </Dropdown.Item>
+                  <Dropdown.Item
+                    onSelect={() =>
+                      block.mutate(
+                        {
+                          handle: props.profile.handle,
+                          blocked: !props.profile.blockedByMe,
+                        },
+                        { onError: failed }
+                      )
+                    }
+                  >
+                    <ProhibitIcon class="size-4" />
+                    <Dropdown.ItemLabel>
+                      {props.profile.blockedByMe
+                        ? t('quips.unblock')
+                        : t('quips.block')}
+                    </Dropdown.ItemLabel>
+                  </Dropdown.Item>
+                </Dropdown.Group>
+              </Dropdown.Content>
+            </Dropdown>
             <Button
               variant="ghost"
               size="sm"
               data-testid="quips-message"
-              disabled={messaging()}
+              disabled={messaging() || props.profile.blockedByMe}
               onClick={() => void message()}
             >
               {t('quips.message')}
@@ -116,14 +206,14 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
               size="sm"
               data-testid="quips-follow"
               aria-pressed={props.profile.followedByMe}
-              disabled={follow.isPending}
+              disabled={follow.isPending || props.profile.blockedByMe}
               onClick={() =>
                 follow.mutate(
                   {
                     handle: props.profile.handle,
                     following: !props.profile.followedByMe,
                   },
-                  { onError: () => toast.failure(t('quips.actionFailed')) }
+                  { onError: failed }
                 )
               }
             >
@@ -135,8 +225,13 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
         </div>
       </div>
       <div class="min-w-0">
-        <h2 class="truncate font-bold text-ink text-xl">
+        <h2 class="flex items-center gap-2 truncate font-bold text-ink text-xl">
           {props.profile.name}
+          <Show when={props.profile.official}>
+            <span class="rounded-full bg-accent px-2 text-accent-ink text-xs leading-5">
+              {t('quips.official')}
+            </span>
+          </Show>
         </h2>
         <p class="truncate text-ink-muted text-sm">@{props.profile.handle}</p>
       </div>
@@ -153,6 +248,7 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
         <ProfileForm profile={props.profile} onDone={() => setEditing(false)} />
       </Show>
       <p class="flex flex-wrap gap-x-4 gap-y-1 text-ink-muted text-sm">
+        <span>{t('quips.quipCount', { count: props.profile.quipCount })}</span>
         <span>
           {t('quips.followingCount', { count: props.profile.followingCount })}
         </span>
@@ -170,17 +266,45 @@ function ProfileForm(props: { profile: QuipsProfile; onDone: () => void }) {
   const panel = useSplitPanelOrThrow();
   const [handle, setHandle] = createSignal(props.profile.handle);
   const [bio, setBio] = createSignal(props.profile.bio);
+  const [displayName, setDisplayName] = createSignal(
+    props.profile.displayName ?? ''
+  );
+  const [avatarFileId, setAvatarFileId] = createSignal<string>();
+  const [uploading, setUploading] = createSignal(false);
   const field =
     'w-full rounded-md border border-edge bg-transparent px-3 py-2 text-base text-ink outline-none focus:border-accent';
+  const preview = () => {
+    const chosen = avatarFileId();
+    return chosen ? quipFileUrl(chosen) : authorPicture(props.profile);
+  };
+
+  const pickPicture = () =>
+    openFilePicker({ acceptedMimeTypes: ['image/*'] }, async (files) => {
+      const file = files[0];
+      if (!file) return;
+      setUploading(true);
+      try {
+        setAvatarFileId(await createStaticFile(file));
+      } catch {
+        toast.failure(t('quips.mediaFailed'));
+      } finally {
+        setUploading(false);
+      }
+    });
 
   return (
     <form
-      class="flex flex-col gap-2"
+      class="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         const previous = props.profile.handle;
         update.mutate(
-          { handle: handle(), bio: bio() },
+          {
+            handle: handle(),
+            bio: bio(),
+            displayName: displayName(),
+            avatarFileId: avatarFileId(),
+          },
           {
             onSuccess: (saved) => {
               props.onDone();
@@ -204,6 +328,34 @@ function ProfileForm(props: { profile: QuipsProfile; onDone: () => void }) {
         );
       }}
     >
+      <div class="flex items-center gap-3">
+        <QuipAvatar
+          name={displayName() || props.profile.name}
+          url={preview()}
+          class="size-14"
+        />
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          data-testid="quips-avatar-upload"
+          disabled={uploading()}
+          onClick={pickPicture}
+        >
+          {uploading() ? t('quips.uploading') : t('quips.changePicture')}
+        </Button>
+      </div>
+      <label class="flex flex-col gap-1 text-ink-muted text-xs">
+        {t('quips.displayName')}
+        <input
+          class={field}
+          data-testid="quips-display-name"
+          value={displayName()}
+          maxLength={50}
+          autocomplete="off"
+          onInput={(event) => setDisplayName(event.currentTarget.value)}
+        />
+      </label>
       <label class="flex flex-col gap-1 text-ink-muted text-xs">
         {t('quips.handle')}
         <input
@@ -219,6 +371,7 @@ function ProfileForm(props: { profile: QuipsProfile; onDone: () => void }) {
         {t('quips.bio')}
         <textarea
           class={`${field} resize-none`}
+          data-testid="quips-bio"
           rows={2}
           maxLength={160}
           value={bio()}
@@ -233,7 +386,8 @@ function ProfileForm(props: { profile: QuipsProfile; onDone: () => void }) {
           type="submit"
           variant="accent"
           size="sm"
-          disabled={update.isPending}
+          data-testid="quips-save-profile"
+          disabled={update.isPending || uploading()}
         >
           {t('quips.save')}
         </Button>
