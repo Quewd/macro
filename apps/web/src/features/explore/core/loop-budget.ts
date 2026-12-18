@@ -10,6 +10,26 @@
 /** How many tile loops may stream at once. */
 const MAX_CONCURRENT = 6;
 
+/**
+ * How long after the first tile asks to play the loops hold back. The posters
+ * are what the page is waiting for; a 4K loop is tens of MB, and streaming them
+ * first would take the connection from the posters, the open video, and
+ * everything else the click needs.
+ */
+const FIRST_PAINT_HOLD_MS = 1500;
+
+let gateOpen = false;
+let gateTimer: ReturnType<typeof setTimeout> | undefined;
+
+function armGate(): void {
+  if (gateOpen || gateTimer !== undefined) return;
+  gateTimer = setTimeout(() => {
+    gateOpen = true;
+    gateTimer = undefined;
+    promote();
+  }, FIRST_PAINT_HOLD_MS);
+}
+
 type Slot = {
   /** Visibility, 0..1; higher wins a contested slot. */
   ratio: number;
@@ -38,6 +58,7 @@ function mostVisible(from: Map<symbol, Slot>): [symbol, Slot] | undefined {
 
 /** Fill empty slots with the most-visible waiting tiles. */
 function promote(): void {
+  if (!gateOpen) return;
   while (active.size < MAX_CONCURRENT) {
     const next = mostVisible(waiting);
     if (!next) return;
@@ -57,6 +78,11 @@ export function requestLoopSlot(id: symbol, slot: Slot): void {
   const current = active.get(id) ?? waiting.get(id);
   if (current) {
     current.ratio = slot.ratio;
+    return;
+  }
+  if (!gateOpen) {
+    waiting.set(id, slot);
+    armGate();
     return;
   }
   if (active.size < MAX_CONCURRENT) {

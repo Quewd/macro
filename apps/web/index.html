@@ -39,6 +39,28 @@
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
     -->
     <link rel="manifest" href="/manifest.json" />
+    <!--
+      Explore's signed picture addresses, asked for while the bundle downloads
+      (the page used to ask only after its own code had loaded and started).
+      Only on the web, only on Explore, and only when this browser has no recent
+      answer saved; the page takes the answer from window.__exploreMediaTokens.
+    -->
+    <script>
+      try {
+        const p = location.pathname;
+        const native = window.__TAURI_OS_PLUGIN_INTERNALS__ !== undefined;
+        if (!native && (p === "/" || p === "/app/explore" || p === "/app/explore/") && !localStorage.getItem("quewd:explore-media-tokens:v1")) {
+          window.__exploreMediaTokens = fetch(location.origin + "/image-proxy/public-media/explore", { credentials: "omit" })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null);
+        }
+      } catch {}
+    </script>
+    <!-- Explore's pictures and loops come from here; the connection is ready before the page asks. -->
+    <link
+      rel="preconnect"
+      href="https://74b0997d5ec6660025631577b771ced5.r2.cloudflarestorage.com"
+    />
     <!-- The first API calls wait for the bundle; open their connection meanwhile. -->
     <link
       rel="preconnect"
