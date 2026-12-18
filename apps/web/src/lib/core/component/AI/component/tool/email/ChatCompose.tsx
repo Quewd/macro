@@ -6,7 +6,7 @@
 import type { SendEmail } from '@service-cognition/generated/tools/types';
 import type { JSX } from 'solid-js';
 import type { UserToolReviewSink } from '../user-tool-review';
-import { EmailDraftComposer } from './DraftComposer';
+import { EmailDraftComposer } from './DraftComposerLazy';
 
 const readOnlySink: UserToolReviewSink<SendEmail> = {
   canAct: () => false,

@@ -13,8 +13,8 @@
  * these.
  */
 
-import { CalendarDraftComposer } from '@core/component/AI/component/tool/calendar/DraftComposer';
-import { EmailDraftComposer } from '@core/component/AI/component/tool/email/DraftComposer';
+import { CalendarDraftComposer } from '@core/component/AI/component/tool/calendar/DraftComposerLazy';
+import { EmailDraftComposer } from '@core/component/AI/component/tool/email/DraftComposerLazy';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type {
   ElicitationRequest,

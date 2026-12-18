@@ -467,17 +467,18 @@ describe('ElicitationPart', () => {
       }
     );
 
-    it("opens the tool's own composer, and Create answers with the whole draft", () => {
+    it("opens the tool's own composer, and Create answers with the whole draft", async () => {
       const request = review('CreateCalendarEvent', eventDraft);
       pending = { ...live(), request };
-      const { getByTestId, queryByTestId } = render(() => (
+      const { getByTestId, queryByTestId, findByTestId } = render(() => (
         <ElicitationPart
           turn={0}
           part={part({ request, message: 'Create calendar event?' })}
         />
       ));
       expect(queryByTestId('form')).toBeNull();
-      const composer = getByTestId('calendar-composer');
+      // The composer loads with the first draft shown.
+      const composer = await findByTestId('calendar-composer');
       expect(composer.dataset.canAct).toBe('true');
       expect(getByTestId('locked-notice').textContent).toBe('');
       fireEvent.click(getByTestId('composer-execute'));
@@ -489,7 +490,7 @@ describe('ElicitationPart', () => {
       expect(respond).toHaveBeenLastCalledWith({ action: 'decline' });
     });
 
-    it('routes SendEmail to the email composer', () => {
+    it('routes SendEmail to the email composer', async () => {
       const request = review('SendEmail', {
         to: [{ email: 'alice@example.com' }],
         cc: [],
@@ -498,10 +499,12 @@ describe('ElicitationPart', () => {
         body: 'Hi Alice',
       });
       pending = { ...live(), request };
-      const { queryByTestId } = render(() => (
+      const { findByTestId } = render(() => (
         <ElicitationPart turn={0} part={part({ request })} />
       ));
-      expect(queryByTestId('email-composer')).not.toBeNull();
+      expect((await findByTestId('email-composer')).dataset.testid).toBe(
+        'email-composer'
+      );
     });
 
     // The email composer offers only Send, so the card carries the decline the

@@ -1,4 +1,4 @@
-import { AgentThinking } from '@app/features/agent-activity/agent-activity';
+import { AgentThinking } from '@app/features/agent-activity/agent-thinking';
 import {
   type AwaitDecoratorProps,
   PENDING_REPLY_TEXT,
