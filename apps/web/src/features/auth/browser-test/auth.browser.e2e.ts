@@ -438,3 +438,16 @@ test('changing a password asks for the current one', async ({ page }) => {
   await page.getByRole('button', { name: 'Save password' }).click();
   await expect(page.getByTestId('saved')).toHaveText('saved');
 });
+
+test('a sign-in too old to set a password asks for a code first, then saves', async ({
+  page,
+}) => {
+  await page.goto('/?page=set-password&stale=1');
+  await page.getByLabel('New password', { exact: true }).fill('long-enough-1');
+  await page.getByLabel('Confirm new password').fill('long-enough-1');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByLabel('Code from your email')).toBeVisible();
+  await page.getByLabel('Code from your email').fill('424242');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('saved');
+});

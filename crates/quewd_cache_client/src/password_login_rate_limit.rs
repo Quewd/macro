@@ -26,32 +26,35 @@ macro_rules! fresh_sign_in_key {
 }
 
 impl MacroCache {
-    /// Wrong passwords counted against this address in the current window.
-    pub async fn get_password_failures(&self, email: &str) -> anyhow::Result<u64> {
-        let normalized =
-            email_validator::normalize_email(email).context("unable to normalize email")?;
-        Ok(
-            quewd_redis::get::get_optional::<u64>(&self.inner, &password_failures_key!(normalized))
-                .await?
-                .unwrap_or(0),
-        )
-    }
-
-    /// Counts one wrong password. The window restarts with each failure, so
-    /// a locked address stays locked while someone keeps guessing.
-    pub async fn increment_password_failures(
+    /// Takes a slot against this address before the password is checked and
+    /// returns how many are now held in the window. Counting first and
+    /// deciding from the answer is what keeps parallel guesses from all
+    /// seeing an empty count. A wrong password keeps its slot, a good
+    /// sign-in clears them all, and a refusal that was not a guess gives its
+    /// slot back. The window restarts with each slot, so a locked address
+    /// stays locked while someone keeps guessing.
+    pub async fn reserve_password_attempt(
         &self,
         email: &str,
         window_seconds: i64,
-    ) -> anyhow::Result<()> {
+    ) -> anyhow::Result<u64> {
         let normalized =
             email_validator::normalize_email(email).context("unable to normalize email")?;
-        quewd_redis::incr::incr_with_expiry(
+        let count = quewd_redis::incr::incr_with_expiry_returning(
             &self.inner,
             &password_failures_key!(normalized),
             window_seconds,
         )
-        .await
+        .await?;
+        Ok(u64::try_from(count).unwrap_or(0))
+    }
+
+    /// Gives back a slot taken by `reserve_password_attempt` when the
+    /// refusal was not a wrong guess (FusionAuth down, say).
+    pub async fn release_password_attempt(&self, email: &str) -> anyhow::Result<()> {
+        let normalized =
+            email_validator::normalize_email(email).context("unable to normalize email")?;
+        quewd_redis::incr::decr_floor_zero(&self.inner, &password_failures_key!(normalized)).await
     }
 
     /// Forgets the failures for an address after a good sign-in.
@@ -61,23 +64,20 @@ impl MacroCache {
         quewd_redis::delete::delete(&self.inner, &password_failures_key!(normalized)).await
     }
 
-    /// Password sign-in attempts counted for a network address.
-    pub async fn get_password_ip_attempts(&self, ip: &str) -> anyhow::Result<u64> {
-        Ok(
-            quewd_redis::get::get_optional::<u64>(&self.inner, &password_ip_key!(ip))
-                .await?
-                .unwrap_or(0),
-        )
-    }
-
-    /// Counts one password sign-in attempt from a network address.
-    pub async fn increment_password_ip_attempts(
+    /// Counts one password sign-in attempt from a network address and
+    /// returns how many that is in the window, counting this one.
+    pub async fn take_password_ip_attempt(
         &self,
         ip: &str,
         window_seconds: i64,
-    ) -> anyhow::Result<()> {
-        quewd_redis::incr::incr_with_expiry(&self.inner, &password_ip_key!(ip), window_seconds)
-            .await
+    ) -> anyhow::Result<u64> {
+        let count = quewd_redis::incr::incr_with_expiry_returning(
+            &self.inner,
+            &password_ip_key!(ip),
+            window_seconds,
+        )
+        .await?;
+        Ok(u64::try_from(count).unwrap_or(0))
     }
 
     /// Records that this user has just signed in.

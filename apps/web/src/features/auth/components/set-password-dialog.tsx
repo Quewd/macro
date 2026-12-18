@@ -4,6 +4,8 @@ import { authServiceClient } from '@service-auth/client';
 import { Button, Dialog, Panel } from '@ui';
 import { createSignal, Show } from 'solid-js';
 import { passwordFormProblem } from '../core/password-change';
+import { forgetPasswordPrompt } from '../core/password-prompt';
+import { sendEmailCode, verifyEmailCode } from '../queries/auth-requests';
 
 const FIELD =
   'settings-input w-full rounded-lg border border-edge bg-input px-3 py-2 text-sm text-ink placeholder:text-ink-placeholder';
@@ -20,6 +22,12 @@ export function SetPasswordDialog(props: {
   description?: string;
   /** Ask for the current password: a change rather than a first choice or a reset. */
   needsCurrent: boolean;
+  /**
+   * The signed-in address. When the service says the sign-in is no longer
+   * fresh, it is mailed a code to confirm it is them and the save then goes
+   * through (for an account that has no password to give).
+   */
+  email?: string;
   /** The secondary button, e.g. "Not now". Defaults to Cancel. */
   dismissLabel?: string;
   onDismiss?: () => void;
@@ -30,16 +38,64 @@ export function SetPasswordDialog(props: {
   const [confirm, setConfirm] = createSignal('');
   const [error, setError] = createSignal<string>();
   const [saving, setSaving] = createSignal(false);
+  /** The code step: the sign-in was too old to set a password on its own. */
+  const [confirming, setConfirming] = createSignal(false);
+  const [code, setCode] = createSignal('');
 
   const reset = () => {
     setCurrent('');
     setPassword('');
     setConfirm('');
     setError();
+    setConfirming(false);
+    setCode('');
+  };
+
+  /** Mails the code that proves it is them, then asks for it. */
+  const startConfirm = async () => {
+    const address = props.email;
+    if (!address) return false;
+    const sent = await sendEmailCode({ email: address, isAgent: false });
+    if (sent.t !== 'code-sent') {
+      setError(sent.t === 'failed' ? sent.message : 'Couldn’t send a code.');
+      return false;
+    }
+    setConfirming(true);
+    setError();
+    return true;
+  };
+
+  const confirmCode = async () => {
+    const address = props.email;
+    if (!address || !code().trim()) {
+      setError('Enter the code from your email.');
+      return;
+    }
+    const verified = await verifyEmailCode({
+      email: address,
+      code: code().trim(),
+    });
+    // This code sign-in is the one the dialog asked for; no prompt to follow.
+    forgetPasswordPrompt();
+    if (verified.t !== 'verified') {
+      setError('That code is not right. Check it and try again.');
+      return;
+    }
+    setConfirming(false);
+    setCode('');
   };
 
   const save = async () => {
     if (saving()) return;
+    if (confirming()) {
+      setSaving(true);
+      try {
+        await confirmCode();
+        if (confirming()) return;
+      } finally {
+        setSaving(false);
+      }
+    }
     const problem = passwordFormProblem({
       password: password(),
       confirm: confirm(),
@@ -58,6 +114,10 @@ export function SetPasswordDialog(props: {
         currentPassword: props.needsCurrent ? current() : undefined,
       });
       if (result.isErr()) {
+        if (result.error[0]?.code === 'SIGN_IN_AGAIN' && props.email) {
+          await startConfirm();
+          return;
+        }
         setError(result.error[0]?.message ?? 'Couldn’t save your password.');
         return;
       }
@@ -129,6 +189,21 @@ export function SetPasswordDialog(props: {
               value={confirm()}
               onInput={(event) => setConfirm(event.currentTarget.value)}
             />
+            <Show when={confirming()}>
+              <p class="text-ink-muted text-sm/tight">
+                To confirm it’s you, we emailed a code to {props.email}. Enter
+                it, then save.
+              </p>
+              <input
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                placeholder="Code from your email"
+                aria-label="Code from your email"
+                class={FIELD}
+                value={code()}
+                onInput={(event) => setCode(event.currentTarget.value)}
+              />
+            </Show>
             <Show when={error()}>
               <p role="alert" class="text-xs text-failure leading-snug">
                 {error()}

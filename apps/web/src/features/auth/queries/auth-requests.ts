@@ -71,8 +71,6 @@ export async function sendEmailCode(input: {
   reason?: 'sign-in' | 'reset-password';
 }): Promise<SendCodeResult> {
   const { email, isAgent } = input;
-  if (input.reason === 'reset-password') rememberPasswordPrompt('reset');
-
   const referral_code = referralCode();
   const response = await platformFetch(
     `${SERVER_HOSTS['auth-service']}/login/passwordless`,
@@ -127,8 +125,13 @@ export async function sendEmailCode(input: {
     const body = (await response.json().catch(() => undefined)) as
       | { code?: string }
       | undefined;
-    if (body?.code) return { t: 'code-sent', autoCode: body.code };
+    if (body?.code) {
+      if (input.reason === 'reset-password') rememberPasswordPrompt('reset');
+      return { t: 'code-sent', autoCode: body.code };
+    }
   }
+  // Only once the code is on its way: a failed send leaves nothing behind.
+  if (input.reason === 'reset-password') rememberPasswordPrompt('reset');
   return { t: 'code-sent' };
 }
 

@@ -27,10 +27,14 @@ pub const IP_WINDOW_SECONDS: i64 = 60;
 pub const REFUSAL_FLOOR: Duration = Duration::from_millis(900);
 /// How long after signing in a person may set a password without giving the
 /// current one.
-pub const FRESH_SIGN_IN_SECONDS: u64 = 15 * 60;
+pub const FRESH_SIGN_IN_SECONDS: u64 = 5 * 60;
 /// The longest password accepted. FusionAuth hashes what it is given, so an
 /// enormous one is a cheap way to burn its time.
 pub const MAX_PASSWORD_CHARS: usize = 256;
+
+/// Said when sign-in cannot safely be checked right now.
+pub const UNAVAILABLE_MESSAGE: &str =
+    "sign-in by password is unavailable right now. Email yourself a code to sign in.";
 
 /// What every refused sign-in says, whether the address has an account or not.
 pub const REFUSED_MESSAGE: &str = "incorrect email or password";
@@ -75,6 +79,16 @@ pub fn too_many_tries() -> (StatusCode, Json<ErrorResponse<'static>>) {
         StatusCode::TOO_MANY_REQUESTS,
         Json(ErrorResponse {
             message: LOCKED_MESSAGE.into(),
+        }),
+    )
+}
+
+/// The answer when the tries cannot be counted: no, rather than a free guess.
+pub fn unavailable() -> (StatusCode, Json<ErrorResponse<'static>>) {
+    (
+        StatusCode::SERVICE_UNAVAILABLE,
+        Json(ErrorResponse {
+            message: UNAVAILABLE_MESSAGE.into(),
         }),
     )
 }

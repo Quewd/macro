@@ -268,6 +268,8 @@ export function createEmailLogin(
         return;
       }
       resetAttempt();
+      codeReason = 'sign-in';
+      cameFromPassword = false;
       setEmail(address);
       setSendError();
       setPassword('');

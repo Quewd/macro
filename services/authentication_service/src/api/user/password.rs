@@ -13,7 +13,7 @@ use crate::{
     api::context::{ApiContext, AuthorizationService},
     service::password_login::{
         LOCKOUT_SECONDS, REFUSAL_FLOOR, SetPasswordProof, hold_to_floor, locked_out,
-        password_fits, policy_message, set_password_proof, too_many_tries,
+        password_fits, policy_message, set_password_proof, too_many_tries, unavailable,
     },
 };
 
@@ -139,13 +139,21 @@ pub async fn put_handler(
                 .await
         }
         SetPasswordProof::CurrentPassword(current) => {
-            // Guessing the current password here is guessing the password.
-            let failures = ctx
+            // Guessing the current password here is guessing the password,
+            // so it takes a slot from the same count sign-in uses.
+            let held = match ctx
                 .macro_cache_client
-                .get_password_failures(&email)
+                .reserve_password_attempt(&email, LOCKOUT_SECONDS)
                 .await
-                .unwrap_or(0);
-            if locked_out(failures) {
+            {
+                Ok(held) => held,
+                Err(e) => {
+                    tracing::error!(error=?e, "unable to count the attempt");
+                    hold_to_floor(started, REFUSAL_FLOOR).await;
+                    return Err(unavailable().into_response());
+                }
+            };
+            if locked_out(held.saturating_sub(1)) {
                 hold_to_floor(started, REFUSAL_FLOOR).await;
                 return Err(too_many_tries().into_response());
             }
@@ -168,18 +176,14 @@ pub async fn put_handler(
             }
             Ok((StatusCode::OK, Json(EmptyResponse {})).into_response())
         }
-        Err(SetPasswordError::Rejected(messages)) => Err(error(
+        Err(SetPasswordError::Rejected(messages)) => {
+            release_if_current(&ctx, &proof, &email).await;
+            Err(error(
             StatusCode::UNPROCESSABLE_ENTITY,
             policy_message(&messages),
-        )),
+            ))
+        }
         Err(SetPasswordError::WrongCurrentPassword) => {
-            if let Err(e) = ctx
-                .macro_cache_client
-                .increment_password_failures(&email, LOCKOUT_SECONDS)
-                .await
-            {
-                tracing::error!(error=?e, "unable to count a wrong current password");
-            }
             hold_to_floor(started, REFUSAL_FLOOR).await;
             // 400, not 401: a 401 makes the web client refresh the session and
             // retry, and nothing is wrong with the session.
@@ -187,7 +191,18 @@ pub async fn put_handler(
         }
         Err(SetPasswordError::Other(e)) => {
             tracing::error!(error=?e, "unable to set the password");
+            release_if_current(&ctx, &proof, &email).await;
             Err(error(StatusCode::INTERNAL_SERVER_ERROR, "unable to set the password"))
         }
+    }
+}
+
+/// A change that failed for a reason other than a wrong guess gives back the
+/// slot it took.
+async fn release_if_current(ctx: &ApiContext, proof: &SetPasswordProof<'_>, email: &str) {
+    if matches!(proof, SetPasswordProof::CurrentPassword(_))
+        && let Err(e) = ctx.macro_cache_client.release_password_attempt(email).await
+    {
+        tracing::error!(error=?e, "unable to give back the attempt");
     }
 }

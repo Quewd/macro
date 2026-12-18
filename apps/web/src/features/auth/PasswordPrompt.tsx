@@ -1,4 +1,5 @@
 import { useKeyedPersistentToasts } from '@core/component/Toast/useKeyedPersistentToasts';
+import { useEmail } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import LockIcon from '@icon/system/regular/lock-simple.svg';
 import { authServiceClient } from '@service-auth/client';
@@ -19,6 +20,7 @@ import {
  * "Not now" is remembered and Settings > Account stays the way in.
  */
 export function PasswordPrompt() {
+  const email = useEmail();
   const [show, setShow] = createSignal<PasswordPromptShow>('none');
   const [dialogOpen, setDialogOpen] = createSignal(false);
 
@@ -79,6 +81,7 @@ export function PasswordPrompt() {
           : 'Sign in faster next time. You can still use an emailed code.'
       }
       needsCurrent={false}
+      email={email()}
       dismissLabel={show() === 'reset' ? 'Skip' : 'Not now'}
       onDismiss={() => {
         if (show() === 'offer') dismissPasswordPrompt();

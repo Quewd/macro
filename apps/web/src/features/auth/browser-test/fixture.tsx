@@ -249,6 +249,8 @@ function Fixture() {
  */
 function SetPasswordFixture() {
   const needsCurrent = params.has_password === '1';
+  const stale = params.stale === '1';
+  let confirmed = false;
   const realFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
     const url = String(input);
@@ -257,12 +259,23 @@ function SetPasswordFixture() {
       return Response.json({ access_token: future, refresh_token: 'refresh' });
     if (url.endsWith('/jwt/macro_api_token'))
       return Response.json({ macro_api_token: future });
+    // `?stale=1`: the sign-in is too old to set a password without a code.
+    if (url.endsWith('/login/passwordless')) return Response.json({});
+    if (url.includes('/oauth/passwordless/')) {
+      confirmed = true;
+      return Response.json({ access_token: future, refresh_token: 'refresh' });
+    }
     if (!String(input).endsWith('/user/password'))
       return realFetch(input, init);
     const body = JSON.parse(String(init?.body ?? '{}')) as {
       password: string;
       current_password?: string;
     };
+    if (stale && !confirmed)
+      return Response.json(
+        { message: 'sign in again, or give your current password' },
+        { status: 403 }
+      );
     if (needsCurrent && body.current_password !== 'old-password-1')
       return Response.json(
         { message: 'incorrect current password' },
@@ -299,6 +312,7 @@ function SetPasswordFixture() {
             : 'Sign in faster next time. You can still use an emailed code.'
         }
         needsCurrent={needsCurrent}
+        email="demo@example.com"
         onSaved={() => setSaved(true)}
       />
     </main>

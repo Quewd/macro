@@ -5,7 +5,7 @@ use crate::{
     },
     service::password_login::{
         FRESH_SIGN_IN_SECONDS, IP_WINDOW_SECONDS, LOCKOUT_SECONDS, REFUSAL_FLOOR, counts_as_failure,
-        hold_to_floor, ip_limited, locked_out, refusal, too_many_tries,
+        hold_to_floor, ip_limited, locked_out, refusal, too_many_tries, unavailable,
     },
 };
 use axum::{
@@ -67,34 +67,31 @@ pub async fn handler(
     let lowercase_email = req.email.to_lowercase();
     let ip = ip_context.origin_ip().to_string();
 
-    // Counted before the check so a flood is refused, not served.
-    let attempts = ctx
-        .macro_cache_client
-        .get_password_ip_attempts(&ip)
-        .await
-        .unwrap_or_else(|e| {
-            tracing::error!(error=?e, "unable to read sign-in attempts");
-            0
-        });
-    let failures = ctx
-        .macro_cache_client
-        .get_password_failures(&lowercase_email)
-        .await
-        .unwrap_or_else(|e| {
-            tracing::error!(error=?e, "unable to read sign-in failures");
-            0
-        });
-    if ip_limited(attempts) || locked_out(failures) {
-        tracing::warn!(ip_limited = ip_limited(attempts), locked = locked_out(failures), "password sign-in refused: too many tries");
+    // Counted first and decided from the count each request got back, so a
+    // burst of parallel guesses cannot all see an empty count. If the count
+    // cannot be kept the answer is no, never a free try: the code still works.
+    let (attempts, held) = match tokio::try_join!(
+        ctx.macro_cache_client
+            .take_password_ip_attempt(&ip, IP_WINDOW_SECONDS),
+        ctx.macro_cache_client
+            .reserve_password_attempt(&lowercase_email, LOCKOUT_SECONDS),
+    ) {
+        Ok(counts) => counts,
+        Err(e) => {
+            tracing::error!(error=?e, "unable to count the sign-in attempt");
+            hold_to_floor(started, REFUSAL_FLOOR).await;
+            return Err(unavailable().into_response());
+        }
+    };
+    // Each count includes this request; the limits are on the ones before it.
+    if ip_limited(attempts.saturating_sub(1)) || locked_out(held.saturating_sub(1)) {
+        tracing::warn!(
+            ip_limited = ip_limited(attempts.saturating_sub(1)),
+            locked = locked_out(held.saturating_sub(1)),
+            "password sign-in refused: too many tries"
+        );
         hold_to_floor(started, REFUSAL_FLOOR).await;
         return Err(too_many_tries().into_response());
-    }
-    if let Err(e) = ctx
-        .macro_cache_client
-        .increment_password_ip_attempts(&ip, IP_WINDOW_SECONDS)
-        .await
-    {
-        tracing::error!(error=?e, "unable to count sign-in attempt");
     }
 
     // A blocked address gets the answer a wrong password gets.
@@ -176,20 +173,18 @@ pub async fn handler(
         .into_response())
 }
 
-/// Counts a wrong password, then answers it no sooner than the floor.
+/// Answers a refused sign-in no sooner than the floor. A wrong password
+/// keeps the slot it took; any other refusal gives it back.
 async fn refused(
     ctx: &ApiContext,
     email: &str,
     started: Instant,
     error: &FusionAuthClientError,
 ) -> Response {
-    if counts_as_failure(error)
-        && let Err(e) = ctx
-            .macro_cache_client
-            .increment_password_failures(email, LOCKOUT_SECONDS)
-            .await
+    if !counts_as_failure(error)
+        && let Err(e) = ctx.macro_cache_client.release_password_attempt(email).await
     {
-        tracing::error!(error=?e, "unable to count sign-in failure");
+        tracing::error!(error=?e, "unable to give back the sign-in slot");
     }
     hold_to_floor(started, REFUSAL_FLOOR).await;
     refusal(error).into_response()

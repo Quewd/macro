@@ -770,6 +770,7 @@ function NameInput(props: {
 
 /** Set or change the password; the emailed code keeps working either way. */
 function PasswordCard() {
+  const email = useEmail();
   const [status, { refetch }] = createResource(async () => {
     const result = await authServiceClient.getPasswordStatus();
     return result.isOk() ? result.value.has_password : undefined;
@@ -800,6 +801,7 @@ function PasswordCard() {
         onOpenChange={setOpen}
         title={hasPassword() ? 'Change password' : 'Add a password'}
         needsCurrent={hasPassword()}
+        email={email()}
         onSaved={() => void refetch()}
       />
     </SettingsCard>
