@@ -1,4 +1,5 @@
 import { t } from '@app/lib/i18n';
+import { MobileHeader } from '@components/app/mobile-header/mobile-header';
 import {
   SplitHeaderLeft,
   SplitHeaderRight,
@@ -7,10 +8,11 @@ import { StaticSplitLabel } from '@components/app/split-layout/components/SplitL
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { paneGoBack } from '@components/app/split-layout/pane-back';
 import { SplitPanel } from '@components/app/split-panel';
+import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import QuotesIcon from '@icon/system/regular/quotes.svg';
 import { Button } from '@ui/components/Button';
-import { createEffect, type JSX, type ParentProps, Show } from 'solid-js';
+import { type JSX, type ParentProps, Show } from 'solid-js';
 import { QuipsSideColumn } from '../components/quips-side-column';
 
 /**
@@ -26,19 +28,29 @@ export function QuipsPage(
   }>
 ) {
   const panel = useSplitPanelOrThrow();
-  createEffect(() => panel.handle.setDisplayName(props.title));
   return (
     <SplitPanel.Root>
       {/* The page's own top bar, like Assets and Chat: its title on the left, its actions on the right. */}
-      <SplitHeaderLeft>
-        <div class="my-auto flex h-full min-w-0 items-center">
-          <StaticSplitLabel
-            label={props.title}
-            icon={<QuotesIcon class="size-4 shrink-0 text-ink-muted" />}
-          />
-        </div>
-      </SplitHeaderLeft>
-      <SplitHeaderRight>{props.action}</SplitHeaderRight>
+      <Show
+        when={!isTouchDevice()}
+        fallback={
+          <MobileHeader
+            trailing={<MobileHeader.Island>{props.action}</MobileHeader.Island>}
+          >
+            <MobileHeader.Title label={props.title} />
+          </MobileHeader>
+        }
+      >
+        <SplitHeaderLeft>
+          <div class="my-auto flex h-full min-w-0 items-center">
+            <StaticSplitLabel
+              label={props.title}
+              icon={<QuotesIcon class="size-4 shrink-0 text-ink-muted" />}
+            />
+          </div>
+        </SplitHeaderLeft>
+        <SplitHeaderRight>{props.action}</SplitHeaderRight>
+      </Show>
       <SplitPanel.Body>
         <div class="@container size-full overflow-y-auto">
           <div class="mx-auto flex min-h-full w-full max-w-[940px] items-start justify-center gap-6 px-0 @[860px]:px-4">
