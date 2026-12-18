@@ -32,6 +32,17 @@ vi.mock('../drive-view/components/redesign/drive-empty-state', () => ({
   DriveContentSkeleton: () => <div data-testid="skeleton" />,
 }));
 vi.mock('./open-file', () => ({ openQuewdFile: async () => undefined }));
+// Rename, Move and New folder have their own tests (imported-edits).
+vi.mock('./imported-edit-ui', () => ({
+  ImportedEditDialogs: () => null,
+  ImportedItemMenu: (props: { children: unknown }) => props.children,
+  folderTarget: () => undefined,
+  startNewFolder: () => undefined,
+}));
+vi.mock('@tanstack/solid-query', async (load) => ({
+  ...(await load<typeof import('@tanstack/solid-query')>()),
+  useQueryClient: () => ({}),
+}));
 vi.mock('./queries', () => ({
   // Answers like the server: only the files of the folder asked for.
   useQuewdFiles: (place: () => { folderId: string } | undefined) => ({

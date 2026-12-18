@@ -21,6 +21,7 @@ import {
   type QuewdSearchType,
   quewdDrive,
 } from './drive-api';
+import { ImportedEditDialogs } from './imported-edit-ui';
 import { quewdTypeLabel } from './imported-files';
 import { quewdFileAsEntity } from './imported-media';
 import { formatFileSize } from './imported-sort';
@@ -125,6 +126,7 @@ export function QuewdSearchView(props: {
       class="size-full overflow-y-auto p-4 touch:pt-[calc(var(--mobile-content-inset-top)+1rem)] touch:pb-[calc(var(--safe-bottom,0px)+5rem)]"
       data-quewd-search=""
     >
+      <ImportedEditDialogs />
       <div
         role="group"
         aria-label={t('drive.filterTypeLabel')}

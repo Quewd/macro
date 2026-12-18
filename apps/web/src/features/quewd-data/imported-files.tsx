@@ -2,6 +2,7 @@ import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon } from '@entity';
 import FolderIcon from '@icon/system/regular/folder.svg';
+import { useQueryClient } from '@tanstack/solid-query';
 import { Button, cn, Spinner } from '@ui';
 import {
   createEffect,
@@ -27,6 +28,13 @@ import {
 import { driveItemKind } from '../drive-view/core/drive-items';
 import type { DriveMediaAlbum } from '../drive-view/core/drive-media-albums';
 import { DriveThumbnail } from '../drive-view/thumbnails/drive-thumbnail';
+import {
+  folderTarget,
+  ImportedEditDialogs,
+  ImportedItemMenu,
+  startNewFolder,
+} from './imported-edit-ui';
+import type { EditTarget } from './imported-edits';
 import { quewdFileAsEntity } from './imported-media';
 import {
   formatFileSize,
@@ -170,45 +178,50 @@ export function QuewdFileCard(props: {
   const entity = () => quewdFileAsEntity(props.file);
   const kind = () => driveItemKind(entity());
   return (
-    <div
-      role="gridcell"
-      tabIndex={0}
-      data-quewd-card={props.file.id}
-      title={props.file.name}
-      class="group/card relative z-[1] flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl transition-colors select-none not-touch:hover:bg-hover"
-      onClick={() =>
-        fireAndForget(openQuewdFile(props.file, props.siblings), 'quewd-folder')
-      }
-      onKeyDown={(event) => {
-        if (event.key === 'Enter')
+    <ImportedItemMenu target={() => fileTarget(props.file)}>
+      <div
+        role="gridcell"
+        tabIndex={0}
+        data-quewd-card={props.file.id}
+        title={props.file.name}
+        class="group/card relative z-[1] flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl transition-colors select-none not-touch:hover:bg-hover"
+        onClick={() =>
           fireAndForget(
             openQuewdFile(props.file, props.siblings),
             'quewd-folder'
-          );
-      }}
-    >
-      <div class="relative flex h-28 w-full items-center justify-center overflow-hidden border-b border-edge-muted/60 bg-ink/[0.03]">
-        <DriveThumbnail
-          quewdFile={props.file}
-          fallback={
-            <div class="flex size-14 flex-col items-center justify-center rounded-xl border border-edge-muted/80 bg-surface/90 shadow-xs transition-transform duration-150 group-hover/card:scale-105">
-              <span class="size-7">{glyph(props.file)}</span>
-            </div>
-          }
-        />
-        <span class="absolute right-2.5 bottom-2 rounded-md border border-edge-muted/80 bg-surface/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-muted">
-          {driveKindExtensionBadge(kind(), entity().fileType)}
-        </span>
-      </div>
-      <div class="flex min-w-0 flex-col gap-1.5 p-3">
-        <div class="line-clamp-2 min-h-[2.25rem] text-sm leading-snug font-medium text-ink">
-          {props.file.name}
+          )
+        }
+        onKeyDown={(event) => {
+          if (event.key === 'Enter')
+            fireAndForget(
+              openQuewdFile(props.file, props.siblings),
+              'quewd-folder'
+            );
+        }}
+      >
+        <div class="relative flex h-28 w-full items-center justify-center overflow-hidden border-b border-edge-muted/60 bg-ink/[0.03]">
+          <DriveThumbnail
+            quewdFile={props.file}
+            fallback={
+              <div class="flex size-14 flex-col items-center justify-center rounded-xl border border-edge-muted/80 bg-surface/90 shadow-xs transition-transform duration-150 group-hover/card:scale-105">
+                <span class="size-7">{glyph(props.file)}</span>
+              </div>
+            }
+          />
+          <span class="absolute right-2.5 bottom-2 rounded-md border border-edge-muted/80 bg-surface/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-ink-muted">
+            {driveKindExtensionBadge(kind(), entity().fileType)}
+          </span>
         </div>
-        <span class="truncate text-[11px] text-ink-muted">
-          {driveKindLabel(kind())}
-        </span>
+        <div class="flex min-w-0 flex-col gap-1.5 p-3">
+          <div class="line-clamp-2 min-h-[2.25rem] text-sm leading-snug font-medium text-ink">
+            {props.file.name}
+          </div>
+          <span class="truncate text-[11px] text-ink-muted">
+            {driveKindLabel(kind())}
+          </span>
+        </div>
       </div>
-    </div>
+    </ImportedItemMenu>
   );
 }
 
@@ -218,25 +231,28 @@ export function QuewdFolderCard(props: {
   onOpen?: (id: string) => void;
 }): JSX.Element {
   const open = () => (props.onOpen ?? openQuewdFolder)(props.id);
+  const client = useQueryClient();
   return (
-    <div
-      role="gridcell"
-      tabIndex={0}
-      data-quewd-folder-card={props.id}
-      title={props.name}
-      class="group/card relative z-[1] flex h-16 min-w-0 cursor-pointer items-center gap-3 rounded-xl px-3.5 transition-colors select-none not-touch:hover:bg-hover"
-      onClick={open}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter') open();
-      }}
-    >
-      <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-inset/70 text-ink">
-        <FolderIcon class="size-4.5" />
+    <ImportedItemMenu target={() => folderTarget(client, props.id, props.name)}>
+      <div
+        role="gridcell"
+        tabIndex={0}
+        data-quewd-folder-card={props.id}
+        title={props.name}
+        class="group/card relative z-[1] flex h-16 min-w-0 cursor-pointer items-center gap-3 rounded-xl px-3.5 transition-colors select-none not-touch:hover:bg-hover"
+        onClick={open}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') open();
+        }}
+      >
+        <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-inset/70 text-ink">
+          <FolderIcon class="size-4.5" />
+        </div>
+        <span class="block truncate text-sm leading-5 font-medium text-ink">
+          {props.name}
+        </span>
       </div>
-      <span class="block truncate text-sm leading-5 font-medium text-ink">
-        {props.name}
-      </span>
-    </div>
+    </ImportedItemMenu>
   );
 }
 
@@ -249,19 +265,22 @@ export function QuewdFolderRow(props: {
   name: string;
   onOpen: (id: string) => void;
 }) {
+  const client = useQueryClient();
   return (
-    <button
-      type="button"
-      data-quewd-folder-row={props.id}
-      title={props.name}
-      class={IMPORTED_ROW_CLASS}
-      onClick={() => props.onOpen(props.id)}
-    >
-      <FolderIcon class="size-5 shrink-0" aria-hidden="true" />
-      <span class="min-w-0 flex-1 truncate font-medium text-ink">
-        {props.name}
-      </span>
-    </button>
+    <ImportedItemMenu target={() => folderTarget(client, props.id, props.name)}>
+      <button
+        type="button"
+        data-quewd-folder-row={props.id}
+        title={props.name}
+        class={IMPORTED_ROW_CLASS}
+        onClick={() => props.onOpen(props.id)}
+      >
+        <FolderIcon class="size-5 shrink-0" aria-hidden="true" />
+        <span class="min-w-0 flex-1 truncate font-medium text-ink">
+          {props.name}
+        </span>
+      </button>
+    </ImportedItemMenu>
   );
 }
 
@@ -271,26 +290,39 @@ export function QuewdFileRow(props: {
   siblings?: readonly QuewdFile[];
 }) {
   return (
-    <button
-      type="button"
-      data-quewd-file-row={props.file.id}
-      title={props.file.name}
-      class={IMPORTED_ROW_CLASS}
-      onClick={() =>
-        fireAndForget(openQuewdFile(props.file, props.siblings), 'quewd-folder')
-      }
-    >
-      {glyph(props.file, 'size-5 shrink-0')}
-      <span class="min-w-0 flex-1 truncate text-ink">{props.file.name}</span>
-      <span class="w-20 shrink-0 truncate text-xs text-ink-muted">
-        {quewdTypeLabel(props.file)}
-      </span>
-      <span class="w-16 shrink-0 text-right text-xs tabular-nums text-ink-muted">
-        {formatFileSize(props.file.size)}
-      </span>
-    </button>
+    <ImportedItemMenu target={() => fileTarget(props.file)}>
+      <button
+        type="button"
+        data-quewd-file-row={props.file.id}
+        title={props.file.name}
+        class={IMPORTED_ROW_CLASS}
+        onClick={() =>
+          fireAndForget(
+            openQuewdFile(props.file, props.siblings),
+            'quewd-folder'
+          )
+        }
+      >
+        {glyph(props.file, 'size-5 shrink-0')}
+        <span class="min-w-0 flex-1 truncate text-ink">{props.file.name}</span>
+        <span class="w-20 shrink-0 truncate text-xs text-ink-muted">
+          {quewdTypeLabel(props.file)}
+        </span>
+        <span class="w-16 shrink-0 text-right text-xs tabular-nums text-ink-muted">
+          {formatFileSize(props.file.size)}
+        </span>
+      </button>
+    </ImportedItemMenu>
   );
 }
+
+/** An imported file as Rename and Move see it. */
+const fileTarget = (file: QuewdFile): EditTarget => ({
+  quewdId: file.id,
+  kind: 'file',
+  name: file.name,
+  folderId: file.folderId,
+});
 
 /** What kind of file it is, in the words the rows show. */
 export const quewdTypeLabel = (file: QuewdFile) =>
@@ -412,6 +444,16 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
       class="size-full overflow-y-auto p-4 touch:pt-[calc(var(--mobile-content-inset-top)+1rem)] touch:pb-[calc(var(--safe-bottom,0px)+5rem)]"
       data-quewd-folder-view={quewdFolderId()}
     >
+      <ImportedEditDialogs />
+      <div class="mb-3 flex justify-end">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => startNewFolder(quewdFolderId())}
+        >
+          {t('drive.newFolderInline')}
+        </Button>
+      </div>
       <Show
         when={ready()}
         fallback={

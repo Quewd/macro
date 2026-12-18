@@ -53,7 +53,33 @@ export function quewdDriveFake(
       await new Promise((settle) => setTimeout(settle, 30));
       return { results, nextCursor: null };
     },
-    edit: () => Promise.reject(new Error('not on the test page')),
-    createFolder: () => Promise.reject(new Error('not on the test page')),
+    async edit(changes) {
+      const { folders, files } = rows();
+      const all = [...folders, ...files];
+      const items = changes.map(({ quewdId, ...change }) => {
+        const item = all.find((row) => row.quewdId === quewdId);
+        if (!item) throw new Error('404');
+        const metadata = { ...item.metadata, ...change };
+        // A folder renamed by name takes its path along.
+        if (item.kind === 'folder' && change.name && !change.path)
+          metadata.path = str(item.metadata.path)
+            .split('/')
+            .slice(0, -1)
+            .concat(change.name)
+            .join('/');
+        return { ...item, metadata };
+      });
+      await new Promise((settle) => setTimeout(settle, 30));
+      return { items, descendants: 0 };
+    },
+    async createFolder(name, parentFolderId) {
+      const parent = rows().folders.find((f) => f.quewdId === parentFolderId);
+      const path = parent ? `${str(parent.metadata.path)}/${name}` : name;
+      return {
+        quewdId: `app-${name}`,
+        kind: 'folder',
+        metadata: { name, path, parentId: parentFolderId },
+      };
+    },
   };
 }

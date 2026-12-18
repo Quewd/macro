@@ -21,6 +21,7 @@ import {
   quewdFolderOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
+import { ToastRegion } from '@core/component/Toast/ToastRegion';
 import { assetsTreeFixture } from './assets-tree-fixture';
 import { quewdDriveFake } from './quewd-drive-fake';
 
@@ -1433,6 +1434,7 @@ function DriveRedesignFixture() {
     <QueryClientProvider client={queryClient}>
       <UserContextProvider>
         <EmailLinksContextProvider>
+          <ToastRegion />
           <SplitRouter.Root router={router}>
             <SplitRouter.Scope pane={router.panes()[0]!}>
               <TagSetsProvider tagSets={() => FIXTURE_TAG_SETS}>

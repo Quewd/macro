@@ -501,3 +501,52 @@ test('search finds folders first, then files, and the folder path opens that fol
   );
   await shot(page, 'search-opened-folder');
 });
+
+test('rename, move and new folder on imported files, each with Undo', async ({
+  page,
+}) => {
+  await openFixture(page);
+  const side = await panel(page);
+  const main = page.locator('#fixture-main');
+  await expand(side, 'Projects');
+  await button(side, 'Sample Studio').click();
+  const clip = main.locator('[data-quewd-card], [data-quewd-file-row]', {
+    hasText: 'Clip 4109.mp4',
+  });
+  await expect(clip).toBeVisible();
+
+  // Rename: right-click, type, Enter; Undo brings the old name back.
+  await clip.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Rename' }).click();
+  const name = page.getByRole('dialog').getByRole('textbox');
+  await expect(name).toHaveValue('Clip 4109.mp4');
+  await name.fill('Opening shot.mp4');
+  await name.press('Enter');
+  await expect(main.getByText('Opening shot.mp4')).toBeVisible();
+  await shot(page, 'rename-undo-toast');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(main.getByText('Clip 4109.mp4')).toBeVisible();
+  await expect(main.getByText('Opening shot.mp4')).toHaveCount(0);
+
+  // Move: find a folder by name; the file leaves this folder; Undo returns it.
+  await clip.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Move to folder' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox').fill('portfolio');
+  await shot(page, 'move-picker');
+  await dialog
+    .locator('[data-move-folders] button', { hasText: 'Portfolio' })
+    .first()
+    .click();
+  await expect(main.getByText('Clip 4109.mp4')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(main.getByText('Clip 4109.mp4')).toBeVisible();
+
+  // New folder lands in the open folder at once.
+  await main.getByRole('button', { name: 'New folder' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('Raw');
+  await shot(page, 'new-folder-dialog');
+  await page.getByRole('dialog').getByRole('textbox').press('Enter');
+  await expect(main.getByText('Raw', { exact: true })).toBeVisible();
+  await shot(page, 'new-folder-made');
+});
