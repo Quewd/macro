@@ -7,6 +7,7 @@ pub mod agent_picture_events;
 pub mod crm_member_access;
 pub mod email_code_signup;
 pub mod google_identity_links;
+pub mod google_play;
 pub mod icloud;
 mod internal_cleanup;
 pub mod invite_rewards;

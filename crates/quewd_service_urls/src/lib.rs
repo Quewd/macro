@@ -705,6 +705,16 @@ service_url! {
 }
 
 service_url! {
+    /// Google Play Developer API base (purchases, subscriptions). Google's
+    /// host in every environment; override it to run against a test double.
+    pub struct GooglePlayApiUrl {
+        local: "https://androidpublisher.googleapis.com/androidpublisher/v3",
+        dev: "https://androidpublisher.googleapis.com/androidpublisher/v3",
+        prod: "https://androidpublisher.googleapis.com/androidpublisher/v3",
+    }
+}
+
+service_url! {
     /// Gmail REST API base. Google's host in every environment; override it
     /// to run against `crates/gmail_emulator`.
     pub struct GmailApiUrl {
