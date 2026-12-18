@@ -10,14 +10,21 @@ import {
 import type { Accessor } from 'solid-js';
 import { quipsKeys } from './keys';
 import type {
+  Discover,
   FeedTab,
+  NewQuip,
+  NotificationPage,
+  ProfileTab,
+  ProfileUpdate,
   Quip,
   QuipPage,
   QuipsProfile,
   QuipThread,
+  SearchResults,
 } from './types';
 
-const REFRESH_MS = 30_000;
+/** Only the bell polls: it is one small request. Lists refresh on focus and after your own actions. */
+const REFRESH_MS = 60_000;
 
 const get = <T extends Record<string, unknown>>(path: string) =>
   throwOnErr(() => dssFetch<T>(`/quips${path}`, { method: 'GET' }));
@@ -47,7 +54,6 @@ function pagedOptions(queryKey: readonly unknown[], path: string) {
     },
     initialPageParam: '',
     getNextPageParam: (page: QuipPage) => page.nextCursor ?? undefined,
-    refetchInterval: REFRESH_MS,
   };
 }
 
@@ -67,10 +73,10 @@ export const lookupQuipsProfile = (userId: string) =>
 export const openQuipsConversation = (handle: string) =>
   send<{ channelId: string }>('POST', `/profiles/${who(handle)}/message`);
 
-const profileQuipsOptions = (ref: string) =>
+const profileQuipsOptions = (ref: string, tab: ProfileTab) =>
   pagedOptions(
-    quipsKeys.profileQuips(ref).queryKey,
-    `/profiles/${who(ref)}/quips`
+    quipsKeys.profileQuips(ref, tab).queryKey,
+    `/profiles/${who(ref)}/quips?tab=${tab}`
   );
 
 const profileOptions = (ref: string) => ({
@@ -86,14 +92,65 @@ const threadOptions = (id: string) => ({
   initialPageParam: '',
   getNextPageParam: (page: QuipThread) => page.nextCursor ?? undefined,
   retry: 1,
-  refetchInterval: REFRESH_MS,
 });
 
 export const useQuipsFeedQuery = (tab: Accessor<FeedTab>) =>
   useInfiniteQuery(() => feedOptions(tab()));
 
-export const useProfileQuipsQuery = (ref: Accessor<string>) =>
-  useInfiniteQuery(() => profileQuipsOptions(ref()));
+export const useProfileQuipsQuery = (
+  ref: Accessor<string>,
+  tab: Accessor<ProfileTab>
+) => useInfiniteQuery(() => profileQuipsOptions(ref(), tab()));
+
+export const useTagQuipsQuery = (tag: Accessor<string>) =>
+  useInfiniteQuery(() =>
+    pagedOptions(
+      quipsKeys.tag(tag()).queryKey,
+      `/tags/${encodeURIComponent(tag())}`
+    )
+  );
+
+/** People and quips matching some words; people come with the first page. */
+export const useQuipsSearchQuery = (query: Accessor<string>) =>
+  useInfiniteQuery(() => ({
+    queryKey: quipsKeys.search(query()).queryKey,
+    queryFn: ({ pageParam }: { pageParam: string }) =>
+      get<SearchResults>(
+        `/search?q=${encodeURIComponent(query())}${pageParam ? `&before=${pageParam}` : ''}`
+      ),
+    initialPageParam: '',
+    getNextPageParam: (page: SearchResults) =>
+      page.quips.nextCursor ?? undefined,
+    enabled: query().trim().length >= 2,
+  }));
+
+/** Trending tags and people to follow. */
+export const useDiscoverQuery = () =>
+  useQuery(() => ({
+    queryKey: quipsKeys.discover.queryKey,
+    queryFn: () => get<Discover>('/discover'),
+    staleTime: 60_000,
+    refetchInterval: 120_000,
+  }));
+
+export const useQuipsNotificationsQuery = () =>
+  useInfiniteQuery(() => ({
+    queryKey: quipsKeys.notifications.queryKey,
+    queryFn: ({ pageParam }: { pageParam: string }) =>
+      get<NotificationPage>(
+        `/notifications${pageParam ? `?before=${pageParam}` : ''}`
+      ),
+    initialPageParam: '',
+    getNextPageParam: (page: NotificationPage) => page.nextCursor ?? undefined,
+  }));
+
+/** How many notifications are waiting, for the bell. */
+export const useQuipsUnreadQuery = () =>
+  useQuery(() => ({
+    queryKey: quipsKeys.unread.queryKey,
+    queryFn: () => get<{ unread: number }>('/notifications/unread'),
+    refetchInterval: REFRESH_MS,
+  }));
 
 export const useQuipsProfileQuery = (ref: Accessor<string>) =>
   useQuery(() => profileOptions(ref()));
@@ -115,9 +172,7 @@ function useQuipsMutation<V, T>(run: (value: V) => Promise<T>) {
 }
 
 export const usePostQuipMutation = () =>
-  useQuipsMutation((quip: { body: string; parentId?: string }) =>
-    send<Quip>('POST', '', quip)
-  );
+  useQuipsMutation((quip: NewQuip) => send<Quip>('POST', '', quip));
 
 export const useDeleteQuipMutation = () =>
   useQuipsMutation((id: string) =>
@@ -138,6 +193,40 @@ export const useFollowMutation = () =>
   );
 
 export const useUpdateProfileMutation = () =>
-  useQuipsMutation((update: { handle: string; bio: string }) =>
+  useQuipsMutation((update: ProfileUpdate) =>
     send<QuipsProfile>('PATCH', '/profiles/me', update)
+  );
+
+export const useRepostMutation = () =>
+  useQuipsMutation((repost: { id: string; reposted: boolean }) =>
+    send<Quip>(repost.reposted ? 'PUT' : 'DELETE', `/${repost.id}/repost`)
+  );
+
+export const useReportMutation = () =>
+  useQuipsMutation((report: { id: string; reason: string }) =>
+    send<Record<string, never>>('POST', `/${report.id}/report`, {
+      reason: report.reason,
+    })
+  );
+
+export const useMuteMutation = () =>
+  useQuipsMutation((mute: { handle: string; muted: boolean }) =>
+    send<QuipsProfile>(
+      mute.muted ? 'PUT' : 'DELETE',
+      `/profiles/${who(mute.handle)}/mute`
+    )
+  );
+
+export const useBlockMutation = () =>
+  useQuipsMutation((block: { handle: string; blocked: boolean }) =>
+    send<QuipsProfile>(
+      block.blocked ? 'PUT' : 'DELETE',
+      `/profiles/${who(block.handle)}/block`
+    )
+  );
+
+/** Marks every notification as seen. */
+export const useMarkNotificationsReadMutation = () =>
+  useQuipsMutation(() =>
+    send<Record<string, never>>('DELETE', '/notifications')
   );

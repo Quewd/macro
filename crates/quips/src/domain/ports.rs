@@ -4,7 +4,31 @@ use std::future::Future;
 
 use uuid::Uuid;
 
-use super::models::{Profile, ProfileUpdate, Quip, QuipFilter, QuipsError};
+use super::models::{
+    Discover, Notification, NotificationKind, PersonCard, Profile, ProfileUpdate, Quip, QuipFilter,
+    QuipsError, RateKind, ReportEntry, StoredFile,
+};
+
+/// A quip ready to store: text already cleaned, tags and mentions already read.
+#[derive(Debug, Clone)]
+pub struct StoredQuip {
+    /// UUIDv7.
+    pub id: Uuid,
+    /// Writer.
+    pub author: Uuid,
+    /// Answers this quip.
+    pub parent: Option<Uuid>,
+    /// Quotes this quip.
+    pub quote: Option<Uuid>,
+    /// Clean text.
+    pub body: String,
+    /// Pictures or video.
+    pub media: Vec<super::models::Media>,
+    /// Lower-case hashtags, no `#`.
+    pub tags: Vec<String>,
+    /// Handles written as `@handle`, lower-case.
+    pub mentions: Vec<String>,
+}
 
 /// Storage for quips. `viewer` is always the caller's profile id.
 pub trait QuipsRepo: Send + Sync + 'static {
@@ -42,8 +66,9 @@ pub trait QuipsRepo: Send + Sync + 'static {
         update: &ProfileUpdate,
     ) -> impl Future<Output = Result<(), QuipsError>> + Send;
 
-    /// Visible quips matching `filter`, at most `limit`. Newest first (replies
-    /// oldest first), older than `before`.
+    /// Visible quips matching `filter`, at most `limit`, as `viewer` sees
+    /// them (blocked and muted people left out of lists). Newest first
+    /// (replies oldest first), older than `before`.
     fn quips(
         &self,
         viewer: Uuid,
@@ -52,14 +77,12 @@ pub trait QuipsRepo: Send + Sync + 'static {
         limit: i64,
     ) -> impl Future<Output = Result<Vec<Quip>, QuipsError>> + Send;
 
-    /// Store a new quip.
+    /// Store a new quip with its media, tags and mentions. Returns the
+    /// profile ids that were mentioned and may be told.
     fn insert_quip(
         &self,
-        id: Uuid,
-        author: Uuid,
-        parent: Option<Uuid>,
-        body: &str,
-    ) -> impl Future<Output = Result<(), QuipsError>> + Send;
+        quip: &StoredQuip,
+    ) -> impl Future<Output = Result<Vec<Uuid>, QuipsError>> + Send;
 
     /// Hide `author`'s quip. False when it is not theirs or already gone.
     fn delete_quip(
@@ -76,6 +99,14 @@ pub trait QuipsRepo: Send + Sync + 'static {
         liked: bool,
     ) -> impl Future<Output = Result<(), QuipsError>> + Send;
 
+    /// Repost or take the repost back; repeating is harmless.
+    fn set_repost(
+        &self,
+        viewer: Uuid,
+        quip: Uuid,
+        reposted: bool,
+    ) -> impl Future<Output = Result<(), QuipsError>> + Send;
+
     /// Follow or unfollow; repeating is harmless.
     fn set_follow(
         &self,
@@ -83,10 +114,97 @@ pub trait QuipsRepo: Send + Sync + 'static {
         followed: Uuid,
         following: bool,
     ) -> impl Future<Output = Result<(), QuipsError>> + Send;
+
+    /// Mute or unmute; repeating is harmless.
+    fn set_mute(
+        &self,
+        viewer: Uuid,
+        other: Uuid,
+        muted: bool,
+    ) -> impl Future<Output = Result<(), QuipsError>> + Send;
+
+    /// Block or unblock; blocking also ends follows both ways.
+    fn set_block(
+        &self,
+        viewer: Uuid,
+        other: Uuid,
+        blocked: bool,
+    ) -> impl Future<Output = Result<(), QuipsError>> + Send;
+
+    /// Whether either of the two blocked the other.
+    fn blocked_between(
+        &self,
+        a: Uuid,
+        b: Uuid,
+    ) -> impl Future<Output = Result<bool, QuipsError>> + Send;
+
+    /// How many of `kind` this person did in the last `seconds`.
+    fn recent_actions(
+        &self,
+        who: Uuid,
+        kind: RateKind,
+        seconds: i64,
+    ) -> impl Future<Output = Result<i64, QuipsError>> + Send;
+
+    /// Whether this is the official account.
+    fn is_official(&self, who: Uuid) -> impl Future<Output = Result<bool, QuipsError>> + Send;
+
+    /// The newest reports.
+    fn reports(
+        &self,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<ReportEntry>, QuipsError>> + Send;
+
+    /// Record a report; repeating is harmless.
+    fn report(
+        &self,
+        viewer: Uuid,
+        quip: Uuid,
+        reason: &str,
+    ) -> impl Future<Output = Result<(), QuipsError>> + Send;
+
+    /// Tell `recipient` something happened. Does nothing when the recipient
+    /// is the actor or blocked them.
+    fn notify(
+        &self,
+        recipient: Uuid,
+        actor: Uuid,
+        kind: NotificationKind,
+        quip: Option<Uuid>,
+    ) -> impl Future<Output = Result<(), QuipsError>> + Send;
+
+    /// The viewer's notifications, newest first, older than `before`.
+    fn notifications(
+        &self,
+        viewer: Uuid,
+        before: Option<Uuid>,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<Notification>, QuipsError>> + Send;
+
+    /// How many notifications the viewer has not seen.
+    fn unread_count(&self, viewer: Uuid) -> impl Future<Output = Result<i64, QuipsError>> + Send;
+
+    /// Mark everything the viewer has as seen.
+    fn mark_read(&self, viewer: Uuid) -> impl Future<Output = Result<(), QuipsError>> + Send;
+
+    /// People whose handle or name starts with, or contains, `query`.
+    fn search_people(
+        &self,
+        viewer: Uuid,
+        query: &str,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<PersonCard>, QuipsError>> + Send;
+
+    /// Tags in use lately and people worth following.
+    fn discover(&self, viewer: Uuid) -> impl Future<Output = Result<Discover, QuipsError>> + Send;
 }
 
-/// The app's direct messages.
+/// The app's direct messages and file store.
 pub trait DirectMessages: Send + Sync + 'static {
+    /// What the file store says about a file; `None` when it has no such file.
+    fn file(&self, id: &str)
+    -> impl Future<Output = Result<Option<StoredFile>, QuipsError>> + Send;
+
     /// The channel between two accounts, made when they have none.
     fn open(&self, from: &str, to: &str)
     -> impl Future<Output = Result<String, QuipsError>> + Send;
