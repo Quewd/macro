@@ -1,9 +1,31 @@
 {
-  "productName": "macro",
+  "productName": "Quewd",
   "version": "2.0.22",
   "bundle": {
     "iOS": {
       "bundleVersion": "205"
+    }
+  },
+  "identifier": "com.quewd.mobile",
+  "plugins": {
+    "deep-link": {
+      "mobile": [
+        {
+          "scheme": [
+            "quewd"
+          ],
+          "appLink": false
+        },
+        {
+          "host": "quewd.com",
+          "path": [
+            "/app"
+          ],
+          "pathPrefix": [
+            "/app/"
+          ]
+        }
+      ]
     }
   }
 }
