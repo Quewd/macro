@@ -8,8 +8,20 @@ import {
 
 /** The phone app's store, or none on the web and desktop. */
 export function storePlatform(): StorePlatform | undefined {
+  const preview = previewedPlatform();
+  if (preview) return preview;
   const platform = getNativeMobilePlatform();
   return platform === 'ios' || platform === 'android' ? platform : undefined;
+}
+
+/**
+ * Dev only: a browser tab can act as a phone app for layout checks
+ * (`localStorage['quewd:preview-store-platform'] = 'ios'`).
+ */
+function previewedPlatform(): StorePlatform | undefined {
+  if (!import.meta.env.DEV || typeof localStorage === 'undefined') return;
+  const value = localStorage.getItem('quewd:preview-store-platform');
+  return value === 'ios' || value === 'android' ? value : undefined;
 }
 
 /** Why a purchase did not finish: the person backed out, or it failed. */
