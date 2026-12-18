@@ -130,8 +130,8 @@ export function QuipComposer(props: {
   return (
     <div class="flex gap-3 border-edge-muted border-b px-4 py-3">
       <QuipAvatar
-        name={me.data?.name ?? ''}
-        url={me.data ? authorPicture(me.data) : null}
+        name={me.isSuccess ? me.data.name : ''}
+        url={me.isSuccess ? authorPicture(me.data) : null}
         class="size-10 shrink-0"
       />
       <div class="flex min-w-0 flex-1 flex-col gap-2">

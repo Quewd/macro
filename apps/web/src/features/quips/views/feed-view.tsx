@@ -76,13 +76,19 @@ export function FeedView() {
             class="relative"
             data-testid="quips-bell"
             aria-label={t('quips.notifications')}
-            onClick={() => setQuipsHomeView({ kind: 'notifications' })}
+            onClick={() =>
+              setQuipsHomeView(
+                view().kind === 'notifications'
+                  ? { kind: 'feed' }
+                  : { kind: 'notifications' }
+              )
+            }
           >
             <BellIcon class="size-4" />
             <Show when={count() > 0}>
               <span
                 data-testid="quips-unread"
-                class="-top-0.5 -right-0.5 absolute min-w-4 rounded-full bg-accent px-1 text-[10px] text-accent-ink leading-4"
+                class="-top-0.5 -right-0.5 absolute min-w-4 rounded-full bg-accent px-1 text-[10px] text-accent-contrast leading-4"
               >
                 {count()}
               </span>
@@ -142,14 +148,14 @@ function Home() {
       <QuipComposer />
       <QuipList
         query={feed}
-        empty={tab() === 'latest' ? <Welcome /> : t('quips.emptyFollowing')}
+        empty={<Welcome following={tab() === 'following'} />}
       />
     </>
   );
 }
 
 /** Greets someone whose feed is still empty. */
-function Welcome() {
+function Welcome(props: { following: boolean }) {
   const me = useQuipsProfileQuery(() => 'me');
   const discover = useDiscoverQuery();
   const people = () =>
@@ -160,7 +166,9 @@ function Welcome() {
         <h2 class="font-bold text-ink text-lg">
           {t('quips.welcomeTitle', { name: me.isSuccess ? me.data.name : '' })}
         </h2>
-        <p class="mt-1 text-ink-muted text-sm">{t('quips.welcomeBody')}</p>
+        <p class="mt-1 text-ink-muted text-sm">
+          {props.following ? t('quips.emptyFollowing') : t('quips.welcomeBody')}
+        </p>
       </div>
       <Show when={people().length > 0}>
         <div class="flex flex-col gap-3">

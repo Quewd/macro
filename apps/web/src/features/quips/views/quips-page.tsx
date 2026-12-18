@@ -35,8 +35,9 @@ export function QuipsPage(
                   <Button
                     variant="ghost"
                     size="sm"
-                    class="touch:max-sm:hidden"
+                    class={props.onBack ? undefined : 'touch:max-sm:hidden'}
                     aria-label={t('quips.back')}
+                    data-testid="quips-back"
                     onClick={() =>
                       props.onBack ? props.onBack() : paneGoBack(panel.handle)
                     }

@@ -215,12 +215,7 @@ async fn post<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
     user: User<Auth>,
     Json(new): Json<NewQuip>,
 ) -> Result<Json<Quip>, QuipsError> {
-    Ok(Json(
-        state
-            .service
-            .post(me!(user), new)
-            .await?,
-    ))
+    Ok(Json(state.service.post(me!(user), new).await?))
 }
 
 async fn thread<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
@@ -366,7 +361,10 @@ async fn search<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     Query(query): Query<SearchQuery>,
 ) -> Result<Json<SearchResults>, QuipsError> {
     Ok(Json(
-        state.service.search(me!(user), &query.q, query.before).await?,
+        state
+            .service
+            .search(me!(user), &query.q, query.before)
+            .await?,
     ))
 }
 
@@ -376,7 +374,9 @@ async fn tag<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
     Path(tag): Path<String>,
     Query(query): Query<PageQuery>,
 ) -> Result<Json<QuipPage>, QuipsError> {
-    Ok(Json(state.service.tag(me!(user), &tag, query.before).await?))
+    Ok(Json(
+        state.service.tag(me!(user), &tag, query.before).await?,
+    ))
 }
 
 async fn discover<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(

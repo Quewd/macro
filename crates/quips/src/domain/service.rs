@@ -150,7 +150,8 @@ impl<R: QuipsRepo> QuipsService<R> {
                 .await?
                 .pop()
             {
-                page.quips.retain(|q| q.id != pinned.id || q.reposted_by.is_some());
+                page.quips
+                    .retain(|q| q.id != pinned.id || q.reposted_by.is_some());
                 page.quips.insert(0, pinned);
             }
         }
@@ -188,7 +189,11 @@ impl<R: QuipsRepo> QuipsService<R> {
         if body.chars().count() > MAX_BODY {
             return Err(QuipsError::Invalid("a quip is at most 280 characters"));
         }
-        let videos = new.media.iter().filter(|m| m.kind == MediaKind::Video).count();
+        let videos = new
+            .media
+            .iter()
+            .filter(|m| m.kind == MediaKind::Video)
+            .count();
         if new.media.len() > MAX_IMAGES
             || (videos > 0 && new.media.len() > 1)
             || new.media.iter().any(|m| !valid_file_id(&m.file_id))
@@ -208,7 +213,11 @@ impl<R: QuipsRepo> QuipsService<R> {
             None => None,
         };
         for other in parent.iter().chain(quoted.iter()) {
-            if self.repo.blocked_between(viewer, other.author.profile_id).await? {
+            if self
+                .repo
+                .blocked_between(viewer, other.author.profile_id)
+                .await?
+            {
                 return Err(QuipsError::Forbidden);
             }
         }
@@ -229,17 +238,31 @@ impl<R: QuipsRepo> QuipsService<R> {
             .await?;
         if let Some(parent) = &parent {
             self.repo
-                .notify(parent.author.profile_id, viewer, NotificationKind::Reply, Some(id))
+                .notify(
+                    parent.author.profile_id,
+                    viewer,
+                    NotificationKind::Reply,
+                    Some(id),
+                )
                 .await?;
         }
         if let Some(quoted) = &quoted {
             self.repo
-                .notify(quoted.author.profile_id, viewer, NotificationKind::Quote, Some(id))
+                .notify(
+                    quoted.author.profile_id,
+                    viewer,
+                    NotificationKind::Quote,
+                    Some(id),
+                )
                 .await?;
         }
         for person in mentioned {
-            let already = parent.as_ref().is_some_and(|p| p.author.profile_id == person)
-                || quoted.as_ref().is_some_and(|q| q.author.profile_id == person);
+            let already = parent
+                .as_ref()
+                .is_some_and(|p| p.author.profile_id == person)
+                || quoted
+                    .as_ref()
+                    .is_some_and(|q| q.author.profile_id == person);
             if !already {
                 self.repo
                     .notify(person, viewer, NotificationKind::Mention, Some(id))
@@ -301,7 +324,12 @@ impl<R: QuipsRepo> QuipsService<R> {
         self.repo.set_like(viewer, id, liked).await?;
         if liked {
             self.repo
-                .notify(quip.author.profile_id, viewer, NotificationKind::Like, Some(id))
+                .notify(
+                    quip.author.profile_id,
+                    viewer,
+                    NotificationKind::Like,
+                    Some(id),
+                )
                 .await?;
         }
         self.visible(viewer, id).await
@@ -317,12 +345,19 @@ impl<R: QuipsRepo> QuipsService<R> {
         let viewer = self.repo.ensure_profile(user_id).await?;
         let quip = self.visible(viewer, id).await?;
         if quip.parent_id.is_some() {
-            return Err(QuipsError::Invalid("only quips can be reposted, not replies"));
+            return Err(QuipsError::Invalid(
+                "only quips can be reposted, not replies",
+            ));
         }
         self.repo.set_repost(viewer, id, reposted).await?;
         if reposted {
             self.repo
-                .notify(quip.author.profile_id, viewer, NotificationKind::Repost, Some(id))
+                .notify(
+                    quip.author.profile_id,
+                    viewer,
+                    NotificationKind::Repost,
+                    Some(id),
+                )
                 .await?;
         }
         self.visible(viewer, id).await
@@ -349,7 +384,10 @@ impl<R: QuipsRepo> QuipsService<R> {
         let tag = tag.trim().trim_start_matches('#').to_ascii_lowercase();
         let viewer = self.repo.ensure_profile(user_id).await?;
         if tag.is_empty() || tag.len() > 40 {
-            return Ok(QuipPage { quips: Vec::new(), next_cursor: None });
+            return Ok(QuipPage {
+                quips: Vec::new(),
+                next_cursor: None,
+            });
         }
         self.page(viewer, QuipFilter::Tag(tag), before).await
     }
@@ -367,7 +405,10 @@ impl<R: QuipsRepo> QuipsService<R> {
         if query.chars().count() < 2 {
             return Ok(SearchResults {
                 people: Vec::new(),
-                quips: QuipPage { quips: Vec::new(), next_cursor: None },
+                quips: QuipPage {
+                    quips: Vec::new(),
+                    next_cursor: None,
+                },
             });
         }
         let people = if before.is_none() && !query.starts_with('#') {
@@ -402,7 +443,11 @@ impl<R: QuipsRepo> QuipsService<R> {
             None
         };
         let unread = self.repo.unread_count(viewer).await?;
-        Ok(NotificationPage { notifications, next_cursor, unread })
+        Ok(NotificationPage {
+            notifications,
+            next_cursor,
+            unread,
+        })
     }
 
     /// How many notifications the caller has not seen.
@@ -564,7 +609,9 @@ impl<R: QuipsRepo> QuipsService<R> {
         if bio.as_ref().is_some_and(|b| b.chars().count() > MAX_BIO) {
             return Err(QuipsError::Invalid("a bio is at most 160 characters"));
         }
-        let display_name = update.display_name.map(|n| clean_text(&n).replace('\n', " "));
+        let display_name = update
+            .display_name
+            .map(|n| clean_text(&n).replace('\n', " "));
         if display_name
             .as_ref()
             .is_some_and(|n| n.chars().count() > MAX_DISPLAY_NAME)

@@ -228,7 +228,7 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
         <h2 class="flex items-center gap-2 truncate font-bold text-ink text-xl">
           {props.profile.name}
           <Show when={props.profile.official}>
-            <span class="rounded-full bg-accent px-2 text-accent-ink text-xs leading-5">
+            <span class="rounded-full bg-accent px-2 text-accent-contrast text-xs leading-5">
               {t('quips.official')}
             </span>
           </Show>

@@ -5,8 +5,8 @@ use std::future::Future;
 use uuid::Uuid;
 
 use super::models::{
-    Discover, Notification, NotificationKind, PersonCard, Profile, ProfileUpdate, Quip,
-    QuipFilter, QuipsError,
+    Discover, Notification, NotificationKind, PersonCard, Profile, ProfileUpdate, Quip, QuipFilter,
+    QuipsError,
 };
 
 /// A quip ready to store: text already cleaned, tags and mentions already read.
@@ -179,10 +179,7 @@ pub trait QuipsRepo: Send + Sync + 'static {
     ) -> impl Future<Output = Result<Vec<PersonCard>, QuipsError>> + Send;
 
     /// Tags in use lately and people worth following.
-    fn discover(
-        &self,
-        viewer: Uuid,
-    ) -> impl Future<Output = Result<Discover, QuipsError>> + Send;
+    fn discover(&self, viewer: Uuid) -> impl Future<Output = Result<Discover, QuipsError>> + Send;
 }
 
 /// The app's direct messages.

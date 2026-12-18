@@ -107,7 +107,7 @@ export function QuipCard(props: {
             <Show when={props.quip.author.official}>
               <span
                 data-testid="quip-official"
-                class="shrink-0 rounded-full bg-accent px-1.5 text-[10px] text-accent-ink leading-4"
+                class="shrink-0 rounded-full bg-accent px-1.5 text-[10px] text-accent-contrast leading-4"
               >
                 {t('quips.official')}
               </span>

@@ -129,7 +129,9 @@ fn not_blocked(author: &str) -> String {
 
 /// Nothing from someone the viewer ($1) muted.
 fn not_muted(author: &str) -> String {
-    format!("NOT EXISTS (SELECT 1 FROM quip_mute m WHERE m.profile_id = $1 AND m.muted_id = {author})")
+    format!(
+        "NOT EXISTS (SELECT 1 FROM quip_mute m WHERE m.profile_id = $1 AND m.muted_id = {author})"
+    )
 }
 
 /// Both of the above, for lists the viewer chose by hand.
@@ -849,7 +851,10 @@ impl QuipsRepo for PgQuipsRepo {
                     id: r.id,
                     kind: notification_kind(&r.kind),
                     actor: people.get(&r.actor_id)?.clone(),
-                    quip: r.quip_id.zip(r.body).map(|(id, body)| NotificationQuip { id, body }),
+                    quip: r
+                        .quip_id
+                        .zip(r.body)
+                        .map(|(id, body)| NotificationQuip { id, body }),
                     read: r.read,
                     created_at: r.created_at,
                 })

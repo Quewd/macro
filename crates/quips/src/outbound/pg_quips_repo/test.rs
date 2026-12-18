@@ -5,8 +5,7 @@ use uuid::Uuid;
 use super::PgQuipsRepo;
 use crate::domain::{
     models::{
-        FeedTab, Media, MediaKind, NewQuip, NotificationKind, ProfileTab, ProfileUpdate,
-        QuipsError,
+        FeedTab, Media, MediaKind, NewQuip, NotificationKind, ProfileTab, ProfileUpdate, QuipsError,
     },
     ports::DirectMessages,
     service::{QuipsService, tags_and_mentions},
@@ -100,7 +99,10 @@ async fn one_profile_per_account_and_no_email_in_the_feed(pool: PgPool) {
     assert_eq!(count, 1);
 
     let posted = quips.post_text(BEN, "hello", None).await.unwrap();
-    quips.post_text(BEN, "and again", Some(posted.id)).await.unwrap();
+    quips
+        .post_text(BEN, "and again", Some(posted.id))
+        .await
+        .unwrap();
     let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
     let thread = quips.thread(ANA, posted.id, None).await.unwrap();
     let theirs = quips
@@ -112,7 +114,7 @@ async fn one_profile_per_account_and_no_email_in_the_feed(pool: PgPool) {
         .profile(ANA, &theirs.quips[0].author.handle)
         .await
         .unwrap();
-    for json in [profile, ben].map(|p| serde_json::to_string(&p).unwrap()) {
+    for json in [profile, ben.clone()].map(|p| serde_json::to_string(&p).unwrap()) {
         assert!(!json.contains("example.com"), "email leaked: {json}");
     }
     for json in [
@@ -124,6 +126,74 @@ async fn one_profile_per_account_and_no_email_in_the_feed(pool: PgPool) {
         assert!(!json.contains("ben.secret"), "email leaked: {json}");
         assert!(!json.contains("example.com"), "email leaked: {json}");
     }
+
+    // The newer ways to read someone: reposts, quotes, mentions, tags,
+    // notifications, search and who-to-follow carry no email address either.
+    let ben_handle = ben.handle.clone();
+    let tagged = quips
+        .post_text(ANA, &format!("hi @{ben_handle} #secretless"), None)
+        .await
+        .unwrap();
+    quips.repost(BEN, tagged.id, true).await.unwrap();
+    quips
+        .post(
+            BEN,
+            NewQuip {
+                body: "quoting".into(),
+                parent_id: None,
+                quote_id: Some(tagged.id),
+                media: vec![],
+            },
+        )
+        .await
+        .unwrap();
+    quips.like(BEN, tagged.id, true).await.unwrap();
+    quips.follow(BEN, "analee", true).await.unwrap();
+    let mut reads = vec![];
+    for viewer in [ANA, BEN] {
+        reads.push(
+            serde_json::to_string(&quips.feed(viewer, FeedTab::Latest, None).await.unwrap())
+                .unwrap(),
+        );
+        reads.push(
+            serde_json::to_string(&quips.tag(viewer, "secretless", None).await.unwrap()).unwrap(),
+        );
+        reads
+            .push(serde_json::to_string(&quips.search(viewer, "an", None).await.unwrap()).unwrap());
+        reads
+            .push(serde_json::to_string(&quips.search(viewer, "hi", None).await.unwrap()).unwrap());
+        reads.push(serde_json::to_string(&quips.discover(viewer).await.unwrap()).unwrap());
+        reads.push(
+            serde_json::to_string(&quips.notifications(viewer, None).await.unwrap()).unwrap(),
+        );
+        reads.push(
+            serde_json::to_string(&quips.thread(viewer, tagged.id, None).await.unwrap()).unwrap(),
+        );
+    }
+    let kinds: Vec<_> = quips
+        .notifications(ANA, None)
+        .await
+        .unwrap()
+        .notifications
+        .iter()
+        .map(|n| n.kind)
+        .collect();
+    assert!(
+        kinds.contains(&NotificationKind::Like)
+            && kinds.contains(&NotificationKind::Repost)
+            && kinds.contains(&NotificationKind::Quote),
+        "{kinds:?}"
+    );
+    for json in reads {
+        assert!(!json.contains("secret@"), "email leaked: {json}");
+        assert!(!json.contains("example.com"), "email leaked: {json}");
+        assert!(!json.contains("macro|"), "account id leaked: {json}");
+    }
+    let one: i64 = sqlx::query_scalar("SELECT count(*) FROM quip_profile")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(one, 2, "one profile per account, however it is reached");
 }
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
@@ -153,7 +223,10 @@ async fn profiles_are_named_from_the_account(pool: PgPool) {
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn post_reply_like_delete(pool: PgPool) {
     let quips = setup(&pool).await;
-    let first = quips.post_text(ANA, "  first\u{202E}  ", None).await.unwrap();
+    let first = quips
+        .post_text(ANA, "  first\u{202E}  ", None)
+        .await
+        .unwrap();
     assert_eq!(first.body, "first");
     assert!(matches!(
         quips.post_text(ANA, "   ", None).await,
@@ -165,7 +238,10 @@ async fn post_reply_like_delete(pool: PgPool) {
     ));
     quips.post_text(ANA, &"é".repeat(280), None).await.unwrap();
 
-    let reply = quips.post_text(BEN, "a reply", Some(first.id)).await.unwrap();
+    let reply = quips
+        .post_text(BEN, "a reply", Some(first.id))
+        .await
+        .unwrap();
     quips.like(BEN, first.id, true).await.unwrap();
     let liked = quips.like(BEN, first.id, true).await.unwrap();
     assert_eq!(
@@ -209,7 +285,10 @@ async fn post_reply_like_delete(pool: PgPool) {
 async fn following_and_pages(pool: PgPool) {
     let quips = setup(&pool).await;
     for n in 0..31 {
-        quips.post_text(BEN, &format!("ben {n}"), None).await.unwrap();
+        quips
+            .post_text(BEN, &format!("ben {n}"), None)
+            .await
+            .unwrap();
     }
     let none = quips.feed(ANA, FeedTab::Following, None).await.unwrap();
     assert!(none.quips.is_empty() && none.next_cursor.is_none());
@@ -427,7 +506,11 @@ async fn reposts_and_quotes(pool: PgPool) {
         .unwrap();
     assert_eq!(theirs.quips.len(), 1);
     assert_eq!(
-        quips.repost(BEN, first.id, false).await.unwrap().repost_count,
+        quips
+            .repost(BEN, first.id, false)
+            .await
+            .unwrap()
+            .repost_count,
         0
     );
 
@@ -453,7 +536,12 @@ async fn reposts_and_quotes(pool: PgPool) {
         Some("original")
     );
     assert_eq!(
-        quips.thread(ANA, first.id, None).await.unwrap().quip.repost_count,
+        quips
+            .thread(ANA, first.id, None)
+            .await
+            .unwrap()
+            .quip
+            .repost_count,
         1
     );
     quips.delete(ANA, first.id).await.unwrap();
@@ -486,7 +574,12 @@ async fn mentions_tags_search_and_notifications(pool: PgPool) {
     assert_eq!(told.notifications[0].kind, NotificationKind::Mention);
     assert_eq!(told.notifications[0].quip.as_ref().unwrap().id, quip.id);
     assert_eq!(
-        quips.notifications(BEN, None).await.unwrap().notifications.len(),
+        quips
+            .notifications(BEN, None)
+            .await
+            .unwrap()
+            .notifications
+            .len(),
         0
     );
 
@@ -530,7 +623,11 @@ async fn mentions_tags_search_and_notifications(pool: PgPool) {
         .unwrap()
         .people;
     assert_eq!(people.len(), 1);
-    assert!(!serde_json::to_string(&people).unwrap().contains("example.com"));
+    assert!(
+        !serde_json::to_string(&people)
+            .unwrap()
+            .contains("example.com")
+    );
 
     let side = quips.discover(ANA).await.unwrap();
     assert_eq!(side.trending[0].tag, "quips");
@@ -577,11 +674,21 @@ async fn mute_block_and_report(pool: PgPool) {
     assert!(blocked.blocked_by_me && !blocked.followed_by_me);
     // Neither sees the other: feed, thread, profile, follow, reply, message.
     assert_eq!(
-        quips.feed(BEN, FeedTab::Latest, None).await.unwrap().quips.len(),
+        quips
+            .feed(BEN, FeedTab::Latest, None)
+            .await
+            .unwrap()
+            .quips
+            .len(),
         1
     );
     assert_eq!(
-        quips.feed(ANA, FeedTab::Latest, None).await.unwrap().quips.len(),
+        quips
+            .feed(ANA, FeedTab::Latest, None)
+            .await
+            .unwrap()
+            .quips
+            .len(),
         1
     );
     assert!(matches!(
@@ -611,7 +718,12 @@ async fn mute_block_and_report(pool: PgPool) {
     ));
     quips.block(ANA, &ben.handle, false).await.unwrap();
     assert_eq!(
-        quips.feed(ANA, FeedTab::Latest, None).await.unwrap().quips.len(),
+        quips
+            .feed(ANA, FeedTab::Latest, None)
+            .await
+            .unwrap()
+            .quips
+            .len(),
         2
     );
 }
@@ -660,7 +772,10 @@ async fn own_name_picture_and_the_pinned_official_post(pool: PgPool) {
         ("Ana Lee", true)
     );
 
-    let welcome = quips.post_text(BEN, "Welcome to Quips", None).await.unwrap();
+    let welcome = quips
+        .post_text(BEN, "Welcome to Quips", None)
+        .await
+        .unwrap();
     let handle = welcome.author.handle.clone();
     sqlx::query("INSERT INTO quip_profile_ext (profile_id, official) VALUES ($1, true)")
         .bind(welcome.author.profile_id)
@@ -685,7 +800,9 @@ async fn own_name_picture_and_the_pinned_official_post(pool: PgPool) {
     assert!(quips.profile(ANA, &handle).await.unwrap().official);
     // Official accounts lead the people to follow.
     assert_eq!(
-        quips.discover(ANA).await.unwrap().who_to_follow[0].author.handle,
+        quips.discover(ANA).await.unwrap().who_to_follow[0]
+            .author
+            .handle,
         handle
     );
 }
