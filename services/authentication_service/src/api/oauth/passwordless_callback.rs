@@ -133,6 +133,19 @@ pub async fn handler(
     )
     .await;
 
+    // Proving the inbox is a fresh sign-in: it may choose a new password
+    // ("forgot password") without the old one.
+    if let Err(e) = ctx
+        .macro_cache_client
+        .mark_fresh_sign_in(
+            &passwordless_response.user.id,
+            crate::service::password_login::FRESH_SIGN_IN_SECONDS,
+        )
+        .await
+    {
+        tracing::error!(error=?e, "unable to mark fresh sign-in");
+    }
+
     cookies.add(create_access_token_cookie(&passwordless_response.token));
     cookies.add(create_refresh_token_cookie(
         &passwordless_response.refresh_token,

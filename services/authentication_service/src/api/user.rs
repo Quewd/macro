@@ -18,6 +18,7 @@ pub(in crate::api) mod get_user_quota;
 pub(in crate::api) mod patch_ai_consent;
 pub(in crate::api) mod patch_tutorial;
 pub(in crate::api) mod patch_user_group;
+pub(in crate::api) mod password;
 pub(in crate::api) mod patch_user_onboarding;
 pub(in crate::api) mod orders;
 pub(in crate::api) mod paypal;
@@ -54,6 +55,10 @@ fn router_with_auth(state: ApiContext) -> Router<ApiContext> {
         .route(
             "/agent_setup",
             post(agent_setup::handler).layer(people_only),
+        )
+        .route(
+            "/password",
+            get(password::status_handler).put(password::put_handler),
         )
         .route("/name", put(put_name::handler))
         .route("/name", get(get_name::handler))

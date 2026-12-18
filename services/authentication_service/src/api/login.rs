@@ -34,7 +34,14 @@ pub fn router(state: ApiContext) -> Router<ApiContext> {
         )
         .route(
             "/password",
-            post(password::handler).layer(ServiceBuilder::new().layer(CookieManagerLayer::new())),
+            post(password::handler).layer(
+                ServiceBuilder::new()
+                    .layer(axum::middleware::from_fn_with_state(
+                        state.authorization_state.clone(),
+                        middleware::refuse_program_sign_in::handler,
+                    ))
+                    .layer(CookieManagerLayer::new()),
+            ),
         )
         .route(
             "/apple",

@@ -9,6 +9,9 @@ pub mod passwordless_rate_limit;
 #[cfg(feature = "auth_rate_limit")]
 pub mod create_user_rate_limit;
 
+#[cfg(feature = "auth_rate_limit")]
+pub mod password_login_rate_limit;
+
 #[cfg(feature = "notification_rate_limit")]
 pub mod notification_rate_limit;
 
