@@ -134,6 +134,25 @@ export function TitleRowActions(
   };
   onCleanup(stopListening);
 
+  // The open panel moves the page down by its height instead of lying over
+  // the first rows, at every width (it wraps onto more lines when narrow).
+  createEffect(() => {
+    const element = panel();
+    if (!open() || !element) return;
+    const row = element.closest<HTMLElement>('[data-title-row]');
+    if (!row) return;
+    const reserve = () => {
+      row.style.marginBottom = `${element.offsetHeight + 4}px`;
+    };
+    const watch = new ResizeObserver(reserve);
+    watch.observe(element);
+    reserve();
+    onCleanup(() => {
+      watch.disconnect();
+      row.style.marginBottom = '';
+    });
+  });
+
   const extras: TitleRowExtras = {
     panel,
     show: () => setOpen(true),

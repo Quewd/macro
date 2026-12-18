@@ -1007,6 +1007,7 @@ function TopBar(
       <div
         {...rest}
         ref={mergeRefs(setBar, local.ref, tourTarget(VIEW_SHELL_TOUR.topBar))}
+        data-title-row=""
         data-tauri-drag-region
         class={cn(
           '@container/split-header relative z-10 flex h-12 min-w-0 shrink-0 items-center gap-1 px-2 py-3 not-touch:gap-2 not-touch:py-2 not-touch:pl-3 touch:hidden',

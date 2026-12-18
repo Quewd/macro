@@ -375,3 +375,42 @@ test('phone: the same folders start closed, open by chevron and sort the same', 
   await expect(aside.locator('[data-assets-category]')).toHaveCount(2);
   await expect(button(aside, 'Collapse Projects')).toBeVisible();
 });
+
+for (const width of [1440, 1024, 760]) {
+  test(`at ${width} wide, the open view options never lie over the list`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await openFixture(page);
+    const side = await panel(page);
+    await expand(side, 'Projects');
+    await button(side, 'Sample Studio').click();
+    const main = page.locator('#fixture-main');
+    await expect(main.getByText('Portfolio').first()).toBeVisible();
+    await main.getByRole('button', { name: 'View options' }).click();
+    const options = main.locator('[data-title-row-extras-panel]');
+    await expect(options).toBeVisible();
+    // Every piece of text in the page below the title row stays clear of it.
+    const covered = await options.evaluate((panel) => {
+      const box = panel.getBoundingClientRect();
+      const page = document.querySelector('#fixture-main');
+      const hit: string[] = [];
+      for (const element of page?.querySelectorAll('*') ?? []) {
+        if (element.closest('[data-title-row]')) continue;
+        if (element.children.length > 0 || !element.textContent?.trim())
+          continue;
+        const at = element.getBoundingClientRect();
+        if (at.width === 0 || at.height === 0) continue;
+        const overlaps =
+          at.left < box.right &&
+          at.right > box.left &&
+          at.top < box.bottom &&
+          at.bottom > box.top;
+        if (overlaps) hit.push(element.textContent.trim());
+      }
+      return hit;
+    });
+    expect(covered).toEqual([]);
+    await shot(page, `options-open-${width}`);
+  });
+}
