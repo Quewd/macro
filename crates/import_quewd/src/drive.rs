@@ -404,6 +404,13 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
     }
     let owner = user_key(&authorization);
     let mut tx = state.db.begin().await.map_err(|_| Error::Failed)?;
+    // One edit or New folder at a time per person: two cannot both find a
+    // place free and take it.
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+        .bind(format!("quewd-drive:{owner}"))
+        .execute(&mut *tx)
+        .await
+        .map_err(|_| Error::Failed)?;
 
     let wanted: Vec<String> = changes
         .iter()
@@ -642,6 +649,13 @@ pub(crate) async fn new_folder_handler<
         }
     };
     let mut tx = state.db.begin().await.map_err(|_| Error::Failed)?;
+    // One edit or New folder at a time per person: two cannot both find a
+    // place free and take it.
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+        .bind(format!("quewd-drive:{owner}"))
+        .execute(&mut *tx)
+        .await
+        .map_err(|_| Error::Failed)?;
     if folder_at(&mut tx, &owner, &[], &path).await? {
         return Err(Error::Taken);
     }

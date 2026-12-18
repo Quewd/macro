@@ -375,14 +375,14 @@ async fn moves_carry_their_contents_and_undo_cleanly() {
         "dr-cat",
         "file",
         "c-1",
-        json!({"name": "one.mp4", "folderId": "c-sub", "path": "Clients/Sub"}),
+        json!({"name": "one.mp4", "folderId": "c-sub"}),
     )
     .await;
 
     let (status, _) = edit(
         &router,
         "dr-cat",
-        json!([{"quewdId": "c-1", "folderId": "c-archive", "path": "Archive"}]),
+        json!([{"quewdId": "c-1", "folderId": "c-archive"}]),
     )
     .await;
     assert_eq!(status, StatusCode::OK);
@@ -398,7 +398,7 @@ async fn moves_carry_their_contents_and_undo_cleanly() {
     let (status, _) = edit(
         &router,
         "dr-cat",
-        json!([{"quewdId": "c-1", "folderId": "c-sub", "path": "Clients/Sub"}]),
+        json!([{"quewdId": "c-1", "folderId": "c-sub"}]),
     )
     .await;
     assert_eq!(status, StatusCode::OK);
@@ -416,7 +416,7 @@ async fn moves_carry_their_contents_and_undo_cleanly() {
     .await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(
-        body["descendants"], 2,
+        body["descendants"], 1,
         "Deep and one.mp4 move along; Subway does not"
     );
     let (_, folders) = get(&router, "/quewd/items?kind=folder", "dr-cat").await;
@@ -451,7 +451,7 @@ async fn moves_carry_their_contents_and_undo_cleanly() {
     .await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(body["items"][0]["metadata"]["path"], "Clients/Renamed");
-    assert_eq!(body["descendants"], 2);
+    assert_eq!(body["descendants"], 1);
     assert_eq!(
         ids_effective(&row(&db, "dr-cat", "folder", "c-deep").await)["path"],
         "Clients/Renamed/Deep"
@@ -552,6 +552,9 @@ async fn search_finds_folders_first_and_filters_by_type() {
         "{found:?}"
     );
     assert!(!found.contains(&"frame-0001.png".to_string()), "{found:?}");
+    // Decided: a folder's name finds the folder, not every file inside it
+    // (one click opens it), as in Drive. brief.pdf sits in davidhuston.
+    assert!(!found.contains(&"brief.pdf".to_string()), "{found:?}");
     assert!(!found.contains(&"unrelated.mp4".to_string()));
     let file = all["results"]
         .as_array()
@@ -711,6 +714,21 @@ async fn a_folder_never_lands_on_another() {
     .await;
     assert_eq!(status, StatusCode::OK, "{body}");
     assert_eq!(row(&db, "dr-eve", "folder", "e-bx").await, before_bx);
+
+    // Two New folders with one name at the same moment: one is made.
+    let make = || {
+        call(
+            &router,
+            "POST",
+            "/quewd/folders",
+            Some("dr-eve"),
+            Some(json!({"name": "Twin"})),
+        )
+    };
+    let ((a, _), (b, _)) = tokio::join!(make(), make());
+    let mut got = [a, b];
+    got.sort();
+    assert_eq!(got, [StatusCode::OK, StatusCode::CONFLICT]);
 }
 
 /// A sync writes what it read before an edit or an Undo landed: the row's
