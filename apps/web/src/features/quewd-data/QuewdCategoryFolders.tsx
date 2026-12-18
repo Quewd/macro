@@ -108,7 +108,7 @@ export function useQuewdCategories(typed: () => string) {
   const split = createMemo(() => buildQuewdCategories(folders.items(), []));
   /** The folders the search opens, to show what it found inside them. */
   const openedBySearch = createMemo(() =>
-    foldersAboveMatches([...split().clients, ...split().projects], query())
+    foldersAboveMatches(split().projects, query())
   );
   const closedInSearch = createMemo(() => {
     query();
@@ -116,7 +116,8 @@ export function useQuewdCategories(typed: () => string) {
   });
   const queryClient = useQueryClient();
   return {
-    clients: createMemo(() => filterQuewdTree(split().clients, query())),
+    // The sidebar search covers Projects only.
+    clients: createMemo(() => split().clients),
     projects: createMemo(() => filterQuewdTree(split().projects, query())),
     /** Open by hand, on the way to the open folder, or by the search. */
     isOpen: (open: OpenFolders, id: string) =>
