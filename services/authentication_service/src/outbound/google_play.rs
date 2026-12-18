@@ -75,6 +75,9 @@ pub struct GooglePlayConfig {
     pub push_email: String,
 }
 
+/// Google's signing keys and when they were fetched.
+type CachedKeys = Option<(Vec<Jwk>, Instant)>;
+
 /// Google Play over HTTP. Clones share the client and the access token.
 #[derive(Clone)]
 pub struct GooglePlay {
@@ -84,7 +87,7 @@ pub struct GooglePlay {
     certs_url: String,
     config: GooglePlayConfig,
     token: std::sync::Arc<Mutex<Option<(String, Instant)>>>,
-    keys: std::sync::Arc<Mutex<Option<(Vec<Jwk>, Instant)>>>,
+    keys: std::sync::Arc<Mutex<CachedKeys>>,
 }
 
 #[derive(Deserialize)]
