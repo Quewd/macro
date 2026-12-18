@@ -374,11 +374,11 @@ function DriveListRowItem(props: {
         data-drive-row-id={props.row.id}
         data-focused={props.focused ? 'true' : undefined}
         class={cn(
-          'group/row relative flex h-11 min-w-0 items-center gap-1.5 px-3 text-sm transition-colors select-none',
+          'group/row relative flex h-11 min-w-0 items-center gap-1.5 border-b border-edge-muted/60 px-3 text-sm transition-colors select-none',
           isPendingFolder()
             ? 'opacity-60 cursor-default pointer-events-none'
             : props.selected
-              ? 'bg-accent/10'
+              ? 'bg-accent/20 outline-2 -outline-offset-2 outline-accent'
               : props.keyboardFocused
                 ? 'bg-hover/80'
                 : 'hover:bg-hover/60',

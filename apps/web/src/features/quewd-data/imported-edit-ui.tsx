@@ -67,6 +67,14 @@ export function folderTarget(
 export const startNewFolder = (parentId?: string) =>
   setEditing({ kind: 'new-folder', parentId });
 
+/** Opens Rename for this file or folder. */
+export const startRename = (target: EditTarget) =>
+  setEditing({ kind: 'rename', target });
+
+/** Opens Move for this file or folder. */
+export const startMove = (target: EditTarget) =>
+  setEditing({ kind: 'move', target });
+
 /**
  * Right-click (long press on a phone) on an imported file or folder:
  * Rename and Move. Nothing here deletes or shares.

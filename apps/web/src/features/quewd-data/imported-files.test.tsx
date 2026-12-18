@@ -18,9 +18,39 @@ vi.mock('@ui', () => ({
     </button>
   ),
   Spinner: () => <i />,
+  Dropdown: Object.assign(
+    (p: { children?: unknown }) => <>{p.children as never}</>,
+    {
+      Trigger: () => <i />,
+      Content: () => null,
+      Item: () => null,
+    }
+  ),
 }));
-vi.mock('@entity', () => ({ EntityRowIcon: () => <i /> }));
-vi.mock('@icon/system/regular/folder.svg', () => ({ default: () => <i /> }));
+vi.mock('@entity', () => ({
+  EntityRowIcon: () => <i />,
+  OwnerLabel: () => <i />,
+  formatRelativeTimestamp: () => 'today',
+}));
+vi.mock('@core/context/user', () => ({
+  useUserId: () => () => 'macro|me@example.com',
+}));
+vi.mock('@icon/system/regular/folder-simple.svg', () => ({
+  default: () => <i />,
+}));
+vi.mock('@icon/system/fill/folder-simple-fill.svg', () => ({
+  default: () => <i />,
+}));
+vi.mock('@icon/system/regular/dots-three-vertical.svg', () => ({
+  default: () => <i />,
+}));
+vi.mock('@icon/system/regular/pencil-simple.svg', () => ({
+  default: () => <i />,
+}));
+vi.mock('@icon/system/regular/sort-ascending.svg', () => ({
+  default: () => <i />,
+}));
+vi.mock('@icon/system/regular/x.svg', () => ({ default: () => <i /> }));
 vi.mock('@icon/system/regular/headphones.svg', () => ({
   default: () => <i />,
 }));
@@ -45,6 +75,8 @@ vi.mock('./imported-edit-ui', () => ({
   ImportedItemMenu: (props: { children: unknown }) => props.children,
   folderTarget: () => undefined,
   startNewFolder: () => undefined,
+  startRename: () => undefined,
+  startMove: () => undefined,
 }));
 vi.mock('@tanstack/solid-query', async (load) => ({
   ...(await load<typeof import('@tanstack/solid-query')>()),
@@ -223,4 +255,43 @@ it('Escape lets go of the selection and Cmd+A selects every row', () => {
   expect(selectedIds(container).length).toBe(3);
   press(first, 'Escape');
   expect(selectedIds(container)).toEqual([]);
+});
+
+const rowOf = (container: HTMLElement, id: string) =>
+  container.querySelector(`[data-quewd-file-row="${id}"]`) as HTMLElement;
+
+it('the list opens with Name, Owner, Date modified and File size, even in an empty folder', () => {
+  setFoldersReady(true);
+  setFilesReady(true);
+  setFolderItems([
+    { quewdId: 'folder-raw-id', kind: 'folder', metadata: { name: 'Edits' } },
+  ]);
+  const { container } = render(() => <QuewdFolderView mode="list" />);
+  const header = container.querySelector('[data-imported-columns]');
+  expect(header?.textContent).toContain('Name');
+  expect(header?.textContent).toContain('Owner');
+  expect(header?.textContent).toContain('Date modified');
+  expect(header?.textContent).toContain('File size');
+  expect(container.querySelector('[data-imported-empty]')).not.toBeNull();
+});
+
+it('list rows show a dash for a missing date, select with the blue outline, and sort by a header', () => {
+  threeFiles();
+  const { container } = render(() => <QuewdFolderView mode="list" />);
+  const row = rowOf(container, 'b.mp4');
+  expect(row.querySelector('[data-column="date"]')?.textContent).toBe('—');
+  click(row);
+  expect(row.getAttribute('aria-selected')).toBe('true');
+  expect(row.className).toContain('outline-accent');
+  expect(row.className).toContain('active:scale-');
+  expect(
+    container.querySelector('[data-imported-selection-bar]')
+  ).not.toBeNull();
+  (
+    container.querySelector('[data-imported-sort-header="name"]') as HTMLElement
+  ).click();
+  const names = [...container.querySelectorAll('[data-quewd-file-row]')].map(
+    (el) => el.getAttribute('data-quewd-file-row')
+  );
+  expect(names).toEqual(['c.mp4', 'b.mp4', 'a.mp4']);
 });

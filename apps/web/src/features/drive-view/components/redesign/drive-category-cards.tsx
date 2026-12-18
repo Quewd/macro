@@ -1,3 +1,7 @@
+import {
+  ImportedCategoryRow,
+  ImportedColumns,
+} from '@app/features/quewd-data/imported-list';
 import { t } from '@app/lib/i18n';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { ComposerSurface } from '@ui';
@@ -19,23 +23,16 @@ export function DriveCategoryCards(props: {
     <Show
       when={props.mode === 'grid'}
       fallback={
-        <div aria-label={t('drive.categoriesLabel')} class="py-1">
+        <div aria-label={t('drive.categoriesLabel')} role="table">
+          <ImportedColumns sortable={false} />
           <For each={props.cards}>
             {(card) => (
-              <button
-                type="button"
-                data-testid={`drive-category-${card.id}`}
-                onClick={card.onOpen}
-                class="flex h-11 w-full min-w-0 items-center gap-2.5 px-3 text-left text-sm -outline-offset-2 transition-colors not-touch:hover:bg-hover/60 focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                <span class="flex size-5 shrink-0 items-center justify-center">
-                  <EntityIcon targetType="project" />
-                </span>
-                <span class="min-w-0 flex-1 truncate font-medium text-ink">
-                  {card.label}
-                </span>
-                <CardCount count={card.count} />
-              </button>
+              <ImportedCategoryRow
+                testId={`drive-category-${card.id}`}
+                name={card.label}
+                count={card.count}
+                onOpen={card.onOpen}
+              />
             )}
           </For>
         </div>
