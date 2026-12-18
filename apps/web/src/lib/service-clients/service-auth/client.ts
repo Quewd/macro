@@ -277,7 +277,8 @@ const passwordChangeErrorResponseHandler: ErrorResponseHandler<PasswordChangeErr
         code: 'PASSWORD_REFUSED',
         message: message ?? 'That password is not allowed.',
       };
-    if (response.status === 401)
+    // 400, not 401: a 401 makes the client refresh the session and retry.
+    if (response.status === 400)
       return {
         code: 'WRONG_CURRENT_PASSWORD',
         message: 'Your current password is incorrect.',

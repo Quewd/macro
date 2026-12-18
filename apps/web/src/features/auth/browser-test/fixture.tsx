@@ -11,6 +11,7 @@ import { renderInviteOfferStub } from '../../onboarding/tests/invite-offer-stub'
 import { OnboardingFlowView } from '../../onboarding/views/onboarding-flow-view';
 import { OnboardingPendingView } from '../../onboarding/views/onboarding-pending-view';
 import { SignupJourneyView } from '../../onboarding/views/signup-journey-view';
+import { SetPasswordDialog } from '../components/set-password-dialog';
 import { AuthProvider, type AuthUser } from '../context/auth-context';
 import { sessionTokenParam } from '../core/email-code';
 import {
@@ -198,6 +199,9 @@ function Fixture() {
             Entered Quewd at {read<string>(FIXTURE_KEYS.landed)}
           </main>
         </Match>
+        <Match when={page === 'set-password'}>
+          <SetPasswordFixture />
+        </Match>
         <Match when={true}>
           <AuthView
             intent={page === 'signup' ? 'signup' : 'login'}
@@ -235,6 +239,69 @@ function Fixture() {
         </For>
       </div>
     </AuthProvider>
+  );
+}
+
+/**
+ * The set/change-password dialog on its own. The sign-in service is answered
+ * here the way FusionAuth's policy would (8 characters or more), so the
+ * refusal text shown is the server's.
+ */
+function SetPasswordFixture() {
+  const needsCurrent = params.has_password === '1';
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = String(input);
+    const future = `h.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }))}.s`;
+    if (url.endsWith('/jwt/refresh'))
+      return Response.json({ access_token: future, refresh_token: 'refresh' });
+    if (url.endsWith('/jwt/macro_api_token'))
+      return Response.json({ macro_api_token: future });
+    if (!String(input).endsWith('/user/password'))
+      return realFetch(input, init);
+    const body = JSON.parse(String(init?.body ?? '{}')) as {
+      password: string;
+      current_password?: string;
+    };
+    if (needsCurrent && body.current_password !== 'old-password-1')
+      return Response.json(
+        { message: 'incorrect current password' },
+        { status: 400 }
+      );
+    if (body.password.length < 8)
+      return Response.json(
+        { message: 'Password must be at least 8 characters.' },
+        { status: 422 }
+      );
+    return Response.json({});
+  };
+  // Signed in the way a password sign-in stores its tokens.
+  localStorage.setItem(
+    'macroAccessToken',
+    JSON.stringify({
+      accessToken: 'h.e30.s',
+      refreshToken: 'refresh',
+      expiresAt: Date.now() + 3_600_000,
+    })
+  );
+  const [open, setOpen] = createSignal(true);
+  const [saved, setSaved] = createSignal(false);
+  return (
+    <main class="p-8 text-ink">
+      <p data-testid="saved">{saved() ? 'saved' : 'not saved'}</p>
+      <SetPasswordDialog
+        open={open()}
+        onOpenChange={setOpen}
+        title={needsCurrent ? 'Change password' : 'Add a password'}
+        description={
+          needsCurrent
+            ? undefined
+            : 'Sign in faster next time. You can still use an emailed code.'
+        }
+        needsCurrent={needsCurrent}
+        onSaved={() => setSaved(true)}
+      />
+    </main>
   );
 }
 

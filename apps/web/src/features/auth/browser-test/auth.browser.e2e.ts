@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import {
   expectLanded,
   fakeAuth,
@@ -45,6 +45,8 @@ test('changing the email after cleanup failure starts fresh verification', async
     page.getByRole('status', { name: 'Notifications' })
   ).toContainText('Local cleanup failed');
   await page.getByRole('button', { name: 'Change email', exact: true }).click();
+  // Back lands on the password step it came from; Change goes on to the email.
+  await page.getByRole('button', { name: 'Change', exact: true }).click();
   await signInWithCode(page, 'second@example.com', '424242');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Make Quewd yours' })
@@ -117,16 +119,54 @@ test('an expired session code leaves the visitor on sign-in', async ({
   ).toBeVisible();
 });
 
-test('a password account signs in with its password', async ({ page }) => {
-  await openFixture(page, '/?page=login', {
-    passwordAccounts: { 'demo@acme.com': 'hunter2' },
-    accounts: { 'demo@acme.com': { tutorialComplete: true } },
-  });
+const PASSWORD_SEED = {
+  passwordAccounts: { 'demo@example.com': 'hunter2-hunter2' },
+  accounts: { 'demo@example.com': { tutorialComplete: true } },
+};
+
+async function toPasswordStep(page: Page, email = 'demo@example.com') {
   await page.getByRole('button', { name: 'Continue with email' }).click();
-  await page.getByPlaceholder('you@company.com').fill('demo@acme.com');
+  await page.getByPlaceholder(/^you@/).fill(email);
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await page.getByPlaceholder('Password').fill('hunter2');
+  await expect(page.getByPlaceholder('Password')).toBeVisible();
+}
+
+test('a password account signs in with its password', async ({ page }) => {
+  await openFixture(page, '/?page=login', PASSWORD_SEED);
+  await toPasswordStep(page);
+  await page.getByPlaceholder('Password').fill('hunter2-hunter2');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expectLanded(page, '/');
+});
+
+test('a wrong password is refused, and an unknown email gets the same words', async ({
+  page,
+}) => {
+  await openFixture(page, '/?page=login', PASSWORD_SEED);
+  await toPasswordStep(page);
+  await page.getByPlaceholder('Password').fill('not-it');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  const alert = page.getByRole('alert');
+  await expect(alert).toContainText('Incorrect email or password');
+  const known = await alert.textContent();
+
+  await page.getByRole('button', { name: 'Change', exact: true }).click();
+  await page.getByPlaceholder(/^you@/).fill('unknown-person@example.com');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByPlaceholder('Password').fill('not-it');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(alert).toHaveText(known ?? '');
+});
+
+test('the emailed code stays as the fallback, and forgot password resets with one', async ({
+  page,
+}) => {
+  await openFixture(page, '/?page=login', PASSWORD_SEED);
+  await toPasswordStep(page);
+  await page.getByRole('button', { name: 'Forgot password?' }).click();
+  await expect(page.getByLabel('One-time code')).toBeVisible();
+  expect(await fakeCalls(page)).toContain('resetCode:demo@example.com');
+  await page.getByLabel('One-time code').fill('424242');
   await expectLanded(page, '/');
 });
 
@@ -363,4 +403,38 @@ test('the Apple sign-in icon fits its viewport on a phone', async ({
     expect(path.right).toBeLessThanOrEqual(bounds.viewport.right);
     expect(path.bottom).toBeLessThanOrEqual(bounds.viewport.bottom);
   }
+});
+
+test('choosing a password shows the sign-in service’s words when it is refused, then saves', async ({
+  page,
+}) => {
+  await page.goto('/?page=set-password');
+  await page.getByLabel('New password', { exact: true }).fill('short');
+  await page.getByLabel('Confirm new password').fill('short');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByRole('alert')).toHaveText(
+    'Password must be at least 8 characters.'
+  );
+  await page.getByLabel('New password', { exact: true }).fill('long-enough-1');
+  await page.getByLabel('Confirm new password').fill('long-enough-1');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('saved');
+});
+
+test('changing a password asks for the current one', async ({ page }) => {
+  await page.goto('/?page=set-password&has_password=1');
+  await page.getByLabel('New password', { exact: true }).fill('long-enough-1');
+  await page.getByLabel('Confirm new password').fill('long-enough-1');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByRole('alert')).toHaveText(
+    'Enter your current password.'
+  );
+  await page.getByLabel('Current password').fill('wrong-one-123');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByRole('alert')).toHaveText(
+    'Your current password is incorrect.'
+  );
+  await page.getByLabel('Current password').fill('old-password-1');
+  await page.getByRole('button', { name: 'Save password' }).click();
+  await expect(page.getByTestId('saved')).toHaveText('saved');
 });

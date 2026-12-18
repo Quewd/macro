@@ -181,7 +181,9 @@ pub async fn put_handler(
                 tracing::error!(error=?e, "unable to count a wrong current password");
             }
             hold_to_floor(started, REFUSAL_FLOOR).await;
-            Err(error(StatusCode::UNAUTHORIZED, "incorrect current password"))
+            // 400, not 401: a 401 makes the web client refresh the session and
+            // retry, and nothing is wrong with the session.
+            Err(error(StatusCode::BAD_REQUEST, "incorrect current password"))
         }
         Err(SetPasswordError::Other(e)) => {
             tracing::error!(error=?e, "unable to set the password");

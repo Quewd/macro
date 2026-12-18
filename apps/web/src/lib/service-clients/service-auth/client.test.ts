@@ -383,7 +383,7 @@ describe('choosing a password', () => {
   });
 
   test.each([
-    [401, 'WRONG_CURRENT_PASSWORD'],
+    [400, 'WRONG_CURRENT_PASSWORD'],
     [403, 'SIGN_IN_AGAIN'],
     [429, 'RATE_LIMITED'],
   ])('sorts a %i into %s', async (status, code) => {
