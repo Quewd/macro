@@ -1,8 +1,8 @@
 //! Read quewd.com through MCP and link its items into the app without copying them.
 
-pub mod ids;
 #[cfg(feature = "axum")]
 pub mod drive;
+pub mod ids;
 #[cfg(feature = "axum")]
 pub mod inbound;
 #[cfg(feature = "mcp")]
@@ -13,6 +13,8 @@ pub mod models;
 #[cfg(feature = "pg")]
 pub mod pg;
 pub mod reader;
+#[cfg(feature = "axum")]
+pub mod review;
 pub mod source;
 pub mod sync;
 

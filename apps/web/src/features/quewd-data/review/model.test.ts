@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  byMoment,
+  clock,
   desktopReviewLink,
   pickVersion,
   reviewKind,
@@ -49,5 +51,29 @@ describe('review link model', () => {
     // An iPad names itself a Mac.
     expect(offer(false, mac, 5)).toBe(false);
     expect(offer(false, 'iPhone', 5)).toBe(false);
+  });
+});
+
+describe('comments', () => {
+  it('writes a moment as a clock', () => {
+    expect(clock(0)).toBe('0:00');
+    expect(clock(65.9)).toBe('1:05');
+    expect(clock(3723)).toBe('1:02:03');
+    expect(clock(-4)).toBe('0:00');
+  });
+
+  it('orders by moment with general comments last', () => {
+    const list = byMoment([
+      { atSeconds: null, createdAt: 1 },
+      { atSeconds: 30, createdAt: 2 },
+      { atSeconds: 5, createdAt: 3 },
+      { atSeconds: 30, createdAt: 1 },
+    ]);
+    expect(list.map((c) => [c.atSeconds, c.createdAt])).toEqual([
+      [5, 3],
+      [30, 1],
+      [30, 2],
+      [null, 1],
+    ]);
   });
 });

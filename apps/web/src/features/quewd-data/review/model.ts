@@ -73,3 +73,25 @@ export const shouldOfferDesktop = (env: {
   userAgent: string;
   touchPoints: number;
 }) => !env.inApp && /Macintosh/.test(env.userAgent) && env.touchPoints <= 1;
+
+/** `1:05` or `1:02:03`: a moment of the video as people write it. */
+export function clock(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+/** Comments by moment, general ones (no moment) last, ties by age. */
+export function byMoment<
+  T extends { atSeconds: number | null; createdAt: number },
+>(comments: T[]): T[] {
+  return [...comments].sort((a, b) => {
+    if (a.atSeconds === null && b.atSeconds === null)
+      return a.createdAt - b.createdAt;
+    if (a.atSeconds === null) return 1;
+    if (b.atSeconds === null) return -1;
+    return a.atSeconds - b.atSeconds || a.createdAt - b.createdAt;
+  });
+}

@@ -58,3 +58,41 @@ export function quewdFileUrl(fileId: string) {
     { method: 'GET' }
   );
 }
+
+/** One comment on a video's review page. */
+export type ReviewComment = {
+  id: string;
+  /** Where in the video it is about; none for a general comment. */
+  atSeconds: number | null;
+  body: string;
+  /** Seconds since 1970. */
+  createdAt: number;
+};
+
+/** The owner's comments on one file, by moment, general ones last. */
+export function listReviewComments(fileId: string) {
+  return fetchWithToken<ReviewComment[]>(
+    `${host}/quewd/review-comments?fileId=${encodeURIComponent(fileId)}`,
+    { method: 'GET' }
+  );
+}
+
+/** Add a comment, optionally pinned to a moment of the video. */
+export function addReviewComment(
+  fileId: string,
+  body: string,
+  atSeconds: number | null
+) {
+  return fetchWithToken<ReviewComment>(`${host}/quewd/review-comments`, {
+    method: 'POST',
+    body: JSON.stringify({ fileId, body, atSeconds }),
+  });
+}
+
+/** Delete one of the owner's comments. */
+export function deleteReviewComment(id: string) {
+  return fetchWithToken<object>(
+    `${host}/quewd/review-comments/${encodeURIComponent(id)}`,
+    { method: 'DELETE' }
+  );
+}

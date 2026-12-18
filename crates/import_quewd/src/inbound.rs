@@ -13,7 +13,7 @@ use axum::{
     extract::{FromRef, Path, Query, State},
     http::StatusCode,
     response::{IntoResponse, Response},
-    routing::{get, post},
+    routing::{delete, get, post},
 };
 use connectors::McpConnectionsService;
 use quewd_authorization::{
@@ -75,6 +75,14 @@ where
         .route(
             "/quewd/items/edit",
             post(crate::drive::edit_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/review-comments",
+            get(crate::review::list_handler::<S, Auth>).post(crate::review::add_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/review-comments/{id}",
+            delete(crate::review::delete_handler::<S, Auth>),
         )
         .route(
             "/quewd/folders",

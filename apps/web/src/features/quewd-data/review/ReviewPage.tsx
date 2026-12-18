@@ -13,8 +13,16 @@ import {
   Show,
   Switch,
 } from 'solid-js';
-import { quewdFileUrl } from '../api';
 import {
+  addReviewComment,
+  deleteReviewComment,
+  listReviewComments,
+  quewdFileUrl,
+  type ReviewComment,
+} from '../api';
+import {
+  byMoment,
+  clock,
   desktopReviewLink,
   pickVersion,
   reviewKind,
@@ -49,6 +57,46 @@ export function ReviewPage(props: { id: string }) {
     window.location.href = desktopReviewLink(props.id, shown()?.number);
   };
 
+  const [comments, setComments] = createSignal<ReviewComment[]>([]);
+  const [draft, setDraft] = createSignal('');
+  const [saving, setSaving] = createSignal(false);
+  const [commentError, setCommentError] = createSignal(false);
+  let video: HTMLVideoElement | undefined;
+
+  const loadComments = async () => {
+    const result = await listReviewComments(fileId);
+    if (gone || result.isErr()) return;
+    setComments(byMoment(result.value));
+  };
+
+  /** The comment is pinned to where the video is now. */
+  const send = async () => {
+    const body = draft().trim();
+    if (!body || saving()) return;
+    setSaving(true);
+    setCommentError(false);
+    const at =
+      video && Number.isFinite(video.currentTime) ? video.currentTime : null;
+    const result = await addReviewComment(fileId, body, at);
+    setSaving(false);
+    if (gone) return;
+    if (result.isErr()) return setCommentError(true);
+    setDraft('');
+    setComments((all) => byMoment([...all, result.value]));
+  };
+
+  const remove = async (id: string) => {
+    const result = await deleteReviewComment(id);
+    if (gone || result.isErr()) return;
+    setComments((all) => all.filter((c) => c.id !== id));
+  };
+
+  const seek = (seconds: number | null) => {
+    if (!video || seconds === null) return;
+    video.currentTime = seconds;
+    void video.play().catch(() => undefined);
+  };
+
   let timer: ReturnType<typeof setTimeout> | undefined;
   let tries = 0;
   let gone = false;
@@ -59,7 +107,12 @@ export function ReviewPage(props: { id: string }) {
 
   const stop = (codes: { code: string }[]) => {
     const has = (code: string) => codes.some((error) => error.code === code);
-    if (has('UNAUTHORIZED')) return setState('signed-out');
+    if (has('UNAUTHORIZED')) {
+      setState('signed-out');
+      // The link opens sign-in by itself and comes back to this video.
+      navigate(signInPath(props.id, wanted));
+      return;
+    }
     if (!has('NOT_FOUND')) return setState('failed');
     setState('missing');
     if (++tries <= RETRIES) timer = setTimeout(load, RETRY_MS);
@@ -72,6 +125,7 @@ export function ReviewPage(props: { id: string }) {
     if (result.isErr()) return stop(result.error);
     setUrl(result.value.url);
     setState('ready');
+    void loadComments();
   };
 
   const readRow = (id: string) =>
@@ -161,6 +215,9 @@ export function ReviewPage(props: { id: string }) {
                 controls
                 playsinline
                 preload="metadata"
+                ref={(element) => {
+                  video = element;
+                }}
                 data-testid="review-player"
                 onLoadedMetadata={(event) => {
                   if (resumeAt) event.currentTarget.currentTime = resumeAt;
@@ -216,6 +273,77 @@ export function ReviewPage(props: { id: string }) {
             )}
           </For>
         </div>
+      </Show>
+      <Show when={state() === 'ready'}>
+        <section
+          class="flex w-full max-w-6xl flex-col gap-2"
+          data-testid="review-comments"
+        >
+          <form
+            class="flex gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void send();
+            }}
+          >
+            <input
+              class="min-w-0 flex-1 rounded-md border border-edge bg-surface px-3 py-2 text-sm text-ink"
+              type="text"
+              maxLength={2000}
+              value={draft()}
+              placeholder={t('drive.reviewCommentPlaceholder')}
+              aria-label={t('drive.reviewCommentPlaceholder')}
+              data-testid="review-comment-input"
+              onInput={(event) => setDraft(event.currentTarget.value)}
+            />
+            <Button
+              variant="secondary"
+              size="md"
+              type="submit"
+              disabled={saving() || !draft().trim()}
+              data-testid="review-comment-send"
+            >
+              {t('drive.reviewCommentSend')}
+            </Button>
+          </form>
+          <Show when={commentError()}>
+            <p role="alert" class="text-sm text-ink-muted">
+              {t('drive.reviewCommentFailed')}
+            </p>
+          </Show>
+          <ul class="flex flex-col gap-1">
+            <For each={comments()}>
+              {(comment) => (
+                <li
+                  class="flex items-start gap-2 text-sm"
+                  data-testid="review-comment"
+                >
+                  <button
+                    type="button"
+                    class="shrink-0 rounded px-1.5 py-0.5 font-mono text-accent hover:bg-hover disabled:text-ink-muted"
+                    disabled={comment.atSeconds === null}
+                    onClick={() => seek(comment.atSeconds)}
+                  >
+                    {comment.atSeconds === null
+                      ? t('drive.reviewCommentGeneral')
+                      : clock(comment.atSeconds)}
+                  </button>
+                  <span class="min-w-0 flex-1 whitespace-pre-wrap break-words">
+                    {comment.body}
+                  </span>
+                  <button
+                    type="button"
+                    class="shrink-0 text-ink-muted hover:text-ink"
+                    aria-label={t('drive.reviewCommentDelete')}
+                    onClick={() => void remove(comment.id)}
+                  >
+                    ×
+                  </button>
+                </li>
+              )}
+            </For>
+          </ul>
+        </section>
       </Show>
       <div class="flex gap-2">
         <Show when={desktop}>
