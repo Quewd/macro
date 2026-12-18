@@ -1,7 +1,8 @@
-import type {
-  QuewdDriveApi,
-  QuewdSearchHit,
-  QuewdSearchType,
+import {
+  folderTaken,
+  type QuewdDriveApi,
+  type QuewdSearchHit,
+  type QuewdSearchType,
 } from '@app/features/quewd-data/drive-api';
 import type { QuewdItem } from '@app/features/quewd-data/model';
 
@@ -75,6 +76,9 @@ export function quewdDriveFake(
     async createFolder(name, parentFolderId) {
       const parent = rows().folders.find((f) => f.quewdId === parentFolderId);
       const path = parent ? `${str(parent.metadata.path)}/${name}` : name;
+      // As the server: two folders never share a place.
+      if (rows().folders.some((f) => str(f.metadata.path) === path))
+        throw folderTaken();
       return {
         quewdId: `app-${name}`,
         kind: 'folder',

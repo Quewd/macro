@@ -491,6 +491,15 @@ test('search finds folders first, then files, and the folder path opens that fol
   await expect(main.locator('[data-kind="folder"]')).toHaveCount(0);
   await expect(clip).toBeVisible();
 
+  // Right-click on a result renames it there, as in a folder.
+  await clip.getByRole('button').first().click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Rename' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('Clip 4109 cut.mp4');
+  await page.getByRole('dialog').getByRole('textbox').press('Enter');
+  await expect(main.getByText('Clip 4109 cut.mp4')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(main.getByText('Clip 4109.mp4')).toBeVisible();
+
   // The path on a file opens its folder, with the tree open to it.
   await clip.locator('[data-quewd-search-path]').click();
   await expect(main.locator('[data-quewd-search]')).toHaveCount(0);
@@ -549,4 +558,16 @@ test('rename, move and new folder on imported files, each with Undo', async ({
   await page.getByRole('dialog').getByRole('textbox').press('Enter');
   await expect(main.getByText('Raw', { exact: true })).toBeVisible();
   await shot(page, 'new-folder-made');
+
+  // A second folder in the same place is refused, and says why.
+  await main.getByRole('button', { name: 'New folder' }).click();
+  await page.getByRole('dialog').getByRole('textbox').fill('Portfolio');
+  await page.getByRole('dialog').getByRole('textbox').press('Enter');
+  await expect(
+    page.getByText('A folder with that name is already there.', {
+      exact: false,
+    })
+  ).toBeVisible();
+  await expect(main.getByText('Portfolio', { exact: true })).toHaveCount(1);
+  await shot(page, 'new-folder-taken');
 });

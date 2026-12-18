@@ -1,6 +1,6 @@
 import { SERVER_HOSTS } from '@core/constant/servers';
 import { fetchWithToken } from '@core/util/fetchWithToken';
-import { throwOnErr } from '@core/util/result';
+import { ThrownResultError, throwOnErr } from '@core/util/result';
 import type { QuewdItem } from './model';
 
 const host: string = SERVER_HOSTS['cognition-service'];
@@ -48,8 +48,25 @@ export type QuewdDriveApi = {
   createFolder(name: string, parentFolderId?: string): Promise<QuewdItem>;
 };
 
+/** The server refused: another folder is already in that place. */
+export const FOLDER_TAKEN = 'FOLDER_TAKEN';
+export const folderTaken = () =>
+  new ThrownResultError([{ code: FOLDER_TAKEN, message: 'folder taken' }]);
+
 const send = <T extends object>(path: string, init: RequestInit) =>
-  throwOnErr(async () => await fetchWithToken<T>(`${host}${path}`, init));
+  throwOnErr(
+    async () =>
+      await fetchWithToken<T, typeof FOLDER_TAKEN>(`${host}${path}`, {
+        ...init,
+        errorResponseHandler: async (response) =>
+          response.status === 409
+            ? { code: FOLDER_TAKEN, message: 'folder taken' }
+            : {
+                code: 'HTTP_ERROR',
+                message: `HTTP error! status: ${response.status}`,
+              },
+      })
+  );
 
 const live: QuewdDriveApi = {
   search: (q, type, cursor) => {

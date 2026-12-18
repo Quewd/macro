@@ -21,7 +21,8 @@ import {
   type QuewdSearchType,
   quewdDrive,
 } from './drive-api';
-import { ImportedEditDialogs } from './imported-edit-ui';
+import { ImportedEditDialogs, ImportedItemMenu } from './imported-edit-ui';
+import type { EditTarget } from './imported-edits';
 import { quewdTypeLabel } from './imported-files';
 import { quewdFileAsEntity } from './imported-media';
 import { formatFileSize } from './imported-sort';
@@ -110,9 +111,12 @@ export function QuewdSearchView(props: {
   const loadMore = async () => {
     const at = cursor();
     if (!at || loadingMore()) return;
+    const [q, kind] = [settled(), type()];
     setLoadingMore(true);
     try {
-      const page = await quewdDrive().search(settled(), type(), at);
+      const page = await quewdDrive().search(q, kind, at);
+      // The words or the type changed while it loaded: the page is not theirs.
+      if (q !== settled() || kind !== type()) return;
       setMore((shown) => [...shown, ...page.results]);
       setCursor(page.nextCursor ?? null);
     } finally {
@@ -212,6 +216,21 @@ export function QuewdSearchView(props: {
   );
 }
 
+/** A search answer as Rename and Move see it. */
+function searchTarget(hit: QuewdSearchHit): EditTarget {
+  const text = (key: string) => {
+    const value = hit.metadata[key];
+    return typeof value === 'string' && value ? value : undefined;
+  };
+  return {
+    quewdId: hit.quewdId,
+    kind: hit.kind,
+    name: text('name') ?? '',
+    folderId: hit.kind === 'file' ? text('folderId') : undefined,
+    path: hit.kind === 'folder' ? text('path') : undefined,
+  };
+}
+
 function SearchRow(props: {
   hit: QuewdSearchHit;
   onOpen: () => void;
@@ -229,39 +248,43 @@ function SearchRow(props: {
       data-quewd-search-hit={props.hit.quewdId}
       data-kind={props.hit.kind}
     >
-      <button
-        type="button"
-        class="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-accent"
-        title={name()}
-        onClick={() => props.onOpen()}
-      >
-        <span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-ink/[0.04]">
-          <Show
-            when={file()}
-            fallback={<FolderIcon class="size-5 text-ink" aria-hidden="true" />}
-          >
-            {(f) => (
-              <DriveThumbnail
-                quewdFile={f()}
-                fallback={
-                  <EntityRowIcon
-                    entity={quewdFileAsEntity(f())}
-                    class="size-5"
-                  />
-                }
-              />
-            )}
-          </Show>
-        </span>
-        <span class="flex min-w-0 flex-col">
-          <span class="truncate text-sm text-ink">{name()}</span>
-          <span class="truncate text-xs text-ink-muted">
-            {file()
-              ? `${quewdTypeLabel(file()!)} · ${formatFileSize(file()!.size)}`
-              : t('drive.importedFolderKind')}
+      <ImportedItemMenu target={() => searchTarget(props.hit)}>
+        <button
+          type="button"
+          class="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-accent"
+          title={name()}
+          onClick={() => props.onOpen()}
+        >
+          <span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-ink/[0.04]">
+            <Show
+              when={file()}
+              fallback={
+                <FolderIcon class="size-5 text-ink" aria-hidden="true" />
+              }
+            >
+              {(f) => (
+                <DriveThumbnail
+                  quewdFile={f()}
+                  fallback={
+                    <EntityRowIcon
+                      entity={quewdFileAsEntity(f())}
+                      class="size-5"
+                    />
+                  }
+                />
+              )}
+            </Show>
           </span>
-        </span>
-      </button>
+          <span class="flex min-w-0 flex-col">
+            <span class="truncate text-sm text-ink">{name()}</span>
+            <span class="truncate text-xs text-ink-muted">
+              {file()
+                ? `${quewdTypeLabel(file()!)} · ${formatFileSize(file()!.size)}`
+                : t('drive.importedFolderKind')}
+            </span>
+          </span>
+        </button>
+      </ImportedItemMenu>
       <Show when={path()}>
         <button
           type="button"

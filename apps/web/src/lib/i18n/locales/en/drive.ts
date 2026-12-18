@@ -348,6 +348,8 @@ export default {
   importedFolderMade: 'Made folder {{name}}',
   importedEditUndone: 'Undone',
   importedEditFailed: 'That change did not save. Nothing was changed.',
+  importedFolderTaken:
+    'A folder with that name is already there. Nothing was changed.',
   importedMoveTitle: 'Move {{name}}',
   importedFindFolder: 'Find a folder',
   importedTop: 'Top of Assets',

@@ -6,6 +6,7 @@ import {
 } from '@core/component/ContextMenu';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { thrownResultErrorHasCode } from '@core/util/result';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
 import MoveIcon from '@icon/system/regular/arrows-out-cardinal.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
@@ -22,6 +23,7 @@ import {
   Show,
   Switch,
 } from 'solid-js';
+import { FOLDER_TAKEN } from './drive-api';
 import {
   applyChanges,
   type EditPlan,
@@ -96,12 +98,18 @@ export function ImportedItemMenu(props: {
   );
 }
 
+/** Why a change did not save, in words: a taken name says so. */
+export const failedMessage = (error: unknown) =>
+  thrownResultErrorHasCode(error, FOLDER_TAKEN)
+    ? t('drive.importedFolderTaken')
+    : t('drive.importedEditFailed');
+
 /** Runs a plan; the toast offers Undo, which runs it back. */
 async function run(client: QueryClient, plan: EditPlan, message: string) {
   try {
     await applyChanges(client, plan.forward);
-  } catch {
-    toast.failure(t('drive.importedEditFailed'));
+  } catch (error) {
+    toast.failure(failedMessage(error));
     return;
   }
   const id = toast.success(message, {
@@ -117,7 +125,7 @@ async function run(client: QueryClient, plan: EditPlan, message: string) {
           fireAndForget(
             applyChanges(client, plan.back).then(
               () => toast.success(t('drive.importedEditUndone')),
-              () => toast.failure(t('drive.importedEditFailed'))
+              (error) => toast.failure(failedMessage(error))
             ),
             'quewd-edit-undo'
           );
@@ -186,7 +194,7 @@ export function ImportedEditDialogs() {
                       toast.success(
                         t('drive.importedFolderMade', { name: name.trim() })
                       ),
-                    () => toast.failure(t('drive.importedEditFailed'))
+                    (error) => toast.failure(failedMessage(error))
                   ),
                   'quewd-new-folder'
                 );
