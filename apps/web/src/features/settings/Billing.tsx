@@ -1,3 +1,5 @@
+import { storePlatform } from '@app/features/paywall/store-purchase/bridge';
+import { useStoreBuying } from '@app/features/paywall/store-purchase/use-store-buying';
 import { usePlansOnSale } from '@app/features/paywall/use-plans-on-sale';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
@@ -9,6 +11,7 @@ import { PERMISSION_IDS } from '@core/constant/permissions';
 import { usePermissions, useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { lazyNamed } from '@core/util/lazyNamed';
+import { openExternalUrl } from '@core/util/url';
 import {
   refreshBillingAfterCheckout,
   useAiBillingSummaryQuery,
@@ -86,6 +89,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
   const syncPayPal = useSyncPayPalSubscriptionMutation();
   const [searchParams, setSearchParams] = useSearchParams();
   const syncSeats = useSyncPayPalSeatsMutation();
+  const storeBuying = useStoreBuying();
   const effectiveHasPaid = () =>
     hasPaid() || (summary.isSuccess && summary.data.tier !== 'free');
   const trialEligibility = useTrialEligibilityQuery({
@@ -158,6 +162,54 @@ function LiveBilling(props: { controls?: JSX.Element }) {
         ? (subscriptionStatus.data.interval ?? undefined)
         : undefined,
     });
+
+  const subscriptionProvider = () =>
+    queryReadyGate(subscriptionStatus)
+      ? subscriptionStatus.data.provider
+      : undefined;
+  // In a phone app a plan is bought only through the store; nothing here
+  // opens a web checkout, portal or PayPal page for digital goods.
+  const handleStoreBuy = async (plan: PaidPlan, interval: BillingInterval) => {
+    const provider = subscriptionProvider();
+    if (effectiveHasPaid() && provider !== 'apple' && provider !== 'google') {
+      toast.failure('This plan is managed outside the app.');
+      return;
+    }
+    try {
+      const outcome = await storeBuying.buyPlan(plan, interval);
+      if (outcome === 'bought') toast.success('Your plan is active.');
+      if (outcome === 'pending')
+        toast.success('Your purchase is waiting for approval.');
+    } catch (error) {
+      console.error(error);
+      toast.failure("Couldn't complete the purchase. Try again.");
+    }
+  };
+
+  const handleRestore = async () => {
+    try {
+      const applied = await storeBuying.restore();
+      toast.success(
+        applied > 0 ? 'Your purchases are restored.' : 'Nothing to restore.'
+      );
+    } catch (error) {
+      console.error(error);
+      toast.failure("Couldn't restore purchases. Try again.");
+    }
+  };
+
+  const handleStoreManage = () => {
+    const provider = subscriptionProvider();
+    if (provider !== 'apple' && provider !== 'google') {
+      toast.failure('This plan is managed outside the app.');
+      return;
+    }
+    openExternalUrl(
+      storePlatform() === 'ios'
+        ? 'https://apps.apple.com/account/subscriptions'
+        : 'https://play.google.com/store/account/subscriptions'
+    );
+  };
 
   const handleCheckout = async (plan: PaidPlan, interval: BillingInterval) => {
     if (state().existingSubscription) return;
@@ -291,6 +343,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
           : undefined
       }
       paypal={
+        storeBuying.mode() === 'web' &&
         queryReadyGate(subscriptionStatus) &&
         subscriptionStatus.data.provider === 'paypal'
           ? {
@@ -346,12 +399,28 @@ function LiveBilling(props: { controls?: JSX.Element }) {
       onKeepPlan={(plan) =>
         fireAndForget(handleChangePlan(plan), 'billing-settings')
       }
-      onManage={() => fireAndForget(handleManage(), 'billing-settings')}
+      store={
+        storeBuying.mode() === 'web'
+          ? undefined
+          : {
+              available: storeBuying.mode() === 'store',
+              restoring: storeBuying.restoring(),
+              onRestore: () =>
+                fireAndForget(handleRestore(), 'billing-settings'),
+            }
+      }
+      onManage={() =>
+        storeBuying.mode() === 'web'
+          ? fireAndForget(handleManage(), 'billing-settings')
+          : handleStoreManage()
+      }
       onSelectPlan={(plan, interval) =>
         fireAndForget(
-          effectiveHasPaid()
-            ? handleChangePlan(plan)
-            : handleCheckout(plan, interval),
+          storeBuying.mode() !== 'web'
+            ? handleStoreBuy(plan, interval)
+            : effectiveHasPaid()
+              ? handleChangePlan(plan)
+              : handleCheckout(plan, interval),
           'billing-settings'
         )
       }

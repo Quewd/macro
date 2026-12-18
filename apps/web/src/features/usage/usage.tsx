@@ -1,3 +1,4 @@
+import { useStoreBuying } from '@app/features/paywall/store-purchase/use-store-buying';
 import { useAiUsageLimitState } from '@core/constant/AiUsageLimitState';
 import { DEV_MODE_ENV, LOCAL_ONLY } from '@core/constant/featureFlags';
 import { useSettingsState } from '@core/constant/SettingsState';
@@ -26,6 +27,7 @@ export function Usage() {
   const plans = useAiBillingPlansQuery();
   const purchase = usePurchaseAiCreditsMutation();
   const checkout = useCreateAiCreditCheckoutMutation();
+  const storeBuying = useStoreBuying();
   const portal = useCreateBillingPortalMutation();
   const overage = useUpdateAiOverageMutation();
   const autoReloadMutation = useUpdateAiAutoReloadMutation();
@@ -49,6 +51,7 @@ export function Usage() {
       : undefined;
   };
   const canChangeAutoReload = () =>
+    storeBuying.mode() === 'web' &&
     available() &&
     !previewing() &&
     summary.isSuccess &&
@@ -82,11 +85,18 @@ export function Usage() {
           summary.data.tier === 'free'
         )
           throw new Error('Credit purchase unavailable');
+        // A phone app buys credits through the store, never on a card.
+        if (storeBuying.mode() !== 'web') {
+          const outcome = await storeBuying.buyCredits(amountCents);
+          if (outcome !== 'bought') throw new Error('Purchase not completed');
+          return { status: 'paid', amountCents };
+        }
         const result = await purchase.mutateAsync({ amountCents });
         return { status: result.status, amountCents: result.amountCents };
       },
       checkout: async (amountCents) => {
         if (
+          storeBuying.mode() !== 'web' ||
           !available() ||
           previewing() ||
           !summary.isSuccess ||
@@ -123,6 +133,7 @@ export function Usage() {
       pending: () => portal.isPending,
       open: async () => {
         if (
+          storeBuying.mode() !== 'web' ||
           !available() ||
           previewing() ||
           !summary.isSuccess ||

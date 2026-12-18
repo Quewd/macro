@@ -124,6 +124,27 @@ const authApiFetch = <T extends ObjectLike>(
     credentials: 'include',
   });
 
+type StoreProofBody =
+  | { platform: 'apple'; signedTransaction: string }
+  | { platform: 'google'; productId: string; purchaseToken: string };
+type StorePurchaseResult =
+  | 'plan_granted'
+  | 'credits_granted'
+  | 'plan_ended'
+  | 'credits_reversed'
+  | 'unchanged';
+type StoreConfigResponse = {
+  enabled: boolean;
+  accountToken?: string | null;
+  products: {
+    id: string;
+    kind: 'plan' | 'credits';
+    tier?: 'premium' | 'business' | 'max' | null;
+    interval?: 'month' | 'year' | null;
+    creditsCents?: number | null;
+  }[];
+};
+
 const fetchWithAuth = ENABLE_BEARER_TOKEN_AUTH
   ? (_fetchWithAuth as typeof fetchWithToken)
   : fetchWithToken;
@@ -911,6 +932,28 @@ export const authServiceClient = {
         { method: 'GET' }
       )
     ).map((result) => result.updates);
+  },
+
+  // In-app purchases bought through the App Store or Google Play.
+  async getStoreConfig() {
+    return await fetchWithAuth<StoreConfigResponse>(
+      `${authHost}/user/store/config`,
+      { method: 'GET' }
+    );
+  },
+
+  async verifyStorePurchase(proof: StoreProofBody) {
+    return await fetchWithAuth<{ result: StorePurchaseResult }>(
+      `${authHost}/user/store/verify`,
+      { method: 'POST', body: JSON.stringify(proof) }
+    );
+  },
+
+  async restoreStorePurchases(purchases: StoreProofBody[]) {
+    return await fetchWithAuth<{ applied: number; refused: number }>(
+      `${authHost}/user/store/restore`,
+      { method: 'POST', body: JSON.stringify({ purchases }) }
+    );
   },
 
   // Stripe HTTP methods (replacing RPC calls)

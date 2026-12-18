@@ -4,6 +4,7 @@ export const authKeys = createQueryKeys('auth', {
   aiBillingPlans: null,
   aiBillingSummary: null,
   subscriptionStatus: null,
+  storeConfig: null,
   trialEligibility: null,
   codexStatus: null,
   codexEnvironments: null,

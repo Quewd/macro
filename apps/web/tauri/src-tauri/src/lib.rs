@@ -422,6 +422,11 @@ pub fn run_with_extensions(
             });
     }
 
+    #[cfg(any(target_os = "ios", target_os = "android"))]
+    {
+        builder = builder.plugin(tauri_plugin_iap::init());
+    }
+
     #[cfg(target_os = "ios")]
     {
         builder = builder

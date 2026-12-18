@@ -26,6 +26,7 @@ import {
   AiUsageLimitDialogView,
   type PurchaseMode,
 } from './components/ai-usage-limit-dialog';
+import { useStoreBuying } from './store-purchase/use-store-buying';
 
 /** The server's reason for a refused purchase, as a sentence. */
 function purchaseRejection(error: unknown) {
@@ -54,6 +55,7 @@ export function AiUsageLimitDialog() {
   const portal = useCreateBillingPortalMutation();
   const purchase = usePurchaseAiCreditsMutation();
   const checkout = useCreateAiCreditCheckoutMutation();
+  const storeBuying = useStoreBuying();
   const [creditsDeclined, setCreditsDeclined] = createSignal(false);
   const [mode, setMode] = createSignal<PurchaseMode>('credits');
   /** The chosen credit pack; unset shows the smallest. */
@@ -115,6 +117,7 @@ export function AiUsageLimitDialog() {
     // charge is shown: a declined reload leaves Auto-Reload active with its
     // invoice still open.
     if (
+      storeBuying.mode() !== 'web' ||
       !current?.snapshot.can_manage_billing ||
       (current.snapshot.auto_reload?.active && !paymentFailed())
     )
@@ -170,6 +173,23 @@ export function AiUsageLimitDialog() {
     if (amountCents === undefined || purchase.isPending || checkout.isPending)
       return;
     setOfferError(undefined);
+    // A phone app buys credits through the store, never on a card.
+    if (storeBuying.mode() !== 'web') {
+      try {
+        const outcome = await storeBuying.buyCredits(amountCents);
+        if (outcome === 'bought') {
+          close();
+          toast.success(
+            `Added ${formatCreditBalance(amountCents)} in credits. Resend your message.`
+          );
+        } else if (outcome === 'pending') {
+          setOfferError('Your purchase is waiting for approval.');
+        }
+      } catch {
+        setOfferError("Couldn't complete the purchase. Please try again.");
+      }
+      return;
+    }
     try {
       const result = await purchase.mutateAsync({ amountCents });
       if (

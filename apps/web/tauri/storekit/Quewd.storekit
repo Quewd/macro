@@ -1,0 +1,41 @@
+{
+  "identifier": "quewd-local-storekit",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "10.00",
+      "familyShareable": false,
+      "internalID": "A0000001",
+      "localizations": [{ "description": "Wallet credits", "displayName": "$10 credits", "locale": "en_US" }],
+      "productID": "com.quewd.mobile.credits.1000",
+      "referenceName": "Credits 1000",
+      "type": "Consumable"
+    }
+  ],
+  "settings": { "_failTransactionsEnabled": false, "_locale": "en_US", "_storefront": "USA" },
+  "subscriptionGroups": [
+    {
+      "id": "A0000010",
+      "localizations": [],
+      "name": "Quewd plans",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "20.00",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "A0000011",
+          "introductoryOffer": null,
+          "localizations": [{ "description": "Premium plan", "displayName": "Premium", "locale": "en_US" }],
+          "productID": "com.quewd.mobile.premium.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Premium monthly",
+          "subscriptionGroupID": "A0000010",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": { "major": 4, "minor": 0 }
+}

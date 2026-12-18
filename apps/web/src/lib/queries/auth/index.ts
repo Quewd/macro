@@ -31,6 +31,11 @@ export {
 export { useInitGmailLink } from './gmail-link';
 export { authKeys } from './keys';
 export {
+  useRestoreStorePurchasesMutation,
+  useStoreConfigQuery,
+  useVerifyStorePurchaseMutation,
+} from './store-purchase';
+export {
   type CreateCheckoutSessionArgs,
   invalidateBillingQueries,
   refreshBillingAfterCheckout,

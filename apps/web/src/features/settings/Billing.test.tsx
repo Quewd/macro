@@ -28,6 +28,39 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(async () => {}),
   search: {} as Record<string, string | undefined>,
   setSearch: vi.fn(),
+  platform: undefined as 'ios' | 'android' | undefined,
+  buyProduct: vi.fn(),
+  verify: vi.fn(async () => ({ result: 'plan_granted' })),
+  storeConfig: {
+    isSuccess: true,
+    isPending: false,
+    isError: false,
+    data: {
+      enabled: true,
+      accountToken: 'account-token',
+      products: [
+        {
+          id: 'quewd.premium',
+          kind: 'plan',
+          tier: 'premium',
+          interval: 'month',
+        },
+      ],
+    },
+  },
+}));
+vi.mock('@app/features/paywall/store-purchase/bridge', () => ({
+  storePlatform: () => mocks.platform,
+  buyProduct: mocks.buyProduct,
+  heldPurchases: async () => [],
+  StorePurchaseError: class extends Error {
+    constructor(
+      readonly kind: string,
+      message: string
+    ) {
+      super(message);
+    }
+  },
 }));
 vi.mock('@solidjs/router', () => ({
   useSearchParams: () => [mocks.search, mocks.setSearch],
@@ -90,6 +123,15 @@ vi.mock('@queries/auth', () => ({
     },
   }),
   refreshBillingAfterCheckout: mocks.refresh,
+  useStoreConfigQuery: () => mocks.storeConfig,
+  useVerifyStorePurchaseMutation: () => ({
+    isPending: false,
+    mutateAsync: mocks.verify,
+  }),
+  useRestoreStorePurchasesMutation: () => ({
+    isPending: false,
+    mutateAsync: vi.fn(async () => ({ applied: 0, refused: 0 })),
+  }),
   useCancelPayPalSubscriptionMutation: () => ({
     mutateAsync: vi.fn(),
     isPending: false,
@@ -103,6 +145,9 @@ vi.mock('@core/component/Toast/Toast', () => ({ toast: mocks.toast }));
 
 beforeEach(() => {
   mocks.checkout.mockClear();
+  mocks.platform = undefined;
+  mocks.buyProduct.mockReset();
+  mocks.verify.mockClear();
   mocks.teamReady = true;
   Object.assign(mocks.eligibility, {
     isSuccess: true,
@@ -481,4 +526,41 @@ it.each([
   ));
   expect(screen.queryByText(/Billed for/)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Update seats' })).toBeNull();
+});
+
+describe('in a phone app', () => {
+  it('buys a plan through the store and never opens a web checkout', async () => {
+    mocks.platform = 'ios';
+    mocks.buyProduct.mockResolvedValue({
+      productId: 'quewd.premium',
+      purchaseState: 0,
+      jwsRepresentation: 'signed-transaction',
+    });
+    render(() => <Billing />);
+    fireEvent.click(screen.getByRole('button', { name: 'Get Premium' }));
+    await waitFor(() =>
+      expect(mocks.verify).toHaveBeenCalledWith({
+        platform: 'apple',
+        signedTransaction: 'signed-transaction',
+      })
+    );
+    expect(mocks.buyProduct).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'quewd.premium' }),
+      'account-token'
+    );
+    expect(mocks.checkout).not.toHaveBeenCalled();
+  });
+
+  it('offers no plan to buy while the store is unavailable', () => {
+    mocks.platform = 'android';
+    mocks.storeConfig.data.enabled = false;
+    try {
+      render(() => <Billing />);
+      expect(screen.queryByRole('button', { name: 'Get Premium' })).toBeNull();
+      expect(screen.getByText(/not available in the app/)).toBeTruthy();
+      expect(mocks.checkout).not.toHaveBeenCalled();
+    } finally {
+      mocks.storeConfig.data.enabled = true;
+    }
+  });
 });

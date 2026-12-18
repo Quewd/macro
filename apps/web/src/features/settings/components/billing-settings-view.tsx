@@ -41,6 +41,12 @@ export function BillingSettingsView(props: {
     syncingSeats?: boolean;
     onSyncSeats?: () => void;
   };
+  /** A phone app: plans are bought through the store only. */
+  store?: {
+    available: boolean;
+    restoring: boolean;
+    onRestore: () => void;
+  };
   subscriptionStatusFailed?: boolean;
   onRefreshStatus?: () => void;
   trialEligibilityFailed?: boolean;
@@ -308,6 +314,25 @@ export function BillingSettingsView(props: {
                 </div>
               )}
             </Show>
+            <Show when={props.store}>
+              {(store) => (
+                <div class="flex items-center justify-between gap-3">
+                  <p role="status" class="text-sm text-ink-muted">
+                    {store().available
+                      ? 'Subscriptions are bought and managed through your app store account.'
+                      : 'Purchases are not available in the app right now.'}
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={store().restoring}
+                    onClick={() => store().onRestore()}
+                  >
+                    Restore purchases
+                  </Button>
+                </div>
+              )}
+            </Show>
             <Show when={formatDate(props.paypal?.cancelsAt)}>
               {(date) => (
                 <p role="status" class="text-sm text-ink-muted">
@@ -385,6 +410,7 @@ export function BillingSettingsView(props: {
       <Show
         when={
           props.state.canChangePlan &&
+          props.store?.available !== false &&
           props.state.tier !== 'max' &&
           offeredPlans().length > 0 &&
           (props.state.hasPaid || !props.state.existingSubscription)

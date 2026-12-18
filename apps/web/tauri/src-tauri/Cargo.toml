@@ -187,6 +187,8 @@ objc2-user-notifications = { version = "0.3", default-features = false, features
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 tauri-plugin-haptics = "2"
+# StoreKit 2 (iOS) and Google Play Billing (Android) for in-app purchases.
+tauri-plugin-iap = "0.9.1"
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.22"

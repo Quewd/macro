@@ -15,4 +15,6 @@ export type BillingProvider =
 export const BillingProvider = {
   stripe: 'stripe',
   paypal: 'paypal',
+  apple: 'apple',
+  google: 'google',
 } as const;
