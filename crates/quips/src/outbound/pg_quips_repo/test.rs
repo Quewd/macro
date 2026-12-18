@@ -1122,3 +1122,30 @@ async fn mute_hides_notifications_and_the_pinned_post_shows_once(pool: PgPool) {
             .all(|q| q.id != welcome.id)
     );
 }
+
+/// A display name or bio that looks like an email address is refused.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_name_or_bio_with_an_at_sign_is_refused(pool: PgPool) {
+    let quips = setup(&pool).await;
+    for update in [
+        ProfileUpdate {
+            display_name: Some("ana@example.com".into()),
+            ..ProfileUpdate::default()
+        },
+        ProfileUpdate {
+            bio: Some("write to me at ana@example.com".into()),
+            ..ProfileUpdate::default()
+        },
+    ] {
+        assert!(matches!(
+            quips.update_profile(ANA, update, &files()).await,
+            Err(QuipsError::Invalid(_))
+        ));
+    }
+    let ok = ProfileUpdate {
+        display_name: Some("Ana".into()),
+        bio: Some("hello".into()),
+        ..ProfileUpdate::default()
+    };
+    quips.update_profile(ANA, ok, &files()).await.unwrap();
+}

@@ -679,6 +679,9 @@ impl<R: QuipsRepo> QuipsService<R> {
             ));
         }
         let bio = update.bio.map(|b| clean_text(&b));
+        if bio.as_deref().is_some_and(|b| b.contains('@')) {
+            return Err(QuipsError::Invalid("a bio cannot contain an @"));
+        }
         if bio.as_ref().is_some_and(|b| b.chars().count() > MAX_BIO) {
             return Err(QuipsError::Invalid("a bio is at most 160 characters"));
         }
@@ -686,6 +689,9 @@ impl<R: QuipsRepo> QuipsService<R> {
             .display_name
             .map(|n| clean_text(&n).replace('\n', " "))
             .map(|n| if is_blank(&n) { String::new() } else { n });
+        if display_name.as_deref().is_some_and(|n| n.contains('@')) {
+            return Err(QuipsError::Invalid("a name cannot contain an @"));
+        }
         if display_name
             .as_ref()
             .is_some_and(|n| n.chars().count() > MAX_DISPLAY_NAME)
