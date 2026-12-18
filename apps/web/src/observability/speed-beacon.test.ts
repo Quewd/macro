@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiShape, browserLabel, screenName } from './speed-beacon';
 
 const HANDLE = ['jane.doe', 'example.test'].join('@');
@@ -34,5 +34,73 @@ describe('speed beacon privacy', () => {
     expect(
       browserLabel('Mozilla/5.0 (Linux; Android 14) Chrome/124.0.0.0 Mobile')
     ).toBe('chrome124-android');
+  });
+});
+
+describe('speed beacon sending', () => {
+  const beaconCalls = (fetchMock: ReturnType<typeof vi.fn>) =>
+    fetchMock.mock.calls.map(([url]) => String(url));
+
+  beforeEach(() => {
+    vi.resetModules();
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'],
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 204 }))
+    );
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('sends one load summary however often the tab is hidden', async () => {
+    const { startSpeedBeacon } = await import('./speed-beacon');
+    startSpeedBeacon({ sendFromLocalhost: true });
+    vi.advanceTimersByTime(21_000);
+    const hide = () => {
+      Object.defineProperty(document, 'visibilityState', {
+        value: 'hidden',
+        configurable: true,
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    hide();
+    hide();
+    const calls = beaconCalls(vi.mocked(fetch) as never);
+    expect(calls.filter((u) => u.includes('k=load'))).toHaveLength(1);
+    expect(calls.filter((u) => u.includes('k=end'))).toHaveLength(0);
+  });
+
+  it('sends an early summary on hide once, and never again at 20 s', async () => {
+    const { startSpeedBeacon } = await import('./speed-beacon');
+    startSpeedBeacon({ sendFromLocalhost: true });
+    Object.defineProperty(document, 'visibilityState', {
+      value: 'hidden',
+      configurable: true,
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+    vi.advanceTimersByTime(30_000);
+    const calls = beaconCalls(vi.mocked(fetch) as never);
+    expect(calls.filter((u) => u.includes('k=load'))).toHaveLength(1);
+  });
+
+  it('goes to the app path on its own origin and carries no cookie', async () => {
+    const { startSpeedBeacon, BEACON_PATH } = await import('./speed-beacon');
+    startSpeedBeacon({ sendFromLocalhost: true });
+    vi.advanceTimersByTime(21_000);
+    const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
+    expect(String(url)).toContain(`${location.origin}${BEACON_PATH}?v=1`);
+    expect((init as RequestInit).credentials).toBe('omit');
+    expect(String(url)).not.toMatch(/@|%40/);
+  });
+
+  it('sends nothing from localhost unless told to', async () => {
+    const { startSpeedBeacon } = await import('./speed-beacon');
+    startSpeedBeacon();
+    vi.advanceTimersByTime(21_000);
+    expect(vi.mocked(fetch)).not.toHaveBeenCalled();
   });
 });

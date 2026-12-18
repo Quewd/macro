@@ -95,6 +95,7 @@ type State = {
 };
 
 let state: State | undefined;
+let sendFromLocalhost = false;
 let summaryTimer: ReturnType<typeof setTimeout> | undefined;
 
 let settleFirstScreen: () => void = () => {};
@@ -175,7 +176,7 @@ export function browserLabel(agent: string): string {
 
 /** Whether to send at all: never from a developer's own machine. */
 function shouldSend(): boolean {
-  if (isTauri()) return true;
+  if (sendFromLocalhost || isTauri()) return true;
   const host = location.hostname;
   return !(
     host === 'localhost' ||
@@ -344,11 +345,11 @@ function watchNavigation(): void {
 
 function observe(
   type: string,
-  onEntries: (entries: PerformanceEntryList) => void
+  onEntries: (entries: PerformanceEntryList, stop: () => void) => void
 ) {
   try {
-    const observer = new PerformanceObserver((list) =>
-      onEntries(list.getEntries())
+    const observer: PerformanceObserver = new PerformanceObserver((list) =>
+      onEntries(list.getEntries(), () => observer.disconnect())
     );
     observer.observe({ type, buffered: true });
   } catch {
@@ -357,7 +358,10 @@ function observe(
 }
 
 /** Starts the clocks. Call once, as early as the entry module allows. */
-export function startSpeedBeacon(): void {
+export function startSpeedBeacon(
+  options: { sendFromLocalhost?: boolean } = {}
+): void {
+  sendFromLocalhost = options.sendFromLocalhost ?? false;
   if (
     state ||
     typeof window === 'undefined' ||
@@ -385,9 +389,12 @@ export function startSpeedBeacon(): void {
     const last = entries[entries.length - 1];
     if (last && state) state.lcp = last.startTime;
   });
-  observe('longtask', (entries) => {
-    for (const e of entries)
+  // Long tasks only matter for the load: stop watching once it is over.
+  observe('longtask', (entries, stop) => {
+    for (const e of entries) {
+      if (e.startTime > LOAD_WINDOW_MS) return stop();
       state?.longTasks.push({ start: e.startTime, ms: e.duration });
+    }
   });
   observe('first-input', (entries) => {
     const e = entries[0] as PerformanceEventTiming | undefined;

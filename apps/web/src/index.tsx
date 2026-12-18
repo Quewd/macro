@@ -27,7 +27,8 @@ import { startSpeedBeacon } from './observability/speed-beacon';
 import { Root } from './routes/Root';
 
 perfMark('boot.entry-evaluated');
-startSpeedBeacon();
+// Not from `vite dev`: a developer's own machine is not a visit.
+if (!import.meta.hot) startSpeedBeacon();
 
 installPlatformFetch();
 
