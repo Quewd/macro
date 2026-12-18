@@ -407,6 +407,15 @@ impl<Store: StorePurchases, Access: StoreEntitlements, Reader: StoreReader>
         Ok(self.access.payer_id(caller).await?)
     }
 
+    /// Whether a credit pack can be bought now: wallet credits need a paid
+    /// plan, and a pack bought without one could not be booked.
+    pub async fn can_buy_credits(
+        &self,
+        user: &MacroUserIdStr<'_>,
+    ) -> Result<bool, StoreBillingError> {
+        Ok(self.access.can_hold_credits(user).await?)
+    }
+
     /// The caller's plan bought in a phone app, as the billing screen reads
     /// it; `None` when they hold none.
     pub async fn status(

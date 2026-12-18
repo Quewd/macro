@@ -1,3 +1,4 @@
+import { thrownResultErrorHasCode } from '@core/util/result';
 import {
   useRestoreStorePurchasesMutation,
   useStoreConfigQuery,
@@ -23,7 +24,12 @@ import {
 } from './policy';
 
 /** How a store purchase ended, for the screen to say. */
-export type StoreOutcome = 'bought' | 'cancelled' | 'pending';
+export type StoreOutcome =
+  | 'bought'
+  | 'cancelled'
+  | 'pending'
+  /** Credits need a paid plan: choose one first. */
+  | 'needs_plan';
 
 /**
  * Buying through the App Store or Google Play. In a phone app this is the
@@ -56,6 +62,9 @@ export function useStoreBuying() {
     } catch (error) {
       if (error instanceof StorePurchaseError && error.kind === 'cancelled')
         return 'cancelled';
+      // The server could not book credits for an account with no plan.
+      if (thrownResultErrorHasCode(error, 'PAID_PLAN_REQUIRED'))
+        return 'needs_plan';
       throw error;
     }
   };
@@ -68,8 +77,12 @@ export function useStoreBuying() {
       const current = loaded();
       return buy(current && planProduct(current, tier, interval));
     },
-    buyCredits: (cents: number) => {
+    buyCredits: (cents: number): Promise<StoreOutcome> => {
       const current = loaded();
+      // Never open the store sheet for a pack the account cannot hold: the
+      // charge would land with nothing booked.
+      if (current && current.canBuyCredits === false)
+        return Promise.resolve('needs_plan');
       return buy(current && creditProduct(current, cents));
     },
     /** Re-apply what the store already holds; resolves to how many applied. */

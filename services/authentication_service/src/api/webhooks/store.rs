@@ -110,7 +110,7 @@ async fn apply_google(
     let now = Utc::now();
     let mut settle: Option<StoreProof> = None;
     let facts: PurchaseFacts = match rtdn {
-        Rtdn::Test => return Ok(()),
+        Rtdn::Test | Rtdn::Ignored => return Ok(()),
         Rtdn::Subscription {
             purchase_token,
             product_id,

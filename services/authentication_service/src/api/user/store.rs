@@ -134,6 +134,10 @@ pub struct StoreConfigResponse {
     pub account_token: String,
     /// What is on sale.
     pub products: Vec<StoreProduct>,
+    /// Whether a credit pack can be bought now. Credits need a paid plan, so
+    /// the app asks the person to choose a plan first when this is false,
+    /// before any store sheet opens.
+    pub can_buy_credits: bool,
 }
 
 fn tier_name(tier: roles_and_permissions::domain::model::ProductTier) -> &'static str {
@@ -188,10 +192,15 @@ pub(crate) async fn config(
             },
         })
         .collect();
+    let can_buy_credits = store
+        .billing
+        .can_buy_credits(&user.authorization.user.macro_user_id)
+        .await?;
     Ok(Json(StoreConfigResponse {
         enabled: true,
         account_token: token.to_string(),
         products,
+        can_buy_credits,
     }))
 }
 

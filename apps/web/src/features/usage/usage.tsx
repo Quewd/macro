@@ -88,6 +88,7 @@ export function Usage() {
         // A phone app buys credits through the store, never on a card.
         if (storeBuying.mode() !== 'web') {
           const outcome = await storeBuying.buyCredits(amountCents);
+          if (outcome === 'needs_plan') throw new Error('Choose a plan first');
           if (outcome !== 'bought') throw new Error('Purchase not completed');
           return { status: 'paid', amountCents };
         }

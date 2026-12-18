@@ -13,6 +13,8 @@ export type StoreProduct = {
 /** What `GET /user/store/config` answers. */
 export type StoreConfig = {
   enabled: boolean;
+  /** False on a free account: credit packs need a plan first. */
+  canBuyCredits?: boolean;
   accountToken?: string;
   products: StoreProduct[];
 };

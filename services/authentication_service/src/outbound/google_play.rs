@@ -501,6 +501,9 @@ pub enum Rtdn {
     },
     /// The test message Play Console sends.
     Test,
+    /// Another app's notification, or a kind with no purchase to read:
+    /// acknowledged and dropped, since redelivery cannot change it.
+    Ignored,
 }
 
 /// A parsed Pub/Sub push: its message id, when Google says it happened, and
@@ -569,20 +572,19 @@ pub fn parse_push(body: &[u8], package_name: &str) -> Result<PushMessage, Google
         .map_err(|_| GooglePlayError::Unexpected("push data"))?;
     let notice: Developer =
         serde_json::from_slice(&data).map_err(|_| GooglePlayError::Unexpected("notification"))?;
-    if notice
+    let other_app = notice
         .package_name
         .as_deref()
-        .is_some_and(|name| name != package_name)
-    {
-        return Err(GooglePlayError::Unexpected("another app"));
-    }
+        .is_some_and(|name| name != package_name);
     let event_at = notice
         .event_time_millis
         .as_deref()
         .and_then(|ms| ms.parse::<i64>().ok())
         .and_then(|ms| Utc.timestamp_millis_opt(ms).single())
         .unwrap_or_else(Utc::now);
-    let rtdn = if let Some(sub) = notice.subscription_notification {
+    let rtdn = if other_app {
+        Rtdn::Ignored
+    } else if let Some(sub) = notice.subscription_notification {
         Rtdn::Subscription {
             purchase_token: sub.purchase_token,
             product_id: sub.subscription_id,
@@ -600,7 +602,7 @@ pub fn parse_push(body: &[u8], package_name: &str) -> Result<PushMessage, Google
     } else if notice.test_notification.is_some() {
         Rtdn::Test
     } else {
-        return Err(GooglePlayError::Unexpected("unknown notification"));
+        Rtdn::Ignored
     };
     Ok(PushMessage {
         id: push.message.message_id,

@@ -184,6 +184,8 @@ export function AiUsageLimitDialog() {
           );
         } else if (outcome === 'pending') {
           setOfferError('Your purchase is waiting for approval.');
+        } else if (outcome === 'needs_plan') {
+          setOfferError('Choose a plan first, then add credits.');
         }
       } catch {
         setOfferError("Couldn't complete the purchase. Please try again.");

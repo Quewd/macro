@@ -155,22 +155,19 @@ fn pushes_name_what_to_re_read() {
 }
 
 #[test]
-fn a_push_for_another_app_or_garbage_is_refused() {
-    assert!(
-        parse_push(
-            &push(json!({"packageName": "com.other", "testNotification": {}})),
-            "com.quewd.mobile"
-        )
-        .is_err()
-    );
+fn a_push_for_another_app_is_dropped_and_garbage_is_refused() {
+    for notice in [
+        json!({"packageName": "com.other", "testNotification": {}}),
+        json!({"packageName": "com.other",
+            "subscriptionNotification": {"purchaseToken": "t", "subscriptionId": "p"}}),
+        json!({"packageName": "com.quewd.mobile"}),
+    ] {
+        assert_eq!(
+            parse_push(&push(notice), "com.quewd.mobile").unwrap().rtdn,
+            Rtdn::Ignored
+        );
+    }
     assert!(parse_push(b"nope", "com.quewd.mobile").is_err());
-    assert!(
-        parse_push(
-            &push(json!({"packageName": "com.quewd.mobile"})),
-            "com.quewd.mobile"
-        )
-        .is_err()
-    );
 }
 
 fn config() -> GooglePlayConfig {

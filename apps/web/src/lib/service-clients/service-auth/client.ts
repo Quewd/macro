@@ -135,6 +135,7 @@ type StorePurchaseResult =
   | 'unchanged';
 type StoreConfigResponse = {
   enabled: boolean;
+  canBuyCredits?: boolean;
   accountToken?: string | null;
   products: {
     id: string;
@@ -943,10 +944,20 @@ export const authServiceClient = {
   },
 
   async verifyStorePurchase(proof: StoreProofBody) {
-    return await fetchWithAuth<{ result: StorePurchaseResult }>(
-      `${authHost}/user/store/verify`,
-      { method: 'POST', body: JSON.stringify(proof) }
-    );
+    return await fetchWithAuth<
+      { result: StorePurchaseResult },
+      'PAID_PLAN_REQUIRED'
+    >(`${authHost}/user/store/verify`, {
+      method: 'POST',
+      body: JSON.stringify(proof),
+      errorResponseHandler: async (response) =>
+        response.status === 402
+          ? {
+              code: 'PAID_PLAN_REQUIRED',
+              message: 'A paid plan is required',
+            }
+          : { code: 'HTTP_ERROR', message: `HTTP ${response.status}` },
+    });
   },
 
   async restoreStorePurchases(purchases: StoreProofBody[]) {
