@@ -415,10 +415,10 @@ async fn moves_carry_their_contents_and_undo_cleanly() {
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{body}");
-    assert_eq!(
-        body["descendants"], 1,
-        "Deep and one.mp4 move along; Subway does not"
-    );
+    assert_eq!(body["descendants"], 1, "Deep moves along; Subway does not");
+    // one.mp4 follows by its folder, not by a path of its own.
+    let (_, inside) = get(&router, "/quewd/items?kind=file&folderId=c-sub", "dr-cat").await;
+    assert_eq!(names(&inside, "items"), ["one.mp4"]);
     let (_, folders) = get(&router, "/quewd/items?kind=folder", "dr-cat").await;
     let paths: Vec<&str> = folders["items"]
         .as_array()
@@ -957,6 +957,32 @@ async fn undo_of_new_folder_hides_it_and_deletes_nothing() {
     )
     .await;
     assert_eq!(status, StatusCode::CONFLICT);
+
+    // A hidden folder takes nothing: no file moves in, no folder is made in it.
+    link(
+        &db,
+        "dr-gus",
+        "file",
+        "g-loose",
+        json!({"name": "loose.mp4", "folderId": "g-synced"}),
+    )
+    .await;
+    let (status, _) = edit(
+        &router,
+        "dr-gus",
+        json!([{"quewdId": "g-loose", "folderId": raw_id}]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = call(
+        &router,
+        "POST",
+        "/quewd/folders",
+        Some("dr-gus"),
+        Some(json!({"name": "Inside", "parentFolderId": raw_id})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
 
     // Not empty, or not made in the app: refused, nothing changes.
     let full_id = again["quewdId"].as_str().unwrap().to_owned();

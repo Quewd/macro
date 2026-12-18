@@ -438,7 +438,7 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
         rows.insert(quewd_id, (id, kind, metadata));
     }
 
-    // Every target folder must be one of the caller's own.
+    // Every target folder must be one of the caller's own, and not hidden.
     let targets: Vec<String> = changes
         .iter()
         .filter_map(|c| c.folder_id.as_ref().map(|id| foreign_id("folder", id)))
@@ -448,7 +448,8 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
     if !targets.is_empty() {
         let n: i64 = sqlx::query_scalar(
             "SELECT count(*) FROM foreign_entity WHERE foreign_entity_source = $1 AND stored_for_id = $2 \
-             AND stored_for_auth_entity = 'user' AND foreign_entity_id = ANY($3)",
+             AND stored_for_auth_entity = 'user' AND foreign_entity_id = ANY($3) \
+             AND COALESCE(metadata->'local'->>'hidden', '') <> 'true'",
         )
         .bind(SOURCE)
         .bind(&owner)
@@ -628,7 +629,8 @@ pub(crate) async fn new_folder_handler<
         Some(parent) => {
             let metadata: Option<Value> = sqlx::query_scalar(
                 "SELECT metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND stored_for_id = $2 \
-                 AND stored_for_auth_entity = 'user' AND foreign_entity_id = $3",
+                 AND stored_for_auth_entity = 'user' AND foreign_entity_id = $3 \
+                 AND COALESCE(metadata->'local'->>'hidden', '') <> 'true'",
             )
             .bind(SOURCE)
             .bind(&owner)
