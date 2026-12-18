@@ -72,7 +72,11 @@ pub enum ProductKind {
 
 /// The products on sale, from configuration (ids and prices are Eric's).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct StoreProducts(Vec<(String, ProductKind)>);
+pub struct StoreProducts {
+    products: Vec<(String, ProductKind)>,
+    /// How each plan product renews, for the app to pick by interval.
+    intervals: Vec<(String, &'static str)>,
+}
 
 #[derive(Debug, Deserialize)]
 struct ProductConfig {
@@ -80,6 +84,7 @@ struct ProductConfig {
     kind: String,
     tier: Option<String>,
     cents: Option<u32>,
+    interval: Option<String>,
 }
 
 /// The product configuration is unusable.
@@ -97,12 +102,13 @@ pub enum ProductsError {
 }
 
 impl StoreProducts {
-    /// Parses `[{"id":"..","kind":"plan","tier":"premium"},
+    /// Parses `[{"id":"..","kind":"plan","tier":"premium","interval":"month"},
     /// {"id":"..","kind":"credits","cents":1000}]`.
     pub fn from_json(json: &str) -> Result<Self, ProductsError> {
         let entries: Vec<ProductConfig> =
             serde_json::from_str(json).map_err(|_| ProductsError::Json)?;
         let mut products: Vec<(String, ProductKind)> = Vec::new();
+        let mut intervals: Vec<(String, &'static str)> = Vec::new();
         for entry in entries {
             let id = entry.id.trim().to_owned();
             let kind = match (entry.kind.as_str(), entry.tier.as_deref(), entry.cents) {
@@ -118,21 +124,38 @@ impl StoreProducts {
             if products.iter().any(|(existing, _)| *existing == id) {
                 return Err(ProductsError::Duplicate(id));
             }
+            match (kind, entry.interval.as_deref()) {
+                (ProductKind::Plan(_), Some("month")) => intervals.push((id.clone(), "month")),
+                (ProductKind::Plan(_), Some("year")) => intervals.push((id.clone(), "year")),
+                (ProductKind::Plan(_), None) => intervals.push((id.clone(), "month")),
+                (ProductKind::Credits(_), None) => {}
+                _ => return Err(ProductsError::Entry(id)),
+            }
             products.push((id, kind));
         }
-        Ok(Self(products))
+        Ok(Self {
+            products,
+            intervals,
+        })
     }
 
     /// What `product_id` gives; `None` for an id never configured.
     pub fn kind(&self, product_id: &str) -> Option<ProductKind> {
-        self.0
+        self.products
             .iter()
             .find_map(|(id, kind)| (id == product_id).then_some(*kind))
     }
 
     /// Every configured product id and what it gives.
     pub fn all(&self) -> &[(String, ProductKind)] {
-        &self.0
+        &self.products
+    }
+
+    /// How a plan product renews: `month` (the default) or `year`.
+    pub fn interval(&self, product_id: &str) -> Option<&'static str> {
+        self.intervals
+            .iter()
+            .find_map(|(id, interval)| (id == product_id).then_some(*interval))
     }
 }
 

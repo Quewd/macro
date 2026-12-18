@@ -261,3 +261,25 @@ fn ledger_ids_are_stable_and_distinct() {
     assert_ne!(grant, ledger_id(Platform::Google, "1001", false));
     assert_ne!(grant, ledger_id(Platform::Apple, "1002", false));
 }
+
+#[test]
+fn a_plan_renews_monthly_unless_it_says_yearly() {
+    let products = StoreProducts::from_json(
+        r#"[{"id":"m","kind":"plan","tier":"business"},
+            {"id":"y","kind":"plan","tier":"business","interval":"year"},
+            {"id":"c","kind":"credits","cents":1000}]"#,
+    )
+    .unwrap();
+    assert_eq!(products.interval("m"), Some("month"));
+    assert_eq!(products.interval("y"), Some("year"));
+    assert_eq!(products.interval("c"), None);
+    // A pack has no interval, and a plan's must be one we know.
+    assert!(
+        StoreProducts::from_json(r#"[{"id":"c","kind":"credits","cents":5,"interval":"year"}]"#)
+            .is_err()
+    );
+    assert!(
+        StoreProducts::from_json(r#"[{"id":"p","kind":"plan","tier":"max","interval":"week"}]"#)
+            .is_err()
+    );
+}

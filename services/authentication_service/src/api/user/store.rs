@@ -115,6 +115,8 @@ pub struct StoreProduct {
     pub kind: String,
     /// The plan's tier (`premium`, `business` or `max`) for a plan.
     pub tier: Option<String>,
+    /// `month` or `year` for a plan.
+    pub interval: Option<String>,
     /// Wallet cents a pack gives.
     pub credits_cents: Option<u32>,
 }
@@ -173,12 +175,14 @@ pub(crate) async fn config(
                 id: id.clone(),
                 kind: "plan".into(),
                 tier: Some(tier_name(*tier).into()),
+                interval: store.billing.products().interval(id).map(str::to_owned),
                 credits_cents: None,
             },
             ProductKind::Credits(cents) => StoreProduct {
                 id: id.clone(),
                 kind: "credits".into(),
                 tier: None,
+                interval: None,
                 credits_cents: Some(*cents),
             },
         })
