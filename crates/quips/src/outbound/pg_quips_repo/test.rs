@@ -4,9 +4,12 @@ use uuid::Uuid;
 
 use super::PgQuipsRepo;
 use crate::domain::{
-    models::{FeedTab, ProfileUpdate, QuipsError},
+    models::{
+        FeedTab, Media, MediaKind, NewQuip, NotificationKind, ProfileTab, ProfileUpdate,
+        QuipsError,
+    },
     ports::DirectMessages,
-    service::QuipsService,
+    service::{QuipsService, tags_and_mentions},
 };
 
 const ANA: &str = "macro|ana.secret@example.com";
@@ -96,12 +99,12 @@ async fn one_profile_per_account_and_no_email_in_the_feed(pool: PgPool) {
         .unwrap();
     assert_eq!(count, 1);
 
-    let posted = quips.post(BEN, "hello", None).await.unwrap();
-    quips.post(BEN, "and again", Some(posted.id)).await.unwrap();
+    let posted = quips.post_text(BEN, "hello", None).await.unwrap();
+    quips.post_text(BEN, "and again", Some(posted.id)).await.unwrap();
     let feed = quips.feed(ANA, FeedTab::Latest, None).await.unwrap();
     let thread = quips.thread(ANA, posted.id, None).await.unwrap();
     let theirs = quips
-        .profile_quips(ANA, &posted.author.handle, None)
+        .profile_quips(ANA, &posted.author.handle, ProfileTab::Quips, None)
         .await
         .unwrap();
     let profile = quips.profile(ANA, "me").await.unwrap();
@@ -150,19 +153,19 @@ async fn profiles_are_named_from_the_account(pool: PgPool) {
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn post_reply_like_delete(pool: PgPool) {
     let quips = setup(&pool).await;
-    let first = quips.post(ANA, "  first\u{202E}  ", None).await.unwrap();
+    let first = quips.post_text(ANA, "  first\u{202E}  ", None).await.unwrap();
     assert_eq!(first.body, "first");
     assert!(matches!(
-        quips.post(ANA, "   ", None).await,
+        quips.post_text(ANA, "   ", None).await,
         Err(QuipsError::Invalid(_))
     ));
     assert!(matches!(
-        quips.post(ANA, &"é".repeat(281), None).await,
+        quips.post_text(ANA, &"é".repeat(281), None).await,
         Err(QuipsError::Invalid(_))
     ));
-    quips.post(ANA, &"é".repeat(280), None).await.unwrap();
+    quips.post_text(ANA, &"é".repeat(280), None).await.unwrap();
 
-    let reply = quips.post(BEN, "a reply", Some(first.id)).await.unwrap();
+    let reply = quips.post_text(BEN, "a reply", Some(first.id)).await.unwrap();
     quips.like(BEN, first.id, true).await.unwrap();
     let liked = quips.like(BEN, first.id, true).await.unwrap();
     assert_eq!(
@@ -197,7 +200,7 @@ async fn post_reply_like_delete(pool: PgPool) {
         Err(QuipsError::NotFound)
     ));
     assert!(matches!(
-        quips.post(BEN, "late", Some(first.id)).await,
+        quips.post_text(BEN, "late", Some(first.id)).await,
         Err(QuipsError::NotFound)
     ));
 }
@@ -206,7 +209,7 @@ async fn post_reply_like_delete(pool: PgPool) {
 async fn following_and_pages(pool: PgPool) {
     let quips = setup(&pool).await;
     for n in 0..31 {
-        quips.post(BEN, &format!("ben {n}"), None).await.unwrap();
+        quips.post_text(BEN, &format!("ben {n}"), None).await.unwrap();
     }
     let none = quips.feed(ANA, FeedTab::Following, None).await.unwrap();
     assert!(none.quips.is_empty() && none.next_cursor.is_none());
@@ -251,6 +254,7 @@ async fn editing_the_profile(pool: PgPool) {
     let update = |handle: &str| ProfileUpdate {
         handle: Some(handle.to_string()),
         bio: Some(" hi ".to_string()),
+        ..ProfileUpdate::default()
     };
     let ana = quips.update_profile(ANA, update("@Ana_1")).await.unwrap();
     assert_eq!((ana.handle.as_str(), ana.bio.as_str()), ("ana_1", "hi"));
@@ -298,14 +302,14 @@ async fn replies_page_and_blank_quips_are_refused(pool: PgPool) {
     let quips = setup(&pool).await;
     for blank in ["  ", "\u{200B}\u{200D}", "\u{2800}\u{3164}"] {
         assert!(matches!(
-            quips.post(ANA, blank, None).await,
+            quips.post_text(ANA, blank, None).await,
             Err(QuipsError::Invalid(_))
         ));
     }
-    let root = quips.post(ANA, "root", None).await.unwrap();
+    let root = quips.post_text(ANA, "root", None).await.unwrap();
     for n in 0..31 {
         quips
-            .post(BEN, &format!("reply {n}"), Some(root.id))
+            .post_text(BEN, &format!("reply {n}"), Some(root.id))
             .await
             .unwrap();
     }
