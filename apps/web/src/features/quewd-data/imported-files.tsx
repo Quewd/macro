@@ -1,6 +1,7 @@
 import { t } from '@app/lib/i18n';
+import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { EntityRowIcon } from '@entity';
+import { EntityRowIcon, formatRelativeTimestamp } from '@entity';
 import FolderIcon from '@icon/system/regular/folder.svg';
 import { useQueryClient } from '@tanstack/solid-query';
 import { Button, cn, Spinner } from '@ui';
@@ -37,12 +38,21 @@ import {
 import type { EditTarget } from './imported-edits';
 import { quewdFileAsEntity } from './imported-media';
 import {
+  clearImportedSelection,
+  importedSelected,
+  isImportedSelected,
+  selectAllImported,
+  selectImported,
+  setImportedOrder,
+} from './imported-selection';
+import {
   formatFileSize,
   type ImportedSort,
   importedSort,
   sortBy,
   sortQuewdFiles,
 } from './imported-sort';
+import { ImportedUploadButton } from './imported-upload';
 import { compareNames, type QuewdFile, toFile } from './model';
 import { openQuewdFile } from './open-file';
 import { useQuewdFiles, useQuewdItems } from './queries';
@@ -50,6 +60,50 @@ import { openQuewdFolder, quewdFolderId } from './sounds-open';
 
 /** Tiles drawn at a time; "Load more" adds the next page. Never thousands at once. */
 export const IMPORTED_PAGE_SIZE = 48;
+
+/**
+ * How a row or card answers the person: a click selects it (Cmd or Ctrl adds,
+ * Shift takes a range), a double click or Enter opens it, Space previews a
+ * file. A phone has no selecting: a tap opens.
+ */
+function rowActions(id: string, open: () => void, preview?: () => void) {
+  return {
+    onClick: (event: MouseEvent) => {
+      if (isTouchDevice()) open();
+      else
+        selectImported(id, {
+          shift: event.shiftKey,
+          meta: event.metaKey || event.ctrlKey,
+        });
+    },
+    onDblClick: () => open(),
+    onKeyDown: (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        open();
+      } else if (event.key === ' ') {
+        event.preventDefault();
+        if (!isImportedSelected(id)) selectImported(id);
+        preview?.();
+      } else if (event.key === 'Escape') clearImportedSelection();
+      else if ((event.metaKey || event.ctrlKey) && key === 'a') {
+        event.preventDefault();
+        selectAllImported();
+      }
+    },
+    // A space on a button would also click it when released.
+    onKeyUp: (event: KeyboardEvent) => {
+      if (event.key === ' ') event.preventDefault();
+    },
+  };
+}
+
+const selectedLook = (id: string) =>
+  isImportedSelected(id) ? 'bg-accent/10' : undefined;
+
+const previewFile = (file: QuewdFile, siblings?: readonly QuewdFile[]) => () =>
+  fireAndForget(openQuewdFile(file, siblings), 'quewd-folder');
 
 /** A page of a long list: the first `IMPORTED_PAGE_SIZE`, then more on request. */
 export function createPaged<T>(
@@ -183,21 +237,18 @@ export function QuewdFileCard(props: {
         role="gridcell"
         tabIndex={0}
         data-quewd-card={props.file.id}
+        data-selected={isImportedSelected(props.file.id) ? '' : undefined}
+        aria-selected={isImportedSelected(props.file.id)}
         title={props.file.name}
-        class="group/card relative z-[1] flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl transition-colors select-none not-touch:hover:bg-hover"
-        onClick={() =>
-          fireAndForget(
-            openQuewdFile(props.file, props.siblings),
-            'quewd-folder'
-          )
-        }
-        onKeyDown={(event) => {
-          if (event.key === 'Enter')
-            fireAndForget(
-              openQuewdFile(props.file, props.siblings),
-              'quewd-folder'
-            );
-        }}
+        class={cn(
+          'group/card relative z-[1] flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl transition-colors select-none not-touch:hover:bg-hover',
+          selectedLook(props.file.id)
+        )}
+        {...rowActions(
+          props.file.id,
+          previewFile(props.file, props.siblings),
+          previewFile(props.file, props.siblings)
+        )}
       >
         <div class="relative flex h-28 w-full items-center justify-center overflow-hidden border-b border-edge-muted/60 bg-ink/[0.03]">
           <DriveThumbnail
@@ -238,12 +289,14 @@ export function QuewdFolderCard(props: {
         role="gridcell"
         tabIndex={0}
         data-quewd-folder-card={props.id}
+        data-selected={isImportedSelected(props.id) ? '' : undefined}
+        aria-selected={isImportedSelected(props.id)}
         title={props.name}
-        class="group/card relative z-[1] flex h-16 min-w-0 cursor-pointer items-center gap-3 rounded-xl px-3.5 transition-colors select-none not-touch:hover:bg-hover"
-        onClick={open}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') open();
-        }}
+        class={cn(
+          'group/card relative z-[1] flex h-16 min-w-0 cursor-pointer items-center gap-3 rounded-xl px-3.5 transition-colors select-none not-touch:hover:bg-hover',
+          selectedLook(props.id)
+        )}
+        {...rowActions(props.id, open)}
       >
         <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-inset/70 text-ink">
           <FolderIcon class="size-4.5" />
@@ -271,9 +324,11 @@ export function QuewdFolderRow(props: {
       <button
         type="button"
         data-quewd-folder-row={props.id}
+        data-selected={isImportedSelected(props.id) ? '' : undefined}
+        aria-pressed={isImportedSelected(props.id)}
         title={props.name}
-        class={IMPORTED_ROW_CLASS}
-        onClick={() => props.onOpen(props.id)}
+        class={cn(IMPORTED_ROW_CLASS, selectedLook(props.id))}
+        {...rowActions(props.id, () => props.onOpen(props.id))}
       >
         <FolderIcon class="size-5 shrink-0" aria-hidden="true" />
         <span class="min-w-0 flex-1 truncate font-medium text-ink">
@@ -288,26 +343,36 @@ export function QuewdFolderRow(props: {
 export function QuewdFileRow(props: {
   file: QuewdFile;
   siblings?: readonly QuewdFile[];
+  /** Whether the list shows a Modified column. */
+  dates?: boolean;
 }) {
   return (
     <ImportedItemMenu target={() => fileTarget(props.file)}>
       <button
         type="button"
         data-quewd-file-row={props.file.id}
+        data-selected={isImportedSelected(props.file.id) ? '' : undefined}
+        aria-pressed={isImportedSelected(props.file.id)}
         title={props.file.name}
-        class={IMPORTED_ROW_CLASS}
-        onClick={() =>
-          fireAndForget(
-            openQuewdFile(props.file, props.siblings),
-            'quewd-folder'
-          )
-        }
+        class={cn(IMPORTED_ROW_CLASS, selectedLook(props.file.id))}
+        {...rowActions(
+          props.file.id,
+          previewFile(props.file, props.siblings),
+          previewFile(props.file, props.siblings)
+        )}
       >
         {glyph(props.file, 'size-5 shrink-0')}
         <span class="min-w-0 flex-1 truncate text-ink">{props.file.name}</span>
         <span class="w-20 shrink-0 truncate text-xs text-ink-muted">
           {quewdTypeLabel(props.file)}
         </span>
+        <Show when={props.dates}>
+          <span class="w-24 shrink-0 text-right text-xs tabular-nums text-ink-muted">
+            <Show when={props.file.modified}>
+              {(date) => formatRelativeTimestamp(new Date(date()))}
+            </Show>
+          </span>
+        </Show>
         <span class="w-16 shrink-0 text-right text-xs tabular-nums text-ink-muted">
           {formatFileSize(props.file.size)}
         </span>
@@ -329,7 +394,7 @@ export const quewdTypeLabel = (file: QuewdFile) =>
   driveKindLabel(driveItemKind(quewdFileAsEntity(file)));
 
 /** The List's column headings; a click sorts by that column, again turns it round. */
-export function ImportedColumns() {
+export function ImportedColumns(props: { dates?: boolean }) {
   const column = (by: ImportedSort['by'], label: string, class_: string) => {
     const sorted = () => importedSort().by === by;
     return (
@@ -368,8 +433,30 @@ export function ImportedColumns() {
       <span class="size-5 shrink-0" />
       {column('name', t('drive.columnName'), 'min-w-0 flex-1')}
       {column('type', t('drive.columnType'), 'w-20 shrink-0')}
+      <Show when={props.dates}>
+        {column('date', t('drive.columnModified'), 'w-24 shrink-0 justify-end')}
+      </Show>
       {column('size', t('drive.columnSize'), 'w-16 shrink-0 justify-end')}
     </div>
+  );
+}
+
+/** How many rows are selected, with a way to let go of them. */
+export function ImportedSelectionBar() {
+  return (
+    <Show when={importedSelected().size > 0}>
+      <div
+        data-imported-selection-bar=""
+        class="mr-auto flex items-center gap-2 text-xs text-ink-muted"
+      >
+        <span class="tabular-nums">
+          {t('drive.importedSelected', { count: importedSelected().size })}
+        </span>
+        <Button variant="ghost" size="sm" onClick={clearImportedSelection}>
+          {t('drive.importedClearSelection')}
+        </Button>
+      </div>
+    </Show>
   );
 }
 
@@ -439,13 +526,24 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
     sortQuewdFiles(node()?.files ?? [], importedSort(), quewdTypeLabel)
   );
   const pagedFiles = createPaged(sortedFiles, quewdFolderId);
+  const dates = () => (node()?.files ?? []).some((file) => file.modified);
+  createEffect(() =>
+    setImportedOrder([
+      ...sortedFolders().map((folder) => folder.id),
+      ...pagedFiles.shown().map((file) => file.id),
+    ])
+  );
   return (
     <div
       class="size-full overflow-y-auto p-4 touch:pt-[calc(var(--mobile-content-inset-top)+1rem)] touch:pb-[calc(var(--safe-bottom,0px)+5rem)]"
       data-quewd-folder-view={quewdFolderId()}
     >
       <ImportedEditDialogs />
-      <div class="mb-3 flex justify-end">
+      <div class="mb-3 flex items-center justify-end gap-2">
+        <ImportedSelectionBar />
+        <Show when={quewdFolderId()}>
+          {(id) => <ImportedUploadButton folderId={id()} />}
+        </Show>
         <Button
           variant="secondary"
           size="sm"
@@ -534,10 +632,14 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
                       </div>
                     }
                   >
-                    <ImportedColumns />
+                    <ImportedColumns dates={dates()} />
                     <For each={pagedFiles.shown()}>
                       {(file) => (
-                        <QuewdFileRow file={file} siblings={sortedFiles()} />
+                        <QuewdFileRow
+                          file={file}
+                          siblings={sortedFiles()}
+                          dates={dates()}
+                        />
                       )}
                     </For>
                   </Show>

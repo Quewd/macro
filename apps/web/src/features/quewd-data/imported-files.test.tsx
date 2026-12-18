@@ -31,7 +31,14 @@ vi.mock('../drive-view/thumbnails/drive-thumbnail', () => ({
 vi.mock('../drive-view/components/redesign/drive-empty-state', () => ({
   DriveContentSkeleton: () => <div data-testid="skeleton" />,
 }));
-vi.mock('./open-file', () => ({ openQuewdFile: async () => undefined }));
+const opened = vi.hoisted(() => ({ files: [] as string[] }));
+vi.mock('./open-file', () => ({
+  openQuewdFile: async (file: { id: string }) => {
+    opened.files.push(file.id);
+  },
+}));
+// Upload has its own wiring (needs the Drive provider).
+vi.mock('./imported-upload', () => ({ ImportedUploadButton: () => null }));
 // Rename, Move and New folder have their own tests (imported-edits).
 vi.mock('./imported-edit-ui', () => ({
   ImportedEditDialogs: () => null,
@@ -71,9 +78,12 @@ import {
   IMPORTED_PAGE_SIZE,
   QuewdFolderView,
 } from './imported-files';
+import { clearImportedSelection } from './imported-selection';
 import { openQuewdFolder } from './sounds-open';
 
 beforeEach(() => {
+  opened.files = [];
+  clearImportedSelection();
   setFoldersReady(false);
   setFilesReady(false);
   setFailed(false);
@@ -149,4 +159,68 @@ it('keeps the pages already shown when the same list grows or refetches, and sta
     expect(paged.shown().length).toBe(IMPORTED_PAGE_SIZE);
     dispose();
   });
+});
+
+const threeFiles = () => {
+  setFoldersReady(true);
+  setFilesReady(true);
+  setFolderItems([
+    { quewdId: 'folder-raw-id', kind: 'folder', metadata: { name: 'Edits' } },
+  ]);
+  setFileItems(
+    ['a.mp4', 'b.mp4', 'c.mp4'].map((name) => ({
+      quewdId: name,
+      kind: 'file',
+      metadata: { name, folderId: 'folder-raw-id' },
+    }))
+  );
+};
+const cardOf = (container: HTMLElement, id: string) =>
+  container.querySelector(`[data-quewd-card="${id}"]`) as HTMLElement;
+const click = (el: HTMLElement, init: MouseEventInit = {}) =>
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true, ...init }));
+const press = (el: HTMLElement, key: string) =>
+  el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+const selectedIds = (container: HTMLElement) =>
+  [...container.querySelectorAll('[data-selected]')].map(
+    (el) => el.getAttribute('data-quewd-card') ?? ''
+  );
+
+it('a click selects, Cmd adds, Shift takes a range, and nothing opens', () => {
+  threeFiles();
+  const { container } = render(() => <QuewdFolderView />);
+  click(cardOf(container, 'a.mp4'));
+  expect(selectedIds(container)).toEqual(['a.mp4']);
+  click(cardOf(container, 'c.mp4'), { metaKey: true });
+  expect(selectedIds(container)).toEqual(['a.mp4', 'c.mp4']);
+  click(cardOf(container, 'a.mp4'));
+  click(cardOf(container, 'c.mp4'), { shiftKey: true });
+  expect(selectedIds(container)).toEqual(['a.mp4', 'b.mp4', 'c.mp4']);
+  expect(container.textContent).toContain('3 selected');
+  expect(opened.files).toEqual([]);
+});
+
+it('a double click or Enter opens the file, Space previews it', () => {
+  threeFiles();
+  const { container } = render(() => <QuewdFolderView />);
+  cardOf(container, 'b.mp4').dispatchEvent(
+    new MouseEvent('dblclick', { bubbles: true })
+  );
+  press(cardOf(container, 'a.mp4'), 'Enter');
+  press(cardOf(container, 'c.mp4'), ' ');
+  expect(opened.files).toEqual(['b.mp4', 'a.mp4', 'c.mp4']);
+  expect(selectedIds(container)).toEqual(['c.mp4']);
+});
+
+it('Escape lets go of the selection and Cmd+A selects every row', () => {
+  threeFiles();
+  const { container } = render(() => <QuewdFolderView />);
+  const first = cardOf(container, 'a.mp4');
+  click(first);
+  first.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'a', metaKey: true, bubbles: true })
+  );
+  expect(selectedIds(container).length).toBe(3);
+  press(first, 'Escape');
+  expect(selectedIds(container)).toEqual([]);
 });

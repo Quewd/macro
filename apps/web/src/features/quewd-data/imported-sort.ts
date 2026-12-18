@@ -3,14 +3,14 @@ import { createRoot, createSignal } from 'solid-js';
 import { z } from 'zod';
 import { compareNames, type QuewdFile } from './model';
 
-/** How imported files are ordered: by name, type or size, either way round. */
+/** How imported files are ordered: by name, type, size or date, either way round. */
 export type ImportedSort = {
-  by: 'name' | 'type' | 'size';
+  by: 'name' | 'type' | 'size' | 'date';
   dir: 'asc' | 'desc';
 };
 
 const SORT = z.object({
-  by: z.enum(['name', 'type', 'size']),
+  by: z.enum(['name', 'type', 'size', 'date']),
   dir: z.enum(['asc', 'desc']),
 });
 const KEY = 'quewd:assets-sort';
@@ -42,7 +42,7 @@ export function sortBy(by: ImportedSort['by']) {
     current.by === by
       ? { by, dir: current.dir === 'asc' ? 'desc' : 'asc' }
       : // Sizes read biggest first, as in Drive.
-        { by, dir: by === 'size' ? 'desc' : 'asc' }
+        { by, dir: by === 'size' || by === 'date' ? 'desc' : 'asc' }
   );
 }
 
@@ -56,6 +56,14 @@ export function sortQuewdFiles(
   const compare = (a: QuewdFile, b: QuewdFile) => {
     if (sort.by === 'size')
       return (a.size - b.size) * way || compareNames(a, b);
+    if (sort.by === 'date')
+      return (
+        ((a.modified ?? '') < (b.modified ?? '')
+          ? -1
+          : (a.modified ?? '') > (b.modified ?? '')
+            ? 1
+            : 0) * way || compareNames(a, b)
+      );
     if (sort.by === 'type')
       return typeOf(a).localeCompare(typeOf(b)) * way || compareNames(a, b);
     return compareNames(a, b) * way;

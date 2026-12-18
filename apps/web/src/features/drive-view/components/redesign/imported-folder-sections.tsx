@@ -7,8 +7,9 @@ import {
   QuewdFolderCard,
   QuewdFolderRow,
 } from '@app/features/quewd-data/imported-files';
+import { setImportedOrder } from '@app/features/quewd-data/imported-selection';
 import { t } from '@app/lib/i18n';
-import { For, Show } from 'solid-js';
+import { createEffect, For, Show } from 'solid-js';
 import type { DriveViewMode } from '../../core/drive-view-mode';
 import type { ImportedContents } from '../../views/shared/use-imported-folders';
 
@@ -24,6 +25,12 @@ export function ImportedFolderSections(props: {
   const paged = createPaged(
     () => props.imported.contents()?.files ?? [],
     () => props.imported.contents()?.subject
+  );
+  createEffect(() =>
+    setImportedOrder([
+      ...children().map((node) => node.id),
+      ...paged.shown().map((file) => file.id),
+    ])
   );
   return (
     <Show when={props.imported.present()}>

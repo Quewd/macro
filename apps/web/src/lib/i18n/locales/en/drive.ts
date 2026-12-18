@@ -356,6 +356,12 @@ export default {
   importedTop: 'Top of Assets',
   importedFolderKind: 'Folder',
   columnSize: 'Size',
+  importedSelected: '{{count}} selected',
+  importedClearSelection: 'Clear selection',
+  importedUpload: 'Upload files',
+  importedUploading: 'Uploading…',
+  importedUploadFailed: 'Some files did not upload.',
+  importedUploaded: 'Uploaded to {{name}}',
   sortedBy: 'Sort by {{column}}',
   fileNotOpened: 'This file couldn’t be opened.',
   fileNotShown:
