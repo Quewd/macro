@@ -210,3 +210,67 @@ async fn comments_belong_to_the_file_owner() {
     assert_eq!(list.as_array().unwrap().len(), 2);
     wipe(&db, &["rc-ann", "rc-bob"]).await;
 }
+
+/// A link the owner sends: only the owner makes one; a guest with the link
+/// (and only that link) comments by name and approves; the owner sees it all.
+#[tokio::test]
+async fn a_guest_comments_and_approves_only_through_the_owners_link() {
+    let (router, db) = app().await;
+    wipe(&db, &["sh-ann", "sh-bob"]).await;
+    link(&db, "sh-ann", "file", "clip9", json!({"name": "cut.mp4"})).await;
+
+    // Only the owner makes a link.
+    let make = |who: &'static str| {
+        let router = router.clone();
+        async move {
+            call(&router, "POST", "/quewd/review-shares", Some(who), Some(json!({"fileId": "clip9"}))).await
+        }
+    };
+    assert_eq!(make("sh-bob").await.0, StatusCode::NOT_FOUND);
+    let (status, made) = make("sh-ann").await;
+    assert_eq!(status, StatusCode::OK);
+    let token = made["token"].as_str().unwrap().to_owned();
+
+    // The guest needs no sign-in; a made-up token is nothing.
+    let guest_add = |token: &str, name: &str, body: &str| {
+        let router = router.clone();
+        let uri = format!("/quewd/share/{token}/comments");
+        let payload = json!({"name": name, "atSeconds": 3.5, "body": body});
+        async move { call(&router, "POST", &uri, None, Some(payload)).await }
+    };
+    let (status, c) = guest_add(&token, "  Dana ", "logo too small").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(c["authorName"], "Dana");
+    assert_eq!(guest_add("not-a-token", "Dana", "x").await.0, StatusCode::NOT_FOUND);
+    assert_eq!(guest_add(&token, "  ", "x").await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(guest_add(&token, "Dana", "  ").await.0, StatusCode::BAD_REQUEST);
+
+    // The owner sees the guest's comment with the name; another person does not.
+    let (_, list) = get(&router, "/quewd/review-comments?fileId=clip9", "sh-ann").await;
+    assert_eq!(list[0]["body"], "logo too small");
+    assert_eq!(list[0]["authorName"], "Dana");
+    assert_eq!(
+        get(&router, "/quewd/review-comments?fileId=clip9", "sh-bob").await.0,
+        StatusCode::NOT_FOUND
+    );
+    let (_, seen) = call(&router, "GET", &format!("/quewd/share/{token}/comments"), None, None).await;
+    assert_eq!(seen.as_array().unwrap().len(), 1);
+
+    // The first approval stands.
+    let approve = |name: &'static str| {
+        let router = router.clone();
+        let uri = format!("/quewd/share/{token}/approve");
+        async move { call(&router, "POST", &uri, None, Some(json!({"name": name}))).await.0 }
+    };
+    assert_eq!(approve("Dana").await, StatusCode::NO_CONTENT);
+    assert_eq!(approve("Eve").await, StatusCode::NO_CONTENT);
+    let who: String = sqlx::query_scalar("SELECT approved_by FROM quewd_share_link WHERE owner_id = $1")
+        .bind(uid("sh-ann"))
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert_eq!(who, "Dana");
+
+    sqlx::query("DELETE FROM quewd_share_link WHERE owner_id = $1").bind(uid("sh-ann")).execute(&db).await.unwrap();
+    wipe(&db, &["sh-ann", "sh-bob"]).await;
+}

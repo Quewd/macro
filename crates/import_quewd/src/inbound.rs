@@ -81,6 +81,19 @@ where
             get(crate::review::list_handler::<S, Auth>).post(crate::review::add_handler::<S, Auth>),
         )
         .route(
+            "/quewd/review-shares",
+            post(crate::review::share_create_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/share/{token}/comments",
+            get(crate::review::guest_list_handler::<S, Auth>)
+                .post(crate::review::guest_add_handler::<S, Auth>),
+        )
+        .route(
+            "/quewd/share/{token}/approve",
+            post(crate::review::guest_approve_handler::<S, Auth>),
+        )
+        .route(
             "/quewd/review-comments/{id}",
             delete(crate::review::delete_handler::<S, Auth>),
         )
@@ -417,6 +430,15 @@ pub struct ShareResponse {
     pub title: String,
     pub scope: String,
     pub files: Vec<SharedFile>,
+    /// Set on a link the owner sent for one video: guests may comment and approve.
+    pub guest: Option<GuestInfo>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GuestInfo {
+    pub approved: bool,
+    pub approved_by: Option<String>,
 }
 
 /// An old quewd.com review link (`/share/<token>`), opened by anyone holding
@@ -511,6 +533,13 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
             title: link.title,
             scope: link.scope,
             files,
+            guest: crate::review::guest_link(&state, &token)
+                .await
+                .ok()
+                .map(|g| GuestInfo {
+                    approved: g.approved,
+                    approved_by: g.approved_by,
+                }),
         }),
     )
         .into_response()

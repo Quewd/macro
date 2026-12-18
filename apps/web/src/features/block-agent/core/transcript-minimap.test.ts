@@ -34,40 +34,29 @@ const chat = [
 ];
 
 describe('the transcript minimap', () => {
-  it('has one dash per message, in order, keyed like the transcript rows', () => {
+  it('has one dash per turn, in order, keyed by the prompt row', () => {
     const marks = minimapMarks(chat, undefined);
-    expect(marks.map((mark) => mark.id)).toEqual([
-      's:0:user',
-      's:0:agent',
-      's:1:user',
-      's:1:agent',
-    ]);
-    expect(marks.map((mark) => mark.kind)).toEqual([
-      'user',
-      'agent',
-      'user',
-      'agent',
-    ]);
+    expect(marks.map((mark) => mark.id)).toEqual(['s:0:user', 's:1:user']);
+    expect(marks.map((mark) => mark.kind)).toEqual(['user', 'user']);
   });
 
-  it('labels each dash with its first line, without markdown', () => {
+  it("labels each dash with its prompt's first line, without markdown", () => {
     const marks = minimapMarks(chat, undefined);
     expect(marks[0]?.label).toBe('Fix the flaky login test');
-    expect(marks[1]?.label).toBe('Done. The retry was missing.');
-    expect(marks[3]?.label).toBe('');
+    expect(marks[1]?.label).toBe('Now ship it');
   });
 
-  it('marks the messages on screen as the current position', () => {
+  it('a turn is current while any of its rows is on screen', () => {
+    const marks = minimapMarks(chat, new Set(['notification:n1', 's:0:agent']));
+    expect(marks.map((mark) => mark.active)).toEqual([true, false]);
+  });
+
+  it('an agent message before any prompt gets a dash of its own', () => {
     const marks = minimapMarks(
-      chat,
-      new Set(['notification:n1', 's:0:agent', 's:1:user'])
+      [message(0, 'agent', 'Welcome back'), ...chat.slice(0, 2)],
+      undefined
     );
-    expect(marks.map((mark) => mark.active)).toEqual([
-      false,
-      true,
-      true,
-      false,
-    ]);
+    expect(marks.map((mark) => mark.kind)).toEqual(['agent', 'user']);
   });
 
   it('hides the agent context a prompt carries', () => {
@@ -79,14 +68,9 @@ describe('the transcript minimap', () => {
     expect(minimapMarks([wrapped], undefined)[0]?.label).toBe('What changed?');
   });
 
-  it('with nothing known on screen, the newest message is current', () => {
+  it('with nothing known on screen, the newest turn is current', () => {
     const marks = minimapMarks(chat, undefined);
-    expect(marks.map((mark) => mark.active)).toEqual([
-      false,
-      false,
-      false,
-      true,
-    ]);
+    expect(marks.map((mark) => mark.active)).toEqual([false, true]);
   });
 });
 

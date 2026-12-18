@@ -1,7 +1,7 @@
 /**
- * The transcript minimap: one short dash per message down the chat's left
+ * The transcript minimap: one short dash per turn down the chat's left
  * edge. Dashes are even at rest and swell around one place, the messages on
- * screen are the current position, and each dash names its message's first
+ * screen are the current position, and each dash names its prompt's first
  * line.
  */
 import { stripAgentContext } from '@quewd/lexical-core/utils/parsers';
@@ -37,31 +37,72 @@ function firstLine(message: FoldedMessage): string {
     : line;
 }
 
+/** A turn's dash before it knows whether it is on screen. */
+export type MinimapTurn = {
+  id: string;
+  kind: 'user' | 'agent';
+  label: string;
+  /** Every row id of the turn: the prompt and what answered it. */
+  rowIds: readonly string[];
+};
+
 /**
- * Dashes for `messages` in transcript order. `onScreen` holds the row ids
- * on screen (event rows included); without any, the newest message is the
- * current position.
+ * The turns of `messages`, in transcript order: a prompt and everything the
+ * agent answers it. Costs a pass over every message's text, so callers keep
+ * it apart from scrolling.
  */
-export function minimapMarks(
-  messages: readonly FoldedMessage[],
-  onScreen: ReadonlySet<string> | undefined
-): MinimapMark[] {
+export function minimapTurns(
+  messages: readonly FoldedMessage[]
+): MinimapTurn[] {
   const ordered = messages
     .map((message, index) => ({ message, index }))
     .toSorted((a, b) => a.message.turn - b.message.turn || a.index - b.index)
     .map(({ message }) => message);
-  const ids = ordered.map(
-    (message) => `${message.agentSessionId}:${message.key}`
-  );
-  const known = ids.some((id) => onScreen?.has(id));
-  return ordered.map((message, index) => ({
-    id: ids[index] ?? '',
-    kind: message.author.kind === 'user' ? 'user' : 'agent',
-    label: firstLine(message),
-    active: known
-      ? onScreen?.has(ids[index] ?? '') === true
-      : index === ordered.length - 1,
+  const turns: { message: FoldedMessage; ids: string[] }[] = [];
+  for (const message of ordered) {
+    const id = `${message.agentSessionId}:${message.key}`;
+    const open = turns.at(-1);
+    if (message.author.kind === 'user' || !open) {
+      turns.push({ message, ids: [id] });
+    } else {
+      open.ids.push(id);
+    }
+  }
+  return turns.map((turn) => ({
+    id: turn.ids[0] ?? '',
+    kind: turn.message.author.kind === 'user' ? 'user' : 'agent',
+    label: firstLine(turn.message),
+    rowIds: turn.ids,
   }));
+}
+
+/**
+ * Dashes for `turns`. A turn is current while any of its rows is on screen
+ * (`onScreen` holds the row ids, event rows included); with none known, the
+ * newest turn is the current position.
+ */
+export function markTurns(
+  turns: readonly MinimapTurn[],
+  onScreen: ReadonlySet<string> | undefined
+): MinimapMark[] {
+  const known = turns.some((turn) =>
+    turn.rowIds.some((id) => onScreen?.has(id))
+  );
+  return turns.map((turn, index) => ({
+    id: turn.id,
+    kind: turn.kind,
+    label: turn.label,
+    active: known
+      ? turn.rowIds.some((id) => onScreen?.has(id))
+      : index === turns.length - 1,
+  }));
+}
+
+export function minimapMarks(
+  messages: readonly FoldedMessage[],
+  onScreen: ReadonlySet<string> | undefined
+): MinimapMark[] {
+  return markTurns(minimapTurns(messages), onScreen);
 }
 
 /** Pixel widths of a dash: away from the swell, then 0, 1, 2, and 3 from its centre. */

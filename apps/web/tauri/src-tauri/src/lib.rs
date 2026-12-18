@@ -303,7 +303,7 @@ pub fn run_with_extensions(
 
     #[cfg(target_os = "ios")]
     let registry = registry.with(tracing_oslog::OsLogger::new(
-        "com.macro.app.prod",
+        "com.quewd.mobile",
         "default",
     ));
 

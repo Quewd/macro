@@ -1,3 +1,5 @@
+import { AiConsentDialog } from '@app/features/ai-consent/components/ai-consent-dialog';
+import { createAiConsentGate } from '@app/features/ai-consent/primitives/create-ai-consent-gate';
 import type { AgentInputProps } from '@app/features/block-agent/ui';
 import {
   DictationButton,
@@ -27,6 +29,7 @@ import {
 } from '@core/component/LexicalMarkdown/plugins';
 import { createComposerLayout } from '@core/component/LexicalMarkdown/utils/create-composer-layout';
 import { toast } from '@core/component/Toast/Toast';
+import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { useTouchOutsideToDismissKeyboard } from '@core/mobile/useTouchOutsideToDismissKeyboard';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -211,7 +214,21 @@ export function ChatComposer(props: {
     editor.withSkills();
   }
 
-  const dictation = createComposerDictation(() => editor.lexical);
+  // Text, files and recorded speech reach an AI provider only after the
+  // account has agreed once (privacy policy, "AI providers").
+  const userId = useUserId();
+  const aiConsent = createAiConsentGate(() => userId() ?? '');
+  const baseDictation = createComposerDictation(() => editor.lexical);
+  const dictation: typeof baseDictation = {
+    ...baseDictation,
+    start: () =>
+      new Promise<void>((resolve) =>
+        aiConsent.guard(
+          () => resolve(baseDictation.start()),
+          () => resolve()
+        )
+      ),
+  };
   // Voice mode: spoken words fill the box live and a pause sends them.
   const voice = createVoiceMode({
     onTranscript: (text) => editor.controls.setMarkdown(text),
@@ -316,6 +333,11 @@ export function ChatComposer(props: {
       return;
     if (disabled()) {
       if (props.blockedWhileLoading && !props.session?.disabled) setHeld(true);
+      return;
+    }
+    if (!aiConsent.granted()) {
+      // The prompt stays in the box; it is sent once the account agrees.
+      aiConsent.guard(() => send(markdown));
       return;
     }
     const attached = attachments();
@@ -736,6 +758,7 @@ export function ChatComposer(props: {
           <DictationPanel dictation={dictation} />
         </Show>
         <DictationFeedback dictation={dictation} />
+        <AiConsentDialog gate={aiConsent} />
       </div>
     </InputProvider>
   );

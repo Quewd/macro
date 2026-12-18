@@ -45,12 +45,17 @@ export function ImportedFolderSections(props: {
                     id={node.id}
                     name={node.name}
                     onOpen={props.imported.open}
+                    layout="owned"
                   />
                 )}
               </For>
               <For each={paged.shown()}>
                 {(file) => (
-                  <QuewdFileRow file={file} siblings={paged.shown()} />
+                  <QuewdFileRow
+                    file={file}
+                    siblings={paged.shown()}
+                    layout="owned"
+                  />
                 )}
               </For>
             </>

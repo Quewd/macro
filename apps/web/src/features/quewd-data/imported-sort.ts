@@ -5,12 +5,12 @@ import { compareNames, type QuewdFile } from './model';
 
 /** How imported files are ordered: by name, type, size or date, either way round. */
 export type ImportedSort = {
-  by: 'name' | 'type' | 'size' | 'date';
+  by: 'name' | 'owner' | 'type' | 'size' | 'date';
   dir: 'asc' | 'desc';
 };
 
 const SORT = z.object({
-  by: z.enum(['name', 'type', 'size', 'date']),
+  by: z.enum(['name', 'owner', 'type', 'size', 'date']),
   dir: z.enum(['asc', 'desc']),
 });
 const KEY = 'quewd:assets-sort';
@@ -64,6 +64,8 @@ export function sortQuewdFiles(
             ? 1
             : 0) * way || compareNames(a, b)
       );
+    // Every imported file is the signed-in person's own, so owner order is
+    // name order; the choice is kept so the header can show it.
     if (sort.by === 'type')
       return typeOf(a).localeCompare(typeOf(b)) * way || compareNames(a, b);
     return compareNames(a, b) * way;

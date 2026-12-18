@@ -1201,8 +1201,20 @@ async fn run_server() -> anyhow::Result<()> {
         tracing::warn!("SFX_LIBRARY_OWNER_ID is unset; the teleprompter is off for everyone");
     }
 
+    let reviewer_login = crate::service::reviewer_login::ReviewerLogin::from_values(
+        config.reviewer_login_email.value(),
+        config.reviewer_login_code_hash.value(),
+        config.reviewer_login_disabled.value(),
+    );
+    if reviewer_login.is_enabled() {
+        tracing::warn!("reviewer sign-in is ON for one account");
+    } else {
+        tracing::info!("reviewer sign-in is off");
+    }
+
     let server_result = api::setup_and_serve(
         ApiContext {
+            reviewer_login,
             teleprompter: crate::service::teleprompter::Teleprompter::new(
                 crate::outbound::marketplace_order_store::PgOrderStore::new(db.clone()),
                 config.sfx_library_owner_id.value(),

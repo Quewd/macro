@@ -67,12 +67,19 @@ export function reviewKind(url: string): ReviewKind {
   return KINDS[name.slice(name.lastIndexOf('.') + 1).toLowerCase()] ?? 'other';
 }
 
-/** Hand over to the desktop app only from a Mac browser, not inside the app. */
+/**
+ * Try the app from a Mac browser or an Android phone, never inside the app.
+ * An iPhone or iPad opens the app by its universal link instead: a custom
+ * link with no app installed shows an error there.
+ */
 export const shouldOfferDesktop = (env: {
   inApp: boolean;
   userAgent: string;
   touchPoints: number;
-}) => !env.inApp && /Macintosh/.test(env.userAgent) && env.touchPoints <= 1;
+}) =>
+  !env.inApp &&
+  ((/Macintosh/.test(env.userAgent) && env.touchPoints <= 1) ||
+    /Android/.test(env.userAgent));
 
 /** `1:05` or `1:02:03`: a moment of the video as people write it. */
 export function clock(seconds: number): string {

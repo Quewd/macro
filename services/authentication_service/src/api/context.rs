@@ -300,6 +300,8 @@ pub(crate) struct ApiContext {
     pub db: PgPool,
     /// The owner's scripts to film.
     pub teleprompter: TeleprompterType,
+    /// The one reviewer account's fixed sign-in code; off unless configured.
+    pub reviewer_login: crate::service::reviewer_login::ReviewerLogin,
     pub inbox_connections:
         Arc<email::domain::inbox_entitlement::InboxConnectionService<email::outbound::EmailPgRepo>>,
     pub github_link_service: Arc<GithubLinkServiceType>,
