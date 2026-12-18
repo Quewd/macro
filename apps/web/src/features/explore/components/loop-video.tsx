@@ -1,6 +1,7 @@
 import { cn } from '@ui/utils/classname';
 import { createEffect, createSignal, on, onCleanup } from 'solid-js';
 import { releaseLoopSlot, requestLoopSlot } from '../core/loop-budget';
+import { afterPosters } from '../core/loop-gate';
 import { useExploreVideo } from '../explore-video-context';
 
 /** How far outside the viewport a loop may queue to play as it scrolls in. */
@@ -66,13 +67,19 @@ export function LoopVideo(props: {
 
     let near = false;
     let ratio = 0;
+    let cancelStart: (() => void) | undefined;
     const start = () => {
-      if (!video.getAttribute('src')) video.src = props.src;
-      video.play().catch(() => {
-        // Refused autoplay (power saving): the poster stays.
+      cancelStart?.();
+      // The posters get the connection first; a 4K loop follows.
+      cancelStart = afterPosters(() => {
+        if (!video.getAttribute('src')) video.src = props.src;
+        video.play().catch(() => {
+          // Refused autoplay (power saving): the poster stays.
+        });
       });
     };
     const stop = () => {
+      cancelStart?.();
       if (!video.paused) video.pause();
     };
 
