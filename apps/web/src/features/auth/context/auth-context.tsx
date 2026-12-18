@@ -19,12 +19,16 @@ export type AuthIntent = 'login' | 'signup' | 'agent-signup';
 export type SendCodeResult =
   /** `autoCode`: local backends return the code so dev logins are one click. */
   | { t: 'code-sent'; autoCode?: string }
-  /** This address signs in with a password; ask for it and send again. */
-  | { t: 'password-required' }
-  /** A password login finished without a code. */
-  | { t: 'signed-in' }
   /** The address belongs to an SSO domain; the page is navigating there. */
   | { t: 'redirected' }
+  | { t: 'failed'; message: string };
+
+export type PasswordSignInResult =
+  | { t: 'signed-in' }
+  /** Wrong password, or no such account: the server does not say which. */
+  | { t: 'incorrect' }
+  /** Too many wrong tries for this address or network. */
+  | { t: 'rate-limited' }
   | { t: 'failed'; message: string };
 
 export type VerifyCodeResult =
@@ -47,9 +51,13 @@ export type AuthContext = {
   startSso(provider: SsoProvider, intent: AuthIntent): Promise<void>;
   sendEmailCode(input: {
     email: string;
-    password?: string;
     isAgent: boolean;
+    reason?: 'sign-in' | 'reset-password';
   }): Promise<SendCodeResult>;
+  signInWithPassword(input: {
+    email: string;
+    password: string;
+  }): Promise<PasswordSignInResult>;
   verifyEmailCode(input: {
     email: string;
     code: string;

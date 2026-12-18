@@ -25,6 +25,7 @@ vi.mock('@queries/gate', () => ({ queryReadyGate: () => false }));
 vi.mock('./queries/auth-requests', () => ({
   exchangeSessionCode: mocks.exchangeSessionCode,
   sendEmailCode: vi.fn(),
+  signInWithPassword: vi.fn(),
   verifyEmailCode: vi.fn(),
 }));
 vi.mock('./useSsoLogin', () => ({ useSsoLogin: () => mocks.startSso }));

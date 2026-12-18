@@ -22,8 +22,11 @@ export type FakeAuthWorld = {
    */
   codeAttemptLimit: number;
   codeAttempts: Record<string, number>;
-  /** Addresses that sign in with a password instead of a code. */
+  /** The password each address has chosen. */
   passwordAccounts: Record<string, string>;
+  /** Wrong passwords allowed per address before it is locked, as on the auth service. */
+  passwordFailureLimit: number;
+  passwordFailures: Record<string, number>;
   /** Addresses whose organization signs in through its own identity provider. */
   ssoDomains: string[];
   /** Return the code with the send, like a local backend. */
@@ -45,6 +48,8 @@ export function defaultFakeAuthWorld(): FakeAuthWorld {
     codeAttemptLimit: 5,
     codeAttempts: {},
     passwordAccounts: {},
+    passwordFailureLimit: 10,
+    passwordFailures: {},
     ssoDomains: [],
     autoCode: false,
     sessionTokens: {},
@@ -126,22 +131,34 @@ export function createFakeAuth(
         return options.ssoRedirect(provider, intent, email);
       signIn(email);
     },
-    sendEmailCode: async ({ email, password, isAgent }) => {
-      call(isAgent ? `sendAgentCode:${email}` : `sendCode:${email}`);
+    signInWithPassword: async ({ email, password }) => {
+      call(`password:${email}`);
+      const failures = world.passwordFailures[email] ?? 0;
+      if (failures >= world.passwordFailureLimit) return { t: 'rate-limited' };
+      const expected = world.passwordAccounts[email];
+      // An unknown address and a wrong password look the same.
+      if (expected === undefined || password !== expected) {
+        update((draft) => {
+          draft.passwordFailures[email] = failures + 1;
+        });
+        return { t: 'incorrect' };
+      }
+      update((draft) => {
+        draft.passwordFailures[email] = 0;
+      });
+      signIn(email);
+      return { t: 'signed-in' };
+    },
+    sendEmailCode: async ({ email, isAgent, reason }) => {
+      call(
+        reason === 'reset-password'
+          ? `resetCode:${email}`
+          : isAgent
+            ? `sendAgentCode:${email}`
+            : `sendCode:${email}`
+      );
       const failure = world.failures.sendCode;
       if (failure !== undefined) return { t: 'failed', message: failure };
-      const expected = world.passwordAccounts[email];
-      if (expected !== undefined) {
-        if (password === undefined) return { t: 'password-required' };
-        if (password !== expected)
-          return {
-            t: 'failed',
-            message:
-              'Couldn’t login. Check your email and password then try again.',
-          };
-        signIn(email);
-        return { t: 'signed-in' };
-      }
       if (world.ssoDomains.some((domain) => email.endsWith(`@${domain}`)))
         return { t: 'redirected' };
       update((draft) => {

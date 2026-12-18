@@ -10,25 +10,18 @@ import {
 } from '@core/util/friendlyError';
 import { platformFetch } from '@core/util/platformFetch';
 import { authServiceClient } from '@service-auth/client';
-import type { SendCodeResult, VerifyCodeResult } from '../context/auth-context';
+import type {
+  PasswordSignInResult,
+  SendCodeResult,
+  VerifyCodeResult,
+} from '../context/auth-context';
+import {
+  forgetPasswordPrompt,
+  rememberPasswordPrompt,
+} from '../core/password-prompt';
 
 /** Where the passwordless magic link returns. */
 const REDIRECT_URI = `${window.location.origin}/app`;
-
-/** The one account that signs in with a password instead of a code. */
-const PASSWORD_LOGIN_EMAIL_SHA256 =
-  '0d10222b5594dbb0eb5d2bccbc9b5d8e9ff83e99421b573fb32c8a7b74491c81';
-
-async function isPasswordLogin(email: string) {
-  const digest = await crypto.subtle.digest(
-    'SHA-256',
-    new TextEncoder().encode(email.toLowerCase())
-  );
-  const hex = Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
-  return hex === PASSWORD_LOGIN_EMAIL_SHA256;
-}
 
 export const EMAIL_BLOCKED_MESSAGE =
   'This email can’t sign in right now. Try Google or Microsoft, or contact support.';
@@ -50,24 +43,35 @@ export function sendCodeFailureMessage(status: number, body: string): string {
 const referralCode = () =>
   new URL(window.location.href).searchParams.get('referral_code');
 
-/** Starts passwordless sign-in, or signs in a password account directly. */
+/** Signs in with the email's password. The server answers a wrong password and an unknown email the same way. */
+export async function signInWithPassword(input: {
+  email: string;
+  password: string;
+}): Promise<PasswordSignInResult> {
+  const tokens = await authServiceClient
+    .passwordLogin({ email: input.email.trim(), password: input.password })
+    .catch(() => undefined);
+  if (!tokens) return { t: 'failed', message: OFFLINE_ERROR_MESSAGE };
+  if (tokens.isOk()) {
+    // A password is as good as a code: nothing to offer, nothing to reset.
+    forgetPasswordPrompt();
+    return { t: 'signed-in' };
+  }
+  const code = tokens.error[0]?.code;
+  if (code === 'UNAUTHORIZED') return { t: 'incorrect' };
+  if (code === 'RATE_LIMITED') return { t: 'rate-limited' };
+  return { t: 'failed', message: GENERIC_ERROR_MESSAGE };
+}
+
+/** Starts passwordless sign-in: the fallback to a password, and how a forgotten one is reset. */
 export async function sendEmailCode(input: {
   email: string;
-  password?: string;
   isAgent: boolean;
+  /** `reset-password`: after the code verifies, ask for a new password. */
+  reason?: 'sign-in' | 'reset-password';
 }): Promise<SendCodeResult> {
-  const { email, password, isAgent } = input;
-  if (await isPasswordLogin(email)) {
-    if (!password) return { t: 'password-required' };
-    const tokens = await authServiceClient.passwordLogin({ password, email });
-    return tokens.isErr()
-      ? {
-          t: 'failed',
-          message:
-            'Couldn’t login. Check your email and password then try again.',
-        }
-      : { t: 'signed-in' };
-  }
+  const { email, isAgent } = input;
+  if (input.reason === 'reset-password') rememberPasswordPrompt('reset');
 
   const referral_code = referralCode();
   const response = await platformFetch(
@@ -133,7 +137,11 @@ export async function verifyEmailCode(input: {
   code: string;
 }): Promise<VerifyCodeResult> {
   const result = await authServiceClient.passwordlessCallback(input);
-  if (result.isOk()) return { t: 'verified' };
+  if (result.isOk()) {
+    // Signed in by code: offer a password to anyone without one.
+    rememberPasswordPrompt('offer');
+    return { t: 'verified' };
+  }
   const code = result.error[0]?.code;
   if (code === 'UNAUTHORIZED') return { t: 'invalid-code' };
   if (code === 'RATE_LIMITED') return { t: 'rate-limited' };

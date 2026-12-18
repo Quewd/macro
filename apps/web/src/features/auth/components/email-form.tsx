@@ -5,12 +5,11 @@ import { AuthButton, FormError, FormInput } from './form-fields';
 
 export function EmailForm(props: {
   email: string;
-  password: string;
-  passwordRequired: boolean;
   sending: boolean;
   error?: string;
+  /** Signing in goes on to the password; signing up is sent a code. */
+  nextIsPassword: boolean;
   onEmailInput: (value: string) => void;
-  onPasswordInput: (value: string) => void;
   onSubmit: () => void;
   /** Absent when email is the only way to sign in. */
   onBack?: () => void;
@@ -24,9 +23,11 @@ export function EmailForm(props: {
         props.onSubmit();
       }}
     >
-      <p class="text-xs text-ink-muted leading-snug">
-        We’ll send a one-time code to verify.
-      </p>
+      <Show when={!props.nextIsPassword}>
+        <p class="text-xs text-ink-muted leading-snug">
+          We’ll send a one-time code to verify.
+        </p>
+      </Show>
       <FormInput
         id="email"
         type="email"
@@ -34,15 +35,6 @@ export function EmailForm(props: {
         value={props.email}
         onInput={props.onEmailInput}
       />
-      <Show when={props.passwordRequired}>
-        <FormInput
-          id="password"
-          type="password"
-          placeholder="Password"
-          value={props.password}
-          onInput={props.onPasswordInput}
-        />
-      </Show>
       <FormError message={props.error} />
       <AuthButton type="submit" disabled={props.sending}>
         Continue

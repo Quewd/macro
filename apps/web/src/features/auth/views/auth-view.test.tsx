@@ -91,6 +91,13 @@ const typeEmail = async (value: string) =>
   fireEvent.input(await screen.findByPlaceholderText('you@company.com'), {
     target: { value },
   });
+/** Sign-in asks for a password first; this takes the emailed code instead. */
+const emailCodeInstead = async (waitForCode = true) => {
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Email me a code instead' })
+  );
+  if (waitForCode) await screen.findByLabelText(/code/i);
+};
 const typeCode = async (value: string) =>
   fireEvent.input(await screen.findByLabelText(/code/i), {
     target: { value },
@@ -159,6 +166,7 @@ describe('email sign-in', () => {
     click('Continue with email');
     await typeEmail('returning@acme.com');
     click('Continue');
+    await emailCodeInstead();
     await screen.findByText('returning@acme.com');
     await typeCode('424242');
     await screen.findByTestId('signed-in');
@@ -186,6 +194,7 @@ describe('email sign-in', () => {
     click('Continue with email');
     await typeEmail('returning@acme.com');
     click('Continue');
+    await emailCodeInstead();
     await screen.findByText('returning@acme.com');
     await typeCode('000000');
     await screen.findByText('Invalid code.');
@@ -199,6 +208,7 @@ describe('email sign-in', () => {
     click('Continue with email');
     await typeEmail('returning@acme.com');
     click('Continue');
+    await emailCodeInstead();
     await screen.findByText('returning@acme.com');
     for (const wrong of ['000000', '111111', '222222']) {
       await typeCode(wrong);
@@ -223,6 +233,7 @@ describe('email sign-in', () => {
     click('Continue with email');
     await typeEmail('returning@acme.com');
     click('Continue');
+    await emailCodeInstead();
     await screen.findByText('returning@acme.com');
     await typeCode('424242');
     await screen.findByText(
@@ -238,26 +249,13 @@ describe('email sign-in', () => {
     await screen.findByTestId('signed-in');
   });
 
-  it('asks for a password only for password accounts', async () => {
-    setup({ world: { passwordAccounts: { 'demo@acme.com': 'hunter2' } } });
-    click('Continue with email');
-    await typeEmail('demo@acme.com');
-    click('Continue');
-    const password = await screen.findByPlaceholderText('Password');
-    fireEvent.input(password, { target: { value: 'wrong' } });
-    click('Continue');
-    await screen.findByText(/Check your email and password/);
-    fireEvent.input(password, { target: { value: 'hunter2' } });
-    click('Continue');
-    await screen.findByTestId('signed-in');
-  });
-
   it('lets the user resend after the countdown', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { fake } = setup();
     click('Continue with email');
     await typeEmail('returning@acme.com');
     click('Continue');
+    await emailCodeInstead();
     await screen.findByText('returning@acme.com');
     expect(
       screen.getByRole('button', { name: /Resend \(45\)/ })
@@ -276,8 +274,11 @@ describe('email sign-in', () => {
     click('Continue with email');
     await typeEmail('returning@acme.com');
     click('Continue');
+    await emailCodeInstead();
     await screen.findByText('returning@acme.com');
     click('Change email');
+    await screen.findByPlaceholderText('Password');
+    click('Change');
     await screen.findByPlaceholderText('you@company.com');
     click('Back to sign-in options');
     await screen.findByRole('button', { name: 'Continue with Google' });
@@ -297,6 +298,7 @@ describe('email sign-in', () => {
     click('Continue with email');
     await typeEmail('blocked@acme.com');
     click('Continue');
+    await emailCodeInstead(false);
     await screen.findByText('Email is not allowed.');
   });
 });
@@ -496,6 +498,7 @@ describe('provider buttons', () => {
     click('Continue with email');
     await typeEmail('ada@example.com');
     click('Continue');
+    await emailCodeInstead();
     await waitFor(() =>
       expect(fake.calls()).toContain('sendCode:ada@example.com')
     );
@@ -553,5 +556,155 @@ describe('a server with no provider set up', () => {
     await screen.findByPlaceholderText(/^you@/);
     click('Back to sign-in options');
     await screen.findByRole('button', { name: 'Continue with Microsoft' });
+  });
+});
+
+describe('password sign-in', () => {
+  const world = {
+    accounts: { 'returning@example.com': { tutorialComplete: true } },
+    passwordAccounts: { 'returning@example.com': 'hunter2-hunter2' },
+  } satisfies Partial<FakeAuthWorld>;
+  const typePassword = async (value: string) =>
+    fireEvent.input(await screen.findByPlaceholderText('Password'), {
+      target: { value },
+    });
+  const toPassword = async (email = 'returning@example.com') => {
+    click('Continue with email');
+    await typeEmail(email);
+    click('Continue');
+    await screen.findByPlaceholderText('Password');
+  };
+
+  it('asks for the password after the email, without sending a code', async () => {
+    const { fake } = setup({ world });
+    await toPassword();
+
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Email me a code instead' })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Forgot password?' })
+    ).toBeTruthy();
+    expect(fake.calls().some((call) => call.startsWith('sendCode'))).toBe(
+      false
+    );
+  });
+
+  it('signs in with the right password', async () => {
+    const { fake, verified } = setup({ world });
+    await toPassword();
+    await typePassword('hunter2-hunter2');
+    click('Sign in');
+
+    await screen.findByTestId('signed-in');
+    expect(screen.getByTestId('signed-in').textContent).toBe(
+      'returning@example.com returning'
+    );
+    expect(fake.calls()).toEqual(
+      expect.arrayContaining([
+        'password:returning@example.com',
+        'completeLogin',
+        'identify:macro|returning@example.com',
+      ])
+    );
+    await waitFor(() =>
+      expect(fake.events()).toContainEqual({
+        event: 'login',
+        data: { method: 'email' },
+      })
+    );
+    expect(verified).toHaveBeenCalledOnce();
+  });
+
+  it('refuses a wrong password and stays on the step', async () => {
+    setup({ world });
+    await toPassword();
+    await typePassword('not-it');
+    click('Sign in');
+
+    await screen.findByText(/Incorrect email or password/);
+    expect(screen.queryByTestId('signed-in')).toBeNull();
+    expect(screen.getByPlaceholderText('Password')).toHaveProperty('value', '');
+  });
+
+  it('words an unknown email exactly like a wrong password', async () => {
+    setup({ world });
+    await toPassword('nobody@example.com');
+    await typePassword('whatever-it-is');
+    click('Sign in');
+
+    const message = (await screen.findByRole('alert')).textContent;
+    cleanup();
+
+    setup({ world });
+    await toPassword();
+    await typePassword('not-it');
+    click('Sign in');
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
+  });
+
+  it('says to wait once the address is locked, and the code still works', async () => {
+    const { fake } = setup({
+      world: { ...world, passwordFailureLimit: 2 },
+    });
+    await toPassword();
+    for (const attempt of ['a', 'b']) {
+      await typePassword(attempt);
+      click('Sign in');
+      await screen.findByText(/Incorrect email or password/);
+    }
+    // Even the right password is refused while locked.
+    await typePassword('hunter2-hunter2');
+    click('Sign in');
+    await screen.findByText(/Too many tries/);
+    expect(screen.queryByTestId('signed-in')).toBeNull();
+
+    await emailCodeInstead();
+    await typeCode('424242');
+    await screen.findByTestId('signed-in');
+    expect(fake.calls()).toContain('sendCode:returning@example.com');
+  });
+
+  it('asks for a password before submitting nothing', async () => {
+    const { fake } = setup({ world });
+    await toPassword();
+    click('Sign in');
+
+    await screen.findByText('Enter your password.');
+    expect(fake.calls().some((call) => call.startsWith('password:'))).toBe(
+      false
+    );
+  });
+
+  it('emails a code instead, and Back returns to the password', async () => {
+    const { fake } = setup({ world });
+    await toPassword();
+    await emailCodeInstead();
+    expect(fake.calls()).toContain('sendCode:returning@example.com');
+    click('Change email');
+    await screen.findByPlaceholderText('Password');
+  });
+
+  it('forgot password sends a code to reset with', async () => {
+    const { fake } = setup({ world });
+    await toPassword();
+    click('Forgot password?');
+
+    await screen.findByLabelText(/code/i);
+    expect(fake.calls()).toContain('resetCode:returning@example.com');
+    await typeCode('424242');
+    await screen.findByTestId('signed-in');
+  });
+
+  it('signing up skips the password and goes straight to the code', async () => {
+    const { fake } = setup({ intent: 'signup', world });
+    click('Continue with email');
+    await typeEmail('fresh@example.com');
+    click('Continue');
+
+    await screen.findByLabelText(/code/i);
+    expect(fake.calls()).toContain('sendCode:fresh@example.com');
+    expect(screen.queryByPlaceholderText('Password')).toBeNull();
   });
 });

@@ -298,3 +298,95 @@ describe('GitHub outages', () => {
     });
   });
 });
+
+describe('password sign-in', () => {
+  const body = { email: 'member@example.com', password: 'a-long-password' };
+
+  test('stores the tokens the way the emailed-code sign-in does, so the desktop and phone apps land signed in', async () => {
+    const access = jwt(Math.floor(Date.now() / 1000) + 3600);
+    const fetch = vi
+      .spyOn(window, 'fetch')
+      .mockResolvedValueOnce(
+        Response.json({ access_token: access, refresh_token: 'r1' })
+      );
+
+    const result = await authServiceClient.passwordLogin(body);
+
+    expect(result.isOk()).toBe(true);
+    const [url, init] = fetch.mock.calls[0] ?? [];
+    expect(String(url)).toMatch(/\/login\/password$/);
+    expect(init?.credentials).toBe('include');
+    expect(JSON.parse(String(init?.body))).toEqual(body);
+    expect(
+      JSON.parse(localStorage.getItem('macroAccessToken') ?? 'null')
+    ).toMatchObject({ accessToken: access, refreshToken: 'r1' });
+    fetch.mockRestore();
+  });
+
+  test.each([
+    [401, 'UNAUTHORIZED'],
+    [429, 'RATE_LIMITED'],
+    [500, 'SERVER_ERROR'],
+  ])(
+    'reports a %i response as %s and stores nothing new',
+    async (status, code) => {
+      localStorage.removeItem('macroAccessToken');
+      const fetch = vi
+        .spyOn(window, 'fetch')
+        .mockResolvedValueOnce(new Response('{"message":"x"}', { status }));
+
+      const result = await authServiceClient.passwordLogin(body);
+
+      expect(result._unsafeUnwrapErr()[0].code).toBe(code);
+      expect(
+        JSON.parse(localStorage.getItem('macroAccessToken') ?? 'null')
+      ).toBe(null);
+      fetch.mockRestore();
+    }
+  );
+});
+
+describe('choosing a password', () => {
+  async function refusal(status: number, body: unknown) {
+    fetchCheckout.mockResolvedValueOnce(ok({}));
+    await authServiceClient.setPassword({ password: 'a-long-password' });
+    const init = fetchCheckout.mock.calls.at(
+      -1
+    )?.[1] as FetchWithTokenInit<string>;
+    return init.errorResponseHandler?.(
+      new Response(JSON.stringify(body), { status })
+    );
+  }
+
+  test('sends the new password, and the current one only when given', async () => {
+    fetchCheckout.mockResolvedValue(ok({}));
+    await authServiceClient.setPassword({
+      password: 'new-password-1',
+      currentPassword: 'old-password-1',
+    });
+    const [url, init] = fetchCheckout.mock.calls[0] ?? [];
+    expect(String(url)).toMatch(/\/user\/password$/);
+    expect(init.method).toBe('PUT');
+    expect(JSON.parse(init.body)).toEqual({
+      password: 'new-password-1',
+      current_password: 'old-password-1',
+    });
+  });
+
+  test('passes the sign-in service’s own words for a refused password', async () => {
+    expect(
+      await refusal(422, { message: 'Password must be at least 8 characters.' })
+    ).toEqual({
+      code: 'PASSWORD_REFUSED',
+      message: 'Password must be at least 8 characters.',
+    });
+  });
+
+  test.each([
+    [401, 'WRONG_CURRENT_PASSWORD'],
+    [403, 'SIGN_IN_AGAIN'],
+    [429, 'RATE_LIMITED'],
+  ])('sorts a %i into %s', async (status, code) => {
+    expect((await refusal(status, { message: 'x' }))?.code).toBe(code);
+  });
+});

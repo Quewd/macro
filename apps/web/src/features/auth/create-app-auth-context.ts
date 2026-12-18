@@ -14,6 +14,7 @@ import type { AuthContext, AuthSession } from './context/auth-context';
 import {
   exchangeSessionCode,
   sendEmailCode,
+  signInWithPassword,
   verifyEmailCode,
 } from './queries/auth-requests';
 import { useSsoLogin } from './useSsoLogin';
@@ -73,6 +74,7 @@ export function createAppAuthContext(): AuthContext {
       return startSsoFor(idpName);
     },
     sendEmailCode,
+    signInWithPassword,
     verifyEmailCode,
     redeemSessionToken: async (token) => {
       if (!(await exchangeSessionCode(token))) return false;

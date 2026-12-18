@@ -21,6 +21,7 @@ function setup() {
   const context = {
     session: (): AuthSession => ({ t: 'signed-out' }),
     sendEmailCode: vi.fn(async () => ({ t: 'code-sent' as const })),
+    signInWithPassword: vi.fn(),
     // The server consumes a successful code before local cleanup runs.
     verifyEmailCode: vi
       .fn<() => Promise<VerifyCodeResult>>()
@@ -70,7 +71,7 @@ it.each(['address', 'back', 'resend', 'send', 'choose'] as const)(
     const { login, dispose, context, failure, completeLogin, verified } =
       setup();
     try {
-      login.submitEmail();
+      login.emailCodeInstead();
       await pending.at(-1);
       login.setCode('424242');
       login.verify();
@@ -86,7 +87,7 @@ it.each(['address', 'back', 'resend', 'send', 'choose'] as const)(
           await login.resend();
           break;
         case 'send':
-          login.submitEmail();
+          login.emailCodeInstead();
           await pending.at(-1);
           break;
         case 'choose':
@@ -139,7 +140,7 @@ it('shows an inline error for an invalid address without sending', async () => {
   const { login, dispose, context } = setup();
   try {
     login.setEmail('abc');
-    login.submitEmail();
+    login.emailCodeInstead();
     await pending.at(-1);
     expect(context.sendEmailCode).not.toHaveBeenCalled();
     expect(login.sendError()).toBe('Enter a valid email address.');
@@ -154,6 +155,7 @@ it('prepares for the sign-in before the server can change the session', async ()
     login: createEmailLogin(
       {
         session: (): AuthSession => ({ t: 'signed-out' }),
+        signInWithPassword: vi.fn(),
         sendEmailCode: async () => ({ t: 'code-sent' as const }),
         verifyEmailCode: async () => {
           order.push('verify');

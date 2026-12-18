@@ -2,6 +2,7 @@ import Banner from '@app/features/auth/banner/Banner';
 import { CalendarPermissionPrompt } from '@app/features/auth/CalendarPermissionPrompt';
 import { GithubReauthenticationPrompt } from '@app/features/auth/GithubReauthenticationPrompt';
 import { GmailReauthenticationPrompt } from '@app/features/auth/GmailReauthenticationPrompt';
+import { PasswordPrompt } from '@app/features/auth/PasswordPrompt';
 import { installAgentBrowserTabs } from '@app/features/block-browser/primitives/agent-tabs';
 import { DockedBrowser } from '@app/features/block-browser/views/DockedBrowser';
 import { CalendarTimeZonePrompt } from '@app/features/calendar-time-zone/views/time-zone-prompt';
@@ -294,6 +295,7 @@ export function AppChrome(props: ParentProps) {
           <ConnectionBanner />
           <BrowserNotificationModal />
           <GithubReauthenticationPrompt />
+          <PasswordPrompt />
           <GmailReauthenticationPrompt />
           <CalendarPermissionPrompt />
           <ShowFeatureFlag flag={enableCalendarTimeZoneSetting}>

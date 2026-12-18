@@ -8,7 +8,13 @@ import type {
 } from '../context/auth-context';
 import { isCompleteCode, RESEND_AFTER_SECONDS } from '../core/email-code';
 
-export type LoginStep = 'choose' | 'email' | 'verify';
+export type LoginStep = 'choose' | 'email' | 'password' | 'verify';
+
+export const PASSWORD_INCORRECT_MESSAGE =
+  'Incorrect email or password. Check them and try again, or email yourself a code.';
+export const PASSWORD_LOCKED_MESSAGE =
+  'Too many tries. Wait 15 minutes, or email yourself a code to sign in now.';
+export const PASSWORD_MISSING_MESSAGE = 'Enter your password.';
 
 const VERIFY_ERRORS = {
   'invalid-code': 'Invalid code.',
@@ -20,6 +26,7 @@ type EmailLoginCapabilities = Pick<
   AuthContext,
   | 'session'
   | 'sendEmailCode'
+  | 'signInWithPassword'
   | 'verifyEmailCode'
   | 'completeLogin'
   | 'identify'
@@ -27,8 +34,9 @@ type EmailLoginCapabilities = Pick<
 >;
 
 /**
- * Sign-in by emailed one-time code (or, for a few accounts, a password):
- * choose a method, send the code, verify it, then refresh the session.
+ * Sign-in: email, then the account's password; an emailed one-time code is the
+ * fallback and also how a forgotten password is reset. Signing up goes
+ * straight to the code, which also proves the address.
  */
 export function createEmailLogin(
   context: EmailLoginCapabilities,
@@ -53,7 +61,11 @@ export function createEmailLogin(
   );
   const [email, setEmail] = createSignal(options.initialEmail ?? '');
   const [password, setPassword] = createSignal('');
-  const [passwordRequired, setPasswordRequired] = createSignal(false);
+  const [signingIn, setSigningIn] = createSignal(false);
+  const [passwordError, setPasswordError] = createSignal<string>();
+  // Which way the code step was reached, so Back returns to where they were.
+  let cameFromPassword = false;
+  let codeReason: 'sign-in' | 'reset-password' = 'sign-in';
   const [sending, setSending] = createSignal(false);
   const [sendError, setSendError] = createSignal<string | undefined>(
     options.fallbackNotice
@@ -143,8 +155,8 @@ export function createEmailLogin(
     try {
       const result = await context.sendEmailCode({
         email: address,
-        password: passwordRequired() ? password() : undefined,
         isAgent: options.intent === 'agent-signup',
+        reason: codeReason,
       });
       switch (result.t) {
         case 'code-sent':
@@ -157,12 +169,6 @@ export function createEmailLogin(
             fireAndForget(verify(result.autoCode), 'email-login');
           }
           return true;
-        case 'password-required':
-          setPasswordRequired(true);
-          return false;
-        case 'signed-in':
-          await finish();
-          return false;
         case 'redirected':
           return false;
         case 'failed':
@@ -172,6 +178,53 @@ export function createEmailLogin(
     } finally {
       setSending(false);
     }
+  };
+
+  /** Signs in with the password typed on the password step. */
+  const signInWithPassword = async () => {
+    const address = email().trim();
+    if (signingIn()) return;
+    if (!password()) {
+      setPasswordError(PASSWORD_MISSING_MESSAGE);
+      return;
+    }
+    setSigningIn(true);
+    setPasswordError();
+    try {
+      options.beforeSignIn?.();
+      const result = await context.signInWithPassword({
+        email: address,
+        password: password(),
+      });
+      switch (result.t) {
+        case 'signed-in':
+          setPassword('');
+          await finish();
+          return;
+        case 'incorrect':
+          setPassword('');
+          setPasswordError(PASSWORD_INCORRECT_MESSAGE);
+          return;
+        case 'rate-limited':
+          setPassword('');
+          setPasswordError(PASSWORD_LOCKED_MESSAGE);
+          return;
+        case 'failed':
+          setPasswordError(result.message);
+          return;
+      }
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  /** Sends a code from the password step, as the fallback or to reset. */
+  const sendCodeFromPassword = async (reason: 'sign-in' | 'reset-password') => {
+    codeReason = reason;
+    cameFromPassword = true;
+    setPasswordError();
+    const sent = await send();
+    if (!sent) setPasswordError(sendError());
   };
 
   if (options.autoStart && options.initialEmail)
@@ -186,7 +239,8 @@ export function createEmailLogin(
     },
     password,
     setPassword,
-    passwordRequired,
+    signingIn,
+    passwordError,
     sending,
     sendError,
     code,
@@ -201,7 +255,31 @@ export function createEmailLogin(
         context.track('sign_up_click', { method: 'email' });
       setStep('email');
     },
-    submitEmail: () => fireAndForget(send(), 'email-login'),
+    submitEmail: () => {
+      // Signing in asks for the password; signing up proves the address by code.
+      if (options.intent !== 'login') {
+        codeReason = 'sign-in';
+        cameFromPassword = false;
+        return fireAndForget(send(), 'email-login');
+      }
+      const address = email().trim();
+      if (!isValidEmailAddress(address)) {
+        setSendError(INVALID_EMAIL_MESSAGE);
+        return;
+      }
+      resetAttempt();
+      setEmail(address);
+      setSendError();
+      setPassword('');
+      setPasswordError();
+      setStep('password');
+    },
+    signInWithPassword: () =>
+      fireAndForget(signInWithPassword(), 'email-login'),
+    emailCodeInstead: () =>
+      fireAndForget(sendCodeFromPassword('sign-in'), 'email-login'),
+    forgotPassword: () =>
+      fireAndForget(sendCodeFromPassword('reset-password'), 'email-login'),
     verify: (value?: string) => fireAndForget(verify(value), 'email-login'),
     resend: async () => {
       setVerifyError();
@@ -213,6 +291,10 @@ export function createEmailLogin(
       if (step() === 'verify') {
         setCode('');
         setVerifyError();
+        setStep(cameFromPassword ? 'password' : 'email');
+      } else if (step() === 'password') {
+        setPassword('');
+        setPasswordError();
         setStep('email');
       } else {
         setSendError();

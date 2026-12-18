@@ -253,6 +253,48 @@ const cursorApiKeyErrorResponseHandler: ErrorResponseHandler<'CURSOR_API_KEY_ERR
     };
   };
 
+export type PasswordStatus = { has_password: boolean };
+
+export type PasswordChangeErrorCode =
+  | 'PASSWORD_REFUSED'
+  | 'WRONG_CURRENT_PASSWORD'
+  | 'SIGN_IN_AGAIN'
+  | 'RATE_LIMITED';
+
+/** Sorts a refused password change into what the person can do about it. */
+const passwordChangeErrorResponseHandler: ErrorResponseHandler<PasswordChangeErrorCode> =
+  async function handlePasswordChangeErrorResponse(response) {
+    const message = await response
+      .json()
+      .then((body: unknown) =>
+        typeof body === 'object' && body !== null && 'message' in body
+          ? String((body as { message: unknown }).message)
+          : undefined
+      )
+      .catch(() => undefined);
+    if (response.status === 422)
+      return {
+        code: 'PASSWORD_REFUSED',
+        message: message ?? 'That password is not allowed.',
+      };
+    if (response.status === 401)
+      return {
+        code: 'WRONG_CURRENT_PASSWORD',
+        message: 'Your current password is incorrect.',
+      };
+    if (response.status === 403)
+      return {
+        code: 'SIGN_IN_AGAIN',
+        message: 'Sign in again, or give your current password.',
+      };
+    if (response.status === 429)
+      return {
+        code: 'RATE_LIMITED',
+        message: 'Too many tries. Wait 15 minutes, then try again.',
+      };
+    return statusError(response.status);
+  };
+
 const agentApiKeyErrorResponseHandler: ErrorResponseHandler<'AGENT_API_KEY_ERROR'> =
   async function handleAgentApiKeyErrorResponse(response) {
     const { message } = await cursorApiKeyErrorResponseHandler(response);
@@ -433,11 +475,58 @@ export const authServiceClient = {
       body: JSON.stringify(args),
     });
   },
+  /**
+   * Signs in with a password. Stores the tokens exactly as the emailed-code
+   * callback does, so the desktop and phone apps (which carry a bearer token
+   * rather than relying on the cookie) land signed in the same way.
+   */
   async passwordLogin(args: PasswordRequest) {
-    return authApiFetch<UserTokensResponse>(`/login/password`, {
-      method: 'POST',
-      body: JSON.stringify(args),
-    });
+    const result = await safeFetch<UserTokensResponse, 'RATE_LIMITED'>(
+      `${authHost}/login/password`,
+      {
+        method: 'POST',
+        credentials: 'include',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(args),
+      },
+      async (response) => {
+        if (response.status === 429) {
+          return { code: 'RATE_LIMITED', message: 'Too many tries' };
+        }
+        return statusError(response.status);
+      }
+    );
+    if (result.isOk()) {
+      setAccessTokenData({
+        accessToken: result.value.access_token,
+        refreshToken: result.value.refresh_token,
+        expiresAt: getExpiresAt(result.value.access_token),
+      });
+    }
+    return result;
+  },
+  /** Whether the signed-in account has chosen a password. */
+  async getPasswordStatus() {
+    return fetchWithAuth<PasswordStatus>(`${authHost}/user/password`);
+  },
+  /**
+   * Chooses or changes the password. Right after signing in (a code from the
+   * inbox counts) no current password is needed; otherwise give it. A refusal
+   * carries the sign-in service's own wording, safe to show.
+   */
+  async setPassword(args: { password: string; currentPassword?: string }) {
+    return fetchWithAuth<EmptyResponse, PasswordChangeErrorCode>(
+      `${authHost}/user/password`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({
+          password: args.password,
+          current_password: args.currentPassword,
+        }),
+        errorResponseHandler: passwordChangeErrorResponseHandler,
+      }
+    );
   },
   async passwordlessCallback({ code, email }: { code: string; email: string }) {
     const result = await safeFetch<UserTokensResponse, 'RATE_LIMITED'>(

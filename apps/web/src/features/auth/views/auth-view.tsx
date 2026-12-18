@@ -11,6 +11,7 @@ import {
 import { EmailForm } from '../components/email-form';
 import { LoginCard } from '../components/login-card';
 import { LoginPicker } from '../components/login-picker';
+import { PasswordForm } from '../components/password-form';
 import { VerifyForm } from '../components/verify-form';
 import {
   type AuthIntent,
@@ -113,11 +114,18 @@ export function AuthView(props: {
                 when={login.step() !== 'choose' || props.showGoogle === false}
               >
                 <Stepper
-                  step={login.step() === 'verify' ? 1 : 0}
+                  step={journeyStepIndex(login.step())}
                   transition={Stepper.transitions.scale}
                 >
                   <Stepper.Step>
-                    <EmailStep login={login} canGoBack={offersProvider()} />
+                    <EmailStep
+                      login={login}
+                      intent={props.intent}
+                      canGoBack={offersProvider()}
+                    />
+                  </Stepper.Step>
+                  <Stepper.Step>
+                    <PasswordStep login={login} />
                   </Stepper.Step>
                   <Stepper.Step>
                     <VerifyStep login={login} />
@@ -161,7 +169,14 @@ export function AuthView(props: {
               />
             </Stepper.Step>
             <Stepper.Step>
-              <EmailStep login={login} canGoBack={offersProvider()} />
+              <EmailStep
+                login={login}
+                intent={props.intent}
+                canGoBack={offersProvider()}
+              />
+            </Stepper.Step>
+            <Stepper.Step>
+              <PasswordStep login={login} />
             </Stepper.Step>
             <Stepper.Step>
               <VerifyStep login={login} />
@@ -187,20 +202,44 @@ export function AuthView(props: {
   );
 }
 
-const STEP_INDEX = { choose: 0, email: 1, verify: 2 } as const;
+const STEP_INDEX = { choose: 0, email: 1, password: 2, verify: 3 } as const;
 
-function EmailStep(props: { login: EmailLogin; canGoBack: boolean }) {
+/** The sign-up slides hold the picker elsewhere, so their steps start at email. */
+function journeyStepIndex(step: keyof typeof STEP_INDEX) {
+  return step === 'verify' ? 2 : step === 'password' ? 1 : 0;
+}
+
+function EmailStep(props: {
+  login: EmailLogin;
+  intent: AuthIntent;
+  canGoBack: boolean;
+}) {
   return (
     <EmailForm
       email={props.login.email()}
-      password={props.login.password()}
-      passwordRequired={props.login.passwordRequired()}
+      nextIsPassword={props.intent === 'login'}
       sending={props.login.sending()}
       error={props.login.sendError()}
       onEmailInput={props.login.setEmail}
-      onPasswordInput={props.login.setPassword}
       onSubmit={props.login.submitEmail}
       onBack={props.canGoBack ? props.login.back : undefined}
+    />
+  );
+}
+
+function PasswordStep(props: { login: EmailLogin }) {
+  return (
+    <PasswordForm
+      email={props.login.email()}
+      password={props.login.password()}
+      signingIn={props.login.signingIn()}
+      sendingCode={props.login.sending()}
+      error={props.login.passwordError()}
+      onPasswordInput={props.login.setPassword}
+      onSubmit={props.login.signInWithPassword}
+      onEmailCode={props.login.emailCodeInstead}
+      onForgotPassword={props.login.forgotPassword}
+      onBack={props.login.back}
     />
   );
 }
