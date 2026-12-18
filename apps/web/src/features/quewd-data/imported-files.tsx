@@ -28,6 +28,13 @@ import { driveItemKind } from '../drive-view/core/drive-items';
 import type { DriveMediaAlbum } from '../drive-view/core/drive-media-albums';
 import { DriveThumbnail } from '../drive-view/thumbnails/drive-thumbnail';
 import { quewdFileAsEntity } from './imported-media';
+import {
+  formatFileSize,
+  type ImportedSort,
+  importedSort,
+  sortBy,
+  sortQuewdFiles,
+} from './imported-sort';
 import { compareNames, type QuewdFile, toFile } from './model';
 import { openQuewdFile } from './open-file';
 import { useQuewdFiles, useQuewdItems } from './queries';
@@ -275,10 +282,62 @@ export function QuewdFileRow(props: {
     >
       {glyph(props.file, 'size-5 shrink-0')}
       <span class="min-w-0 flex-1 truncate text-ink">{props.file.name}</span>
-      <span class="shrink-0 text-xs text-ink-muted">
-        {driveKindLabel(driveItemKind(quewdFileAsEntity(props.file)))}
+      <span class="w-20 shrink-0 truncate text-xs text-ink-muted">
+        {quewdTypeLabel(props.file)}
+      </span>
+      <span class="w-16 shrink-0 text-right text-xs tabular-nums text-ink-muted">
+        {formatFileSize(props.file.size)}
       </span>
     </button>
+  );
+}
+
+/** What kind of file it is, in the words the rows show. */
+export const quewdTypeLabel = (file: QuewdFile) =>
+  driveKindLabel(driveItemKind(quewdFileAsEntity(file)));
+
+/** The List's column headings; a click sorts by that column, again turns it round. */
+export function ImportedColumns() {
+  const column = (by: ImportedSort['by'], label: string, class_: string) => {
+    const sorted = () => importedSort().by === by;
+    return (
+      <button
+        type="button"
+        class={cn(
+          'flex items-center gap-1 rounded-sm text-xs font-medium text-ink-muted not-touch:hover:text-ink focus-visible:outline-2 focus-visible:outline-accent',
+          sorted() && 'text-ink',
+          class_
+        )}
+        aria-label={t('drive.sortedBy', { column: label })}
+        aria-sort={
+          sorted()
+            ? importedSort().dir === 'asc'
+              ? 'ascending'
+              : 'descending'
+            : 'none'
+        }
+        onClick={() => sortBy(by)}
+      >
+        {label}
+        <Show when={sorted()}>
+          <span aria-hidden="true">
+            {importedSort().dir === 'asc' ? '↑' : '↓'}
+          </span>
+        </Show>
+      </button>
+    );
+  };
+  return (
+    <div
+      role="group"
+      data-imported-columns=""
+      class="flex h-8 items-center gap-2.5 border-b border-edge-muted px-3"
+    >
+      <span class="size-5 shrink-0" />
+      {column('name', t('drive.columnName'), 'min-w-0 flex-1')}
+      {column('type', t('drive.columnType'), 'w-20 shrink-0')}
+      {column('size', t('drive.columnSize'), 'w-16 shrink-0 justify-end')}
+    </div>
   );
 }
 
@@ -328,15 +387,26 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
     const own = files
       .items()
       .filter((f) => f.metadata.folderId === id)
-      .map(toFile)
-      .sort(compareNames);
+      .map(toFile);
     return {
       name: typeof self?.metadata.name === 'string' ? self.metadata.name : id,
       children,
       files: own,
     };
   });
-  const pagedFiles = createPaged(() => node()?.files ?? [], quewdFolderId);
+  // Folders keep name order (turned round with a name sort); files follow
+  // the chosen column, in grid and list alike.
+  const sortedFolders = () => {
+    const children = node()?.children ?? [];
+    const sort = importedSort();
+    return sort.by === 'name' && sort.dir === 'desc'
+      ? [...children].reverse()
+      : children;
+  };
+  const sortedFiles = createMemo(() =>
+    sortQuewdFiles(node()?.files ?? [], importedSort(), quewdTypeLabel)
+  );
+  const pagedFiles = createPaged(sortedFiles, quewdFolderId);
   return (
     <div
       class="size-full overflow-y-auto p-4 touch:pt-[calc(var(--mobile-content-inset-top)+1rem)] touch:pb-[calc(var(--safe-bottom,0px)+5rem)]"
@@ -370,13 +440,13 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
                     when={list()}
                     fallback={
                       <div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-2.5">
-                        <For each={n().children}>
+                        <For each={sortedFolders()}>
                           {(c) => <QuewdFolderCard id={c.id} name={c.name} />}
                         </For>
                       </div>
                     }
                   >
-                    <For each={n().children}>
+                    <For each={sortedFolders()}>
                       {(c) => (
                         <QuewdFolderRow
                           id={c.id}
@@ -413,15 +483,19 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
                       <div class="grid grid-cols-[repeat(auto-fill,minmax(216px,1fr))] gap-3">
                         <For each={pagedFiles.shown()}>
                           {(file) => (
-                            <QuewdFileCard file={file} siblings={n().files} />
+                            <QuewdFileCard
+                              file={file}
+                              siblings={sortedFiles()}
+                            />
                           )}
                         </For>
                       </div>
                     }
                   >
+                    <ImportedColumns />
                     <For each={pagedFiles.shown()}>
                       {(file) => (
-                        <QuewdFileRow file={file} siblings={n().files} />
+                        <QuewdFileRow file={file} siblings={sortedFiles()} />
                       )}
                     </For>
                   </Show>

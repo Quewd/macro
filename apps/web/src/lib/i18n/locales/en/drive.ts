@@ -331,6 +331,9 @@ export default {
   reviewNotHereYet: 'This file is not here yet. This page keeps checking.',
   reviewOpenInApp: 'Open in the desktop app',
   reviewAllAssets: 'All assets',
+  columnType: 'Type',
+  columnSize: 'Size',
+  sortedBy: 'Sort by {{column}}',
   fileNotOpened: 'This file couldn’t be opened.',
   fileNotShown:
     'This file can’t be shown here. Open it in the browser to view or download it.',

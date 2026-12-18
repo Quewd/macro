@@ -414,3 +414,53 @@ for (const width of [1440, 1024, 760]) {
     await shot(page, `options-open-${width}`);
   });
 }
+
+test('imported files show type and size, and sort by a column like Drive', async ({
+  page,
+}) => {
+  await openFixture(page);
+  const side = await panel(page);
+  await expand(side, 'Projects');
+  await button(side, 'Sample Studio').click();
+  const main = page.locator('#fixture-main');
+  await main.getByRole('button', { name: 'View options' }).click();
+  await main.getByRole('button', { name: 'List', exact: true }).click();
+  await page.keyboard.press('Escape');
+  const rows = main.locator('[data-quewd-file-row]');
+  await expect(rows.first()).toBeVisible();
+  const order = async () =>
+    rows.evaluateAll((all) =>
+      all.map((row) => ({
+        name: row.getAttribute('title') ?? '',
+        size: row.lastElementChild?.textContent ?? '',
+      }))
+    );
+  const toBytes = (shown: string) => {
+    const [value, unit] = shown.split(' ');
+    const power = ['KB', 'MB', 'GB', 'TB'].indexOf(unit ?? '') + 1;
+    return Number(value) * 1024 ** power;
+  };
+  const before = await order();
+  expect(
+    before.every((row) => /^\d+(\.\d)? (KB|MB|GB|TB)$/.test(row.size))
+  ).toBe(true);
+  await main.getByRole('button', { name: 'Sort by Size' }).click();
+  const bySize = await order();
+  const sizes = bySize.map((row) => toBytes(row.size));
+  expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+  await expect(
+    main.getByRole('button', { name: 'Sort by Size' })
+  ).toHaveAttribute('aria-sort', 'descending');
+  await shot(page, 'list-sorted-by-size');
+  // Again turns it round; Name goes back to A to Z.
+  await main.getByRole('button', { name: 'Sort by Size' }).click();
+  const smallFirst = (await order()).map((row) => toBytes(row.size));
+  expect(smallFirst).toEqual([...smallFirst].sort((a, b) => a - b));
+  await expect(
+    main.getByRole('button', { name: 'Sort by Size' })
+  ).toHaveAttribute('aria-sort', 'ascending');
+  await main.getByRole('button', { name: 'Sort by Name' }).click();
+  expect((await order()).map((row) => row.name)).toEqual(
+    before.map((row) => row.name)
+  );
+});
