@@ -135,9 +135,10 @@ pub fn search_sql_with<'a>(
              OR (substr(n.lname, 6, 1) IN ('-', '_', ' ') AND substr(n.lname, 7, 1) BETWEEN '0' AND '9')))) AS low, \
            CASE WHEN n.lname = "
     ));
-    // Frames and json sink below everything; then a name that is the query,
-    // starts with it, holds every word, or only its folder path does; then
-    // folders, videos, pictures and sound, documents; then shorter names.
+    // Frames and json sink below everything; folders come before files, as in
+    // Drive; then a name that is the query, starts with it, holds every word,
+    // or only its folder path does; then videos, pictures and sound,
+    // documents; then shorter names.
     let whole = words.join(" ");
     b.push_bind(whole.clone());
     b.push(" THEN 0 WHEN n.lname LIKE ");
@@ -148,7 +149,7 @@ pub fn search_sql_with<'a>(
     // partial search indexes.
     b.push(
         ") THEN 2 ELSE 3 END AS tier OFFSET 0) c \
-         WHERE f.foreign_entity_source = 'quewd' AND f.stored_for_id = ",
+         WHERE f.foreign_entity_source = 'quewd' AND COALESCE(f.metadata->'local'->>'hidden', '') <> 'true' AND f.stored_for_id = ",
     );
     b.push_bind(owner);
     b.push(" AND f.stored_for_auth_entity = 'user' AND (f.foreign_entity_id LIKE 'file:%' OR f.foreign_entity_id LIKE 'folder:%')");
@@ -169,13 +170,13 @@ pub fn search_sql_with<'a>(
     b.push_bind(kind);
     b.push("::text IS NULL OR c.cat = ");
     b.push_bind(kind);
-    b.push(") ORDER BY low, tier > 2, c.cat <> 'folder', tier, rank, len, lname, fid LIMIT ");
+    b.push(") ORDER BY low, c.cat <> 'folder', tier, rank, len, lname, fid LIMIT ");
     b.push_bind(limit + 1);
     b.push(" OFFSET ");
     b.push_bind(offset);
     b.push(
         ") SELECT p.fid, f.metadata, p.cat FROM page p JOIN foreign_entity f ON f.id = p.id \
-         ORDER BY p.low, p.tier > 2, p.cat <> 'folder', p.tier, p.rank, p.len, p.lname, p.fid",
+         ORDER BY p.low, p.cat <> 'folder', p.tier, p.rank, p.len, p.lname, p.fid",
     );
     b
 }
@@ -316,6 +317,9 @@ pub struct Change {
     pub name: Option<String>,
     pub folder_id: Option<String>,
     pub path: Option<String>,
+    /// Undo of New folder: hides an empty folder made in the app (`true`), or
+    /// shows it again (`false`). Nothing is deleted.
+    pub hidden: Option<bool>,
 }
 
 #[derive(Serialize)]
@@ -390,7 +394,11 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
         if !ids.insert(change.quewd_id.as_str()) {
             return Err(Error::Invalid("each file or folder once"));
         }
-        if change.name.is_none() && change.folder_id.is_none() && change.path.is_none() {
+        if change.name.is_none()
+            && change.folder_id.is_none()
+            && change.path.is_none()
+            && change.hidden.is_none()
+        {
             return Err(Error::Invalid("nothing to change"));
         }
     }
@@ -488,6 +496,22 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
                 moved_folders.push((old, path.clone()));
             }
             set_local(&mut metadata, "path", &path);
+        }
+        if let Some(hide) = change.hidden {
+            if kind != "folder" || !change.quewd_id.starts_with(APP_FOLDER_PREFIX) {
+                return Err(Error::Invalid(
+                    "only a folder made in the app can be hidden",
+                ));
+            }
+            let place = path_of(&metadata).unwrap_or_default();
+            if hide && !folder_is_empty(&mut tx, &owner, &change.quewd_id, &place).await? {
+                return Err(Error::Invalid("only an empty folder can be hidden"));
+            }
+            // Shown again: its place must still be free.
+            if !hide && folder_at(&mut tx, &owner, &[*id], &place).await? {
+                return Err(Error::Taken);
+            }
+            set_hidden(&mut metadata, hide);
         }
         write.push((*id, metadata.clone()));
         order.push((change.quewd_id.clone(), kind.clone(), metadata));
@@ -654,7 +678,8 @@ async fn folder_at(
     let found: Option<Uuid> = sqlx::query_scalar(&format!(
         "SELECT f.id FROM foreign_entity f \
          WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user' \
-         AND f.foreign_entity_id LIKE 'folder:%' AND f.id <> ALL($3) AND {PATH} = $4 LIMIT 1 FOR UPDATE"
+         AND f.foreign_entity_id LIKE 'folder:%' AND f.id <> ALL($3) AND {PATH} = $4 \
+         AND COALESCE(f.metadata->'local'->>'hidden', '') <> 'true' LIMIT 1 FOR UPDATE"
     ))
     .bind(SOURCE)
     .bind(owner)
@@ -664,4 +689,47 @@ async fn folder_at(
     .await
     .map_err(|_| Error::Failed)?;
     Ok(found.is_some())
+}
+
+/// Marks an app-made folder hidden, or shown again (the mark goes).
+fn set_hidden(metadata: &mut Value, hide: bool) {
+    let Some(object) = metadata.as_object_mut() else {
+        return;
+    };
+    let mut local = match object.remove(LOCAL) {
+        Some(Value::Object(local)) => local,
+        _ => Map::new(),
+    };
+    if hide {
+        local.insert("hidden".to_owned(), Value::Bool(true));
+    } else {
+        local.remove("hidden");
+    }
+    if !local.is_empty() {
+        object.insert(LOCAL.to_owned(), Value::Object(local));
+    }
+}
+
+/// No file sits in the folder and no folder below it.
+async fn folder_is_empty(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    owner: &str,
+    quewd_id: &str,
+    path: &str,
+) -> Result<bool, Error> {
+    let inside: Option<Uuid> = sqlx::query_scalar(&format!(
+        "SELECT f.id FROM foreign_entity f \
+         WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user' \
+         AND ((f.foreign_entity_id LIKE 'file:%' \
+               AND COALESCE(f.metadata->'local'->>'folderId', f.metadata->>'folderId') = $3) \
+           OR (f.foreign_entity_id LIKE 'folder:%' AND {PATH} LIKE $4)) LIMIT 1"
+    ))
+    .bind(SOURCE)
+    .bind(owner)
+    .bind(quewd_id)
+    .bind(format!("{}/%", literal(path)))
+    .fetch_optional(&mut **tx)
+    .await
+    .map_err(|_| Error::Failed)?;
+    Ok(inside.is_none())
 }

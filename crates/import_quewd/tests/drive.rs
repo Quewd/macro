@@ -522,7 +522,7 @@ async fn search_finds_folders_first_and_filters_by_type() {
             "dr-dee",
             "file",
             id,
-            json!({"name": name, "folderId": "d-f", "path": path}),
+            json!({"name": name, "folderId": "d-f"}),
         )
         .await;
     }
@@ -531,7 +531,7 @@ async fn search_finds_folders_first_and_filters_by_type() {
         "dr-dee",
         "file",
         "d-elsewhere",
-        json!({"name": "unrelated.mp4", "path": "Other"}),
+        json!({"name": "unrelated.mp4"}),
     )
     .await;
 
@@ -544,14 +544,14 @@ async fn search_finds_folders_first_and_filters_by_type() {
         "{found:?}"
     );
     assert_eq!(all["results"][0]["kind"], "folder");
-    let last_two: Vec<&str> = found[found.len() - 2..]
-        .iter()
-        .map(String::as_str)
-        .collect();
-    assert!(
-        last_two.contains(&"frame-0001.png") && last_two.contains(&"davidhuston.json"),
+    // Synced files carry no path: a file is found by its own name, and
+    // json sinks to the bottom.
+    assert_eq!(
+        found.last().map(String::as_str),
+        Some("davidhuston.json"),
         "{found:?}"
     );
+    assert!(!found.contains(&"frame-0001.png".to_string()), "{found:?}");
     assert!(!found.contains(&"unrelated.mp4".to_string()));
     let file = all["results"]
         .as_array()
@@ -650,7 +650,7 @@ async fn a_folder_never_lands_on_another() {
         "dr-eve",
         "file",
         "e-in-bx",
-        json!({"name": "keep.mp4", "folderId": "e-bx", "path": "B/X"}),
+        json!({"name": "keep.mp4", "folderId": "e-bx"}),
     )
     .await;
     let before_bx = row(&db, "dr-eve", "folder", "e-bx").await;
@@ -777,7 +777,6 @@ async fn explain_search_at_library_size() {
            'name', CASE WHEN i % 10 < 4 THEN 'frame-' || i || '.png' WHEN i % 10 = 4 THEN 'data-' || i || '.json' \
                         WHEN i % 10 < 8 THEN 'Clip ' || i || '.mp4' WHEN i % 10 = 8 THEN 'Photo ' || i || '.jpg' ELSE 'Notes ' || i || '.pdf' END, \
            'folderId', 's-f' || (1 + i % 25000), \
-           'path', 'Clients/client' || ((1 + i % 25000) % 1027) || '/' || CASE WHEN 1 + i % 25000 = 1 THEN 'davidhuston' ELSE 'Folder ' || (1 + i % 25000) END, \
            'size', i, 'type', 'video'), $1, 'user' \
          FROM generate_series(1, $3) i";
     sqlx::query(files)
@@ -877,4 +876,96 @@ async fn explain_search_at_library_size() {
     }
     sqlx::query("DELETE FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id = ANY($1)")
         .bind(vec![me, other]).execute(&db).await.unwrap();
+}
+
+/// Undo of New folder hides the empty folder; nothing is deleted. Only an
+/// empty folder made in the app can be hidden, and a hidden folder frees its
+/// place.
+#[tokio::test]
+async fn undo_of_new_folder_hides_it_and_deletes_nothing() {
+    let (router, db) = app().await;
+    clear(&db, &["dr-gus"]).await;
+    link(
+        &db,
+        "dr-gus",
+        "folder",
+        "g-synced",
+        json!({"name": "Synced", "path": "Synced"}),
+    )
+    .await;
+    let new_folder = |name: &'static str| {
+        let router = router.clone();
+        async move {
+            call(
+                &router,
+                "POST",
+                "/quewd/folders",
+                Some("dr-gus"),
+                Some(json!({"name": name})),
+            )
+            .await
+        }
+    };
+    let (status, raw) = new_folder("Raw").await;
+    assert_eq!(status, StatusCode::OK, "{raw}");
+    let raw_id = raw["quewdId"].as_str().unwrap().to_owned();
+
+    let (status, body) = edit(
+        &router,
+        "dr-gus",
+        json!([{"quewdId": raw_id, "hidden": true}]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (_, folders) = get(&router, "/quewd/items?kind=folder", "dr-gus").await;
+    assert_eq!(names(&folders, "items"), ["Synced"]);
+    let (_, found) = get(&router, "/quewd/search?q=raw", "dr-gus").await;
+    assert!(names(&found, "results").is_empty(), "{found}");
+    let kept: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM foreign_entity WHERE stored_for_id = $1")
+            .bind(uid("dr-gus"))
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    assert_eq!(kept, 2, "the hidden folder is still stored");
+
+    // Its place is free again; showing the old one now would share it.
+    let (status, again) = new_folder("Raw").await;
+    assert_eq!(status, StatusCode::OK, "{again}");
+    let (status, _) = edit(
+        &router,
+        "dr-gus",
+        json!([{"quewdId": raw_id, "hidden": false}]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+
+    // Not empty, or not made in the app: refused, nothing changes.
+    let full_id = again["quewdId"].as_str().unwrap().to_owned();
+    link(
+        &db,
+        "dr-gus",
+        "file",
+        "g-clip",
+        json!({"name": "clip.mp4", "folderId": full_id}),
+    )
+    .await;
+    let (status, _) = edit(
+        &router,
+        "dr-gus",
+        json!([{"quewdId": full_id, "hidden": true}]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, _) = edit(
+        &router,
+        "dr-gus",
+        json!([{"quewdId": "g-synced", "hidden": true}]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (_, folders) = get(&router, "/quewd/items?kind=folder", "dr-gus").await;
+    let mut listed = names(&folders, "items");
+    listed.sort();
+    assert_eq!(listed, ["Raw", "Synced"]);
 }

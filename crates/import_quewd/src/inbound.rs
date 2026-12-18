@@ -219,6 +219,7 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
          FROM foreign_entity f
          WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user'
          AND f.foreign_entity_id LIKE $3
+         AND COALESCE(f.metadata->'local'->>'hidden', '') <> 'true'
          AND ($5::text IS NULL OR COALESCE(f.metadata->'local'->>'folderId', f.metadata->>'folderId') = $5)
          AND (NOT $6 OR NOT EXISTS (
              SELECT 1 FROM foreign_entity d
