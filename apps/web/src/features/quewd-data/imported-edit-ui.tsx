@@ -1,5 +1,9 @@
 import { t } from '@app/lib/i18n';
-import { ContextMenuContent, MenuItem } from '@core/component/ContextMenu';
+import {
+  ContextMenuContent,
+  ContextMenuTrigger,
+  MenuItem,
+} from '@core/component/ContextMenu';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
@@ -71,9 +75,7 @@ export function ImportedItemMenu(props: {
 }) {
   return (
     <ContextMenu>
-      <ContextMenu.Trigger as="div" class="contents">
-        {props.children}
-      </ContextMenu.Trigger>
+      <ContextMenuTrigger class="contents">{props.children}</ContextMenuTrigger>
       <ContextMenu.Portal>
         <ContextMenuContent class="min-w-48">
           <MenuItem

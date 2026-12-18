@@ -351,6 +351,7 @@ export default {
   importedMoveTitle: 'Move {{name}}',
   importedFindFolder: 'Find a folder',
   importedTop: 'Top of Assets',
+  importedFolderKind: 'Folder',
   columnSize: 'Size',
   sortedBy: 'Sort by {{column}}',
   fileNotOpened: 'This file couldn’t be opened.',

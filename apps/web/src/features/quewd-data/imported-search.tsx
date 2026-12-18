@@ -2,7 +2,7 @@ import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon } from '@entity';
 import FolderIcon from '@icon/system/regular/folder.svg';
-import { useQuery } from '@tanstack/solid-query';
+import { useQuery, useQueryClient } from '@tanstack/solid-query';
 import { Button, cn, Spinner } from '@ui';
 import {
   createEffect,
@@ -25,7 +25,7 @@ import { ImportedEditDialogs } from './imported-edit-ui';
 import { quewdTypeLabel } from './imported-files';
 import { quewdFileAsEntity } from './imported-media';
 import { formatFileSize } from './imported-sort';
-import { type QuewdFile, toFile } from './model';
+import { type QuewdFile, type QuewdItem, toFile } from './model';
 import { openQuewdFile } from './open-file';
 import { openQuewdFolder, setAssetsFoldersOpen } from './sounds-open';
 
@@ -45,9 +45,18 @@ export const searchesLibrary = (query: string) => query.trim().length >= 2;
 
 const str = (value: unknown) => (typeof value === 'string' ? value : undefined);
 
-/** The folder a hit sits in: a file's folder, a folder's parent. */
-const placeOf = (hit: QuewdSearchHit) =>
-  hit.kind === 'file' ? str(hit.metadata.folderId) : str(hit.metadata.parentId);
+/**
+ * The folder a hit sits in: a file's folder, a folder's parent. A folder
+ * row without a parent id names its parent by path.
+ */
+const placeOf = (hit: QuewdSearchHit, folders: () => QuewdItem[]) => {
+  if (hit.kind === 'file') return str(hit.metadata.folderId);
+  const parent = str(hit.metadata.parentId);
+  if (parent) return parent;
+  const above = (hit.path ?? '').split('/').slice(0, -1).join('/');
+  if (!above) return undefined;
+  return folders().find((folder) => folder.metadata.path === above)?.quewdId;
+};
 
 /** Where a hit sits, as the path a person reads: "Clients / davidhuston". */
 const shownPath = (hit: QuewdSearchHit) => {
@@ -75,6 +84,9 @@ export function QuewdSearchView(props: {
     onCleanup(() => clearTimeout(wait));
   });
   const [type, setType] = createSignal<QuewdSearchType>();
+  const client = useQueryClient();
+  const folders = () =>
+    client.getQueryData<QuewdItem[]>(['quewd', 'items', 'folder']) ?? [];
   const [more, setMore] = createSignal<QuewdSearchHit[]>([]);
   const [cursor, setCursor] = createSignal<string | null>();
   const [loadingMore, setLoadingMore] = createSignal(false);
@@ -178,7 +190,7 @@ export function QuewdSearchView(props: {
                 <SearchRow
                   hit={hit}
                   onOpen={() => open(hit)}
-                  onPath={() => goTo(placeOf(hit))}
+                  onPath={() => goTo(placeOf(hit, folders))}
                 />
               )}
             </For>
@@ -246,11 +258,11 @@ function SearchRow(props: {
           <span class="truncate text-xs text-ink-muted">
             {file()
               ? `${quewdTypeLabel(file()!)} · ${formatFileSize(file()!.size)}`
-              : t(TYPE_LABEL.folder)}
+              : t('drive.importedFolderKind')}
           </span>
         </span>
       </button>
-      <Show when={path() && placeOf(props.hit)}>
+      <Show when={path()}>
         <button
           type="button"
           data-quewd-search-path=""

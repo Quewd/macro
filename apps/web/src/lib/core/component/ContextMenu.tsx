@@ -400,7 +400,9 @@ export function ContextMenuContent(props: ParentProps<MenuContentProps>) {
 
     if (positioner.style.minWidth !== 'none') {
       positioner.style.minWidth = '100vw';
-      positioner.style.transform = 'none';
+      // A translate, not 'none': index.css hides a positioner whose style
+      // has no translate (Kobalte not placed yet), which hid every phone menu.
+      positioner.style.transform = 'translate(0px, 0px)';
       positioner.style.left = '8px';
     }
 
