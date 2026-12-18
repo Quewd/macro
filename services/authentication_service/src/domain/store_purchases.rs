@@ -288,6 +288,15 @@ pub enum Refusal {
     /// A sandbox purchase while sandbox purchases are not accepted.
     #[error("sandbox purchases are not accepted")]
     Sandbox,
+    /// Wallet credits pay out only on a paid plan.
+    #[error("a paid plan is required to hold credits")]
+    PlanRequired,
+}
+
+/// Whether `facts` is a live plan, which grants rather than revokes.
+fn is_grant(facts: &PurchaseFacts, now: DateTime<Utc>) -> bool {
+    matches!(facts.state, StoreState::Active | StoreState::Grace)
+        && facts.expires_at.is_none_or(|until| until > now)
 }
 
 /// What a purchase does to its buyer.
@@ -370,7 +379,12 @@ pub fn decide(
     if stored.is_some_and(|stored| facts.event_at < stored.last_event_at) {
         return Ok(Decision::Ignore);
     }
+    // Only a lineage that holds access can take it away: restoring expired
+    // history, or an event for a purchase that never granted, changes nothing.
+    let holds_access =
+        stored.is_some_and(|stored| matches!(stored.state, StoreState::Active | StoreState::Grace));
     Ok(match kind {
+        ProductKind::Plan(_) if !holds_access && !is_grant(facts, now) => Decision::Ignore,
         ProductKind::Plan(tier) => match facts.state {
             StoreState::Pending => Decision::Ignore,
             StoreState::Active | StoreState::Grace => {

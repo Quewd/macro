@@ -19,9 +19,11 @@ use chrono::Utc;
 use serde::Deserialize;
 
 use crate::api::context::ApiContext;
-use crate::api::user::store::{StoreRouteError, runtime};
+use crate::api::user::store::{StoreProof, StoreRouteError, runtime, settle_with_store};
 use crate::domain::store_purchases::{Platform, ProductKind, PurchaseFacts, StoreState};
+use crate::outbound::apple_store::AppleError;
 use crate::outbound::google_play::{PushMessage, Rtdn, parse_push};
+use crate::service::store_billing::Outcome;
 
 pub fn router() -> Router<ApiContext> {
     Router::new()
@@ -63,7 +65,13 @@ async fn apply_apple(ctx: &ApiContext, body: &[u8]) -> Result<(), StoreRouteErro
     let store = runtime(ctx)?;
     let body: AppleBody = serde_json::from_slice(body).map_err(|_| StoreRouteError::BadProof)?;
     let now = Utc::now();
-    let (id, facts) = store.apple.notification(&body.signed_payload, now)?;
+    let (id, facts) = match store.apple.notification(&body.signed_payload, now) {
+        Ok(parsed) => parsed,
+        // A test ping, another app's notice, or one with no purchase in it:
+        // nothing to apply, and redelivery changes nothing.
+        Err(AppleError::WrongBundle | AppleError::Missing(_)) => return Ok(()),
+        Err(error) => return Err(error.into()),
+    };
     store
         .billing
         .apply_notification(&id, &facts, now)
@@ -100,16 +108,29 @@ async fn apply_google(
     let PushMessage { id, rtdn, .. } =
         parse_push(body, google.package_name()).map_err(|_| StoreRouteError::BadProof)?;
     let now = Utc::now();
+    let mut settle: Option<StoreProof> = None;
     let facts: PurchaseFacts = match rtdn {
         Rtdn::Test => return Ok(()),
         Rtdn::Subscription {
             purchase_token,
-            product_id: _,
-        } => google.subscription(&purchase_token, now).await?,
+            product_id,
+        } => {
+            settle = Some(StoreProof::Google {
+                product_id,
+                purchase_token: purchase_token.clone(),
+            });
+            google.subscription(&purchase_token, now).await?
+        }
         Rtdn::OneTime {
             purchase_token,
             product_id,
-        } => google.product(&product_id, &purchase_token, now).await?,
+        } => {
+            settle = Some(StoreProof::Google {
+                product_id: product_id.clone(),
+                purchase_token: purchase_token.clone(),
+            });
+            google.product(&product_id, &purchase_token, now).await?
+        }
         Rtdn::Voided {
             purchase_token,
             product_type: _,
@@ -135,8 +156,15 @@ async fn apply_google(
             facts
         }
     };
-    match store.billing.apply_notification(&id, &facts, now).await {
-        Ok(_) => Ok(()),
-        Err(error) => Err(StoreRouteError::from(error)),
+    let outcome = store
+        .billing
+        .apply_notification(&id, &facts, now)
+        .await
+        .map_err(StoreRouteError::from)?;
+    // Google refunds a purchase nobody acknowledged within three days, so a
+    // grant made from a notification is acknowledged here too.
+    if let (Some(proof), Outcome::Applied(_)) = (settle, outcome) {
+        settle_with_store(store, &proof, &facts).await;
     }
+    Ok(())
 }

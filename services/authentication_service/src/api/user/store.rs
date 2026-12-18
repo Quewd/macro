@@ -86,6 +86,7 @@ impl IntoResponse for StoreRouteError {
             Self::BadProof => StatusCode::BAD_REQUEST,
             Self::Refused(Refusal::UnknownProduct(_)) => StatusCode::BAD_REQUEST,
             Self::Refused(Refusal::AlreadyLinked(_)) => StatusCode::CONFLICT,
+            Self::Refused(Refusal::PlanRequired) => StatusCode::PAYMENT_REQUIRED,
             Self::Refused(_) => StatusCode::FORBIDDEN,
             Self::NoAccount => StatusCode::NOT_FOUND,
             Self::Upstream => StatusCode::BAD_GATEWAY,
@@ -272,7 +273,11 @@ async fn facts_of(
 
 /// Google wants a purchase acknowledged (or a pack consumed) within three
 /// days or it refunds it: done after the grant, and safe to repeat.
-async fn settle_with_store(store: &StoreRuntime, proof: &StoreProof, facts: &PurchaseFacts) {
+pub(crate) async fn settle_with_store(
+    store: &StoreRuntime,
+    proof: &StoreProof,
+    facts: &PurchaseFacts,
+) {
     let (
         StoreProof::Google {
             product_id,

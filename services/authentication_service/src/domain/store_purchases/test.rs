@@ -161,19 +161,37 @@ fn ended_refunded_or_lapsed_plans_revoke() {
         StoreState::Revoked,
         StoreState::Refunded,
     ] {
+        let holding = stored("p.premium", StoreState::Active);
         assert_eq!(
-            decide(&facts("p.premium", state), None, &products(), false, now()),
+            decide(
+                &facts("p.premium", state),
+                Some(&holding),
+                &products(),
+                false,
+                now()
+            ),
             Ok(Decision::Revoke {
                 status: RoleStatus::Canceled,
                 tier: ProductTier::Opus
             })
+        );
+        // A lineage that never held access has nothing to take away.
+        assert_eq!(
+            decide(&facts("p.premium", state), None, &products(), false, now()),
+            Ok(Decision::Ignore)
         );
     }
     // The store says active but the period is over at our clock.
     let mut lapsed = facts("p.premium", StoreState::Active);
     lapsed.expires_at = Some(now() - Duration::minutes(1));
     assert!(matches!(
-        decide(&lapsed, None, &products(), false, now()),
+        decide(
+            &lapsed,
+            Some(&stored("p.premium", StoreState::Active)),
+            &products(),
+            false,
+            now()
+        ),
         Ok(Decision::Revoke { .. })
     ));
     assert_eq!(

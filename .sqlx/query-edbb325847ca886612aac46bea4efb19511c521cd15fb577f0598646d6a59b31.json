@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO store_notification (platform, notification_id) VALUES ($1, $2)\n             ON CONFLICT (platform, notification_id) DO UPDATE SET received_at = now()\n             WHERE store_notification.outcome IS NULL\n               AND store_notification.received_at < now() - interval '60 seconds'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "edbb325847ca886612aac46bea4efb19511c521cd15fb577f0598646d6a59b31"
+}

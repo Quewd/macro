@@ -84,6 +84,8 @@ pub struct PurchaseUpdate {
 
 /// `store_transaction` and `store_notification`.
 pub trait StorePurchases: Send + Sync {
+    /// Held while one lineage changes; releases on drop.
+    type Lock: Send;
     /// The lineage's row.
     fn get(
         &self,
@@ -94,12 +96,20 @@ pub trait StorePurchases: Send + Sync {
     fn insert(&self, row: &NewPurchase) -> impl Future<Output = Result<bool, PortError>> + Send;
     /// Overwrites the lineage's state.
     fn update(&self, row: &PurchaseUpdate) -> impl Future<Output = Result<(), PortError>> + Send;
-    /// Records a webhook or Pub/Sub message; `false` when it was seen before.
+    /// Claims a webhook or Pub/Sub message; `false` when it was applied
+    /// before or another request is applying it. A claim never finished is
+    /// handed out again after a minute, so a dropped request is retried.
     fn begin_notification(
         &self,
         platform: Platform,
         notification_id: &str,
     ) -> impl Future<Output = Result<bool, PortError>> + Send;
+    /// Marks a claimed notification applied.
+    fn finish_notification(
+        &self,
+        platform: Platform,
+        notification_id: &str,
+    ) -> impl Future<Output = Result<(), PortError>> + Send;
     /// Forgets a notification whose application failed, so its redelivery
     /// is applied instead of dropped as a duplicate.
     fn forget_notification(
@@ -113,6 +123,13 @@ pub trait StorePurchases: Send + Sync {
         user_id: &str,
         now: DateTime<Utc>,
     ) -> impl Future<Output = Result<Option<StoredPurchase>, PortError>> + Send;
+    /// Holds every change to one lineage in turn until the guard drops, so an
+    /// old event can never apply over a newer one half way.
+    fn lock_lineage(
+        &self,
+        platform: Platform,
+        store_ref: &str,
+    ) -> impl Future<Output = Result<Self::Lock, PortError>> + Send;
     /// Lineages of a plan still holding access whose period ended by `now`.
     fn lapsed(
         &self,
@@ -164,6 +181,11 @@ pub trait StoreEntitlements: Send + Sync {
         store_ref: &str,
         now: DateTime<Utc>,
     ) -> impl Future<Output = Result<bool, PortError>> + Send;
+    /// Whether the account can hold wallet credits (it is on a paid plan).
+    fn can_hold_credits(
+        &self,
+        user: &MacroUserIdStr<'_>,
+    ) -> impl Future<Output = Result<bool, PortError>> + Send;
     /// Book credits on the payer's ledger under `ledger_id`; `false` when
     /// that entry exists. An account with no paid plan books nothing and
     /// fails, which the caller retries.
@@ -197,6 +219,10 @@ pub enum StoreBillingError {
     #[error(transparent)]
     Port(#[from] PortError),
 }
+
+/// How long past its period a plan waits for a late renewal notice before
+/// the sweep ends it.
+const SWEEP_GRACE: chrono::Duration = chrono::Duration::days(2);
 
 /// What an applied event did.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -272,11 +298,19 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
             return Ok(Outcome::Duplicate);
         }
         let result = self.apply_named(facts, now).await;
-        if result.is_err() {
+        match &result {
+            // Done, or can never apply: either way a redelivery changes nothing.
+            Ok(_) | Err(StoreBillingError::Refused(_)) => {
+                self.store
+                    .finish_notification(facts.platform, notification_id)
+                    .await?;
+            }
             // The store redelivers; a half-applied event must not look done.
-            self.store
-                .forget_notification(facts.platform, notification_id)
-                .await?;
+            Err(_) => {
+                self.store
+                    .forget_notification(facts.platform, notification_id)
+                    .await?;
+            }
         }
         result
     }
@@ -353,38 +387,69 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
         self.apply(&user, facts, now).await.map(Outcome::Applied)
     }
 
-    /// Revokes plans whose paid period ended without a renewal notice.
+    /// Revokes plans whose paid period ended without a renewal notice, after
+    /// a grace period for a late one. A row that fails is left for the next
+    /// round; the others still end.
     pub async fn sweep(&self, now: DateTime<Utc>) -> Result<usize, StoreBillingError> {
         let mut revoked = 0;
-        for lapsed in self.store.lapsed(now).await? {
-            let Some(ProductKind::Plan(tier)) = self.products.kind(&lapsed.product_id) else {
-                continue;
-            };
-            let user = parse_user(&lapsed.user_id)?;
-            let kept = self
-                .access
-                .has_other_live_plan(&user, lapsed.platform, &lapsed.store_ref, now)
-                .await?;
-            if !kept {
-                self.access
-                    .revoke(&user, RoleStatus::Canceled, tier)
-                    .await?;
+        for lapsed in self.store.lapsed(now - SWEEP_GRACE).await? {
+            match self.end_lapsed(&lapsed, now).await {
+                Ok(true) => revoked += 1,
+                Ok(false) => {}
+                Err(error) => {
+                    tracing::warn!(error = ?error, "could not end a lapsed store plan; retrying next round");
+                }
             }
-            self.store
-                .update(&PurchaseUpdate {
-                    id: lapsed.id,
-                    product_id: lapsed.product_id.clone(),
-                    state: StoreState::Expired,
-                    expires_at: lapsed.expires_at,
-                    event_at: now.max(lapsed.last_event_at),
-                    trial: lapsed.trial,
-                    credits_granted: lapsed.credits_granted,
-                    credits_reversed: lapsed.credits_reversed,
-                })
-                .await?;
-            revoked += 1;
         }
         Ok(revoked)
+    }
+
+    async fn end_lapsed(
+        &self,
+        lapsed: &StoredPurchase,
+        now: DateTime<Utc>,
+    ) -> Result<bool, StoreBillingError> {
+        let Some(ProductKind::Plan(tier)) = self.products.kind(&lapsed.product_id) else {
+            return Ok(false);
+        };
+        let _lineage = self
+            .store
+            .lock_lineage(lapsed.platform, &lapsed.store_ref)
+            .await?;
+        // A renewal may have landed since the list was read.
+        let Some(current) = self.store.get(lapsed.platform, &lapsed.store_ref).await? else {
+            return Ok(false);
+        };
+        if !matches!(current.state, StoreState::Active | StoreState::Grace)
+            || current
+                .expires_at
+                .is_none_or(|until| until > now - SWEEP_GRACE)
+        {
+            return Ok(false);
+        }
+        let user = parse_user(&current.user_id)?;
+        let kept = self
+            .access
+            .has_other_live_plan(&user, current.platform, &current.store_ref, now)
+            .await?;
+        if !kept {
+            self.access
+                .revoke(&user, RoleStatus::Canceled, tier)
+                .await?;
+        }
+        self.store
+            .update(&PurchaseUpdate {
+                id: current.id,
+                product_id: current.product_id.clone(),
+                state: StoreState::Expired,
+                expires_at: current.expires_at,
+                event_at: now.max(current.last_event_at),
+                trial: current.trial,
+                credits_granted: current.credits_granted,
+                credits_reversed: current.credits_reversed,
+            })
+            .await?;
+        Ok(true)
     }
 
     async fn apply(
@@ -400,6 +465,10 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
             .products
             .kind(&facts.product_id)
             .ok_or_else(|| Refusal::UnknownProduct(facts.product_id.clone()))?;
+        let _lineage = self
+            .store
+            .lock_lineage(facts.platform, &facts.store_ref)
+            .await?;
         let mut stored = self.store.get(facts.platform, &facts.store_ref).await?;
         if stored.is_none() {
             self.store
@@ -474,6 +543,9 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
                 }
             }
             Decision::GrantCredits { ledger_id, cents } => {
+                if !self.access.can_hold_credits(user).await? {
+                    return Err(Refusal::PlanRequired.into());
+                }
                 self.access
                     .grant_credits(
                         user,

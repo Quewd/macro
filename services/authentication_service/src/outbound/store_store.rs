@@ -73,6 +73,8 @@ fn purchase(row: Row) -> Result<StoredPurchase, PortError> {
 }
 
 impl StorePurchases for PgStorePurchases {
+    type Lock = sqlx::Transaction<'static, sqlx::Postgres>;
+
     async fn get(
         &self,
         platform: Platform,
@@ -159,7 +161,9 @@ impl StorePurchases for PgStorePurchases {
     ) -> Result<bool, PortError> {
         let result = sqlx::query!(
             "INSERT INTO store_notification (platform, notification_id) VALUES ($1, $2)
-             ON CONFLICT DO NOTHING",
+             ON CONFLICT (platform, notification_id) DO UPDATE SET received_at = now()
+             WHERE store_notification.outcome IS NULL
+               AND store_notification.received_at < now() - interval '60 seconds'",
             platform.as_str(),
             notification_id,
         )
@@ -167,6 +171,40 @@ impl StorePurchases for PgStorePurchases {
         .await
         .map_err(PortError::new)?;
         Ok(result.rows_affected() == 1)
+    }
+
+    async fn finish_notification(
+        &self,
+        platform: Platform,
+        notification_id: &str,
+    ) -> Result<(), PortError> {
+        sqlx::query!(
+            "UPDATE store_notification SET outcome = 'applied'
+             WHERE platform = $1 AND notification_id = $2",
+            platform.as_str(),
+            notification_id,
+        )
+        .execute(&self.pool)
+        .await
+        .map_err(PortError::new)?;
+        Ok(())
+    }
+
+    async fn lock_lineage(
+        &self,
+        platform: Platform,
+        store_ref: &str,
+    ) -> Result<Self::Lock, PortError> {
+        let mut tx = self.pool.begin().await.map_err(PortError::new)?;
+        // Held by this open transaction; it ends when the guard drops.
+        sqlx::query!(
+            "SELECT pg_advisory_xact_lock(hashtextextended($1, 0)) AS \"locked\"",
+            format!("store_transaction:{}:{store_ref}", platform.as_str()),
+        )
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(PortError::new)?;
+        Ok(tx)
     }
 
     async fn forget_notification(
@@ -332,6 +370,14 @@ where
         now: DateTime<Utc>,
     ) -> Result<bool, PortError> {
         other_live_plan(&self.pool, user.as_ref(), platform, store_ref, now).await
+    }
+
+    async fn can_hold_credits(&self, user: &MacroUserIdStr<'_>) -> Result<bool, PortError> {
+        match self.credits.target(user).await {
+            Ok(_) => Ok(true),
+            Err(ai_billing::domain::BillingError::FreePlan) => Ok(false),
+            Err(error) => Err(PortError::new(error)),
+        }
     }
 
     async fn grant_credits(

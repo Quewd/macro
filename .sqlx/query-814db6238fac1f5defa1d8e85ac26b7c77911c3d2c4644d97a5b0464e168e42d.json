@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE store_notification SET outcome = 'applied'\n             WHERE platform = $1 AND notification_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "814db6238fac1f5defa1d8e85ac26b7c77911c3d2c4644d97a5b0464e168e42d"
+}

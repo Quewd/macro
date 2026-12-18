@@ -251,3 +251,65 @@ async fn another_live_plan_keeps_access_when_one_ends(pool: PgPool) {
         assert_eq!(other(pool.clone()).await, !for_team);
     }
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_claim_that_never_finished_is_handed_out_again_but_a_finished_one_is_not(pool: PgPool) {
+    let store = PgStorePurchases::new(pool.clone());
+    assert!(
+        store
+            .begin_notification(Platform::Apple, "n1")
+            .await
+            .unwrap()
+    );
+    // Another request is still applying it.
+    assert!(
+        !store
+            .begin_notification(Platform::Apple, "n1")
+            .await
+            .unwrap()
+    );
+    // The request that held it was dropped: a minute later it is retried.
+    sqlx::query("UPDATE store_notification SET received_at = now() - interval '2 minutes'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(
+        store
+            .begin_notification(Platform::Apple, "n1")
+            .await
+            .unwrap()
+    );
+    store
+        .finish_notification(Platform::Apple, "n1")
+        .await
+        .unwrap();
+    sqlx::query("UPDATE store_notification SET received_at = now() - interval '2 minutes'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(
+        !store
+            .begin_notification(Platform::Apple, "n1")
+            .await
+            .unwrap()
+    );
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn changes_to_one_lineage_wait_for_each_other(pool: PgPool) {
+    let store = PgStorePurchases::new(pool);
+    let first = store.lock_lineage(Platform::Apple, "1000").await.unwrap();
+    // Another lineage is not held up.
+    drop(store.lock_lineage(Platform::Apple, "2000").await.unwrap());
+    let waiting = tokio::time::timeout(
+        std::time::Duration::from_millis(300),
+        store.lock_lineage(Platform::Apple, "1000"),
+    )
+    .await;
+    assert!(
+        waiting.is_err(),
+        "the second change must wait for the first"
+    );
+    drop(first);
+    drop(store.lock_lineage(Platform::Apple, "1000").await.unwrap());
+}

@@ -24,12 +24,24 @@ struct World {
     ledger: Vec<(Uuid, i64)>,
     other_plan: bool,
     fail_grant: bool,
+    free_plan: bool,
+    finished: Vec<String>,
 }
 
 #[derive(Default)]
 struct Fake(Mutex<World>);
 
 impl StorePurchases for &Fake {
+    type Lock = ();
+
+    async fn lock_lineage(&self, _: Platform, _: &str) -> Result<(), PortError> {
+        Ok(())
+    }
+
+    async fn finish_notification(&self, _: Platform, id: &str) -> Result<(), PortError> {
+        self.0.lock().unwrap().finished.push(id.to_owned());
+        Ok(())
+    }
     async fn get(
         &self,
         platform: Platform,
@@ -131,6 +143,9 @@ impl StorePurchases for &Fake {
 }
 
 impl StoreEntitlements for &Fake {
+    async fn can_hold_credits(&self, _: &MacroUserIdStr<'_>) -> Result<bool, PortError> {
+        Ok(!self.0.lock().unwrap().free_plan)
+    }
     async fn payer_id(&self, user: &MacroUserIdStr<'_>) -> Result<Option<Uuid>, PortError> {
         Ok(match user.as_ref() {
             USER => Some(PAYER.parse().unwrap()),
@@ -505,12 +520,12 @@ async fn the_sweep_revokes_a_lapsed_plan_with_no_renewal_notice() {
         .await
         .unwrap();
     assert_eq!(service.sweep(now()).await.unwrap(), 0);
-    assert_eq!(service.sweep(now() + Duration::days(31)).await.unwrap(), 1);
+    assert_eq!(service.sweep(now() + Duration::days(33)).await.unwrap(), 1);
     assert_eq!(
         fake.0.lock().unwrap().revoked,
         vec![(USER.to_owned(), ProductTier::Opus)]
     );
-    assert_eq!(service.sweep(now() + Duration::days(32)).await.unwrap(), 0);
+    assert_eq!(service.sweep(now() + Duration::days(34)).await.unwrap(), 0);
 }
 
 #[tokio::test]
@@ -580,4 +595,73 @@ async fn a_phone_plan_reads_back_as_the_subscription() {
             .unwrap()
             .is_none()
     );
+}
+
+#[tokio::test]
+async fn restoring_expired_history_never_strips_a_plan_it_did_not_grant() {
+    let fake = Fake::default();
+    let service = service(&fake);
+    // The user's access comes from elsewhere; the store only reports a lapsed
+    // purchase of theirs that was never live here.
+    let lapsed = PurchaseFacts {
+        expires_at: Some(now() - Duration::days(40)),
+        ..facts("p.max", StoreState::Expired, PAYER)
+    };
+    service
+        .apply_for_caller(&user(USER), &lapsed, now())
+        .await
+        .unwrap();
+    assert!(fake.0.lock().unwrap().revoked.is_empty());
+    assert!(fake.0.lock().unwrap().granted.is_empty());
+}
+
+#[tokio::test]
+async fn a_credit_pack_without_a_paid_plan_is_refused_not_retried() {
+    let fake = Fake::default();
+    fake.0.lock().unwrap().free_plan = true;
+    let service = service(&fake);
+    let pack = facts("p.credits.1000", StoreState::Active, PAYER);
+    let error = service
+        .apply_for_caller(&user(USER), &pack, now())
+        .await
+        .unwrap_err();
+    assert!(matches!(
+        error,
+        StoreBillingError::Refused(Refusal::PlanRequired)
+    ));
+    assert_eq!(balance(&fake), 0);
+}
+
+#[tokio::test]
+async fn an_applied_notification_is_marked_finished() {
+    let fake = Fake::default();
+    let service = service(&fake);
+    let plan = facts("p.max", StoreState::Active, PAYER);
+    service
+        .apply_for_caller(&user(USER), &plan, now())
+        .await
+        .unwrap();
+    service
+        .apply_notification("n1", &plan, now())
+        .await
+        .unwrap();
+    assert_eq!(fake.0.lock().unwrap().finished, vec!["n1".to_owned()]);
+}
+
+#[tokio::test]
+async fn a_late_renewal_notice_keeps_the_plan_through_the_sweep_grace() {
+    let fake = Fake::default();
+    let service = service(&fake);
+    let mut plan = facts("p.max", StoreState::Active, PAYER);
+    plan.expires_at = Some(now() + Duration::days(1));
+    service
+        .apply_for_caller(&user(USER), &plan, now())
+        .await
+        .unwrap();
+    // One day past the period: inside the two-day grace.
+    assert_eq!(service.sweep(now() + Duration::days(2)).await.unwrap(), 0);
+    assert!(fake.0.lock().unwrap().revoked.is_empty());
+    // Well past it: ended.
+    assert_eq!(service.sweep(now() + Duration::days(5)).await.unwrap(), 1);
+    assert_eq!(fake.0.lock().unwrap().revoked.len(), 1);
 }
