@@ -20,11 +20,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>macro</string>
+			<string>Quewd</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>quewd</string>
-				<string>macro</string>
 			</array>
 		</dict>
 	</array>
@@ -34,19 +33,18 @@
 	<false/>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
-		<string>macro</string>
+		<string>quewd</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Quewd uses the camera for video calls and for photos and videos you attach.</string>
+	<string>Quewd uses the camera for recording, the teleprompter and photos and videos you attach.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Quewd uses the microphone for calls and for videos you record to attach.</string>
+	<string>Quewd uses the microphone to record audio with your videos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app needs access to your photo library to upload attachments.</string>
+	<string>Quewd uses your photo library so you can upload photos and videos.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
-		<string>INSendMessageIntent</string>
 		<string>NSUserActivityTypeBrowsingWeb</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
@@ -67,7 +65,6 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
-		<string>voip</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

@@ -72,8 +72,15 @@ export function LoopVideo(props: {
         // Refused autoplay (power saving): the poster stays.
       });
     };
+    // A paused video keeps downloading what it has queued, 4K files of tens of
+    // MB each: stopping a tile drops its file, so the connection goes to what
+    // is on screen (the open video, the next tiles). Starting again re-reads it.
     const stop = () => {
       if (!video.paused) video.pause();
+      if (video.getAttribute('src')) {
+        video.removeAttribute('src');
+        video.load();
+      }
     };
 
     const sync = () => {

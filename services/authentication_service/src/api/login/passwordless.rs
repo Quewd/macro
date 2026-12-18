@@ -201,6 +201,19 @@ pub async fn handler(
                 .into_response()
         })?;
 
+    // The reviewer signs in with a fixed code (`service::reviewer_login`), so
+    // nothing is mailed. The code started above is what the callback swaps in.
+    if ctx.reviewer_login.is_reviewer(&lowercase_email) {
+        tracing::warn!("reviewer_login_started");
+        return Ok((
+            StatusCode::OK,
+            Json(PasswordlessStartedResponse {
+                code: cfg!(feature = "return_passwordless_code").then_some(code),
+            }),
+        )
+            .into_response());
+    }
+
     // Send passwordless login
     ctx.auth_client
         .send_passwordless_login(&code)

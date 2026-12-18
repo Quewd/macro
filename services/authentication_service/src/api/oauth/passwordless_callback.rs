@@ -77,6 +77,18 @@ pub async fn handler(
             (StatusCode::UNAUTHORIZED, "no passwordless login found").into_response()
         })?;
 
+    // The reviewer account's fixed code stands in for the emailed one: the
+    // code FusionAuth issued for it is swapped in, and nothing else changes.
+    let code = if ctx.reviewer_login.accepts(&email, &code) {
+        tracing::warn!("reviewer_login_accepted");
+        passwordless_code.clone()
+    } else {
+        if ctx.reviewer_login.is_reviewer(&email) {
+            tracing::warn!("reviewer_login_wrong_code");
+        }
+        code
+    };
+
     if passwordless_code != code {
         return Err((StatusCode::UNAUTHORIZED, "invalid code").into_response());
     }

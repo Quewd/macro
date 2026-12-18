@@ -157,7 +157,7 @@ for (const [label, width, height] of [
   });
 }
 
-test('a folder opened by hand stays open after a search is cleared', async ({
+test('the Projects search opens Projects only and leaves Clients as it was', async ({
   page,
 }) => {
   await signIn(page, []);
@@ -165,22 +165,38 @@ test('a folder opened by hand stays open after a search is cleared', async ({
   await page.goto(`${FIXTURE_URL}&quewd&clients`);
   const aside = sidebar(page);
   const clients = aside.locator('[data-assets-category="clients"]');
+  const projects = aside.locator('[data-assets-category="projects"]');
   await expect(clients).toBeVisible({ timeout: 30_000 });
+  // Clients starts closed; the search must not open it.
+  await expect(
+    clients.getByRole('button', { name: 'Expand Clients', exact: true })
+  ).toHaveAttribute('aria-expanded', 'false');
+  await aside.getByRole('button', { name: 'Search folders' }).click();
+  await expect(
+    projects.getByRole('button', { name: 'Collapse Projects', exact: true })
+  ).toHaveAttribute('aria-expanded', 'true');
+  await expect(
+    clients.getByRole('button', { name: 'Expand Clients', exact: true })
+  ).toHaveAttribute('aria-expanded', 'false');
+  await expect(clients.getByText('shipforce', { exact: true })).toHaveCount(0);
+  // Typing filters Projects, not Clients.
+  const box = aside.getByPlaceholder('Folders');
+  await box.fill('brand');
+  await expect(projects.getByText('Brand Films')).toBeVisible();
+  await expect(projects.getByText('Product', { exact: true })).toHaveCount(0);
+  await expect(
+    clients.getByRole('button', { name: 'Expand Clients', exact: true })
+  ).toHaveAttribute('aria-expanded', 'false');
+  // A Clients open by hand keeps all its folders while Projects is searched.
   await clients
     .getByRole('button', { name: 'Expand Clients', exact: true })
     .click();
-  await clients
-    .getByRole('button', { name: 'Expand shipforce', exact: true })
-    .click();
-  await aside.getByRole('button', { name: 'Search folders' }).click();
-  const box = aside.getByPlaceholder('Folders');
-  await box.fill('edits');
-  await expect(clients.getByText('Edits', { exact: true })).toBeVisible();
-  await expect(clients.getByText('acmeads', { exact: true })).toHaveCount(0);
-  await box.fill('');
-  await expect(
-    clients.getByRole('button', { name: 'Collapse shipforce', exact: true })
-  ).toBeVisible();
+  await expect(clients.getByText('shipforce', { exact: true })).toBeVisible();
+  await expect(clients.getByText('acmeads', { exact: true })).toBeVisible();
+  // Esc closes the search; Projects goes back to closed, Clients stays open.
+  await box.press('Escape');
+  await expect(aside.getByPlaceholder('Folders')).toHaveCount(0);
+  await expect(clients.getByText('shipforce', { exact: true })).toBeVisible();
 });
 
 test('files in no folder, and files directly in Clients, show in the main area', async ({
