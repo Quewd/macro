@@ -210,10 +210,10 @@ export const NotFound = lazy(
  */
 export const ExploreDataWarm = {
   preload: async () => {
-    const { loadSignedExplore } = await import(
-      '@app/features/public-site/queries/signed-data'
+    const { warmExplore } = await import(
+      '@app/features/explore/queries/warm-explore'
     );
-    await loadSignedExplore();
+    await warmExplore();
   },
 };
 
