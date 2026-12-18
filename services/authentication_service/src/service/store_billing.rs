@@ -1,0 +1,438 @@
+//! Applies purchases made inside the phone apps: verified store facts in,
+//! entitlements out (roles, trial marker, wallet credits).
+//!
+//! The store's payload is verified before it gets here (Apple JWS chain, or
+//! Google's own API); this service decides who it belongs to and what it
+//! changes, once. Every effect is idempotent, so a replayed notification, a
+//! second `verify` from the app or a crash between two steps never grants
+//! twice.
+
+use chrono::{DateTime, Utc};
+use quewd_user_id::user_id::MacroUserIdStr;
+use roles_and_permissions::domain::model::{ProductTier, SubscriptionStatus as RoleStatus};
+use uuid::Uuid;
+
+use crate::domain::store_purchases::{
+    Decision, Environment, Platform, ProductKind, PurchaseFacts, Refusal, StoreProducts,
+    StoreState, StoredPurchase, check_owner, decide, ledger_id,
+};
+
+#[cfg(test)]
+mod test;
+
+/// A storage or roles failure behind a port.
+#[derive(Debug, thiserror::Error)]
+#[error("store billing adapter failed")]
+pub struct PortError(#[source] pub anyhow::Error);
+
+impl PortError {
+    /// Wraps any adapter error.
+    pub fn new(error: impl Into<anyhow::Error>) -> Self {
+        Self(error.into())
+    }
+}
+
+/// A purchase row to store the first time a lineage is seen.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewPurchase {
+    /// Our id for the row.
+    pub id: Uuid,
+    /// The store.
+    pub platform: Platform,
+    /// Lineage key.
+    pub store_ref: String,
+    /// The account (`"User".id`).
+    pub user_id: String,
+    /// The product bought.
+    pub product_id: String,
+    /// What it gives.
+    pub kind: ProductKind,
+    /// Real or test money.
+    pub environment: Environment,
+    /// Starting state.
+    pub state: StoreState,
+    /// Starts with a trial.
+    pub trial: bool,
+    /// End of period.
+    pub expires_at: Option<DateTime<Utc>>,
+    /// Newest event applied.
+    pub event_at: DateTime<Utc>,
+}
+
+/// What changed on an existing row.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PurchaseUpdate {
+    /// The row.
+    pub id: Uuid,
+    /// The product now on the lineage (a plan can move up or down).
+    pub product_id: String,
+    /// New state.
+    pub state: StoreState,
+    /// New end of period.
+    pub expires_at: Option<DateTime<Utc>>,
+    /// Newest event applied.
+    pub event_at: DateTime<Utc>,
+    /// The lineage started with a trial.
+    pub trial: bool,
+    /// The pack's credits were booked.
+    pub credits_granted: bool,
+    /// The pack's credits were taken back.
+    pub credits_reversed: bool,
+}
+
+/// `store_transaction` and `store_notification`.
+pub trait StorePurchases: Send + Sync {
+    /// The lineage's row.
+    fn get(
+        &self,
+        platform: Platform,
+        store_ref: &str,
+    ) -> impl Future<Output = Result<Option<StoredPurchase>, PortError>> + Send;
+    /// Stores a new lineage; `false` when another request stored it first.
+    fn insert(&self, row: &NewPurchase) -> impl Future<Output = Result<bool, PortError>> + Send;
+    /// Overwrites the lineage's state.
+    fn update(&self, row: &PurchaseUpdate) -> impl Future<Output = Result<(), PortError>> + Send;
+    /// Records a webhook or Pub/Sub message; `false` when it was seen before.
+    fn begin_notification(
+        &self,
+        platform: Platform,
+        notification_id: &str,
+    ) -> impl Future<Output = Result<bool, PortError>> + Send;
+    /// Lineages of a plan still holding access whose period ended by `now`.
+    fn lapsed(
+        &self,
+        now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<Vec<StoredPurchase>, PortError>> + Send;
+}
+
+/// Roles, the trial marker and wallet credits, through their owners.
+pub trait StoreEntitlements: Send + Sync {
+    /// The account's `macro_user.id`: the token the app passes to the store.
+    fn payer_id(
+        &self,
+        user: &MacroUserIdStr<'_>,
+    ) -> impl Future<Output = Result<Option<Uuid>, PortError>> + Send;
+    /// The account (`"User".id`) a `macro_user.id` belongs to.
+    fn user_for_payer(
+        &self,
+        payer: Uuid,
+    ) -> impl Future<Output = Result<Option<String>, PortError>> + Send;
+    /// Grant the subscriber role and `tier`.
+    fn grant(
+        &self,
+        user: &MacroUserIdStr<'_>,
+        tier: ProductTier,
+    ) -> impl Future<Output = Result<(), PortError>> + Send;
+    /// Remove the subscriber role and `tier`.
+    fn revoke(
+        &self,
+        user: &MacroUserIdStr<'_>,
+        status: RoleStatus,
+        tier: ProductTier,
+    ) -> impl Future<Output = Result<(), PortError>> + Send;
+    /// Whether the account already used an introductory trial.
+    fn has_trialed(
+        &self,
+        user: &MacroUserIdStr<'_>,
+    ) -> impl Future<Output = Result<bool, PortError>> + Send;
+    /// Record the used trial.
+    fn mark_trialed(
+        &self,
+        user: &MacroUserIdStr<'_>,
+    ) -> impl Future<Output = Result<(), PortError>> + Send;
+    /// Another live plan (PayPal, or another store lineage) keeps the tier:
+    /// then a revoke here must not remove it.
+    fn has_other_live_plan(
+        &self,
+        user: &MacroUserIdStr<'_>,
+        platform: Platform,
+        store_ref: &str,
+        now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<bool, PortError>> + Send;
+    /// Book credits on the payer's ledger under `ledger_id`; `false` when
+    /// that entry exists. An account with no paid plan books nothing and
+    /// fails, which the caller retries.
+    fn grant_credits(
+        &self,
+        user: &MacroUserIdStr<'_>,
+        ledger_id: Uuid,
+        cents: u32,
+        note: &str,
+    ) -> impl Future<Output = Result<bool, PortError>> + Send;
+    /// Take credits back from whoever the original entry `granted_id` paid.
+    fn reverse_credits(
+        &self,
+        granted_id: Uuid,
+        ledger_id: Uuid,
+        cents: u32,
+        note: &str,
+    ) -> impl Future<Output = Result<bool, PortError>> + Send;
+}
+
+/// Why a purchase was not applied.
+#[derive(Debug, thiserror::Error)]
+pub enum StoreBillingError {
+    /// Nothing granted: wrong account, unknown product, sandbox not accepted.
+    #[error(transparent)]
+    Refused(#[from] Refusal),
+    /// The caller has no payer id.
+    #[error("account has no payer id")]
+    NoAccount,
+    /// A port failed; safe to retry.
+    #[error(transparent)]
+    Port(#[from] PortError),
+}
+
+/// What an applied event did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Outcome {
+    /// Applied.
+    Applied(Decision),
+    /// A webhook seen before.
+    Duplicate,
+    /// A notification for a purchase of no account we know.
+    Unmatched,
+}
+
+/// Applies store purchases.
+pub struct StoreBilling<Store, Access> {
+    store: Store,
+    access: Access,
+    products: StoreProducts,
+    allow_sandbox: bool,
+}
+
+fn parse_user(user_id: &str) -> Result<MacroUserIdStr<'_>, PortError> {
+    MacroUserIdStr::parse_from_str(user_id)
+        .map_err(|_| PortError::new(anyhow::anyhow!("stored user id is malformed")))
+}
+
+impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Access> {
+    /// The service over its ports.
+    pub fn new(store: Store, access: Access, products: StoreProducts, allow_sandbox: bool) -> Self {
+        Self {
+            store,
+            access,
+            products,
+            allow_sandbox,
+        }
+    }
+
+    /// The products on sale.
+    pub fn products(&self) -> &StoreProducts {
+        &self.products
+    }
+
+    /// The caller's own purchase, sent by the app after the store sheet or on
+    /// restore: it must carry the caller's account token.
+    pub async fn apply_for_caller(
+        &self,
+        caller: &MacroUserIdStr<'_>,
+        facts: &PurchaseFacts,
+        now: DateTime<Utc>,
+    ) -> Result<Outcome, StoreBillingError> {
+        let payer = self
+            .access
+            .payer_id(caller)
+            .await?
+            .ok_or(StoreBillingError::NoAccount)?;
+        check_owner(facts, payer)?;
+        self.apply(caller, facts, now).await.map(Outcome::Applied)
+    }
+
+    /// A purchase named by the store itself (a verified webhook or a Pub/Sub
+    /// message, re-read from the store): its account is the one already stored
+    /// for the lineage, else the one its token names.
+    pub async fn apply_notification(
+        &self,
+        notification_id: &str,
+        facts: &PurchaseFacts,
+        now: DateTime<Utc>,
+    ) -> Result<Outcome, StoreBillingError> {
+        if !self
+            .store
+            .begin_notification(facts.platform, notification_id)
+            .await?
+        {
+            return Ok(Outcome::Duplicate);
+        }
+        let stored = self.store.get(facts.platform, &facts.store_ref).await?;
+        let user_id = match stored {
+            Some(stored) => stored.user_id,
+            None => {
+                let named = match facts.account_token.as_deref().map(str::parse::<Uuid>) {
+                    Some(Ok(token)) => self.access.user_for_payer(token).await?,
+                    _ => None,
+                };
+                match named {
+                    Some(user_id) => user_id,
+                    None => return Ok(Outcome::Unmatched),
+                }
+            }
+        };
+        let user = parse_user(&user_id)?;
+        // A token on the event must be the stored account's own.
+        if facts.account_token.is_some()
+            && let Some(payer) = self.access.payer_id(&user).await?
+        {
+            check_owner(facts, payer)?;
+        }
+        self.apply(&user, facts, now).await.map(Outcome::Applied)
+    }
+
+    /// Revokes plans whose paid period ended without a renewal notice.
+    pub async fn sweep(&self, now: DateTime<Utc>) -> Result<usize, StoreBillingError> {
+        let mut revoked = 0;
+        for lapsed in self.store.lapsed(now).await? {
+            let Some(ProductKind::Plan(tier)) = self.products.kind(&lapsed.product_id) else {
+                continue;
+            };
+            let user = parse_user(&lapsed.user_id)?;
+            let kept = self
+                .access
+                .has_other_live_plan(&user, lapsed.platform, &lapsed.store_ref, now)
+                .await?;
+            if !kept {
+                self.access
+                    .revoke(&user, RoleStatus::Canceled, tier)
+                    .await?;
+            }
+            self.store
+                .update(&PurchaseUpdate {
+                    id: lapsed.id,
+                    product_id: lapsed.product_id.clone(),
+                    state: StoreState::Expired,
+                    expires_at: lapsed.expires_at,
+                    event_at: now.max(lapsed.last_event_at),
+                    trial: lapsed.trial,
+                    credits_granted: lapsed.credits_granted,
+                    credits_reversed: lapsed.credits_reversed,
+                })
+                .await?;
+            revoked += 1;
+        }
+        Ok(revoked)
+    }
+
+    async fn apply(
+        &self,
+        user: &MacroUserIdStr<'_>,
+        facts: &PurchaseFacts,
+        now: DateTime<Utc>,
+    ) -> Result<Decision, StoreBillingError> {
+        if facts.environment == Environment::Sandbox && !self.allow_sandbox {
+            return Err(Refusal::Sandbox.into());
+        }
+        let kind = self
+            .products
+            .kind(&facts.product_id)
+            .ok_or_else(|| Refusal::UnknownProduct(facts.product_id.clone()))?;
+        let mut stored = self.store.get(facts.platform, &facts.store_ref).await?;
+        if stored.is_none() {
+            self.store
+                .insert(&NewPurchase {
+                    id: Uuid::now_v7(),
+                    platform: facts.platform,
+                    store_ref: facts.store_ref.clone(),
+                    user_id: user.as_ref().to_owned(),
+                    product_id: facts.product_id.clone(),
+                    kind,
+                    environment: facts.environment,
+                    state: StoreState::Pending,
+                    trial: false,
+                    expires_at: None,
+                    event_at: facts.event_at - chrono::Duration::seconds(1),
+                })
+                .await?;
+            // Whoever stored it first owns it: read it back either way.
+            stored = self.store.get(facts.platform, &facts.store_ref).await?;
+        }
+        let stored =
+            stored.ok_or_else(|| PortError::new(anyhow::anyhow!("purchase row missing")))?;
+        if stored.user_id != user.as_ref() {
+            return Err(Refusal::AlreadyLinked(facts.store_ref.clone()).into());
+        }
+
+        let has_trialed = self.access.has_trialed(user).await?;
+        let decision = decide(facts, Some(&stored), &self.products, has_trialed, now)?;
+        let mut update = PurchaseUpdate {
+            id: stored.id,
+            product_id: stored.product_id.clone(),
+            state: stored.state,
+            expires_at: stored.expires_at,
+            event_at: stored.last_event_at,
+            trial: stored.trial,
+            credits_granted: stored.credits_granted,
+            credits_reversed: stored.credits_reversed,
+        };
+        if facts.event_at >= stored.last_event_at {
+            update.product_id = facts.product_id.clone();
+            update.state = facts.state;
+            update.expires_at = facts.expires_at;
+            update.event_at = facts.event_at;
+            update.trial = stored.trial || facts.trial;
+        }
+
+        match &decision {
+            Decision::Ignore => {}
+            Decision::Grant {
+                tier,
+                started_trial,
+            } => {
+                // A plan moving to another tier first drops the old one.
+                if let Some(ProductKind::Plan(old)) = self.products.kind(&stored.product_id)
+                    && old != *tier
+                    && stored.is_live(now)
+                {
+                    self.access.revoke(user, RoleStatus::Canceled, old).await?;
+                }
+                self.access.grant(user, *tier).await?;
+                if *started_trial {
+                    self.access.mark_trialed(user).await?;
+                }
+            }
+            Decision::Revoke { status, tier } => {
+                let kept = self
+                    .access
+                    .has_other_live_plan(user, facts.platform, &facts.store_ref, now)
+                    .await?;
+                if !kept {
+                    self.access.revoke(user, status.clone(), *tier).await?;
+                }
+            }
+            Decision::GrantCredits { ledger_id, cents } => {
+                self.access
+                    .grant_credits(
+                        user,
+                        *ledger_id,
+                        *cents,
+                        &format!("store:{}:{}", facts.platform.as_str(), facts.transaction_id),
+                    )
+                    .await?;
+                update.credits_granted = true;
+            }
+            Decision::ReverseCredits { ledger_id, cents } => {
+                let granted = ledger_id_of_grant(facts);
+                self.access
+                    .reverse_credits(
+                        granted,
+                        *ledger_id,
+                        *cents,
+                        &format!(
+                            "store:{}:{}:refund",
+                            facts.platform.as_str(),
+                            facts.transaction_id
+                        ),
+                    )
+                    .await?;
+                update.credits_reversed = true;
+            }
+        }
+        self.store.update(&update).await?;
+        Ok(decision)
+    }
+}
+
+fn ledger_id_of_grant(facts: &PurchaseFacts) -> Uuid {
+    ledger_id(facts.platform, &facts.transaction_id, false)
+}
