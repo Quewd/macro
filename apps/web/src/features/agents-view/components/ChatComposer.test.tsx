@@ -1,9 +1,11 @@
+import { serializeAiConsent } from '@app/features/ai-consent/core/ai-consent';
 import { createSessionComposerDraft } from '@app/features/block-agent/primitives/session-composer-draft';
 import type { InputAttachmentData } from '@channel/Input/types';
 import { preloadAgentFold } from '@core/agent-fold/client';
 import type { RestoreFocusDefault } from '@core/component/LexicalMarkdown/plugins/restore-focus';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { setVirtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
+import { userScopedStorageKey } from '@core/util/userScopedStorage';
 import { $createQuoteNode, QuoteNode } from '@lexical/rich-text';
 import { fireEvent, render, screen, waitFor } from '@solidjs/testing-library';
 import {
@@ -27,6 +29,11 @@ import { MobileModelSelector } from '../views/mobile/model-selector';
 import { RepositoryPicker } from '../views/RepositoryPicker';
 import { ChatComposer, ChatSessionInput } from './ChatComposer';
 import { UnifiedModelSelectorRoot } from './unified-model-selector/root';
+
+vi.mock('@core/context/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@core/context/user')>()),
+  useUserId: () => () => 'user-1',
+}));
 
 vi.mock('@service-connection/websocket', () => ({
   ws: { addEventListener: vi.fn(), send: vi.fn() },
@@ -187,7 +194,16 @@ function resize(target: HTMLElement, height: number) {
     callback([entry as unknown as ResizeObserverEntry], {} as ResizeObserver);
 }
 
+function acceptAiNotice() {
+  localStorage.setItem(
+    userScopedStorageKey('quewd:ai-consent', 'user-1'),
+    serializeAiConsent(new Date())
+  );
+}
+
 beforeEach(() => {
+  // The account already agreed to the first-use AI notice, unless a test clears it.
+  acceptAiNotice();
   resizeCallbacks.length = 0;
   vi.stubGlobal(
     'ResizeObserver',
@@ -392,6 +408,30 @@ describe('Chat session input', () => {
     expect(editor.setMarkdown).not.toHaveBeenCalledWith('Hello agent');
   });
 
+  it('asks once before the first AI send, then sends what was typed', async () => {
+    localStorage.clear();
+    const [draft, setDraft] = createSignal('');
+    const [markdown, setMarkdown] = createSignal('');
+    editor.readMarkdown = markdown;
+    editor.clear.mockImplementation(() => setMarkdown(''));
+    const send = vi.fn();
+    render(() => (
+      <ChatComposer
+        draft={draft()}
+        onDraftChange={setDraft}
+        onSend={send}
+        selector={<span />}
+      />
+    ));
+    setDraft('Hello agent');
+    setMarkdown('Hello agent');
+    editor.enter?.(undefined, 'Hello agent');
+    expect(send).not.toHaveBeenCalled();
+    expect(await screen.findByText('Before you use AI in Quewd')).toBeTruthy();
+    fireEvent.click(screen.getByText('Agree and continue'));
+    await waitFor(() => expect(send).toHaveBeenCalledWith('Hello agent', []));
+  });
+
   it('does not pass back a host draft the editor exports differently', () => {
     const [draft, setDraft] = createSignal('');
     const [markdown, setMarkdown] = createSignal('');
@@ -523,6 +563,7 @@ describe('Chat session input', () => {
 
   it('restores an unsent session message after the composer remounts', () => {
     localStorage.clear();
+    acceptAiNotice();
     const View = () => {
       const persisted = createSessionComposerDraft(() => 'session-restore');
       return (
@@ -546,6 +587,7 @@ describe('Chat session input', () => {
 
   it('drops the saved session message once it is sent', () => {
     localStorage.clear();
+    acceptAiNotice();
     const send = vi.fn();
     const View = () => {
       const persisted = createSessionComposerDraft(() => 'session-sent');
