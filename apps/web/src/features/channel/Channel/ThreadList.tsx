@@ -53,7 +53,11 @@ export type ThreadListNavigation = {
   scrollToLatest: (behavior?: ScrollBehavior) => boolean;
   scrollToMessage: (
     id: string,
-    options?: { align?: ScrollAlignment; userIntent?: ScrollDirection }
+    options?: {
+      align?: ScrollAlignment;
+      userIntent?: ScrollDirection;
+      behavior?: ScrollBehavior;
+    }
   ) => boolean;
   /** Center a mounted message or reply inside the unobscured viewport. */
   scrollToElement: (element: HTMLElement) => boolean;
@@ -693,14 +697,15 @@ export function ThreadList(props: ThreadListProps) {
 
   const scrollToMessage = (
     id: string,
-    align: ScrollAlignment = 'center'
+    align: ScrollAlignment = 'center',
+    behavior?: ScrollBehavior
   ): boolean => {
     const index = props.keys().indexOf(id);
     if (index < 0) return false;
     cancelReflow();
     scrollCompensation?.finish();
     readingGap = undefined;
-    virtualizer.scrollToIndex(index, { align });
+    virtualizer.scrollToIndex(index, { align, behavior });
     scheduleScrollState();
     return true;
   };
@@ -728,7 +733,7 @@ export function ThreadList(props: ThreadListProps) {
       lifecycle.send('navigate');
       setHolding(false);
       if (options?.userIntent) scrollIntent.markUserIntent(options.userIntent);
-      return scrollToMessage(id, options?.align);
+      return scrollToMessage(id, options?.align, options?.behavior);
     },
     scrollToElement: (targetElement) => {
       const el = scrollEl();
