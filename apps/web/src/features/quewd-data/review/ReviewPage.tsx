@@ -15,6 +15,7 @@ import {
 } from 'solid-js';
 import {
   addReviewComment,
+  createReviewShare,
   deleteReviewComment,
   listReviewComments,
   quewdFileUrl,
@@ -103,6 +104,21 @@ export function ReviewPage(props: { id: string }) {
     if (!video || seconds === null) return;
     video.currentTime = seconds;
     void video.play().catch(() => undefined);
+  };
+
+  const [shareNote, setShareNote] = createSignal('');
+  /** A link for one video: whoever has it comments by name and approves, with no account. */
+  const share = async () => {
+    const result = await createReviewShare(fileId);
+    if (gone) return;
+    if (result.isErr()) return setShareNote(t('drive.reviewShareFailed'));
+    const link = `${window.location.origin}/app/share/${result.value.token}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setShareNote(t('drive.reviewShareCopied'));
+    } catch {
+      setShareNote(link);
+    }
   };
 
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -238,6 +254,21 @@ export function ReviewPage(props: { id: string }) {
         </Match>
         <Match when={state() === 'ready'}>
           <h1 class="max-w-full truncate text-sm font-medium">{name()}</h1>
+          <div class="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="md"
+              onClick={() => void share()}
+              data-testid="review-share"
+            >
+              {t('drive.reviewShare')}
+            </Button>
+            <Show when={shareNote()}>
+              <span class="text-ink-muted text-sm" role="status">
+                {shareNote()}
+              </span>
+            </Show>
+          </div>
           <Switch
             fallback={
               <a
@@ -370,6 +401,9 @@ export function ReviewPage(props: { id: string }) {
                       : clock(comment.atSeconds)}
                   </button>
                   <span class="min-w-0 flex-1 whitespace-pre-wrap break-words">
+                    <Show when={comment.authorName}>
+                      <strong>{comment.authorName}: </strong>
+                    </Show>
                     {comment.body}
                   </span>
                   <button
