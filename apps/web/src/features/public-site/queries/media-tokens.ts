@@ -50,3 +50,26 @@ export function storeMediaTokens(tokens: MediaTokens): void {
     // Private mode or a full disk: the next visit asks again.
   }
 }
+
+declare global {
+  interface Window {
+    /** Started by index.html on Explore's first visit, before the bundle runs. */
+    __exploreMediaTokens?: Promise<unknown>;
+  }
+}
+
+/** The answer index.html asked for while the bundle loaded, once, if it is good. */
+export async function takeEarlyMediaTokens(): Promise<MediaTokens | null> {
+  const early = globalThis.window?.__exploreMediaTokens;
+  if (!early) return null;
+  globalThis.window.__exploreMediaTokens = undefined;
+  const body = (await early) as Partial<MediaTokens> | null;
+  if (
+    body &&
+    typeof body.expires === 'number' &&
+    body.urls &&
+    typeof body.urls === 'object'
+  )
+    return body as MediaTokens;
+  return null;
+}

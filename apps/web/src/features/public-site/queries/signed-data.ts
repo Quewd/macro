@@ -8,6 +8,7 @@ import {
   readMediaTokens,
   storedMediaTokens,
   storeMediaTokens,
+  takeEarlyMediaTokens,
 } from './media-tokens';
 
 let tokensInFlight: Promise<MediaTokens> | undefined;
@@ -23,6 +24,11 @@ function mediaTokens(): Promise<MediaTokens> {
   if (kept) return Promise.resolve(kept);
   tokensInFlight ??= (async () => {
     try {
+      const early = await takeEarlyMediaTokens();
+      if (early) {
+        storeMediaTokens(early);
+        return early;
+      }
       const tokens = await readMediaTokens();
       if (tokens.isOk()) {
         storeMediaTokens(tokens.value);

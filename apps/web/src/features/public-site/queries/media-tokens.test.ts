@@ -24,3 +24,21 @@ describe('kept media tokens', () => {
     expect(storedMediaTokens(NOW_S * 1000)).toBeNull();
   });
 });
+
+describe('early media tokens', () => {
+  it('takes the answer index.html asked for, once, when it is well formed', async () => {
+    const { takeEarlyMediaTokens } = await import('./media-tokens');
+    const good = { expires: NOW_S + 5 * DAY, urls: { a: 'https://x/a?s=1' } };
+    window.__exploreMediaTokens = Promise.resolve(good);
+    expect(await takeEarlyMediaTokens()).toEqual(good);
+    expect(await takeEarlyMediaTokens()).toBeNull();
+  });
+
+  it('ignores a failed or malformed early answer', async () => {
+    const { takeEarlyMediaTokens } = await import('./media-tokens');
+    window.__exploreMediaTokens = Promise.resolve(null);
+    expect(await takeEarlyMediaTokens()).toBeNull();
+    window.__exploreMediaTokens = Promise.resolve({ expires: 'x' });
+    expect(await takeEarlyMediaTokens()).toBeNull();
+  });
+});
