@@ -51,6 +51,10 @@ describe('review link model', () => {
     // An iPad names itself a Mac.
     expect(offer(false, mac, 5)).toBe(false);
     expect(offer(false, 'iPhone', 5)).toBe(false);
+    expect(offer(false, 'Mozilla/5.0 (Linux; Android 14) Chrome/120', 5)).toBe(
+      true
+    );
+    expect(offer(true, 'Mozilla/5.0 (Linux; Android 14)', 5)).toBe(false);
   });
 });
 

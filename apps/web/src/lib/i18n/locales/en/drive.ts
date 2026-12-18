@@ -328,7 +328,7 @@ export default {
   tryAgain: 'Try again',
   openInBrowser: 'Open in browser',
   reviewSignIn: 'Sign in to watch',
-  reviewNotHereYet: 'This file is not here yet. This page keeps checking.',
+  reviewNotHereYet: 'Not found.',
   reviewOpenInApp: 'Open in the desktop app',
   reviewAllAssets: 'All assets',
   reviewCommentPlaceholder: 'Comment at this moment',
