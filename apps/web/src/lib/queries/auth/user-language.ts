@@ -1,5 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
+import { useIsAuthenticated } from '@core/context/user';
 import { throwOnErr } from '@core/util/result';
 import { queryClient } from '@queries/client';
 import { authServiceClient } from '@service-auth/client';
@@ -8,10 +9,11 @@ import type { UserLanguage } from '@service-auth/generated/schemas/userLanguage'
 import { queryOptions, useMutation, useQuery } from '@tanstack/solid-query';
 import { authKeys } from './keys';
 
-function userLanguageQueryOptions() {
+function userLanguageQueryOptions(enabled: boolean) {
   return queryOptions({
     queryKey: authKeys.userLanguage.queryKey,
     queryFn: () => throwOnErr(() => authServiceClient.getUserLanguage()),
+    enabled,
   });
 }
 
@@ -20,7 +22,9 @@ function userLanguageQueryOptions() {
  * else the browser's.
  */
 export function useUserLanguageQuery() {
-  return useQuery(userLanguageQueryOptions);
+  // Signed out there is no account language to ask for (it only answered 401).
+  const authenticated = useIsAuthenticated();
+  return useQuery(() => userLanguageQueryOptions(authenticated() === true));
 }
 
 /**

@@ -120,3 +120,14 @@ export type ProfileUpdate = {
 
 export type FeedTab = 'latest' | 'following';
 export type ProfileTab = 'quips' | 'replies' | 'media';
+
+/** One report on a quip, as the official account sees it. */
+export type ReportEntry = {
+  quipId: string;
+  body: string;
+  author: QuipAuthor;
+  reporter: QuipAuthor;
+  reason: string;
+  createdAt: string;
+  deleted: boolean;
+};

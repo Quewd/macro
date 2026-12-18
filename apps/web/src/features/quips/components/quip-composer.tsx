@@ -11,6 +11,7 @@ import {
 import type { Quip, QuipMedia } from '@queries/quips/types';
 import { Button } from '@ui/components/Button';
 import { createSignal, For, Match, onCleanup, Show, Switch } from 'solid-js';
+import { failureKey } from '../core/errors';
 import { MAX_QUIP, quipLength } from '../core/format';
 import { authorPicture } from '../core/media';
 import { QuipAvatar } from './quip-avatar';
@@ -122,7 +123,8 @@ export function QuipComposer(props: {
           setAttachments([]);
           props.onPosted?.();
         },
-        onError: () => toast.failure(t('quips.postFailed')),
+        onError: (error) =>
+          toast.failure(t(failureKey(error, 'quips.postFailed'))),
       }
     );
   };

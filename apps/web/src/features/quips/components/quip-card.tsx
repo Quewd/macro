@@ -24,6 +24,7 @@ import type { Quip } from '@queries/quips/types';
 import { Button, Dropdown } from '@ui';
 import { createSignal, For, Show } from 'solid-js';
 import { match } from 'ts-pattern';
+import { failureKey } from '../core/errors';
 import { quipAge } from '../core/format';
 import { isEmptyBody } from '../core/text';
 import { setQuipsHomeView } from '../core/view-state';
@@ -73,7 +74,8 @@ export function QuipCard(props: {
     setQuipsHomeView({ kind: 'tag', tag });
     panel.handle.replace({ next: { type: 'component', id: 'quips' } });
   };
-  const failed = () => toast.failure(t('quips.actionFailed'));
+  const failed = (error?: unknown) =>
+    toast.failure(t(failureKey(error, 'quips.actionFailed')));
   const text = () => !isEmptyBody(props.quip.body);
 
   return (

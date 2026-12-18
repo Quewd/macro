@@ -4,6 +4,7 @@ import { createSignal } from 'solid-js';
 export type QuipsHomeView =
   | { kind: 'feed' }
   | { kind: 'notifications' }
+  | { kind: 'reports' }
   | { kind: 'search'; query: string }
   | { kind: 'tag'; tag: string };
 

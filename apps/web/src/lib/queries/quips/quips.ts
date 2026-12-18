@@ -20,6 +20,7 @@ import type {
   QuipPage,
   QuipsProfile,
   QuipThread,
+  ReportEntry,
   SearchResults,
 } from './types';
 
@@ -150,6 +151,18 @@ export const useQuipsUnreadQuery = () =>
     queryKey: quipsKeys.unread.queryKey,
     queryFn: () => get<{ unread: number }>('/notifications/unread'),
     refetchInterval: REFRESH_MS,
+  }));
+
+/** Reports on quips: only the official account may ask (anyone else gets "not found"). */
+export const useQuipsReportsQuery = (enabled: Accessor<boolean>) =>
+  useQuery(() => ({
+    queryKey: quipsKeys.reports.queryKey,
+    queryFn: () =>
+      throwOnErr(() =>
+        dssFetch<ReportEntry[]>('/quips/reports', { method: 'GET' })
+      ),
+    enabled: enabled(),
+    retry: false,
   }));
 
 export const useQuipsProfileQuery = (ref: Accessor<string>) =>

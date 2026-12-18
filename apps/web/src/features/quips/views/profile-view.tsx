@@ -24,6 +24,7 @@ import { Button, Dropdown } from '@ui';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { QuipAvatar } from '../components/quip-avatar';
 import { QuipList } from '../components/quip-list';
+import { failureKey } from '../core/errors';
 import { authorPicture, quipFileUrl } from '../core/media';
 import { profileContent } from '../navigation';
 import { QuipsPage } from './quips-page';
@@ -116,7 +117,8 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
       month: 'long',
       year: 'numeric',
     }).format(new Date(props.profile.joinedAt));
-  const failed = () => toast.failure(t('quips.actionFailed'));
+  const failed = (error?: unknown) =>
+    toast.failure(t(failureKey(error, 'quips.actionFailed')));
 
   return (
     <section

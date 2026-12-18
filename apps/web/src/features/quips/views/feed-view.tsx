@@ -7,6 +7,7 @@ import {
   useQuipsFeedQuery,
   useQuipsNotificationsQuery,
   useQuipsProfileQuery,
+  useQuipsReportsQuery,
   useQuipsSearchQuery,
   useQuipsUnreadQuery,
   useTagQuipsQuery,
@@ -15,6 +16,7 @@ import type {
   FeedTab,
   NotificationKind,
   QuipNotification,
+  ReportEntry,
   SearchResults,
 } from '@queries/quips/types';
 import { Button } from '@ui/components/Button';
@@ -54,6 +56,8 @@ export function FeedView() {
   const unread = useQuipsUnreadQuery();
   const count = () => (unread.isSuccess ? unread.data.unread : 0);
   const view = quipsHomeView;
+  const me = useQuipsProfileQuery(() => 'me');
+  const official = () => me.isSuccess && me.data.official;
   const searchQuery = () => {
     const v = view();
     return v.kind === 'search' ? v.query : '';
@@ -70,6 +74,22 @@ export function FeedView() {
       onBack={() => setQuipsHomeView({ kind: 'feed' })}
       action={
         <div class="flex items-center gap-1">
+          <Show when={official()}>
+            <Button
+              variant="ghost"
+              size="sm"
+              data-testid="quips-reports"
+              onClick={() =>
+                setQuipsHomeView(
+                  view().kind === 'reports'
+                    ? { kind: 'feed' }
+                    : { kind: 'reports' }
+                )
+              }
+            >
+              {t('quips.reports')}
+            </Button>
+          </Show>
           <Button
             variant="ghost"
             size="sm"
@@ -108,6 +128,9 @@ export function FeedView() {
       <Switch fallback={<Home />}>
         <Match when={view().kind === 'notifications'}>
           <Notifications />
+        </Match>
+        <Match when={view().kind === 'reports'}>
+          <Reports />
         </Match>
         <Match when={view().kind === 'search'}>
           <Search query={searchQuery()} />
@@ -232,6 +255,52 @@ function Search(props: { query: string }) {
         </div>
       </Show>
     </>
+  );
+}
+
+function Reports() {
+  const query = useQuipsReportsQuery(() => true);
+  const items = (): ReportEntry[] => (query.isSuccess ? query.data : []);
+  const panel = useSplitPanelOrThrow();
+  return (
+    <div data-testid="quips-reports-list">
+      <For
+        each={items()}
+        fallback={
+          <Show when={query.isSuccess}>
+            <p class="px-4 py-10 text-center text-ink-muted text-sm">
+              {t('quips.noReports')}
+            </p>
+          </Show>
+        }
+      >
+        {(item) => (
+          <div
+            data-testid="quips-report"
+            class="flex flex-col gap-1 border-edge-muted border-b px-4 py-3 text-sm"
+          >
+            <button
+              type="button"
+              class="text-left"
+              onClick={() =>
+                panel.handle.replace({ next: quipContent(item.quipId) })
+              }
+            >
+              <span class="font-semibold text-ink">{item.author.name}</span>{' '}
+              <span class="text-ink-muted">@{item.author.handle}</span>
+              <p class="mt-1 whitespace-pre-wrap break-words text-ink">
+                {item.body}
+              </p>
+            </button>
+            <p class="text-ink-muted text-xs">
+              {t('quips.reportedBy')} @{item.reporter.handle}:{' '}
+              {item.reason || t('quips.reportNoReason')}
+              <Show when={item.deleted}> · {t('quips.reportDeleted')}</Show>
+            </p>
+          </div>
+        )}
+      </For>
+    </div>
   );
 }
 
