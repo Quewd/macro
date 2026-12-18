@@ -9,6 +9,7 @@ import '@fontsource-variable/playfair-display';
 import { initializeLexical } from '@core/component/LexicalMarkdown/init';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import { installEarlyIdentity } from '@core/util/early-identity';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { markHighlightInheritance } from '@core/util/highlightInheritance';
 import { getPlatform } from '@core/util/platform';
@@ -23,11 +24,15 @@ import { FatalError } from './components/app/FatalError';
 import { interfaceLanguageReady } from './lib/i18n';
 import { prepareNotificationLaunch } from './lib/tauri/notification-launch';
 import { perfMark } from './observability/perf-marks';
+import { startSpeedBeacon } from './observability/speed-beacon';
 import { Root } from './routes/Root';
 
 perfMark('boot.entry-evaluated');
+// Not from `vite dev`: a developer's own machine is not a visit.
+if (!import.meta.hot) startSpeedBeacon();
 
 installPlatformFetch();
+installEarlyIdentity();
 
 initializeLexical();
 initMonochromeIcons();

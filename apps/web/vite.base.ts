@@ -666,6 +666,32 @@ function htmlPreloads(): Plugin {
   };
 }
 
+/**
+ * A build that calls its own origin (VITE_LOCAL_BACKEND_ORIGIN=same-origin, the
+ * hosted web app) needs no preconnect: the page's own connection is the API's.
+ * Instead the page starts the identity call, which every other account request
+ * waits on, while the bundle still downloads, only for a browser that has
+ * signed in before (never in the native shell). The app's own call takes the
+ * answer once (lib/core/util/early-identity.ts) if it still fits the account.
+ */
+function sameOriginEarlyIdentity(): Plugin {
+  return {
+    name: 'same-origin-early-identity',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        if (process.env.VITE_LOCAL_BACKEND_ORIGIN !== 'same-origin')
+          return html;
+        const preconnect =
+          /<!--[^>]*?-->\s*<link\s+rel="preconnect"\s+href="%GATEWAY_ORIGIN%"[^>]*>/s;
+        const early = `<script>(function(){try{if(window.__TAURI__||window.__TAURI_INTERNALS__)return;if(localStorage.getItem('quewd:login')==='true'||localStorage.getItem('macro:login')==='true'){var u='/auth/user/legacy_user_permissions';window.__earlyIdentity={url:u,promise:fetch(u,{credentials:'include'}),login:true,at:Date.now()}}}catch(e){}})()</script>`;
+        return html.replace(preconnect, early);
+      },
+    },
+  };
+}
+
 /** The app's pages; each loads its own startup code (see startupChunks). */
 const HTML_ENTRIES = {
   app: resolve(__dirname, 'index.html'),
@@ -695,6 +721,7 @@ export const createAppViteConfig = (): UserConfigFn => {
       },
       plugins: [
         devHttps(),
+        sameOriginEarlyIdentity(),
         devCompression(),
         devExternalSourcemaps(),
         hostedDevProxy(),
