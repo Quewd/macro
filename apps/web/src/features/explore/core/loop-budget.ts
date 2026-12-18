@@ -8,7 +8,7 @@
  */
 
 /** How many tile loops may stream at once. */
-const MAX_CONCURRENT = 4;
+const MAX_CONCURRENT = 6;
 
 type Slot = {
   /** Visibility, 0..1; higher wins a contested slot. */
