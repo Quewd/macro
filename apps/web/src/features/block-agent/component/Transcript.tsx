@@ -22,7 +22,7 @@ import { RuntimeRefusalRow } from '../components/runtime-refusal-row';
 import { SessionEventRow } from '../components/session-event-row';
 import { useAgentSession } from '../context/AgentSessionContext';
 import type { AgentMessageTarget } from '../core/search-location';
-import { minimapMarks } from '../core/transcript-minimap';
+import { markTurns, minimapTurns } from '../core/transcript-minimap';
 import { CHAT_COLUMN_CLASS } from '../primitives/chat-column';
 import { isLiveTurn, liveTurnMessage } from '../state/live-turn';
 import { timelineNotifications } from '../state/session-notifications';
@@ -131,6 +131,8 @@ export function Transcript(props: {
     if (first < 0 || last < first) return undefined;
     return new Set(rows.slice(first, last + 1));
   });
+  const turns = createMemo(() => minimapTurns(messages()));
+  const marks = createMemo(() => markTurns(turns(), onScreen()));
   let positionedTarget: AgentMessageTarget | undefined;
   // Navigation is an external effect. Wait for both log hydration and the
   // virtual list's layout; subsequent live folds must not repeat the jump.
@@ -249,10 +251,18 @@ export function Transcript(props: {
         )}
       </ThreadList>
       <TranscriptMinimap
-        marks={minimapMarks(messages(), onScreen())}
+        marks={marks()}
         // Scroll only: setting `targetId` mid-session re-pins the list to the
         // end. The blue dash already shows where the reader is.
-        onJump={(id) => navigation()?.scrollToMessage(id, { align: 'start' })}
+        onJump={(id) =>
+          navigation()?.scrollToMessage(id, {
+            align: 'start',
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)')
+              .matches
+              ? 'auto'
+              : 'smooth',
+          })
+        }
       />
       <ScrollToBottomOverlay
         scrollState={scrollState}

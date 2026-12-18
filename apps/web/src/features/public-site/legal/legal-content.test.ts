@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AI_PROVIDERS } from '../../ai-consent/core/ai-consent';
 import { SUPPORT_EMAIL } from '../site';
 import { legalBlocks, legalInline } from './legal-blocks';
 import { LEGAL_SLUGS, legalPage } from './legal-content';
@@ -23,7 +24,7 @@ describe('legal pages', () => {
 
   it('keeps the live text (headings and dates as on quewd.com)', () => {
     expect(legalPage('terms')?.body).toMatch(
-      /^Last updated: November 17, 2026/
+      /^Last updated: December 18, 2026/
     );
     const headings = (slug: string) =>
       legalBlocks(legalPage(slug)?.body ?? '')
@@ -31,9 +32,11 @@ describe('legal pages', () => {
         .map((block) => (block.kind === 'heading' ? block.text : ''));
     expect(headings('terms')).toEqual([
       'Your account',
+      'The apps',
       'Accounts, files, and sharing',
       'Marketplace orders and custom offers',
       'Payments, cancellations, and refunds',
+      'Plans, subscriptions, and in-app purchases',
       'Creative tools and integrations',
       'Acceptable use',
       'Availability and ending use',
@@ -69,6 +72,27 @@ describe('legal pages', () => {
         }
       }
     }
+  });
+});
+
+describe('store-facing disclosures', () => {
+  it('names every AI provider the first-use notice names', () => {
+    const body = legalPage('privacy')?.body ?? '';
+    expect(body).toContain('## AI providers');
+    for (const provider of AI_PROVIDERS)
+      expect(body, provider).toContain(provider.split(' (')[0] ?? provider);
+  });
+
+  it('covers the apps, purchases, subscriptions and deletion', () => {
+    const privacy = legalPage('privacy')?.body ?? '';
+    const terms = legalPage('terms')?.body ?? '';
+    expect(privacy).toContain('apps for iPhone, Android, and Mac');
+    expect(privacy).toContain('within 30 days after you delete your account');
+    expect(terms).toContain('unless you cancel at least 24 hours before');
+    expect(terms).toContain("Apple's standard Licensed Application");
+    expect(legalPage('delete-account')?.body).toContain(
+      'deleting your account does not cancel it'
+    );
   });
 });
 

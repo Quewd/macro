@@ -15,6 +15,7 @@ import {
 } from 'solid-js';
 import {
   addReviewComment,
+  createReviewShare,
   deleteReviewComment,
   listReviewComments,
   quewdFileUrl,
@@ -33,9 +34,9 @@ import {
   wantedVersion,
 } from './model';
 
-/** A file that is not here yet is asked for again: new uploads arrive shortly. */
-const RETRY_MS = 15_000;
-const RETRIES = 20;
+/** A file that is not here yet is asked for once more: a new upload arrives within seconds. */
+const RETRY_MS = 5_000;
+const RETRIES = 1;
 
 type State = 'loading' | 'ready' | 'signed-out' | 'missing' | 'failed';
 
@@ -53,8 +54,16 @@ export function ReviewPage(props: { id: string }) {
     userAgent: navigator.userAgent,
     touchPoints: navigator.maxTouchPoints,
   });
+  /**
+   * Asks the app to open this video from a hidden frame, so with no app the
+   * web player stays where it is.
+   */
   const openDesktop = () => {
-    window.location.href = desktopReviewLink(props.id, shown()?.number);
+    const frame = document.createElement('iframe');
+    frame.hidden = true;
+    frame.src = desktopReviewLink(props.id, shown()?.number);
+    document.body.append(frame);
+    setTimeout(() => frame.remove(), 3000);
   };
 
   const [comments, setComments] = createSignal<ReviewComment[]>([]);
@@ -97,11 +106,27 @@ export function ReviewPage(props: { id: string }) {
     void video.play().catch(() => undefined);
   };
 
+  const [shareNote, setShareNote] = createSignal('');
+  /** A link for one video: whoever has it comments by name and approves, with no account. */
+  const share = async () => {
+    const result = await createReviewShare(fileId);
+    if (gone) return;
+    if (result.isErr()) return setShareNote(t('drive.reviewShareFailed'));
+    const link = `${window.location.origin}/app/share/${result.value.token}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setShareNote(t('drive.reviewShareCopied'));
+    } catch {
+      setShareNote(link);
+    }
+  };
+
   let timer: ReturnType<typeof setTimeout> | undefined;
   let tries = 0;
   let gone = false;
   let fileId = props.id;
   let linkedName = '';
+  let linkedFile = props.id;
   let resumeAt = 0;
   let renewed = false;
 
@@ -128,11 +153,37 @@ export function ReviewPage(props: { id: string }) {
     void loadComments();
   };
 
-  const readRow = (id: string) =>
+  const readEntity = (foreignEntityId: string) =>
     storageServiceClient.getForeignEntityBySource({
       source: 'quewd',
-      foreignEntityId: `file:${id}`,
+      foreignEntityId,
     });
+
+  const readRow = (id: string) => readEntity(`file:${id}`);
+
+  /**
+   * The link may carry the old upload tool's version id or asset id instead of
+   * the file's: an alias row names the file (a version id opens that version,
+   * an asset id the newest).
+   */
+  const resolve = async (id: string) => {
+    const direct = await readRow(id);
+    if (direct.isOk()) return { id, row: direct, version: undefined };
+    if (!direct.error.some((error) => error.code === 'NOT_FOUND'))
+      return { id, row: direct, version: undefined };
+    const alias = await readEntity(`alias:${id}`);
+    const meta = alias.isOk()
+      ? (alias.value.metadata as { fileId?: unknown; kind?: unknown } | null)
+      : null;
+    const target = meta?.fileId;
+    if (typeof target !== 'string')
+      return { id, row: direct, version: undefined };
+    return {
+      id: target,
+      row: await readRow(target),
+      version: meta?.kind === 'version' ? target : undefined,
+    };
+  };
 
   const nameOf = (metadata: unknown) => {
     const value = (metadata as { name?: unknown } | null)?.name;
@@ -141,11 +192,11 @@ export function ReviewPage(props: { id: string }) {
 
   const show = async (draft?: Version) => {
     setShown(draft);
-    fileId = draft?.fileId ?? props.id;
+    fileId = draft?.fileId ?? linkedFile;
     resumeAt = 0;
     renewed = false;
     // The title is the shown draft's, which may not be the one linked.
-    if (fileId !== props.id) {
+    if (fileId !== linkedFile) {
       const row = await readRow(fileId);
       if (gone) return;
       if (row.isOk()) setName(nameOf(row.value.metadata));
@@ -154,14 +205,20 @@ export function ReviewPage(props: { id: string }) {
   };
 
   const load = async () => {
-    const row = await readRow(props.id);
+    const found = await resolve(props.id);
     if (gone) return;
+    const row = found.row;
     if (row.isErr()) return stop(row.error);
+    linkedFile = found.id;
     linkedName = nameOf(row.value.metadata);
     const metadata = (row.value.metadata ?? {}) as Record<string, unknown>;
     const stack = versions(metadata.stack);
     setDrafts(stack);
-    await show(pickVersion(stack, wanted));
+    // A version id opens that version; anything else, the newest or `?v=`.
+    const exact = found.version
+      ? stack.find((draft) => draft.fileId === found.version)
+      : undefined;
+    await show(exact ?? pickVersion(stack, wanted));
   };
 
   const retry = () => {
@@ -197,6 +254,21 @@ export function ReviewPage(props: { id: string }) {
         </Match>
         <Match when={state() === 'ready'}>
           <h1 class="max-w-full truncate text-sm font-medium">{name()}</h1>
+          <div class="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="md"
+              onClick={() => void share()}
+              data-testid="review-share"
+            >
+              {t('drive.reviewShare')}
+            </Button>
+            <Show when={shareNote()}>
+              <span class="text-ink-muted text-sm" role="status">
+                {shareNote()}
+              </span>
+            </Show>
+          </div>
           <Switch
             fallback={
               <a
@@ -329,6 +401,9 @@ export function ReviewPage(props: { id: string }) {
                       : clock(comment.atSeconds)}
                   </button>
                   <span class="min-w-0 flex-1 whitespace-pre-wrap break-words">
+                    <Show when={comment.authorName}>
+                      <strong>{comment.authorName}: </strong>
+                    </Show>
                     {comment.body}
                   </span>
                   <button

@@ -67,6 +67,8 @@ export type ReviewComment = {
   body: string;
   /** Seconds since 1970. */
   createdAt: number;
+  /** The name a guest typed; none for the owner's own comment. */
+  authorName?: string | null;
 };
 
 /** The owner's comments on one file, by moment, general ones last. */
@@ -95,4 +97,12 @@ export function deleteReviewComment(id: string) {
     `${host}/quewd/review-comments/${encodeURIComponent(id)}`,
     { method: 'DELETE' }
   );
+}
+
+/** A link to one of the owner's videos that a guest opens, comments on by name, and approves. */
+export function createReviewShare(fileId: string) {
+  return fetchWithToken<{ token: string }>(`${host}/quewd/review-shares`, {
+    method: 'POST',
+    body: JSON.stringify({ fileId }),
+  });
 }

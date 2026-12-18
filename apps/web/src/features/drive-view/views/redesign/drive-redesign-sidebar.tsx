@@ -369,9 +369,9 @@ export function DriveRedesignSidebarContent(props: {
     splitOwnedAndSharedFolders(sidebar.folders(), actions.userId())
   );
   const owned = createMemo(() => split().owned);
-  const sharedTree = createMemo(() =>
-    filterFolderTree(buildFolderTree(split().shared), folderSearch.query())
-  );
+  // The search belongs to Projects: Clients and Shared are never filtered or
+  // opened by it.
+  const sharedTree = createMemo(() => buildFolderTree(split().shared));
   const clientsRoot = createMemo(() => {
     const id = resolveClientsRootId(
       owned(),
@@ -408,7 +408,7 @@ export function DriveRedesignSidebarContent(props: {
       clientsRoot()?.id
     );
     return {
-      clients: filterFolderTree(withoutTwins(clients), folderSearch.query()),
+      clients: withoutTwins(clients),
       projects: filterFolderTree(withoutTwins(projects), folderSearch.query()),
     };
   });
@@ -502,12 +502,13 @@ export function DriveRedesignSidebarContent(props: {
     if (!searching()) folders.toggle(id);
   };
   const favoritesOpen = () => folders.isOpen(FAVORITES);
-  // The folder search shows both sections without opening them for good;
-  // closing one ends it.
+  // The folder search shows Projects without opening it for good; closing
+  // Projects ends it. It never opens or closes Clients.
   const sectionOpen = (id: string) =>
-    folders.isOpen(id) || folderSearch.isOpen();
+    folders.isOpen(id) || (id === PROJECTS && folderSearch.isOpen());
   const setSectionOpen = (id: string, open: boolean) => {
-    if (!open && folderSearch.isOpen()) folderSearch.toggle();
+    if (!open && id === PROJECTS && folderSearch.isOpen())
+      folderSearch.toggle();
     folders.setOpen(id, open);
   };
 
@@ -587,14 +588,14 @@ export function DriveRedesignSidebarContent(props: {
     inlineEdit.startCreateFolder({ parentId: null, surface: 'sidebar' });
   };
 
-  const folderTree = (nodes: () => DriveFolderNode[]) => (
+  const folderTree = (nodes: () => DriveFolderNode[], searchable = false) => (
     <RedesignFolderTree
       nodes={nodes()}
       foldersById={foldersById()}
       subfolderCounts={subfolderCounts()}
       selectedId={selectedFolder()}
       expandedIds={folders.ids()}
-      searching={searching()}
+      searching={searchable && searching()}
       userId={actions.userId()}
       splitId={panel?.handle.id}
       locationMenu={DriveLocationMenu}
@@ -602,7 +603,7 @@ export function DriveRedesignSidebarContent(props: {
       renamingId={renamingSidebarId()}
       creatingParentId={creatingSidebarParentId()}
       inlinePending={inlineEdit.isPending()}
-      onToggle={toggleFolder}
+      onToggle={searchable ? toggleFolder : folders.toggle}
       onExpand={expandFolder}
       onSelect={selectFolder}
       onStartCreateSubfolder={(parentId) =>
@@ -822,11 +823,17 @@ export function DriveRedesignSidebarContent(props: {
                     placeholder={t('drive.folders')}
                     value={folderSearch.query()}
                     onValueChange={folderSearch.setQuery}
+                    // Escape and the close action end the search.
+                    onEscape={folderSearch.toggle}
+                    onClose={folderSearch.toggle}
+                    ref={(input: HTMLInputElement) =>
+                      queueMicrotask(() => input.focus())
+                    }
                     class="mb-2"
                   />
                 </Show>
                 {newFolderRow(() => null)}
-                {folderTree(() => categories().projects)}
+                {folderTree(() => categories().projects, true)}
                 <QuewdCategoryRows
                   category="projects"
                   data={imported}
@@ -908,7 +915,7 @@ export function DriveRedesignSidebarContent(props: {
                 subfolderCounts={subfolderCounts()}
                 selectedId={selectedFolder()}
                 expandedIds={folders.ids()}
-                searching={Boolean(folderSearch.query().trim())}
+                searching={false}
                 sharedSection
                 userId={actions.userId()}
                 splitId={panel?.handle.id}
@@ -916,7 +923,7 @@ export function DriveRedesignSidebarContent(props: {
                 createDropTarget={createDropTarget}
                 renamingId={renamingSidebarId()}
                 inlinePending={inlineEdit.isPending()}
-                onToggle={toggleFolder}
+                onToggle={folders.toggle}
                 onExpand={expandFolder}
                 onSelect={selectFolder}
                 onCommitRename={commitSidebarRename}
