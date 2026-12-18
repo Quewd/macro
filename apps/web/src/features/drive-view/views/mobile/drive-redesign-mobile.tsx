@@ -110,6 +110,7 @@ import {
 } from '../redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
 import { driveTabTitle } from '../shared/drive-tab-title';
+import { UploadsSearchResults } from '../shared/uploads-search-results';
 import { useDriveCategoryCards } from '../shared/use-drive-category-cards';
 import {
   type DriveDisplayRow,
@@ -1270,6 +1271,11 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                           <QuewdSearchView
                             query={state.value().search}
                             onLeave={() => state.setSearch('')}
+                            uploads={
+                              <UploadsSearchResults
+                                onLeave={() => state.setSearch('')}
+                              />
+                            }
                           />
                         </Match>
                         <Match when={mediaOpen()}>

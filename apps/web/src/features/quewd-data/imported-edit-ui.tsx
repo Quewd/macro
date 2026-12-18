@@ -23,7 +23,7 @@ import {
   Show,
   Switch,
 } from 'solid-js';
-import { FOLDER_TAKEN } from './drive-api';
+import { FOLDER_TAKEN, type QuewdChange } from './drive-api';
 import {
   applyChanges,
   type EditPlan,
@@ -112,6 +112,11 @@ async function run(client: QueryClient, plan: EditPlan, message: string) {
     toast.failure(failedMessage(error));
     return;
   }
+  offerUndo(client, message, plan.back);
+}
+
+/** A toast saying what was done, with Undo running `back`. */
+function offerUndo(client: QueryClient, message: string, back: QuewdChange[]) {
   const id = toast.success(message, {
     dismissStyle: 'icon',
     actionLayout: 'inline',
@@ -123,7 +128,7 @@ async function run(client: QueryClient, plan: EditPlan, message: string) {
         onClick: () => {
           if (id != null) toast.dismiss(id);
           fireAndForget(
-            applyChanges(client, plan.back).then(
+            applyChanges(client, back).then(
               () => toast.success(t('drive.importedEditUndone')),
               (error) => toast.failure(failedMessage(error))
             ),
@@ -191,8 +196,11 @@ export function ImportedEditDialogs() {
                   makeFolder(client, name, parentId).then(
                     (made) =>
                       made &&
-                      toast.success(
-                        t('drive.importedFolderMade', { name: name.trim() })
+                      // Undo hides the new, empty folder; nothing is deleted.
+                      offerUndo(
+                        client,
+                        t('drive.importedFolderMade', { name: name.trim() }),
+                        [{ quewdId: made.quewdId, hidden: true }]
                       ),
                     (error) => toast.failure(failedMessage(error))
                   ),

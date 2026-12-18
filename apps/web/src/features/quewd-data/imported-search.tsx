@@ -9,6 +9,7 @@ import {
   createMemo,
   createSignal,
   For,
+  type JSX,
   Match,
   onCleanup,
   Show,
@@ -77,6 +78,8 @@ export function QuewdSearchView(props: {
   query: string;
   /** The search is over: a folder was opened from it. */
   onLeave: () => void;
+  /** A second section: matches among what was uploaded in the app. */
+  uploads?: JSX.Element;
 }) {
   const [settled, setSettled] = createSignal(props.query.trim());
   createEffect(() => {
@@ -212,6 +215,7 @@ export function QuewdSearchView(props: {
           </Show>
         </Match>
       </Switch>
+      <Show when={!type()}>{props.uploads}</Show>
     </div>
   );
 }

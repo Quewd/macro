@@ -27,6 +27,9 @@ export function quewdDriveFake(
     files: QuewdItem[];
   }
 ): QuewdDriveApi {
+  // Folders made on the page, as the server keeps them.
+  const made: QuewdItem[] = [];
+  const shown = (item: QuewdItem) => item.metadata.hidden !== true;
   return {
     async search(q, type) {
       const { folders, files } = rows();
@@ -56,11 +59,12 @@ export function quewdDriveFake(
     },
     async edit(changes) {
       const { folders, files } = rows();
-      const all = [...folders, ...files];
+      const all = [...folders, ...files, ...made];
       const items = changes.map(({ quewdId, ...change }) => {
         const item = all.find((row) => row.quewdId === quewdId);
         if (!item) throw new Error('404');
         const metadata = { ...item.metadata, ...change };
+        if (change.hidden !== undefined) item.metadata = metadata;
         // A folder renamed by name takes its path along.
         if (item.kind === 'folder' && change.name && !change.path)
           metadata.path = str(item.metadata.path)
@@ -77,13 +81,19 @@ export function quewdDriveFake(
       const parent = rows().folders.find((f) => f.quewdId === parentFolderId);
       const path = parent ? `${str(parent.metadata.path)}/${name}` : name;
       // As the server: two folders never share a place.
-      if (rows().folders.some((f) => str(f.metadata.path) === path))
+      if (
+        [...rows().folders, ...made.filter(shown)].some(
+          (f) => str(f.metadata.path) === path
+        )
+      )
         throw folderTaken();
-      return {
-        quewdId: `app-${name}`,
+      const folder: QuewdItem = {
+        quewdId: `app-${name}-${made.length}`,
         kind: 'folder',
         metadata: { name, path, parentId: parentFolderId },
       };
+      made.push(folder);
+      return folder;
     },
   };
 }

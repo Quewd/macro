@@ -82,7 +82,10 @@ export async function applyChanges(
       continue;
     client.setQueryData(
       key,
-      rows.map((row) => fresh.get(row.quewdId) ?? row)
+      rows
+        .map((row) => fresh.get(row.quewdId) ?? row)
+        // A hidden folder (New folder undone) leaves every list.
+        .filter((row) => row.metadata.hidden !== true)
     );
   }
   const folderChanged =

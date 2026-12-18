@@ -478,6 +478,13 @@ test('search finds folders first, then files, and the folder path opens that fol
   // The folder named so comes before the files inside it.
   await expect(hits.first()).toHaveAttribute('data-kind', 'folder');
   await expect(hits.first()).toContainText('Sample Studio');
+
+  // What was uploaded in the app is found too, in its own section.
+  await page.getByRole('searchbox').fill('handbook');
+  const uploads = main.locator('[data-uploads-search]');
+  await expect(uploads).toContainText('Your uploads');
+  await expect(uploads).toContainText('Employee Handbook.pdf');
+  await shot(page, 'search-uploads');
   await page.getByRole('searchbox').fill('clip 4109');
   const clip = main.locator('[data-kind="file"]', { hasText: 'Clip 4109.mp4' });
   await expect(clip).toContainText('Video ·');
@@ -558,6 +565,11 @@ test('rename, move and new folder on imported files, each with Undo', async ({
   await page.getByRole('dialog').getByRole('textbox').press('Enter');
   await expect(main.getByText('Raw', { exact: true })).toBeVisible();
   await shot(page, 'new-folder-made');
+
+  // Undo of New folder hides the empty folder again.
+  await page.getByRole('button', { name: 'Undo' }).last().click();
+  await expect(main.getByText('Raw', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Undone')).toBeVisible();
 
   // A second folder in the same place is refused, and says why.
   await main.getByRole('button', { name: 'New folder' }).click();

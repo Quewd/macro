@@ -33,6 +33,8 @@ export type QuewdChange = {
   name?: string;
   folderId?: string;
   path?: string;
+  /** Undo of New folder: hide the empty folder (never deleted). */
+  hidden?: boolean;
 };
 
 export type QuewdDriveApi = {
