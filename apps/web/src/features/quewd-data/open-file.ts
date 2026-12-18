@@ -161,6 +161,27 @@ export async function openQuewdFile(
   await sign(file.id);
 }
 
+/**
+ * Downloads an imported file: a fresh signed address, handed to the browser as
+ * a download link (the apps open it outside). Returns whether an address came.
+ */
+export async function downloadQuewdFile(file: QuewdFile): Promise<boolean> {
+  const url = await freshUrl(file.id);
+  if (!url) return false;
+  if (isTauri() || getNativeMobilePlatform()) {
+    openExternalUrl(url);
+    return true;
+  }
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  link.rel = 'noopener';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  return true;
+}
+
 export const closeQuewdFile = () => {
   clearTimeout(pendingSign);
   setViewer(undefined);

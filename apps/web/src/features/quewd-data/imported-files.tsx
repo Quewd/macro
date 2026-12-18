@@ -1,4 +1,5 @@
 import { t } from '@app/lib/i18n';
+import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon } from '@entity';
 import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
@@ -54,12 +55,20 @@ import {
 import { importedSort, sortQuewdFiles } from './imported-sort';
 import { ImportedUploadButton } from './imported-upload';
 import { compareNames, type QuewdFile, toFile } from './model';
-import { openQuewdFile } from './open-file';
+import { downloadQuewdFile, openQuewdFile } from './open-file';
 import { useQuewdFiles, useQuewdItems } from './queries';
 import { openQuewdFolder, quewdFolderId } from './sounds-open';
 
 /** Tiles drawn at a time; "Load more" adds the next page. Never thousands at once. */
 export const IMPORTED_PAGE_SIZE = 48;
+
+const downloadFile = (file: QuewdFile) => () =>
+  fireAndForget(
+    downloadQuewdFile(file).then((ok) => {
+      if (!ok) toast.failure(t('drive.fileNotOpened'));
+    }),
+    'quewd-download'
+  );
 
 const previewFile = (file: QuewdFile, siblings?: readonly QuewdFile[]) => () =>
   fireAndForget(openQuewdFile(file, siblings), 'quewd-folder');
@@ -323,6 +332,7 @@ export function QuewdFileRow(props: {
         target={() => fileTarget(props.file)}
         open={previewFile(props.file, props.siblings)}
         preview={previewFile(props.file, props.siblings)}
+        download={downloadFile(props.file)}
       />
     </ImportedItemMenu>
   );
@@ -447,7 +457,13 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
             </>
           }
         >
-          <ImportedSelectionBar targetOf={targetOf} />
+          <ImportedSelectionBar
+            targetOf={targetOf}
+            downloadOf={(id) => {
+              const file = node()?.files.find((other) => other.id === id);
+              return file ? downloadFile(file) : undefined;
+            }}
+          />
         </Show>
       </div>
       <Show

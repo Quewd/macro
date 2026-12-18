@@ -12,8 +12,12 @@ const [fileItems, setFileItems] = createSignal<QuewdItem[]>([]);
 
 vi.mock('@ui', () => ({
   cn: (...p: unknown[]) => p.filter(Boolean).join(' '),
-  Button: (p: { onClick?: () => void; children?: unknown }) => (
-    <button type="button" onClick={p.onClick}>
+  Button: (p: {
+    onClick?: () => void;
+    children?: unknown;
+    'aria-label'?: string;
+  }) => (
+    <button type="button" onClick={p.onClick} aria-label={p['aria-label']}>
       {p.children as never}
     </button>
   ),
@@ -21,7 +25,7 @@ vi.mock('@ui', () => ({
   Dropdown: Object.assign(
     (p: { children?: unknown }) => <>{p.children as never}</>,
     {
-      Trigger: () => <i />,
+      Trigger: () => <button type="button" data-imported-more="" />,
       Content: () => null,
       Item: () => null,
     }
@@ -50,6 +54,9 @@ vi.mock('@icon/system/regular/pencil-simple.svg', () => ({
 vi.mock('@icon/system/regular/sort-ascending.svg', () => ({
   default: () => <i />,
 }));
+vi.mock('@icon/system/regular/download-simple.svg', () => ({
+  default: () => <i />,
+}));
 vi.mock('@icon/system/regular/x.svg', () => ({ default: () => <i /> }));
 vi.mock('@icon/system/regular/headphones.svg', () => ({
   default: () => <i />,
@@ -61,10 +68,20 @@ vi.mock('../drive-view/thumbnails/drive-thumbnail', () => ({
 vi.mock('../drive-view/components/redesign/drive-empty-state', () => ({
   DriveContentSkeleton: () => <div data-testid="skeleton" />,
 }));
-const opened = vi.hoisted(() => ({ files: [] as string[] }));
+const opened = vi.hoisted(() => ({
+  files: [] as string[],
+  downloads: [] as string[],
+}));
+vi.mock('@core/component/Toast/Toast', () => ({
+  toast: { failure: () => undefined },
+}));
 vi.mock('./open-file', () => ({
   openQuewdFile: async (file: { id: string }) => {
     opened.files.push(file.id);
+  },
+  downloadQuewdFile: async (file: { id: string }) => {
+    opened.downloads.push(file.id);
+    return true;
   },
 }));
 // Upload has its own wiring (needs the Drive provider).
@@ -115,6 +132,7 @@ import { openQuewdFolder } from './sounds-open';
 
 beforeEach(() => {
   opened.files = [];
+  opened.downloads = [];
   clearImportedSelection();
   setFoldersReady(false);
   setFilesReady(false);
@@ -294,4 +312,22 @@ it('list rows show a dash for a missing date, select with the blue outline, and 
     (el) => el.getAttribute('data-quewd-file-row')
   );
   expect(names).toEqual(['c.mp4', 'b.mp4', 'a.mp4']);
+});
+
+it('files can be downloaded from the row and the selection bar; the more button shows at rest', () => {
+  threeFiles();
+  const { container } = render(() => <QuewdFolderView mode="list" />);
+  const row = rowOf(container, 'a.mp4');
+  const more = row.querySelector('[data-imported-more]') as HTMLElement;
+  expect(more).not.toBeNull();
+  // At rest: no ancestor inside the row hides it until hover.
+  expect(more.closest('.opacity-0')).toBeNull();
+  (row.querySelector('[aria-label="Download"]') as HTMLElement).click();
+  click(row);
+  (
+    container.querySelector(
+      '[data-imported-selection-bar] [aria-label="Download"]'
+    ) as HTMLElement
+  ).click();
+  expect(opened.downloads).toEqual(['a.mp4', 'a.mp4']);
 });

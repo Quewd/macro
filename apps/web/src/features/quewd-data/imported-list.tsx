@@ -4,6 +4,7 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { EntityRowIcon, formatRelativeTimestamp, OwnerLabel } from '@entity';
 import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
 import DotsIcon from '@icon/system/regular/dots-three-vertical.svg';
+import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import FolderIcon from '@icon/system/regular/folder-simple.svg';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import SortIcon from '@icon/system/regular/sort-ascending.svg';
@@ -135,6 +136,8 @@ export function ImportedRow(props: {
   target: () => EditTarget;
   open: () => void;
   preview?: () => void;
+  /** Saves the file to the device; folders have none. */
+  download?: () => void;
   /** Marks the row for tests and for the code that finds it. */
   mark: string;
 }) {
@@ -215,28 +218,42 @@ export function ImportedRow(props: {
       </Show>
       <div
         class={cn(
-          'flex shrink-0 items-center justify-end gap-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 touch:opacity-100',
+          'flex shrink-0 items-center justify-end gap-0.5',
           columns().actions
         )}
         onClick={(event) => event.stopPropagation()}
         onDblClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => event.stopPropagation()}
       >
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          class="touch:hidden"
-          aria-label={t('drive.rename')}
-          onClick={() => startRename(props.target())}
-        >
-          <PencilIcon class="size-3.5" aria-hidden="true" />
-        </Button>
+        <span class="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 touch:hidden">
+          <Show when={props.download}>
+            {(download) => (
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={t('drive.importedDownload')}
+                onClick={download()}
+              >
+                <DownloadIcon class="size-3.5" aria-hidden="true" />
+              </Button>
+            )}
+          </Show>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={t('drive.rename')}
+            onClick={() => startRename(props.target())}
+          >
+            <PencilIcon class="size-3.5" aria-hidden="true" />
+          </Button>
+        </span>
         <Dropdown placement="bottom-end">
           <Dropdown.Trigger
             as={Button}
             variant="ghost"
             size="icon-xs"
             aria-label={t('drive.importedMoreActions')}
+            data-imported-more=""
           >
             <DotsIcon class="size-3.5" aria-hidden="true" />
           </Dropdown.Trigger>
@@ -244,6 +261,14 @@ export function ImportedRow(props: {
             <Dropdown.Item onSelect={props.open}>
               <span>{t('drive.importedOpen')}</span>
             </Dropdown.Item>
+            <Show when={props.download}>
+              {(download) => (
+                <Dropdown.Item onSelect={download()}>
+                  <DownloadIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>{t('drive.importedDownload')}</span>
+                </Dropdown.Item>
+              )}
+            </Show>
             <Dropdown.Item onSelect={() => startRename(props.target())}>
               <PencilIcon class="size-3.5 shrink-0" aria-hidden="true" />
               <span>{t('drive.rename')}</span>
@@ -390,12 +415,19 @@ export function ImportedColumns(props: {
 export function ImportedSelectionBar(props: {
   /** The row for an id, as the edit dialogs see it. */
   targetOf?: (id: string) => EditTarget | undefined;
+  /** Saves a file to the device; undefined for a folder. */
+  downloadOf?: (id: string) => (() => void) | undefined;
 }) {
   const count = () => importedSelected().size;
   const only = () => {
     if (count() !== 1) return undefined;
     const [id] = [...importedSelected()];
     return id ? props.targetOf?.(id) : undefined;
+  };
+  const downloadOnly = () => {
+    if (count() !== 1) return undefined;
+    const [id] = [...importedSelected()];
+    return id ? props.downloadOf?.(id) : undefined;
   };
   return (
     <Show when={count() > 0}>
@@ -419,6 +451,18 @@ export function ImportedSelectionBar(props: {
         <Show when={only()}>
           {(target) => (
             <>
+              <Show when={downloadOnly()}>
+                {(download) => (
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t('drive.importedDownload')}
+                    onClick={download()}
+                  >
+                    <DownloadIcon class="size-4" aria-hidden="true" />
+                  </Button>
+                )}
+              </Show>
               <Button
                 variant="ghost"
                 size="icon-sm"

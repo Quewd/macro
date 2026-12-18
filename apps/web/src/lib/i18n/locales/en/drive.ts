@@ -369,6 +369,7 @@ export default {
   ownerMe: 'me',
   sortMenu: 'Sort',
   importedMoreActions: 'More actions',
+  importedDownload: 'Download',
   importedOpen: 'Open',
   importedEmptyFolder: 'This folder is empty.',
   importedSelectedBar: 'Selected items',
