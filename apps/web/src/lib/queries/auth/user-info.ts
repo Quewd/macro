@@ -5,6 +5,7 @@ import {
   shouldQueryUserInfo,
 } from '@core/context/user-info-gate';
 import { hasLoginCookie } from '@core/util/cookies';
+import { setEarlyIdentityGuard } from '@core/util/early-identity';
 import { fireAndForget } from '@core/util/fireAndForget';
 import {
   catchToResult,
@@ -22,6 +23,7 @@ import { queryClient, queryPersistence } from '../client';
 import { resetGraphqlSoupDoneSession } from '../soup/graphql/done-session';
 import { resetSoupFeedInserts } from '../soup/graphql/feed-inserts';
 import {
+  queryAccountSession,
   queryAccountSessionPending,
   resetQueryAccountSession,
 } from './account-scope';
@@ -29,6 +31,11 @@ import { authKeys } from './keys';
 import { hasCachedUserIdentity } from './user-info-cache';
 
 export { authKeys } from './keys';
+
+setEarlyIdentityGuard(() => ({
+  sessionIsFirst: queryAccountSession() === 0 && !queryAccountSessionPending(),
+  login: hasLoginCookie(),
+}));
 
 const USER_INFO_STALE_TIME = 15_000; // 15 seconds
 

@@ -9,6 +9,7 @@ import '@fontsource-variable/playfair-display';
 import { initializeLexical } from '@core/component/LexicalMarkdown/init';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import { installEarlyIdentity } from '@core/util/early-identity';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { markHighlightInheritance } from '@core/util/highlightInheritance';
 import { getPlatform } from '@core/util/platform';
@@ -31,6 +32,7 @@ perfMark('boot.entry-evaluated');
 if (!import.meta.hot) startSpeedBeacon();
 
 installPlatformFetch();
+installEarlyIdentity();
 
 initializeLexical();
 initMonochromeIcons();

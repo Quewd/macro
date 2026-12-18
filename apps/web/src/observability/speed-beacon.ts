@@ -77,7 +77,6 @@ const API_SERVICES = new Set([
   'connection-gateway',
   'preview',
 ]);
-const API_WORD = /^[a-z][a-z_-]{0,23}$/;
 const SLOW_API_COUNT = 3;
 
 type State = {
@@ -112,10 +111,13 @@ const SETTLE_WAIT_MAX_MS = 15_000;
  */
 export function whenFirstScreenSettled(): Promise<void> {
   if (!state) return Promise.resolve();
-  return Promise.race([
-    firstScreenSettled,
-    new Promise<void>((resolve) => setTimeout(resolve, SETTLE_WAIT_MAX_MS)),
-  ]);
+  let cap: ReturnType<typeof setTimeout> | undefined;
+  const capped = new Promise<void>((resolve) => {
+    cap = setTimeout(resolve, SETTLE_WAIT_MAX_MS);
+  });
+  return Promise.race([firstScreenSettled, capped]).finally(() =>
+    clearTimeout(cap)
+  );
 }
 
 /** A random id for this page load only. Not stored, not sent again. */
@@ -135,7 +137,7 @@ export function screenName(pathname: string, base = '/app'): string {
   return SCREEN_NAMES.has(first) ? first : 'other';
 }
 
-/** An API address as its service and first word only; anything else becomes `x`. */
+/** An API address as its service name only; anything else becomes `x`. */
 export function apiShape(url: string): string {
   let path: string;
   try {
@@ -143,9 +145,8 @@ export function apiShape(url: string): string {
   } catch {
     return 'x';
   }
-  const [service, action] = path.split('/').filter(Boolean);
-  if (!service || !API_SERVICES.has(service)) return 'x';
-  return action && API_WORD.test(action) ? `${service}/${action}` : service;
+  const service = path.split('/').filter(Boolean)[0];
+  return service && API_SERVICES.has(service) ? service : 'x';
 }
 
 /** Browser family and major version, window bucket, and nothing else of the agent string. */
@@ -244,6 +245,7 @@ function send(params: Record<string, string>): void {
       method: 'GET',
       keepalive: true,
       credentials: 'omit',
+      referrerPolicy: 'no-referrer',
       cache: 'no-store',
     }).catch(() => {});
   } catch {

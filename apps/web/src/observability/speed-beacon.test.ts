@@ -20,8 +20,9 @@ describe('speed beacon privacy', () => {
 
   it('strips ids and query strings from API shapes', () => {
     expect(apiShape('https://quewd.com/dss/items/soup/graphql?x=secret')).toBe(
-      'dss/items'
+      'dss'
     );
+    expect(apiShape('https://x/preview/johnsmith')).toBe('preview');
     expect(apiShape('https://quewd.com/dss/0198f3a2/comments')).toBe('dss');
     expect(apiShape(`https://quewd.com/auth/${HANDLE}`)).toBe('auth');
     expect(apiShape('https://quewd.com/some-handle/profile')).toBe('x');
@@ -94,6 +95,7 @@ describe('speed beacon sending', () => {
     const [url, init] = vi.mocked(fetch).mock.calls[0] ?? [];
     expect(String(url)).toContain(`${location.origin}${BEACON_PATH}?v=1`);
     expect((init as RequestInit).credentials).toBe('omit');
+    expect((init as RequestInit).referrerPolicy).toBe('no-referrer');
     expect(String(url)).not.toMatch(/@|%40/);
   });
 

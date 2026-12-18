@@ -671,7 +671,8 @@ function htmlPreloads(): Plugin {
  * hosted web app) needs no preconnect: the page's own connection is the API's.
  * Instead the page starts the identity call, which every other account request
  * waits on, while the bundle still downloads, only for a browser that has
- * signed in before. The app's own call picks up the preloaded answer.
+ * signed in before (never in the native shell). The app's own call takes the
+ * answer once (lib/core/util/early-identity.ts) if it still fits the account.
  */
 function sameOriginEarlyIdentity(): Plugin {
   return {
@@ -684,7 +685,7 @@ function sameOriginEarlyIdentity(): Plugin {
           return html;
         const preconnect =
           /<!--[^>]*?-->\s*<link\s+rel="preconnect"\s+href="%GATEWAY_ORIGIN%"[^>]*>/s;
-        const early = `<script>(function(){try{if(localStorage.getItem('quewd:login')==='true'||localStorage.getItem('macro:login')==='true'){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.href='/auth/user/legacy_user_permissions';l.crossOrigin='use-credentials';document.head.appendChild(l)}}catch(e){}})()</script>`;
+        const early = `<script>(function(){try{if(window.__TAURI__||window.__TAURI_INTERNALS__)return;if(localStorage.getItem('quewd:login')==='true'||localStorage.getItem('macro:login')==='true'){var u='/auth/user/legacy_user_permissions';window.__earlyIdentity={url:u,promise:fetch(u,{credentials:'include'}),login:true,at:Date.now()}}}catch(e){}})()</script>`;
         return html.replace(preconnect, early);
       },
     },
