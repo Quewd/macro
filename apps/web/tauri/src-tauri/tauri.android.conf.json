@@ -7,38 +7,19 @@
   },
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Quewd",
-  "identifier": "com.macro.workspace.mobile",
+  "identifier": "com.quewd.mobile",
   "plugins": {
     "deep-link": {
       "mobile": [
         {
           "scheme": [
-            "quewd",
-            "macro"
+            "quewd"
           ],
           "host": "app",
           "appLink": false
         },
         {
-          "host": "macro.com",
-          "path": [
-            "/app"
-          ],
-          "pathPrefix": [
-            "/app/"
-          ]
-        },
-        {
-          "host": "dev.macro.com",
-          "path": [
-            "/app"
-          ],
-          "pathPrefix": [
-            "/app/"
-          ]
-        },
-        {
-          "host": "staging.macro.com",
+          "host": "quewd.com",
           "path": [
             "/app"
           ],
