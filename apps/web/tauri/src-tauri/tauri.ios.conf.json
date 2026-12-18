@@ -1,9 +1,10 @@
 {
-  "productName": "macro",
+  "productName": "Quewd",
   "version": "2.0.22",
   "bundle": {
     "iOS": {
       "bundleVersion": "205"
     }
-  }
+  },
+  "identifier": "com.quewd.mobile"
 }
