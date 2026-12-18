@@ -147,9 +147,29 @@ export function TitleRowActions(
     const watch = new ResizeObserver(reserve);
     watch.observe(element);
     reserve();
+    // A press outside closes the panel on pointer-down; moving the page up
+    // then would put a different row under the pointer and lose the click.
+    // So the room goes once that press is over.
+    let pressed = false;
+    const press = () => {
+      pressed = true;
+    };
+    window.addEventListener('pointerdown', press, true);
     onCleanup(() => {
       watch.disconnect();
-      row.style.marginBottom = '';
+      window.removeEventListener('pointerdown', press, true);
+      const release = () => {
+        if (panel() === element && open()) return;
+        row.style.marginBottom = '';
+      };
+      if (!pressed) return release();
+      const after = () => setTimeout(release);
+      window.addEventListener('click', after, { capture: true, once: true });
+      window.addEventListener('pointercancel', after, {
+        capture: true,
+        once: true,
+      });
+      setTimeout(release, 1000);
     });
   });
 
