@@ -13,9 +13,9 @@ configs:
 settingGroups:
   app:
     base:
-      PRODUCT_NAME: macro
+      PRODUCT_NAME: Quewd
       PRODUCT_BUNDLE_IDENTIFIER: com.quewd.mobile
-      DEVELOPMENT_TEAM: TY74Q77JBD
+      DEVELOPMENT_TEAM: L4MYVK7N64
       CODE_SIGN_STYLE: Automatic
       CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: YES
 targetTemplates:
@@ -69,16 +69,14 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLSchemes:
               - quewd
-              - macro
-            CFBundleURLName: macro
+            CFBundleURLName: Quewd
         NSUserActivityTypes:
-          - INSendMessageIntent
           - NSUserActivityTypeBrowsingWeb
-        NSCameraUsageDescription: "Quewd uses the camera for video calls and for photos and videos you attach."
-        NSMicrophoneUsageDescription: "Quewd uses the microphone for calls and for videos you record to attach."
-        NSPhotoLibraryUsageDescription: "This app needs access to your photo library to upload attachments."
+        NSCameraUsageDescription: "Quewd uses the camera for recording, the teleprompter and photos and videos you attach."
+        NSMicrophoneUsageDescription: "Quewd uses the microphone to record audio with your videos."
+        NSPhotoLibraryUsageDescription: "Quewd uses your photo library so you can upload photos and videos."
         LSApplicationQueriesSchemes:
-          - macro
+          - quewd
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
           UISceneConfigurations:
@@ -86,14 +84,12 @@ targets:
               - UISceneConfigurationName: TaoScene
         UIBackgroundModes:
           - audio
-          - voip
     entitlements:
       path: app_iOS/app_iOS.entitlements
       properties:
         aps-environment: production
         com.apple.developer.associated-domains:
           - applinks:quewd.com
-        com.apple.developer.usernotifications.communication: true
         com.apple.developer.usernotifications.time-sensitive: true
         com.apple.security.application-groups:
           - group.com.quewd.mobile
@@ -149,7 +145,7 @@ targets:
         CFBundleShortVersionString: 2.0.22
         CFBundleVersion: "205"
         LSApplicationQueriesSchemes:
-          - macro
+          - quewd
         NSExtension:
           NSExtensionAttributes:
             NSExtensionActivationRule:
@@ -166,7 +162,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.quewd.mobile.ShareExtension
-        DEVELOPMENT_TEAM: TY74Q77JBD
+        DEVELOPMENT_TEAM: L4MYVK7N64
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: YES
         ARCHS: [arm64]
@@ -189,7 +185,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.quewd.mobile.NotificationServiceExtension
-        DEVELOPMENT_TEAM: TY74Q77JBD
+        DEVELOPMENT_TEAM: L4MYVK7N64
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: YES
         ARCHS: [arm64]

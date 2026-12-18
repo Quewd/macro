@@ -13,8 +13,7 @@
       "mobile": [
         {
           "scheme": [
-            "quewd",
-            "macro"
+            "quewd"
           ],
           "host": "app",
           "appLink": false
