@@ -23,9 +23,11 @@ import { FatalError } from './components/app/FatalError';
 import { interfaceLanguageReady } from './lib/i18n';
 import { prepareNotificationLaunch } from './lib/tauri/notification-launch';
 import { perfMark } from './observability/perf-marks';
+import { startSpeedBeacon } from './observability/speed-beacon';
 import { Root } from './routes/Root';
 
 perfMark('boot.entry-evaluated');
+startSpeedBeacon();
 
 installPlatformFetch();
 

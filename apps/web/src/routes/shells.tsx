@@ -20,17 +20,25 @@ import { releaseNotificationCover } from '@macro/tauri/push-api';
 import { useMeetingMessageSync } from '@queries/messages/meeting-sync';
 import { ImperativeDialogHost } from '@ui';
 import { type JSX, onCleanup, onMount, type ParentProps, Show } from 'solid-js';
+import { perfMark } from '../observability/perf-marks';
+import {
+  markShellDrawn,
+  whenFirstScreenSettled,
+} from '../observability/speed-beacon';
 import { LIKELY_NEXT_VIEWS, OTHER_APP_VIEWS } from './lazy-route-views';
 import { PublicBookingShell } from './public-booking-shell';
 
 /** Takes over from index.html's boot shell once this shell has drawn. */
-function useDismissBootShell() {
-  onMount(dismissBootShell);
+function useDismissBootShell(kind: 'app' | 'auth' | 'public' = 'app') {
+  onMount(() => {
+    markShellDrawn(kind);
+    dismissBootShell();
+  });
 }
 
 /** Sign-in, onboarding, invite, and handoff pages: the page alone. */
 export function AuthShell(): JSX.Element {
-  useDismissBootShell();
+  useDismissBootShell('auth');
   onMount(() =>
     fireAndForget(releaseNotificationCover(), 'notification-launch')
   );
@@ -150,8 +158,8 @@ function AppPage(props: ParentProps) {
 
 type NetworkInformation = { saveData?: boolean };
 
-// Leave the first seconds to the landing view's own data and chunks.
-const WARM_START_DELAY_MS = 2500;
+// After the first screen has settled (whenFirstScreenSettled), wait this long.
+const WARM_START_DELAY_MS = 1000;
 // The native apps read chunks from their own bundle, so nothing downloads and
 // a view opened before its chunk is warm shows its skeleton for no reason.
 const NATIVE_WARM_START_DELAY_MS = 500;
@@ -199,9 +207,17 @@ function warmRouteViews(): void {
     }
   }
 
-  timer = setTimeout(
-    schedule,
-    native ? NATIVE_WARM_START_DELAY_MS : WARM_START_DELAY_MS
+  // Nothing downloads until the first screen has shown its content.
+  fireAndForget(
+    whenFirstScreenSettled().then(() => {
+      if (disposed) return;
+      perfMark('warm.start');
+      timer = setTimeout(
+        schedule,
+        native ? NATIVE_WARM_START_DELAY_MS : WARM_START_DELAY_MS
+      );
+    }),
+    'warm-route-views'
   );
   onCleanup(() => {
     disposed = true;
