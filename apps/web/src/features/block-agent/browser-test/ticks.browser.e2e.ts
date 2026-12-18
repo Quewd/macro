@@ -39,6 +39,14 @@ test('500 messages: one dash per turn, current one longer and blue, hover lists,
   await page.locator('[data-transcript-minimap-region]').hover();
   await expect(page.locator('[data-minimap-list]')).toBeVisible();
   await expect(page.locator('[data-minimap-row]')).toHaveCount(250);
+  // It opens on the turn the reader is at, highlighted, on a solid panel.
+  const row = page.locator('[data-minimap-row][data-active="true"]').last();
+  await expect(row).toBeInViewport();
+  await expect(row).toContainText('Question number 250');
+  const panel = await page
+    .locator('[data-minimap-list]')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(panel).not.toMatch(/rgba\(.*, 0\)|transparent/);
   await shot(page, 'desktop-hover-list');
   void box;
 

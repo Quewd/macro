@@ -8,7 +8,15 @@
  * they would sit on the messages.
  */
 import { cn } from '@ui/utils/classname';
-import { createEffect, createMemo, createSignal, Index, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Index,
+  on,
+  Show,
+  untrack,
+} from 'solid-js';
 import { dashWidths, type MinimapMark } from '../core/transcript-minimap';
 
 /** Fewer turns than this need no map. */
@@ -40,19 +48,45 @@ export function TranscriptMinimap(props: {
       dash.offsetTop - (column.clientHeight - dash.offsetHeight) / 2;
   });
 
-  // The list follows what is pointed at, or else the current turn.
-  createEffect(() => {
-    const index = pointed() ?? current();
-    if (!open() || !list || index < 0) return;
-    const row = list.querySelectorAll<HTMLElement>('[data-minimap-row]')[index];
-    if (!row) return;
-    if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
-    else if (
+  // The list opens on the turn the reader is at, then follows the pointer
+  // once it moves to another dash.
+  // The dash the pointer entered on to open the list is not a move.
+  let openedOn: number | undefined;
+  let enteringDash = false;
+  const rowAt = (index: number) =>
+    list?.querySelectorAll<HTMLElement>('[data-minimap-row]')[index];
+  const showRow = (index: number, centred: boolean) => {
+    const row = rowAt(index);
+    if (!list || !row) return;
+    if (centred) {
+      list.scrollTop =
+        row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+    } else if (row.offsetTop < list.scrollTop) {
+      list.scrollTop = row.offsetTop;
+    } else if (
       row.offsetTop + row.offsetHeight >
       list.scrollTop + list.clientHeight
-    )
+    ) {
       list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
+    }
+  };
+  createEffect(() => {
+    if (!open()) return;
+    openedOn = untrack(pointed);
+    enteringDash = openedOn === undefined;
+    queueMicrotask(() => showRow(untrack(current), true));
   });
+  createEffect(
+    on(pointed, (index) => {
+      if (!open() || index === undefined || index === openedOn) return;
+      if (enteringDash) {
+        enteringDash = false;
+        return;
+      }
+      openedOn = undefined;
+      showRow(index, false);
+    })
+  );
 
   const move = (event: KeyboardEvent, index: number) => {
     const last = props.marks.length - 1;
@@ -141,7 +175,7 @@ export function TranscriptMinimap(props: {
             }}
             data-minimap-list
             aria-hidden="true"
-            class="pointer-events-auto ml-1 max-h-full w-64 overflow-y-auto rounded-lg border border-edge-frame bg-panel p-1 shadow-menu"
+            class="pointer-events-auto ml-1 max-h-full w-64 overflow-y-auto rounded-lg border border-edge-frame bg-menu p-1 shadow-menu"
           >
             <Index each={props.marks}>
               {(mark, index) => (
