@@ -2542,6 +2542,7 @@ dependencies = [
  "non_empty",
  "notification",
  "onboarding",
+ "openssl",
  "passwords",
  "quewd_auth",
  "quewd_authorization",

@@ -113,6 +113,7 @@ hosted_runtimes = { path = "../../crates/hosted_runtimes", default-features = fa
 ] }
 http-body-util = { workspace = true }
 jsonwebtoken = { workspace = true }
+openssl = { workspace = true }
 lazy-regex = { workspace = true }
 loops_client = { path = "../../crates/loops_client" }
 quewd_auth = { path = "../../crates/quewd_auth" }

@@ -454,6 +454,7 @@ nutype = { version = "0.8.0", features = ["serde", "derive_unchecked"] }
 ical = { version = "0.11", default-features = false, features = ["ical"] }
 nom = "8"
 quick-xml = "0.41"
+openssl = "0.10"
 openssl-sys = "0.9"
 opus-pure = "0.2.1"
 opentelemetry = { version = "0.31.0", default-features = false }
