@@ -172,15 +172,15 @@ pub trait StoreEntitlements: Send + Sync {
         &self,
         user: &MacroUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), PortError>> + Send;
-    /// Another live plan (PayPal, or another store lineage) keeps the tier:
-    /// then a revoke here must not remove it.
-    fn has_other_live_plan(
+    /// The account's other live plans (PayPal, other store lineages): what a
+    /// revoke here must leave in place.
+    fn other_live_plans(
         &self,
         user: &MacroUserIdStr<'_>,
         platform: Platform,
         store_ref: &str,
         now: DateTime<Utc>,
-    ) -> impl Future<Output = Result<bool, PortError>> + Send;
+    ) -> impl Future<Output = Result<OtherPlans, PortError>> + Send;
     /// Whether the account can hold wallet credits (it is on a paid plan).
     fn can_hold_credits(
         &self,
@@ -204,6 +204,52 @@ pub trait StoreEntitlements: Send + Sync {
         cents: u32,
         note: &str,
     ) -> impl Future<Output = Result<bool, PortError>> + Send;
+}
+
+/// Reads a purchase's current state straight from its store, so a plan is
+/// never ended on a missed notice alone.
+pub trait StoreReader: Send + Sync {
+    /// The lineage's current facts; `None` when this store cannot be read
+    /// (the grace period then stands in for the check).
+    fn current(
+        &self,
+        stored: &StoredPurchase,
+        now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<Option<PurchaseFacts>, PortError>> + Send;
+}
+
+/// No store can be read back.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct NoReader;
+
+impl StoreReader for NoReader {
+    async fn current(
+        &self,
+        _: &StoredPurchase,
+        _: DateTime<Utc>,
+    ) -> Result<Option<PurchaseFacts>, PortError> {
+        Ok(None)
+    }
+}
+
+/// What else pays for the account besides the lineage being changed.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct OtherPlans {
+    /// A live PayPal subscription of the account's own.
+    pub paypal: bool,
+    /// Products of its other live store plans.
+    pub store_products: Vec<String>,
+}
+
+/// Plans ranked by what they include.
+fn tier_rank(tier: ProductTier) -> u8 {
+    match tier {
+        ProductTier::Haiku => 0,
+        ProductTier::Sonnet => 1,
+        ProductTier::Opus => 2,
+        ProductTier::Business => 3,
+        ProductTier::Max => 4,
+    }
 }
 
 /// Why a purchase was not applied.
@@ -236,11 +282,13 @@ pub enum Outcome {
 }
 
 /// Applies store purchases.
-pub struct StoreBilling<Store, Access> {
+pub struct StoreBilling<Store, Access, Reader = NoReader> {
     store: Store,
     access: Access,
+    reader: Reader,
     products: StoreProducts,
     allow_sandbox: bool,
+    sandbox_accounts: Vec<String>,
 }
 
 fn parse_user(user_id: &str) -> Result<MacroUserIdStr<'_>, PortError> {
@@ -248,15 +296,50 @@ fn parse_user(user_id: &str) -> Result<MacroUserIdStr<'_>, PortError> {
         .map_err(|_| PortError::new(anyhow::anyhow!("stored user id is malformed")))
 }
 
-impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Access> {
+impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Access, NoReader> {
     /// The service over its ports.
-    pub fn new(store: Store, access: Access, products: StoreProducts, allow_sandbox: bool) -> Self {
+    ///
+    /// Sandbox and test purchases grant nothing unless `allow_sandbox` is on
+    /// and the account is in `sandbox_accounts` (`*` admits everyone).
+    pub fn new(
+        store: Store,
+        access: Access,
+        products: StoreProducts,
+        allow_sandbox: bool,
+        sandbox_accounts: Vec<String>,
+    ) -> Self {
         Self {
             store,
             access,
+            reader: NoReader,
             products,
             allow_sandbox,
+            sandbox_accounts,
         }
+    }
+
+    /// Reads purchases back from their stores before ending a plan.
+    pub fn with_reader<R: StoreReader>(self, reader: R) -> StoreBilling<Store, Access, R> {
+        StoreBilling {
+            store: self.store,
+            access: self.access,
+            reader,
+            products: self.products,
+            allow_sandbox: self.allow_sandbox,
+            sandbox_accounts: self.sandbox_accounts,
+        }
+    }
+}
+
+impl<Store: StorePurchases, Access: StoreEntitlements, Reader: StoreReader>
+    StoreBilling<Store, Access, Reader>
+{
+    fn accepts_sandbox(&self, user: &MacroUserIdStr<'_>) -> bool {
+        self.allow_sandbox
+            && self
+                .sandbox_accounts
+                .iter()
+                .any(|id| id == "*" || id.eq_ignore_ascii_case(user.as_ref()))
     }
 
     /// The products on sale.
@@ -393,7 +476,7 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
     pub async fn sweep(&self, now: DateTime<Utc>) -> Result<usize, StoreBillingError> {
         let mut revoked = 0;
         for lapsed in self.store.lapsed(now - SWEEP_GRACE).await? {
-            match self.end_lapsed(&lapsed, now).await {
+            match self.recheck_then_end(&lapsed, now).await {
                 Ok(true) => revoked += 1,
                 Ok(false) => {}
                 Err(error) => {
@@ -402,6 +485,25 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
             }
         }
         Ok(revoked)
+    }
+
+    /// Asks the store before ending a plan it may have renewed without a
+    /// notice we received; a store that says it is live applies that instead.
+    async fn recheck_then_end(
+        &self,
+        lapsed: &StoredPurchase,
+        now: DateTime<Utc>,
+    ) -> Result<bool, StoreBillingError> {
+        if let Some(fresh) = self.reader.current(lapsed, now).await?
+            && matches!(fresh.state, StoreState::Active | StoreState::Grace)
+            && fresh.expires_at.is_none_or(|until| until > now)
+        {
+            let user = parse_user(&lapsed.user_id)?;
+            check_owner_matches(&fresh, lapsed)?;
+            self.apply(&user, &fresh, now).await?;
+            return Ok(false);
+        }
+        self.end_lapsed(lapsed, now).await
     }
 
     async fn end_lapsed(
@@ -428,15 +530,15 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
             return Ok(false);
         }
         let user = parse_user(&current.user_id)?;
-        let kept = self
-            .access
-            .has_other_live_plan(&user, current.platform, &current.store_ref, now)
-            .await?;
-        if !kept {
-            self.access
-                .revoke(&user, RoleStatus::Canceled, tier)
-                .await?;
-        }
+        self.release_tier(
+            &user,
+            current.platform,
+            &current.store_ref,
+            RoleStatus::Canceled,
+            tier,
+            now,
+        )
+        .await?;
         self.store
             .update(&PurchaseUpdate {
                 id: current.id,
@@ -452,13 +554,51 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
         Ok(true)
     }
 
+    /// Ends `tier` for the account unless another live plan pays for it. A
+    /// PayPal plan (tier unknown here) always keeps access; another store plan
+    /// of the same or a higher tier keeps it; a lower one takes over.
+    async fn release_tier(
+        &self,
+        user: &MacroUserIdStr<'_>,
+        platform: Platform,
+        store_ref: &str,
+        status: RoleStatus,
+        tier: ProductTier,
+        now: DateTime<Utc>,
+    ) -> Result<(), StoreBillingError> {
+        let others = self
+            .access
+            .other_live_plans(user, platform, store_ref, now)
+            .await?;
+        if others.paypal {
+            return Ok(());
+        }
+        let best = others
+            .store_products
+            .iter()
+            .filter_map(|product| match self.products.kind(product) {
+                Some(ProductKind::Plan(other)) => Some(other),
+                _ => None,
+            })
+            .max_by_key(|other| tier_rank(*other));
+        match best {
+            Some(other) if tier_rank(other) >= tier_rank(tier) => {}
+            Some(other) => {
+                self.access.revoke(user, status, tier).await?;
+                self.access.grant(user, other).await?;
+            }
+            None => self.access.revoke(user, status, tier).await?,
+        }
+        Ok(())
+    }
+
     async fn apply(
         &self,
         user: &MacroUserIdStr<'_>,
         facts: &PurchaseFacts,
         now: DateTime<Utc>,
     ) -> Result<Decision, StoreBillingError> {
-        if facts.environment == Environment::Sandbox && !self.allow_sandbox {
+        if facts.environment == Environment::Sandbox && !self.accepts_sandbox(user) {
             return Err(Refusal::Sandbox.into());
         }
         let kind = self
@@ -534,13 +674,15 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
                 }
             }
             Decision::Revoke { status, tier } => {
-                let kept = self
-                    .access
-                    .has_other_live_plan(user, facts.platform, &facts.store_ref, now)
-                    .await?;
-                if !kept {
-                    self.access.revoke(user, status.clone(), *tier).await?;
-                }
+                self.release_tier(
+                    user,
+                    facts.platform,
+                    &facts.store_ref,
+                    status.clone(),
+                    *tier,
+                    now,
+                )
+                .await?;
             }
             Decision::GrantCredits { ledger_id, cents } => {
                 if !self.access.can_hold_credits(user).await? {
@@ -578,14 +720,30 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
     }
 }
 
+/// A fresh read must be of the lineage it was asked about.
+fn check_owner_matches(
+    fresh: &PurchaseFacts,
+    stored: &StoredPurchase,
+) -> Result<(), StoreBillingError> {
+    if fresh.platform == stored.platform && fresh.store_ref == stored.store_ref {
+        Ok(())
+    } else {
+        Err(PortError::new(anyhow::anyhow!("store returned another purchase")).into())
+    }
+}
+
 fn ledger_id_of_grant(facts: &PurchaseFacts) -> Uuid {
     ledger_id(facts.platform, &facts.transaction_id, false)
 }
 
 /// One sweep round in its own span, recording the count and any failure.
 #[tracing::instrument(name = "store_billing.sweep", skip_all, fields(revoked = tracing::field::Empty))]
-pub(crate) async fn sweep_round<Store: StorePurchases, Access: StoreEntitlements>(
-    billing: &StoreBilling<Store, Access>,
+pub(crate) async fn sweep_round<
+    Store: StorePurchases,
+    Access: StoreEntitlements,
+    Reader: StoreReader,
+>(
+    billing: &StoreBilling<Store, Access, Reader>,
 ) -> Result<usize, StoreBillingError> {
     let revoked = billing
         .sweep(Utc::now())

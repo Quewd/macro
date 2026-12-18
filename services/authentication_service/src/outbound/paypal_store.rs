@@ -405,6 +405,25 @@ where
             .map_err(|error| AccessError(anyhow::Error::new(error)))
     }
 
+    async fn has_live_store_plan(
+        &self,
+        user: &MacroUserIdStr<'_>,
+        now: chrono::DateTime<chrono::Utc>,
+    ) -> Result<bool, AccessError> {
+        sqlx::query_scalar!(
+            r#"SELECT EXISTS (
+                 SELECT 1 FROM store_transaction
+                 WHERE user_id = $1 AND kind = 'plan' AND status IN ('active', 'grace')
+                   AND expires_at > $2
+               ) AS "live!""#,
+            user.as_ref(),
+            now,
+        )
+        .fetch_one(&self.pool)
+        .await
+        .map_err(|error| AccessError(anyhow::Error::new(error)))
+    }
+
     async fn mark_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<(), AccessError> {
         self.identity
             .mark_has_trialed(user)

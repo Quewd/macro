@@ -213,6 +213,13 @@ pub trait SubscriberAccess: Send + Sync {
         &self,
         user: &MacroUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
+    /// Whether the account holds a live plan bought in a phone app, which
+    /// keeps its access when a PayPal subscription ends.
+    fn has_live_store_plan(
+        &self,
+        user: &MacroUserIdStr<'_>,
+        now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
     /// The account's `macro_user` id: what PayPal is told the subscription
     /// is for (never the email).
     fn payer_id(
@@ -602,9 +609,23 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
             (false, _) => self.store.for_user(&row.user_id).await,
         }
         .map_err(internal)?;
-        Ok(rows
+        if rows
             .iter()
-            .any(|other| other.id != row.id && row.same_scope(other) && other.is_live(now)))
+            .any(|other| other.id != row.id && row.same_scope(other) && other.is_live(now))
+        {
+            return Ok(true);
+        }
+        // A plan bought in a phone app pays for a personal account too.
+        if !row.for_team
+            && let Ok(user) = MacroUserIdStr::parse_from_str(&row.user_id)
+        {
+            return self
+                .access
+                .has_live_store_plan(&user, now)
+                .await
+                .map_err(internal);
+        }
+        Ok(false)
     }
 
     async fn apply(
@@ -635,10 +656,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
                         .terms(&row.plan_id)
                         .ok_or_else(|| Refusal::UnknownPlan(row.id.clone()))?
                         .plan;
-                    self.access
-                        .grant_team(team, plan)
-                        .await
-                        .map_err(internal)
+                    self.access.grant_team(team, plan).await.map_err(internal)
                 }
                 Decision::Revoke { .. } => self.access.revoke_team(team).await.map_err(internal),
             };

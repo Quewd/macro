@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                 SELECT 1 FROM store_transaction\n                 WHERE user_id = $1 AND kind = 'plan' AND status IN ('active', 'grace')\n                   AND expires_at > $2\n               ) AS \"live!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "live!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e18220ac6592ab8ed43329d3f32eab2460f54ec2d0cabe9a164dbf77f41ed054"
+}

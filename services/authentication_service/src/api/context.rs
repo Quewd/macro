@@ -426,6 +426,7 @@ pub(crate) type StoreBillingType = crate::service::store_billing::StoreBilling<
             teams::outbound::team_repo::TeamRepositoryImpl,
         >,
     >,
+    crate::outbound::google_play::PlayReader,
 >;
 
 /// In-app purchases: the service and what verifies each store's payloads.

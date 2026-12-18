@@ -1074,6 +1074,10 @@ async fn run_server() -> anyhow::Result<()> {
                 sandbox = setup.allow_sandbox,
                 "in-app purchases are on"
             );
+            let google = setup
+                .google
+                .map(crate::outbound::google_play::GooglePlay::new)
+                .transpose()?;
             let billing = Arc::new(crate::service::store_billing::StoreBilling::new(
                 crate::outbound::store_store::PgStorePurchases::new(db.clone()),
                 crate::outbound::store_store::PgStoreEntitlements {
@@ -1091,7 +1095,9 @@ async fn run_server() -> anyhow::Result<()> {
                 },
                 setup.products,
                 setup.allow_sandbox,
-            ));
+                setup.sandbox_accounts,
+            )
+            .with_reader(crate::outbound::google_play::PlayReader(google.clone())));
             // Revokes plans whose paid period ended without a renewal notice.
             store_tasks.spawn({
                 let billing = billing.clone();
@@ -1113,10 +1119,7 @@ async fn run_server() -> anyhow::Result<()> {
                 apple: Arc::new(crate::outbound::apple_store::AppleVerifier::new(
                     setup.bundle_id,
                 )?),
-                google: setup
-                    .google
-                    .map(crate::outbound::google_play::GooglePlay::new)
-                    .transpose()?,
+                google,
             })
         }
         None => None,

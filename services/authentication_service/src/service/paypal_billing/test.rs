@@ -295,10 +295,19 @@ struct FakeAccess {
     trialed: Mutex<Vec<String>>,
     stripe: Mutex<SubscriptionHistory>,
     seats: Mutex<u64>,
+    store_plan: Mutex<bool>,
 }
 
 impl SubscriberAccess for Arc<FakeAccess> {
     type Error = FakeError;
+
+    async fn has_live_store_plan(
+        &self,
+        _: &MacroUserIdStr<'_>,
+        _: DateTime<Utc>,
+    ) -> Result<bool, FakeError> {
+        Ok(*self.store_plan.lock().unwrap())
+    }
 
     async fn grant(&self, user: &MacroUserIdStr<'_>, tier: ProductTier) -> Result<(), FakeError> {
         self.effects
@@ -809,6 +818,33 @@ async fn an_old_subscriptions_end_keeps_a_newer_live_ones_plan() {
     assert!(
         !revokes(&h.access.effects.lock().unwrap()),
         "the live I-2 still pays for Premium"
+    );
+}
+
+/// A PayPal subscription ending never strips a plan bought in a phone app.
+#[tokio::test]
+async fn a_paypal_end_keeps_the_plan_a_phone_app_purchase_pays_for() {
+    let h = harness(true);
+    let checkout_service = CheckoutService::new(h.billing.clone());
+    checkout_service
+        .create(checkout(SeatPlan::Premium, false))
+        .await
+        .unwrap();
+    h.api.set(approved("I-1", USER, "P-PREMIUM"));
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    h.access.effects.lock().unwrap().clear();
+    *h.access.store_plan.lock().unwrap() = true;
+    let mut ended = approved("I-1", USER, "P-PREMIUM");
+    ended.status = PayPalStatus::Expired;
+    h.api.set(ended);
+    let webhook = r#"{"event_type":"BILLING.SUBSCRIPTION.EXPIRED","resource":{"id":"I-1"}}"#;
+    h.billing
+        .webhook(&WebhookSignature::default(), webhook, now())
+        .await
+        .unwrap();
+    assert!(
+        !revokes(&h.access.effects.lock().unwrap()),
+        "the store plan still pays for Premium"
     );
 }
 

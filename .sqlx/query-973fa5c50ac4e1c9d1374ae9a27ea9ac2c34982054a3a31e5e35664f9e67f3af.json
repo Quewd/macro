@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n             SELECT 1 FROM paypal_subscription\n             WHERE user_id = $1 AND NOT for_team\n               AND (status IN ('ACTIVE', 'SUSPENDED')\n                    OR (status = 'CANCELLED' AND access_until > $2))\n           ) AS \"paypal!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "paypal!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "973fa5c50ac4e1c9d1374ae9a27ea9ac2c34982054a3a31e5e35664f9e67f3af"
+}

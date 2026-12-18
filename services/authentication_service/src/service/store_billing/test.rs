@@ -22,7 +22,7 @@ struct World {
     revoked: Vec<(String, ProductTier)>,
     trialed: Vec<String>,
     ledger: Vec<(Uuid, i64)>,
-    other_plan: bool,
+    other: OtherPlans,
     fail_grant: bool,
     free_plan: bool,
     finished: Vec<String>,
@@ -203,14 +203,14 @@ impl StoreEntitlements for &Fake {
         Ok(())
     }
 
-    async fn has_other_live_plan(
+    async fn other_live_plans(
         &self,
         _: &MacroUserIdStr<'_>,
         _: Platform,
         _: &str,
         _: DateTime<Utc>,
-    ) -> Result<bool, PortError> {
-        Ok(self.0.lock().unwrap().other_plan)
+    ) -> Result<OtherPlans, PortError> {
+        Ok(self.0.lock().unwrap().other.clone())
     }
 
     async fn grant_credits(
@@ -261,7 +261,7 @@ fn products() -> StoreProducts {
 }
 
 fn service(fake: &Fake) -> StoreBilling<&Fake, &Fake> {
-    StoreBilling::new(fake, fake, products(), true)
+    StoreBilling::new(fake, fake, products(), true, vec!["*".to_owned()])
 }
 
 fn facts(product: &str, state: StoreState, token: &str) -> PurchaseFacts {
@@ -476,7 +476,7 @@ async fn a_notification_for_nobody_we_know_is_unmatched() {
 #[tokio::test]
 async fn sandbox_purchases_need_sandbox_acceptance() {
     let fake = Fake::default();
-    let strict = StoreBilling::new(&fake, &fake, products(), false);
+    let strict = StoreBilling::new(&fake, &fake, products(), false, vec!["*".to_owned()]);
     let mut sandbox = facts("p.premium", StoreState::Active, PAYER);
     sandbox.environment = Environment::Sandbox;
     assert!(matches!(
@@ -494,7 +494,7 @@ async fn a_revoke_keeps_the_tier_while_another_plan_is_live() {
         .apply_for_caller(&user(USER), &plan, now())
         .await
         .unwrap();
-    fake.0.lock().unwrap().other_plan = true;
+    fake.0.lock().unwrap().other.paypal = true;
     let expired = PurchaseFacts {
         state: StoreState::Expired,
         event_at: now() + Duration::days(31),
@@ -664,4 +664,114 @@ async fn a_late_renewal_notice_keeps_the_plan_through_the_sweep_grace() {
     // Well past it: ended.
     assert_eq!(service.sweep(now() + Duration::days(5)).await.unwrap(), 1);
     assert_eq!(fake.0.lock().unwrap().revoked.len(), 1);
+}
+
+#[tokio::test]
+async fn a_lower_store_plan_takes_over_when_the_higher_one_ends() {
+    let fake = Fake::default();
+    let service = service(&fake);
+    let max = facts("p.max", StoreState::Active, PAYER);
+    service
+        .apply_for_caller(&user(USER), &max, now())
+        .await
+        .unwrap();
+    fake.0.lock().unwrap().other.store_products = vec!["p.premium".to_owned()];
+    let expired = PurchaseFacts {
+        state: StoreState::Expired,
+        event_at: now() + Duration::days(31),
+        ..max
+    };
+    service
+        .apply_notification("n1", &expired, now() + Duration::days(31))
+        .await
+        .unwrap();
+    let world = fake.0.lock().unwrap();
+    assert_eq!(world.revoked, vec![(USER.to_owned(), ProductTier::Max)]);
+    assert_eq!(
+        world.granted.last(),
+        Some(&(USER.to_owned(), ProductTier::Opus))
+    );
+}
+
+#[tokio::test]
+async fn an_equal_or_higher_store_plan_keeps_the_tier_when_one_ends() {
+    let fake = Fake::default();
+    let service = service(&fake);
+    let plan = facts("p.premium", StoreState::Active, PAYER);
+    service
+        .apply_for_caller(&user(USER), &plan, now())
+        .await
+        .unwrap();
+    fake.0.lock().unwrap().other.store_products = vec!["p.max".to_owned()];
+    let expired = PurchaseFacts {
+        state: StoreState::Expired,
+        event_at: now() + Duration::days(31),
+        ..plan
+    };
+    service
+        .apply_notification("n1", &expired, now() + Duration::days(31))
+        .await
+        .unwrap();
+    assert!(fake.0.lock().unwrap().revoked.is_empty());
+}
+
+#[tokio::test]
+async fn sandbox_purchases_grant_only_to_allowlisted_accounts() {
+    let fake = Fake::default();
+    let listed = StoreBilling::new(&fake, &fake, products(), true, vec![USER.to_owned()]);
+    let mut sandbox = facts("p.premium", StoreState::Active, PAYER);
+    sandbox.environment = Environment::Sandbox;
+    listed
+        .apply_for_caller(&user(USER), &sandbox, now())
+        .await
+        .unwrap();
+    assert_eq!(fake.0.lock().unwrap().granted.len(), 1);
+    let mut other = facts("p.premium", StoreState::Active, OTHER_PAYER);
+    other.store_ref = "2000".into();
+    other.environment = Environment::Sandbox;
+    assert!(matches!(
+        listed.apply_for_caller(&user(OTHER), &other, now()).await,
+        Err(StoreBillingError::Refused(Refusal::Sandbox))
+    ));
+    // The switch off wins over the list.
+    let off = StoreBilling::new(&fake, &fake, products(), false, vec![USER.to_owned()]);
+    sandbox.store_ref = "3000".into();
+    assert!(matches!(
+        off.apply_for_caller(&user(USER), &sandbox, now()).await,
+        Err(StoreBillingError::Refused(Refusal::Sandbox))
+    ));
+}
+
+struct Renewed(Option<PurchaseFacts>);
+
+impl StoreReader for Renewed {
+    async fn current(
+        &self,
+        _: &StoredPurchase,
+        _: DateTime<Utc>,
+    ) -> Result<Option<PurchaseFacts>, PortError> {
+        Ok(self.0.clone())
+    }
+}
+
+#[tokio::test]
+async fn the_sweep_asks_the_store_and_keeps_a_plan_it_renewed() {
+    let fake = Fake::default();
+    let plan = facts("p.premium", StoreState::Active, PAYER);
+    service(&fake)
+        .apply_for_caller(&user(USER), &plan, now())
+        .await
+        .unwrap();
+    let later = now() + Duration::days(33);
+    let renewed = PurchaseFacts {
+        expires_at: Some(later + Duration::days(30)),
+        event_at: later,
+        ..plan
+    };
+    let reading = service(&fake).with_reader(Renewed(Some(renewed)));
+    assert_eq!(reading.sweep(later).await.unwrap(), 0);
+    assert!(fake.0.lock().unwrap().revoked.is_empty());
+    // Not renewed (or not readable): the plan ends as before.
+    let ended = service(&fake).with_reader(Renewed(None));
+    assert_eq!(ended.sweep(later + Duration::days(40)).await.unwrap(), 1);
 }

@@ -16,7 +16,7 @@ use uuid::Uuid;
 use crate::domain::store_purchases::{Platform, ProductKind, StoreState, StoredPurchase};
 use crate::outbound::stripe_identity::PgStripeIdentity;
 use crate::service::store_billing::{
-    NewPurchase, PortError, PurchaseUpdate, StoreEntitlements, StorePurchases,
+    NewPurchase, OtherPlans, PortError, PurchaseUpdate, StoreEntitlements, StorePurchases,
 };
 
 #[cfg(test)]
@@ -362,14 +362,14 @@ where
             .map_err(PortError::new)
     }
 
-    async fn has_other_live_plan(
+    async fn other_live_plans(
         &self,
         user: &MacroUserIdStr<'_>,
         platform: Platform,
         store_ref: &str,
         now: DateTime<Utc>,
-    ) -> Result<bool, PortError> {
-        other_live_plan(&self.pool, user.as_ref(), platform, store_ref, now).await
+    ) -> Result<OtherPlans, PortError> {
+        other_live_plans(&self.pool, user.as_ref(), platform, store_ref, now).await
     }
 
     async fn can_hold_credits(&self, user: &MacroUserIdStr<'_>) -> Result<bool, PortError> {
@@ -413,35 +413,44 @@ where
     }
 }
 
-/// Whether `user` holds another live plan: a PayPal subscription, or a store
-/// plan other than the lineage `platform`/`store_ref`.
-pub(crate) async fn other_live_plan(
+/// Whether `user` holds another live plan: a PayPal subscription, or the
+/// products of the store plans other than the lineage `platform`/`store_ref`.
+pub(crate) async fn other_live_plans(
     pool: &PgPool,
     user: &str,
     platform: Platform,
     store_ref: &str,
     now: DateTime<Utc>,
-) -> Result<bool, PortError> {
-    let kept = sqlx::query_scalar!(
-        r#"SELECT (EXISTS (
+) -> Result<OtherPlans, PortError> {
+    let paypal = sqlx::query_scalar!(
+        r#"SELECT EXISTS (
              SELECT 1 FROM paypal_subscription
              WHERE user_id = $1 AND NOT for_team
                AND (status IN ('ACTIVE', 'SUSPENDED')
                     OR (status = 'CANCELLED' AND access_until > $2))
-           ) OR EXISTS (
-             SELECT 1 FROM store_transaction
-             WHERE user_id = $1 AND kind = 'plan' AND status IN ('active', 'grace')
-               AND expires_at > $2 AND NOT (platform = $3 AND store_ref = $4)
-           )) AS "kept!""#,
+           ) AS "paypal!""#,
+        user,
+        now,
+    )
+    .fetch_one(pool)
+    .await
+    .map_err(PortError::new)?;
+    let store_products = sqlx::query_scalar!(
+        r#"SELECT product_id FROM store_transaction
+           WHERE user_id = $1 AND kind = 'plan' AND status IN ('active', 'grace')
+             AND expires_at > $2 AND NOT (platform = $3 AND store_ref = $4)"#,
         user,
         now,
         platform.as_str(),
         store_ref,
     )
-    .fetch_one(pool)
+    .fetch_all(pool)
     .await
     .map_err(PortError::new)?;
-    Ok(kept)
+    Ok(OtherPlans {
+        paypal,
+        store_products,
+    })
 }
 
 /// Books the negative ledger entry `ledger_id` against whoever the entry

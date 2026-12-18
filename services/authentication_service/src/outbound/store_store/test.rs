@@ -224,9 +224,10 @@ async fn another_live_plan_keeps_access_when_one_ends(pool: PgPool) {
         }
     };
     let other = |pool: PgPool| async move {
-        other_live_plan(&pool, USER, Platform::Apple, "1", now())
+        let plans = other_live_plans(&pool, USER, Platform::Apple, "1", now())
             .await
-            .unwrap()
+            .unwrap();
+        plans.paypal || !plans.store_products.is_empty()
     };
     live("1").await;
     // Its own lineage does not count against itself.

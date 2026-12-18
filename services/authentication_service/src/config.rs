@@ -138,6 +138,9 @@ maybe_env_vars! {
     pub struct QuewdIapBundleId;
     /// `true` accepts App Store sandbox and Play test purchases.
     pub struct QuewdIapAllowSandbox;
+    /// Comma-separated account ids whose sandbox purchases count (reviewers,
+    /// testers); `*` accepts every account. Used only with the sandbox switch.
+    pub struct QuewdIapSandboxAccounts;
     /// Google Play service account key file (JSON) that reads purchases.
     pub struct GooglePlayServiceAccountJson;
     /// The audience of the Pub/Sub push subscription's OIDC token.
@@ -253,6 +256,8 @@ pub struct Config {
     pub quewd_iap_bundle_id: QuewdIapBundleId,
     /// Accept sandbox purchases.
     pub quewd_iap_allow_sandbox: QuewdIapAllowSandbox,
+    /// Accounts whose sandbox purchases count.
+    pub quewd_iap_sandbox_accounts: QuewdIapSandboxAccounts,
     /// Google Play service account key.
     pub google_play_service_account_json: GooglePlayServiceAccountJson,
     /// Pub/Sub push audience.
@@ -573,6 +578,14 @@ impl Config {
                 .map_err(|_| anyhow::anyhow!("QUEWD_IAP_PRODUCTS is not a valid product map"))?,
             bundle_id,
             allow_sandbox: nonblank_value(self.quewd_iap_allow_sandbox.value()) == Some("true"),
+            sandbox_accounts: nonblank_value(self.quewd_iap_sandbox_accounts.value())
+                .map(|list| {
+                    list.split(',')
+                        .map(|id| id.trim().to_ascii_lowercase())
+                        .filter(|id| !id.is_empty())
+                        .collect()
+                })
+                .unwrap_or_default(),
             google,
         }))
     }
@@ -691,6 +704,8 @@ pub(crate) struct StoreSetup {
     pub bundle_id: String,
     /// Whether sandbox and test purchases count.
     pub allow_sandbox: bool,
+    /// Accounts whose sandbox purchases count; `*` is everyone.
+    pub sandbox_accounts: Vec<String>,
     /// Google Play, when configured; Apple needs no secret to verify.
     pub google: Option<crate::outbound::google_play::GooglePlayConfig>,
 }

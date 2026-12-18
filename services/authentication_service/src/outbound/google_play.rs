@@ -608,3 +608,28 @@ pub fn parse_push(body: &[u8], package_name: &str) -> Result<PushMessage, Google
         rtdn,
     })
 }
+
+/// Reads plan lineages back from Google Play; Apple's are not readable here.
+#[derive(Clone)]
+pub struct PlayReader(pub Option<GooglePlay>);
+
+impl crate::service::store_billing::StoreReader for PlayReader {
+    async fn current(
+        &self,
+        stored: &crate::domain::store_purchases::StoredPurchase,
+        now: DateTime<Utc>,
+    ) -> Result<Option<PurchaseFacts>, crate::service::store_billing::PortError> {
+        use crate::domain::store_purchases::Platform;
+        let Some(play) = self
+            .0
+            .as_ref()
+            .filter(|_| stored.platform == Platform::Google)
+        else {
+            return Ok(None);
+        };
+        play.subscription(&stored.store_ref, now)
+            .await
+            .map(Some)
+            .map_err(crate::service::store_billing::PortError::new)
+    }
+}
