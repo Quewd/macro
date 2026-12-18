@@ -45,7 +45,7 @@ export { FoldedAnsiText } from './FoldedAnsiText';
 export { FoldedOutput } from './FoldedOutput';
 export { FoldedPathList } from './FoldedPathList';
 export { FoldedTerminal } from './FoldedTerminal';
-export { PierreDiff } from './PierreDiff';
+export { PierreDiff } from './PierreDiffLazy';
 export { QuestionAnswers, type QuestionAnswersProps } from './QuestionAnswers';
 export {
   type QueuedPromptItem,

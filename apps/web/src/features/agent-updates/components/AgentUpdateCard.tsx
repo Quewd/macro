@@ -1,4 +1,3 @@
-import { LiveQuestionCard } from '@app/features/agent-interactions/components/LiveElicitation';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { PendingInteraction } from '@service-agent-fold/generated/types';
 import type { ElicitationAnswer } from '@service-agent-harness/generated/schemas';
@@ -7,6 +6,7 @@ import { For, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { compactAge } from '../../agents-view/core/format-age';
 import type { AgentUpdate } from '../core/agent-update';
+import { LiveQuestionCard } from './LiveQuestionCardLazy';
 
 export type UpdateAnswer = {
   optionId?: string;
