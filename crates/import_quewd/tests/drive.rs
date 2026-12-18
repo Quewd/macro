@@ -607,6 +607,151 @@ async fn search_finds_folders_first_and_filters_by_type() {
     assert_eq!(names(&renamed, "results"), ["davidhuston brief.pdf"]);
     let (status, _) = get(&router, "/quewd/search?q=x&type=movie", "dr-dee").await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    // A folder whose name holds the word comes before a file named exactly
+    // the word: "huston" opens the client folder first, as Drive does.
+    link(
+        &db,
+        "dr-dee",
+        "file",
+        "d-exact",
+        json!({"name": "huston.mp4", "folderId": "d-f"}),
+    )
+    .await;
+    let (_, part) = get(&router, "/quewd/search?q=huston", "dr-dee").await;
+    assert_eq!(names(&part, "results")[0], "davidhuston", "{part}");
+}
+
+/// Two folders never share a place: a move, rename or new folder that would
+/// land on another folder changes nothing, so Undo can never sweep up a
+/// folder nobody touched.
+#[tokio::test]
+async fn a_folder_never_lands_on_another() {
+    let (router, db) = app().await;
+    clear(&db, &["dr-eve"]).await;
+    for (id, name, path) in [
+        ("e-a", "A", "A"),
+        ("e-ax", "X", "A/X"),
+        ("e-b", "B", "B"),
+        ("e-bx", "X", "B/X"),
+        ("e-y", "Y", "B/Y"),
+    ] {
+        link(
+            &db,
+            "dr-eve",
+            "folder",
+            id,
+            json!({"name": name, "path": path}),
+        )
+        .await;
+    }
+    link(
+        &db,
+        "dr-eve",
+        "file",
+        "e-in-bx",
+        json!({"name": "keep.mp4", "folderId": "e-bx", "path": "B/X"}),
+    )
+    .await;
+    let before_bx = row(&db, "dr-eve", "folder", "e-bx").await;
+
+    let (status, body) = edit(
+        &router,
+        "dr-eve",
+        json!([{"quewdId": "e-ax", "path": "B/X"}]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    let (status, _) = edit(&router, "dr-eve", json!([{"quewdId": "e-y", "name": "X"}])).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let (status, _) = edit(
+        &router,
+        "dr-eve",
+        json!([{"quewdId": "e-ax", "path": "C"}, {"quewdId": "e-y", "path": "C"}]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let (status, _) = call(
+        &router,
+        "POST",
+        "/quewd/folders",
+        Some("dr-eve"),
+        Some(json!({"name": "X", "parentFolderId": "e-b"})),
+    )
+    .await;
+    assert_eq!(status, StatusCode::CONFLICT);
+
+    assert_eq!(row(&db, "dr-eve", "folder", "e-bx").await, before_bx);
+    assert!(
+        row(&db, "dr-eve", "folder", "e-ax")
+            .await
+            .get("local")
+            .is_none()
+    );
+    assert!(
+        row(&db, "dr-eve", "file", "e-in-bx")
+            .await
+            .get("local")
+            .is_none()
+    );
+
+    // A free place still works, and so does its Undo.
+    let (status, body) = edit(
+        &router,
+        "dr-eve",
+        json!([{"quewdId": "e-ax", "path": "B/Z"}]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let (status, body) = edit(
+        &router,
+        "dr-eve",
+        json!([{"quewdId": "e-ax", "path": "A/X"}]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(row(&db, "dr-eve", "folder", "e-bx").await, before_bx);
+}
+
+/// A sync writes what it read before an edit or an Undo landed: the row's
+/// edits as they are now win, never the copy the sync read.
+#[tokio::test]
+async fn a_sync_never_brings_back_an_old_edit() {
+    use import_quewd::sync::{LinkRow, LinkStore};
+    let (_, db) = app().await;
+    clear(&db, &["dr-fay"]).await;
+    let owner = uid("dr-fay");
+    link(
+        &db,
+        "dr-fay",
+        "file",
+        "f-1",
+        json!({"name": "a.mp4", "local": {"name": "Now.mp4"}}),
+    )
+    .await;
+    link(&db, "dr-fay", "file", "f-2", json!({"name": "b.mp4"})).await;
+    let store = PgLinkStore::new(db.clone());
+    let stale = |id: &str, name: &str| LinkRow {
+        id: link_id(&owner, "file", id),
+        source: "quewd".into(),
+        foreign_id: foreign_id("file", id),
+        owner: owner.clone(),
+        metadata: json!({"name": name, "local": {"name": "Stale.mp4"}}),
+    };
+    store
+        .apply(
+            &owner,
+            vec![stale("f-1", "a2.mp4"), stale("f-2", "b2.mp4")],
+            vec![],
+        )
+        .await
+        .unwrap();
+    let one = row(&db, "dr-fay", "file", "f-1").await;
+    assert_eq!(one["name"], "a2.mp4");
+    assert_eq!(one["local"]["name"], "Now.mp4");
+    let two = row(&db, "dr-fay", "file", "f-2").await;
+    assert_eq!(two["name"], "b2.mp4");
+    assert!(two.get("local").is_none(), "{two}");
 }
 
 /// Library size: 115,000 files and 25,000 folders for one person, plus

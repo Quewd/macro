@@ -134,6 +134,8 @@ pub(crate) enum Error {
     Invalid(&'static str),
     /// Not one of the caller's own files or folders.
     NotFound,
+    /// Another folder already has that place; nothing was changed.
+    Taken,
 }
 
 impl IntoResponse for Error {
@@ -152,6 +154,10 @@ impl IntoResponse for Error {
             Error::NotStored => (StatusCode::NOT_FOUND, "this file has no stored copy"),
             Error::Invalid(why) => (StatusCode::BAD_REQUEST, why),
             Error::NotFound => (StatusCode::NOT_FOUND, "not found"),
+            Error::Taken => (
+                StatusCode::CONFLICT,
+                "a folder with that name is already there; nothing was changed",
+            ),
         };
         (code, text).into_response()
     }

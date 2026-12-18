@@ -169,13 +169,13 @@ pub fn search_sql_with<'a>(
     b.push_bind(kind);
     b.push("::text IS NULL OR c.cat = ");
     b.push_bind(kind);
-    b.push(") ORDER BY low, tier, rank, len, lname, fid LIMIT ");
+    b.push(") ORDER BY low, tier > 2, c.cat <> 'folder', tier, rank, len, lname, fid LIMIT ");
     b.push_bind(limit + 1);
     b.push(" OFFSET ");
     b.push_bind(offset);
     b.push(
         ") SELECT p.fid, f.metadata, p.cat FROM page p JOIN foreign_entity f ON f.id = p.id \
-         ORDER BY p.low, p.tier, p.rank, p.len, p.lname, p.fid",
+         ORDER BY p.low, p.tier > 2, p.cat <> 'folder', p.tier, p.rank, p.len, p.lname, p.fid",
     );
     b
 }
@@ -493,8 +493,23 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
         order.push((change.quewd_id.clone(), kind.clone(), metadata));
     }
 
-    // What was inside a moved folder moves with it.
     let changed: Vec<Uuid> = write.iter().map(|(id, _)| *id).collect();
+    // Two folders never share a place. A moved folder takes what sits under
+    // its path, so a second folder at either end would be swept along with
+    // it, now or on Undo: such a move changes nothing.
+    let mut landing = BTreeSet::new();
+    for (old, new) in &moved_folders {
+        if !landing.insert(new.clone()) {
+            return Err(Error::Taken);
+        }
+        if folder_at(&mut tx, &owner, &changed, new).await?
+            || folder_at(&mut tx, &owner, &changed, old).await?
+        {
+            return Err(Error::Taken);
+        }
+    }
+
+    // What was inside a moved folder moves with it.
     // A row inside two moved folders (one inside the other) moves once, with
     // the first, outer move.
     let mut moved: BTreeSet<Uuid> = changed.iter().copied().collect();
@@ -602,6 +617,10 @@ pub(crate) async fn new_folder_handler<
             }
         }
     };
+    let mut tx = state.db.begin().await.map_err(|_| Error::Failed)?;
+    if folder_at(&mut tx, &owner, &[], &path).await? {
+        return Err(Error::Taken);
+    }
     let quewd_id = format!("{APP_FOLDER_PREFIX}{}", Uuid::new_v4());
     let metadata = serde_json::json!({ "name": name, "path": path, "fileCount": 0 });
     sqlx::query(
@@ -613,12 +632,36 @@ pub(crate) async fn new_folder_handler<
     .bind(SOURCE)
     .bind(&metadata)
     .bind(&owner)
-    .execute(&state.db)
+    .execute(&mut *tx)
     .await
     .map_err(|_| Error::Failed)?;
+    tx.commit().await.map_err(|_| Error::Failed)?;
     Ok(Json(ItemResponse {
         quewd_id,
         kind: "folder".into(),
         metadata,
     }))
+}
+
+/// Whether one of the owner's folders, other than `except`, sits at `path`.
+/// Locks it, so no second edit can take the place before this one commits.
+async fn folder_at(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    owner: &str,
+    except: &[Uuid],
+    path: &str,
+) -> Result<bool, Error> {
+    let found: Option<Uuid> = sqlx::query_scalar(&format!(
+        "SELECT f.id FROM foreign_entity f \
+         WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user' \
+         AND f.foreign_entity_id LIKE 'folder:%' AND f.id <> ALL($3) AND {PATH} = $4 LIMIT 1 FOR UPDATE"
+    ))
+    .bind(SOURCE)
+    .bind(owner)
+    .bind(except)
+    .bind(path)
+    .fetch_optional(&mut **tx)
+    .await
+    .map_err(|_| Error::Failed)?;
+    Ok(found.is_some())
 }
