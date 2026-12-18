@@ -17,9 +17,17 @@ const searchSchema = z.object({
   sort: z.enum(['updated_at', 'created_at', 'viewed_at', 'name']),
   facets: z.record(z.string(), z.array(z.string())),
   commentId: z.string(),
+  /** The imported quewd.com folder on screen, so it has its own address. */
+  imported: z.string(),
 });
 export type DriveSearchParams = z.infer<typeof searchSchema>;
-const reservedSearchFields = new Set(['scope', 'sort', 'facets', 'commentId']);
+const reservedSearchFields = new Set([
+  'scope',
+  'sort',
+  'facets',
+  'commentId',
+  'imported',
+]);
 
 export const driveSearch = {
   namespace: 'drive',
@@ -29,6 +37,7 @@ export const driveSearch = {
     sort: 'updated_at',
     facets: {},
     commentId: '',
+    imported: '',
   } as DriveSearchParams,
   serialize(value, { defaults }): SerializedSearchParams | undefined {
     const params: SerializedSearchParams = {};
@@ -36,6 +45,8 @@ export const driveSearch = {
     if (value.sort !== defaults.sort) params.sort = [value.sort];
     if (value.commentId !== defaults.commentId)
       params.commentId = [value.commentId];
+    if (value.imported !== defaults.imported)
+      params.imported = [value.imported];
     for (const [field, values] of Object.entries(
       normalizeFacetSelection(value.facets)
     )) {
@@ -48,6 +59,7 @@ export const driveSearch = {
     const scope = takeLast(params.scope);
     const sort = takeLast(params.sort);
     const commentId = takeLast(params.commentId);
+    const imported = takeLast(params.imported);
     const legacy = takeLast(params.facets);
     const facets: Record<string, string[]> =
       legacy === undefined ? {} : deserializeFacetSelection(legacy);
@@ -63,6 +75,7 @@ export const driveSearch = {
         ? {}
         : { sort: sort as DriveSearchParams['sort'] }),
       ...(commentId === undefined ? {} : { commentId }),
+      ...(imported === undefined ? {} : { imported }),
       facets: normalizeFacetSelection(facets),
     };
   },

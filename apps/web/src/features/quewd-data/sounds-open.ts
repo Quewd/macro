@@ -36,6 +36,11 @@ const openQuewdFolder = (id: string) => {
   setQuewdFolderId(id);
   setAssetsSideView('quewd-folder');
 };
+/** Leaves the imported folder view. */
+const closeQuewdFolders = () => setAssetsSideView(undefined);
+/** The imported folder on screen, or '' when none is: what the address holds. */
+const shownQuewdFolder = () =>
+  quewdFolderOpen() ? (quewdFolderId() ?? '') : '';
 
 const OPEN_VALUE = z.enum(['true', 'false']);
 
@@ -78,6 +83,7 @@ export {
   assetsPanel,
   assetsSheetOpen,
   assetsSideView,
+  closeQuewdFolders,
   mediaOpen,
   openQuewdFolder,
   quewdFolderId,
@@ -87,5 +93,6 @@ export {
   setAssetsSheetOpen,
   setAssetsSideView,
   setSoundsOpen,
+  shownQuewdFolder,
   soundsOpen,
 };

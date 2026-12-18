@@ -76,8 +76,10 @@ export function useImportedFolders() {
    * or filter that was open before.
    */
   const openImported = (id: string) => {
-    state.selectTab('owned');
+    // The folder first, so the step to the Assets root carries it in its
+    // address: one step in the history, not two.
     openQuewdFolder(id);
+    state.selectTab('owned');
   };
 
   /** Opens an imported folder: as its V2 folder when it has one. */

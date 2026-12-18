@@ -1,3 +1,4 @@
+import { shownQuewdFolder } from '@app/features/quewd-data/sounds-open';
 import {
   type FacetSelection,
   normalizeFacetSelection,
@@ -32,6 +33,7 @@ import {
   driveLocationFromParams,
 } from './drive-route';
 import { type DriveSearchParams, driveSearch } from './drive-search';
+import { linkImportedFolderToAddress } from './imported-folder-address';
 
 type NavigationOptions = Pick<SplitNavigateOptions, 'replace'>;
 
@@ -49,6 +51,14 @@ export function createDriveRouteState(
     Object.keys(search.facets).length === 0 && Object.keys(seed).length > 0
   );
   const facets = () => (seeding() ? seed : search.facets);
+  linkImportedFolderToAddress({
+    read: () => search.imported,
+    write: (imported) =>
+      setSearch(
+        { ...untrack(() => ({ ...search })), imported },
+        { mode: 'replace', history: 'push' }
+      ),
+  });
   onMount(() => {
     if (!seeding()) return;
     batch(() => {
@@ -64,6 +74,7 @@ export function createDriveRouteState(
       scope: search.scope,
       sort: search.sort,
       facets: facets(),
+      imported: search.imported,
     }),
     setSearch,
     navigate(
@@ -111,6 +122,8 @@ const routeSearch = ({
   sort,
   facets: normalizeFacetSelection(facets),
   commentId: '',
+  // Read, not followed: the folder's own effect keeps the address in step.
+  imported: untrack(shownQuewdFolder),
 });
 
 /** Restored entry state supplies UI state; the current URL always wins selection. */
