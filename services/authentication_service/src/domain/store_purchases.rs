@@ -388,8 +388,7 @@ pub fn decide(
             }
             StoreState::Revoked | StoreState::Refunded => {
                 // Only credits we booked can be taken back, and only once.
-                if stored.is_some_and(|stored| stored.credits_granted && !stored.credits_reversed)
-                {
+                if stored.is_some_and(|stored| stored.credits_granted && !stored.credits_reversed) {
                     Decision::ReverseCredits {
                         ledger_id: ledger_id(facts.platform, &facts.transaction_id, true),
                         cents,

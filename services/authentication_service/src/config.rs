@@ -123,6 +123,20 @@ maybe_env_vars! {
     pub struct PaypalPlanMaxMonthly;
     /// PayPal plan: Max annual. Unset: not sold through PayPal.
     pub struct PaypalPlanMaxYearly;
+    /// `true` turns on in-app purchases through the App Store and Google Play.
+    pub struct QuewdIapEnabled;
+    /// JSON map of store product id to what it grants (see `StoreProducts`).
+    pub struct QuewdIapProducts;
+    /// The app's bundle id and Play package name, `com.quewd.mobile`.
+    pub struct QuewdIapBundleId;
+    /// `true` accepts App Store sandbox and Play test purchases.
+    pub struct QuewdIapAllowSandbox;
+    /// Google Play service account key file (JSON) that reads purchases.
+    pub struct GooglePlayServiceAccountJson;
+    /// The audience of the Pub/Sub push subscription's OIDC token.
+    pub struct GooglePlayRtdnAudience;
+    /// The Pub/Sub push subscription's service account.
+    pub struct GooglePlayRtdnPushAccount;
 }
 
 /// The configuration parameters for the application.
@@ -218,6 +232,20 @@ pub struct Config {
     pub paypal_plan_max_monthly: PaypalPlanMaxMonthly,
     /// PayPal Max annual plan.
     pub paypal_plan_max_yearly: PaypalPlanMaxYearly,
+    /// In-app purchase switch (see [`QuewdIapEnabled`]).
+    pub quewd_iap_enabled: QuewdIapEnabled,
+    /// In-app purchase products.
+    pub quewd_iap_products: QuewdIapProducts,
+    /// In-app purchase app id.
+    pub quewd_iap_bundle_id: QuewdIapBundleId,
+    /// Accept sandbox purchases.
+    pub quewd_iap_allow_sandbox: QuewdIapAllowSandbox,
+    /// Google Play service account key.
+    pub google_play_service_account_json: GooglePlayServiceAccountJson,
+    /// Pub/Sub push audience.
+    pub google_play_rtdn_audience: GooglePlayRtdnAudience,
+    /// Pub/Sub push service account.
+    pub google_play_rtdn_push_account: GooglePlayRtdnPushAccount,
     /// KMS key used to encrypt users' Cursor API keys. Required in practice —
     /// read through [`Config::cursor_api_key_kms_key_id`], which refuses an
     /// absent or blank value at startup.
@@ -488,6 +516,54 @@ impl Config {
         }
     }
 
+    /// Resolves in-app purchases: `None` while `QUEWD_IAP_ENABLED` is not
+    /// `true`; an error when it is on without its products and app id, or with
+    /// only some of the Google values.
+    pub(crate) fn store(&self) -> anyhow::Result<Option<StoreSetup>> {
+        if nonblank_value(self.quewd_iap_enabled.value()) != Some("true") {
+            return Ok(None);
+        }
+        let products = nonblank_value(self.quewd_iap_products.value()).ok_or_else(|| {
+            anyhow::anyhow!("QUEWD_IAP_PRODUCTS must be set with QUEWD_IAP_ENABLED")
+        })?;
+        let bundle_id = nonblank_value(self.quewd_iap_bundle_id.value())
+            .ok_or_else(|| {
+                anyhow::anyhow!("QUEWD_IAP_BUNDLE_ID must be set with QUEWD_IAP_ENABLED")
+            })?
+            .to_owned();
+        let google = match [
+            nonblank_value(self.google_play_service_account_json.value()),
+            nonblank_value(self.google_play_rtdn_audience.value()),
+            nonblank_value(self.google_play_rtdn_push_account.value()),
+        ] {
+            [None, None, None] => None,
+            [Some(key), Some(audience), Some(account)] => {
+                let service_account: crate::outbound::google_play::ServiceAccount =
+                    serde_json::from_str(key).map_err(|_| {
+                        anyhow::anyhow!(
+                            "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON is not a service account key"
+                        )
+                    })?;
+                Some(crate::outbound::google_play::GooglePlayConfig {
+                    package_name: bundle_id.clone(),
+                    service_account,
+                    push_audience: audience.to_owned(),
+                    push_email: account.to_owned(),
+                })
+            }
+            _ => anyhow::bail!(
+                "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON, GOOGLE_PLAY_RTDN_AUDIENCE and GOOGLE_PLAY_RTDN_PUSH_ACCOUNT must be set together"
+            ),
+        };
+        Ok(Some(StoreSetup {
+            products: crate::domain::store_purchases::StoreProducts::from_json(products)
+                .map_err(|_| anyhow::anyhow!("QUEWD_IAP_PRODUCTS is not a valid product map"))?,
+            bundle_id,
+            allow_sandbox: nonblank_value(self.quewd_iap_allow_sandbox.value()) == Some("true"),
+            google,
+        }))
+    }
+
     /// Resolves the signup policy for the configured environment.
     pub(crate) fn signup_policy(&self) -> anyhow::Result<SignupPolicy> {
         self.signup_policy_for_environment(self.environment)
@@ -592,6 +668,18 @@ fn resolve_gtm_invite_config(
         link_ttl: chrono::Duration::hours(link_ttl_hours),
         free_months: GTM_INVITE_FREE_MONTHS,
     })
+}
+
+/// In-app purchases, resolved from config.
+pub(crate) struct StoreSetup {
+    /// What each store product grants.
+    pub products: crate::domain::store_purchases::StoreProducts,
+    /// The app's bundle id and package name.
+    pub bundle_id: String,
+    /// Whether sandbox and test purchases count.
+    pub allow_sandbox: bool,
+    /// Google Play, when configured; Apple needs no secret to verify.
+    pub google: Option<crate::outbound::google_play::GooglePlayConfig>,
 }
 
 fn nonblank_value(value: Option<&str>) -> Option<&str> {

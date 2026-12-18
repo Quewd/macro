@@ -84,11 +84,18 @@ async fn reads_listings_with_their_packages(pool: PgPool) {
     account(&pool, SELLER, 2).await;
     listing(&pool).await;
     let store = PgOrderStore::new(pool);
-    let found = store.listing("reelroom", "spokesperson").await.unwrap().unwrap();
+    let found = store
+        .listing("reelroom", "spokesperson")
+        .await
+        .unwrap()
+        .unwrap();
     assert_eq!(found.seller_user_id, SELLER);
     assert_eq!(found.packages[0].price_cents, 15_000);
     assert_eq!(
-        found.packages[0].word_pricing.unwrap().price_per_increment_cents,
+        found.packages[0]
+            .word_pricing
+            .unwrap()
+            .price_per_increment_cents,
         2_500
     );
     assert_eq!(store.listing("reelroom", "nope").await.unwrap(), None);
@@ -102,9 +109,22 @@ async fn an_order_is_marked_paid_once(pool: PgPool) {
     account(&pool, SELLER, 2).await;
     let store = PgOrderStore::new(pool.clone());
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(Uuid::from_u128(10), "PP1", "https://pay.example/PP1").await.unwrap();
-    assert!(store.mark_paid(Uuid::from_u128(10), "CAP1", now()).await.unwrap());
-    assert!(!store.mark_paid(Uuid::from_u128(10), "CAP2", now()).await.unwrap());
+    store
+        .set_paypal_order(Uuid::from_u128(10), "PP1", "https://pay.example/PP1")
+        .await
+        .unwrap();
+    assert!(
+        store
+            .mark_paid(Uuid::from_u128(10), "CAP1", now())
+            .await
+            .unwrap()
+    );
+    assert!(
+        !store
+            .mark_paid(Uuid::from_u128(10), "CAP2", now())
+            .await
+            .unwrap()
+    );
     let read = store.by_paypal_order("PP1").await.unwrap().unwrap();
     assert_eq!(read.status, OrderStatus::InProgress);
     assert_eq!(read.paid_at, Some(now()));
@@ -125,15 +145,33 @@ async fn a_capture_wins_over_a_cancel_that_raced_it(pool: PgPool) {
     account(&pool, SELLER, 2).await;
     let store = PgOrderStore::new(pool.clone());
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(Uuid::from_u128(10), "PP1", "https://pay.example/PP1").await.unwrap();
+    store
+        .set_paypal_order(Uuid::from_u128(10), "PP1", "https://pay.example/PP1")
+        .await
+        .unwrap();
     assert!(
         store
-            .set_status(Uuid::from_u128(10), OrderStatus::AwaitingPayment, OrderStatus::Canceled, now())
+            .set_status(
+                Uuid::from_u128(10),
+                OrderStatus::AwaitingPayment,
+                OrderStatus::Canceled,
+                now()
+            )
             .await
             .unwrap()
     );
-    assert!(store.mark_paid(Uuid::from_u128(10), "CAP1", now()).await.unwrap());
-    assert!(!store.mark_paid(Uuid::from_u128(10), "CAP2", now()).await.unwrap());
+    assert!(
+        store
+            .mark_paid(Uuid::from_u128(10), "CAP1", now())
+            .await
+            .unwrap()
+    );
+    assert!(
+        !store
+            .mark_paid(Uuid::from_u128(10), "CAP2", now())
+            .await
+            .unwrap()
+    );
     let read = store.by_paypal_order("PP1").await.unwrap().unwrap();
     assert_eq!(read.status, OrderStatus::InProgress);
 }
@@ -146,7 +184,12 @@ async fn the_database_refuses_a_paid_status_without_a_capture(pool: PgPool) {
     store.insert(&order(10)).await.unwrap();
     assert!(
         store
-            .set_status(Uuid::from_u128(10), OrderStatus::AwaitingPayment, OrderStatus::InProgress, now())
+            .set_status(
+                Uuid::from_u128(10),
+                OrderStatus::AwaitingPayment,
+                OrderStatus::InProgress,
+                now()
+            )
             .await
             .is_err()
     );
@@ -160,7 +203,10 @@ async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
     let store = PgOrderStore::new(pool);
     let id = Uuid::from_u128(10);
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(id, "PP1", "https://pay.example/PP1").await.unwrap();
+    store
+        .set_paypal_order(id, "PP1", "https://pay.example/PP1")
+        .await
+        .unwrap();
     store.mark_paid(id, "CAP1", now()).await.unwrap();
 
     let delivery = Delivery {
@@ -176,7 +222,10 @@ async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
         created_at: now(),
     };
     assert_eq!(
-        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery).await.unwrap(),
+        store
+            .deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery)
+            .await
+            .unwrap(),
         Delivered::Done
     );
     // A stale second delivery from the old status writes nothing.
@@ -184,7 +233,10 @@ async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
     again.id = Uuid::from_u128(21);
     again.sequence = 2;
     assert_eq!(
-        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &again).await.unwrap(),
+        store
+            .deliver(id, OrderStatus::InProgress, SELLER, BUYER, &again)
+            .await
+            .unwrap(),
         Delivered::StatusChanged
     );
 
@@ -225,7 +277,10 @@ async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
 
     assert_eq!(store.for_person(BUYER).await.unwrap().len(), 1);
     assert_eq!(store.for_person(SELLER).await.unwrap().len(), 1);
-    assert_eq!(store.person(BUYER).await.unwrap().unwrap().email, "buyer@example.com");
+    assert_eq!(
+        store.person(BUYER).await.unwrap().unwrap().email,
+        "buyer@example.com"
+    );
 }
 
 async fn imported(pool: &PgPool, id: u128, email: &str) {
@@ -325,7 +380,10 @@ async fn a_delivery_shares_only_the_sellers_documents_with_the_buyer(pool: PgPoo
     let store = PgOrderStore::new(pool.clone());
     let id = Uuid::from_u128(10);
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(id, "PP1", "https://pay.example/PP1").await.unwrap();
+    store
+        .set_paypal_order(id, "PP1", "https://pay.example/PP1")
+        .await
+        .unwrap();
     store.mark_paid(id, "CAP1", now()).await.unwrap();
     let delivery = |doc: &str| Delivery {
         id: Uuid::now_v7(),
@@ -349,13 +407,25 @@ async fn a_delivery_shares_only_the_sellers_documents_with_the_buyer(pool: PgPoo
         .unwrap()
     };
     assert_eq!(
-        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery(OTHER_DOC)).await.unwrap(),
+        store
+            .deliver(
+                id,
+                OrderStatus::InProgress,
+                SELLER,
+                BUYER,
+                &delivery(OTHER_DOC)
+            )
+            .await
+            .unwrap(),
         Delivered::NotSellersFiles
     );
     assert_eq!(grants().await, 0);
     assert!(store.thread(id).await.unwrap().deliveries.is_empty());
     assert_eq!(
-        store.deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery(DOC)).await.unwrap(),
+        store
+            .deliver(id, OrderStatus::InProgress, SELLER, BUYER, &delivery(DOC))
+            .await
+            .unwrap(),
         Delivered::Done
     );
     let level = sqlx::query_scalar!(
@@ -378,11 +448,17 @@ async fn a_paid_order_refunds_once_and_never_cancels(pool: PgPool) {
     let store = PgOrderStore::new(pool.clone());
     let id = Uuid::from_u128(10);
     store.insert(&order(10)).await.unwrap();
-    store.set_paypal_order(id, "PP1", "https://pay.example/PP1").await.unwrap();
+    store
+        .set_paypal_order(id, "PP1", "https://pay.example/PP1")
+        .await
+        .unwrap();
     assert!(!store.mark_refunded(id, now()).await.unwrap());
     assert!(store.mark_paid(id, "CAP1", now()).await.unwrap());
     let read = store.by_capture("CAP1").await.unwrap().unwrap();
-    assert_eq!(read.paypal_approve_url.as_deref(), Some("https://pay.example/PP1"));
+    assert_eq!(
+        read.paypal_approve_url.as_deref(),
+        Some("https://pay.example/PP1")
+    );
     // No cancel is written over a captured payment.
     assert!(
         !store
@@ -392,5 +468,8 @@ async fn a_paid_order_refunds_once_and_never_cancels(pool: PgPool) {
     );
     assert!(store.mark_refunded(id, now()).await.unwrap());
     assert!(!store.mark_refunded(id, now()).await.unwrap());
-    assert_eq!(store.order(id).await.unwrap().unwrap().status, OrderStatus::Refunded);
+    assert_eq!(
+        store.order(id).await.unwrap().unwrap().status,
+        OrderStatus::Refunded
+    );
 }

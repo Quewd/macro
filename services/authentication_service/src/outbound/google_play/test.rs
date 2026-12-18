@@ -47,16 +47,22 @@ fn held_paused_pending_and_lapsed_subscriptions_are_not_live() {
         ("SUBSCRIPTION_STATE_IN_GRACE_PERIOD", StoreState::Grace),
     ] {
         assert_eq!(
-            subscription_facts(&sub(state, future), "tok", now()).unwrap().state,
+            subscription_facts(&sub(state, future), "tok", now())
+                .unwrap()
+                .state,
             expected,
             "{state}"
         );
     }
     // Active at Google but past its expiry at our clock.
     assert_eq!(
-        subscription_facts(&sub("SUBSCRIPTION_STATE_ACTIVE", now() - Duration::hours(1)), "tok", now())
-            .unwrap()
-            .state,
+        subscription_facts(
+            &sub("SUBSCRIPTION_STATE_ACTIVE", now() - Duration::hours(1)),
+            "tok",
+            now()
+        )
+        .unwrap()
+        .state,
         StoreState::Expired
     );
 }
@@ -67,7 +73,9 @@ fn a_test_purchase_is_sandbox() {
         serde_json::from_str(&sub("SUBSCRIPTION_STATE_ACTIVE", now() + Duration::days(1))).unwrap();
     body["testPurchase"] = json!({});
     assert_eq!(
-        subscription_facts(&body.to_string(), "tok", now()).unwrap().environment,
+        subscription_facts(&body.to_string(), "tok", now())
+            .unwrap()
+            .environment,
         Environment::Sandbox
     );
 }
@@ -84,11 +92,15 @@ fn a_pack_is_active_when_purchased_and_refunded_when_cancelled() {
     assert_eq!(active.transaction_id, "GPA.2");
     assert_eq!(active.environment, Environment::Sandbox);
     assert_eq!(
-        product_facts(&body(1), "p.credits.1000", "tok", now()).unwrap().state,
+        product_facts(&body(1), "p.credits.1000", "tok", now())
+            .unwrap()
+            .state,
         StoreState::Refunded
     );
     assert_eq!(
-        product_facts(&body(2), "p.credits.1000", "tok", now()).unwrap().state,
+        product_facts(&body(2), "p.credits.1000", "tok", now())
+            .unwrap()
+            .state,
         StoreState::Pending
     );
 }
@@ -111,7 +123,10 @@ fn pushes_name_what_to_re_read() {
     assert_eq!(parsed.id, "m-1");
     assert_eq!(
         parsed.rtdn,
-        Rtdn::Subscription { purchase_token: "t".into(), product_id: "p.premium".into() }
+        Rtdn::Subscription {
+            purchase_token: "t".into(),
+            product_id: "p.premium".into()
+        }
     );
     let voided = parse_push(
         &push(json!({"packageName": "com.quewd.mobile",
@@ -119,20 +134,43 @@ fn pushes_name_what_to_re_read() {
         "com.quewd.mobile",
     )
     .unwrap();
-    assert_eq!(voided.rtdn, Rtdn::Voided { purchase_token: "t".into(), product_type: 2 });
     assert_eq!(
-        parse_push(&push(json!({"packageName": "com.quewd.mobile", "testNotification": {"version": "1.0"}})), "com.quewd.mobile")
-            .unwrap()
-            .rtdn,
+        voided.rtdn,
+        Rtdn::Voided {
+            purchase_token: "t".into(),
+            product_type: 2
+        }
+    );
+    assert_eq!(
+        parse_push(
+            &push(
+                json!({"packageName": "com.quewd.mobile", "testNotification": {"version": "1.0"}})
+            ),
+            "com.quewd.mobile"
+        )
+        .unwrap()
+        .rtdn,
         Rtdn::Test
     );
 }
 
 #[test]
 fn a_push_for_another_app_or_garbage_is_refused() {
-    assert!(parse_push(&push(json!({"packageName": "com.other", "testNotification": {}})), "com.quewd.mobile").is_err());
+    assert!(
+        parse_push(
+            &push(json!({"packageName": "com.other", "testNotification": {}})),
+            "com.quewd.mobile"
+        )
+        .is_err()
+    );
     assert!(parse_push(b"nope", "com.quewd.mobile").is_err());
-    assert!(parse_push(&push(json!({"packageName": "com.quewd.mobile"})), "com.quewd.mobile").is_err());
+    assert!(
+        parse_push(
+            &push(json!({"packageName": "com.quewd.mobile"})),
+            "com.quewd.mobile"
+        )
+        .is_err()
+    );
 }
 
 fn config() -> GooglePlayConfig {
@@ -154,14 +192,22 @@ async fn it_reads_a_subscription_with_a_service_account_token() {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .and(path("/token"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"access_token": "at", "expires_in": 3600})))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_json(json!({"access_token": "at", "expires_in": 3600})),
+        )
         .expect(1)
         .mount(&server)
         .await;
     Mock::given(method("GET"))
-        .and(path("/applications/com.quewd.mobile/purchases/subscriptionsv2/tokens/tok"))
+        .and(path(
+            "/applications/com.quewd.mobile/purchases/subscriptionsv2/tokens/tok",
+        ))
         .and(header("authorization", "Bearer at"))
-        .respond_with(ResponseTemplate::new(200).set_body_string(sub("SUBSCRIPTION_STATE_ACTIVE", Utc::now() + Duration::days(3))))
+        .respond_with(ResponseTemplate::new(200).set_body_string(sub(
+            "SUBSCRIPTION_STATE_ACTIVE",
+            Utc::now() + Duration::days(3),
+        )))
         .mount(&server)
         .await;
     Mock::given(method("POST"))
@@ -170,11 +216,19 @@ async fn it_reads_a_subscription_with_a_service_account_token() {
         .expect(1)
         .mount(&server)
         .await;
-    let play = GooglePlay::with_urls(config(), server.uri(), format!("{}/token", server.uri()), format!("{}/certs", server.uri())).unwrap();
+    let play = GooglePlay::with_urls(
+        config(),
+        server.uri(),
+        format!("{}/token", server.uri()),
+        format!("{}/certs", server.uri()),
+    )
+    .unwrap();
     let facts = play.subscription("tok", Utc::now()).await.unwrap();
     assert_eq!(facts.state, StoreState::Active);
     // The token is reused for the second call (the token mock expects one hit).
-    play.acknowledge_subscription("p.premium", "tok").await.unwrap();
+    play.acknowledge_subscription("p.premium", "tok")
+        .await
+        .unwrap();
 }
 
 #[tokio::test]
@@ -182,22 +236,46 @@ async fn an_unknown_purchase_is_an_error_not_a_grant() {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .and(path("/token"))
-        .respond_with(ResponseTemplate::new(200).set_body_json(json!({"access_token": "at", "expires_in": 3600})))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_json(json!({"access_token": "at", "expires_in": 3600})),
+        )
         .mount(&server)
         .await;
     Mock::given(method("GET"))
         .respond_with(ResponseTemplate::new(404))
         .mount(&server)
         .await;
-    let play = GooglePlay::with_urls(config(), server.uri(), format!("{}/token", server.uri()), format!("{}/certs", server.uri())).unwrap();
-    assert!(matches!(play.subscription("forged", Utc::now()).await, Err(GooglePlayError::Status(404))));
+    let play = GooglePlay::with_urls(
+        config(),
+        server.uri(),
+        format!("{}/token", server.uri()),
+        format!("{}/certs", server.uri()),
+    )
+    .unwrap();
+    assert!(matches!(
+        play.subscription("forged", Utc::now()).await,
+        Err(GooglePlayError::Status(404))
+    ));
 }
 
 #[tokio::test]
 async fn a_push_without_googles_token_is_refused() {
     let server = MockServer::start().await;
-    let play = GooglePlay::with_urls(config(), server.uri(), format!("{}/token", server.uri()), format!("{}/certs", server.uri())).unwrap();
+    let play = GooglePlay::with_urls(
+        config(),
+        server.uri(),
+        format!("{}/token", server.uri()),
+        format!("{}/certs", server.uri()),
+    )
+    .unwrap();
     for header in ["", "Bearer", "Bearer not.a.jwt", "Basic abc"] {
-        assert!(matches!(play.verify_push(header).await, Err(GooglePlayError::PushRefused)), "{header}");
+        assert!(
+            matches!(
+                play.verify_push(header).await,
+                Err(GooglePlayError::PushRefused)
+            ),
+            "{header}"
+        );
     }
 }

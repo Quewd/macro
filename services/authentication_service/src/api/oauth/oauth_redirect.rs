@@ -17,9 +17,9 @@ use axum::{
     http::{HeaderValue, StatusCode},
     response::{IntoResponse, Response},
 };
-use quewd_auth::middleware::decode_jwt::decode_macro_access_token_allow_expired;
 use maud::{DOCTYPE, Markup, html};
 use model::response::ErrorResponse;
+use quewd_auth::middleware::decode_jwt::decode_macro_access_token_allow_expired;
 use referral::domain::{models::ReferralCode, ports::ReferralService};
 use reqwest::{Url, header::CONTENT_TYPE};
 use serde::Deserialize;

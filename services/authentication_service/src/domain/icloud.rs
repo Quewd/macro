@@ -127,8 +127,11 @@ pub struct IcloudCheckTicket(pub Vec<rate_limit::domain::models::RateLimitOk>);
 #[async_trait::async_trait]
 pub trait IcloudCheckLimit: Send + Sync {
     /// Counts one check, or refuses it with when the next one may start.
-    async fn admit(&self, owner: Uuid, client_ip: &str)
-    -> Result<IcloudCheckTicket, IcloudAuthError>;
+    async fn admit(
+        &self,
+        owner: Uuid,
+        client_ip: &str,
+    ) -> Result<IcloudCheckTicket, IcloudAuthError>;
     /// A check that did not fail on the password stops counting.
     async fn forgive(&self, ticket: IcloudCheckTicket);
 }

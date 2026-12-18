@@ -17,8 +17,8 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use crate::domain::marketplace_orders::{
-    self, Action, Author, Expected, NotPaid, OrderState, OrderStatus, Package,
-    PayPalOrderFacts, PayPalOrderStatus, PriceError, Role, StepRefused,
+    self, Action, Author, Expected, NotPaid, OrderState, OrderStatus, Package, PayPalOrderFacts,
+    PayPalOrderStatus, PriceError, Role, StepRefused,
 };
 use crate::service::paypal_billing::WebhookSignature;
 
@@ -697,7 +697,11 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         };
         tracing::Span::current().record("order_id", tracing::field::display(order.id));
         self.store.insert(&order).await.map_err(internal)?;
-        let page = format!("{}/app/orders/{}", app_origin.trim_end_matches('/'), order.id);
+        let page = format!(
+            "{}/app/orders/{}",
+            app_origin.trim_end_matches('/'),
+            order.id
+        );
         let created = self
             .api
             .create_order(&NewPayPalOrder {
@@ -718,7 +722,12 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
                 // No PayPal order exists: close ours so it never waits for a
                 // payment that cannot come.
                 self.store
-                    .set_status(order.id, OrderStatus::AwaitingPayment, OrderStatus::Canceled, now)
+                    .set_status(
+                        order.id,
+                        OrderStatus::AwaitingPayment,
+                        OrderStatus::Canceled,
+                        now,
+                    )
                     .await
                     .map_err(internal)?;
                 return Err(upstream(error));
@@ -797,7 +806,9 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
             }),
             Err(refusal) => {
                 tracing::error!(alert = "marketplace_payment_mismatch", order_id = %order.id, refusal = %refusal, "paypal order does not match the stored order; not marked paid");
-                Err(OrderError::Invalid("PayPal's payment does not match this order"))
+                Err(OrderError::Invalid(
+                    "PayPal's payment does not match this order",
+                ))
             }
         }
     }
@@ -893,7 +904,12 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         };
         match marketplace_orders::capture_refunded(&facts, capture_id) {
             Some(true) => {
-                if self.store.mark_refunded(order.id, now).await.map_err(internal)? {
+                if self
+                    .store
+                    .mark_refunded(order.id, now)
+                    .await
+                    .map_err(internal)?
+                {
                     tracing::info!(order_id = %order.id, "marketplace order refunded");
                 }
             }
@@ -1090,9 +1106,7 @@ impl<A: PayPalOrdersApi, S: OrderStore> MarketplaceOrders<A, S> {
         match delivered {
             Delivered::Done => self.get(caller, id).await,
             Delivered::StatusChanged => Err(OrderError::Conflict),
-            Delivered::NotSellersFiles => {
-                Err(OrderError::Invalid("Deliver only files you own"))
-            }
+            Delivered::NotSellersFiles => Err(OrderError::Invalid("Deliver only files you own")),
         }
     }
 

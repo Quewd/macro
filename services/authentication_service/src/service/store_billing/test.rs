@@ -22,13 +22,18 @@ struct World {
     trialed: Vec<String>,
     ledger: Vec<(Uuid, i64)>,
     other_plan: bool,
+    fail_grant: bool,
 }
 
 #[derive(Default)]
 struct Fake(Mutex<World>);
 
 impl StorePurchases for &Fake {
-    async fn get(&self, platform: Platform, store_ref: &str) -> Result<Option<StoredPurchase>, PortError> {
+    async fn get(
+        &self,
+        platform: Platform,
+        store_ref: &str,
+    ) -> Result<Option<StoredPurchase>, PortError> {
         let world = self.0.lock().unwrap();
         Ok(world
             .rows
@@ -46,7 +51,11 @@ impl StorePurchases for &Fake {
         {
             return Ok(false);
         }
-        let payer = if row.user_id == USER { PAYER } else { OTHER_PAYER };
+        let payer = if row.user_id == USER {
+            PAYER
+        } else {
+            OTHER_PAYER
+        };
         world.rows.push(StoredPurchase {
             id: row.id,
             platform: row.platform,
@@ -86,6 +95,11 @@ impl StorePurchases for &Fake {
         Ok(true)
     }
 
+    async fn forget_notification(&self, _: Platform, id: &str) -> Result<(), PortError> {
+        self.0.lock().unwrap().notifications.retain(|n| n != id);
+        Ok(())
+    }
+
     async fn lapsed(&self, now: DateTime<Utc>) -> Result<Vec<StoredPurchase>, PortError> {
         let world = self.0.lock().unwrap();
         Ok(world
@@ -116,17 +130,39 @@ impl StoreEntitlements for &Fake {
     }
 
     async fn grant(&self, user: &MacroUserIdStr<'_>, tier: ProductTier) -> Result<(), PortError> {
-        self.0.lock().unwrap().granted.push((user.as_ref().into(), tier));
+        if std::mem::take(&mut self.0.lock().unwrap().fail_grant) {
+            return Err(PortError::new(anyhow::anyhow!("roles down")));
+        }
+        self.0
+            .lock()
+            .unwrap()
+            .granted
+            .push((user.as_ref().into(), tier));
         Ok(())
     }
 
-    async fn revoke(&self, user: &MacroUserIdStr<'_>, _: RoleStatus, tier: ProductTier) -> Result<(), PortError> {
-        self.0.lock().unwrap().revoked.push((user.as_ref().into(), tier));
+    async fn revoke(
+        &self,
+        user: &MacroUserIdStr<'_>,
+        _: RoleStatus,
+        tier: ProductTier,
+    ) -> Result<(), PortError> {
+        self.0
+            .lock()
+            .unwrap()
+            .revoked
+            .push((user.as_ref().into(), tier));
         Ok(())
     }
 
     async fn has_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<bool, PortError> {
-        Ok(self.0.lock().unwrap().trialed.iter().any(|u| u == user.as_ref()))
+        Ok(self
+            .0
+            .lock()
+            .unwrap()
+            .trialed
+            .iter()
+            .any(|u| u == user.as_ref()))
     }
 
     async fn mark_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<(), PortError> {
@@ -134,11 +170,23 @@ impl StoreEntitlements for &Fake {
         Ok(())
     }
 
-    async fn has_other_live_plan(&self, _: &MacroUserIdStr<'_>, _: Platform, _: &str, _: DateTime<Utc>) -> Result<bool, PortError> {
+    async fn has_other_live_plan(
+        &self,
+        _: &MacroUserIdStr<'_>,
+        _: Platform,
+        _: &str,
+        _: DateTime<Utc>,
+    ) -> Result<bool, PortError> {
         Ok(self.0.lock().unwrap().other_plan)
     }
 
-    async fn grant_credits(&self, _: &MacroUserIdStr<'_>, id: Uuid, cents: u32, _: &str) -> Result<bool, PortError> {
+    async fn grant_credits(
+        &self,
+        _: &MacroUserIdStr<'_>,
+        id: Uuid,
+        cents: u32,
+        _: &str,
+    ) -> Result<bool, PortError> {
         let mut world = self.0.lock().unwrap();
         if world.ledger.iter().any(|(existing, _)| *existing == id) {
             return Ok(false);
@@ -147,9 +195,18 @@ impl StoreEntitlements for &Fake {
         Ok(true)
     }
 
-    async fn reverse_credits(&self, granted: Uuid, id: Uuid, cents: u32, _: &str) -> Result<bool, PortError> {
+    async fn reverse_credits(
+        &self,
+        granted: Uuid,
+        id: Uuid,
+        cents: u32,
+        _: &str,
+    ) -> Result<bool, PortError> {
         let mut world = self.0.lock().unwrap();
-        if !world.ledger.iter().any(|(existing, _)| *existing == granted)
+        if !world
+            .ledger
+            .iter()
+            .any(|(existing, _)| *existing == granted)
             || world.ledger.iter().any(|(existing, _)| *existing == id)
         {
             return Ok(false);
@@ -194,7 +251,13 @@ fn user(id: &str) -> MacroUserIdStr<'_> {
 }
 
 fn balance(fake: &Fake) -> i64 {
-    fake.0.lock().unwrap().ledger.iter().map(|(_, cents)| cents).sum()
+    fake.0
+        .lock()
+        .unwrap()
+        .ledger
+        .iter()
+        .map(|(_, cents)| cents)
+        .sum()
 }
 
 /// The one thing that must not break: a purchase never grants the wrong
@@ -205,13 +268,25 @@ async fn a_purchase_for_another_account_grants_nothing() {
     let service = service(&fake);
     // The caller sends a transaction whose token is somebody else's.
     let result = service
-        .apply_for_caller(&user(USER), &facts("p.premium", StoreState::Active, OTHER_PAYER), now())
+        .apply_for_caller(
+            &user(USER),
+            &facts("p.premium", StoreState::Active, OTHER_PAYER),
+            now(),
+        )
         .await;
-    assert!(matches!(result, Err(StoreBillingError::Refused(Refusal::WrongOwner(_)))));
+    assert!(matches!(
+        result,
+        Err(StoreBillingError::Refused(Refusal::WrongOwner(_)))
+    ));
     // And one with no token at all.
     let mut bare = facts("p.premium", StoreState::Active, PAYER);
     bare.account_token = None;
-    assert!(service.apply_for_caller(&user(USER), &bare, now()).await.is_err());
+    assert!(
+        service
+            .apply_for_caller(&user(USER), &bare, now())
+            .await
+            .is_err()
+    );
     let world = fake.0.lock().unwrap();
     assert!(world.granted.is_empty());
     assert!(world.rows.is_empty());
@@ -222,15 +297,29 @@ async fn a_second_account_cannot_take_over_a_linked_purchase() {
     let fake = Fake::default();
     let service = service(&fake);
     service
-        .apply_for_caller(&user(USER), &facts("p.premium", StoreState::Active, PAYER), now())
+        .apply_for_caller(
+            &user(USER),
+            &facts("p.premium", StoreState::Active, PAYER),
+            now(),
+        )
         .await
         .unwrap();
     // The same lineage replayed under the other account's own token.
     let result = service
-        .apply_for_caller(&user(OTHER), &facts("p.premium", StoreState::Active, OTHER_PAYER), now())
+        .apply_for_caller(
+            &user(OTHER),
+            &facts("p.premium", StoreState::Active, OTHER_PAYER),
+            now(),
+        )
         .await;
-    assert!(matches!(result, Err(StoreBillingError::Refused(Refusal::AlreadyLinked(_)))));
-    assert_eq!(fake.0.lock().unwrap().granted, vec![(USER.to_owned(), ProductTier::Opus)]);
+    assert!(matches!(
+        result,
+        Err(StoreBillingError::Refused(Refusal::AlreadyLinked(_)))
+    ));
+    assert_eq!(
+        fake.0.lock().unwrap().granted,
+        vec![(USER.to_owned(), ProductTier::Opus)]
+    );
 }
 
 #[tokio::test]
@@ -239,7 +328,10 @@ async fn applying_the_same_purchase_twice_changes_nothing_more() {
     let service = service(&fake);
     let pack = facts("p.credits.1000", StoreState::Active, PAYER);
     for _ in 0..3 {
-        service.apply_for_caller(&user(USER), &pack, now()).await.unwrap();
+        service
+            .apply_for_caller(&user(USER), &pack, now())
+            .await
+            .unwrap();
     }
     assert_eq!(balance(&fake), 1000);
     let plan = PurchaseFacts {
@@ -247,8 +339,14 @@ async fn applying_the_same_purchase_twice_changes_nothing_more() {
         transaction_id: "2001".into(),
         ..facts("p.premium", StoreState::Active, PAYER)
     };
-    service.apply_for_caller(&user(USER), &plan, now()).await.unwrap();
-    service.apply_for_caller(&user(USER), &plan, now()).await.unwrap();
+    service
+        .apply_for_caller(&user(USER), &plan, now())
+        .await
+        .unwrap();
+    service
+        .apply_for_caller(&user(USER), &plan, now())
+        .await
+        .unwrap();
     // Granting a role twice is harmless; the trial marker is the only flag.
     assert!(fake.0.lock().unwrap().trialed.is_empty());
 }
@@ -258,29 +356,47 @@ async fn a_refund_removes_the_plan_and_the_pack_credits_once() {
     let fake = Fake::default();
     let service = service(&fake);
     let plan = facts("p.max", StoreState::Active, PAYER);
-    service.apply_for_caller(&user(USER), &plan, now()).await.unwrap();
+    service
+        .apply_for_caller(&user(USER), &plan, now())
+        .await
+        .unwrap();
     let refund = PurchaseFacts {
         state: StoreState::Refunded,
         event_at: now() + Duration::hours(1),
         ..plan
     };
-    service.apply_notification("n1", &refund, now()).await.unwrap();
-    assert_eq!(fake.0.lock().unwrap().revoked, vec![(USER.to_owned(), ProductTier::Max)]);
+    service
+        .apply_notification("n1", &refund, now())
+        .await
+        .unwrap();
+    assert_eq!(
+        fake.0.lock().unwrap().revoked,
+        vec![(USER.to_owned(), ProductTier::Max)]
+    );
 
     let pack = PurchaseFacts {
         store_ref: "3000".into(),
         transaction_id: "3001".into(),
         ..facts("p.credits.1000", StoreState::Active, PAYER)
     };
-    service.apply_for_caller(&user(USER), &pack, now()).await.unwrap();
+    service
+        .apply_for_caller(&user(USER), &pack, now())
+        .await
+        .unwrap();
     assert_eq!(balance(&fake), 1000);
     let pack_refund = PurchaseFacts {
         state: StoreState::Refunded,
         event_at: now() + Duration::hours(1),
         ..pack
     };
-    service.apply_notification("n2", &pack_refund, now()).await.unwrap();
-    service.apply_notification("n3", &pack_refund, now()).await.unwrap();
+    service
+        .apply_notification("n2", &pack_refund, now())
+        .await
+        .unwrap();
+    service
+        .apply_notification("n3", &pack_refund, now())
+        .await
+        .unwrap();
     assert_eq!(balance(&fake), 0);
 }
 
@@ -290,11 +406,17 @@ async fn a_redelivered_notification_is_a_duplicate() {
     let service = service(&fake);
     let event = facts("p.premium", StoreState::Active, PAYER);
     assert!(matches!(
-        service.apply_notification("n1", &event, now()).await.unwrap(),
+        service
+            .apply_notification("n1", &event, now())
+            .await
+            .unwrap(),
         Outcome::Applied(_)
     ));
     assert_eq!(
-        service.apply_notification("n1", &event, now()).await.unwrap(),
+        service
+            .apply_notification("n1", &event, now())
+            .await
+            .unwrap(),
         Outcome::Duplicate
     );
 }
@@ -303,9 +425,16 @@ async fn a_redelivered_notification_is_a_duplicate() {
 async fn a_notification_for_nobody_we_know_is_unmatched() {
     let fake = Fake::default();
     let service = service(&fake);
-    let stranger = facts("p.premium", StoreState::Active, "0193a3f0-0000-7000-8000-0000000000ff");
+    let stranger = facts(
+        "p.premium",
+        StoreState::Active,
+        "0193a3f0-0000-7000-8000-0000000000ff",
+    );
     assert_eq!(
-        service.apply_notification("n1", &stranger, now()).await.unwrap(),
+        service
+            .apply_notification("n1", &stranger, now())
+            .await
+            .unwrap(),
         Outcome::Unmatched
     );
     assert!(fake.0.lock().unwrap().granted.is_empty());
@@ -328,14 +457,20 @@ async fn a_revoke_keeps_the_tier_while_another_plan_is_live() {
     let fake = Fake::default();
     let service = service(&fake);
     let plan = facts("p.premium", StoreState::Active, PAYER);
-    service.apply_for_caller(&user(USER), &plan, now()).await.unwrap();
+    service
+        .apply_for_caller(&user(USER), &plan, now())
+        .await
+        .unwrap();
     fake.0.lock().unwrap().other_plan = true;
     let expired = PurchaseFacts {
         state: StoreState::Expired,
         event_at: now() + Duration::days(31),
         ..plan
     };
-    service.apply_notification("n1", &expired, now() + Duration::days(31)).await.unwrap();
+    service
+        .apply_notification("n1", &expired, now() + Duration::days(31))
+        .await
+        .unwrap();
     assert!(fake.0.lock().unwrap().revoked.is_empty());
 }
 
@@ -344,12 +479,19 @@ async fn the_sweep_revokes_a_lapsed_plan_with_no_renewal_notice() {
     let fake = Fake::default();
     let service = service(&fake);
     service
-        .apply_for_caller(&user(USER), &facts("p.premium", StoreState::Active, PAYER), now())
+        .apply_for_caller(
+            &user(USER),
+            &facts("p.premium", StoreState::Active, PAYER),
+            now(),
+        )
         .await
         .unwrap();
     assert_eq!(service.sweep(now()).await.unwrap(), 0);
     assert_eq!(service.sweep(now() + Duration::days(31)).await.unwrap(), 1);
-    assert_eq!(fake.0.lock().unwrap().revoked, vec![(USER.to_owned(), ProductTier::Opus)]);
+    assert_eq!(
+        fake.0.lock().unwrap().revoked,
+        vec![(USER.to_owned(), ProductTier::Opus)]
+    );
     assert_eq!(service.sweep(now() + Duration::days(32)).await.unwrap(), 0);
 }
 
@@ -359,6 +501,40 @@ async fn the_first_store_trial_marks_the_account() {
     let service = service(&fake);
     let mut trial = facts("p.premium", StoreState::Active, PAYER);
     trial.trial = true;
-    service.apply_for_caller(&user(USER), &trial, now()).await.unwrap();
+    service
+        .apply_for_caller(&user(USER), &trial, now())
+        .await
+        .unwrap();
     assert_eq!(fake.0.lock().unwrap().trialed, vec![USER.to_owned()]);
+}
+
+#[tokio::test]
+async fn a_notification_that_failed_is_applied_when_the_store_redelivers() {
+    let fake = Fake::default();
+    let service = service(&fake);
+    let event = facts("p.premium", StoreState::Active, PAYER);
+    fake.0.lock().unwrap().fail_grant = true;
+    assert!(
+        service
+            .apply_notification("n1", &event, now())
+            .await
+            .is_err()
+    );
+    // Redelivery is not dropped as a duplicate, and now grants.
+    service
+        .apply_notification("n1", &event, now())
+        .await
+        .unwrap();
+    assert_eq!(
+        fake.0.lock().unwrap().granted,
+        vec![(USER.to_owned(), ProductTier::Opus)]
+    );
+    // A third delivery changes nothing.
+    assert_eq!(
+        service
+            .apply_notification("n1", &event, now())
+            .await
+            .unwrap(),
+        Outcome::Duplicate
+    );
 }

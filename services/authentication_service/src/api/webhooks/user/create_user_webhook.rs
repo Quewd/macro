@@ -36,12 +36,12 @@ use channels::domain::{
 };
 use favorites::domain::ports::FavoritesService;
 use fusionauth::error::FusionAuthClientError;
+use model::authentication::webhooks::{FusionAuthUserWebhook, User as FusionAuthWebhookUser};
+use model_entity::EntityType;
 use quewd_user_id::{
     email::{Email, ReadEmailParts},
     user_id::MacroUserIdStr,
 };
-use model::authentication::webhooks::{FusionAuthUserWebhook, User as FusionAuthWebhookUser};
-use model_entity::EntityType;
 use roles_and_permissions::{domain::port::StaffDirectory, outbound::pgpool::MacroDB as StaffDb};
 use teams::domain::team_repo::TeamService;
 use tracing::Instrument;

@@ -5,8 +5,8 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Redirect, Response},
 };
-use quewd_middleware::tracking::ClientIp;
 use model::response::{EmptyResponse, ErrorResponse};
+use quewd_middleware::tracking::ClientIp;
 
 #[derive(serde::Deserialize)]
 pub struct Params {

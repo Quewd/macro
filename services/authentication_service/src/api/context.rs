@@ -327,6 +327,8 @@ pub(crate) struct ApiContext {
     >,
     /// PayPal billing for personal plans; `None` while Stripe bills them.
     pub paypal: Option<PayPal>,
+    /// In-app purchases; `None` while they are switched off (routes answer 404).
+    pub store: Option<StoreRuntime>,
     pub document_storage_service_client:
         Arc<document_storage_service_client::DocumentStorageServiceClient>,
     pub static_file_service_client: Arc<static_file_service_client::StaticFileServiceClient>,
@@ -410,6 +412,30 @@ pub(crate) type PayPalBillingType = crate::service::paypal_billing::PayPalBillin
         TeamsServiceType,
     >,
 >;
+
+/// Store purchases over MacroDB, roles, teams and the wallet.
+pub(crate) type StoreBillingType = crate::service::store_billing::StoreBilling<
+    crate::outbound::store_store::PgStorePurchases,
+    crate::outbound::store_store::PgStoreEntitlements<
+        UserRolesAndPermissionsServiceImpl<MacroDB>,
+        TeamsServiceType,
+        ai_billing::outbound::RolesTeamsEntitlementSource<
+            UserRolesAndPermissionsServiceImpl<MacroDB>,
+            teams::outbound::team_repo::TeamRepositoryImpl,
+        >,
+    >,
+>;
+
+/// In-app purchases: the service and what verifies each store's payloads.
+#[derive(Clone)]
+pub(crate) struct StoreRuntime {
+    /// Applies verified purchases.
+    pub billing: Arc<StoreBillingType>,
+    /// Verifies App Store signed payloads.
+    pub apple: Arc<crate::outbound::apple_store::AppleVerifier>,
+    /// Google Play, when configured.
+    pub google: Option<crate::outbound::google_play::GooglePlay>,
+}
 
 /// Marketplace orders paid through PayPal Orders, over MacroDB.
 pub(crate) type MarketplaceOrdersType = crate::service::marketplace_orders::MarketplaceOrders<

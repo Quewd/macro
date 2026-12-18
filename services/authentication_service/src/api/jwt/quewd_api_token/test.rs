@@ -2,7 +2,7 @@ use super::*;
 use crate::api::context::{QuewdApiTokenIssuer, QuewdApiTokenPrivateSecretKey};
 use axum::{Router, body::Body, extract::FromRef, http::Request, routing::get};
 use quewd_auth::{
-    quewd_api_token::encode_macro_api_token, middleware::decode_jwt::JwtValidationArgs,
+    middleware::decode_jwt::JwtValidationArgs, quewd_api_token::encode_macro_api_token,
 };
 use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,

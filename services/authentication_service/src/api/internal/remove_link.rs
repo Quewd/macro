@@ -8,8 +8,8 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 use model::response::{EmptyResponse, ErrorResponse};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 
 #[cfg(test)]
 mod test;

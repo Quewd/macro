@@ -6,8 +6,8 @@ use axum::{
     routing::post,
 };
 use quewd_auth::{
-    quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token},
     middleware::decode_jwt::JwtValidationArgs,
+    quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token},
 };
 use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, PgUserApiKeyAuthorizationRepo,

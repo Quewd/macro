@@ -264,7 +264,10 @@ impl OrderStore for PgOrderStore {
         .transpose()
     }
 
-    async fn by_paypal_order(&self, paypal_order_id: &str) -> Result<Option<Order>, OrderStoreError> {
+    async fn by_paypal_order(
+        &self,
+        paypal_order_id: &str,
+    ) -> Result<Option<Order>, OrderStoreError> {
         sqlx::query_as!(
             OrderRow,
             r#"SELECT id, store_slug, listing_slug, title, package_key, package_title, words,
@@ -391,8 +394,8 @@ impl OrderStore for PgOrderStore {
         .await?
         .into_iter()
         .map(|row| {
-            let files: Vec<DeliveryFile> = serde_json::from_value(row.files)
-                .map_err(|_| OrderStoreError::Corrupt("files"))?;
+            let files: Vec<DeliveryFile> =
+                serde_json::from_value(row.files).map_err(|_| OrderStoreError::Corrupt("files"))?;
             Ok(Delivery {
                 id: row.id,
                 sequence: row.sequence,
@@ -455,8 +458,8 @@ impl OrderStore for PgOrderStore {
         buyer_user_id: &str,
         delivery: &Delivery,
     ) -> Result<Delivered, OrderStoreError> {
-        let files = serde_json::to_value(&delivery.files)
-            .map_err(|_| OrderStoreError::Corrupt("files"))?;
+        let files =
+            serde_json::to_value(&delivery.files).map_err(|_| OrderStoreError::Corrupt("files"))?;
         let mut documents: Vec<String> = delivery
             .files
             .iter()

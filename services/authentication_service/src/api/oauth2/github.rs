@@ -5,8 +5,8 @@ use axum::{
     response::{Html, IntoResponse, Redirect, Response},
 };
 use github::domain::{models::GithubError, ports::GithubLinkService};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserId};
 use model::response::ErrorResponse;
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserId};
 use tower_cookies::Cookies;
 
 use crate::api::{

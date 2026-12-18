@@ -12,6 +12,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use fusionauth::{FusionAuthClient, error::FusionAuthClientError};
+use model::response::UserTokensResponse;
 use quewd_auth::{
     error::MacroAuthError,
     middleware::decode_jwt::{
@@ -19,7 +20,6 @@ use quewd_auth::{
         validate_macro_access_token,
     },
 };
-use model::response::UserTokensResponse;
 use std::{sync::Arc, time::Duration};
 use tower_cookies::Cookies;
 

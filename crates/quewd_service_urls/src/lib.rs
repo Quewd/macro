@@ -12,9 +12,9 @@
 use std::{borrow::Cow, fmt, ops::Deref};
 
 #[doc(hidden)]
-pub use quewd_env;
-#[doc(hidden)]
 pub use paste;
+#[doc(hidden)]
+pub use quewd_env;
 use thiserror::Error;
 pub use url::{ParseError as UrlParseError, Url};
 

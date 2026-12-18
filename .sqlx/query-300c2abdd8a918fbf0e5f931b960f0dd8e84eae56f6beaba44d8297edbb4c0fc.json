@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE store_transaction SET\n                 product_id = $2, status = $3, expires_at = $4, last_event_at = $5, trial = $6,\n                 credits_granted_at = CASE WHEN $7::bool THEN COALESCE(credits_granted_at, now()) ELSE credits_granted_at END,\n                 credits_reversed_at = CASE WHEN $8::bool THEN COALESCE(credits_reversed_at, now()) ELSE credits_reversed_at END,\n                 updated_at = now()\n               WHERE id = $1 AND last_event_at <= $5",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Timestamptz",
+        "Bool",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "300c2abdd8a918fbf0e5f931b960f0dd8e84eae56f6beaba44d8297edbb4c0fc"
+}

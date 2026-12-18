@@ -98,6 +98,13 @@ pub trait StorePurchases: Send + Sync {
         platform: Platform,
         notification_id: &str,
     ) -> impl Future<Output = Result<bool, PortError>> + Send;
+    /// Forgets a notification whose application failed, so its redelivery
+    /// is applied instead of dropped as a duplicate.
+    fn forget_notification(
+        &self,
+        platform: Platform,
+        notification_id: &str,
+    ) -> impl Future<Output = Result<(), PortError>> + Send;
     /// Lineages of a plan still holding access whose period ended by `now`.
     fn lapsed(
         &self,
@@ -256,6 +263,39 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
         {
             return Ok(Outcome::Duplicate);
         }
+        let result = self.apply_named(facts, now).await;
+        if result.is_err() {
+            // The store redelivers; a half-applied event must not look done.
+            self.store
+                .forget_notification(facts.platform, notification_id)
+                .await?;
+        }
+        result
+    }
+
+    /// The account's id as the store sees it: the account token the app
+    /// passes to the purchase sheet.
+    pub async fn account_token(
+        &self,
+        caller: &MacroUserIdStr<'_>,
+    ) -> Result<Option<Uuid>, StoreBillingError> {
+        Ok(self.access.payer_id(caller).await?)
+    }
+
+    /// The stored lineage, if any.
+    pub async fn lookup(
+        &self,
+        platform: Platform,
+        store_ref: &str,
+    ) -> Result<Option<StoredPurchase>, StoreBillingError> {
+        Ok(self.store.get(platform, store_ref).await?)
+    }
+
+    async fn apply_named(
+        &self,
+        facts: &PurchaseFacts,
+        now: DateTime<Utc>,
+    ) -> Result<Outcome, StoreBillingError> {
         let stored = self.store.get(facts.platform, &facts.store_ref).await?;
         let user_id = match stored {
             Some(stored) => stored.user_id,
@@ -435,4 +475,17 @@ impl<Store: StorePurchases, Access: StoreEntitlements> StoreBilling<Store, Acces
 
 fn ledger_id_of_grant(facts: &PurchaseFacts) -> Uuid {
     ledger_id(facts.platform, &facts.transaction_id, false)
+}
+
+/// One sweep round in its own span, recording the count and any failure.
+#[tracing::instrument(name = "store_billing.sweep", skip_all, fields(revoked = tracing::field::Empty))]
+pub(crate) async fn sweep_round<Store: StorePurchases, Access: StoreEntitlements>(
+    billing: &StoreBilling<Store, Access>,
+) -> Result<usize, StoreBillingError> {
+    let revoked = billing
+        .sweep(Utc::now())
+        .await
+        .inspect_err(|error| tracing::error!(error = ?error, "store plan sweep failed"))?;
+    tracing::Span::current().record("revoked", revoked);
+    Ok(revoked)
 }

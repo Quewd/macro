@@ -4,9 +4,9 @@ use std::{sync::Arc, time::Duration};
 
 use contacts::domain::ports::ContactListIngress;
 use document_storage_service_client::DocumentStorageServiceClient;
+use onboarding::domain::ports::OnboardingRepo;
 use quewd_authorization::INTERNAL_API_KEY_HEADER;
 use quewd_user_id::user_id::MacroUserIdStr;
-use onboarding::domain::ports::OnboardingRepo;
 use rootcause::{
     Report,
     prelude::{IntoRootcause, ResultExt},

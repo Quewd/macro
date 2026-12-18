@@ -140,6 +140,11 @@ impl GooglePlay {
         })
     }
 
+    /// The Play package this client reads purchases of.
+    pub fn package_name(&self) -> &str {
+        &self.config.package_name
+    }
+
     async fn access_token(&self) -> Result<String, GooglePlayError> {
         if let Ok(cached) = self.token.lock()
             && let Some((token, expires)) = cached.as_ref()
@@ -316,7 +321,8 @@ impl GooglePlay {
         let token = authorization
             .strip_prefix("Bearer ")
             .ok_or(GooglePlayError::PushRefused)?;
-        let header = jsonwebtoken::decode_header(token).map_err(|_| GooglePlayError::PushRefused)?;
+        let header =
+            jsonwebtoken::decode_header(token).map_err(|_| GooglePlayError::PushRefused)?;
         let kid = header.kid.ok_or(GooglePlayError::PushRefused)?;
         let jwk = self.signing_keys(&kid).await?;
         let key = jsonwebtoken::DecodingKey::from_rsa_components(&jwk.n, &jwk.e)
@@ -360,7 +366,6 @@ struct LineItem {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct OfferDetails {
-    offer_id: Option<String>,
     #[serde(default)]
     offer_tags: Vec<String>,
 }
@@ -561,7 +566,11 @@ pub fn parse_push(body: &[u8], package_name: &str) -> Result<PushMessage, Google
         .map_err(|_| GooglePlayError::Unexpected("push data"))?;
     let notice: Developer =
         serde_json::from_slice(&data).map_err(|_| GooglePlayError::Unexpected("notification"))?;
-    if notice.package_name.as_deref().is_some_and(|name| name != package_name) {
+    if notice
+        .package_name
+        .as_deref()
+        .is_some_and(|name| name != package_name)
+    {
         return Err(GooglePlayError::Unexpected("another app"));
     }
     let event_at = notice

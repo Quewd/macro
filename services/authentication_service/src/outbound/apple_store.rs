@@ -165,7 +165,8 @@ impl AppleVerifier {
         let store = store.build();
         let mut untrusted = Stack::new()?;
         untrusted.push(intermediate.clone())?;
-        let trusted = X509StoreContext::new()?.init(&store, leaf, &untrusted, |ctx| ctx.verify_cert())?;
+        let trusted =
+            X509StoreContext::new()?.init(&store, leaf, &untrusted, |ctx| ctx.verify_cert())?;
         if !trusted {
             return Err(AppleError::UntrustedChain);
         }
@@ -182,11 +183,7 @@ impl AppleVerifier {
     }
 
     /// A StoreKit 2 `signedTransaction` the app sent, as facts.
-    pub fn transaction(
-        &self,
-        jws: &str,
-        now: DateTime<Utc>,
-    ) -> Result<PurchaseFacts, AppleError> {
+    pub fn transaction(&self, jws: &str, now: DateTime<Utc>) -> Result<PurchaseFacts, AppleError> {
         let transaction: Transaction =
             serde_json::from_slice(&self.verify(jws)?).map_err(|_| AppleError::Malformed)?;
         self.facts(&transaction, None, now)
@@ -210,7 +207,10 @@ impl AppleVerifier {
             .ok_or(AppleError::Missing("signedTransactionInfo"))?;
         let transaction: Transaction =
             serde_json::from_slice(&self.verify(&jws)?).map_err(|_| AppleError::Malformed)?;
-        let forced = state_for(&notification.notification_type, notification.subtype.as_deref());
+        let forced = state_for(
+            &notification.notification_type,
+            notification.subtype.as_deref(),
+        );
         let mut facts = self.facts(&transaction, forced, now)?;
         facts.event_at = millis(notification.signed_date)?;
         Ok((notification.notification_uuid, facts))
@@ -269,5 +269,7 @@ fn state_for(notification_type: &str, subtype: Option<&str>) -> Option<StoreStat
 }
 
 fn contains(haystack: &[u8], needle: &[u8]) -> bool {
-    haystack.windows(needle.len()).any(|window| window == needle)
+    haystack
+        .windows(needle.len())
+        .any(|window| window == needle)
 }

@@ -8,10 +8,10 @@ use quewd_db_client::user::update_user_name::update_user_name;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::EmptyResponse;
 use model::response::ErrorResponse;
 use model::user::PutUserNameQueryParams;
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 
 /// Sets the name of a particular user
 #[utoipa::path(

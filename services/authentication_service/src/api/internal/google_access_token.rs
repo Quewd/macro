@@ -6,9 +6,9 @@ use axum::{
 };
 use fusionauth::FusionAuthClient;
 use fusionauth::error::FusionAuthClientError;
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 use model::authentication::google_token::GoogleAccessToken;
 use model::response::ErrorResponse;
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 use std::sync::Arc;
 
 use crate::api::context::AuthorizationService;

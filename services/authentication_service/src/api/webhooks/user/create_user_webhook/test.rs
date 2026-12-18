@@ -5,10 +5,10 @@ use std::sync::{
 
 use crate::service::signup_policy::SignupPolicy;
 use axum::http::StatusCode;
-use quewd_user_id::email::Email;
 use model::authentication::webhooks::{
     Event, EventInfo, FusionAuthUserWebhook, User as FusionAuthWebhookUser,
 };
+use quewd_user_id::email::Email;
 use serde_json::Value;
 
 use quewd_user_id::user_id::MacroUserIdStr;
@@ -19,8 +19,8 @@ use roles_and_permissions::domain::{
 };
 
 use super::{
-    UserCreateWebhookError, support_participants, dispatch_user_create_webhook,
-    identity_provider_name, signup_requested_agent, support_channel_name,
+    UserCreateWebhookError, dispatch_user_create_webhook, identity_provider_name,
+    signup_requested_agent, support_channel_name, support_participants,
     user_create_webhook_error_response,
 };
 
@@ -54,15 +54,21 @@ fn uid(id: &str) -> MacroUserIdStr<'static> {
 /// The support channel's members are exactly the Quewd staff accounts.
 #[tokio::test]
 async fn support_participants_are_the_staff_list() {
-    let staff = FixedStaff(Ok(vec!["macro|owner@example.com", "macro|second@example.com"]));
+    let staff = FixedStaff(Ok(vec![
+        "macro|owner@example.com",
+        "macro|second@example.com",
+    ]));
 
     let participants = support_participants(&staff, &uid("macro|new.user@example.com")).await;
 
     assert_eq!(
         participants,
-        [uid("macro|owner@example.com"), uid("macro|second@example.com")]
-            .into_iter()
-            .collect()
+        [
+            uid("macro|owner@example.com"),
+            uid("macro|second@example.com")
+        ]
+        .into_iter()
+        .collect()
     );
 }
 

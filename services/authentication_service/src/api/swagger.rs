@@ -179,6 +179,9 @@ use model::user::{
                 user::paypal::sync,
                 user::paypal::cancel,
                 user::paypal::seats,
+                user::store::config,
+                user::store::verify,
+                user::store::restore,
 
                 /// /ai-billing
                 ai_billing::inbound::axum_router::get_summary_handler::<crate::api::context::AiBillingServiceType, crate::api::context::AuthorizationService>,
@@ -467,6 +470,13 @@ use model::user::{
                         crate::api::user::paypal::PayPalSyncResponse,
                         crate::api::user::paypal::PayPalSeatsRequest,
                         crate::api::user::paypal::PayPalSeatsResponse,
+                        crate::api::user::store::StoreConfigResponse,
+                        crate::api::user::store::StoreProduct,
+                        crate::api::user::store::StoreProof,
+                        crate::api::user::store::StoreVerifyRequest,
+                        crate::api::user::store::StoreVerifyResponse,
+                        crate::api::user::store::StoreRestoreRequest,
+                        crate::api::user::store::StoreRestoreResponse,
                         hosted_runtimes::inbound::axum_router::PurchaseBody,
                         hosted_runtimes::inbound::axum_router::ComputerRollout,
                         hosted_runtimes::inbound::axum_router::Purchased,

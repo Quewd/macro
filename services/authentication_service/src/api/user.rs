@@ -15,11 +15,11 @@ pub(in crate::api) mod get_user_info;
 pub(in crate::api) mod get_user_link_exists;
 pub(in crate::api) mod get_user_organization;
 pub(in crate::api) mod get_user_quota;
+pub(in crate::api) mod orders;
 pub(in crate::api) mod patch_ai_consent;
 pub(in crate::api) mod patch_tutorial;
 pub(in crate::api) mod patch_user_group;
 pub(in crate::api) mod patch_user_onboarding;
-pub(in crate::api) mod orders;
 pub(in crate::api) mod paypal;
 pub(in crate::api) mod post_get_names;
 pub(in crate::api) mod post_get_names_with_email;
@@ -28,6 +28,7 @@ pub(in crate::api) mod profile_picture_change;
 pub(in crate::api) mod put_name;
 pub(in crate::api) mod put_profile_picture;
 pub(in crate::api) mod put_profile_picture_file;
+pub(in crate::api) mod store;
 pub(in crate::api) mod stripe;
 pub(in crate::api) mod teleprompter;
 
@@ -90,6 +91,9 @@ fn router_with_auth(state: ApiContext) -> Router<ApiContext> {
         .route("/paypal/sync", post(paypal::sync))
         .route("/paypal/cancel", post(paypal::cancel))
         .route("/paypal/seats", post(paypal::seats))
+        .route("/store/config", get(store::config))
+        .route("/store/verify", post(store::verify))
+        .route("/store/restore", post(store::restore))
         .route("/orders", get(orders::list).post(orders::checkout))
         .route("/orders/quote", get(orders::quote))
         .route("/orders/{id}", get(orders::get))

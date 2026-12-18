@@ -58,7 +58,10 @@ fn products_parse_and_reject_bad_entries() {
         products.kind("p.premium"),
         Some(ProductKind::Plan(ProductTier::Opus))
     );
-    assert_eq!(products.kind("p.credits.1000"), Some(ProductKind::Credits(1000)));
+    assert_eq!(
+        products.kind("p.credits.1000"),
+        Some(ProductKind::Credits(1000))
+    );
     assert_eq!(products.kind("other"), None);
     assert_eq!(StoreProducts::from_json("nope"), Err(ProductsError::Json));
     assert_eq!(
@@ -96,14 +99,26 @@ fn only_the_token_of_the_caller_owns_a_purchase() {
 #[test]
 fn a_live_plan_grants_its_tier() {
     assert_eq!(
-        decide(&facts("p.max", StoreState::Active), None, &products(), false, now()),
+        decide(
+            &facts("p.max", StoreState::Active),
+            None,
+            &products(),
+            false,
+            now()
+        ),
         Ok(Decision::Grant {
             tier: ProductTier::Max,
             started_trial: false
         })
     );
     assert!(matches!(
-        decide(&facts("p.max", StoreState::Grace), None, &products(), false, now()),
+        decide(
+            &facts("p.max", StoreState::Grace),
+            None,
+            &products(),
+            false,
+            now()
+        ),
         Ok(Decision::Grant { .. })
     ));
 }
@@ -141,7 +156,11 @@ fn the_first_trial_marks_the_account_and_a_second_does_not() {
 
 #[test]
 fn ended_refunded_or_lapsed_plans_revoke() {
-    for state in [StoreState::Expired, StoreState::Revoked, StoreState::Refunded] {
+    for state in [
+        StoreState::Expired,
+        StoreState::Revoked,
+        StoreState::Refunded,
+    ] {
         assert_eq!(
             decide(&facts("p.premium", state), None, &products(), false, now()),
             Ok(Decision::Revoke {
@@ -158,7 +177,13 @@ fn ended_refunded_or_lapsed_plans_revoke() {
         Ok(Decision::Revoke { .. })
     ));
     assert_eq!(
-        decide(&facts("p.premium", StoreState::Pending), None, &products(), false, now()),
+        decide(
+            &facts("p.premium", StoreState::Pending),
+            None,
+            &products(),
+            false,
+            now()
+        ),
         Ok(Decision::Ignore)
     );
 }
@@ -217,7 +242,13 @@ fn a_refunded_pack_takes_back_only_credits_it_gave_and_only_once() {
 #[test]
 fn unknown_products_grant_nothing() {
     assert_eq!(
-        decide(&facts("other", StoreState::Active), None, &products(), false, now()),
+        decide(
+            &facts("other", StoreState::Active),
+            None,
+            &products(),
+            false,
+            now()
+        ),
         Err(Refusal::UnknownProduct("other".into()))
     );
 }

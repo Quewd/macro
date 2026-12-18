@@ -1064,6 +1064,64 @@ async fn run_server() -> anyhow::Result<()> {
         None => None,
     };
     paypal_tasks.close();
+    // Phone-app purchases (App Store, Google Play): off unless configured.
+    let store_stop = CancellationToken::new();
+    let store_tasks = TaskTracker::new();
+    let store = match config.store()? {
+        Some(setup) => {
+            tracing::info!(
+                google = setup.google.is_some(),
+                sandbox = setup.allow_sandbox,
+                "in-app purchases are on"
+            );
+            let billing = Arc::new(crate::service::store_billing::StoreBilling::new(
+                crate::outbound::store_store::PgStorePurchases::new(db.clone()),
+                crate::outbound::store_store::PgStoreEntitlements {
+                    roles: Arc::new(user_roles_and_permissions_service.clone()),
+                    teams: teams_service.clone(),
+                    identity: crate::outbound::stripe_identity::PgStripeIdentity::new(db.clone()),
+                    pool: db.clone(),
+                    credits: ai_billing::domain::CreditGrantService::new(
+                        ai_billing::outbound::RolesTeamsEntitlementSource::new(
+                            user_roles_and_permissions_service.clone(),
+                            teams_repo_impl.clone(),
+                        ),
+                        ai_billing::outbound::PgCreditGrantRepo::new(db.clone()),
+                    ),
+                },
+                setup.products,
+                setup.allow_sandbox,
+            ));
+            // Revokes plans whose paid period ended without a renewal notice.
+            store_tasks.spawn({
+                let billing = billing.clone();
+                let stop = store_stop.clone();
+                async move {
+                    let mut interval = tokio::time::interval(STORE_SWEEP_INTERVAL);
+                    interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+                    loop {
+                        tokio::select! {
+                            () = stop.cancelled() => break,
+                            _ = interval.tick() => {}
+                        }
+                        let _ = crate::service::store_billing::sweep_round(&billing).await;
+                    }
+                }
+            });
+            Some(crate::api::context::StoreRuntime {
+                billing,
+                apple: Arc::new(crate::outbound::apple_store::AppleVerifier::new(
+                    setup.bundle_id,
+                )?),
+                google: setup
+                    .google
+                    .map(crate::outbound::google_play::GooglePlay::new)
+                    .transpose()?,
+            })
+        }
+        None => None,
+    };
+    store_tasks.close();
     let user_deletion = Arc::new(
         crate::outbound::user_deletion::UserDeletionAdapter::new(
             db.clone(),
@@ -1165,6 +1223,7 @@ async fn run_server() -> anyhow::Result<()> {
             stripe_client,
             subscription_checkout,
             paypal,
+            store,
             subscription_plan,
             subscription_status,
             document_storage_service_client,
@@ -1268,11 +1327,18 @@ async fn run_server() -> anyhow::Result<()> {
 
     // Lets a PayPal sweep round finish; an interrupted one is redone.
     paypal_stop.cancel();
+    store_stop.cancel();
     if tokio::time::timeout(STRIPE_INBOX_DRAIN_TIMEOUT, paypal_tasks.wait())
         .await
         .is_err()
     {
         tracing::warn!("timed out waiting for the paypal sweep to finish");
+    }
+    if tokio::time::timeout(STRIPE_INBOX_DRAIN_TIMEOUT, store_tasks.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("timed out waiting for the store sweep to finish");
     }
 
     // Lets a computer worker pass in progress finish and record it.
@@ -1327,6 +1393,8 @@ const STRIPE_INBOX_READS_PER_SECOND: u32 = 2;
 const STRIPE_AUDIT_READS_PER_SECOND: u32 = 5;
 /// How often cancelled PayPal subscriptions past their kept access are revoked.
 const PAYPAL_ACCESS_END_INTERVAL: Duration = Duration::from_secs(10 * 60);
+/// How often store plans past their paid period are revoked.
+const STORE_SWEEP_INTERVAL: Duration = Duration::from_secs(10 * 60);
 const MICROSOFT_GRANT_CLEANUP_INTERVAL: Duration = Duration::from_secs(5 * 60);
 const IDENTITY_LINK_RELEASE_INTERVAL: Duration = Duration::from_secs(5 * 60);
 /// PostHog's US ingestion origin, used when `POSTHOG_HOST` is unset.

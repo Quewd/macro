@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ai_credit_ledger (id, user_id, kind, delta_cents, note)\n         VALUES ($1, $2, 'adjustment', $3, $4) ON CONFLICT (id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7488d3728f7f8cc3daa3976defe9ee5e93c202642d20415b6d677233524e6603"
+}

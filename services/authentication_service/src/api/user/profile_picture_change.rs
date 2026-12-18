@@ -2,9 +2,9 @@
 //! other people's clients the picture changed.
 
 use axum::{Json, http::StatusCode};
+use model::response::ErrorResponse;
 use quewd_event_broker::MacroEventBroker;
 use quewd_user_id::user_id::MacroUserIdStr;
-use model::response::ErrorResponse;
 use rate_limit::domain::{
     models::{RateLimitConfig, RateLimitExceeded, RateLimitKey, RateLimitResult},
     ports::RateLimitService,

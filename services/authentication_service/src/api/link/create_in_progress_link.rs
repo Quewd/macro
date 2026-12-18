@@ -4,9 +4,9 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
+use model::response::ErrorResponse;
 use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
-use model::response::ErrorResponse;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 

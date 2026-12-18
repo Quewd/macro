@@ -7,9 +7,9 @@ use axum::{
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::authentication::user::GetUserInfo;
 use model::response::ErrorResponse;
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 
 /// Gets the calling user's info
 #[utoipa::path(

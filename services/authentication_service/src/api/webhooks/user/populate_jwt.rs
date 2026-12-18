@@ -5,11 +5,11 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 use model::{
     authentication::webhooks::populate_jwt::{PopulateJwtWebhook, PopulateJwtWebhookResponse},
     user::UserInfoWithMacroUserId,
 };
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 
 /// Populate user jwt webhook
 #[tracing::instrument(skip(ctx, req, _internal_authorization))]

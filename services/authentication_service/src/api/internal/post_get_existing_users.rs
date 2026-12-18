@@ -6,9 +6,9 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
+use model::response::ErrorResponse;
 use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 use quewd_user_id::{cowlike::CowLike, lowercased::Lowercase, user_id::MacroUserId};
-use model::response::ErrorResponse;
 use utoipa::ToSchema;
 
 #[derive(serde::Deserialize, Debug, ToSchema)]

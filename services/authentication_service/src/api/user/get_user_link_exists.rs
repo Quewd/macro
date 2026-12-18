@@ -8,8 +8,8 @@ use utoipa::ToSchema;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 
 #[derive(serde::Deserialize, serde::Serialize, Debug)]
 pub struct Params {

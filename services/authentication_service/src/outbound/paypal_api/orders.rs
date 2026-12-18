@@ -173,7 +173,11 @@ impl PayPalOrdersApi for HttpPayPalApi {
     }
 
     #[tracing::instrument(name = "paypal.capture_order", skip_all, fields(paypal_order_id = %id), err)]
-    async fn capture(&self, id: &str, request_id: &str) -> Result<PayPalOrderFacts, PayPalApiError> {
+    async fn capture(
+        &self,
+        id: &str,
+        request_id: &str,
+    ) -> Result<PayPalOrderFacts, PayPalApiError> {
         let response = self
             .request(
                 reqwest::Method::POST,
@@ -190,7 +194,11 @@ impl PayPalOrdersApi for HttpPayPalApi {
         // refusal: PayPal's order as it stands decides.
         if status == reqwest::StatusCode::UNPROCESSABLE_ENTITY {
             let body = response.text().await.unwrap_or_default();
-            tracing::warn!(status = status.as_u16(), already_captured = body.contains("ORDER_ALREADY_CAPTURED"), "paypal refused a capture; reading the order");
+            tracing::warn!(
+                status = status.as_u16(),
+                already_captured = body.contains("ORDER_ALREADY_CAPTURED"),
+                "paypal refused a capture; reading the order"
+            );
             return self
                 .read_order(id)
                 .await?
