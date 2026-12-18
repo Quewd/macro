@@ -1,6 +1,10 @@
 import { CollectionPanes, ViewShell } from '@app/components/view-shell';
 import { FolderDropZone } from '@app/features/next-soup/actions';
 import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
+import {
+  QuewdSearchView,
+  searchesLibrary,
+} from '@app/features/quewd-data/imported-search';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
@@ -73,6 +77,11 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
     return loc.kind === 'tab' && loc.tab === 'starred';
   };
 
+  // Typed words search the whole library, wherever Assets is, except in
+  // Trash and Starred, which search their own lists.
+  const searchingLibrary = () =>
+    !isTrash() && !isStarred() && searchesLibrary(state.value().search);
+
   const startInlineFolder = () => {
     if (isTrash() || isStarred()) {
       state.selectTab('owned');
@@ -125,6 +134,12 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                   <Switch>
                                     <Match when={soundsOpen()}>
                                       <QuewdSounds />
+                                    </Match>
+                                    <Match when={searchingLibrary()}>
+                                      <QuewdSearchView
+                                        query={state.value().search}
+                                        onLeave={() => state.setSearch('')}
+                                      />
                                     </Match>
                                     <Match when={mediaOpen()}>
                                       <DriveRedesignMedia />

@@ -464,3 +464,40 @@ test('imported files show type and size, and sort by a column like Drive', async
     before.map((row) => row.name)
   );
 });
+
+test('search finds folders first, then files, and the folder path opens that folder', async ({
+  page,
+}) => {
+  await openFixture(page);
+  const side = await panel(page);
+  const main = page.locator('#fixture-main');
+  await page.getByRole('button', { name: 'Search Assets' }).click();
+  await page.getByRole('searchbox').fill('sample studio');
+  const hits = main.locator('[data-quewd-search-hit]');
+  await expect(hits.first()).toBeVisible();
+  // The folder named so comes before the files inside it.
+  await expect(hits.first()).toHaveAttribute('data-kind', 'folder');
+  await expect(hits.first()).toContainText('Sample Studio');
+  await page.getByRole('searchbox').fill('clip 4109');
+  const clip = main.locator('[data-kind="file"]', { hasText: 'Clip 4109.mp4' });
+  await expect(clip).toContainText('Video ·');
+  await expect(clip).toContainText(/\d+ KB/);
+  await shot(page, 'search-desktop');
+
+  // Type filters: only folders, then only videos.
+  await main.getByRole('button', { name: 'Folders', exact: true }).click();
+  await expect(main.locator('[data-kind="file"]')).toHaveCount(0);
+  await main.getByRole('button', { name: 'Videos', exact: true }).click();
+  await expect(main.locator('[data-kind="folder"]')).toHaveCount(0);
+  await expect(clip).toBeVisible();
+
+  // The path on a file opens its folder, with the tree open to it.
+  await clip.locator('[data-quewd-search-path]').click();
+  await expect(main.locator('[data-quewd-search]')).toHaveCount(0);
+  await expect(main.getByText('Clip 4109.mp4')).toBeVisible();
+  await expect(button(side, 'Sample Studio')).toHaveAttribute(
+    'aria-current',
+    'page'
+  );
+  await shot(page, 'search-opened-folder');
+});

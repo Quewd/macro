@@ -6,6 +6,10 @@ import {
 import { MobileListLayout } from '@app/components/view-shell/MobileListLayout';
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
 import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
+import {
+  QuewdSearchView,
+  searchesLibrary,
+} from '@app/features/quewd-data/imported-search';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
@@ -826,6 +830,11 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     const loc = location();
     return loc.kind === 'tab' && loc.tab === 'starred';
   };
+
+  // Typed words search the whole library, wherever Assets is, except in
+  // Trash and Starred, which search their own lists.
+  const searchingLibrary = () =>
+    !isTrash() && !isStarred() && searchesLibrary(state.value().search);
   const activeFolderId = () => state.projectId();
 
   const ancestors = createMemo(() => {
@@ -1256,6 +1265,12 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                       <Switch>
                         <Match when={soundsOpen()}>
                           <QuewdSounds />
+                        </Match>
+                        <Match when={searchingLibrary()}>
+                          <QuewdSearchView
+                            query={state.value().search}
+                            onLeave={() => state.setSearch('')}
+                          />
                         </Match>
                         <Match when={mediaOpen()}>
                           <DriveRedesignMedia />

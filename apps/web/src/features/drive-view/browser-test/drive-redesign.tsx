@@ -4,7 +4,13 @@ import type { NotificationSource } from '@notifications';
 import { MutationUndoProvider } from '@queries/undo';
 import '@fontsource-variable/inter';
 import '@app/index.css';
+
+import { replaceQuewdDrive } from '@app/features/quewd-data/drive-api';
 import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
+import {
+  QuewdSearchView,
+  searchesLibrary,
+} from '@app/features/quewd-data/imported-search';
 import type { QuewdItem } from '@app/features/quewd-data/model';
 import { QuewdFileViewer } from '@app/features/quewd-data/QuewdFileViewer';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
@@ -15,8 +21,8 @@ import {
   quewdFolderOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
-
 import { assetsTreeFixture } from './assets-tree-fixture';
+import { quewdDriveFake } from './quewd-drive-fake';
 
 /** Imported media for the thumbnail proofs; `big` adds a 74,000-file library. */
 function importedMediaFixture(mode: string | null): QuewdItem[] {
@@ -644,6 +650,12 @@ function DriveRedesignFixture() {
             quewdFolder('q7', 'Product', 'Product'),
           ]
         : []
+  );
+  replaceQuewdDrive(
+    quewdDriveFake(() => ({
+      folders: queryClient.getQueryData(['quewd', 'items', 'folder']) ?? [],
+      files: queryClient.getQueryData(['quewd', 'items', 'file']) ?? [],
+    }))
   );
   // ?slowfiles leaves the file list to the network, so a test can delay it.
   if (!params.has('slowfiles')) {
@@ -1394,6 +1406,9 @@ function DriveRedesignFixture() {
     const loc = state.value().location;
     return loc.kind === 'tab' && loc.tab === 'starred';
   };
+  // As the real Assets: typed words search the whole library.
+  const searchingLibrary = () =>
+    !isTrash() && !isStarred() && searchesLibrary(state.value().search);
   const showRootCategories = () => {
     const current = state.value();
     const loc = current.location;
@@ -1746,6 +1761,21 @@ function DriveRedesignFixture() {
                                                             when={soundsOpen()}
                                                           >
                                                             <QuewdSounds />
+                                                          </Match>
+                                                          <Match
+                                                            when={searchingLibrary()}
+                                                          >
+                                                            <QuewdSearchView
+                                                              query={
+                                                                state.value()
+                                                                  .search
+                                                              }
+                                                              onLeave={() =>
+                                                                state.setSearch(
+                                                                  ''
+                                                                )
+                                                              }
+                                                            />
                                                           </Match>
                                                           <Match
                                                             when={mediaOpen()}
