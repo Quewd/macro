@@ -1,3 +1,4 @@
+import { storePlatform } from '@app/features/paywall/store-purchase/bridge';
 import { LOCAL_ONLY } from '@core/constant/featureFlags';
 import { fireAndForget } from '@core/util/fireAndForget';
 import {
@@ -210,13 +211,25 @@ export function OnboardingFlowView(props: {
   // here too, once the team list says so; the plan offer waits for it.
   const planAwaitsTeams = () =>
     step() === 'plan' && !licensed() && teamDirectory.teams().t === 'loading';
-  const memberOnPlanStep = () => {
+  // A phone app sells plans only through its store, in Billing settings, so
+  // onboarding there starts on Free and never opens a web checkout.
+  const phoneAppOnPlanStep = () => {
     const viewer = context.viewer();
     return (
       step() === 'plan' &&
+      storePlatform() !== undefined &&
       viewer.t === 'signed-in' &&
-      !viewer.viewer.licensed &&
-      onSomeoneElsesTeam(viewer.viewer.id)
+      !viewer.viewer.licensed
+    );
+  };
+  const memberOnPlanStep = () => {
+    const viewer = context.viewer();
+    return (
+      phoneAppOnPlanStep() ||
+      (step() === 'plan' &&
+        viewer.t === 'signed-in' &&
+        !viewer.viewer.licensed &&
+        onSomeoneElsesTeam(viewer.viewer.id))
     );
   };
   createEffect(() => {

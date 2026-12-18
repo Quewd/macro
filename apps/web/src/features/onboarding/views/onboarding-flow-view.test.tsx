@@ -25,6 +25,10 @@ import {
 import { OnboardingFlowView } from './onboarding-flow-view';
 
 const localMode = vi.hoisted(() => ({ enabled: false }));
+const phone = vi.hoisted(() => ({ platform: undefined as 'ios' | undefined }));
+vi.mock('@app/features/paywall/store-purchase/bridge', () => ({
+  storePlatform: () => phone.platform,
+}));
 vi.mock(import('@core/constant/featureFlags'), async (importOriginal) => ({
   ...(await importOriginal()),
   get LOCAL_ONLY() {
@@ -758,6 +762,22 @@ describe('onboarding flow', () => {
       expect(redirect).not.toHaveBeenCalled();
     }
   );
+
+  it('finishes the plan step on Free in a phone app, which sells plans only in its store', async () => {
+    phone.platform = 'ios';
+    try {
+      const { navigate, redirect } = setup({ resume: 'plan' });
+      await waitFor(() =>
+        expect(navigate).toHaveBeenCalledExactlyOnceWith('/home')
+      );
+      expect(
+        screen.queryByRole('button', { name: 'Start 30 day trial' })
+      ).toBeNull();
+      expect(redirect).not.toHaveBeenCalled();
+    } finally {
+      phone.platform = undefined;
+    }
+  });
 
   it('finishes from the tools step for a licensed member of a team', async () => {
     const { navigate } = setup({
