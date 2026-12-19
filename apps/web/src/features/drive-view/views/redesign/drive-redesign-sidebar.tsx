@@ -5,8 +5,8 @@ import {
   ViewSidebar,
 } from '@app/components/view-shell';
 import { SIDEBAR_SECTION_DRAG_TYPE } from '@app/components/view-shell/core/section-order';
-import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
 import { useNavigationPanelSearch } from '@app/components/view-shell/navigation-panel';
+import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
 import { onTreeKeyDown } from '@app/components/view-shell/tree-keys';
 import { useInNavigationPanel } from '@app/components/view-shell/view-shell-context';
 import { ConnectorImportSidebar } from '@app/features/connector-import/connector-import';

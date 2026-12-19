@@ -216,18 +216,18 @@ function SearchControl() {
       : { content: label(), hotkey: TOKENS.global.commandMenu };
   return (
     <Show when={!search()?.hidden}>
-    <ViewSidebar.Control
-      aria-label={label()}
-      tooltip={tooltip()}
-      data-view-sidebar-search=""
-      onClick={() => {
-        const own = search();
-        if (own) own.open();
-        else fireAndForget(openSearchPalette(), 'side-panel-search');
-      }}
-    >
-      <QuewdSearchIcon class="size-4" />
-    </ViewSidebar.Control>
+      <ViewSidebar.Control
+        aria-label={label()}
+        tooltip={tooltip()}
+        data-view-sidebar-search=""
+        onClick={() => {
+          const own = search();
+          if (own) own.open();
+          else fireAndForget(openSearchPalette(), 'side-panel-search');
+        }}
+      >
+        <QuewdSearchIcon class="size-4" />
+      </ViewSidebar.Control>
     </Show>
   );
 }

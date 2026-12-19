@@ -455,7 +455,9 @@ test('desktop filter bar surfaces Ask AI, sort header affordances, Modified, and
   await expect(
     page.getByRole('columnheader', { name: 'Date created' })
   ).toBeVisible();
-  await expect(page.locator('[data-drive-sort-header="updated_at"]')).toHaveCount(0);
+  await expect(
+    page.locator('[data-drive-sort-header="updated_at"]')
+  ).toHaveCount(0);
   await nameSortBtn.click();
   await expect(
     page.getByRole('columnheader', { name: 'Name' })
