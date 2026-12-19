@@ -526,9 +526,9 @@ describe('unified Integrations page', () => {
       if (!found) throw new Error(`no row for ${name}`);
       return found;
     };
-    // A vendor's server shows as that vendor: what q. can do, its category.
+    // A vendor's server shows as that vendor: what iQ can do, its category.
     expect(row('My issues').textContent).toContain(
-      'q. can create, read, and update Linear issues.'
+      'iQ can create, read, and update Linear issues.'
     );
     expect(row('My issues').textContent).toContain('Needs sign-in');
     expect(row('Notion').textContent).toContain('Notion pages');
@@ -1044,7 +1044,7 @@ describe('plugins (MCP servers) by URL', () => {
     const linear = row('Linear');
     expect(linear.textContent).toContain('Needs sign-in');
     expect(linear.textContent).toContain(
-      'q. can create, read, and update Linear issues.'
+      'iQ can create, read, and update Linear issues.'
     );
     expect(linear.textContent).not.toContain('Connected');
     expect(screen.getByRole('button', { name: 'Connect Linear' })).toBeTruthy();
