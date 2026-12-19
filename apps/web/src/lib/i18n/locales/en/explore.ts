@@ -94,7 +94,7 @@ export default {
   hero_pill: 'One box. Every tool.',
   hero_title_lead: 'Type it.',
   hero_title_glow: 'Watch it exist.',
-  hero_sub: 'AI in seconds, or a pro creator by Friday.',
+  hero_sub: 'AI in seconds, or a pro creator.',
   hero_prompt_label: 'Describe your video',
   hero_add_file: 'Add a file',
   hero_auto: 'Q Auto',

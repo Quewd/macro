@@ -459,3 +459,18 @@ pub struct ReportEntry {
     /// Whether the quip has since been deleted.
     pub deleted: bool,
 }
+
+/// What the moderators are told about a new report.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReportNotice {
+    /// The reported quip.
+    pub quip_id: Uuid,
+    /// The reporter's account id.
+    pub reporter_user_id: String,
+    /// The handle of the quip's writer.
+    pub author_handle: String,
+    /// The start of the quip's text.
+    pub excerpt: String,
+    /// The reason the reporter gave, cleaned.
+    pub reason: String,
+}

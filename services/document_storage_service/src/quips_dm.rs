@@ -8,14 +8,18 @@ use channels::domain::{
 };
 use quewd_user_id::user_id::MacroUserIdStr;
 use quips::domain::{
-    models::{QuipsError, StoredFile},
+    models::{QuipsError, ReportNotice, StoredFile},
     ports::DirectMessages,
 };
 use static_file_service_client::StaticFileServiceClient;
 
 use crate::api::context::DssChannelService;
 
-pub(crate) struct QuipsDirectMessages(pub Arc<DssChannelService>, pub StaticFileServiceClient);
+pub(crate) struct QuipsDirectMessages(
+    pub Arc<DssChannelService>,
+    pub StaticFileServiceClient,
+    pub ses_client::SesClient,
+);
 
 fn account(id: &str) -> Result<Sender, QuipsError> {
     let id = MacroUserIdStr::try_from(id.to_string())
@@ -46,5 +50,9 @@ impl DirectMessages for QuipsDirectMessages {
             .await
             .map(|channel| channel.channel_id)
             .map_err(|error| QuipsError::Internal(error.to_string().into()))
+    }
+
+    async fn report_filed(&self, notice: &ReportNotice) {
+        quips::outbound::report_mail::send_report(&self.2, notice).await;
     }
 }

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO macro_user_email_verification (macro_user_id, email, is_verified) VALUES ($1, $2, true)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ade39cd65eb9df73cffb2a7e3b9a4b2e790ec197478eca9c66aacd371751be95"
+}

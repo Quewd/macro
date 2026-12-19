@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isQuewdStaff } from './staff';
-import {
-  nextOnboardingStep,
-  previousOnboardingStep,
-  restoreOnboardingStep,
-} from './steps';
+import { restoreOnboardingStep } from './steps';
 
 describe('onboarding resume', () => {
   it.each([
@@ -47,13 +43,6 @@ describe('onboarding resume', () => {
   it('lets a checkout return beat saved progress and the step link', () => {
     expect(restoreOnboardingStep('work', true, 'team')).toBe('plan');
     expect(restoreOnboardingStep(undefined, true, 'welcome')).toBe('plan');
-  });
-});
-
-describe('Google connect steps are left out while Google is in testing', () => {
-  it('goes from security straight to tools and back', () => {
-    expect(nextOnboardingStep('security', 'completed')).toBe('tools');
-    expect(previousOnboardingStep('tools')).toBe('security');
   });
 });
 

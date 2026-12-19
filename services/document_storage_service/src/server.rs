@@ -3018,6 +3018,7 @@ async fn run_server() -> anyhow::Result<()> {
                     StaticFileServiceUrl::new()?.to_string(),
                     std::time::Duration::from_secs(10),
                 ),
+                ses_client::SesClient::from_env(aws_sdk_sesv2::Client::new(&aws_config)),
             ),
             authorization_state.clone(),
         ),
