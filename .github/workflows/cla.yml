@@ -24,7 +24,7 @@ jobs:
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
           script: |
-            const WORKER_ORIGIN = 'https://macro-cla.macroverse.workers.dev';
+            const WORKER_ORIGIN = 'https://cla.quewd.invalid';
             const SIGN_URL = `${WORKER_ORIGIN}/cla`;
             const STATUS_CONTEXT = 'cla';
             const { owner, repo } = context.repo;
