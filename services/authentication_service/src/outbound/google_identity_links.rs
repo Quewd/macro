@@ -37,14 +37,15 @@ pub(crate) fn find_idp_link(links: Vec<Link>, linked_email: &str) -> Option<Link
         .find(|l| l.display_name.eq_ignore_ascii_case(linked_email))
 }
 
-/// Removes `fusionauth_user_id`'s link to `idp_name` for `linked_email`. A link
-/// or user already gone is a success, so retries don't wedge.
+/// Removes `fusionauth_user_id`'s link to `idp_name` for `linked_email` and
+/// returns it. A link or user already gone is a success, so retries don't
+/// wedge, and returns `None`.
 pub(crate) async fn remove_identity_link(
     auth_client: &FusionAuthClient,
     fusionauth_user_id: &str,
     linked_email: &str,
     idp_name: &str,
-) -> Result<(), RemoveIdentityLinkError> {
+) -> Result<Option<Link>, RemoveIdentityLinkError> {
     let idp_id = auth_client
         .get_identity_provider_id_by_name(idp_name)
         .await
@@ -83,7 +84,7 @@ pub(crate) async fn remove_identity_link(
             idp_name,
             fusionauth_user_id
         );
-        return Ok(());
+        return Ok(None);
     };
 
     auth_client
@@ -101,7 +102,27 @@ pub(crate) async fn remove_identity_link(
                 tracing::error!(error=?e, "unable to unlink user");
                 RemoveIdentityLinkError::Unlink(e)
             }
-        })
+        })?;
+    Ok(Some(link))
+}
+
+/// Whether a live Gmail inbox in Quewd, besides any being removed, is
+/// connected to the Google account with this address. Google revokes a
+/// whole grant at once, so revoking while one is would disconnect it too.
+pub(crate) trait GoogleGrantUse: Send + Sync {
+    fn still_connected(&self, email: &str) -> impl Future<Output = anyhow::Result<bool>> + Send;
+}
+
+impl GoogleGrantUse for sqlx::PgPool {
+    async fn still_connected(&self, email: &str) -> anyhow::Result<bool> {
+        Ok(sqlx::query_scalar!(
+            r#"SELECT EXISTS(SELECT 1 FROM email_links WHERE lower(email_address) = lower($1)
+                AND provider = 'GMAIL' AND deleting_at IS NULL) AS "connected!""#,
+            email
+        )
+        .fetch_one(self)
+        .await?)
+    }
 }
 
 /// Removes Gmail identity links through FusionAuth.
@@ -118,6 +139,7 @@ impl IdentityLinkRemover for FusionAuthIdentityLinks {
             GMAIL_IDP_NAME,
         )
         .await
+        .map(|_| ())
     }
 }
 

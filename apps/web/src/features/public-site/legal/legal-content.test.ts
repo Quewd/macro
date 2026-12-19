@@ -67,10 +67,12 @@ describe('legal pages', () => {
 
   it('says the same about disconnecting in every section', () => {
     const body = legalPage('privacy')?.body ?? '';
-    // Disconnecting does not withdraw the permission at Google.
+    // Disconnecting withdraws the permission at Google only with the last inbox.
     expect(body).not.toContain('to revoke further access');
     for (const statement of [
       'withdraw the permission in the provider’s own controls',
+      'removing the last inbox connected to that account also withdraws it',
+      'QUEWD also asks Google to withdraw the permission you gave it',
       'attachments you moved to a folder',
       'suggestions from routines',
       'older activity summaries',

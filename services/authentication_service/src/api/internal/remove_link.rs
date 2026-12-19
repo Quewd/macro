@@ -1,5 +1,7 @@
 use crate::api::context::{ApiContext, AuthorizationService};
-use crate::outbound::google_identity_links::{RemoveIdentityLinkError, remove_identity_link};
+use crate::outbound::google_identity_links::{
+    GMAIL_IDP_NAME, GoogleGrantUse, RemoveIdentityLinkError, remove_identity_link,
+};
 use fusionauth::FusionAuthClient;
 
 use axum::{
@@ -45,6 +47,7 @@ pub async fn handler(
     tracing::info!("internal_remove_link");
     remove_link(
         &ctx.auth_client,
+        &ctx.db,
         &fusionauth_user_id,
         &linked_email,
         &idp_name,
@@ -54,11 +57,12 @@ pub async fn handler(
 
 async fn remove_link(
     auth_client: &FusionAuthClient,
+    grant_use: &impl GoogleGrantUse,
     fusionauth_user_id: &str,
     linked_email: &str,
     idp_name: &str,
 ) -> Result<Response, Response> {
-    remove_identity_link(auth_client, fusionauth_user_id, linked_email, idp_name)
+    let removed = remove_identity_link(auth_client, fusionauth_user_id, linked_email, idp_name)
         .await
         .map_err(|error| {
             let status = match error {
@@ -75,5 +79,37 @@ async fn remove_link(
             )
                 .into_response()
         })?;
+    if idp_name == GMAIL_IDP_NAME
+        && let Some(link) = removed
+    {
+        revoke_unused_grant(auth_client, grant_use, linked_email, &link.token).await;
+    }
     Ok((StatusCode::OK, Json(EmptyResponse::default())).into_response())
+}
+
+/// Withdraws Quewd's permission at Google once no inbox uses it. Best effort:
+/// the inbox is already gone from Quewd, and the person can still remove
+/// Quewd in their Google Account.
+async fn revoke_unused_grant(
+    auth_client: &FusionAuthClient,
+    grant_use: &impl GoogleGrantUse,
+    linked_email: &str,
+    token: &str,
+) {
+    match grant_use.still_connected(linked_email).await {
+        Ok(false) if !token.is_empty() => {
+            auth_client
+                .revoke_google_grant(token)
+                .await
+                .inspect_err(|error| {
+                    tracing::warn!(error = ?error, "failed to revoke the removed inbox's Google grant");
+                })
+                .ok();
+        }
+        Ok(false) => tracing::warn!("the removed inbox's link held no token to revoke"),
+        Ok(true) => tracing::info!("another inbox uses this Google grant; not revoking"),
+        Err(error) => {
+            tracing::warn!(error = ?error, "could not tell whether the Google grant is in use; not revoking");
+        }
+    }
 }
