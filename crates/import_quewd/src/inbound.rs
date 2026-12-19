@@ -163,6 +163,8 @@ pub(crate) enum Error {
     NotFound,
     /// Another folder already has that place; nothing was changed.
     Taken,
+    /// A folder zip over the file or size cap.
+    TooBig,
 }
 
 impl IntoResponse for Error {
@@ -181,6 +183,10 @@ impl IntoResponse for Error {
             Error::NotStored => (StatusCode::NOT_FOUND, "this file has no stored copy"),
             Error::Invalid(why) => (StatusCode::BAD_REQUEST, why),
             Error::NotFound => (StatusCode::NOT_FOUND, "not found"),
+            Error::TooBig => (
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "this folder is over 200 files or 500 MB: download a subfolder instead",
+            ),
             Error::Taken => (
                 StatusCode::CONFLICT,
                 "a folder with that name is already there; nothing was changed",

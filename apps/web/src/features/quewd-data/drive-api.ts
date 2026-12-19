@@ -35,6 +35,10 @@ export type QuewdChange = {
   path?: string;
   /** Undo of New folder: hide the empty folder (never deleted). */
   hidden?: boolean;
+  /** Star or unstar. Only the app's own mark. */
+  starred?: boolean;
+  /** Move to Trash (true) or restore (false). Hides only; never deletes. */
+  trashed?: boolean;
 };
 
 export type QuewdDriveApi = {
@@ -48,6 +52,10 @@ export type QuewdDriveApi = {
     changes: QuewdChange[]
   ): Promise<{ items: QuewdItem[]; descendants: number }>;
   createFolder(name: string, parentFolderId?: string): Promise<QuewdItem>;
+  /** Starred files and folders. */
+  starred(): Promise<{ items: QuewdItem[] }>;
+  /** What was moved to Trash (hidden, never deleted). */
+  trash(): Promise<{ items: QuewdItem[] }>;
 };
 
 /** The server refused: another folder is already in that place. */
@@ -82,6 +90,8 @@ const live: QuewdDriveApi = {
       method: 'POST',
       body: JSON.stringify({ changes }),
     }),
+  starred: () => send('/quewd/starred', { method: 'GET' }),
+  trash: () => send('/quewd/trash', { method: 'GET' }),
   createFolder: (name, parentFolderId) =>
     send('/quewd/folders', {
       method: 'POST',

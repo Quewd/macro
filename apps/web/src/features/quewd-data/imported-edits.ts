@@ -88,10 +88,19 @@ export async function applyChanges(
         .filter((row) => row.metadata.hidden !== true)
     );
   }
+  // Trash of a folder hides what is in it; restore brings rows back that the
+  // loaded lists no longer hold: read every list again.
+  const bulk = changes.some(
+    (change) =>
+      change.trashed === false || (change.trashed && answer.descendants > 0)
+  );
   const folderChanged =
     answer.descendants > 0 ||
     answer.items.some((item) => item.kind === 'folder');
   await Promise.all([
+    bulk ? client.invalidateQueries({ queryKey: ITEMS }) : undefined,
+    client.invalidateQueries({ queryKey: ['quewd', 'starred'] }),
+    client.invalidateQueries({ queryKey: ['quewd', 'trash'] }),
     folderChanged
       ? client.invalidateQueries({ queryKey: [...ITEMS, 'folder'] })
       : undefined,

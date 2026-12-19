@@ -95,6 +95,7 @@ export function ImportedItemMenu(props: {
   source?: () => ItemSource;
   children: JSX.Element;
 }) {
+  const client = useQueryClient();
   return (
     <ContextMenu>
       <ContextMenuTrigger class="contents">{props.children}</ContextMenuTrigger>
@@ -122,13 +123,33 @@ export function ImportedItemMenu(props: {
                     fireAndForget(askIq(source()()), 'quewd-ask-iq')
                   }
                 />
-                <Show when={source()().kind === 'file'}>
-                  <MenuItem
-                    icon={ShareIcon}
-                    text={t('drive.itemShare')}
-                    onClick={() => startShare(source()())}
-                  />
-                </Show>
+                <MenuItem
+                  icon={ShareIcon}
+                  text={t('drive.itemShare')}
+                  onClick={() => startShare(source()())}
+                />
+                <MenuItem
+                  icon={
+                    isImportedStarred(props.target().quewdId)
+                      ? StarFillIcon
+                      : StarIcon
+                  }
+                  text={
+                    isImportedStarred(props.target().quewdId)
+                      ? t('drive.unstar')
+                      : t('drive.star')
+                  }
+                  onClick={() =>
+                    fireAndForget(
+                      setImportedStar(
+                        client,
+                        props.target().quewdId,
+                        !isImportedStarred(props.target().quewdId)
+                      ),
+                      'quewd-star'
+                    )
+                  }
+                />
                 <MenuItem
                   icon={InfoIcon}
                   text={
@@ -137,6 +158,21 @@ export function ImportedItemMenu(props: {
                       : t('drive.folderInfo')
                   }
                   onClick={() => startInfo(source()())}
+                />
+                <MenuItem
+                  icon={TrashIcon}
+                  text={t('drive.moveToTrash')}
+                  onClick={() =>
+                    fireAndForget(
+                      setImportedTrashed(
+                        client,
+                        props.target().quewdId,
+                        props.target().name,
+                        true
+                      ),
+                      'quewd-trash'
+                    )
+                  }
                 />
               </>
             )}

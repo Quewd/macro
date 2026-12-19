@@ -97,7 +97,7 @@ vi.mock('./imported-edit-ui', () => ({
 }));
 vi.mock('@tanstack/solid-query', async (load) => ({
   ...(await load<typeof import('@tanstack/solid-query')>()),
-  useQueryClient: () => ({}),
+  useQueryClient: () => ({ getQueryData: () => undefined }),
 }));
 vi.mock('./queries', () => ({
   // Answers like the server: only the files of the folder asked for.

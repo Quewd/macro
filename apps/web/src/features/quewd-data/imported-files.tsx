@@ -55,7 +55,13 @@ import {
 } from './imported-selection';
 import { importedSort, sortQuewdFiles } from './imported-sort';
 import { ImportedUploadButton } from './imported-upload';
-import { compareNames, type QuewdFile, toFile } from './model';
+import {
+  compareNames,
+  type QuewdFile,
+  type QuewdItem,
+  toFile,
+} from './model';
+import { downloadImportedFolder } from './imported-shelf';
 import { downloadQuewdFile, openQuewdFile } from './open-file';
 import { useQuewdFiles, useQuewdItems } from './queries';
 import { openQuewdFolder, quewdFolderId } from './sounds-open';
@@ -315,8 +321,15 @@ export function QuewdFolderRow(props: {
         folder
         layout={props.layout}
         typeLabel={t('drive.importedFolderKind')}
+        created={folderCreated(client, props.id)}
         target={() => folderTarget(client, props.id, props.name)}
         source={() => folderSource(client, props.id, props.name)}
+        download={() =>
+          fireAndForget(
+            downloadImportedFolder(props.id, props.name),
+            'quewd-folder-zip'
+          )
+        }
         open={() => props.onOpen(props.id)}
       />
     </ImportedItemMenu>
@@ -351,6 +364,15 @@ export function QuewdFileRow(props: {
     </ImportedItemMenu>
   );
 }
+
+/** When a folder was made, or imported, from the loaded folder list. */
+const folderCreated = (client: QueryClient, id: string) => {
+  const row = client
+    .getQueryData<QuewdItem[]>(['quewd', 'items', 'folder'])
+    ?.find((folder) => folder.quewdId === id);
+  const at = row?.metadata.createdAt ?? row?.metadata.importedAt;
+  return typeof at === 'string' ? at : undefined;
+};
 
 /** An imported file as Ask iQ, Share and Information see it. */
 const fileSource = (file: QuewdFile): ItemSource => ({

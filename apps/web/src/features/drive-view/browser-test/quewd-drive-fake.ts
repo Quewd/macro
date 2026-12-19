@@ -63,8 +63,22 @@ export function quewdDriveFake(
       const items = changes.map(({ quewdId, ...change }) => {
         const item = all.find((row) => row.quewdId === quewdId);
         if (!item) throw new Error('404');
-        const metadata = { ...item.metadata, ...change };
-        if (change.hidden !== undefined) item.metadata = metadata;
+        const { trashed, ...rest } = change;
+        const metadata: Record<string, unknown> = {
+          ...item.metadata,
+          ...rest,
+        };
+        // Trash only hides; restore shows it again.
+        if (trashed !== undefined) {
+          metadata.trashed = trashed || undefined;
+          metadata.hidden = trashed || undefined;
+        }
+        if (
+          change.hidden !== undefined ||
+          change.starred !== undefined ||
+          trashed !== undefined
+        )
+          item.metadata = metadata;
         // A folder renamed by name takes its path along.
         if (item.kind === 'folder' && change.name && !change.path)
           metadata.path = str(item.metadata.path)
@@ -76,6 +90,22 @@ export function quewdDriveFake(
       });
       await new Promise((settle) => setTimeout(settle, 30));
       return { items, descendants: 0 };
+    },
+    async starred() {
+      const { folders, files } = rows();
+      return {
+        items: [...folders, ...files, ...made].filter(
+          (item) => item.metadata.starred === true && shown(item)
+        ),
+      };
+    },
+    async trash() {
+      const { folders, files } = rows();
+      return {
+        items: [...folders, ...files, ...made].filter(
+          (item) => item.metadata.trashed === true
+        ),
+      };
     },
     async createFolder(name, parentFolderId) {
       const parent = rows().folders.find((f) => f.quewdId === parentFolderId);

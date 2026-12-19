@@ -24,8 +24,8 @@ use tokio_util::io::ReaderStream;
 const SHELF_LIMIT: i64 = 5000;
 /// A folder zip holds at most this many files...
 pub const ZIP_MAX_FILES: usize = 200;
-/// ...and this many bytes in all. Bigger folders are downloaded in parts.
-pub const ZIP_MAX_BYTES: u64 = 1024 * 1024 * 1024;
+/// ...and this many bytes in all (500 MB). Bigger folders are downloaded in parts.
+pub const ZIP_MAX_BYTES: u64 = 500 * 1024 * 1024;
 
 const NAME: &str = "COALESCE(f.metadata->'local'->>'name', f.metadata->>'name', '')";
 const PATH: &str = "COALESCE(f.metadata->'local'->>'path', f.metadata->>'path', '')";
@@ -233,7 +233,7 @@ fn header_name(name: &str) -> String {
 
 /// The folder and everything below it as one zip. Stored, not compressed:
 /// media is already. Written to a temporary file first so the size is known,
-/// then streamed; refused above [`ZIP_MAX_FILES`] files or [`ZIP_MAX_BYTES`].
+/// then streamed; refused above [`ZIP_MAX_FILES`] files or [`ZIP_MAX_BYTES`] (answered 413).
 #[tracing::instrument(skip_all)]
 pub(crate) async fn folder_zip_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
@@ -255,9 +255,7 @@ pub(crate) async fn folder_zip_handler<S: McpConnectionsService, Auth: MacroAuth
         return Err(Error::Invalid("this folder has no files to download"));
     }
     if files.len() > ZIP_MAX_FILES || files.iter().map(|f| f.size).sum::<u64>() > ZIP_MAX_BYTES {
-        return Err(Error::Invalid(
-            "this folder is over 200 files or 1 GB: open a subfolder and download that",
-        ));
+        return Err(Error::TooBig);
     }
 
     let spool = tempfile::tempfile().map_err(|_| Error::Failed)?;
@@ -286,7 +284,7 @@ pub(crate) async fn folder_zip_handler<S: McpConnectionsService, Auth: MacroAuth
     let stream = ReaderStream::new(tokio::fs::File::from_std(spool));
     let mut response = Response::new(Body::from_stream(stream));
     let headers = response.headers_mut();
-    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/zip"));
+    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/octet-stream"));
     headers.insert(header::CONTENT_LENGTH, HeaderValue::from(length));
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     if let Ok(value) = HeaderValue::from_str(&format!(

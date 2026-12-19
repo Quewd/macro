@@ -19,6 +19,10 @@ import { driveKindLabel } from '../../components/redesign/kind-label';
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import { driveItemKind } from '../../core/drive-items';
+import {
+  ImportedShelfRows,
+  useImportedShelf,
+} from '@app/features/quewd-data/imported-shelf-view';
 
 type ResolvedFavorite = {
   favorite: Favorite;
@@ -141,12 +145,13 @@ export function DriveRedesignStarred() {
     if (!term) return list;
     return list.filter(({ name }) => name().toLocaleLowerCase().includes(term));
   });
+  const imported = useImportedShelf('starred', () => state.value().search);
   const [viewport, setViewport] = createSignal<HTMLDivElement>();
   createScrollTopFade(viewport);
 
   return (
     <Show
-      when={filtered().length > 0}
+      when={filtered().length > 0 || imported().length > 0}
       fallback={
         <DriveRedesignEmptyState
           reason={state.value().search.trim() ? 'search' : 'starred'}
@@ -167,6 +172,7 @@ export function DriveRedesignStarred() {
                 <StarredRow favorite={entry.favorite} name={entry.name} />
               )}
             </For>
+            <ImportedShelfRows mode="starred" items={imported} />
           </div>
         }
       >
@@ -180,6 +186,9 @@ export function DriveRedesignStarred() {
                 <StarredGridCard favorite={entry.favorite} name={entry.name} />
               )}
             </For>
+          </div>
+          <div class="-mx-4 mt-3">
+            <ImportedShelfRows mode="starred" items={imported} />
           </div>
         </div>
       </Show>

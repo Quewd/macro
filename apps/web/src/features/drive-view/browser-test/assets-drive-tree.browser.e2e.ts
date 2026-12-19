@@ -447,12 +447,26 @@ test('imported rows have no size column, show date created, and open a Drive-sty
   await expect(page.getByRole('menuitem', { name: 'Date created' })).toBeVisible();
   await page.keyboard.press('Escape');
   await shot(page, 'list-columns');
-  // Hover shows Share, Download and Rename quick icons.
+  // Hover shows Share, Download, Rename and Star quick icons.
   const row = rows.first();
   await row.hover();
-  for (const quick of ['share', 'download', 'rename'])
+  for (const quick of ['share', 'download', 'rename', 'star'])
     await expect(row.locator(`[data-quick="${quick}"]`)).toBeVisible();
   await shot(page, 'row-hover-icons');
+  // Star marks the row; the icon turns into Unstar.
+  await row.locator('[data-quick="star"]').click();
+  await expect(row.locator('[data-quick="star"]')).toHaveAttribute(
+    'aria-label',
+    'Unstar'
+  );
+  // A folder row has the same icons (Share, Download, Rename, Star).
+  const folderRow = main.locator('[data-quewd-folder-row]').first();
+  if ((await folderRow.count()) > 0) {
+    await folderRow.hover();
+    for (const quick of ['share', 'download', 'rename', 'star'])
+      await expect(folderRow.locator(`[data-quick="${quick}"]`)).toBeVisible();
+  }
+  await row.hover();
   // The three dots hold the full menu.
   await row.locator('[data-imported-more]').click();
   const menu = page.locator('[data-imported-menu]');
@@ -463,7 +477,9 @@ test('imported rows have no size column, show date created, and open a Drive-sty
     'Ask iQ',
     'Share',
     'Organize',
+    'Star',
     'File information',
+    'Move to Trash',
   ])
     await expect(menu.getByRole('menuitem', { name })).toBeVisible();
   await shot(page, 'row-menu-full');
