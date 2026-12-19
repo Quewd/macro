@@ -1,11 +1,11 @@
 import { t } from '@app/lib/i18n';
-import { HomeAction, homeAsset } from './explore-sections';
+import { homeAsset } from './explore-sections';
 import styles from './talent-band.module.css';
 
 const PHONE = '(max-width: 639px)';
 
 /** Talent signup: the paint-splatter artwork full bleed, the glass lockup and the metal headline. */
-export function ExploreTalentBand(props: { href: string }) {
+export function ExploreTalentBand() {
   return (
     <section
       class={styles.hero}
@@ -47,13 +47,6 @@ export function ExploreTalentBand(props: { href: string }) {
           {t('explore.talent_eyebrow')}
         </h2>
         <p class={styles.body}>{t('explore.talent_body')}</p>
-        <div class={styles.action}>
-          <HomeAction
-            href={props.href}
-            label={t('explore.talent_action')}
-            testId="explore-talent-apply"
-          />
-        </div>
       </div>
     </section>
   );

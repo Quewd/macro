@@ -68,6 +68,7 @@ import '../explore.css';
 import {
   type ExploreContent,
   groupViewAllHref,
+  HOME_LINKS,
   isSitePath,
   liveHref,
   portfolioKinds,
@@ -427,28 +428,24 @@ function ExploreHome(props: {
       <h1 class="sr-only">{t('nav.explore')}</h1>
       <ExploreFormatRow top={props.content.top} more={props.content.content} />
       <Show when={!isNativeStore()}>
-        <ExploreFableBand
-          tiles={props.content.asks}
-          connectHref={liveHref('/connect')}
-          presetsHref={liveHref('/connect#presets')}
-        />
+        <ExploreFableBand tiles={props.content.asks} />
         <ExploreStudio
           tiles={props.content.shorts}
           viewAllHref={groupViewAllHref('shorts')}
         />
-        <ExploreTalentBand href={liveHref('/talent/apply')} />
+        <ExploreTalentBand />
         <ExploreReviews />
         <ExploreOffers
           posters={props.content.offers}
-          viewAllHref={liveHref('/explore/everything')}
+          viewAllHref={HOME_LINKS.offersViewAll}
         />
         <ExploreLogos />
         <ExploreFunnel
           media={props.content.funnel}
           href="/services/reelroom/funnel-package"
         />
-        <ExploreCustom messageHref={liveHref('/messages')} />
-        <ExploreMore href={liveHref('/explore/everything')} />
+        <ExploreCustom messageHref={HOME_LINKS.message} />
+        <ExploreMore href={HOME_LINKS.more} />
       </Show>
     </main>
   );

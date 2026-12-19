@@ -481,6 +481,19 @@ export function searchPortfolio(
   return found;
 }
 
+/**
+ * Where the home page's own links go. Each one is a page V2 has: the old
+ * quewd.com pages they named (/connect, /explore/everything, /talent/apply,
+ * /messages) are not part of V2, and their links were dead (site audit 12-18).
+ * "View all" and "Explore more" open all the work, "Message us" the support
+ * page; the MCP and talent buttons, which had no page, are gone.
+ */
+export const HOME_LINKS = {
+  offersViewAll: '/portfolio',
+  more: '/portfolio',
+  message: '/support',
+} as const;
+
 export function groupViewAllHref(group: PortfolioGroup): string {
   return `/portfolio?group=${group}`;
 }
