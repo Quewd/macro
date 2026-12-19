@@ -159,7 +159,7 @@ export default {
     messageHint: 'Lähetä pikaviesti',
     channelLabel: 'Kanava',
     channelDescription: 'Luo kanava',
-    channelHint: 'Koko tiimin tai ryhmän keskustelu',
+    channelHint: 'Jatkuva ryhmäkeskustelu',
     canvasLabel: 'Kangas',
     canvasDescription: 'Luo kangas',
     photoshopLabel: 'Photoshop-tiedosto',
@@ -228,7 +228,7 @@ export default {
       'Kirjoita muistiinpanoja, määrittelyjä ja ideoita yhdessä samassa paikassa.\nLisää taulukoita, upotuksia, kommentteja ja tekoälymuokkauksia.',
     documentExample1: 'Kokousmuistio',
     documentExample2: 'Tuotemäärittely',
-    documentExample3: 'Tiimin wiki',
+    documentExample3: 'Projektin wiki',
     documentShortTagline: 'Yhteinen kirjoittaminen',
     snippetTagline: 'Uudelleenkäytettävä pohja kirjoittamiseen',
     snippetDetails:
@@ -249,7 +249,7 @@ export default {
       'Pidä toisiinsa liittyvät dokumentit ja tiedostot samassa paikassa.\nJärjestä kansioita ja jaa ne yhdessä.',
     folderExample1: 'Asiakastiedostot',
     folderExample2: 'Arkisto',
-    folderExample3: 'Tiimin asema',
+    folderExample3: 'Jaettu kansio',
     folderShortTagline: 'Pidä tiedostot yhdessä',
     canvasTagline: 'Valkotaulu kaavioille ja luonnoksille',
     canvasDetails:
@@ -306,21 +306,21 @@ export default {
     emailShortTagline: 'Kirjoita postilaatikosta',
     messageTagline: 'Pikaviesti henkilölle tai ryhmälle',
     messageDetails:
-      'Aloita yksityiskeskustelu tiimiläistesi kanssa.\nLähetä pikaviesti yhdelle henkilölle tai ryhmälle.',
+      'Aloita yksityiskeskustelu ihmisten kanssa, joiden kanssa teet töitä.\nLähetä pikaviesti yhdelle henkilölle tai ryhmälle.',
     messageExample1: 'Pikakysymys',
     messageExample2: 'Tiedoksi',
     messageExample3: 'Ryhmäviesti',
     messageShortTagline: 'Pikaviesti',
-    channelTagline: 'Pysyvä tila tiimille tai aiheelle',
+    channelTagline: 'Pysyvä tila ryhmälle tai aiheelle',
     channelDetails:
-      'Anna tiimillesi tai projektillesi yhteinen keskustelu.\nPidä viestiketjut ja tiedostot samassa paikassa.',
+      'Anna ryhmälle tai projektille yhteinen keskustelu.\nPidä viestiketjut ja tiedostot samassa paikassa.',
     channelExample1: '#design',
     channelExample2: '#julkaisu',
     channelExample3: '#tuki',
-    channelShortTagline: 'Tiimikeskustelu',
+    channelShortTagline: 'Ryhmäkeskustelu',
     callTagline: 'Aloita ääni- tai videopuhelu',
     callDetails:
-      'Kokoa ihmiset ääni- tai videopuheluun.\nKutsu tiimiläisiä ja vieraita mukaan reaaliajassa.',
+      'Kokoa ihmiset ääni- tai videopuheluun.\nKutsu ihmisiä mukaan reaaliajassa.',
     callExample1: 'Pikapalaveri',
     callExample2: 'Pariohjelmointi',
     callExample3: 'Asiakaspuhelu',
@@ -420,7 +420,8 @@ export default {
     guideTag:
       'Merkitse työtä tunnisteilla, jotta voit järjestää ja suodattaa sitä projektien välillä.',
     guideConversation: 'Aloita keskustelu olemassa olevan agentin kanssa.',
-    guideWorkAgent: 'Luo avustaja, jolla on ohjeet ja pääsy Quewd-työtilaasi.',
+    guideWorkAgent:
+      'Luo avustaja, jolla on ohjeet ja pääsy siihen, mitä säilytät Quewdissa.',
     guideCodingAgent:
       'Luo agentti, joka toimii yhdistetyssä koodausympäristössä.',
     guideRoutine:

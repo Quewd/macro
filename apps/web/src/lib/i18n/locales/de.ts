@@ -161,7 +161,7 @@ export default {
     messageHint: 'Schnell eine Nachricht senden',
     channelLabel: 'Kanal',
     channelDescription: 'Kanal erstellen',
-    channelHint: 'Team- oder Gruppenchat',
+    channelHint: 'Fortlaufender Gruppenchat',
     canvasLabel: 'Canvas',
     canvasDescription: 'Canvas erstellen',
     photoshopLabel: 'Photoshop-Datei',
@@ -229,7 +229,7 @@ export default {
       'Notizen, Spezifikationen und Ideen gemeinsam an einem Ort schreiben.\nTabellen, Einbettungen, Kommentare und KI-Bearbeitungen hinzufügen.',
     documentExample1: 'Besprechungsnotizen',
     documentExample2: 'Produktspezifikation',
-    documentExample3: 'Team-Wiki',
+    documentExample3: 'Projekt-Wiki',
     documentShortTagline: 'Gemeinsam schreiben',
     snippetTagline: 'Wiederverwendbare Vorlage für Texte',
     snippetDetails:
@@ -250,7 +250,7 @@ export default {
       'Zusammengehörige Dokumente und Dateien an einem Ort aufbewahren.\nOrdner organisieren und gemeinsam teilen.',
     folderExample1: 'Kundendateien',
     folderExample2: 'Archiv',
-    folderExample3: 'Team-Ablage',
+    folderExample3: 'Geteilter Ordner',
     folderShortTagline: 'Dateien bündeln',
     canvasTagline: 'Whiteboard für Diagramme und Skizzen',
     canvasDetails:
@@ -307,21 +307,21 @@ export default {
     emailShortTagline: 'Aus Postfach verfassen',
     messageTagline: 'Direktnachricht an Person oder Gruppe',
     messageDetails:
-      'Eine direkte Unterhaltung mit Teammitgliedern beginnen.\nEine kurze Nachricht an eine Person oder Gruppe senden.',
+      'Eine direkte Unterhaltung mit Personen beginnen, mit denen Sie zusammenarbeiten.\nEine kurze Nachricht an eine Person oder Gruppe senden.',
     messageExample1: 'Kurze Frage',
     messageExample2: 'Kurzer Hinweis',
     messageExample3: 'Gruppennachricht',
     messageShortTagline: 'Direktnachricht',
-    channelTagline: 'Fester Ort für ein Team oder Thema',
+    channelTagline: 'Fester Ort für eine Gruppe oder ein Thema',
     channelDetails:
-      'Einem Team oder Projekt eine gemeinsame Unterhaltung geben.\nThreads und Dateien an einem Ort bündeln.',
+      'Einer Gruppe oder einem Projekt eine gemeinsame Unterhaltung geben.\nThreads und Dateien an einem Ort bündeln.',
     channelExample1: '#design',
     channelExample2: '#launch',
     channelExample3: '#support',
-    channelShortTagline: 'Teamdiskussion',
+    channelShortTagline: 'Gruppendiskussion',
     callTagline: 'Audio- oder Videoanruf starten',
     callDetails:
-      'Personen zu einem Audio- oder Videoanruf zusammenbringen.\nTeammitglieder und Gäste live dazu einladen.',
+      'Personen zu einem Audio- oder Videoanruf zusammenbringen.\nPersonen live dazu einladen.',
     callExample1: 'Kurzer Abgleich',
     callExample2: 'Pairing',
     callExample3: 'Kundengespräch',
@@ -425,7 +425,7 @@ export default {
     guideConversation:
       'Eine Unterhaltung mit einem vorhandenen Agenten beginnen.',
     guideWorkAgent:
-      'Einen Assistenten mit Anweisungen und Zugriff auf Ihren Quewd-Workspace erstellen.',
+      'Einen Assistenten mit Anweisungen und Zugriff auf Ihre Inhalte in Quewd erstellen.',
     guideCodingAgent:
       'Einen Agenten erstellen, der in einer verbundenen Coding-Umgebung arbeitet.',
     guideRoutine:

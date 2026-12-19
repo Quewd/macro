@@ -160,7 +160,7 @@ export default {
     messageHint: 'Send en hurtig besked',
     channelLabel: 'Kanal',
     channelDescription: 'Opret kanal',
-    channelHint: 'Teamdækkende chat eller gruppechat',
+    channelHint: 'Løbende gruppechat',
     canvasLabel: 'Lærred',
     canvasDescription: 'Opret lærred',
     photoshopLabel: 'Photoshop-fil',
@@ -228,7 +228,7 @@ export default {
       'Skriv noter, specifikationer og idéer sammen ét sted.\nTilføj tabeller, indlejringer, kommentarer og AI-redigering.',
     documentExample1: 'Mødenoter',
     documentExample2: 'Produktspecifikation',
-    documentExample3: 'Teamwiki',
+    documentExample3: 'Projektwiki',
     documentShortTagline: 'Skriv sammen',
     snippetTagline: 'Genanvendelig skabelon til dine tekster',
     snippetDetails:
@@ -249,7 +249,7 @@ export default {
       'Saml relaterede dokumenter og filer ét sted.\nOrganiser mapper, og del dem samlet.',
     folderExample1: 'Kundefiler',
     folderExample2: 'Arkiv',
-    folderExample3: 'Teamdrev',
+    folderExample3: 'Delt mappe',
     folderShortTagline: 'Hold filer samlet',
     canvasTagline: 'Whiteboard til diagrammer og skitser',
     canvasDetails:
@@ -306,21 +306,21 @@ export default {
     emailShortTagline: 'Skriv fra indbakken',
     messageTagline: 'Hurtig DM til en person eller gruppe',
     messageDetails:
-      'Start en direkte samtale med dine kolleger.\nSend en hurtig besked til én person eller en gruppe.',
+      'Start en direkte samtale med dem, du arbejder sammen med.\nSend en hurtig besked til én person eller en gruppe.',
     messageExample1: 'Hurtigt spørgsmål',
     messageExample2: 'Til orientering',
     messageExample3: 'Gruppe-DM',
     messageShortTagline: 'Hurtig DM',
-    channelTagline: 'Fast sted for et team eller emne',
+    channelTagline: 'Fast sted for en gruppe eller et emne',
     channelDetails:
-      'Giv dit team eller projekt en fælles samtale.\nHold tråde og filer samlet ét sted.',
+      'Giv en gruppe eller et projekt en fælles samtale.\nHold tråde og filer samlet ét sted.',
     channelExample1: '#design',
     channelExample2: '#lancering',
     channelExample3: '#support',
-    channelShortTagline: 'Teamdiskussion',
+    channelShortTagline: 'Gruppediskussion',
     callTagline: 'Start et lyd- eller videoopkald',
     callDetails:
-      'Saml folk til et lyd- eller videoopkald.\nInviter kolleger og gæster til at deltage live.',
+      'Saml folk til et lyd- eller videoopkald.\nInviter folk til at deltage live.',
     callExample1: 'Hurtig status',
     callExample2: 'Parprogrammering',
     callExample3: 'Kundeopkald',
@@ -422,7 +422,7 @@ export default {
       'Mærk arbejde med tags, så du kan organisere og filtrere det på tværs af projekter.',
     guideConversation: 'Start en samtale med en eksisterende agent.',
     guideWorkAgent:
-      'Opret en assistent med instruktioner og adgang til dit Quewd-arbejdsområde.',
+      'Opret en assistent med instruktioner og adgang til det, du har i Quewd.',
     guideCodingAgent: 'Opret en agent, der arbejder i et tilknyttet kodemiljø.',
     guideRoutine: 'Lad en agent køre efter en tilbagevendende tidsplan.',
     guideCompany:

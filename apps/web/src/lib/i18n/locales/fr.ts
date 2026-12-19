@@ -160,7 +160,7 @@ export default {
     messageHint: 'Envoyer un message rapide',
     channelLabel: 'Canal',
     channelDescription: 'Créer un canal',
-    channelHint: 'Chat d’équipe ou de groupe',
+    channelHint: 'Chat de groupe permanent',
     canvasLabel: 'Canevas',
     canvasDescription: 'Créer un canevas',
     photoshopLabel: 'Fichier Photoshop',
@@ -229,7 +229,7 @@ export default {
       'Rédigez ensemble notes, spécifications et idées au même endroit.\nAjoutez tableaux, intégrations, commentaires et modifications par IA.',
     documentExample1: 'Notes de réunion',
     documentExample2: 'Spécification produit',
-    documentExample3: 'Wiki d’équipe',
+    documentExample3: 'Wiki du projet',
     documentShortTagline: 'Rédaction collaborative',
     snippetTagline: 'Modèle réutilisable pour vos écrits',
     snippetDetails:
@@ -250,7 +250,7 @@ export default {
       'Regroupez documents et fichiers liés au même endroit.\nOrganisez vos dossiers et partagez-les ensemble.',
     folderExample1: 'Fichiers clients',
     folderExample2: 'Archives',
-    folderExample3: 'Drive d’équipe',
+    folderExample3: 'Dossier partagé',
     folderShortTagline: 'Regrouper les fichiers',
     canvasTagline: 'Tableau blanc pour schémas et croquis',
     canvasDetails:
@@ -307,21 +307,21 @@ export default {
     emailShortTagline: 'Rédiger un e-mail',
     messageTagline: 'Message direct rapide à une personne ou un groupe',
     messageDetails:
-      'Lancez une conversation directe avec vos collègues.\nEnvoyez un petit mot à une personne ou à un groupe.',
+      'Lancez une conversation directe avec les personnes avec qui vous travaillez.\nEnvoyez un petit mot à une personne ou à un groupe.',
     messageExample1: 'Question rapide',
     messageExample2: 'Info rapide',
     messageExample3: 'Message de groupe',
     messageShortTagline: 'Message direct',
-    channelTagline: 'Espace durable pour une équipe ou un sujet',
+    channelTagline: 'Espace durable pour un groupe ou un sujet',
     channelDetails:
-      'Offrez à votre équipe ou projet une conversation partagée.\nRegroupez fils de discussion et fichiers au même endroit.',
+      'Offrez à un groupe ou à un projet une conversation partagée.\nRegroupez fils de discussion et fichiers au même endroit.',
     channelExample1: '#design',
     channelExample2: '#lancement',
     channelExample3: '#support',
-    channelShortTagline: 'Discussion d’équipe',
+    channelShortTagline: 'Discussion de groupe',
     callTagline: 'Lancer un appel audio ou vidéo',
     callDetails:
-      'Réunissez des personnes pour un appel audio ou vidéo.\nInvitez collègues et invités à vous rejoindre en direct.',
+      'Réunissez des personnes pour un appel audio ou vidéo.\nInvitez des personnes à vous rejoindre en direct.',
     callExample1: 'Point rapide',
     callExample2: 'Binôme',
     callExample3: 'Appel client',
@@ -423,7 +423,7 @@ export default {
       'Ajoutez des tags pour organiser et filtrer votre travail entre projets.',
     guideConversation: 'Démarrez une conversation avec un agent existant.',
     guideWorkAgent:
-      'Créez un assistant avec des instructions et un accès à votre espace Quewd.',
+      'Créez un assistant avec des instructions et un accès à ce que vous gardez dans Quewd.',
     guideCodingAgent:
       'Créez un agent qui travaille dans un environnement de code connecté.',
     guideRoutine:
