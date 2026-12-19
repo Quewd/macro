@@ -60,7 +60,7 @@ function sampleEntity(thread: SampleThread, now: number): EmailEntity {
 }
 
 /**
- * A few made-up Mail rows in the given row style, drawn by the real
+ * Two neutral Mail rows (no people) in the given row style, drawn by the real
  * `ListEntity` so the sample matches the list. It is a picture: inert, with
  * no selection or opening, and out of the accessibility tree, so the setting
  * describes the styles to screen readers itself.
