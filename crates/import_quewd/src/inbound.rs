@@ -72,7 +72,10 @@ where
             "/quewd/search",
             get(crate::drive::search_handler::<S, Auth>),
         )
-        .route("/quewd/starred", get(crate::shelf::starred_handler::<S, Auth>))
+        .route(
+            "/quewd/starred",
+            get(crate::shelf::starred_handler::<S, Auth>),
+        )
         .route("/quewd/trash", get(crate::shelf::trash_handler::<S, Auth>))
         .route(
             "/quewd/folder-zip",
@@ -466,10 +469,10 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
 ) -> Response {
     use sha2::{Digest, Sha256};
     let digest = Sha256::digest(token.as_bytes()).to_vec();
-    let link = match sqlx::query!(
-        "SELECT scope, title, file_ids FROM quewd_share_link WHERE token_sha256 = $1 AND (expires_at IS NULL OR expires_at > now())",
-        &digest,
+    let link: Option<(String, String, Vec<String>, Option<String>)> = match sqlx::query_as(
+        "SELECT scope, title, file_ids, owner_id FROM quewd_share_link WHERE token_sha256 = $1 AND (expires_at IS NULL OR expires_at > now())",
     )
+    .bind(&digest)
     .fetch_optional(&state.db)
     .await
     {
@@ -479,20 +482,25 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
             return Error::Failed.into_response();
         }
     };
-    let Some(link) = link else {
+    let Some((link_scope, link_title, link_files, link_owner)) = link else {
         return StatusCode::NOT_FOUND.into_response();
     };
     let mut files = Vec::new();
     let mut failed = false;
-    for file_id in link.file_ids.iter().take(SHARE_FILE_LIMIT) {
-        let row = match sqlx::query!(
-            "SELECT stored_for_id, metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND foreign_entity_id = $2 ORDER BY id LIMIT 1",
-            SOURCE,
-            crate::ids::foreign_id("file", file_id),
+    for file_id in link_files.iter().take(SHARE_FILE_LIMIT) {
+        // A link the app made only opens its owner's files, and never one the
+        // owner moved to Trash. Links carried over from quewd.com have no owner.
+        let row: Result<Option<(String, Value)>, _> = sqlx::query_as(
+            "SELECT stored_for_id, metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND foreign_entity_id = $2 \
+             AND ($3::text IS NULL OR stored_for_id = $3) \
+             AND COALESCE(metadata->'local'->>'hidden', '') <> 'true' ORDER BY id LIMIT 1",
         )
+        .bind(SOURCE)
+        .bind(crate::ids::foreign_id("file", file_id))
+        .bind(link_owner.as_deref())
         .fetch_optional(&state.db)
-        .await
-        {
+        .await;
+        let row = match row {
             Ok(row) => row,
             Err(error) => {
                 tracing::error!(error = ?error, "share file lookup failed");
@@ -500,14 +508,15 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
                 continue;
             }
         };
-        let Some(row) = row else { continue };
-        let metadata = row.metadata;
+        let Some((stored_for_id, metadata)) = row else {
+            continue;
+        };
         let url = if let Some(media) = direct(&state, &metadata) {
             media.sign_row(&metadata).await
         } else {
             // Fallback while R2 is not configured: signed through the
             // importer's own Quewd connection.
-            let Ok(user) = MacroUserIdStr::parse_from_str(&row.stored_for_id) else {
+            let Ok(user) = MacroUserIdStr::parse_from_str(&stored_for_id) else {
                 continue;
             };
             let reader = QuewdReader::new(McpQuewdSource::new(
@@ -542,8 +551,8 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
     (
         [("cache-control", "no-store")],
         Json(ShareResponse {
-            title: link.title,
-            scope: link.scope,
+            title: link_title,
+            scope: link_scope,
             files,
             guest: crate::review::guest_link(&state, &token)
                 .await

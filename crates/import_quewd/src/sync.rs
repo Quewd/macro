@@ -266,6 +266,20 @@ pub async fn sync_once_full<S: QuewdSource>(
         {
             object.insert(LOCAL.into(), local.clone());
         }
+        // What the cutover load recorded and the library listing never sends
+        // (where the bytes are, the organization, the source's own creation
+        // date) stays, so a refresh cannot lose it.
+        if let Some(old) = before.get(&r.id)
+            && let Some(object) = r.metadata.as_object_mut()
+        {
+            for key in KEPT_FROM_LOAD {
+                if !object.contains_key(*key)
+                    && let Some(value) = old.metadata.get(*key)
+                {
+                    object.insert((*key).into(), value.clone());
+                }
+            }
+        }
         match before.get(&r.id) {
             None => report.created += 1,
             Some(old) if old.metadata != r.metadata => report.updated += 1,
@@ -298,6 +312,9 @@ pub async fn sync_once_full<S: QuewdSource>(
     store.apply(owner, write, remove).await?;
     Ok(report)
 }
+
+/// Keys only the manifest load writes: the sync keeps them when the listing has none.
+const KEPT_FROM_LOAD: &[&str] = &["bucket", "key", "org", "createdAt"];
 
 /// A file's link row as the sync writes it. The dates are quewd.com's own and
 /// are left out when it did not send them (never guessed).

@@ -56,6 +56,7 @@ export async function setImportedStar(
   on: boolean
 ) {
   // Marks show at once; the answer re-reads the list.
+  const before = starredIds();
   setStarredIds((ids) => {
     const next = new Set(ids);
     if (on) next.add(quewdId);
@@ -65,6 +66,8 @@ export async function setImportedStar(
   try {
     await applyChanges(client, [{ quewdId, starred: on }]);
   } catch {
+    // Put the mark back as it was, then read the real list.
+    setStarredIds(before);
     toast.failure(t('drive.importedStarFailed'));
     await client.invalidateQueries({ queryKey: ['quewd', 'starred'] });
   }

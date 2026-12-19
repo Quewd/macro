@@ -1123,3 +1123,24 @@ async fn a_folder_share_link_carries_its_files() {
     let (status, _) = get(&router, "/quewd/folder-zip?folderId=tf1", "sh2-bob").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
+
+/// A refresh from quewd.com keeps what the cutover load recorded: where the
+/// bytes are and the source's own creation date.
+#[tokio::test]
+async fn a_sync_keeps_what_the_load_recorded() {
+    let (_router, db) = app().await;
+    clear(&db, &["dr-kay"]).await;
+    let store = PgLinkStore::new(db.clone());
+    let reader = QuewdReader::new(Upstream);
+    sync_once(&reader, &store, &uid("dr-kay")).await.unwrap();
+    sqlx::query("UPDATE foreign_entity SET metadata = metadata || '{\"bucket\":\"b\",\"key\":\"k\",\"createdAt\":\"2026-10-05T12:00:00.000Z\"}' WHERE id = $1")
+        .bind(link_id(&uid("dr-kay"), "file", "dr-clip"))
+        .execute(&db)
+        .await
+        .unwrap();
+    sync_once(&reader, &store, &uid("dr-kay")).await.unwrap();
+    let m = row(&db, "dr-kay", "file", "dr-clip").await;
+    assert_eq!(m["bucket"], "b");
+    assert_eq!(m["key"], "k");
+    assert_eq!(m["createdAt"], "2026-10-05T12:00:00.000Z");
+}
