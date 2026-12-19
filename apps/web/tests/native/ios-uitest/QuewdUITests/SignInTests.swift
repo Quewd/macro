@@ -69,11 +69,17 @@ final class SignInTests: XCTestCase {
                 press(field)
                 field.typeText(email)
                 shot("04-email-typed")
-                pressUntil("Continue", expect: app.secureTextFields.element(boundBy: 0), tries: 4)
+                // Some builds go straight to the code screen (reviewer fast path); others ask for a password first.
+                let codeScreen = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "6-digit code")).element(boundBy: 0)
+                for _ in 0..<4 {
+                    let el = app.buttons["Continue"]
+                    if el.waitForExistence(timeout: 10) { press(el) }
+                    if app.secureTextFields.element(boundBy: 0).waitForExistence(timeout: 4) || codeScreen.exists { break }
+                }
             }
             shot("05-password-step")
             // The review account signs in with the emailed 6-digit code, not a password.
-            press(app.buttons["Email me a code instead"])
+            if app.buttons["Email me a code instead"].exists { press(app.buttons["Email me a code instead"]) }
             sleep(6)
             shot("05b-code-entry")
             dump("tree-code-entry")
