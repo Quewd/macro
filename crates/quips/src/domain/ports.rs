@@ -6,7 +6,7 @@ use uuid::Uuid;
 
 use super::models::{
     Discover, Notification, NotificationKind, PersonCard, Profile, ProfileUpdate, Quip, QuipFilter,
-    QuipsError, RateKind, ReportEntry, StoredFile,
+    QuipsError, RateKind, ReportEntry, ReportNotice, StoredFile,
 };
 
 /// A quip ready to store: text already cleaned, tags and mentions already read.
@@ -208,4 +208,10 @@ pub trait DirectMessages: Send + Sync + 'static {
     /// The channel between two accounts, made when they have none.
     fn open(&self, from: &str, to: &str)
     -> impl Future<Output = Result<String, QuipsError>> + Send;
+
+    /// Called once after a report is stored, to tell the moderators. It never
+    /// fails the report: an adapter that cannot deliver logs and returns.
+    fn report_filed(&self, _notice: &ReportNotice) -> impl Future<Output = ()> + Send {
+        async {}
+    }
 }

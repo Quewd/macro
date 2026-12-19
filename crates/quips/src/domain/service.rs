@@ -6,7 +6,7 @@ use super::{
     models::{
         Discover, FeedTab, MediaKind, NewQuip, NotificationKind, NotificationPage, Profile,
         ProfileTab, ProfileUpdate, Quip, QuipFilter, QuipPage, QuipThread, QuipsError, RateKind,
-        ReportEntry, SearchResults,
+        ReportEntry, ReportNotice, SearchResults,
     },
     ports::{DirectMessages, QuipsRepo, StoredQuip},
 };
@@ -425,7 +425,12 @@ impl<R: QuipsRepo> QuipsService<R> {
     }
 
     /// Tell the moderators about a quip.
-    pub async fn report(&self, user_id: &str, id: Uuid, reason: &str) -> Result<(), QuipsError> {
+    pub async fn report(
+        &self,
+        user_id: &str,
+        id: Uuid,
+        reason: &str,
+    ) -> Result<ReportNotice, QuipsError> {
         let viewer = self.repo.ensure_profile(user_id).await?;
         let quip = self.visible(viewer, id).await?;
         if quip.is_mine {
@@ -434,7 +439,14 @@ impl<R: QuipsRepo> QuipsService<R> {
         self.limit(viewer, RateKind::Report, MAX_REPORTS).await?;
         let reason: String = clean_text(reason).chars().take(200).collect();
         tracing::warn!(quip = %id, reporter = %viewer, reason = %reason, "quip reported");
-        self.repo.report(viewer, id, &reason).await
+        self.repo.report(viewer, id, &reason).await?;
+        Ok(ReportNotice {
+            quip_id: id,
+            reporter_user_id: user_id.to_owned(),
+            author_handle: quip.author.handle.clone(),
+            excerpt: quip.body.chars().take(200).collect(),
+            reason,
+        })
     }
 
     /// The newest reports; only the official account may read them.
