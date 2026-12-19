@@ -17,6 +17,7 @@ pub mod fanout_slots;
 pub mod forward;
 pub mod github_branches;
 pub mod github_repositories;
+pub mod inflight_turns;
 pub mod local;
 pub(crate) mod managed_containers;
 pub mod notifications;

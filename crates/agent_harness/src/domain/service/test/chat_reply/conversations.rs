@@ -1220,42 +1220,7 @@ async fn lose_the_replica(
 ) {
     use crate::domain::conversation_turns::ConversationTurnStore;
     let turn = journal.get(source, bot).await.unwrap().unwrap();
-    tokio::time::timeout(std::time::Duration::from_secs(5), async {
-        loop {
-            let (started, finished) = service
-                .inner
-                .sessions
-                .folded_session_log(turn.session_id)
-                .await
-                .map(|log| {
-                    let calls = log
-                        .messages
-                        .iter()
-                        .flat_map(|message| message.parts.iter())
-                        .filter_map(|part| match part {
-                            agent_fold::domain::model::MessagePart::ToolUse { status, .. } => {
-                                Some(*status)
-                            }
-                            _ => None,
-                        })
-                        .collect::<Vec<_>>();
-                    let finished = calls
-                        .iter()
-                        .filter(|status| {
-                            **status == agent_fold::domain::model::ToolStatus::Completed
-                        })
-                        .count();
-                    (calls.len(), finished)
-                })
-                .unwrap_or((0, 0));
-            if started >= shown_steps && (finished == 0 || !announcer.presented().is_empty()) {
-                break;
-            }
-            tokio::task::yield_now().await;
-        }
-    })
-    .await
-    .expect("the agent's steps reach the log");
+    wait_for_steps(service, announcer, turn.session_id, shown_steps).await;
     service.inner.busy.take(turn.session_id);
     service.inner.projections.clear();
     sqlx::query!(

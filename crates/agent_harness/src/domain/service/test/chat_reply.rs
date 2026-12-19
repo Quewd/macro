@@ -5,6 +5,7 @@
 
 use super::*;
 mod conversations;
+mod thread_turns;
 use crate::domain::model::{
     HeldToolCall, ReplyOutcome, ResolvedReply, TaskAssignmentOrigin, ToolApprovalChange,
 };
@@ -159,6 +160,52 @@ async fn eventually(what: &str, condition: impl Fn() -> bool) {
     })
     .await
     .unwrap_or_else(|_| panic!("timed out waiting until {what}"));
+}
+
+/// Wait until the agent's streamed steps are in the session log (and the
+/// finished ones shown), so none arrives after a replica "forgot" the turn.
+async fn wait_for_steps(
+    service: &TestHarness,
+    announcer: &AnnouncerMock,
+    session_id: AgentSessionId,
+    shown_steps: usize,
+) {
+    tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        loop {
+            let (started, finished) = service
+                .inner
+                .sessions
+                .folded_session_log(session_id)
+                .await
+                .map(|log| {
+                    let calls = log
+                        .messages
+                        .iter()
+                        .flat_map(|message| message.parts.iter())
+                        .filter_map(|part| match part {
+                            agent_fold::domain::model::MessagePart::ToolUse { status, .. } => {
+                                Some(*status)
+                            }
+                            _ => None,
+                        })
+                        .collect::<Vec<_>>();
+                    let finished = calls
+                        .iter()
+                        .filter(|status| {
+                            **status == agent_fold::domain::model::ToolStatus::Completed
+                        })
+                        .count();
+                    (calls.len(), finished)
+                })
+                .unwrap_or((0, 0));
+            if started >= shown_steps && (finished == 0 || !announcer.presented().is_empty()) {
+                break;
+            }
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("the agent's steps reach the log");
 }
 
 fn runs(agent: &FakeAgent, id: &str, status: &str, command: &str) {

@@ -702,6 +702,25 @@ where
                     tracing::warn!(%session_id, %action, "ignoring a stale turn end");
                     return Ok(CommandOutcome::Completed);
                 }
+                // A thread turn is no longer running. One whose end this
+                // replica did not watch is settled from its record, unless the
+                // runtime failed under it: that is for recovery to resume.
+                if let Some(store) = &self.inflight_turns {
+                    if let Some(turn) = &ended {
+                        if let Err(error) = store.delete(turn.action_id).await {
+                            tracing::error!(?error, %session_id, "could not forget a finished thread turn");
+                        }
+                    } else if let Some(action) = fold_action_id
+                        && !matches!(stop, StopReason::Failed { .. })
+                    {
+                        match store.take(action).await {
+                            Ok(record) => ended = record.map(|record| record.turn),
+                            Err(error) => {
+                                tracing::error!(?error, %session_id, %action, "could not read the thread turn that ended")
+                            }
+                        }
+                    }
+                }
                 // The journal is told before the turn's mark is released, but
                 // a failure to tell it is logged, not returned: the session
                 // must still drain, and recovery marks a turn left running as
@@ -1693,6 +1712,27 @@ where
                 }
             }
 
+            // The same for a thread turn: a resume was recorded under this
+            // attempt's id before it was queued.
+            let mut thread_resumes = 0;
+            if conversation_store.is_none()
+                && entry.announce.is_some()
+                && let Some(store) = &self.inflight_turns
+                && let Some(record) = store.get(entry.action_id).await?
+            {
+                thread_resumes = record.resume_attempts;
+                if thread_resumes > 0 {
+                    if let AgentAction::Prompt(prompt) = &mut composed {
+                        prompt.prompt =
+                            crate::domain::conversation_turns::RESUME_CONTINUATION.to_owned();
+                        prompt.attachments.clear();
+                    }
+                    if entry.announced.is_none() {
+                        entry.announced = record.turn.announcement_message_id;
+                    }
+                }
+            }
+
             if let Err(error) = self.admit_session_id(session_id).await {
                 self.requeue_claimed(session_id, entry).await?;
                 self.reject_waiting_on_denial(session_id, &error).await?;
@@ -1874,6 +1914,7 @@ where
                 self.requeue_claimed(session_id, entry).await?;
                 return Err(error.into());
             }
+            let stored = entry.to_stored();
             return match self.deliver(session_id, command).await {
                 Ok(()) => {
                     self.merged_chats_delivered(session_id, merged_chats).await;
@@ -1890,6 +1931,24 @@ where
                         held_tool_calls: Vec::new(),
                     };
                     self.busy.mark_turn(session_id, turn.clone());
+                    // A thread turn is remembered beyond this replica.
+                    if conversation_store.is_none()
+                        && turn.announce.is_some()
+                        && let Some(store) = &self.inflight_turns
+                        && let Ok(stored) = stored
+                        && let Err(error) = store
+                            .put(&crate::domain::inflight_turns::InFlightRecord {
+                                action_id: turn.action_id,
+                                session_id,
+                                entry: stored,
+                                turn: turn.clone(),
+                                resume_attempts: thread_resumes,
+                                dispatched: true,
+                            })
+                            .await
+                    {
+                        tracing::error!(?error, %session_id, "could not record a running thread turn");
+                    }
                     self.publish_typing(session_id, &turn, true).await;
                     self.publish_lifecycle(session_id, |identity| {
                         AgentSessionLifecycleEvent::TurnStarted(TurnStartedMetadata {

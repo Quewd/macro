@@ -598,6 +598,13 @@ fn harness_with_ports(
     )
 }
 
+thread_local! {
+    /// The in-flight store the next harness built on this thread keeps.
+    static STAGED_INFLIGHT: std::cell::RefCell<
+        Option<Arc<dyn crate::domain::inflight_turns::InFlightTurnStore>>,
+    > = const { std::cell::RefCell::new(None) };
+}
+
 fn harness_with_ports_and_journal(
     prompt_context: PromptContextMock,
     prompt_composer: PromptComposerMock,
@@ -693,6 +700,12 @@ fn harness_with_journal_and_policy(
     .with_session_funding(admitting_funding());
     let service = match journal {
         Some(journal) => service.with_conversation_turns(journal),
+        None => service,
+    };
+    // A test that wants durable thread turns stages the store for the
+    // harness it is about to build.
+    let service = match STAGED_INFLIGHT.with(|staged| staged.borrow_mut().take()) {
+        Some(store) => service.with_inflight_turns(store),
         None => service,
     };
     let service = match notifications {
