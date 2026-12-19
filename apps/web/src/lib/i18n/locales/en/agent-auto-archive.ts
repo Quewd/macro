@@ -5,14 +5,14 @@ export default {
   pullRequestsMerge: 'When its pull requests merge',
   pullRequestsMergeDescription:
     'Once every linked pull request is closed and at least one merged',
-  sessionCloses: 'When its machine session closes',
+  sessionCloses: 'When its terminal session closes',
   sessionClosesDescription:
-    'Once the session running it is closed on purpose, like closing its Herdr tab',
+    'Once you close, on purpose, the terminal session the agent was running in',
   archived: 'This session is archived',
   archivedWhenPullRequestsMerged:
     'Archived automatically when its pull requests merged',
   archivedWhenSessionClosed:
-    'Archived automatically when its machine session closed',
+    'Archived automatically when its terminal session closed',
   unarchiveToContinue: 'Unarchive it to rename the session or send messages.',
   unarchiving: 'Unarchiving…',
 };
