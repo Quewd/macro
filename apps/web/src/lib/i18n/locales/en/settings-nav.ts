@@ -29,9 +29,7 @@ export default {
   tabDesktopApp: 'Desktop App',
   tabTags: 'Tags',
   tabStudio: 'Studio',
-  studioDescription:
-    'Footage and a script in, a finished edit out. Opens on quewd.com.',
-  studioOpen: 'Open Studio',
+  studioDescription: 'Footage and a script in, a finished edit out.',
   tabIntegrations: 'Integrations',
   tabRuntimes: 'Machines',
   tabMcpServer: 'MCP server',
