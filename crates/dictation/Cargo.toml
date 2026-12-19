@@ -20,11 +20,13 @@ inbound = [
 outbound = [
   "dep:async-openai",
   "dep:backoff",
+  "dep:base64",
   "dep:genai_telemetry",
   "dep:quewd_env_var",
   "dep:opus-pure",
   "dep:reqwest",
   "dep:serde",
+  "dep:serde_json",
   "dep:symphonia",
 ]
 
@@ -34,6 +36,7 @@ async-openai = { workspace = true, optional = true, features = ["audio"] }
 axum = { workspace = true, optional = true }
 axum-extra = { workspace = true, optional = true }
 backoff = { workspace = true, optional = true }
+base64 = { workspace = true, optional = true }
 bytes = { workspace = true }
 genai_telemetry = { path = "../genai_telemetry", optional = true }
 infer = { workspace = true }
@@ -48,6 +51,7 @@ rate_limit = { path = "../rate_limit", optional = true, default-features = false
 reqwest = { workspace = true, optional = true }
 rootcause = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 symphonia = { workspace = true, optional = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["sync"] }
