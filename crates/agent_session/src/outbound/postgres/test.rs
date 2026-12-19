@@ -619,7 +619,7 @@ async fn set_repo_url_replaces_and_clears_the_repository(pool: PgPool) {
         .await
         .id;
 
-    repo.set_repo_url(id, Some("https://github.com/macro-inc/macro".to_owned()))
+    repo.set_repo_url(id, Some("https://github.com/Quewd/macro".to_owned()))
         .await
         .expect("persist repository");
     assert_eq!(
@@ -628,7 +628,7 @@ async fn set_repo_url_replaces_and_clears_the_repository(pool: PgPool) {
             .expect("get session")
             .repo_url
             .as_deref(),
-        Some("https://github.com/macro-inc/macro")
+        Some("https://github.com/Quewd/macro")
     );
 
     // Clearing is a real answer, not a no-op: a session that chose no

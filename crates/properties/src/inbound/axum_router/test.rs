@@ -44,7 +44,7 @@ use crate::{
     domain::ports::{MockNotificationService, MockPermissionService, MockPropertiesRepo},
 };
 
-const DEFAULT_INTERNAL_USER_ID: &str = "macro|internal@macro.com";
+const DEFAULT_INTERNAL_USER_ID: &str = "macro|internal@quewd.com";
 const INTERNAL_API_KEY: &str = "test-internal-key";
 const ORGANIZATION_ID: i32 = 42;
 const VALID_USER_ID: &str = "macro|valid@example.com";

@@ -20,7 +20,7 @@ afterEach(() => {
 
 describe('openQuewdLinkInApp', () => {
   it('does nothing outside of Tauri', () => {
-    expect(openQuewdLinkInApp('https://dev.macro.com/app/component/abc')).toBe(
+    expect(openQuewdLinkInApp('https://dev.quewd.com/app/component/abc')).toBe(
       false
     );
     expect(emit).not.toHaveBeenCalled();
@@ -29,7 +29,7 @@ describe('openQuewdLinkInApp', () => {
   it('emits a navigate event for app links under Tauri', () => {
     vi.mocked(isTauri).mockReturnValue(true);
     expect(
-      openQuewdLinkInApp('https://macro.com/app/channel/123?message=456')
+      openQuewdLinkInApp('https://quewd.com/app/channel/123?message=456')
     ).toBe(true);
     expect(emit).toHaveBeenCalledWith('navigate', {
       path: '/channel/123',
@@ -53,7 +53,7 @@ describe('openQuewdLinkInApp', () => {
 
   it('keeps the private token of a booking receipt link', () => {
     vi.mocked(isTauri).mockReturnValue(true);
-    expect(openQuewdLinkInApp('https://macro.com/app/booking/123#token')).toBe(
+    expect(openQuewdLinkInApp('https://quewd.com/app/booking/123#token')).toBe(
       true
     );
     expect(emit).toHaveBeenCalledWith('navigate', {
@@ -74,11 +74,11 @@ describe('openQuewdLinkInApp', () => {
     vi.mocked(emit).mockRejectedValueOnce(new Error('ipc down'));
     const openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
 
-    expect(openQuewdLinkInApp('https://macro.com/app/channel/123')).toBe(true);
+    expect(openQuewdLinkInApp('https://quewd.com/app/channel/123')).toBe(true);
     // The window.open fallback runs in the emit-rejection microtask.
     await vi.waitFor(() =>
       expect(openSpy).toHaveBeenCalledWith(
-        'https://macro.com/app/channel/123',
+        'https://quewd.com/app/channel/123',
         '_blank',
         'noopener,noreferrer'
       )

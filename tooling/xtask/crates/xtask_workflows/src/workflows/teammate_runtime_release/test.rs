@@ -72,7 +72,7 @@ fn fixture(version: &str) -> Fixture {
         &fixture.bin,
         "curl",
         r#"url=${@: -1}
-[[ $url =~ ^https://api\.github\.example/repos/macro-inc/macro/compare/([0-9a-z]+)\.\.\.([0-9a-z]+)$ ]] || exit 2
+[[ $url =~ ^https://api\.github\.example/repos/Quewd/macro/compare/([0-9a-z]+)\.\.\.([0-9a-z]+)$ ]] || exit 2
 base=${BASH_REMATCH[1]} head=${BASH_REMATCH[2]}
 echo "$base...$head" >> "$STUB_COMPARE_LOG"
 if [ -z "${STUB_HISTORY:-}" ]; then
@@ -237,7 +237,7 @@ fn run_script(
         .env("STUB_RUNTIME", "runtime-1")
         .env("GITHUB_REF", "refs/heads/main")
         .env("GITHUB_SHA", head)
-        .env("GITHUB_REPOSITORY", "macro-inc/macro")
+        .env("GITHUB_REPOSITORY", "Quewd/macro")
         .env("GITHUB_API_URL", "https://api.github.example")
         .env("GH_TOKEN", "test-token")
         .env("ARTIFACT_DIR", fixture.root.join("artifact"))

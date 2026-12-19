@@ -110,7 +110,7 @@ async fn create_link_rejects_non_staff_without_touching_the_repo() {
 #[tokio::test]
 async fn an_old_domain_account_without_the_admin_role_is_refused() {
     let svc = service(MockGtmInviteRepo::new());
-    let old_domain = MacroUserIdStr::try_from_email("someone@macro.com").unwrap();
+    let old_domain = MacroUserIdStr::try_from_email("someone@quewd.com").unwrap();
 
     let result = svc.create_link(&old_domain, create_request()).await;
 

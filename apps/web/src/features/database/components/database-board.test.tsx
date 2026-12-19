@@ -55,7 +55,7 @@ describe('database board', () => {
         rows={[
           {
             rowId: 'launch',
-            cells: { title: 'Launch project', owner: 'macro|sam@macro.com' },
+            cells: { title: 'Launch project', owner: 'macro|sam@quewd.com' },
           },
           { rowId: 'loose', cells: { title: 'Loose end', owner: null } },
         ]}
@@ -74,12 +74,12 @@ describe('database board', () => {
           lanes: [
             { key: { kind: 'none' }, hidden: false, cards: ['loose'] },
             {
-              key: { kind: 'user', id: 'macro|ana@macro.com' },
+              key: { kind: 'user', id: 'macro|ana@quewd.com' },
               hidden: false,
               cards: [],
             },
             {
-              key: { kind: 'user', id: 'macro|sam@macro.com' },
+              key: { kind: 'user', id: 'macro|sam@quewd.com' },
               hidden: false,
               cards: ['launch'],
             },
@@ -107,19 +107,19 @@ describe('database board', () => {
         .getAllByRole('region')
         .filter((lane) => lane.hasAttribute('data-kanban-lane'))
         .map((lane) => lane.getAttribute('aria-label'))
-    ).toEqual(['ana@macro.com lane', 'sam@macro.com lane']);
+    ).toEqual(['ana@quewd.com lane', 'sam@quewd.com lane']);
     expect(screen.queryByRole('button', { name: 'New group' })).toBeNull();
     const trigger = screen.getByRole('button', { name: 'Move Launch project' });
     trigger.focus();
     fireEvent.keyDown(trigger, { key: 'Enter' });
     fireEvent.keyDown(
-      await screen.findByRole('menuitem', { name: 'ana@macro.com' }),
+      await screen.findByRole('menuitem', { name: 'ana@quewd.com' }),
       { key: 'Enter' }
     );
     await waitFor(() =>
       expect(onMove).toHaveBeenCalledWith(
         'launch',
-        { kind: 'user', id: 'macro|ana@macro.com' },
+        { kind: 'user', id: 'macro|ana@quewd.com' },
         undefined
       )
     );

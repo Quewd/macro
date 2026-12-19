@@ -76,8 +76,8 @@ pub(super) fn router<A: AgentSessionRepo + 'static>(
     hosts.extend([
         "localhost".into(),
         "127.0.0.1".into(),
-        "gateway.macro.com".into(),
-        "dev-gateway.macro.com".into(),
+        "gateway.quewd.com".into(),
+        "dev-gateway.quewd.com".into(),
     ]);
     let mut config = StreamableHttpServerConfig::default().with_allowed_hosts(hosts);
     config.legacy_session_mode = false;

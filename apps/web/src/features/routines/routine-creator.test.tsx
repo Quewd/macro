@@ -142,7 +142,7 @@ vi.mock('@queries/agent-repositories/repositories', () => ({
     isError: false,
     data: {
       repositories: [
-        { url: 'https://github.com/macro-inc/macro' },
+        { url: 'https://github.com/Quewd/macro' },
         { url: 'https://github.com/macro-inc/docs' },
       ],
     },
@@ -819,7 +819,7 @@ describe('routine composer execution selection', () => {
     chooseTrigger('GitHub', 'Workflow failed');
     const panel = await screen.findByRole('dialog', { name: 'Add trigger' });
     fireEvent.click(
-      within(panel).getByRole('checkbox', { name: 'macro-inc/macro' })
+      within(panel).getByRole('checkbox', { name: 'Quewd/macro' })
     );
     fireEvent.click(
       within(panel).getByRole('button', { name: 'Add a field test' })
@@ -837,7 +837,7 @@ describe('routine composer execution selection', () => {
     expect(
       screen.getByRole('button', { name: 'Repositories for Workflow failed' })
         .textContent
-    ).toContain('macro-inc/macro');
+    ).toContain('Quewd/macro');
     fireEvent.click(screen.getByRole('button', { name: /Create routine/i }));
     await waitFor(() => expect(host.create).toHaveBeenCalledTimes(1));
     expect(host.create.mock.calls[0][0]).toMatchObject({
@@ -849,7 +849,7 @@ describe('routine composer execution selection', () => {
             github: {
               events: ['workflow_run'],
               actions: ['completed'],
-              repositories: ['macro-inc/macro'],
+              repositories: ['Quewd/macro'],
               includeBots: false,
             },
             match: [

@@ -43,18 +43,18 @@ Each surface is purpose-built for its job rather than composed from a generic bl
 
 | Block | Docs | What it does |
 | --- | --- | --- |
-| Email | [Docs &rarr;](https://docs.macro.com/product/email) | Multi-account unified inbox, keyboard shortcuts, and shared inboxes. |
-| Messages | [Docs &rarr;](https://docs.macro.com/product/channels) | Channels and direct messages designed for focused technical discussions. |
-| Tasks | [Docs &rarr;](https://docs.macro.com/product/tasks) | Linear-inspired tasks, tightly integrated with channels, email, and agents. |
-| Docs | [Docs &rarr;](https://docs.macro.com/product/docs) | Real-time collaborative, markdown-native docs built on CRDTs, with @mentions. |
-| Canvas | [Docs &rarr;](https://docs.macro.com/product/canvas) | 2D board with embedded @links to tasks, files, and emails. |
-| Agents | [Docs &rarr;](https://docs.macro.com/product/agents) | Use our models or your agents to work across Quewd and automate tasks. |
-| Calls | [Docs &rarr;](https://docs.macro.com/product/calls) | Recorded calls, transcripts, and summaries that agents can use. |
-| File storage | [Docs &rarr;](https://docs.macro.com/product/folders) | Auto-imported from email and channels, fully searchable. |
-| Pull requests | [Docs &rarr;](https://docs.macro.com/integrations/github) | Linked to tasks, embeddable in channels, available to agents. |
-| CRM | [Docs &rarr;](https://docs.macro.com/product/crm) | Customer and contact objects, custom properties, email sync, enrichment. |
+| Email | [Docs &rarr;](https://docs.quewd.com/product/email) | Multi-account unified inbox, keyboard shortcuts, and shared inboxes. |
+| Messages | [Docs &rarr;](https://docs.quewd.com/product/channels) | Channels and direct messages designed for focused technical discussions. |
+| Tasks | [Docs &rarr;](https://docs.quewd.com/product/tasks) | Linear-inspired tasks, tightly integrated with channels, email, and agents. |
+| Docs | [Docs &rarr;](https://docs.quewd.com/product/docs) | Real-time collaborative, markdown-native docs built on CRDTs, with @mentions. |
+| Canvas | [Docs &rarr;](https://docs.quewd.com/product/canvas) | 2D board with embedded @links to tasks, files, and emails. |
+| Agents | [Docs &rarr;](https://docs.quewd.com/product/agents) | Use our models or your agents to work across Quewd and automate tasks. |
+| Calls | [Docs &rarr;](https://docs.quewd.com/product/calls) | Recorded calls, transcripts, and summaries that agents can use. |
+| File storage | [Docs &rarr;](https://docs.quewd.com/product/folders) | Auto-imported from email and channels, fully searchable. |
+| Pull requests | [Docs &rarr;](https://docs.quewd.com/integrations/github) | Linked to tasks, embeddable in channels, available to agents. |
+| CRM | [Docs &rarr;](https://docs.quewd.com/product/crm) | Customer and contact objects, custom properties, email sync, enrichment. |
 | Databases | [Docs &rarr;](https://quewd.com/databases) | Tables with typed columns, relations, saved views, and agent queries. |
-| Calendar | [Docs &rarr;](https://docs.macro.com/product/calendar) | Calendar sync, availability, and personal or team booking links. |
+| Calendar | [Docs &rarr;](https://docs.quewd.com/product/calendar) | Calendar sync, availability, and personal or team booking links. |
 
 <br />
 
@@ -73,7 +73,7 @@ Quewd Mail is inspired by Superhuman's keyboard-first interface with a few key a
 
 Quewd Mail lives in the same interface as channels, docs, tasks, and code. From any email, hit "task" to create a linked task, e.g. a ticket for an engineer from a customer support email. @mention emails in documents, e.g. @Re: Contract Signature.eml inside of Todos.md. In Quewd, your email is brought into the fold with all of your tools, and your team, in the same permissions system: just hit `Share` to share an email to any DM or channel — no need to screenshot.
 
-[Email docs &rarr;](https://docs.macro.com/product/email)
+[Email docs &rarr;](https://docs.quewd.com/product/email)
 
 <br />
 
@@ -89,7 +89,7 @@ We've also added ways for you to bring in conversations outside of your team int
 - Connect your WhatsApp account to access selected direct and group chats.
 - Read, reply to, and share your WhatsApp conversations from Quewd.
 
-[Messages docs &rarr;](https://docs.macro.com/product/channels)
+[Messages docs &rarr;](https://docs.quewd.com/product/channels)
 
 <br />
 
@@ -115,7 +115,7 @@ Creating tasks in Quewd is easy. Where possible, tasks created are bidirectional
 
 We made organizing tasks in Quewd simple. Group related tasks into projects and assign responsibility to team members or agents. To track your work use lists, boards, and saved views. You can hand off tasks to agents and they'll use the context connected to the task to complete it and update the status.
 
-[Tasks docs &rarr;](https://docs.macro.com/product/tasks)
+[Tasks docs &rarr;](https://docs.quewd.com/product/tasks)
 
 <br />
 
@@ -136,7 +136,7 @@ We wanted everything in a single markdown editor without switching tools.
 
 Agents can edit documents that are open or closed. One interesting use case for agentic editing is to maintain team-context. For example we have a Quewd Routine that runs daily to update our in-office Pool Games markdown doc. It scans through all of the channels to see if anyone has won and then updates the doc. If somebody has already edited the doc, it can know that and forgo the update. Conflicts are handled natively by the CRDT collaboration system.
 
-[Docs &rarr;](https://docs.macro.com/product/docs)
+[Docs &rarr;](https://docs.quewd.com/product/docs)
 
 <br />
 
@@ -148,7 +148,7 @@ You can ask agents to create tables, update records, and answer questions about 
 
 ![Dear Notion, meet big data: a vendors database with statuses, due dates, owners and linked tasks](.github/readme/framed/databases.png)
 
-[Databases docs &rarr;](https://docs.macro.com/product/databases)
+[Databases docs &rarr;](https://docs.quewd.com/product/databases)
 
 <br />
 
@@ -165,7 +165,7 @@ The problem with standalone CRM is the same as with task trackers: it's not up t
 - See related emails, files, tasks, calls, and discussions from a company or contact record.
 - @mention the company or contact from any note, message, task, pull request, etc., to create a bidirectional link between the record and that thing. For example, @mention a company from an engineering task to note their request. It all ties together.
 
-[CRM docs &rarr;](https://docs.macro.com/product/crm)
+[CRM docs &rarr;](https://docs.quewd.com/product/crm)
 
 <br />
 
@@ -190,10 +190,10 @@ Memory isn't supposed to encompass everything. Agents can also search your works
 Your coding agents can use Quewd too. Point Claude Code, Codex, or any MCP client at your workspace:
 
 ```bash
-claude mcp add --transport http macro https://mcp-server.macro.com/mcp
+claude mcp add --transport http macro https://mcp-server.quewd.com/mcp
 ```
 
-See [MCP setup](https://docs.macro.com/AI/mcp/overview) for what they can do once connected.
+See [MCP setup](https://docs.quewd.com/AI/mcp/overview) for what they can do once connected.
 
 <br />
 
@@ -208,7 +208,7 @@ Since Quewd already has your CRM, chats, DMs, booking links, and calendar, calls
 
 ![Calls feed into team memory: a recorded call with its transcript and summary](.github/readme/framed/calls.png)
 
-[Calls docs &rarr;](https://docs.macro.com/product/calls)
+[Calls docs &rarr;](https://docs.quewd.com/product/calls)
 
 <br />
 
@@ -223,7 +223,7 @@ We built a thoughtful Calendar in Quewd so you can manage your week right next t
 
 ![A really fast calendar with agents that do the scheduling: the event Quewd booked in the one slot the whole team has free](.github/readme/framed/calendar.png)
 
-[Calendar docs &rarr;](https://docs.macro.com/product/calendar)
+[Calendar docs &rarr;](https://docs.quewd.com/product/calendar)
 
 <br />
 
@@ -237,13 +237,13 @@ We built a thoughtful Calendar in Quewd so you can manage your week right next t
 
 **One inbox.** Emails, channel messages, task assignments, @mentions, and agent responses all land in one place. Keyboard-first throughout.
 
-Deeper reading: [mentions](https://docs.macro.com/concepts/mentions), [properties](https://docs.macro.com/concepts/properties), and [permissions](https://docs.macro.com/permissions); the [FAQ](https://docs.macro.com/faq) covers comparisons, licensing, and self-hosting.
+Deeper reading: [mentions](https://docs.quewd.com/concepts/mentions), [properties](https://docs.quewd.com/concepts/properties), and [permissions](https://docs.quewd.com/permissions); the [FAQ](https://docs.quewd.com/faq) covers comparisons, licensing, and self-hosting.
 
 <br />
 
 # Using the hosted app
 
-[Sign up](https://quewd.com/app) and connect your Gmail or Outlook account. Quewd runs in any modern browser, with an [iOS app](https://apps.apple.com/app/id6849313898) or [Android app](https://play.google.com/store/apps/details?id=com.quewd.mobile) for your phone. The [getting started guide](https://docs.macro.com/getting-started) takes you from a fresh account to a working setup in about 15 minutes. Coming from Notion, Slack, Superhuman, or Linear? See [Switch to Quewd](https://docs.macro.com/switch-to-macro).
+[Sign up](https://quewd.com/app) and connect your Gmail or Outlook account. Quewd runs in any modern browser, with an [iOS app](https://apps.apple.com/app/id6849313898) or [Android app](https://play.google.com/store/apps/details?id=com.quewd.mobile) for your phone. The [getting started guide](https://docs.quewd.com/getting-started) takes you from a fresh account to a working setup in about 15 minutes. Coming from Notion, Slack, Superhuman, or Linear? See [Switch to Quewd](https://docs.quewd.com/switch-to-macro).
 
 <br />
 
@@ -267,7 +267,7 @@ Enterprise-grade security. Zero data retention with model providers, including n
 
 Quewd is fully open source — not "open core" — under the GNU Affero General Public License v3.0. See `LICENSE.txt` for details.
 
-You can self-host Quewd under the terms of the AGPLv3; the [FAQ](https://docs.macro.com/faq) covers what that involves. If you want to build on top of Quewd under a different license, contact [support@quewd.com](mailto:support@quewd.com). For managed hosting or commercial arrangements, contact [support@quewd.com](mailto:support@quewd.com).
+You can self-host Quewd under the terms of the AGPLv3; the [FAQ](https://docs.quewd.com/faq) covers what that involves. If you want to build on top of Quewd under a different license, contact [support@quewd.com](mailto:support@quewd.com). For managed hosting or commercial arrangements, contact [support@quewd.com](mailto:support@quewd.com).
 
 <br />
 

@@ -196,7 +196,7 @@ describe('maybeHandlePlatformNotification', () => {
       baseNotification({
         entity_id: 'task-1',
         entity_type: 'document',
-        sender_id: 'macro|sender@macro.com',
+        sender_id: 'macro|sender@quewd.com',
         notification_event_type: 'ping',
         notification_metadata: {
           tag: 'ping',
@@ -220,7 +220,7 @@ describe('maybeHandlePlatformNotification', () => {
       title: 'Deploy bot pinged you — Deploy plan',
       options: { body: 'All 3 services are live.', icon: 'favicon.ico' },
       sender: {
-        id: 'macro|sender@macro.com',
+        id: 'macro|sender@quewd.com',
         name: 'Deploy bot pinged you',
         avatarUrl: 'https://example.com/bot.png',
       },
@@ -233,7 +233,7 @@ describe('maybeHandlePlatformNotification', () => {
       baseNotification({
         entity_id: 'dm-1',
         entity_type: 'channel',
-        sender_id: 'macro|sender@macro.com',
+        sender_id: 'macro|sender@quewd.com',
         notification_event_type: 'ping',
         notification_metadata: {
           tag: 'ping',

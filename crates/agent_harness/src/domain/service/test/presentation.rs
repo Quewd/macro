@@ -76,7 +76,7 @@ async fn presentation_forward_ack_waits_for_the_remote_durable_pair() {
             bot_id: BotId::TEST_A,
             model: "claude".into(),
             harness: "opencode".into(),
-            repo_url: SessionRepository::parse("https://github.com/macro-inc/macro"),
+            repo_url: SessionRepository::parse("https://github.com/Quewd/macro"),
         },
         NoopLifecyclePublisher,
         crate::domain::pending::PendingCommands::new(),

@@ -227,8 +227,8 @@ impl ServiceUrlVarErr {
 ///         #[derive(Debug, Clone)]
 ///         pub struct DocumentStorageServiceUrl {
 ///             local: "http://localhost:8086",
-///             dev: "https://dev-gateway.macro.com/dss",
-///             prod: "https://gateway.macro.com/dss",
+///             dev: "https://dev-gateway.quewd.com/dss",
+///             prod: "https://gateway.quewd.com/dss",
 ///         }
 ///     }
 ///
@@ -497,62 +497,62 @@ service_url! {
         /// Main app URL.
         pub AppServiceUrl {
             local: "http://localhost:3000",
-            dev: "https://dev.macro.com",
-            prod: "https://macro.com",
+            dev: "https://dev.quewd.com",
+            prod: "https://quewd.com",
         },
         /// Authentication service API URL.
         pub AuthServiceUrl {
             local: "http://localhost:8080",
-            dev: "https://dev-gateway.macro.com/auth",
-            prod: "https://gateway.macro.com/auth",
+            dev: "https://dev-gateway.quewd.com/auth",
+            prod: "https://gateway.quewd.com/auth",
         },
         /// Document storage service API URL.
         pub DocumentStorageServiceUrl {
             local: "http://localhost:8086",
-            dev: "https://dev-gateway.macro.com/dss",
-            prod: "https://gateway.macro.com/dss",
+            dev: "https://dev-gateway.quewd.com/dss",
+            prod: "https://gateway.quewd.com/dss",
         },
         /// Convert service API URL.
         pub ConvertServiceUrl {
             local: "http://localhost:8080",
-            dev: "https://dev-gateway.macro.com/convert",
-            prod: "https://gateway.macro.com/convert",
+            dev: "https://dev-gateway.quewd.com/convert",
+            prod: "https://gateway.quewd.com/convert",
         },
         /// Search processing service API URL.
         pub SearchProcessingServiceUrl {
             local: "http://localhost:8092",
-            dev: "https://dev-gateway.macro.com/search-processing",
-            prod: "https://gateway.macro.com/search-processing",
+            dev: "https://dev-gateway.quewd.com/search-processing",
+            prod: "https://gateway.quewd.com/search-processing",
         },
         /// Connection gateway HTTP API URL.
         pub ConnectionGatewayUrl {
             local: "http://localhost:8082",
-            dev: "https://dev-gateway.macro.com/connection-gateway",
-            prod: "https://gateway.macro.com/connection-gateway",
+            dev: "https://dev-gateway.quewd.com/connection-gateway",
+            prod: "https://gateway.quewd.com/connection-gateway",
         },
         /// Connection gateway WebSocket URL.
         pub ConnectionGatewayWebsocketUrl {
             local: "ws://localhost:8082",
-            dev: "wss://dev-gateway.macro.com/connection-gateway",
-            prod: "wss://gateway.macro.com/connection-gateway",
+            dev: "wss://dev-gateway.quewd.com/connection-gateway",
+            prod: "wss://gateway.quewd.com/connection-gateway",
         },
         /// Document cognition service API URL.
         pub DocumentCognitionServiceUrl {
             local: "http://localhost:8101/cognition",
-            dev: "https://dev-gateway.macro.com/cognition",
-            prod: "https://gateway.macro.com/cognition",
+            dev: "https://dev-gateway.quewd.com/cognition",
+            prod: "https://gateway.quewd.com/cognition",
         },
         /// Notification service API URL.
         pub NotificationServiceUrl {
             local: "http://localhost:8089",
-            dev: "https://dev-gateway.macro.com/notification",
-            prod: "https://gateway.macro.com/notification",
+            dev: "https://dev-gateway.quewd.com/notification",
+            prod: "https://gateway.quewd.com/notification",
         },
         /// Static file service/CDN URL.
         pub StaticFileServiceUrl {
             local: "http://localhost:8100",
-            dev: "https://static-file-service-dev.macro.com",
-            prod: "https://static-file-service.macro.com",
+            dev: "https://static-file-service-dev.quewd.com",
+            prod: "https://static-file-service.quewd.com",
         },
         /// Browser-facing static file base that file links are stamped with.
         /// [`StaticFileServiceUrl`] is the address services call; on a local
@@ -560,8 +560,8 @@ service_url! {
         /// in-network while browsers go through the frontend proxy.
         pub StaticFilePublicUrl {
             local: "http://localhost:8100",
-            dev: "https://static-file-service-dev.macro.com",
-            prod: "https://static-file-service.macro.com",
+            dev: "https://static-file-service-dev.quewd.com",
+            prod: "https://static-file-service.quewd.com",
         },
         /// Public API gateway origin: every service's API under its path
         /// prefix (`/auth`, `/dss`, `/cognition`, `/agent-harness`, ...), as
@@ -569,127 +569,127 @@ service_url! {
         /// proxy, which mirrors the gateway's prefixes.
         pub ApiGatewayUrl {
             local: "https://localhost:8090",
-            dev: "https://dev-gateway.macro.com",
-            prod: "https://gateway.macro.com",
+            dev: "https://dev-gateway.quewd.com",
+            prod: "https://gateway.quewd.com",
         },
         /// Agent harness service API URL. Serves the agent-session control
         /// routes, which run in the process that owns the live sessions.
         pub AgentHarnessServiceUrl {
             local: "http://localhost:8101",
-            dev: "https://dev-gateway.macro.com/agent-harness",
-            prod: "https://gateway.macro.com/agent-harness",
+            dev: "https://dev-gateway.quewd.com/agent-harness",
+            prod: "https://gateway.quewd.com/agent-harness",
         },
         /// Scheduled action service API URL.
         pub ScheduledActionServiceUrl {
             local: "http://localhost:8101/scheduled-action",
-            dev: "https://dev-gateway.macro.com/scheduled-action",
-            prod: "https://gateway.macro.com/scheduled-action",
+            dev: "https://dev-gateway.quewd.com/scheduled-action",
+            prod: "https://gateway.quewd.com/scheduled-action",
         },
         /// Sandbox-facing agent harness egress proxy URL.
         /// Override the local default when sandbox clients need a Docker-network
         /// address or a public tunnel rather than the host's loopback address.
         pub AgentHarnessEgressUrl {
             local: "http://localhost:8102",
-            dev: "https://dev-gateway.macro.com/agent-harness-egress",
-            prod: "https://gateway.macro.com/agent-harness-egress",
+            dev: "https://dev-gateway.quewd.com/agent-harness-egress",
+            prod: "https://gateway.quewd.com/agent-harness-egress",
         },
         /// OTLP/HTTP intake base for telemetry from outside Quewd's network
         /// (Quewd computers, desktop): the analytics proxy, which adds the
         /// Datadog key. Append `/v1/traces`. Locally, the OTLP collector.
         pub TelemetryIntakeUrl {
             local: "http://localhost:4318",
-            dev: "https://macro-prox-dev.macroverse.workers.dev/i/otlp",
-            prod: "https://macro-prox-prod.macroverse.workers.dev/i/otlp",
+            dev: "https://telemetry-dev.quewd.invalid/i/otlp",
+            prod: "https://telemetry-prod.quewd.invalid/i/otlp",
         },
         /// Quewd MCP service base URL. Append `/mcp` for its transport endpoint.
         pub McpServiceUrl {
             local: "http://localhost:8101",
-            dev: "https://dev-gateway.macro.com/mcp",
-            prod: "https://gateway.macro.com/mcp",
+            dev: "https://dev-gateway.quewd.com/mcp",
+            prod: "https://gateway.quewd.com/mcp",
         },
         /// Public MCP OAuth issuer and callback base, distinct from gateway transport routing.
         pub McpPublicUrl {
             local: "http://localhost:8101",
-            dev: "https://mcp-server-dev.macro.com",
-            prod: "https://mcp-server.macro.com",
+            dev: "https://mcp-server-dev.quewd.com",
+            prod: "https://mcp-server.quewd.com",
         },
         /// ChatGPT MCP server base URL (a Cloudflare Worker). Append `/mcp` for
         /// its transport endpoint, which is also its RFC 8707 resource: the
         /// `McpPublicUrl` broker issues it Quewd API tokens.
         pub McpChatgptServiceUrl {
             local: "http://localhost:8103",
-            dev: "https://mcp-chatgpt-worker-dev.macroverse.workers.dev",
-            prod: "https://mcp-chatgpt-worker.macroverse.workers.dev",
+            dev: "https://mcp-chatgpt-worker-dev.quewd.invalid",
+            prod: "https://mcp-chatgpt-worker.quewd.invalid",
         },
         /// Public integration callback base, preserving registered OAuth redirect URIs.
         pub CognitionPublicUrl {
             local: "http://localhost:8101/cognition",
-            dev: "https://document-cognition-dev.macro.com",
-            prod: "https://document-cognition.macro.com",
+            dev: "https://document-cognition-dev.quewd.com",
+            prod: "https://document-cognition.quewd.com",
         },
         /// Quewd Connect API base URL: Quewd's OAuth broker for MCP connectors.
         pub ConnectApiUrl {
             local: "http://localhost:8080",
-            dev: "https://connect-dev.macro.com",
-            prod: "https://connect.macro.com",
+            dev: "https://connect-dev.quewd.com",
+            prod: "https://connect.quewd.com",
         },
         /// Link unfurl service API URL.
         pub UnfurlServiceUrl {
             local: "http://localhost:8095",
-            dev: "https://dev-gateway.macro.com/unfurl",
-            prod: "https://gateway.macro.com/unfurl",
+            dev: "https://dev-gateway.quewd.com/unfurl",
+            prod: "https://gateway.quewd.com/unfurl",
         },
         /// Contacts service API URL.
         pub ContactsServiceUrl {
             local: "http://localhost:8083",
-            dev: "https://dev-gateway.macro.com/contacts",
-            prod: "https://gateway.macro.com/contacts",
+            dev: "https://dev-gateway.quewd.com/contacts",
+            prod: "https://gateway.quewd.com/contacts",
         },
         /// Email service API URL.
         pub EmailServiceUrl {
             local: "http://localhost:8087",
-            dev: "https://dev-gateway.macro.com/email",
-            prod: "https://gateway.macro.com/email",
+            dev: "https://dev-gateway.quewd.com/email",
+            prod: "https://gateway.quewd.com/email",
         },
         /// Calendar service API URL. The calendar write authority once
         /// `calendar_service` owns provider mutations; its API is mounted at
         /// the root and under the `/calendar` gateway prefix.
         pub CalendarServiceUrl {
             local: "http://localhost:8088",
-            dev: "https://dev-gateway.macro.com/calendar",
-            prod: "https://gateway.macro.com/calendar",
+            dev: "https://dev-gateway.quewd.com/calendar",
+            prod: "https://gateway.quewd.com/calendar",
         },
         /// Agent workspace repos: smart-HTTP clone/push of each agent's repo
         /// and the internal create/delete API, served by the agent harness
         /// under the `/agent-git` gateway prefix.
         pub AgentGitServiceUrl {
             local: "http://localhost:8101/agent-git",
-            dev: "https://dev-gateway.macro.com/agent-git",
-            prod: "https://gateway.macro.com/agent-git",
+            dev: "https://dev-gateway.quewd.com/agent-git",
+            prod: "https://gateway.quewd.com/agent-git",
         },
         /// Image proxy service API URL.
         pub ImageProxyServiceUrl {
             local: "http://localhost:8097",
-            dev: "https://dev-gateway.macro.com/image-proxy",
-            prod: "https://gateway.macro.com/image-proxy",
+            dev: "https://dev-gateway.quewd.com/image-proxy",
+            prod: "https://gateway.quewd.com/image-proxy",
         },
         /// Lexical conversion service API URL.
         pub LexicalServiceUrl {
             local: "http://localhost:8096",
-            dev: "https://dev-gateway.macro.com/lexical",
-            prod: "https://gateway.macro.com/lexical",
+            dev: "https://dev-gateway.quewd.com/lexical",
+            prod: "https://gateway.quewd.com/lexical",
         },
         /// Sync service API URL.
         pub SyncServiceUrl {
             local: "http://localhost:8787",
-            dev: "https://sync-service-dev3.macroverse.workers.dev",
-            prod: "https://sync-service-prod2.macroverse.workers.dev",
+            dev: "https://sync-service-dev3.quewd.invalid",
+            prod: "https://sync-service-prod2.quewd.invalid",
         },
         /// AI editing worker API URL.
         pub AiEditingWorkerUrl {
             local: "http://localhost:8933",
-            dev: "https://ai-editing-worker-dev.macroverse.workers.dev",
-            prod: "https://ai-editing-worker.macroverse.workers.dev",
+            dev: "https://ai-editing-worker-dev.quewd.invalid",
+            prod: "https://ai-editing-worker.quewd.invalid",
         },
     }
 }
@@ -892,7 +892,7 @@ service_url! {
     /// Control and internal MCP surface of the live preview service.
     pub struct PreviewGatewayUrl {
         local: "http://localhost:8101/preview",
-        dev: "https://dev-gateway.macro.com/preview",
-        prod: "https://gateway.macro.com/preview",
+        dev: "https://dev-gateway.quewd.com/preview",
+        prod: "https://gateway.quewd.com/preview",
     }
 }

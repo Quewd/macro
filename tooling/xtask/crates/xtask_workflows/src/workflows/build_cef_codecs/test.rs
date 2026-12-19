@@ -93,7 +93,7 @@ fn run_script_in(
         .env("STUB_GH_LOG", temp.path().join("gh.log"))
         .env("STUB_PUBLISHED", published)
         .env("CEF_ARCH", arch)
-        .env("GITHUB_REPOSITORY", "macro-inc/macro")
+        .env("GITHUB_REPOSITORY", "Quewd/macro")
         .env("RUNNER_TEMP", temp.path())
         .output()
         .expect("run the CEF build script");

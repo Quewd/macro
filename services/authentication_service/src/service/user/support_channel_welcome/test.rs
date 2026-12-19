@@ -75,7 +75,7 @@ async fn posts_the_welcome_message() {
     assert_eq!(welcome.actor, Sender::new_from_bot(bot_id::MACRO_AI_BOT_ID));
     assert_eq!(welcome.on_behalf_of, user_id("new.user@example.com"));
     assert!(
-        !welcome.request.content.contains("macro.com"),
+        !welcome.request.content.contains("quewd.com"),
         "the welcome must not mention anyone from the old company"
     );
     assert_eq!(welcome.request.content, expected_welcome());

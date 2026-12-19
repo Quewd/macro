@@ -56,7 +56,7 @@ The bot must be a participant of `CHANNEL_ID` or the channel webhook returns
 401. Local dev: copy `.env.example` to `.env` and `just dev`.
 
 Subscribe on status.claude.com with webhook URL:
-`https://anthropic-status-bot.macroverse.workers.dev/webhook/<WEBHOOK_SECRET>`
+`https://anthropic-status-bot.quewd.invalid/webhook/<WEBHOOK_SECRET>`
 
 ## Environment variables
 

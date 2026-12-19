@@ -508,8 +508,8 @@ CwIDAQAB
 
         let token = create_test_jwt(
             "test_audience",
-            "test.macro.com",
-            "test@macro.com",
+            "test.quewd.com",
+            "test@quewd.com",
             "super_secret_key",
             None,
         );
@@ -539,8 +539,8 @@ CwIDAQAB
         };
 
         let token = create_test_macro_api_token_jwt(
-            "test.macro.com",
-            "macro|test@macro.com",
+            "test.quewd.com",
+            "macro|test@quewd.com",
             "fusionauth_user_id",
             None,
             PRIVATE_KEY,
@@ -573,8 +573,8 @@ CwIDAQAB
 
         let token = create_test_jwt(
             "test_audience",
-            "test.macro.com",
-            "test@macro.com",
+            "test.quewd.com",
+            "test@quewd.com",
             "super_secret_key",
             None,
         );
@@ -587,7 +587,7 @@ CwIDAQAB
             &jwt_validation_args.issuer,
         )?;
 
-        assert_eq!(result.email, "test@macro.com");
+        assert_eq!(result.email, "test@quewd.com");
 
         Ok(())
     }
@@ -606,8 +606,8 @@ CwIDAQAB
 
         let token = create_test_jwt(
             "bad",
-            "test.macro.com",
-            "test@macro.com",
+            "test.quewd.com",
+            "test@quewd.com",
             "super_secret_key",
             None,
         );
@@ -641,8 +641,8 @@ CwIDAQAB
 
         let token = create_test_jwt(
             "test_audience",
-            "bad.macro.com",
-            "test@macro.com",
+            "bad.quewd.com",
+            "test@quewd.com",
             "super_secret_key",
             None,
         );
@@ -676,8 +676,8 @@ CwIDAQAB
 
         let token = create_test_jwt(
             "test_audience",
-            "bad.macro.com",
-            "test@macro.com",
+            "bad.quewd.com",
+            "test@quewd.com",
             "super_secret_key",
             Some(
                 SystemTime::now()
@@ -716,8 +716,8 @@ CwIDAQAB
         };
 
         let token = create_test_macro_api_token_jwt(
-            "test.macro.com",
-            "macro|test@macro.com",
+            "test.quewd.com",
+            "macro|test@quewd.com",
             "fusionauth_user_id",
             None,
             PRIVATE_KEY,
@@ -731,7 +731,7 @@ CwIDAQAB
             &jwt_validation_args.macro_api_token_issuer,
         )?;
 
-        assert_eq!(result.macro_user_id, "macro|test@macro.com");
+        assert_eq!(result.macro_user_id, "macro|test@quewd.com");
 
         Ok(())
     }
@@ -749,8 +749,8 @@ CwIDAQAB
         };
 
         let token = create_test_macro_api_token_jwt(
-            "bad.macro.com",
-            "macro|test@macro.com",
+            "bad.quewd.com",
+            "macro|test@quewd.com",
             "fusionauth_user_id",
             None,
             PRIVATE_KEY,
@@ -784,8 +784,8 @@ CwIDAQAB
         };
 
         let token = create_test_macro_api_token_jwt(
-            "test.macro.com",
-            "macro|test@macro.com",
+            "test.quewd.com",
+            "macro|test@quewd.com",
             "fusionauth_user_id",
             None,
             PRIVATE_KEY,

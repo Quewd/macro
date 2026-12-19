@@ -1170,7 +1170,7 @@ data: {"runId":"run-e9ec4729-a9cb-4fcd-9d3a-7a0847b65ca6","status":"FINISHED"}
 
 id: 1787331092957-0
 event: result
-data: {"runId":"run-e9ec4729-a9cb-4fcd-9d3a-7a0847b65ca6","status":"FINISHED","text":"The top-level `README.md` is at `/workspace/README.md`. Its first heading is **Why Quewd**.","durationMs":22972,"git":{"branches":[{"repoUrl":"github.com/macro-inc/macro","branch":"cursor/readme-md-first-heading-6e8d"}]}}
+data: {"runId":"run-e9ec4729-a9cb-4fcd-9d3a-7a0847b65ca6","status":"FINISHED","text":"The top-level `README.md` is at `/workspace/README.md`. Its first heading is **Why Quewd**.","durationMs":22972,"git":{"branches":[{"repoUrl":"github.com/Quewd/macro","branch":"cursor/readme-md-first-heading-6e8d"}]}}
 
 id: 1787331092957-0
 event: done

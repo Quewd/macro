@@ -516,7 +516,7 @@ describe('BasePathComponent', () => {
     const replace = vi.fn();
     vi.stubGlobal(
       'location',
-      Object.assign(new URL('https://macro.com/app/?referral_code=invite'), {
+      Object.assign(new URL('https://quewd.com/app/?referral_code=invite'), {
         replace,
       })
     );
@@ -546,7 +546,7 @@ describe('BasePathComponent', () => {
     const replace = vi.fn();
     vi.stubGlobal(
       'location',
-      Object.assign(new URL('https://macro.com/app/?referral_code=invite'), {
+      Object.assign(new URL('https://quewd.com/app/?referral_code=invite'), {
         replace,
       })
     );

@@ -96,7 +96,7 @@ jobs:
       - name: Build and push sandbox image
         run: |
           set -euo pipefail
-          image=ghcr.io/macro-inc/macro-agent-harness
+          image=ghcr.io/Quewd/macro-agent-harness
           tags=(--tag "$image:$GITHUB_SHA")
           if [ "${GITHUB_REF:-}" = "refs/heads/main" ]; then
             tags+=(--tag "$image:latest")

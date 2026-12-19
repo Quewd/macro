@@ -35,7 +35,7 @@ binaries for the dev deploy. A limit only the bundle checks, such as the
 neither gates a merge or a store release:
 
 - `web-preview` builds the app and deploys it to
-  `<branch>-<id>-preview.macro.com`, and comments the link. While the label
+  `<branch>-<id>-preview.quewd.com`, and comments the link. While the label
   stays on, each push redeploys (`web_preview.yml`). A fork's PR gets no
   preview.
 - `pulumi-preview` previews the Pulumi stacks the PR changes against dev and
@@ -58,7 +58,7 @@ Redis (`cloud_storage_tests.yml`). It runs on pushes to `main` that change
 what they test, queued like the email suites below (one run at a time, never
 cancelled, only the newest push waiting), nightly at 03:00 UTC, and by hand
 (`gh workflow run main_tests.yml`). Only pushes and the nightly run post to
-Macro Alerts; a run by hand posts nothing, and one on `main` that passes
+Quewd Alerts; a run by hand posts nothing, and one on `main` that passes
 counts as a pass.
 
 A push tests the changes since the newest commit `Main Tests` passed at that
@@ -91,7 +91,7 @@ uses the pull requests' caches (`sccache-ci`, `web-ci`), not `main`'s.
 
 ### When main tests fail
 
-The last job, `Tell Macro Alerts`, is the email suites' alert job (below):
+The last job, `Tell Quewd Alerts`, is the email suites' alert job (below):
 it posts when the pushes or the nightly run turn red, and `✅ Resolved` when
 they pass again. The message names the commit, the commit `Main Tests` last
 passed at, the commits since with their pull requests and authors, the jobs
@@ -142,7 +142,7 @@ The channels suite (`channels_e2e.yml`,
 [its README](../../apps/web/tests/channels-e2e/README.md#in-ci)) runs the same
 way: on pushes to `main`, queued as above, and nightly at 04:00 UTC; not in
 `PR CI`. On a branch, `gh workflow run channels_e2e.yml --ref <branch>`. Its
-last job is the same `Tell Macro Alerts` job, so what follows holds for it
+last job is the same `Tell Quewd Alerts` job, so what follows holds for it
 too, with the nightly run in place of the sweep.
 
 The connectors suite (`connectors_e2e.yml`,
@@ -164,8 +164,8 @@ again.
 
 ### When an email end-to-end alert fires
 
-The last job of each of the three workflows, `Tell Macro Alerts`
-(`xtask_workflows`' `email_e2e_alert.rs`), posts to the Macro Alerts channel
+The last job of each of the three workflows, `Tell Quewd Alerts`
+(`xtask_workflows`' `email_e2e_alert.rs`), posts to the Quewd Alerts channel
 through the webhook the `cargo deny advisories` run uses. It posts for pushes
 to `main` and for the sweep, never for a run by hand, and only when a run's
 result differs from what the channel was last told: a red run posts the
@@ -247,7 +247,7 @@ or sweep that passes posts `✅ Resolved`.
 on advisories against packages the PR adds to `Cargo.lock`: a name and
 version the base's lockfile doesn't have. An advisory published against a
 package already on `main` doesn't fail PRs. The daily `cargo deny advisories`
-workflow fails on it instead, and a failed run posts to the Macro Alerts
+workflow fails on it instead, and a failed run posts to the Quewd Alerts
 channel. The CI owner fixes it on `main`: update the crate, or ignore the
 advisory in `deny.toml` with a reason.
 

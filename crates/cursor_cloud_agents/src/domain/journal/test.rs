@@ -204,7 +204,7 @@ fn streamed_answer_and_pr_metadata_are_not_duplicated() {
         data: serde_json::json!({
             "runId": run.as_str(), "status": "FINISHED",
             "text": answer,
-            "git": {"branches": [{"repoUrl": "github.com/macro-inc/macro", "branch": "readme-hi", "prUrl": "https://github.com/macro-inc/macro/pull/6369"}]}
+            "git": {"branches": [{"repoUrl": "github.com/Quewd/macro", "branch": "readme-hi", "prUrl": "https://github.com/Quewd/macro/pull/6369"}]}
         }).to_string(),
     });
     let updates = machine.push(Some(&run), &result).unwrap();
@@ -214,7 +214,7 @@ fn streamed_answer_and_pr_metadata_are_not_duplicated() {
     );
     assert_eq!(
         machine.pull_request_url(),
-        Some("https://github.com/macro-inc/macro/pull/6369")
+        Some("https://github.com/Quewd/macro/pull/6369")
     );
     assert_eq!(machine.terminal_status(&run), Some(RunStatus::Finished));
     assert_eq!(machine.runs[&run].text, answer);
@@ -233,9 +233,9 @@ fn final_text_without_the_streamed_image_is_the_same_answer() {
         let run = CursorRunId::new("image-run");
         let mut machine = ReplayMachine::default();
         let streamed = format!(
-            "Here's proof from the GitHub files view.\n\n<img src=\"{source}\" alt=\"the README diff\" />\n\n**PR:** https://github.com/macro-inc/macro/pull/6408"
+            "Here's proof from the GitHub files view.\n\n<img src=\"{source}\" alt=\"the README diff\" />\n\n**PR:** https://github.com/Quewd/macro/pull/6408"
         );
-        let restated = "Here's proof from the GitHub files view.\n\n**PR:** https://github.com/macro-inc/macro/pull/6408";
+        let restated = "Here's proof from the GitHub files view.\n\n**PR:** https://github.com/Quewd/macro/pull/6408";
         machine
             .push(
                 Some(&run),
@@ -301,12 +301,12 @@ fn polling_preserves_pr_metadata() {
     let mut machine = ReplayMachine::default();
     let poll = JournalInput::Poll(serde_json::json!({
         "status": "FINISHED", "result": "Done",
-        "git": {"branches": [{"repoUrl": "github.com/macro-inc/macro", "branch": "readme-hi", "prUrl": "https://github.com/macro-inc/macro/pull/6369"}]}
+        "git": {"branches": [{"repoUrl": "github.com/Quewd/macro", "branch": "readme-hi", "prUrl": "https://github.com/Quewd/macro/pull/6369"}]}
     }).to_string());
     let updates = machine.push(Some(&run), &poll).unwrap();
     assert_eq!(
         machine.pull_request_url(),
-        Some("https://github.com/macro-inc/macro/pull/6369")
+        Some("https://github.com/Quewd/macro/pull/6369")
     );
     assert!(
         updates
@@ -334,8 +334,8 @@ fn divergent_terminal_text_keeps_the_captured_answer_and_the_terminal_facts() {
             )
             .unwrap();
         let git = serde_json::json!({"branches": [{
-            "repoUrl": "github.com/macro-inc/macro", "branch": "feature",
-            "prUrl": "https://github.com/macro-inc/macro/pull/12"
+            "repoUrl": "github.com/Quewd/macro", "branch": "feature",
+            "prUrl": "https://github.com/Quewd/macro/pull/12"
         }]});
         let input = if polling {
             JournalInput::Poll(
@@ -359,7 +359,7 @@ fn divergent_terminal_text_keeps_the_captured_answer_and_the_terminal_facts() {
         assert_eq!(machine.terminal_status(&run), Some(RunStatus::Finished));
         assert_eq!(
             machine.pull_request_url(),
-            Some("https://github.com/macro-inc/macro/pull/12")
+            Some("https://github.com/Quewd/macro/pull/12")
         );
     }
 }

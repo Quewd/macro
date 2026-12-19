@@ -222,7 +222,7 @@ export const startChromium = async ({
       '--password-store=basic',
       '--window-size=1600,1000',
       // No eval page ever reaches Quewd itself, whichever way it navigates.
-      '--host-resolver-rules=MAP macro.com ~NOTFOUND, MAP *.macro.com ~NOTFOUND',
+      '--host-resolver-rules=MAP quewd.com ~NOTFOUND, MAP *.quewd.com ~NOTFOUND',
       'about:blank',
     ],
     { stdout: 'ignore', stderr: 'ignore' }

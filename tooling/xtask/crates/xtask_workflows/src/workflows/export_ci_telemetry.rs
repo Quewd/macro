@@ -213,7 +213,7 @@ fn export() -> Job {
                 .continue_on_error(true)
                 .timeout_minutes(1u32)
                 .add_env(("CI_TELEMETRY_EVENTS", events_file()))
-                .add_env(("OTLP_LOGS_URL", "https://otlp.macro-internal.com/v1/logs"))
+                .add_env(("OTLP_LOGS_URL", "https://otlp.quewd.invalid/v1/logs"))
                 .add_env(("OTLP_HEADERS", INGEST.outputs.headers.read())),
         )
         .add_step(
@@ -229,7 +229,7 @@ fn export() -> Job {
             .add_env(("OTEL_EXPORTER_OTLP_PROTOCOL", "http/protobuf"))
             .add_env((
                 "OTEL_EXPORTER_OTLP_ENDPOINT",
-                "https://otlp.macro-internal.com",
+                "https://otlp.quewd.invalid",
             ))
             .add_env(("OTEL_EXPORTER_OTLP_HEADERS", INGEST.outputs.headers.read())),
         )

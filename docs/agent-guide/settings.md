@@ -925,7 +925,7 @@ without developer controls inside it. Dismissing the modal returns to Billing
 with the selection preserved. `Manage plan` returns to the selected Billing preview.
 `Reset preview` restores Solo/Free; `Exit preview` restores
 the signed-in account. State is not persisted and resets on leaving Billing.
-These controls are excluded from deployed builds, including dev.macro.com.
+These controls are excluded from deployed builds, including dev.quewd.com.
 
 Billing shows the current billing period end and any scheduled downgrade date.
 The current plan stays active until renewal; **Keep <plan> plan** cancels a

@@ -40,8 +40,8 @@ function textHasVideoExtension(text: string): boolean {
 function isStaticFileServiceHost(hostname: string): boolean {
   const lower = hostname.toLowerCase();
   return (
-    lower === 'static-file-service.macro.com' ||
-    lower.endsWith('.static-file-service.macro.com')
+    lower === 'static-file-service.quewd.com' ||
+    lower.endsWith('.static-file-service.quewd.com')
   );
 }
 

@@ -29,9 +29,9 @@ use crate::domain::ports::{
     InitiativeService, MockInitiativeDescriptionSurfaces, MockInitiativeRepo,
 };
 
-const OWNER: &str = "macro|owner@macro.com";
-const MEMBER: &str = "macro|member@macro.com";
-const OTHER: &str = "macro|other@macro.com";
+const OWNER: &str = "macro|owner@quewd.com";
+const MEMBER: &str = "macro|member@quewd.com";
+const OTHER: &str = "macro|other@quewd.com";
 
 fn user(id: &str) -> MacroUserIdStr<'static> {
     MacroUserIdStr::parse_from_str(id)

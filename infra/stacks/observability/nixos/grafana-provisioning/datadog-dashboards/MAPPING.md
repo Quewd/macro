@@ -2,7 +2,7 @@
 # Datadog dashboards in Grafana
 
 Every dashboard in `infra/stacks/monitoring` (`monitors/*.ts` and
-`dashboards/*.ts`), provisioned in Grafana's **Macro** folder with the tag
+`dashboards/*.ts`), provisioned in Grafana's **Quewd** folder with the tag
 `from-datadog`. Each panel reads the signal Datadog's did: derived metrics
 (every span and log line, before sampling) and service metrics in Mimir, AWS
 in CloudWatch, log lines in Loki and spans in Tempo. Threshold bands are the
@@ -62,7 +62,7 @@ Grafana* have no Datadog counterpart and are not counted below.
 
 ## Agent harness runtimes
 
-Datadog: [`monitors/harness-runtimes.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/harness-runtimes.ts). Grafana: `/d/agent-harness-runtimes`, [`harness-runtimes.nix`](harness-runtimes.nix).
+Datadog: [`monitors/harness-runtimes.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/harness-runtimes.ts). Grafana: `/d/agent-harness-runtimes`, [`harness-runtimes.nix`](harness-runtimes.nix).
 
 Agent runtime reattach in agent-harness-service: dials and sessions per runtime, how sessions were handled, and tokio runtime starvation. Counted from every span and log line before sampling (derived metrics). Runbook: docs/runbooks/agent-harness-runtimes.md.
 
@@ -78,7 +78,7 @@ Agent runtime reattach in agent-harness-service: dials and sessions per runtime,
 
 ## AI providers
 
-Datadog: [`monitors/ai-providers.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/ai-providers.ts). Grafana: `/d/ai-providers`, [`ai-providers.nix`](ai-providers.nix).
+Datadog: [`monitors/ai-providers.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/ai-providers.ts). Grafana: `/d/ai-providers`, [`ai-providers.nix`](ai-providers.nix).
 
 Model provider accounts refusing calls (suspended, out of credit), from logs and AI editing's spans, and priced spend by provider, from the `ai usage priced` log lines.
 
@@ -95,7 +95,7 @@ Model provider accounts refusing calls (suspended, out of credit), from logs and
 
 ## MacroDB alerts
 
-Datadog: [`monitors/macrodb.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/macrodb.ts). Grafana: `/d/macrodb-alerts`, [`macrodb.nix`](macrodb.nix).
+Datadog: [`monitors/macrodb.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/macrodb.ts). Grafana: `/d/macrodb-alerts`, [`macrodb.nix`](macrodb.nix).
 
 macro-db-prod and its read replica against each monitor's band: memory, load, I/O credits, connections, replication, locks and storage. The CloudWatch panels read the query Grafana's paging rules evaluate.
 
@@ -123,7 +123,7 @@ macro-db-prod and its read replica against each monitor's band: memory, load, I/
 
 ## Queue alerts
 
-Datadog: [`monitors/queues.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/queues.ts). Grafana: `/d/queue-alerts`, [`queues.nix`](queues.nix).
+Datadog: [`monitors/queues.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/queues.ts). Grafana: `/d/queue-alerts`, [`queues.nix`](queues.nix).
 
 Prod SQS dead letters and backlogs and Kafka consumer lag on the prod event cluster, against each monitor's band.
 
@@ -142,7 +142,7 @@ Prod SQS dead letters and backlogs and Kafka consumer lag on the prod event clus
 
 ## Redis alerts
 
-Datadog: [`monitors/redis.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/redis.ts). Grafana: `/d/redis-alerts`, [`redis.nix`](redis.nix).
+Datadog: [`monitors/redis.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/redis.ts). Grafana: `/d/redis-alerts`, [`redis.nix`](redis.nix).
 
 Prod ElastiCache memory and evictions against each monitor's band, and how long until memory fills.
 
@@ -156,7 +156,7 @@ Prod ElastiCache memory and evictions against each monitor's band, and how long 
 
 ## Outlook sync
 
-Datadog: [`monitors/outlook-sync.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/outlook-sync.ts). Grafana: `/d/outlook-sync`, [`outlook-sync.nix`](outlook-sync.nix).
+Datadog: [`monitors/outlook-sync.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/outlook-sync.ts). Grafana: `/d/outlook-sync`, [`outlook-sync.nix`](outlook-sync.nix).
 
 Outlook mailbox import: progress and backlog per mailbox, deferrals, Microsoft Graph requests and throttling, token lookups, and completed imports. Runbook: docs/runbooks/outlook-sync.md.
 
@@ -188,7 +188,7 @@ Outlook mailbox import: progress and backlog per mailbox, deferrals, Microsoft G
 
 ## Routine suggestions
 
-Datadog: [`monitors/routine-suggestions.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/routine-suggestions.ts). Grafana: `/d/routine-suggestions`, [`routine-suggestions.nix`](routine-suggestions.nix).
+Datadog: [`monitors/routine-suggestions.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/routine-suggestions.ts). Grafana: `/d/routine-suggestions`, [`routine-suggestions.nix`](routine-suggestions.nix).
 
 Routine suggestion generations in agent-harness-service: outcomes, time to first suggestion, how many surfaces AI filled, which suggestions passed their checks, and which were saved or dismissed. Counted from every log event (derived metrics).
 
@@ -211,7 +211,7 @@ Routine suggestion generations in agent-harness-service: outcomes, time to first
 
 ## Web app performance
 
-Datadog: [`dashboards/web-performance.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/dashboards/web-performance.ts). Grafana: `/d/web-performance`, [`web-performance.nix`](web-performance.nix).
+Datadog: [`dashboards/web-performance.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/dashboards/web-performance.ts). Grafana: `/d/web-performance`, [`web-performance.nix`](web-performance.nix).
 
 Where the web and desktop app is slow: view loads, interactions, boot and navigation, phases, main-thread blocking, response bodies and heap, from perf-class browser spans (every perf span, before sampling). Click a bar for its traces.
 
@@ -236,7 +236,7 @@ Where the web and desktop app is slow: view loads, interactions, boot and naviga
 
 ## Regression alerts
 
-Datadog: [`monitors/regressions.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/regressions.ts). Grafana: `/d/regression-alerts`, [`regressions.nix`](regressions.nix).
+Datadog: [`monitors/regressions.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/regressions.ts). Grafana: `/d/regression-alerts`, [`regressions.nix`](regressions.nix).
 
 Errors and latency per service against their own recent past: server, internal and queue-consumer span errors, error logs, and p95 latency of the busiest APIs. From every span and log line, before sampling. Click a series for its error traces or logs.
 
@@ -255,7 +255,7 @@ Errors and latency per service against their own recent past: server, internal a
 
 ## Notification retention rollout
 
-Datadog: [`monitors/notification-retention.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/notification-retention.ts). Grafana: `/d/notification-retention`, [`notification-retention.nix`](notification-retention.nix).
+Datadog: [`monitors/notification-retention.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/notification-retention.ts). Grafana: `/d/notification-retention`, [`notification-retention.nix`](notification-retention.nix).
 
 The notification consumer's partition backlog and health reports, what the retention sweeps deleted, and MacroDB CPU, dev and prod together, for the retention rollout.
 
@@ -268,7 +268,7 @@ The notification consumer's partition backlog and health reports, what the reten
 
 ## Search and database saturation
 
-Datadog: [`monitors/storage-pool.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/storage-pool.ts). Grafana: `/d/storage-pool-saturation`, [`storage-pool.nix`](storage-pool.nix).
+Datadog: [`monitors/storage-pool.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/storage-pool.ts). Grafana: `/d/storage-pool-saturation`, [`storage-pool.nix`](storage-pool.nix).
 
 Whether cloud-storage-service's database pools, its tasks or the database itself are what makes search slow: pool waits and use, slow-acquire warnings, task CPU, search stage latency, and the RDS instance.
 
@@ -297,7 +297,7 @@ Whether cloud-storage-service's database pools, its tasks or the database itself
 
 ## Search freshness
 
-Datadog: [`monitors/search-freshness.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/search-freshness.ts). Grafana: `/d/search-freshness`, [`search-freshness.nix`](search-freshness.nix).
+Datadog: [`monitors/search-freshness.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/search-freshness.ts). Grafana: `/d/search-freshness`, [`search-freshness.nix`](search-freshness.nix).
 
 How far search indexing is behind, what it lost, and the end-to-end probe that writes a change and waits for search to show it. Runbook: docs/runbooks/search-freshness.md.
 
@@ -334,7 +334,7 @@ How far search indexing is behind, what it lost, and the end-to-end probe that w
 
 ## Computer capacity alerts
 
-Datadog: [`monitors/computer-capacity.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/computer-capacity.ts). Grafana: `/d/computer-capacity-alerts`, [`computer-capacity.nix`](computer-capacity.nix).
+Datadog: [`monitors/computer-capacity.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/computer-capacity.ts). Grafana: `/d/computer-capacity-alerts`, [`computer-capacity.nix`](computer-capacity.nix).
 
 How much of the computer fleet, and of each host, is sold: the units placement allocates against what the hosts offer.
 
@@ -347,7 +347,7 @@ How much of the computer fleet, and of each host, is sold: the units placement a
 
 ## Firecracker computer alerts
 
-Datadog: [`monitors/firecracker.ts`](https://github.com/macro-inc/macro/blob/main/infra/stacks/monitoring/monitors/firecracker.ts). Grafana: `/d/firecracker-computers`, [`firecracker.nix`](firecracker.nix).
+Datadog: [`monitors/firecracker.ts`](https://github.com/Quewd/macro/blob/main/infra/stacks/monitoring/monitors/firecracker.ts). Grafana: `/d/firecracker-computers`, [`firecracker.nix`](firecracker.nix).
 
 Firecracker computers: restore latency, create, hibernate and wake failures, host agent health and memory, reconcile drift, and golden image publication.
 

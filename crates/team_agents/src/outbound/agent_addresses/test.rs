@@ -3,12 +3,12 @@ use super::*;
 #[test]
 fn a_reachable_https_base_is_accepted_without_its_trailing_slash() {
     assert_eq!(
-        checked("X", "https://dev-gateway.macro.com/dss/", false).unwrap(),
-        "https://dev-gateway.macro.com/dss"
+        checked("X", "https://dev-gateway.quewd.com/dss/", false).unwrap(),
+        "https://dev-gateway.quewd.com/dss"
     );
     assert_eq!(
-        checked("X", "wss://dev-gateway.macro.com/ws", true).unwrap(),
-        "wss://dev-gateway.macro.com/ws"
+        checked("X", "wss://dev-gateway.quewd.com/ws", true).unwrap(),
+        "wss://dev-gateway.quewd.com/ws"
     );
 }
 
@@ -17,10 +17,10 @@ fn loopback_credentialed_or_wrong_scheme_addresses_are_refused() {
     for (raw, websocket) in [
         ("http://localhost:8080", false),
         ("http://127.0.0.1:8080", false),
-        ("https://user:pass@macro.com", false),
-        ("https://macro.com/?a=1", false),
-        ("wss://macro.com/ws", false),
-        ("https://macro.com", true),
+        ("https://user:pass@quewd.com", false),
+        ("https://quewd.com/?a=1", false),
+        ("wss://quewd.com/ws", false),
+        ("https://quewd.com", true),
     ] {
         assert!(checked("X", raw, websocket).is_err(), "{raw}");
     }
@@ -33,14 +33,14 @@ fn a_browser_url_may_be_local_but_must_be_plain_http() {
         "http://localhost:3000"
     );
     assert_eq!(
-        browser_url("X", "https://macro.com").unwrap(),
-        "https://macro.com"
+        browser_url("X", "https://quewd.com").unwrap(),
+        "https://quewd.com"
     );
     for raw in [
         "javascript:alert(1)",
-        "https://user:pass@macro.com",
-        "https://macro.com/?a=1",
-        "https://macro.com/#x",
+        "https://user:pass@quewd.com",
+        "https://quewd.com/?a=1",
+        "https://quewd.com/#x",
     ] {
         assert!(browser_url("X", raw).is_err(), "{raw}");
     }
@@ -51,14 +51,14 @@ fn the_agent_exports_to_a_reachable_intake_tagged_with_the_deployment_and_to_non
     use quewd_service_urls::quewd_env::Environment;
     assert_eq!(
         telemetry(
-            "https://macro-prox-dev.macroverse.workers.dev/i/otlp",
+            "https://telemetry-dev.quewd.invalid/i/otlp",
             Environment::Develop
         )
         .unwrap(),
         vec![
             (
                 TELEMETRY_KEY,
-                "https://macro-prox-dev.macroverse.workers.dev/i/otlp".to_owned()
+                "https://telemetry-dev.quewd.invalid/i/otlp".to_owned()
             ),
             (TELEMETRY_ENVIRONMENT_KEY, "dev".to_owned()),
         ]

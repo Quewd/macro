@@ -6,7 +6,7 @@ import {
   removeCalendarMacroCall,
 } from './quewd-call-link';
 
-const URL = 'https://macro.com/app/meet/8m8mGwzHqxzYjeIN5-nJRquRbzyTEhGF';
+const URL = 'https://quewd.com/app/meet/8m8mGwzHqxzYjeIN5-nJRquRbzyTEhGF';
 const SETUP_URL = URL.replace('/meet/', '/meet/join/');
 
 describe('Quewd calendar call links', () => {
@@ -36,8 +36,8 @@ describe('Quewd calendar call links', () => {
   it('recognizes setup links and UUID links alongside saved legacy invitations', () => {
     for (const url of [
       SETUP_URL,
-      'https://macro.com/app/meet/join/01955c94-2576-7f3a-9d60-173d74b7f812',
-      'https://macro.com/meet/join/01955c94-2576-7f3a-9d60-173d74b7f812',
+      'https://quewd.com/app/meet/join/01955c94-2576-7f3a-9d60-173d74b7f812',
+      'https://quewd.com/meet/join/01955c94-2576-7f3a-9d60-173d74b7f812',
       URL,
     ]) {
       expect(
@@ -48,15 +48,15 @@ describe('Quewd calendar call links', () => {
 
   it('rejects lookalike sites, credentials, unsafe protocols and malformed routes', () => {
     for (const candidate of [
-      URL.replace('macro.com', 'macro.com.evil.test'),
-      URL.replace('macro.com', 'macro.com@evil.test'),
+      URL.replace('quewd.com', 'quewd.com.evil.test'),
+      URL.replace('quewd.com', 'quewd.com@evil.test'),
       URL.replace('https:', 'javascript:'),
       URL.replace('https:', 'http:'),
       `${URL}/extra`,
-      'https://macro.com/app/meet/short',
-      'https://macro.com/app/meet/new',
-      'https://macro.com/app/meet/join',
-      'https://macro.com/app/meet/join/short',
+      'https://quewd.com/app/meet/short',
+      'https://quewd.com/app/meet/new',
+      'https://quewd.com/app/meet/join',
+      'https://quewd.com/app/meet/join/short',
       `${SETUP_URL}/extra`,
     ]) {
       expect(quewdCallUrl(candidate)).toBeUndefined();

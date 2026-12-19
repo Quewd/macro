@@ -27,9 +27,9 @@ use tower::ServiceExt;
 
 #[test]
 fn all_urls_work() {
-    let fetcher = DefaultBundleFetcher::new("https://macro.com".parse().unwrap());
+    let fetcher = DefaultBundleFetcher::new("https://quewd.com".parse().unwrap());
     let url = fetcher.get_app_bundle_path();
-    assert_eq!(url.as_str(), "https://macro.com/app/app-archive.zip");
+    assert_eq!(url.as_str(), "https://quewd.com/app/app-archive.zip");
 }
 
 /// Commit the mock deployed bundle was built from, abbreviated as CI does.

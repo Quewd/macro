@@ -46,10 +46,10 @@ mod submit;
 
 use fakes::*;
 
-const OWNER: &str = "macro|owner@macro.com";
-const EDITOR: &str = "macro|editor@macro.com";
-const VIEWER: &str = "macro|viewer@macro.com";
-const STRANGER: &str = "macro|stranger@macro.com";
+const OWNER: &str = "macro|owner@quewd.com";
+const EDITOR: &str = "macro|editor@quewd.com";
+const VIEWER: &str = "macro|viewer@quewd.com";
+const STRANGER: &str = "macro|stranger@quewd.com";
 
 type Service = FormsServiceImpl<
     FakeRepo,

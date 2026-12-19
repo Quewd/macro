@@ -26,7 +26,7 @@ const ci = {
   source: 'github',
   text: 'All 27 CI checks completed without failures.',
   attributes: {
-    repo: 'github.com/macro-inc/macro',
+    repo: 'github.com/Quewd/macro',
     commit: 'ca515d369476de0a33eef36b21724175e2f6bed3',
     branch: 'cursor/settings-menu-search-1f17',
     conclusion: 'success',
@@ -71,7 +71,7 @@ describe('CursorSystemNotification', () => {
   it('shows the repository, branch, short commit and check count, and hides the subscription id', () => {
     const view = render(() => <CursorSystemNotification {...ci} />);
     const card = view.getByRole('region');
-    expect(card.textContent).toContain('macro-inc/macro');
+    expect(card.textContent).toContain('Quewd/macro');
     expect(card.textContent).toContain('cursor/settings-menu-search-1f17');
     expect(card.textContent).toContain('ca515d3');
     expect(card.textContent).not.toContain(
@@ -86,11 +86,11 @@ describe('CursorSystemNotification', () => {
     const view = render(() => <CursorSystemNotification {...ci} />);
     fireEvent.click(view.getByText('ca515d3'));
     expect(mocks.openExternalUrl).toHaveBeenCalledWith(
-      'https://github.com/macro-inc/macro/commit/ca515d369476de0a33eef36b21724175e2f6bed3'
+      'https://github.com/Quewd/macro/commit/ca515d369476de0a33eef36b21724175e2f6bed3'
     );
-    fireEvent.click(view.getByText('macro-inc/macro'));
+    fireEvent.click(view.getByText('Quewd/macro'));
     expect(mocks.openExternalUrl).toHaveBeenCalledWith(
-      'https://github.com/macro-inc/macro'
+      'https://github.com/Quewd/macro'
     );
   });
 
@@ -167,11 +167,11 @@ const prComment = {
     '&lt;/details&gt;',
   ].join('\n'),
   attributes: {
-    pr: 'https://github.com/macro-inc/macro/pull/13199',
+    pr: 'https://github.com/Quewd/macro/pull/13199',
     action: 'created',
     sender: 'coderabbitai[bot]',
     commentUrl:
-      'https://github.com/macro-inc/macro/pull/13199#issuecomment-7358301410',
+      'https://github.com/Quewd/macro/pull/13199#issuecomment-7358301410',
     subscriptionId: 'sub_24131954',
     subscriptionType: 'github:pull_request:pr',
   },
@@ -195,7 +195,7 @@ describe('a pull request comment', () => {
     const view = render(() => <CursorSystemNotification {...prComment} />);
     fireEvent.click(view.getByText('#13199'));
     expect(mocks.openExternalUrl).toHaveBeenCalledWith(
-      'https://github.com/macro-inc/macro/pull/13199'
+      'https://github.com/Quewd/macro/pull/13199'
     );
     fireEvent.click(view.getByRole('link', { name: 'Open' }));
     expect(mocks.openExternalUrl).toHaveBeenCalledWith(

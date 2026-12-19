@@ -11,16 +11,16 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 
 static ALLOWED_ORIGINS: [&str; 11] = [
     "http://localhost:5173",
-    "https://dashboarddev.macro.com",
-    "https://dashboard.macro.com",
+    "https://dashboarddev.quewd.com",
+    "https://dashboard.quewd.com",
     "http://host.local:3000",
-    "https://dev.macro.com",
-    "https://staging.macro.com",
-    "https://www.macro.com",
-    "https://macro.com",
+    "https://dev.quewd.com",
+    "https://staging.quewd.com",
+    "https://www.quewd.com",
+    "https://quewd.com",
     "http://tauri.localhost",
     "tauri://localhost",
-    "https://apollo-testing.macro.com",
+    "https://apollo-testing.quewd.com",
 ];
 
 static EXTRA_HEADERS: [&str; 4] = [
@@ -62,8 +62,8 @@ pub fn is_allowed_origin(origin: &str) -> bool {
         return true;
     }
 
-    // Allow all preview endpoints `https://*preview.macro.com`
-    if origin.ends_with("preview.macro.com") && origin.starts_with("https://") {
+    // Allow all preview endpoints `https://*preview.quewd.com`
+    if origin.ends_with("preview.quewd.com") && origin.starts_with("https://") {
         return true;
     }
 

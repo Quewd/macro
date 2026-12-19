@@ -56,7 +56,7 @@ import {
 } from './entity-action-context';
 import { makeDeleteAction } from './make-delete-action';
 
-const ME = 'macro|me@macro.com';
+const ME = 'macro|me@quewd.com';
 
 const entity = (
   type: EntityData['type'],

@@ -314,7 +314,7 @@ fn listing_harness() -> (
             bot_id: BotId::TEST_A,
             model: "claude".to_owned(),
             harness: "opencode".to_owned(),
-            repo_url: SessionRepository::parse("https://github.com/macro-inc/macro"),
+            repo_url: SessionRepository::parse("https://github.com/Quewd/macro"),
         }),
         RecordingLifecyclePublisher::new(),
         crate::domain::pending::PendingCommands::new(),

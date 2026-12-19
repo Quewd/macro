@@ -13,12 +13,12 @@ import CODERABBIT from './system-notification-coderabbit.md?raw';
 initializeLexical();
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 
-const CI = `<system_notification source="github" repo="github.com/macro-inc/macro" commit="ca515d369476de0a33eef36b21724175e2f6bed3" branch="feature/settings-shortcuts" conclusion="success" checks="27" subscriptionId="sub_7a13" subscriptionType="github:ci:branch">
+const CI = `<system_notification source="github" repo="github.com/Quewd/macro" commit="ca515d369476de0a33eef36b21724175e2f6bed3" branch="feature/settings-shortcuts" conclusion="success" checks="27" subscriptionId="sub_7a13" subscriptionType="github:ci:branch">
 All 27 CI checks completed without failures.
 </system_notification>`;
 
 /** A long review comment, escaped as Cursor sends it. */
-const REVIEW = `<system_notification source="github" pr="https://github.com/macro-inc/macro/pull/13199" action="created" sender="reviewer-bot[bot]" commentUrl="https://github.com/macro-inc/macro/pull/13199#issuecomment-1" subscriptionType="github:pull_request:pr">
+const REVIEW = `<system_notification source="github" pr="https://github.com/Quewd/macro/pull/13199" action="created" sender="reviewer-bot[bot]" commentUrl="https://github.com/Quewd/macro/pull/13199#issuecomment-1" subscriptionType="github:pull_request:pr">
 &lt;!-- review summary --&gt;
 ## Walkthrough
 

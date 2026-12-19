@@ -63,9 +63,9 @@ name = "sync-service-playground"
 INTERNAL_API_SECRET_KEY = "SYNC_SERVICE_KEY_PLAYGROUND"
 DOCUMENT_PERMISSIONS_SECRET = "local"
 ENVIRONMENT = "development"
-SPS_URL = "https://dev-gateway.macro.com/search-processing"
-DSS_URL = "https://dev-gateway.macro.com/dss"
-LEXICAL_SERVICE_URL = "https://dev-gateway.macro.com/lexical"
+SPS_URL = "https://dev-gateway.quewd.com/search-processing"
+DSS_URL = "https://dev-gateway.quewd.com/dss"
+LEXICAL_SERVICE_URL = "https://dev-gateway.quewd.com/lexical"
 
 [env.playground.durable_objects]
 bindings = [
@@ -103,10 +103,10 @@ name = "sync-service-dev3"
 INTERNAL_API_SECRET_KEY = "SYNC_SERVICE_KEY_DEV"
 ENVIRONMENT = "development"
 # The proxy injects the Datadog key; the exporter appends the signal path.
-OTEL_EXPORTER_OTLP_ENDPOINT = "https://macro-prox-dev.macroverse.workers.dev/i/otlp"
-SPS_URL = "https://dev-gateway.macro.com/search-processing"
-DSS_URL = "https://dev-gateway.macro.com/dss"
-LEXICAL_SERVICE_URL = "https://dev-gateway.macro.com/lexical"
+OTEL_EXPORTER_OTLP_ENDPOINT = "https://telemetry-dev.quewd.invalid/i/otlp"
+SPS_URL = "https://dev-gateway.quewd.com/search-processing"
+DSS_URL = "https://dev-gateway.quewd.com/dss"
+LEXICAL_SERVICE_URL = "https://dev-gateway.quewd.com/lexical"
 
 [env.dev.durable_objects]
 bindings = [
@@ -144,10 +144,10 @@ name = "sync-service-prod2"
 INTERNAL_API_SECRET_KEY = "SYNC_SERVICE_KEY_PROD"
 ENVIRONMENT = "production"
 # The proxy injects the Datadog key; the exporter appends the signal path.
-OTEL_EXPORTER_OTLP_ENDPOINT = "https://macro-prox-prod.macroverse.workers.dev/i/otlp"
-SPS_URL = "https://gateway.macro.com/search-processing"
-DSS_URL = "https://gateway.macro.com/dss"
-LEXICAL_SERVICE_URL = "https://gateway.macro.com/lexical"
+OTEL_EXPORTER_OTLP_ENDPOINT = "https://telemetry-prod.quewd.invalid/i/otlp"
+SPS_URL = "https://gateway.quewd.com/search-processing"
+DSS_URL = "https://gateway.quewd.com/dss"
+LEXICAL_SERVICE_URL = "https://gateway.quewd.com/lexical"
 
 [env.prod.durable_objects]
 bindings = [

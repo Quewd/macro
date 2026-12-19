@@ -368,16 +368,16 @@ describe('promptOrigin', () => {
           kind: 'requested',
           requested_by: julia,
           requested_at: '2026-10-15T14:02:00Z',
-          repo_url: 'https://github.com/macro-inc/macro',
+          repo_url: 'https://github.com/Quewd/macro',
         },
       })
     ).toEqual({
       lead: 'via composer in',
-      place: 'macro-inc/macro',
+      place: 'Quewd/macro',
       tail: undefined,
       destination: {
         kind: 'external',
-        url: 'https://github.com/macro-inc/macro',
+        url: 'https://github.com/Quewd/macro',
       },
     });
   });
@@ -603,14 +603,14 @@ describe('promptOrigin', () => {
           delivery: {
             event: 'workflow_run',
             action: 'completed',
-            repository: 'macro-inc/macro',
+            repository: 'Quewd/macro',
           },
         },
       })
     ).toEqual({
       lead: 'via routine',
       place: 'Watcher',
-      tail: '· GitHub workflow_run completed in macro-inc/macro',
+      tail: '· GitHub workflow_run completed in Quewd/macro',
       destination: { kind: 'routine', routineId: 'r-2' },
     });
   });

@@ -25,7 +25,7 @@ and opens the sign-up step; authentication is still required. After signing in,
 and opens the original destination or Home, so reloading does not restart setup.
 The button uses the same completion and retry path as finishing normally.
 
-Deployed builds keep **Bypass** restricted to `@macro.com` accounts; other
+Deployed builds keep **Bypass** restricted to `@quewd.com` accounts; other
 accounts still follow the existing onboarding flow.
 
 ## Welcome — `/app/onboarding`

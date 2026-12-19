@@ -6,7 +6,7 @@ use std::sync::{
     atomic::{AtomicUsize, Ordering},
 };
 
-const REPO: &str = "https://github.com/macro-inc/macro";
+const REPO: &str = "https://github.com/Quewd/macro";
 const OTHER: &str = "https://github.com/macro-inc/infra";
 
 struct StubRepositories(Vec<String>);
@@ -72,7 +72,7 @@ impl RepositoryChoiceModel for Model {
 }
 
 fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|owner@macro.com".to_owned()).unwrap()
+    MacroUserIdStr::try_from("macro|owner@quewd.com".to_owned()).unwrap()
 }
 
 fn admission(result: Result<(), AiAdmissionError>) -> Arc<Admission> {

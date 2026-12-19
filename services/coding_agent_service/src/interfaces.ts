@@ -9,7 +9,7 @@ export interface CommandRunner {
 }
 
 export interface SpawnOptions {
-  /** Repo to clone into /workspace, e.g. "https://github.com/macro-inc/macro.git" */
+  /** Repo to clone into /workspace, e.g. "https://github.com/Quewd/macro.git" */
   repoUrl: string;
   /** Extra env vars for the sandbox (GITHUB_TOKEN, ANTHROPIC_API_KEY, ...) */
   envVars?: Record<string, string>;

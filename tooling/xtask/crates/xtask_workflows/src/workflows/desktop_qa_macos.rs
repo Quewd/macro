@@ -58,7 +58,7 @@ pub fn desktop_qa_macos() -> Workflow {
                     "ref",
                     WorkflowInput::string()
                         .description(
-                            "Git ref (branch, tag or sha) of macro-inc/macro to build and test",
+                            "Git ref (branch, tag or sha) of Quewd/macro to build and test",
                         )
                         .required(true),
                 )

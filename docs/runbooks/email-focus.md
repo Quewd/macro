@@ -16,7 +16,7 @@ the next step, not wake someone up.
 
 ## Where the numbers come from
 
-The worker publishes CloudWatch custom metrics in `Macro/EmailFocus` (us-east-1),
+The worker publishes CloudWatch custom metrics in `Quewd/EmailFocus` (us-east-1),
 dimension `Environment` = `prod` or `dev`, once a minute and once more when
 it stops. Every counter goes out each minute, 0 when idle, so no data means
 the worker is not publishing. A local worker only logs them. Calls cut off

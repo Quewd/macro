@@ -23,7 +23,7 @@ fn a_computer_is_never_given_this_machines_loopback_as_its_telemetry_intake() {
 fn a_reachable_telemetry_intake_is_kept() {
     for url in [
         "http://otel-collector:4318/",
-        "https://macro-prox-dev.macroverse.workers.dev/i/otlp",
+        "https://telemetry-dev.quewd.invalid/i/otlp",
         "http://notlocalhost:4318/",
     ] {
         assert_eq!(reachable(url).as_deref(), Some(url));

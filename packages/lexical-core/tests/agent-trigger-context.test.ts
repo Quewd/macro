@@ -27,7 +27,7 @@ describe('composeAgentContextPrompt with an external routine event', () => {
             github: {
               events: ['workflow_run'],
               actions: ['completed'],
-              repositories: ['macro-inc/macro'],
+              repositories: ['Quewd/macro'],
               include_bots: false,
             },
             payload_match: ['workflow_run.conclusion in ["failure"]'],
@@ -40,7 +40,7 @@ describe('composeAgentContextPrompt with an external routine event', () => {
             delivery: {
               event: 'workflow_run',
               action: 'completed',
-              repository: 'macro-inc/macro',
+              repository: 'Quewd/macro',
               sender: 'octocat',
               payload: { workflow_run: { name: 'CI', conclusion: 'failure' } },
             },
@@ -57,12 +57,12 @@ describe('composeAgentContextPrompt with an external routine event', () => {
         '  <instructions>Find why CI failed.</instructions>',
         '  <triggers>',
         '    <events names="github">',
-        '      <github events="workflow_run" actions="completed" repositories="macro-inc/macro" bots="ignored"/>',
+        '      <github events="workflow_run" actions="completed" repositories="Quewd/macro" bots="ignored"/>',
         '      <match>workflow_run.conclusion in [&quot;failure&quot;]</match>',
         '    </events>',
         '  </triggers>',
         '  <event type="github">',
-        '    <github event="workflow_run" action="completed" repository="macro-inc/macro" sender="octocat">',
+        '    <github event="workflow_run" action="completed" repository="Quewd/macro" sender="octocat">',
         '      <payload>{&quot;workflow_run&quot;:{&quot;name&quot;:&quot;CI&quot;,&quot;conclusion&quot;:&quot;failure&quot;}}</payload>',
         '    </github>',
         '  </event>',
@@ -521,7 +521,7 @@ describe('composeAgentContextPrompt with a trigger', () => {
           email: 'julia@example.com',
         },
         requested_at: '2026-10-08T14:02:00Z',
-        repo_url: 'https://github.com/macro-inc/macro',
+        repo_url: 'https://github.com/Quewd/macro',
       },
     });
 
@@ -529,7 +529,7 @@ describe('composeAgentContextPrompt with a trigger', () => {
       [
         '<trigger kind="requested">',
         '  <note>Julia opened this session from the composer. Their prompt follows.</note>',
-        '  <requested by="Julia" by_email="julia@example.com" by_id="macro|julia@example.com" at="2026-10-08T14:02:00Z" repo="https://github.com/macro-inc/macro"/>',
+        '  <requested by="Julia" by_email="julia@example.com" by_id="macro|julia@example.com" at="2026-10-08T14:02:00Z" repo="https://github.com/Quewd/macro"/>',
         '</trigger>',
       ].join('\n')
     );
@@ -548,7 +548,7 @@ describe('composeAgentContextPrompt with a trigger', () => {
         dispatched_at: '2026-10-08T14:02:00Z',
         from_bot: '00000000-0000-0000-0000-00000000a2a2',
         from_session: 's-1',
-        repo_url: 'https://github.com/macro-inc/macro',
+        repo_url: 'https://github.com/Quewd/macro',
       },
     });
 
@@ -556,7 +556,7 @@ describe('composeAgentContextPrompt with a trigger', () => {
       [
         '<trigger kind="dispatched">',
         '  <note>Another agent handed you this task on behalf of Julia. The prompt is the task it handed over.</note>',
-        '  <dispatched by="Julia" by_email="julia@example.com" by_id="macro|julia@example.com" at="2026-10-08T14:02:00Z" from_bot="00000000-0000-0000-0000-00000000a2a2" from_session="s-1" repo="https://github.com/macro-inc/macro"/>',
+        '  <dispatched by="Julia" by_email="julia@example.com" by_id="macro|julia@example.com" at="2026-10-08T14:02:00Z" from_bot="00000000-0000-0000-0000-00000000a2a2" from_session="s-1" repo="https://github.com/Quewd/macro"/>',
         '</trigger>',
       ].join('\n')
     );

@@ -16386,7 +16386,7 @@ export interface SearchToolsResponse {
   already_available?: string[];
 }
 /**
- * Learn what Quewd is and how it works. Call this whenever the user asks an open-ended question about Quewd itself — what it is, what it's for, what it can do, or how to do something in Quewd — instead of answering from memory (your training data may be stale). Takes no arguments. Returns an overview of Quewd and a map of links into the official docs at macro.com/docs; every docs page is readable as Markdown (append `.md` to its URL), so follow up with WebFetch on the relevant page for details and cite it.
+ * Learn what Quewd is and how it works. Call this whenever the user asks an open-ended question about Quewd itself — what it is, what it's for, what it can do, or how to do something in Quewd — instead of answering from memory (your training data may be stale). Takes no arguments. Returns an overview of Quewd and a map of links into the official docs at quewd.com/docs; every docs page is readable as Markdown (append `.md` to its URL), so follow up with WebFetch on the relevant page for details and cite it.
  */
 export type SelfKnowledge = {};
 /**
@@ -16394,7 +16394,7 @@ export type SelfKnowledge = {};
  */
 export interface SelfKnowledgeResponse {
   /**
-   * An overview of Quewd and a routing map into the docs at macro.com/docs.
+   * An overview of Quewd and a routing map into the docs at quewd.com/docs.
    */
   about: string;
 }

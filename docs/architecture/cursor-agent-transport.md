@@ -137,7 +137,7 @@ The `GET` never returns key material.
 
 ### 3. Repo hardcoded for the first pass; model chosen per session
 
-**Repo: hardcoded to `https://github.com/macro-inc/macro`.** Deliberately
+**Repo: hardcoded to `https://github.com/Quewd/macro`.** Deliberately
 temporary. `agent_session.repo_url` is `TEXT NOT NULL`, so a session must name
 one, and picking it properly means either a settings field or the rate-limited
 `GET /v1/repositories`. Neither belongs in a first pass. Put it behind a single
@@ -145,7 +145,7 @@ named constant — `CURSOR_DEFAULT_REPO` in the harness config — so replacing 
 is one edit and grep finds every use.
 
 The known limitation: this only works for a user whose Cursor GitHub App
-installation can see `macro-inc/macro`. For anyone else, agent creation fails at
+installation can see `Quewd/macro`. For anyone else, agent creation fails at
 the Cursor API. That failure needs to surface as a legible session error
 ("Cursor cannot access this repository") rather than a generic 400, because it
 will be the most common first-run failure.
@@ -405,7 +405,7 @@ their attribution and repo access, and we store **one org secret** — exactly h
 `DAYTONA_API_KEY` already works — and zero user secrets.
 
 This is viable for v1 *precisely because* the repo is hardcoded to
-`macro-inc/macro`: the only people who can productively use `@cursor` are those
+`Quewd/macro`: the only people who can productively use `@cursor` are those
 whose Cursor GitHub App installation can see it, which is our Cursor team. BYO
 keys only become necessary when we support arbitrary repos for people outside
 it, which is out of scope.
@@ -718,7 +718,7 @@ Steps 1 and 2 are independent and can go in parallel.
 Resolved in review: the external table alone (no `agent_session` column), one
 global seeded `@cursor` system bot, channel-bots server-side filtering for the
 mention gate (later replaced by the in-thread decline, so `@cursor` is offered to
-everyone), hardcoded `macro-inc/macro` repo, and omitted model.
+everyone), hardcoded `Quewd/macro` repo, and omitted model.
 
 1. **Do we store user keys at all in v1?** **Yes.** Sub-tokens were the
    alternative, and they lose the property that makes this feature legible: the

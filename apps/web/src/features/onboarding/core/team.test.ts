@@ -14,16 +14,16 @@ describe('prefillableTeammates', () => {
     expect(
       prefillableTeammates({
         contacts: [
-          contact('ada@macro.com'),
+          contact('ada@quewd.com'),
           contact('grace@other.com'),
-          contact('ada@macro.com'),
-          contact('me@macro.com'),
-          contact('alan@macro.com'),
+          contact('ada@quewd.com'),
+          contact('me@quewd.com'),
+          contact('alan@quewd.com'),
         ],
-        domain: 'macro.com',
-        ownEmail: 'me@macro.com',
+        domain: 'quewd.com',
+        ownEmail: 'me@quewd.com',
       })
-    ).toEqual(['ada@macro.com', 'alan@macro.com']);
+    ).toEqual(['ada@quewd.com', 'alan@quewd.com']);
   });
 
   it('pre-adds nothing without a suggested domain', () => {
@@ -53,13 +53,13 @@ describe('prefillableTeammates', () => {
 
   it('caps how many teammates get pre-added', () => {
     const contacts = Array.from({ length: PREFILL_CAP + 3 }, (_, i) =>
-      contact(`teammate${i}@macro.com`)
+      contact(`teammate${i}@quewd.com`)
     );
     expect(
       prefillableTeammates({
         contacts,
-        domain: 'macro.com',
-        ownEmail: 'me@macro.com',
+        domain: 'quewd.com',
+        ownEmail: 'me@quewd.com',
       })
     ).toHaveLength(PREFILL_CAP);
   });
@@ -67,11 +67,11 @@ describe('prefillableTeammates', () => {
 
 describe('removeInviteSlot', () => {
   it('drops the row at the index, keeping one empty row when the last goes', () => {
-    expect(removeInviteSlot(['a@macro.com', 'b@macro.com', ''], 1)).toEqual([
-      'a@macro.com',
+    expect(removeInviteSlot(['a@quewd.com', 'b@quewd.com', ''], 1)).toEqual([
+      'a@quewd.com',
       '',
     ]);
-    expect(removeInviteSlot(['a@macro.com'], 0)).toEqual(['']);
+    expect(removeInviteSlot(['a@quewd.com'], 0)).toEqual(['']);
   });
 });
 
@@ -79,10 +79,10 @@ describe('validInviteEmails', () => {
   it('trims, dedupes, and drops blanks, junk, and the user themselves', () => {
     expect(
       validInviteEmails(
-        [' ada@macro.com ', 'ada@macro.com', '', 'nope', 'me@macro.com'],
-        'me@macro.com'
+        [' ada@quewd.com ', 'ada@quewd.com', '', 'nope', 'me@quewd.com'],
+        'me@quewd.com'
       )
-    ).toEqual(['ada@macro.com']);
+    ).toEqual(['ada@quewd.com']);
   });
 });
 

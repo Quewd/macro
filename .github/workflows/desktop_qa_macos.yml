@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Git ref (branch, tag or sha) of macro-inc/macro to build and test
+        description: Git ref (branch, tag or sha) of Quewd/macro to build and test
         required: true
         type: string
       suite:

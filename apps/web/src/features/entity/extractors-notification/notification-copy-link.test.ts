@@ -24,7 +24,7 @@ vi.mock('@core/component/Toast/Toast', () => ({
   toast: { success: mocks.success, failure: mocks.failure },
 }));
 vi.mock('@core/util/webOrigin', () => ({
-  getWebOrigin: () => 'https://macro.com',
+  getWebOrigin: () => 'https://quewd.com',
   QUEWD_WEB_ORIGIN: 'https://quewd.com',
 }));
 vi.mock('@notifications', () => ({
@@ -205,6 +205,6 @@ it('links a password request to Passwords', async () => {
   expect(hasNotificationLink(request)).toBe(true);
   expect(await copyNotificationLink(request)).toBe(true);
   expect(mocks.writeText).toHaveBeenCalledWith(
-    'https://macro.com/app/passwords'
+    'https://quewd.com/app/passwords'
   );
 });

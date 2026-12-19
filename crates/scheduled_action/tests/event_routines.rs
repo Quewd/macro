@@ -74,8 +74,8 @@ use tokio::sync::{Semaphore, mpsc};
 use tokio_util::{sync::CancellationToken, task::TaskTracker};
 use tower::ServiceExt;
 
-const USER: &str = "macro|event-run@macro.com";
-const ACTOR: &str = "macro|event-actor@macro.com";
+const USER: &str = "macro|event-run@quewd.com";
+const ACTOR: &str = "macro|event-actor@quewd.com";
 const BOT: &str = "bot|01900000-0000-7000-8000-000000000004";
 const TEST_TIMEOUT: Duration = Duration::from_secs(10);
 
@@ -852,7 +852,7 @@ async fn simulated_bot_document_and_channel_outputs_cannot_start_a_routine_loop(
     assert!(h.dispatch().pending(page()).await.unwrap().is_empty());
 }
 
-const TEAM_INBOX: &str = "macro|team-inbox@macro.com";
+const TEAM_INBOX: &str = "macro|team-inbox@quewd.com";
 
 /// A mailbox that is its own account, delegated to `USER` (multi-inbox) as
 /// one of its inboxes; its other inbox is not.
@@ -876,8 +876,8 @@ async fn delegated_team_inbox(pool: &PgPool) -> (Uuid, Uuid) {
     .unwrap();
     let (shared, private) = (generate_uuid_v7(), generate_uuid_v7());
     for (link, address) in [
-        (shared, "team-inbox@macro.com"),
-        (private, "team-inbox-private@macro.com"),
+        (shared, "team-inbox@quewd.com"),
+        (private, "team-inbox-private@quewd.com"),
     ] {
         sqlx::query!(
             "INSERT INTO email_links (id, macro_id, fusionauth_user_id, email_address, provider)
@@ -958,7 +958,7 @@ async fn own_inbox(pool: &PgPool) -> Uuid {
     let link = generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO email_links (id, macro_id, fusionauth_user_id, email_address, provider)
-         VALUES ($1, $2, $2, 'user@macro.com', 'GMAIL')",
+         VALUES ($1, $2, $2, 'user@quewd.com', 'GMAIL')",
         link,
         USER,
     )

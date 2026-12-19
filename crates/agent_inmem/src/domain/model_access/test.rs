@@ -92,7 +92,7 @@ impl UserRolesAndPermissionsService for Permissions {
 
 #[tokio::test]
 async fn permissions_determine_access_and_lookup_errors_fail_closed() {
-    let owner = Owner::User(MacroUserIdStr::try_from_email("owner@macro.com").unwrap());
+    let owner = Owner::User(MacroUserIdStr::try_from_email("owner@quewd.com").unwrap());
     for (paid, expected) in [(false, ModelAccess::Free), (true, ModelAccess::Paid)] {
         let policy = PermissionModelAccess::new(Permissions(Some(paid)));
         assert_eq!(policy.access(&owner).await.unwrap(), expected);
@@ -107,9 +107,9 @@ async fn permissions_determine_access_and_lookup_errors_fail_closed() {
 
 #[tokio::test]
 async fn a_listed_free_account_gets_every_model_and_an_unlisted_one_does_not() {
-    let list = r#"["owner@macro.com"]"#.to_owned();
+    let list = r#"["owner@quewd.com"]"#.to_owned();
     let listed = Owner::User(MacroUserIdStr::try_from_email("Owner@Macro.com").unwrap());
-    let other = Owner::User(MacroUserIdStr::try_from_email("someone@macro.com").unwrap());
+    let other = Owner::User(MacroUserIdStr::try_from_email("someone@quewd.com").unwrap());
     let policy = PermissionModelAccess::with_full_access_list(Permissions(Some(false)), Some(list));
     assert_eq!(policy.access(&listed).await.unwrap(), ModelAccess::Paid);
     // The mistake that must not happen: a free account running paid models.

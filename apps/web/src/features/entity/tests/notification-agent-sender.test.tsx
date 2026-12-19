@@ -11,7 +11,7 @@ import type { Notification } from '../types/notification';
 
 vi.mock('@core/user', () => ({
   getDisplayNameParts: (id: string) => ({
-    firstName: id === 'macro|peter@macro.com' ? 'Peter' : 'Ana',
+    firstName: id === 'macro|peter@quewd.com' ? 'Peter' : 'Ana',
     fullName: '',
   }),
   tryMacroId: (id: string) => id,
@@ -75,7 +75,7 @@ describe('getNotificationAgentSender', () => {
     expect(
       getNotificationAgentSender(
         commentNotification({
-          senderId: 'macro|peter@macro.com',
+          senderId: 'macro|peter@quewd.com',
           senderDisplayName: 'Quewd',
         })
       )
@@ -131,7 +131,7 @@ describe('agent-authored comment notifications', () => {
 
   it('counts the agent as a sender in a stack', () => {
     const stack = stackOf([
-      commentNotification({ senderId: 'macro|peter@macro.com' }),
+      commentNotification({ senderId: 'macro|peter@quewd.com' }),
       commentNotification({ senderDisplayName: 'Quewd' }),
       commentNotification({ senderDisplayName: 'Quewd' }),
     ]);

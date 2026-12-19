@@ -189,7 +189,7 @@ describe('jobEvents', () => {
 
   test('trace ids match the exporter', () => {
     // A real run and the id its trace has in Tempo.
-    const [traceId, spanId] = traceIds('macro-inc/macro', { id: 42073661884, run_attempt: 1 });
+    const [traceId, spanId] = traceIds('Quewd/macro', { id: 42073661884, run_attempt: 1 });
     assert.equal(traceId, '6957c75506a4f45cba526240dd419983');
     assert.equal(spanId.length, 16);
   });

@@ -20,7 +20,7 @@ use messages::domain::models::SimpleMention;
 use crate::domain::broker_events::TriggerDecision;
 
 fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|trigger-service-test@macro.com")
+    MacroUserIdStr::parse_from_str("macro|trigger-service-test@quewd.com")
         .expect("valid user id")
         .into_owned()
 }

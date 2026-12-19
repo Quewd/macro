@@ -43,7 +43,7 @@ fn enrollment_round_trips_through_json() {
         "mak_secret_value".to_owned(),
     );
     let enrollment = AgentEnrollment {
-        agent_user_id: MacroUserIdStr::try_from("macro|ada-agent@macro.com".to_owned()).unwrap(),
+        agent_user_id: MacroUserIdStr::try_from("macro|ada-agent@quewd.com".to_owned()).unwrap(),
         env: AgentEnv::new(values).unwrap(),
         browser_network_key: None,
     };
@@ -51,7 +51,7 @@ fn enrollment_round_trips_through_json() {
     assert_eq!(
         json,
         serde_json::json!({
-            "agent_user_id": "macro|ada-agent@macro.com",
+            "agent_user_id": "macro|ada-agent@quewd.com",
             "env": {"MACRO_API_KEY": "mak_secret_value"},
         })
     );
@@ -65,7 +65,7 @@ fn enrollment_round_trips_through_json() {
 #[test]
 fn the_browser_network_key_is_a_field_of_its_own() {
     let enrollment = AgentEnrollment {
-        agent_user_id: MacroUserIdStr::try_from("macro|ada-agent@macro.com".to_owned()).unwrap(),
+        agent_user_id: MacroUserIdStr::try_from("macro|ada-agent@quewd.com".to_owned()).unwrap(),
         env: AgentEnv::default(),
         browser_network_key: Some(AgentSecret::new("mbn_secret_value".to_owned())),
     };
@@ -85,7 +85,7 @@ fn the_browser_network_key_is_a_field_of_its_own() {
 #[test]
 fn enrollment_rejects_invalid_names_from_json() {
     let json = serde_json::json!({
-        "agent_user_id": "macro|ada-agent@macro.com",
+        "agent_user_id": "macro|ada-agent@quewd.com",
         "env": {"PATH;rm": "x"},
     });
     assert!(serde_json::from_value::<AgentEnrollment>(json).is_err());

@@ -52,7 +52,7 @@ test('a link to an unchanged file opens it on GitHub at the head commit', async 
   await expect(
     page.getByRole('list', { name: 'Opened outside' })
   ).toContainText(
-    'https://github.com/macro-inc/macro/blob/abc123/docs/guide.md#L3'
+    'https://github.com/Quewd/macro/blob/abc123/docs/guide.md#L3'
   );
   await expect(page.getByRole('region', { name: 'Changes' })).toBeHidden();
 });

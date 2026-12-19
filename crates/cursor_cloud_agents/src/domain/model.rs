@@ -58,7 +58,7 @@ impl std::fmt::Display for CursorRunId {
 }
 
 /// An HTTPS repository url in the form the Cursor API accepts,
-/// e.g. `https://github.com/macro-inc/macro`.
+/// e.g. `https://github.com/Quewd/macro`.
 ///
 /// Constructed only through [`RepoUrl::parse`], which normalizes the ssh and
 /// scp-like forms a checkout's `origin` remote commonly uses. An agent

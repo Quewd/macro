@@ -131,9 +131,9 @@ try {
   }
 
   await browser.$('#stopped-link').click();
-  await expectOpened('https://github.com/macro-inc/macro/pull/7858');
+  await expectOpened('https://github.com/Quewd/macro/pull/7858');
   await browser.keys('Enter');
-  await expectOpened('https://github.com/macro-inc/macro/pull/7858');
+  await expectOpened('https://github.com/Quewd/macro/pull/7858');
   assert.deepEqual(
     await browser.execute(() => window.linkFixture.windowClicks),
     []

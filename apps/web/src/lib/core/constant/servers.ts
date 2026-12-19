@@ -28,24 +28,24 @@ const devServerSuffix = import.meta.env.MODE === 'development' ? '-dev' : '';
 
 const gatewayHost =
   import.meta.env.MODE === 'development'
-    ? 'https://dev-gateway.macro.com'
-    : 'https://gateway.macro.com';
+    ? 'https://dev-gateway.quewd.com'
+    : 'https://gateway.quewd.com';
 
 const authLogoutUrl =
   import.meta.env.MODE === 'development'
-    ? 'https://fusionauth-dev.macro.com/oauth2/logout?client_id=eb75fe7a-0ef1-4186-96d9-cc62cfb1d10c&tenantId=5e13f524-8d32-0454-81f8-061936256aa4'
-    : 'https://auth.macro.com/oauth2/logout?client_id=75409999-7dc4-4241-b73b-a51818c3a71c&tenantId=a3e53c3d-8d6a-3e92-d64c-fa3bf30a60be';
+    ? 'https://fusionauth-dev.quewd.com/oauth2/logout?client_id=eb75fe7a-0ef1-4186-96d9-cc62cfb1d10c&tenantId=5e13f524-8d32-0454-81f8-061936256aa4'
+    : 'https://auth.quewd.com/oauth2/logout?client_id=75409999-7dc4-4241-b73b-a51818c3a71c&tenantId=a3e53c3d-8d6a-3e92-d64c-fa3bf30a60be';
 
 const directServerHostRemote = {
   'auth-service': `${gatewayHost}/auth`,
   'auth-logout': authLogoutUrl,
-  'pdf-service': `https://pdf-service${devServerSuffix}.macro.com`,
+  'pdf-service': `https://pdf-service${devServerSuffix}.quewd.com`,
   'document-storage-service': `${gatewayHost}/dss`,
-  'websocket-service': `wss://services${devServerSuffix}.macro.com`,
+  'websocket-service': `wss://services${devServerSuffix}.quewd.com`,
   'cognition-service': `${gatewayHost}/cognition`,
   'connection-gateway': `${gatewayHost.replace(/^http/, 'ws')}/connection-gateway`,
   'notification-service': `${gatewayHost}/notification`,
-  'static-file': `https://static-file-service${devServerSuffix}.macro.com`,
+  'static-file': `https://static-file-service${devServerSuffix}.quewd.com`,
   'unfurl-service': `${gatewayHost}/unfurl`,
   contacts: `${gatewayHost}/contacts`,
   'email-service': `${gatewayHost}/email`,
@@ -217,10 +217,10 @@ const syncServiceHostLocal = {
 
 const syncServiceHostRemote = {
   worker: developmentProxyUrl(
-    `https://sync-service${syncServiceSuffix}.macroverse.workers.dev`
+    `https://sync-service${syncServiceSuffix}.quewd.invalid`
   ),
   ws: developmentProxyUrl(
-    `wss://sync-service${syncServiceSuffix}.macroverse.workers.dev`
+    `wss://sync-service${syncServiceSuffix}.quewd.invalid`
   ),
 } as const;
 

@@ -24,7 +24,7 @@ function event(
     type: 'calendar_event',
     id,
     name: 'Standup',
-    ownerId: 'macro|gab@macro.com',
+    ownerId: 'macro|gab@quewd.com',
     status: 'confirmed',
     isReadOnly: false,
     time: {

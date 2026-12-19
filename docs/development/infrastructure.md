@@ -81,7 +81,7 @@ egress-only security group, explicit CPU and memory, and a longer `stopTimeout`.
 
 ## Gateway routing
 
-`gateway.macro.com` (`dev-gateway.macro.com` in dev) is one ALB owned by the
+`gateway.quewd.com` (`dev-gateway.quewd.com` in dev) is one ALB owned by the
 `gateway` stack. Services attach to its HTTPS listener with path rules.
 
 - Rule priorities live only in `GATEWAY_PRIORITIES`
@@ -165,7 +165,7 @@ local resources.
 | Trigger | What runs |
 | --- | --- |
 | Push to `main` | `deploy_on_push.yml`: builds nix binaries and Lambdas, runs migrations on the in-VPC [`db-migrator` runner](../runbooks/db-migrator-runner.md), then `pulumi up` on dev for every service in `.github/services-config.json` |
-| A `Deploy on Push` run ends, and every quarter of an hour | `dev-deploy-alert.yml`: tells Macro Alerts when Dev stops deploying ([below](#when-a-dev-deploy-alert-fires)) |
+| A `Deploy on Push` run ends, and every quarter of an hour | `dev-deploy-alert.yml`: tells Quewd Alerts when Dev stops deploying ([below](#when-a-dev-deploy-alert-fires)) |
 | Push to `main` changing `services/transcription_service/**` | `deploy_transcription_agent.yml`: `lk agent deploy` of the call transcription agent to the dev LiveKit Cloud project, which builds and rolls it out ([its AGENTS.md](../../services/transcription_service/AGENTS.md)) |
 | Published GitHub release | `release-production.yml`: the same flow against prod, then workers, the call transcription agent, website, and web app; once the web app is deployed, `ios-app-store-publish.yml` releases the held iOS App Store version |
 | `pulumi-preview` label on a pull request | `pulumi_preview_pr.yml` previews the stacks the PR changes against dev, at most 8 at once, comments, and removes the label; add it again to preview again. `PR CI` runs `code_check_infra.yml` (Biome and `tsc`) on every infra change |
@@ -225,7 +225,7 @@ older attempt; any other download error fails the job.
 ### When a Dev deploy alert fires
 
 `dev-deploy-alert.yml` (`xtask_workflows`' `dev_deploy_alert.rs`) posts to the
-Macro Alerts channel when Dev stops deploying, and `✅ Resolved` when it
+Quewd Alerts channel when Dev stops deploying, and `✅ Resolved` when it
 deploys again. It runs when a `Deploy on Push` run ends and every quarter of an
 hour, and posts only when Dev's state differs from what the channel was last
 told, so a failure posts once however many runs fail after it. Dev is failing

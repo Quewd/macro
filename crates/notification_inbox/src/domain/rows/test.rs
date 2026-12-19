@@ -846,19 +846,19 @@ fn rows_say_who_they_are_from() {
 
 #[test]
 fn a_requested_review_offers_the_pull_request() {
-    const URL: &str = "https://github.com/macro-inc/macro/pull/1";
+    const URL: &str = "https://github.com/Quewd/macro/pull/1";
     let requested = notification(
         1,
         entity(EntityType::ForeignEntity, 0xF0),
         "github_review_requested",
         json!({
             "foreignEntityId": uuid(0xF0),
-            "githubKey": "macro-inc/macro#1",
+            "githubKey": "Quewd/macro#1",
             "owner": "macro-inc",
             "repo": "macro",
             "number": 1,
             "url": URL,
-            "displayName": "macro-inc/macro#1",
+            "displayName": "Quewd/macro#1",
             "title": "Fix the inbox",
         }),
         1,
@@ -879,12 +879,12 @@ fn a_requested_review_offers_the_pull_request() {
 fn pull_request_notification(id: u128, tag: &str, extra: Value, minute: u32) -> FeedNotification {
     let mut content = json!({
         "foreignEntityId": uuid(0xF0),
-        "githubKey": "macro-inc/macro#1",
+        "githubKey": "Quewd/macro#1",
         "owner": "macro-inc",
         "repo": "macro",
         "number": 1,
-        "url": "https://github.com/macro-inc/macro/pull/1",
-        "displayName": "macro-inc/macro#1",
+        "url": "https://github.com/Quewd/macro/pull/1",
+        "displayName": "Quewd/macro#1",
         "title": "Fix the inbox",
     });
     for (key, value) in extra.as_object().unwrap() {

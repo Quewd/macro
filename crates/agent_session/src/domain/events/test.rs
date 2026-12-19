@@ -5,7 +5,7 @@ use quewd_user_id::cowlike::CowLike;
 use serde_json::json;
 
 fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|owner@macro.com")
+    MacroUserIdStr::parse_from_str("macro|owner@quewd.com")
         .expect("valid user id")
         .into_owned()
 }

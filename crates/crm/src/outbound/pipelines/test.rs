@@ -8,7 +8,7 @@ use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use properties::PropertiesPgRepo;
 
-const OWNER: &str = "macro|pipeline-owner@macro.com";
+const OWNER: &str = "macro|pipeline-owner@quewd.com";
 
 async fn seed(pool: &PgPool) -> Uuid {
     let user = Uuid::now_v7();

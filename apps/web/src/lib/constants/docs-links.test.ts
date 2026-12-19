@@ -27,17 +27,17 @@ describe('docs links', () => {
     }
   });
 
-  it('never name macro.com in an exported constant', () => {
+  it('never name quewd.com in an exported constant', () => {
     const offenders = strings(docsLinks).filter((url) =>
-      url.includes('macro.com')
+      url.includes('quewd.com')
     );
     expect(offenders).toEqual([]);
   });
 
-  it('never name macro.com anywhere under src/lib/constants', () => {
+  it('never name quewd.com anywhere under src/lib/constants', () => {
     expect(Object.keys(constantSources).length).toBeGreaterThan(0);
     const offenders = Object.entries(constantSources)
-      .filter(([, source]) => source.includes('macro.com'))
+      .filter(([, source]) => source.includes('quewd.com'))
       .map(([path]) => path);
     expect(offenders).toEqual([]);
   });

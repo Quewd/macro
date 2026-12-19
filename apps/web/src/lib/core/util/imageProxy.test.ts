@@ -11,20 +11,20 @@ describe('githubRawImageUrl', () => {
   it('rewrites a blob link with ?raw=true to the raw file host', () => {
     expect(
       githubRawImageUrl(
-        'https://github.com/macro-inc/macro/blob/pr-assets/time-range-timeline/typed-1-all-day.png?raw=true'
+        'https://github.com/Quewd/macro/blob/pr-assets/time-range-timeline/typed-1-all-day.png?raw=true'
       )
     ).toBe(
-      'https://raw.githubusercontent.com/macro-inc/macro/pr-assets/time-range-timeline/typed-1-all-day.png'
+      'https://raw.githubusercontent.com/Quewd/macro/pr-assets/time-range-timeline/typed-1-all-day.png'
     );
   });
 
   it('strips refs/heads from a /raw/ redirect', () => {
     expect(
       githubRawImageUrl(
-        'https://github.com/macro-inc/macro/raw/refs/heads/pr-assets/time-range-timeline/typed-1-all-day.png'
+        'https://github.com/Quewd/macro/raw/refs/heads/pr-assets/time-range-timeline/typed-1-all-day.png'
       )
     ).toBe(
-      'https://raw.githubusercontent.com/macro-inc/macro/pr-assets/time-range-timeline/typed-1-all-day.png'
+      'https://raw.githubusercontent.com/Quewd/macro/pr-assets/time-range-timeline/typed-1-all-day.png'
     );
   });
 
@@ -32,7 +32,7 @@ describe('githubRawImageUrl', () => {
     const attachment =
       'https://github.com/user-attachments/assets/1ac88ed4-ef69-4b5f-847b-02bd105ffdd4';
     const raw =
-      'https://raw.githubusercontent.com/macro-inc/macro/pr-assets/shot.png';
+      'https://raw.githubusercontent.com/Quewd/macro/pr-assets/shot.png';
     expect(githubRawImageUrl(attachment)).toBe(attachment);
     expect(githubRawImageUrl(raw)).toBe(raw);
   });
@@ -41,10 +41,10 @@ describe('githubRawImageUrl', () => {
 describe('displayImageUrl', () => {
   it('proxies a rewritten GitHub blob image', () => {
     const src =
-      'https://github.com/macro-inc/macro/blob/pr-assets/shot.png?raw=true';
+      'https://github.com/Quewd/macro/blob/pr-assets/shot.png?raw=true';
     expect(displayImageUrl(src)).toBe(
       `${SERVER_HOSTS['image-proxy-service']}/proxy?url=${encodeURIComponent(
-        'https://raw.githubusercontent.com/macro-inc/macro/pr-assets/shot.png'
+        'https://raw.githubusercontent.com/Quewd/macro/pr-assets/shot.png'
       )}`
     );
   });

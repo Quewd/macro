@@ -1627,7 +1627,7 @@ provider usage and completed writes may remain after cancellation.
 
 ## Code mode on the public MCP
 
-The public workspace MCP (`mcp-server[-dev].macro.com`) runs code mode for every
+The public workspace MCP (`mcp-server[-dev].quewd.com`) runs code mode for every
 client but ChatGPT (whose plugin directory refuses generic executors) wherever
 the harness can run code. Those clients see only
 `ExecuteCode`, `DescribeCodeTools` and `ReadCodeDocs` on `tools/list` — not the

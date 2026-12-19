@@ -238,7 +238,7 @@ async fn lists_the_named_repositorys_branches_for_the_caller() {
 
     let response = router
         .oneshot(request_path(
-            "/agent-repositories/branches?repoUrl=https://github.com/macro-inc/macro",
+            "/agent-repositories/branches?repoUrl=https://github.com/Quewd/macro",
             Some("valid"),
         ))
         .await
@@ -297,7 +297,7 @@ async fn a_failed_branch_listing_is_a_bad_gateway() {
 
     let response = router
         .oneshot(request_path(
-            "/agent-repositories/branches?repoUrl=https://github.com/macro-inc/macro",
+            "/agent-repositories/branches?repoUrl=https://github.com/Quewd/macro",
             Some("valid"),
         ))
         .await

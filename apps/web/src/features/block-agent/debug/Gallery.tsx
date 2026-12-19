@@ -335,7 +335,7 @@ const TOOL_REPLAY_PARTS: MessagePart[] = [
     status: 'failed',
     detail: {
       kind: 'fetch',
-      output: 'Could not reach status.macro.com/api: connection refused.',
+      output: 'Could not reach status.quewd.com/api: connection refused.',
     },
   },
   {
@@ -726,13 +726,13 @@ const FIXTURE_MESSAGE: FoldedMessage = {
           messages: [
             {
               id: '01a0b16e-95d9-79a8-ace0-2dc075b7d49f',
-              sender: 'macro|gab@macro.com',
+              sender: 'macro|gab@quewd.com',
               text: 'references for agents so i know where they were dispatched from',
               sentAt: '2026-09-17T22:41:03Z',
             },
             {
               id: '01a0b17a-db3f-75d1-86d9-0d8e86b5106b',
-              sender: 'macro|gab@macro.com',
+              sender: 'macro|gab@quewd.com',
               text: 'would be nice to be able to scroll context/copy the entire thing',
               sentAt: '2026-09-17T22:47:19Z',
             },
@@ -979,7 +979,7 @@ function PromptAuthorDemo() {
       />
       <Message
         message={prompt(
-          'macro|wolf@macro.com',
+          'macro|wolf@quewd.com',
           'And run the snapshot tests after.'
         )}
         inFlight={false}
@@ -1198,7 +1198,7 @@ export default function AgentUiGallery() {
                 kind: 'settled',
                 markdown: 'Opened a pull request.',
               }}
-              pullRequestUrl="https://github.com/macro-inc/macro/pull/7045"
+              pullRequestUrl="https://github.com/Quewd/macro/pull/7045"
             />
           </Item>
 
@@ -1281,7 +1281,7 @@ export default function AgentUiGallery() {
                 body: "Your Cursor account is out of prepaid credit, or too close to its spend limit to start a run. Add credit or raise the limit in Cursor's billing settings, then send the message again.",
                 link: {
                   label: 'How to fix this',
-                  url: 'https://macro.com/docs/AI/cursor#cursor-usage-and-billing',
+                  url: 'https://quewd.com/docs/AI/cursor#cursor-usage-and-billing',
                 },
               }}
               onOpenLink={(url) => window.open(url, '_blank', 'noopener')}

@@ -97,7 +97,7 @@ describe('repository listing', () => {
 
   it("asks the harness for one repository's branches", async () => {
     await agentHarnessServiceClient.listRepositoryBranches(
-      'https://github.com/macro-inc/macro'
+      'https://github.com/Quewd/macro'
     );
     expect(fetchWithToken).toHaveBeenCalledWith(
       'https://harness.example.com/agent-repositories/branches?repoUrl=https%3A%2F%2Fgithub.com%2Fmacro-inc%2Fmacro',

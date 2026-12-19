@@ -30,9 +30,9 @@ const reference = {
   owner: 'macro-inc',
   repo: 'macro',
   number: 42,
-  githubKey: 'macro-inc/macro/pull/42',
-  displayName: 'macro-inc/macro#42',
-  url: 'https://github.com/macro-inc/macro/pull/42',
+  githubKey: 'Quewd/macro/pull/42',
+  displayName: 'Quewd/macro#42',
+  url: 'https://github.com/Quewd/macro/pull/42',
 };
 const enrich = vi.mocked(authServiceClient.enrichGithubPullRequests);
 
@@ -152,7 +152,7 @@ describe('GitHub PR statistics', () => {
     );
     expect(first.queryKey).not.toEqual(
       pullRequestStatsQueryOptions(
-        'https://github.com/macro-inc/macro/pull/43',
+        'https://github.com/Quewd/macro/pull/43',
         'capture-1'
       ).queryKey
     );
@@ -179,7 +179,7 @@ describe('GitHub PR statistics', () => {
     const second = pullRequestStatsQueryOptions(reference.url, 'second');
     const inactive = pullRequestStatsQueryOptions(reference.url, 'inactive');
     const other = pullRequestStatsQueryOptions(
-      'https://github.com/macro-inc/macro/pull/43',
+      'https://github.com/Quewd/macro/pull/43',
       'other'
     );
     const before = {

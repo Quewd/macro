@@ -464,7 +464,7 @@ approval**:
 
 ```sh
 curl -sS -X POST -H "x-internal-auth-key: $INTERNAL_API_KEY" \
-  https://gateway.macro.com/agent-harness/internal/computers/<computer id>/retry
+  https://gateway.quewd.com/agent-harness/internal/computers/<computer id>/retry
 ```
 
 with `INTERNAL_API_KEY` from `agent-harness-service` `prd`, loaded without

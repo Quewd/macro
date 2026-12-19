@@ -36,7 +36,7 @@ RUN nix develop --profile /env/.base-root path:/env --command true && \
 # Bake the Quewd repo's dev shell, so sandboxes skip realization entirely
 # (git comes from the base shell).
 RUN bash -c 'source /env/dev-env.sh && \
-      git clone --depth 1 https://github.com/macro-inc/macro.git /tmp/bake && \
+      git clone --depth 1 https://github.com/Quewd/macro.git /tmp/bake && \
       nix develop --accept-flake-config --profile /env/.repo-root path:/tmp/bake --command true && \
       nix print-dev-env --accept-flake-config path:/tmp/bake > /env/repo-dev-env.sh && \
       rm -rf /tmp/bake' && \

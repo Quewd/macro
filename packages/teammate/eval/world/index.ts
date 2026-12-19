@@ -143,11 +143,11 @@ const clock: Clock = {
   sleep: (milliseconds) => Bun.sleep(milliseconds),
 };
 
-/** Is this a page of Quewd itself (macro.com or one of its subdomains)? */
+/** Is this a page of Quewd itself (quewd.com or one of its subdomains)? */
 export const macroPage = (url: string): boolean => {
   try {
     const host = new URL(url).hostname;
-    return host === 'macro.com' || host.endsWith('.macro.com');
+    return host === 'quewd.com' || host.endsWith('.quewd.com');
   } catch {
     return false;
   }

@@ -363,8 +363,8 @@ fn referral_url_does_not_panic() {
 fn get_url_all_environments() {
     let code = ReferralCode("CODE".to_string());
     let cases = [
-        (Environment::Production, "macro.com"),
-        (Environment::Develop, "dev.macro.com"),
+        (Environment::Production, "quewd.com"),
+        (Environment::Develop, "dev.quewd.com"),
         (Environment::Local, "localhost"),
     ];
     for (env, expected_host) in cases {

@@ -575,7 +575,7 @@ mod brain_route {
     use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 
     const AGENT: &str = "macro|sam-rivera-abc123@agents.macro.invalid";
-    const CREATOR: &str = "macro|admin@macro.com";
+    const CREATOR: &str = "macro|admin@quewd.com";
     const TEAM: uuid::Uuid = uuid::Uuid::from_u128(0x0193_a1b2_0000_7000_8000_0000_0000_00aa);
 
     /// Knows exactly one agent key.

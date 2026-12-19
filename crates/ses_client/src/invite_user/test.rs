@@ -33,5 +33,5 @@ fn preserves_organization_text() {
 fn invite_link_uses_the_configured_app_origin() {
     let result = build_user_invite_message("Acme", "https://app.example.test");
     assert!(result.contains("href=\"https://app.example.test/app/?login=true\""));
-    assert!(!result.contains("macro.com") && !result.contains("localhost"));
+    assert!(!result.contains("quewd.com") && !result.contains("localhost"));
 }

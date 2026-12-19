@@ -13,7 +13,7 @@ import { ALL_TRANSFORMERS, EXTERNAL_TRANSFORMERS } from '../transformers';
 import { markdownToPlainText } from '../utils/parsers';
 
 const CI_NOTIFICATION = [
-  '<system_notification source="github" repo="github.com/macro-inc/macro" commit="ca515d369476de0a33eef36b21724175e2f6bed3" branch="cursor/settings-menu-search-1f17" conclusion="success" checks="27" subscriptionId="sub_7a13eaab-eee7-4339-a8d3-31c3182150b2" subscriptionType="github:ci:branch">',
+  '<system_notification source="github" repo="github.com/Quewd/macro" commit="ca515d369476de0a33eef36b21724175e2f6bed3" branch="cursor/settings-menu-search-1f17" conclusion="success" checks="27" subscriptionId="sub_7a13eaab-eee7-4339-a8d3-31c3182150b2" subscriptionType="github:ci:branch">',
   'All 27 CI checks completed without failures.',
   '</system_notification>',
 ].join('\n');
@@ -61,7 +61,7 @@ describe('system notification', () => {
     expect(node.getSource()).toBe('github');
     expect(node.getText()).toBe('All 27 CI checks completed without failures.');
     expect(node.getAttributes()).toEqual({
-      repo: 'github.com/macro-inc/macro',
+      repo: 'github.com/Quewd/macro',
       commit: 'ca515d369476de0a33eef36b21724175e2f6bed3',
       branch: 'cursor/settings-menu-search-1f17',
       conclusion: 'success',
@@ -116,7 +116,7 @@ describe('system notification', () => {
     // Underscores escaped and the bare repository host autolinked, the way
     // an editor exports a notification someone pasted in as text.
     const escaped = [
-      '<system\\_notification source="github" repo="<m-link>{"url":"https://github.com/macro-inc/macro","text":"github.com/macro-inc/macro","title":""}</m-link>" subscriptionId="sub\\_7a13" subscriptionType="github:ci:branch">',
+      '<system\\_notification source="github" repo="<m-link>{"url":"https://github.com/Quewd/macro","text":"github.com/Quewd/macro","title":""}</m-link>" subscriptionId="sub\\_7a13" subscriptionType="github:ci:branch">',
       'All 27 CI checks completed without failures.',
       '</system\\_notification>',
     ].join('\n');
@@ -124,7 +124,7 @@ describe('system notification', () => {
     if (!$isCursorSystemNotificationNode(node))
       throw new Error('expected a card');
     expect(node.getAttributes()).toMatchObject({
-      repo: 'github.com/macro-inc/macro',
+      repo: 'github.com/Quewd/macro',
       subscriptionId: 'sub_7a13',
     });
   });

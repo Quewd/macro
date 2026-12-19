@@ -20,7 +20,7 @@ Install Nix before you start:
 Clone the repository:
 
 ```bash
-git clone https://github.com/macro-inc/macro.git
+git clone https://github.com/Quewd/macro.git
 cd macro
 ```
 
@@ -90,7 +90,7 @@ proxy or Tailscale is needed. Vite forwards hosted development API and WebSocket
 requests through `/__macro_dev/` on this same origin, so arbitrary machine
 hostnames do not need to be added to the deployed CORS allowlist. Authentication
 cookies are scoped to the visiting hostname; sign in with an email code on that
-hostname rather than relying on an existing `.macro.com` cookie. Google/SSO
+hostname rather than relying on an existing `.quewd.com` cookie. Google/SSO
 redirects still use the hosted authentication service’s redirect allowlist, which
 does not currently include arbitrary development hostnames.
 
@@ -1054,7 +1054,7 @@ provisioned file, delete its `provisioned = true` line so it is never replaced.
 You can also write the file yourself:
 
 ```toml
-endpoint = "https://otlp.macro-internal.com"
+endpoint = "https://otlp.quewd.invalid"
 token = "<OTLP ingestion token>"
 # traces = false  # only Loki
 ```

@@ -63,7 +63,7 @@ follow-up PR with the bump.
 Verify:
 
 ```sh
-gh run list --repo macro-inc/macro --workflow release-sdk.yml --branch main \
+gh run list --repo Quewd/macro --workflow release-sdk.yml --branch main \
   --json databaseId,headSha,status,conclusion,url
 npm view "@macro-inc/sdk@<version>" version dist.tarball --json --registry=https://registry.npmjs.org
 npm view @macro-inc/sdk dist-tags --json --registry=https://registry.npmjs.org
@@ -94,7 +94,7 @@ that the package or version is available. npm documents the requirement in its
 [trusted publishing guide](https://docs.npmjs.com/trusted-publishers/).
 
 `packages/sdk/package.json` must keep repository metadata matching
-`https://github.com/macro-inc/macro`.
+`https://github.com/Quewd/macro`.
 
 ## Recovery
 

@@ -20,7 +20,7 @@ use crate::outbound::repo_directories::{RepoDirectories, git_command};
 const INITIAL_BRANCH: &str = "main";
 /// Author of the initial commit.
 const INITIAL_AUTHOR_NAME: &str = "Quewd";
-const INITIAL_AUTHOR_EMAIL: &str = "agents@macro.com";
+const INITIAL_AUTHOR_EMAIL: &str = "agents@quewd.com";
 const INITIAL_COMMIT_MESSAGE: &str = "Initial workspace";
 
 /// Errors from [`BareRepoStore`].

@@ -20,11 +20,11 @@ test('search messages from Julia writes its kind and sender into Search for, and
     name: 'Search for',
     exact: true,
   });
-  await expect(query).toHaveText('type:channel from:julia@macro.com');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com');
   await expect(dialog.getByLabel('Search filters')).toHaveCount(0);
   // The service lists what a sender sent, so a sender alone is asked about.
   await expect(page.getByTestId('global-search-requests')).toContainText(
-    '"query":"type:channel from:julia@macro.com"'
+    '"query":"type:channel from:julia@quewd.com"'
   );
   await expect(
     dialog.getByText('Add search text to search by sender or speaker.')
@@ -33,7 +33,7 @@ test('search messages from Julia writes its kind and sender into Search for, and
   await page.keyboard.press('End');
   await page.keyboard.type(' budget');
   await expect(page.getByTestId('global-search-requests')).toContainText(
-    '"query":"type:channel from:julia@macro.com budget"'
+    '"query":"type:channel from:julia@quewd.com budget"'
   );
 });
 
@@ -45,7 +45,7 @@ test('task search writes its status, priority, assignee and creator as operators
     'search in progress high priority tasks assigned to julia created by john about android'
   );
   const operators =
-    'type:task status:in_progress priority:high assignee:julia@macro.com author:john@example.com android';
+    'type:task status:in_progress priority:high assignee:julia@quewd.com author:john@example.com android';
   await expect(
     dialog.getByRole('textbox', { name: 'Search for', exact: true })
   ).toHaveText(operators);
@@ -67,14 +67,14 @@ test('global Search requests carry the sender and the bound channel and render a
   });
   await expect(
     dialog.getByRole('textbox', { name: 'Search for', exact: true })
-  ).toHaveText('type:channel in:#sales from:julia@macro.com budget');
+  ).toHaveText('type:channel in:#sales from:julia@quewd.com budget');
   await expect(results).toContainText('Julia shared the budget');
   await expect(results).not.toContainText('John reviewed');
   await expect(results.getByRole('option')).toHaveCount(1);
   await expect(results.locator('.soup-list-entity')).toHaveCount(1);
   // The channel goes by id; the sender is read from the text by the service.
   await expect(page.getByTestId('global-search-requests')).toContainText(
-    '"query":"type:channel from:julia@macro.com budget"'
+    '"query":"type:channel from:julia@quewd.com budget"'
   );
   await expect(page.getByTestId('global-search-requests')).toContainText(
     '"channel_ids":["sales-channel"]'
@@ -98,7 +98,7 @@ test('an edited Search for keeps its sender while later predictions change the d
     name: 'Search for',
     exact: true,
   });
-  await expect(query).toHaveText('type:channel from:julia@macro.com budget');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com budget');
   await query.fill('type:channel from:john@example.com forecast');
   await dialog
     .getByRole('textbox', { name: 'Your input', exact: true })
@@ -128,7 +128,7 @@ test('an edited Search for opens Search as typed at once when predictions are sl
     name: 'Search Quewd',
     exact: true,
   });
-  await expect(query).toHaveText('type:channel from:julia@macro.com budget');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com budget');
   await expect(submit).toBeEnabled();
   await query.fill('type:channel from:john@example.com forecast');
   await expect(submit).toBeEnabled({ timeout: 2000 });
@@ -207,12 +207,12 @@ test('a person the model extracted holds the search until it names someone, and 
   await expect(page.getByTestId('global-search-requests')).not.toContainText(
     'from:pat@'
   );
-  await query.fill('type:channel from:julia@macro.com budget');
+  await query.fill('type:channel from:julia@quewd.com budget');
   await expect(
     dialog.getByRole('listbox', { name: 'Search results', exact: true })
   ).toContainText('Julia shared the budget');
   await expect(page.getByTestId('global-search-requests')).toContainText(
-    '"query":"type:channel from:julia@macro.com budget"'
+    '"query":"type:channel from:julia@quewd.com budget"'
   );
 });
 
@@ -520,13 +520,13 @@ test('the shared global Search input keeps mention nodes when the host acknowled
     .getByRole('button', { name: 'Insert search mention', exact: true })
     .click();
   await expect(page.getByTestId('standalone-query')).toHaveText(
-    'julia@macro.com budget'
+    'julia@quewd.com budget'
   );
   await expect(input.locator('[data-user-mention]')).toHaveCount(1);
   await input.press('End');
   await page.keyboard.type(' forecast');
   await expect(page.getByTestId('standalone-query')).toHaveText(
-    'julia@macro.com budget forecast'
+    'julia@quewd.com budget forecast'
   );
   await expect(input.locator('[data-user-mention]')).toHaveCount(1);
   const changes = await page
@@ -683,7 +683,7 @@ test('a result that comes back on the next page offers every match it has', asyn
     name: 'Search for',
     exact: true,
   });
-  await expect(query).toHaveText('type:channel from:julia@macro.com budget');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com budget');
   await query.fill('minutes');
   const results = dialog.getByRole('listbox', {
     name: 'Search results',

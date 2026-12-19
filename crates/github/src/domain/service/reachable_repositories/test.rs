@@ -311,7 +311,7 @@ async fn a_second_call_is_served_from_the_cache() {
 fn the_https_url_is_built_from_owner_and_name() {
     assert_eq!(
         repository("macro-inc", "macro").https_url(),
-        "https://github.com/macro-inc/macro"
+        "https://github.com/Quewd/macro"
     );
 }
 

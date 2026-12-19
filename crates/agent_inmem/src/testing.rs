@@ -34,7 +34,7 @@ pub(crate) fn admitting_funding() -> agent_api_keys::domain::SessionFunding {
 
 /// What tests' turns run on: Quewd usage, admitted by disabled admission.
 pub(crate) fn macro_funding() -> agent_api_keys::domain::TurnFunding {
-    let owner = MacroUserIdStr::try_from_email("owner@macro.com").expect("a valid user id");
+    let owner = MacroUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id");
     futures::executor::block_on(admitting_funding().fund_turn(
         None,
         &owner,

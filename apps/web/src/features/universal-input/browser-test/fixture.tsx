@@ -183,8 +183,8 @@ function SearchbarFixture(props: { clearKey?: boolean }) {
                 .append(
                   $createParagraphNode().append(
                     $createUserMentionNode({
-                      userId: 'macro|julia@macro.com',
-                      email: 'julia@macro.com',
+                      userId: 'macro|julia@quewd.com',
+                      email: 'julia@quewd.com',
                       displayName: 'Julia',
                     }),
                     $createTextNode(' budget')
@@ -353,9 +353,9 @@ export function UniversalInputFixture(
       email: 'john@example.com',
     },
     {
-      id: 'macro|julia@macro.com',
+      id: 'macro|julia@quewd.com',
       name: 'Julia Jones',
-      email: 'julia@macro.com',
+      email: 'julia@quewd.com',
     },
   ])
     records.push({
@@ -574,10 +574,10 @@ export function UniversalInputFixture(
       email: 'john@example.com',
     },
     {
-      id: 'macro|julia@macro.com',
+      id: 'macro|julia@quewd.com',
       kind: 'user' as const,
       label: 'Julia Jones',
-      email: 'julia@macro.com',
+      email: 'julia@quewd.com',
     },
   ];
   const actions: InputDisplay = {

@@ -10,7 +10,7 @@
 import { Quewd } from '@macro-inc/sdk';
 
 /** Quewd's connection gateway, which presence is a socket to. */
-export const gateway = 'wss://gateway.macro.com/connection-gateway/';
+export const gateway = 'wss://gateway.quewd.com/connection-gateway/';
 
 /** The SDK client, made on first use from the account's API key. */
 export const macroClient = ({

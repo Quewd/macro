@@ -49,7 +49,7 @@ The current monorepo app deploy does not publish the public site. Keep the old
 site origin available until the candidate passes the checks below.
 
 1. Install Chromium (`bunx playwright install chromium --only-shell --with-deps`
-   on Linux CI), fetch LFS assets, build with `VITE_APP_BASE_URL=https://macro.com`
+   on Linux CI), fetch LFS assets, build with `VITE_APP_BASE_URL=https://quewd.com`
    and run `bun run build` in `apps/marketing`. Publish **apps/marketing/dist/**
    to the website origin; keep the app's **apps/web/dist/** on the existing app
    origin.

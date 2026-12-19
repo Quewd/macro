@@ -2,10 +2,10 @@ use super::*;
 
 #[test]
 fn transport_does_not_change_repository_identity() {
-    let https = Repository::parse("https://github.com/macro-inc/macro.git").unwrap();
+    let https = Repository::parse("https://github.com/Quewd/macro.git").unwrap();
     let ssh = Repository::parse("git@github.com:macro-inc/macro.git").unwrap();
     assert_eq!(https.key, ssh.key);
-    assert_eq!(https.key, "github.com/macro-inc/macro");
+    assert_eq!(https.key, "github.com/Quewd/macro");
 }
 
 #[test]

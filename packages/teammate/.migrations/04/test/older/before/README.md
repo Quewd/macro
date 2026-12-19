@@ -60,7 +60,7 @@ lines, given as a systemd credential at `MUPPET_CREDENTIALS_FILE`): its Quewd
 key and where Quewd is (`MACRO_GATEWAY`, the `OVERRIDE_*` service URLs and
 `MACRO_SPEECH_URL`, the speech gateway a call's relay opens `…/stt` and
 `…/tts` under),
-its repository's, and, in Macro-credits mode, `ANTHROPIC_BASE_URL`,
+its repository's, and, in Quewd-credits mode, `ANTHROPIC_BASE_URL`,
 `ANTHROPIC_AUTH_TOKEN` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, the
 only ones Claude Code is given. They are read once, only read, used by name
 and never printed; the agent can't add one (its owner adds it to the
@@ -160,7 +160,7 @@ agent's service.
 | `MACRO_SETUP_TRACEPARENT` | no | The computer's setup trace (W3C `traceparent`): the agent's start (`agent.start`) and its online report join it. The image exports it for the first start only, from `/run/macrod/agent-traceparent` (which macrod stages), never from `agent.env`. |
 
 `agent.env` holds `MACRO_API_KEY`, `MACRO_GATEWAY`, the `OVERRIDE_*` service
-addresses, `MACRO_REPO_URL` and `MACRO_REPO_TOKEN`, and, in Macro-credits
+addresses, `MACRO_REPO_URL` and `MACRO_REPO_TOKEN`, and, in Quewd-credits
 mode, `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` and
 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, which only Claude Code gets.
 Without them, Claude Code uses the computer's Claude login (harnessd).

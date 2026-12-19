@@ -50,7 +50,7 @@ mod handler {
     use crate::solver_runs::test::AGENT;
     use axum::http::StatusCode;
 
-    const CREATOR: &str = "macro|admin@macro.com";
+    const CREATOR: &str = "macro|admin@quewd.com";
     const TEAM: Uuid = Uuid::from_u128(0x0193_a1b2_0000_7000_8000_0000_0000_00aa);
     const SESSION: &str = "0193a1b2-0000-4000-8000-000000000001";
 

@@ -35,7 +35,7 @@ const ADA = 'macro|ada@agents.macro.invalid';
 
 /** The clone token the scripted agent_git mints. */
 const CLONE_TOKEN = `mct_${'0'.repeat(64)}`;
-const CLONE_COMMAND = `git clone https://x:${CLONE_TOKEN}@gateway.macro.com/agent-git/macro%7Cada%40agents.macro.invalid.git ada-brain`;
+const CLONE_COMMAND = `git clone https://x:${CLONE_TOKEN}@gateway.quewd.com/agent-git/macro%7Cada%40agents.macro.invalid.git ada-brain`;
 
 /** Where to also copy every screenshot, for a PR; unset keeps them in test-results. */
 const screenshotDirectory = process.env.TEAM_AGENTS_SCREENSHOT_DIR;
@@ -261,7 +261,7 @@ async function scriptAuthService(
         return json(500, { message: 'internal error' });
       }
       return json(200, {
-        cloneUrl: `https://x:${CLONE_TOKEN}@gateway.macro.com/agent-git/${encodeURIComponent(agentUserId)}.git`,
+        cloneUrl: `https://x:${CLONE_TOKEN}@gateway.quewd.com/agent-git/${encodeURIComponent(agentUserId)}.git`,
         expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
         expiresInSeconds: 600,
       });

@@ -74,7 +74,7 @@ vi.mock('@app/features/database-query/database-query', () => ({
             </tr>
           </tbody>
         </table>
-        <a href="https://macro.com">Party Planner</a>
+        <a href="https://quewd.com">Party Planner</a>
       </div>
     );
   },

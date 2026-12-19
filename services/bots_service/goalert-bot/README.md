@@ -90,7 +90,7 @@ bun run deploy                                  # wrangler deploy
 
 Then point a GoAlert webhook destination (escalation policy step or service
 notification) at
-`https://goalert-bot.macroverse.workers.dev/goalert/<WEBHOOK_SECRET>`.
+`https://goalert-bot.quewd.invalid/goalert/<WEBHOOK_SECRET>`.
 
 ## Environment variables
 

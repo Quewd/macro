@@ -15,7 +15,7 @@ scope involved. Search, in order:
    error strings, and identifiers. Read the matches' Root cause and Fix.
 2. `git log --oneline -n 200 -- <paths>` for the touched files and their
    directories; read the commits whose subjects look related with `git show --stat`.
-3. Merged fix PRs: `gh pr list --repo macro-inc/macro --state merged --search
+3. Merged fix PRs: `gh pr list --repo Quewd/macro --state merged --search
    "fix in:title <terms>" --limit 30 --json number,title,mergedAt,url`, then
    `gh pr view <n> --json body` for the plausible ones.
 

@@ -157,7 +157,7 @@ fn keeps_the_upstreams_session_id_on_the_way_back() {
 #[test]
 fn echoed_scoping_headers_never_reach_the_sandbox() {
     let mut headers = header_map(&[
-        ("x-pd-external-user-id", "macro|owner@macro.com"),
+        ("x-pd-external-user-id", "macro|owner@quewd.com"),
         ("x-pd-project-id", "proj_abc"),
         ("content-type", "application/json"),
     ]);
@@ -238,12 +238,12 @@ fn a_repo_slug_rejects_rather_than_repairs() {
 #[test]
 fn reads_the_repository_out_of_a_configured_url() {
     for url in [
-        "https://github.com/macro-inc/macro",
-        "https://github.com/macro-inc/macro/",
-        "https://github.com/macro-inc/macro.git",
+        "https://github.com/Quewd/macro",
+        "https://github.com/Quewd/macro/",
+        "https://github.com/Quewd/macro.git",
     ] {
         let repo = RepoSlug::parse_github_url(url).expect(url);
-        assert_eq!(repo.to_string(), "macro-inc/macro", "for {url}");
+        assert_eq!(repo.to_string(), "Quewd/macro", "for {url}");
     }
 
     for url in [
@@ -251,9 +251,9 @@ fn reads_the_repository_out_of_a_configured_url() {
         "not a url",
         "https://github.com",
         "https://github.com/macro-inc",
-        "https://gitlab.com/macro-inc/macro",
-        "https://github.com.evil.example/macro-inc/macro",
-        "https://github.com/macro-inc/macro/tree/main",
+        "https://gitlab.com/Quewd/macro",
+        "https://github.com.evil.example/Quewd/macro",
+        "https://github.com/Quewd/macro/tree/main",
     ] {
         assert_eq!(RepoSlug::parse_github_url(url), None, "accepted {url}");
     }

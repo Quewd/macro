@@ -16,7 +16,7 @@ nothing else. GoAlert runs on the observability host (`infra/stacks/observabilit
 and has two services, each with its pair of webhooks declared in `goalert.ts`:
 
 - **Notify** (`@webhook-goalert-notify`, `@webhook-goalert-notify-close`):
-  posts the alert to the Macro Alerts channel. Every warning, alert and no-data
+  posts the alert to the Quewd Alerts channel. Every warning, alert and no-data
   notification opens or updates an alert here, except a paging monitor's
   critical alert.
 - **Paging** (`@webhook-goalert`, `@webhook-goalert-close`): also phones the

@@ -110,7 +110,7 @@ function person(id: string, name: string): UserItem {
     searchText: name,
     sortTimestamp: 0,
     timestamps: {},
-    data: { id, name, email: `${id}@macro.com` },
+    data: { id, name, email: `${id}@quewd.com` },
   };
 }
 
@@ -463,15 +463,15 @@ describe('command menu search ranking', () => {
 
   it('keeps server-matched people the fuzzy matcher misses, without the cache projection', () => {
     const person: CommandMenuItem = {
-      id: 'macro|asher@macro.com',
+      id: 'macro|asher@quewd.com',
       kind: 'user',
       bucket: 'person',
-      searchText: 'Asher Smith | asher@macro.com',
+      searchText: 'Asher Smith | asher@quewd.com',
       sortTimestamp: NOW,
       timestamps: {},
       data: {
-        id: 'macro|asher@macro.com',
-        email: 'asher@macro.com',
+        id: 'macro|asher@quewd.com',
+        email: 'asher@quewd.com',
         name: 'Asher Smith',
       },
     };

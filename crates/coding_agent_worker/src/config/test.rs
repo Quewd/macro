@@ -264,7 +264,7 @@ fn nothing_a_user_hits_names_macro_hosts() {
         include_str!("../../../../apps/web/src/features/settings/components/runtime-setup-steps.tsx"),
     ];
     for text in user_path {
-        for banned in ["macro.com", "macro-inc", "githubusercontent", "api.github.com"] {
+        for banned in ["quewd.com", "macro-inc", "githubusercontent", "api.github.com"] {
             assert!(!text.contains(banned), "{banned} found in: {}", &text[..text.len().min(80)]);
         }
     }

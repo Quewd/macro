@@ -9,8 +9,8 @@ use crate::domain::models::{
 };
 use crate::domain::ports::{VoiceVocabularyRepo, VoiceVocabularyService};
 
-const USER: &str = "macro|user@macro.com";
-const MISSING_USER: &str = "macro|missing@macro.com";
+const USER: &str = "macro|user@quewd.com";
+const MISSING_USER: &str = "macro|missing@quewd.com";
 
 fn user(id: &str) -> MacroUserIdStr<'_> {
     MacroUserIdStr::parse_from_str(id).expect("valid user id")

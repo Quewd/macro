@@ -11,9 +11,9 @@ describe('markdownToHtml', () => {
   });
 
   it('keeps link hrefs', () => {
-    const { html } = markdownToHtml('A [runbook](https://macro.com/runbook).');
+    const { html } = markdownToHtml('A [runbook](https://quewd.com/runbook).');
 
-    expect(html).toContain('href="https://macro.com/runbook"');
+    expect(html).toContain('href="https://quewd.com/runbook"');
   });
 
   it('renders tables through the app transformers', () => {

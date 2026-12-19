@@ -1,4 +1,4 @@
-<system_notification source="github" pr="https://github.com/macro-inc/macro/pull/13199" action="created" sender="coderabbitai[bot]" commentUrl="https://github.com/macro-inc/macro/pull/13199#issuecomment-7358301410" subscriptionId="sub_24131954-54bb-43d9-9d0d-b4e9c8656961" subscriptionType="github:pull_request:pr">
+<system_notification source="github" pr="https://github.com/Quewd/macro/pull/13199" action="created" sender="coderabbitai[bot]" commentUrl="https://github.com/Quewd/macro/pull/13199#issuecomment-7358301410" subscriptionId="sub_24131954-54bb-43d9-9d0d-b4e9c8656961" subscriptionType="github:pull_request:pr">
 &lt;!-- coderabbit-ai-generated:v1 --&gt;
 
 &lt;!-- This is an auto-generated comment: summarize by coderabbit.ai --&gt;
@@ -27,10 +27,10 @@
 &lt;br&gt;
 
 - **Source mode**: Auto
-- **Repository**: [macro-inc/macro](&lt;https://github.com/macro-inc/macro&gt;)
-- **Branch**: [feature/settings-shortcuts](&lt;https://github.com/macro-inc/macro/tree/feature%2Fsettings-shortcuts&gt;)
-- **File**: [.coderabbit.yaml](&lt;https://github.com/macro-inc/macro/blob/a5c2d718ca4bb50d52157da131ab7840bd963784/.coderabbit.yaml&gt;)
-- **Commit**: [a5c2d71](&lt;https://github.com/macro-inc/macro/commit/a5c2d718ca4bb50d52157da131ab7840bd963784&gt;)
+- **Repository**: [Quewd/macro](&lt;https://github.com/Quewd/macro&gt;)
+- **Branch**: [feature/settings-shortcuts](&lt;https://github.com/Quewd/macro/tree/feature%2Fsettings-shortcuts&gt;)
+- **File**: [.coderabbit.yaml](&lt;https://github.com/Quewd/macro/blob/a5c2d718ca4bb50d52157da131ab7840bd963784/.coderabbit.yaml&gt;)
+- **Commit**: [a5c2d71](&lt;https://github.com/Quewd/macro/commit/a5c2d718ca4bb50d52157da131ab7840bd963784&gt;)
 - **Layers**: Repository YAML
 - **Review profile**: CHILL
 - **Plan**: Advanced
@@ -63,7 +63,7 @@
 
 
 
-Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&amp;utm_medium=github&amp;utm_campaign=macro-inc/macro&amp;utm_content=13199)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
+Thanks for using [CodeRabbit](https://coderabbit.ai?utm_source=oss&amp;utm_medium=github&amp;utm_campaign=Quewd/macro&amp;utm_content=13199)! It's free for OSS, and your support helps us grow. If you like it, consider giving us a shout-out.
 
 &lt;details&gt;
 &lt;summary&gt;&lt;strong&gt;Share&lt;/strong&gt;&lt;/summary&gt;

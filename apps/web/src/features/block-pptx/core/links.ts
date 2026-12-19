@@ -42,7 +42,7 @@ export function slideLinkId(link: string): number | undefined {
 }
 
 /**
- * What a typed address means: `macro.com` → `https://macro.com`,
+ * What a typed address means: `quewd.com` → `https://quewd.com`,
  * `you@macro.com` → `mailto:you@macro.com`, anything with a scheme as is.
  */
 export function normalizeAddress(input: string): string {

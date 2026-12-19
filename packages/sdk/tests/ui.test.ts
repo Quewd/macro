@@ -20,7 +20,7 @@ function macroAnswering(outcome: unknown) {
   const macro = new Quewd({
     token: 'test-token',
     hosts: { 'agent-harness': 'https://agent.example.test' },
-    webAppUrl: 'https://macro.com',
+    webAppUrl: 'https://quewd.com',
   });
   const execution = macro.agentSessions
     .byId(SESSION)
@@ -40,7 +40,7 @@ describe('macro.ui', () => {
 
     expect(result).toEqual({
       status: 'sent',
-      url: `https://macro.com/app/md/${DOC}`,
+      url: `https://quewd.com/app/md/${DOC}`,
     });
     expect(requests).toEqual([
       {
@@ -60,7 +60,7 @@ describe('macro.ui', () => {
     const result = await macro.ui.open(execution, message);
 
     expect(result.url).toBe(
-      'https://macro.com/app/channel/c1?channel_message_id=m1',
+      'https://quewd.com/app/channel/c1?channel_message_id=m1',
     );
     expect(requests[0]?.body).toEqual({
       executionId: EXECUTION,
@@ -69,7 +69,7 @@ describe('macro.ui', () => {
   });
 
   test('answers no_client and declined with the link to reply with', async () => {
-    const link = 'https://macro.com/app/tasks?s0.tasks.tab=mine';
+    const link = 'https://quewd.com/app/tasks?s0.tasks.tab=mine';
 
     const none = macroAnswering({ status: 'no_client' });
     const noClient = await none.macro.ui.open(
@@ -104,16 +104,16 @@ describe('macro.ui', () => {
 
     for (const url of [
       'https://evil.example.com/app/md/x',
-      'https://macro.com.evil.example.com/app/md/x',
-      'http://macro.com/app/md/x',
-      'https://macro.com/blog',
-      'https://macro.com/app/md/x#token',
+      'https://quewd.com.evil.example.com/app/md/x',
+      'http://quewd.com/app/md/x',
+      'https://quewd.com/blog',
+      'https://quewd.com/app/md/x#token',
       'javascript:alert(1)',
       '/app/md/x',
     ]) {
       expect(() => macro.ui.link(url), url).toThrow('Not a Quewd app link');
     }
-    expect(macro.ui.link('https://www.macro.com/app/channels/c').path).toBe(
+    expect(macro.ui.link('https://www.quewd.com/app/channels/c').path).toBe(
       '/channels/c',
     );
   });

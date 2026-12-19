@@ -13,8 +13,8 @@ if (!token || !srcDocId || !targetDocId) {
 const SOURCE_URL =
   process.env.SOURCE_URL ??
   (useDev
-    ? 'https://sync-service-dev3.macroverse.workers.dev'
-    : 'https://sync-service-prod2.macroverse.workers.dev');
+    ? 'https://sync-service-dev3.quewd.invalid'
+    : 'https://sync-service-prod2.quewd.invalid');
 const TARGET_URL = targetUrlArg ?? process.env.TARGET_URL ?? 'http://localhost:8787';
 const APP_URL = process.env.APP_URL ?? 'http://localhost:3000';
 

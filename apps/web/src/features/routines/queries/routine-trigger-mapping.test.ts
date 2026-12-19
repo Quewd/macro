@@ -271,7 +271,7 @@ describe('GitHub triggers', () => {
       events: [workflowFailed.value],
       ...structuredClone(workflowFailed.preset),
     };
-    trigger.github!.repositories = ['macro-inc/macro'];
+    trigger.github!.repositories = ['Quewd/macro'];
     trigger.match!.push(
       { path: 'workflow_run.name', op: 'equals', value: 'CI' },
       { path: 'workflow_run.run_attempt', op: 'equals', value: '1' },
@@ -289,7 +289,7 @@ describe('GitHub triggers', () => {
           github: {
             events: ['workflow_run'],
             actions: ['completed'],
-            repositories: ['macro-inc/macro'],
+            repositories: ['Quewd/macro'],
             includeBots: false,
           },
           match: [

@@ -18,9 +18,9 @@ quewd_env_var::maybe_env_vars! {
 /// links leave from it. It also sends invitations and digests: hiding those
 /// from programs is the price of a single sender.
 const SIGN_IN_SENDERS: [&str; 4] = [
-    "auth@macro.com",
-    "authdev@macro.com",
-    "auth-local@macro.com",
+    "auth@quewd.com",
+    "authdev@quewd.com",
+    "auth-local@quewd.com",
     "noreply@macro.local",
 ];
 

@@ -310,7 +310,7 @@ test('keeps the rows clickable inside the Cmd+K dialog', async ({ page }) => {
     exact: true,
   });
   // The draft's filters are written into the field as operators.
-  await expect(query).toHaveText('type:channel from:julia@macro.com');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com');
   await query.click();
   await page.keyboard.press('End');
   await page.keyboard.type(' type:');
@@ -319,10 +319,10 @@ test('keeps the rows clickable inside the Cmd+K dialog', async ({ page }) => {
 
   await row.click();
   await expect(dialog).toBeVisible();
-  await expect(query).toHaveText('type:channel from:julia@macro.com type:task');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com type:task');
   // Search for is the same field: the next word starts a new term.
   await page.keyboard.type('budget');
   await expect(query).toHaveText(
-    'type:channel from:julia@macro.com type:task budget'
+    'type:channel from:julia@quewd.com type:task budget'
   );
 });

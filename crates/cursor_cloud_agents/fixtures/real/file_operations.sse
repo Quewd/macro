@@ -2154,7 +2154,7 @@ data: {"runId":"run-896b767f-e3d0-489a-a1d1-1668df18f99d","status":"FINISHED"}
 
 id: 1787344959256-0
 event: result
-data: {"runId":"run-896b767f-e3d0-489a-a1d1-1668df18f99d","status":"FINISHED","text":"Created `/tmp/probe/a.txt` with `hello`, read it back successfully, renamed it to `/tmp/probe/b.txt` (write + delete, since there is no dedicated rename tool), then deleted `/tmp/probe/b.txt`. No commit, push, or PR.","durationMs":22178,"git":{"branches":[{"repoUrl":"github.com/macro-inc/macro","branch":"cursor/temporary-file-operations-2dfa"}]}}
+data: {"runId":"run-896b767f-e3d0-489a-a1d1-1668df18f99d","status":"FINISHED","text":"Created `/tmp/probe/a.txt` with `hello`, read it back successfully, renamed it to `/tmp/probe/b.txt` (write + delete, since there is no dedicated rename tool), then deleted `/tmp/probe/b.txt`. No commit, push, or PR.","durationMs":22178,"git":{"branches":[{"repoUrl":"github.com/Quewd/macro","branch":"cursor/temporary-file-operations-2dfa"}]}}
 
 id: 1787344959256-0
 event: done

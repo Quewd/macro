@@ -195,11 +195,11 @@ const App: Component = () => {
       <div class="flex flex-wrap gap-2 justify-center">
         <LiveIndicators
           userIds={[
-            'macro|teo@macro.com',
-            'macro|hutch@macro.com',
-            'macro|jacob@macro.com',
-            'macro|seamus@macro.com',
-            'macro|gab@macro.com',
+            'macro|teo@quewd.com',
+            'macro|hutch@quewd.com',
+            'macro|jacob@quewd.com',
+            'macro|seamus@quewd.com',
+            'macro|gab@quewd.com',
           ]}
         />
       </div>

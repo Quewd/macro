@@ -86,7 +86,7 @@ Where to get each:
   module): to find which statement one is, hash the statement's exact
   template the same way in a test inside that module. The template text
   itself (`@db.query.text`) exists only once
-  [#12372](https://github.com/macro-inc/macro/pull/12372) is merged and
+  [#12372](https://github.com/Quewd/macro/pull/12372) is merged and
   deployed, never from clients older than that deploy, and even then only
   on some events and, for a long template, as an excerpt that does not
   hash back to its fingerprint, so keep the fingerprint lookup. Read only;

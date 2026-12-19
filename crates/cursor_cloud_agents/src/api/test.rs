@@ -149,7 +149,7 @@ fn stand_in_server_sequence(
 }
 
 /// The body Cursor answered a real create with, for a `main` that existed.
-const BRANCH_UNVERIFIABLE_BODY: &str = r#"{"error":{"code":"validation_error","message":"Failed to verify existence of branch 'main' in repository macro-inc/macro. Please ensure the branch name is correct."}}"#;
+const BRANCH_UNVERIFIABLE_BODY: &str = r#"{"error":{"code":"validation_error","message":"Failed to verify existence of branch 'main' in repository Quewd/macro. Please ensure the branch name is correct."}}"#;
 
 const CREATED_BODY: &str = r#"{"agent":{"id":"bc-00000000-0000-0000-0000-000000000001","url":"https://cursor.com/agents/bc-00000000-0000-0000-0000-000000000001"},"run":{"id":"run-00000000-0000-0000-0000-000000000001"}}"#;
 
@@ -168,7 +168,7 @@ fn client_against(base_url: String) -> CursorClient {
 }
 
 fn repo() -> RepoUrl {
-    RepoUrl::parse("https://github.com/macro-inc/macro").expect("an https remote")
+    RepoUrl::parse("https://github.com/Quewd/macro").expect("an https remote")
 }
 
 /// The one rejection a person can act on has to arrive typed, carrying the
@@ -258,7 +258,7 @@ async fn a_branch_still_unverifiable_after_retrying_is_typed_with_the_branch() {
     let message = unavailable.user_message();
     assert!(message.contains("'main'"), "names the ref: {message}");
     assert!(
-        message.contains("macro-inc/macro"),
+        message.contains("Quewd/macro"),
         "names the repo: {message}"
     );
     assert!(

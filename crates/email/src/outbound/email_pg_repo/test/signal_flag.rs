@@ -263,7 +263,7 @@ async fn macro_notification_sender_is_never_signal(pool: Pool<Postgres>) -> anyh
     repo.upsert_email_filter(
         link_id,
         UpsertEmailFilterInput {
-            email_address: Some("no-reply@notification.macro.com".to_string()),
+            email_address: Some("no-reply@notification.quewd.com".to_string()),
             email_domain: None,
             is_important: true,
         },
@@ -275,7 +275,7 @@ async fn macro_notification_sender_is_never_signal(pool: Pool<Postgres>) -> anyh
         link_id,
         UpsertEmailFilterInput {
             email_address: None,
-            email_domain: Some("notification.macro.com".to_string()),
+            email_domain: Some("notification.quewd.com".to_string()),
             is_important: true,
         },
     )

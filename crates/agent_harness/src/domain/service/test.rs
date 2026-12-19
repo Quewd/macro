@@ -183,7 +183,7 @@ fn mention_origin_mut(command: &mut OpenSession) -> &mut MentionOrigin {
 /// the announcing case.
 fn forward_message(content: &str) -> DeliverAction {
     // Staff: `disconnected_session` is a Daytona coder bot, and the
-    // execute() gate admits only macro.com actors onto those.
+    // execute() gate admits only quewd.com actors onto those.
     DeliverAction {
         context: Some(trigger()),
         ..DeliverAction::prompt(
@@ -681,7 +681,7 @@ fn harness_with_journal_and_policy(
             bot_id: BotId::TEST_A,
             model: "claude".to_owned(),
             harness: "opencode".to_owned(),
-            repo_url: SessionRepository::parse("https://github.com/macro-inc/macro"),
+            repo_url: SessionRepository::parse("https://github.com/Quewd/macro"),
         })
         .with_bot(
             bot_id::CODEX_BOT_ID,
@@ -791,7 +791,7 @@ fn harness_sharing_repo_with_bindings(
             bot_id: BotId::TEST_A,
             model: "claude".to_owned(),
             harness: "opencode".to_owned(),
-            repo_url: SessionRepository::parse("https://github.com/macro-inc/macro"),
+            repo_url: SessionRepository::parse("https://github.com/Quewd/macro"),
         }),
         RecordingLifecyclePublisher::new(),
         crate::domain::pending::PendingCommands::new(),
@@ -946,7 +946,7 @@ async fn disconnected_session_of(
                 "opencode"
             }
             .to_owned(),
-            repo_url: Some("https://github.com/macro-inc/macro".to_owned()),
+            repo_url: Some("https://github.com/Quewd/macro".to_owned()),
             workspace: "/workspace".to_owned(),
             sandbox_size: agent_session::domain::model::SandboxSize::Default,
             instructions: None,
@@ -2162,7 +2162,7 @@ async fn an_old_domain_account_without_the_admin_role_cannot_drive_a_sandboxed_c
             ControlEvent {
                 action: AgentAction::prompt("spend daytona credits"),
                 action_id: None,
-                actor: Some(MacroUserIdStr::try_from_email("someone@macro.com").unwrap()),
+                actor: Some(MacroUserIdStr::try_from_email("someone@quewd.com").unwrap()),
                 context: None,
                 client: None,
                 prompter: agent_session::domain::model::PrompterKind::User,
@@ -3490,7 +3490,7 @@ async fn a_managed_session_opens_as_the_managed_default_bot() {
             bot_id: BotId::TEST_A,
             model: "claude".to_owned(),
             harness: "opencode".to_owned(),
-            repo_url: SessionRepository::parse("https://github.com/macro-inc/macro"),
+            repo_url: SessionRepository::parse("https://github.com/Quewd/macro"),
         })
         .with_bot(
             inmem_bot,
@@ -3498,7 +3498,7 @@ async fn a_managed_session_opens_as_the_managed_default_bot() {
                 bot_id: inmem_bot,
                 model: "fast-model".to_owned(),
                 harness: "macro-inmem".to_owned(),
-                repo_url: SessionRepository::parse("https://github.com/macro-inc/macro"),
+                repo_url: SessionRepository::parse("https://github.com/Quewd/macro"),
             },
         )
         .with_managed_bot(inmem_bot),
@@ -4140,7 +4140,7 @@ async fn commands_for_a_peer_managed_session_forward_through_redis() {
             bot_id: BotId::TEST_A,
             model: "claude".to_owned(),
             harness: "opencode".to_owned(),
-            repo_url: SessionRepository::parse("https://github.com/macro-inc/macro"),
+            repo_url: SessionRepository::parse("https://github.com/Quewd/macro"),
         },
         NoopLifecyclePublisher,
         crate::domain::pending::PendingCommands::new(),
@@ -4195,7 +4195,7 @@ async fn unmanaged_external_session_forwards_to_its_remote_harness() {
             bot_id: BotId::TEST_A,
             model: "claude".to_owned(),
             harness: "opencode".to_owned(),
-            repo_url: SessionRepository::parse("https://github.com/macro-inc/macro"),
+            repo_url: SessionRepository::parse("https://github.com/Quewd/macro"),
         },
         NoopLifecyclePublisher,
         crate::domain::pending::PendingCommands::new(),
@@ -4344,7 +4344,7 @@ mod lifecycle_events {
         let container = live_session(&service, &containers, id).await;
         turns.lifecycle_published(4).await;
         let notified_before = turns.notifier.notified().len();
-        let prompt = r#"Find time with <m-user-mention>{"userId":"macro|reviewer@macro.com"}</m-user-mention>"#;
+        let prompt = r#"Find time with <m-user-mention>{"userId":"macro|reviewer@quewd.com"}</m-user-mention>"#;
 
         // Typed into the session view by someone who can edit it.
         service
@@ -4971,13 +4971,13 @@ async fn a_managed_persona_profile_is_used_when_nothing_overrides_it() {
 async fn a_repository_without_a_persona_opens_as_cursor() {
     let (service, repo, containers, _, _) = harness();
     let service = service.with_repositories(Arc::new(SelectedRepositories::urls(&[
-        "https://github.com/macro-inc/macro",
+        "https://github.com/Quewd/macro",
     ])));
     let open = service.open_managed_session(OpenManagedSession {
         billing: Default::default(),
         origin: trigger_context::TriggerOrigin::Unknown,
         id: None,
-        repo_url: Some("https://github.com/macro-inc/macro".into()),
+        repo_url: Some("https://github.com/Quewd/macro".into()),
         repo_branch: None,
         owner: model_owner::Owner::User(sender()),
         instructions: None,
@@ -5000,7 +5000,7 @@ async fn a_repository_without_a_persona_opens_as_cursor() {
     assert_eq!(session.harness, "cursor");
     assert_eq!(
         session.repo_url.as_deref(),
-        Some("https://github.com/macro-inc/macro")
+        Some("https://github.com/Quewd/macro")
     );
 }
 
@@ -5072,7 +5072,7 @@ fn explicit_cursor_request() -> OpenManagedSession {
         instructions: None,
         model: None,
         prompt: None,
-        repo_url: Some("https://github.com/macro-inc/macro".into()),
+        repo_url: Some("https://github.com/Quewd/macro".into()),
         repo_branch: Some(
             agent_session::domain::repository_branch::RepositoryBranch::parse(
                 "feature/home".into(),
@@ -5107,7 +5107,7 @@ async fn selected_repository_requires_owner_access_before_provisioning() {
 async fn selected_repository_and_branch_are_persisted_for_cursor() {
     let (service, repo, containers, _, _) = harness();
     let service = service.with_repositories(Arc::new(SelectedRepositories::urls(&[
-        "https://github.com/macro-inc/macro",
+        "https://github.com/Quewd/macro",
     ])));
     let open = service.open_managed_session(explicit_cursor_request());
     let drive = async {
@@ -5122,7 +5122,7 @@ async fn selected_repository_and_branch_are_persisted_for_cursor() {
     assert_eq!(session.harness, "cursor");
     assert_eq!(
         session.repo_url.as_deref(),
-        Some("https://github.com/macro-inc/macro")
+        Some("https://github.com/Quewd/macro")
     );
     assert_eq!(
         session.repo_branch.as_ref().map(|branch| branch.as_str()),
@@ -5130,7 +5130,7 @@ async fn selected_repository_and_branch_are_persisted_for_cursor() {
     );
 }
 
-/// Opens `request` against a listing that reaches `macro-inc/macro` with the
+/// Opens `request` against a listing that reaches `Quewd/macro` with the
 /// given default branch, and reads back the branch the row was given.
 async fn branch_persisted_for(
     default_branch: Option<&str>,
@@ -5139,7 +5139,7 @@ async fn branch_persisted_for(
     let (service, repo, containers, _, _) = harness();
     let service = service.with_repositories(Arc::new(SelectedRepositories(vec![
         crate::domain::model::ReachableRepository {
-            url: "https://github.com/macro-inc/macro".to_owned(),
+            url: "https://github.com/Quewd/macro".to_owned(),
             default_branch: default_branch.map(str::to_owned),
         },
     ])));

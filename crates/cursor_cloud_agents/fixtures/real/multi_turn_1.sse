@@ -74,7 +74,7 @@ data: {"runId":"run-b8d6fdb3-5454-46d2-94a1-75465cf48367","status":"FINISHED"}
 
 id: 1787331112133-0
 event: result
-data: {"runId":"run-b8d6fdb3-5454-46d2-94a1-75465cf48367","status":"FINISHED","text":"first","durationMs":10531,"git":{"branches":[{"repoUrl":"github.com/macro-inc/macro","branch":"cursor/single-word-output-70ef"}]}}
+data: {"runId":"run-b8d6fdb3-5454-46d2-94a1-75465cf48367","status":"FINISHED","text":"first","durationMs":10531,"git":{"branches":[{"repoUrl":"github.com/Quewd/macro","branch":"cursor/single-word-output-70ef"}]}}
 
 id: 1787331112133-0
 event: done

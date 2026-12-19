@@ -518,11 +518,11 @@ not a frontend rewrite and not merely plugging in a second HTTP client.
 
 | Work | Reuse decision |
 | --- | --- |
-| [Provider-neutral email client, merged #5490](https://github.com/macro-inc/macro/pull/5490) | Keep its capability ports and error model; extend the contracts that assume Gmail semantics. |
-| [Microsoft identity provider, merged #5607](https://github.com/macro-inc/macro/pull/5607) and [account linking, merged #5635](https://github.com/macro-inc/macro/pull/5635) | Retain the linking flow; harden account identity, tenant validation, and callback consumption. |
+| [Provider-neutral email client, merged #5490](https://github.com/Quewd/macro/pull/5490) | Keep its capability ports and error model; extend the contracts that assume Gmail semantics. |
+| [Microsoft identity provider, merged #5607](https://github.com/Quewd/macro/pull/5607) and [account linking, merged #5635](https://github.com/Quewd/macro/pull/5635) | Retain the linking flow; harden account identity, tenant validation, and callback consumption. |
 | [Encrypted Microsoft grants, merged #5739](https://github.com/macro-inc/macro/pull/5739) | Retain KMS/envelope encryption and persistence; add the runtime grant service. |
-| [Provider schema, unmerged #5749](https://github.com/macro-inc/macro/pull/5749) | Recover useful types and tests. Generate fresh migrations after revising the per-folder sync model. |
-| [Earlier Graph prototype, unmerged #3887](https://github.com/macro-inc/macro/pull/3887) | Consult its wire models and conversions. Verify each reused piece against current interfaces and Graph behavior. |
+| [Provider schema, unmerged #5749](https://github.com/Quewd/macro/pull/5749) | Recover useful types and tests. Generate fresh migrations after revising the per-folder sync model. |
+| [Earlier Graph prototype, unmerged #3887](https://github.com/Quewd/macro/pull/3887) | Consult its wire models and conversions. Verify each reused piece against current interfaces and Graph behavior. |
 
 Current constraints are visible in the
 [Gmail-only composition](../../services/email_service/src/outbound/email_api/mod.rs),

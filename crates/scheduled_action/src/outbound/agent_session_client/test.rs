@@ -115,7 +115,7 @@ async fn server(replies: Vec<Reply>) -> Server {
 
 fn selection() -> ValidateRoutineSession {
     ValidateRoutineSession {
-        owner: MacroUserIdStr::parse_from_str("macro|routine@macro.com").unwrap(),
+        owner: MacroUserIdStr::parse_from_str("macro|routine@quewd.com").unwrap(),
         bot_id: BotId::new_from_uuid(generate_uuid_v7()),
         model: Some("selected/runtime-model".into()),
         mcp_servers: vec![bots::domain::models::AgentMcpServer {

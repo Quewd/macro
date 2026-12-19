@@ -266,7 +266,7 @@ pub struct Config {
     #[macro_config_default(String::from("opencode"))]
     pub harness_slug: String,
     /// Repository sessions run against, until it becomes per-request data.
-    #[macro_config_default(String::from("https://github.com/macro-inc/macro"))]
+    #[macro_config_default(String::from("https://github.com/Quewd/macro"))]
     pub harness_repo_url: String,
     /// Provider-qualified model id stamped onto sessions the in-memory bot opens.
     #[macro_config_default(String::from("anthropic/claude-sonnet-5-5"))]

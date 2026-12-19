@@ -15,8 +15,8 @@ fn paypal_returns_only_to_this_apps_web_pages() {
         Some("https://v2.quewd.com")
     );
     // Hosts sign-in keeps for older builds are not checkout pages.
-    assert_eq!(web_origin_in("https://macro.com/app", None), None);
-    assert_eq!(web_origin_in("https://www.macro.com/app", None), None);
+    assert_eq!(web_origin_in("https://quewd.com/app", None), None);
+    assert_eq!(web_origin_in("https://www.quewd.com/app", None), None);
     // localhost only on a local stack.
     assert_eq!(
         web_origin_in("http://localhost:3019/app/orders", None),
@@ -48,5 +48,5 @@ fn a_local_stack_also_returns_to_its_own_frontend() {
         web_origin_in("https://dev-box.example:9999/app", Some(&local)),
         None
     );
-    assert_eq!(web_origin_in("https://macro.com/app", Some(&local)), None);
+    assert_eq!(web_origin_in("https://quewd.com/app", Some(&local)), None);
 }

@@ -250,7 +250,7 @@ def build(name, c):
     a(f'<text x="{L}" y="46" font-family="{FONT}" font-size="21" font-weight="600" '
       f'fill="{c["fg"]}">Star history</text>')
     a(f'<text x="{L}" y="70" font-family="{FONT}" font-size="13" '
-      f'fill="{c["muted"]}">macro-inc/macro &#183; {LATEST} stars &#183; updated {D1:%b %d, %Y}</text>')
+      f'fill="{c["muted"]}">Quewd/macro &#183; {LATEST} stars &#183; updated {D1:%b %d, %Y}</text>')
 
     # star button, top right
     bw, bh = 160, 36

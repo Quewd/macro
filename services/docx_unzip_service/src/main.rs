@@ -1,6 +1,6 @@
 #[allow(
     warnings,
-    reason = "RMME after PR https://github.com/macro-inc/macro-api/pull/1816"
+    reason = "RMME after PR https://github.com/Quewd/macro-api/pull/1816"
 )]
 mod config;
 mod context;

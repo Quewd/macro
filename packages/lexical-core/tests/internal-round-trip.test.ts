@@ -99,7 +99,7 @@ describe('internal markdown round trip of stored documents', () => {
     ],
     [
       'pull request',
-      'See <m-pr-mention>{"id":"foreign-1","label":"macro-inc/macro#7945"}</m-pr-mention>',
+      'See <m-pr-mention>{"id":"foreign-1","label":"Quewd/macro#7945"}</m-pr-mention>',
     ],
     [
       'agent session',

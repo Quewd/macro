@@ -27,7 +27,7 @@ describe('parseScreenReference', () => {
     // As every app link here: only this origin (and the platform's own
     // aliases) open in the app.
     expect(
-      parseScreenReference(`https://macro.com/app/screen/${harnessId}`)
+      parseScreenReference(`https://quewd.com/app/screen/${harnessId}`)
     ).toBeUndefined();
   });
 
@@ -53,7 +53,7 @@ describe('parseScreenReference', () => {
 
   it('leaves lookalike hosts and non-web schemes alone', () => {
     for (const url of [
-      `https://macro.com.evil.com/app/screen/${harnessId}`,
+      `https://quewd.com.evil.com/app/screen/${harnessId}`,
       `https://evilmacro.com/app/screen/${harnessId}`,
       `data:text/html,<a href="/app/screen/${harnessId}">x</a>`,
     ]) {

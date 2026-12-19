@@ -153,7 +153,7 @@ esac
             .env("STUB_MANIFEST", manifest)
             .env("STUB_CHANNEL_FEED", channel_feed)
             .env("RELEASE_TAG", RELEASE_TAG)
-            .env("RELEASE_REPOSITORY", "macro-inc/macro")
+            .env("RELEASE_REPOSITORY", "Quewd/macro")
             .output()
             .expect("run desktop update publication script")
     }
@@ -536,7 +536,7 @@ impl IntelDecision {
             )
             .env("STUB_GH_LOG", root.join("gh.log"))
             .env("GITHUB_OUTPUT", &output_file)
-            .env("GITHUB_REPOSITORY", "macro-inc/macro")
+            .env("GITHUB_REPOSITORY", "Quewd/macro")
             .env("BUILD_REF", build_ref)
             .env("READ_RETRY_SECONDS", "0")
             .env("READ_TIMEOUT_SECONDS", "1")
@@ -570,7 +570,7 @@ fn release_tags_build_intel_only_once_its_codec_cef_is_pinned() {
     assert_eq!(pinned.decide(tag), "intel=true\n");
     assert!(
         pinned.gh_calls().contains(&format!(
-            "repos/macro-inc/macro/contents/apps/web/tauri/desktop-cef/cef-codecs.json?ref={tag}"
+            "repos/Quewd/macro/contents/apps/web/tauri/desktop-cef/cef-codecs.json?ref={tag}"
         )),
         "{}",
         pinned.gh_calls()
@@ -758,8 +758,8 @@ case "$1 $2" in
     mv "$state.tmp" "$state"
     ;;
   'release edit') [[ "$3" == desktop-stable ]] ;;
-  'api repos/macro-inc/macro/releases/tags/desktop-stable') printf '{"id":7}\n' ;;
-  'api repos/macro-inc/macro/releases/7/assets?per_page=100') cat "$state" ;;
+  'api repos/Quewd/macro/releases/tags/desktop-stable') printf '{"id":7}\n' ;;
+  'api repos/Quewd/macro/releases/7/assets?per_page=100') cat "$state" ;;
   'api --method')
     id=${4##*/}
     case "$3" in
@@ -813,7 +813,7 @@ esac
                     .join("src/workflows/scripts/publish_desktop_download_links.sh"),
             )
             .env("STUB_GH_LOG", root.join("gh.log"))
-            .env("RELEASE_REPOSITORY", "macro-inc/macro")
+            .env("RELEASE_REPOSITORY", "Quewd/macro")
             .output()
             .expect("run desktop download link script")
     }
@@ -909,7 +909,7 @@ fn download_links_replace_old_installers_only_after_the_new_upload() {
             .unwrap_or_else(|| panic!("missing {prefix}: {calls}"))
     };
     let upload = position("release upload desktop-stable ");
-    let delete = position("api --method DELETE repos/macro-inc/macro/releases/assets/1");
+    let delete = position("api --method DELETE repos/Quewd/macro/releases/assets/1");
     assert!(upload < delete, "{calls}");
     assert!(
         lines[upload].contains(&format!("next-{MAC_LINK}")),

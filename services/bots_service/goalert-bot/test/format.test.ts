@@ -14,7 +14,7 @@ const DATADOG_DETAILS = `https://us5.datadoghq.com/event/event?id=88769960539445
 
 The oldest open transaction on macro-db-prod.ctkwyjgndnfr.us-east-1.rds.amazonaws.com, "SELECT * FROM events WHERE id = ?", is at least 1800 seconds old. Long transactions hold locks and stop vacuum.
 
-Runbook: https://github.com/macro-inc/macro/blob/main/docs/runbooks/macrodb.md#locks
+Runbook: https://github.com/Quewd/macro/blob/main/docs/runbooks/macrodb.md#locks
 Dashboard: https://us5.datadoghq.com/dashboard/42x-f55-h6z/macrodb-alerts
 
 @webhook-goalert-notify
@@ -34,11 +34,11 @@ const GRAFANA_DETAILS = `| Label | Value |
 | Annotation | Value |
 | ---------- | ----- |
 | description | macro-db-prod-read-replica has 3.98x as many active sessions as vCPUs. Normal is under 1.3. |
-| panel_url | https://grafana.macro-internal.com/d/prod-alerts?viewPanel=4 |
-| runbook_url | https://github.com/macro-inc/macro/blob/main/docs/runbooks/macrodb.md#load |
+| panel_url | https://grafana.quewd.invalid/d/prod-alerts?viewPanel=4 |
+| runbook_url | https://github.com/Quewd/macro/blob/main/docs/runbooks/macrodb.md#load |
 | summary | macro-db-prod database load above vCPU count |
 
-Source: https://grafana.macro-internal.com/alerting/grafana/macrodb-load-warn/view?orgId=1
+Source: https://grafana.quewd.invalid/alerting/grafana/macrodb-load-warn/view?orgId=1
 
 \`\`\`
 [ var='B' labels={} type='reduce' value=3.98 ]
@@ -53,13 +53,13 @@ describe('compact alert posts', () => {
       Summary:
         '[P3] [Triggered on {host:macro-db-prod.ctkwyjgndnfr.us-east-1.rds.amazonaws.com}] [PROD] macro-db-prod long-running transaction',
       Details: DATADOG_DETAILS,
-      GoAlertURL: 'https://oncall.macro-internal.com/alerts/130',
+      GoAlertURL: 'https://oncall.quewd.invalid/alerts/130',
     });
     expect(renderPost(post)).toEqual({
       content: `🔔 · **macro-db-prod long-running transaction — macro-db-prod**
 🔴 critical: oldest transaction >= 1800s
 The oldest open transaction on macro-db-prod, "SELECT * FROM events WHERE id = ?", is at least 1800 seconds old. Long transactions hold locks and stop vacuum.
-[Acknowledge](https://oncall.macro-internal.com/alerts/130) · [Graph](https://us5.datadoghq.com/dashboard/42x-f55-h6z/macrodb-alerts) · [Runbook](https://github.com/macro-inc/macro/blob/main/docs/runbooks/macrodb.md#locks)`,
+[Acknowledge](https://oncall.quewd.invalid/alerts/130) · [Graph](https://us5.datadoghq.com/dashboard/42x-f55-h6z/macrodb-alerts) · [Runbook](https://github.com/macro-inc/macro/blob/main/docs/runbooks/macrodb.md#locks)`,
       mentions: [],
     });
   });
@@ -69,13 +69,13 @@ The oldest open transaction on macro-db-prod, "SELECT * FROM events WHERE id = ?
       ServiceName: 'Grafana critical',
       Summary: 'macro-db-prod database load above vCPU count',
       Details: GRAFANA_DETAILS,
-      GoAlertURL: 'https://oncall.macro-internal.com/alerts/127',
+      GoAlertURL: 'https://oncall.quewd.invalid/alerts/127',
     });
     expect(renderPost(post)).toEqual({
       content: `🚨 **PAGE** · **macro-db-prod database load above vCPU count — macro-db-prod-read-replica** ${HERE_TAG}
 🟠 warning
 macro-db-prod-read-replica has 3.98x as many active sessions as vCPUs. Normal is under 1.3.
-[Acknowledge](https://oncall.macro-internal.com/alerts/127) · [Graph](https://grafana.macro-internal.com/d/prod-alerts?viewPanel=4) · [Runbook](https://github.com/macro-inc/macro/blob/main/docs/runbooks/macrodb.md#load)`,
+[Acknowledge](https://oncall.quewd.invalid/alerts/127) · [Graph](https://grafana.quewd.invalid/d/prod-alerts?viewPanel=4) · [Runbook](https://github.com/macro-inc/macro/blob/main/docs/runbooks/macrodb.md#load)`,
       mentions: [{ entity_type: 'group', entity_id: 'here' }],
     });
   });
@@ -85,13 +85,13 @@ macro-db-prod-read-replica has 3.98x as many active sessions as vCPUs. Normal is
       ServiceName: 'Grafana critical',
       Summary: 'macro-db-prod database load above vCPU count',
       Details: GRAFANA_DETAILS,
-      GoAlertURL: 'https://oncall.macro-internal.com/alerts/127',
+      GoAlertURL: 'https://oncall.quewd.invalid/alerts/127',
     });
     expect(renderPost(post, true)).toEqual({
       content: `✅ Resolved · 🚨 **PAGE** · **macro-db-prod database load above vCPU count — macro-db-prod-read-replica**
 🟠 warning
 macro-db-prod-read-replica has 3.98x as many active sessions as vCPUs. Normal is under 1.3.
-[Acknowledge](https://oncall.macro-internal.com/alerts/127) · [Graph](https://grafana.macro-internal.com/d/prod-alerts?viewPanel=4) · [Runbook](https://github.com/macro-inc/macro/blob/main/docs/runbooks/macrodb.md#load)`,
+[Acknowledge](https://oncall.quewd.invalid/alerts/127) · [Graph](https://grafana.quewd.invalid/d/prod-alerts?viewPanel=4) · [Runbook](https://github.com/macro-inc/macro/blob/main/docs/runbooks/macrodb.md#load)`,
       mentions: [],
     });
   });
@@ -105,10 +105,10 @@ macro-db-prod-read-replica has 3.98x as many active sessions as vCPUs. Normal is
         ServiceName: 'Notify',
         Summary: '[P3] [Recovered on {tablename:events}] DynamoDB reads high',
         LogEntry: 'Closed by Datadog',
-        GoAlertURL: 'https://oncall.macro-internal.com/alerts/48',
+        GoAlertURL: 'https://oncall.quewd.invalid/alerts/48',
       })
     ).toEqual({
-      content: `Closed by Datadog · DynamoDB reads high — events · [Open](https://oncall.macro-internal.com/alerts/48)`,
+      content: `Closed by Datadog · DynamoDB reads high — events · [Open](https://oncall.quewd.invalid/alerts/48)`,
       mentions: [],
     });
   });

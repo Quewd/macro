@@ -143,6 +143,6 @@ describe('desktop releases', () => {
     for (const endpoint of ['http://cdn.example.test/quewd-desktop/latest.json', 'https://cdn.example.test/quewd-desktop/feed.json']) {
       expect(() => releaseBase(endpoint)).toThrow();
     }
-    expect(() => createManifest(mkdtempSync(join(tmpdir(), 'macro-desktop-release-')), 'v2026.10.6.1', 'macro-inc/macro', '14.0')).toThrow('Invalid release base');
+    expect(() => createManifest(mkdtempSync(join(tmpdir(), 'macro-desktop-release-')), 'v2026.10.6.1', 'Quewd/macro', '14.0')).toThrow('Invalid release base');
   });
 });

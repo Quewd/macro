@@ -41,13 +41,13 @@ fn every_list_narrows_and_empty_lists_match_all() {
     assert!(completed_runs_in_one_repo.accepts(&delivery(
         "workflow_run",
         Some("completed"),
-        "macro-inc/macro",
+        "Quewd/macro",
         false
     )));
     assert!(!completed_runs_in_one_repo.accepts(&delivery(
         "workflow_run",
         Some("requested"),
-        "macro-inc/macro",
+        "Quewd/macro",
         false
     )));
     assert!(!completed_runs_in_one_repo.accepts(&delivery(
@@ -56,8 +56,8 @@ fn every_list_narrows_and_empty_lists_match_all() {
         "macro-inc/other",
         false
     )));
-    assert!(!completed_runs_in_one_repo.accepts(&delivery("push", None, "macro-inc/macro", false)));
-    assert!(selector(json!({})).accepts(&delivery("push", None, "macro-inc/macro", false)));
+    assert!(!completed_runs_in_one_repo.accepts(&delivery("push", None, "Quewd/macro", false)));
+    assert!(selector(json!({})).accepts(&delivery("push", None, "Quewd/macro", false)));
 }
 
 #[test]
@@ -66,7 +66,7 @@ fn an_action_list_never_matches_an_event_without_actions() {
         !selector(json!({ "actions": ["opened"] })).accepts(&delivery(
             "push",
             None,
-            "macro-inc/macro",
+            "Quewd/macro",
             false
         ))
     );
@@ -74,7 +74,7 @@ fn an_action_list_never_matches_an_event_without_actions() {
 
 #[test]
 fn bots_run_a_routine_only_when_it_asks_for_them() {
-    let pushes = delivery("push", None, "macro-inc/macro", true);
+    let pushes = delivery("push", None, "Quewd/macro", true);
 
     assert!(!selector(json!({})).accepts(&pushes));
     assert!(selector(json!({ "includeBots": true })).accepts(&pushes));
@@ -88,7 +88,7 @@ fn names_are_github_snake_case() {
     assert!(parse(json!({ "events": ["Pull-Request"] })).is_err());
     assert!(parse(json!({ "actions": [""] })).is_err());
     assert!(parse(json!({ "repositories": ["macro"] })).is_err());
-    assert!(parse(json!({ "repositories": ["macro-inc/macro/x"] })).is_err());
+    assert!(parse(json!({ "repositories": ["Quewd/macro/x"] })).is_err());
     assert!(parse(json!({ "repositories": [" /macro"] })).is_err());
     assert!(parse(json!({ "unknown": true })).is_err());
 }

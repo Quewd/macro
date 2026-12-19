@@ -193,8 +193,8 @@ fn build() -> Step<Run> {
         .add_env(Env::new(
             "VITE_OTEL_EXPORTER_URL",
             environment().eq("prod").then_else(
-                "https://macro-prox-prod.macroverse.workers.dev/i/otlp/v1/traces",
-                "https://macro-prox-dev.macroverse.workers.dev/i/otlp/v1/traces",
+                "https://telemetry-prod.quewd.invalid/i/otlp/v1/traces",
+                "https://telemetry-dev.quewd.invalid/i/otlp/v1/traces",
             ),
         ))
         .add_env(Env::new(

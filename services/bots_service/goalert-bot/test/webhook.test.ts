@@ -58,7 +58,7 @@ const PAGE_ALERT = {
   ServiceID: 'b4b2c1a6-0000-4000-8000-000000000001',
   ServiceName: 'Grafana critical',
   Meta: {},
-  GoAlertURL: 'https://oncall.macro-internal.com/alerts/127',
+  GoAlertURL: 'https://oncall.quewd.invalid/alerts/127',
 };
 
 const PAGE_POST = {
@@ -67,7 +67,7 @@ const PAGE_POST = {
   lines: [
     '🔴 critical',
     'CPU at 92%.',
-    '[Acknowledge](https://oncall.macro-internal.com/alerts/127)',
+    '[Acknowledge](https://oncall.quewd.invalid/alerts/127)',
   ],
 };
 
@@ -80,7 +80,7 @@ function statusFor(alertId: number, logEntry: string) {
     ServiceID: 'b4b2c1a6-0000-4000-8000-000000000001',
     ServiceName: 'Grafana critical',
     LogEntry: logEntry,
-    GoAlertURL: `https://oncall.macro-internal.com/alerts/${alertId}`,
+    GoAlertURL: `https://oncall.quewd.invalid/alerts/${alertId}`,
   };
 }
 
@@ -127,7 +127,7 @@ describe('goalert-bot webhook', () => {
       {
         kind: 'post',
         body: {
-          content: `🚨 **PAGE** · **macro-db-prod CPU high** ${HERE_TAG}\n🔴 critical\nCPU at 92%.\n[Acknowledge](https://oncall.macro-internal.com/alerts/127)`,
+          content: `🚨 **PAGE** · **macro-db-prod CPU high** ${HERE_TAG}\n🔴 critical\nCPU at 92%.\n[Acknowledge](https://oncall.quewd.invalid/alerts/127)`,
           mentions: [{ entity_type: 'group', entity_id: 'here' }],
         },
       },
@@ -152,7 +152,7 @@ describe('goalert-bot webhook', () => {
         kind: 'reply',
         messageId: 'message-9',
         body: {
-          content: `⏰ Still open · [Acknowledge](https://oncall.macro-internal.com/alerts/127) ${HERE_TAG}`,
+          content: `⏰ Still open · [Acknowledge](https://oncall.quewd.invalid/alerts/127) ${HERE_TAG}`,
           mentions: [{ entity_type: 'group', entity_id: 'here' }],
         },
       },
@@ -199,7 +199,7 @@ describe('goalert-bot webhook', () => {
         messageId: 'message-9',
         body: {
           content:
-            '✅ Resolved · 🚨 **PAGE** · **macro-db-prod CPU high**\n🔴 critical\nCPU at 92%.\n[Acknowledge](https://oncall.macro-internal.com/alerts/127)',
+            '✅ Resolved · 🚨 **PAGE** · **macro-db-prod CPU high**\n🔴 critical\nCPU at 92%.\n[Acknowledge](https://oncall.quewd.invalid/alerts/127)',
           mentions: [],
         },
       },
@@ -218,7 +218,7 @@ describe('goalert-bot webhook', () => {
         kind: 'post',
         body: {
           content:
-            'Closed by Datadog · macro-db-prod CPU high · [Open](https://oncall.macro-internal.com/alerts/48)',
+            'Closed by Datadog · macro-db-prod CPU high · [Open](https://oncall.quewd.invalid/alerts/48)',
           mentions: [],
         },
       },
@@ -233,7 +233,7 @@ describe('goalert-bot webhook', () => {
       ServiceID: 'b4b2c1a6-0000-4000-8000-000000000002',
       ServiceName: 'Notify',
       Count: 5,
-      GoAlertURL: 'https://oncall.macro-internal.com/services/notify/alerts',
+      GoAlertURL: 'https://oncall.quewd.invalid/services/notify/alerts',
     });
     expect(await res.json()).toEqual({ ok: true, outcome: 'bundle_posted' });
     expect(channel.calls).toEqual([
@@ -241,7 +241,7 @@ describe('goalert-bot webhook', () => {
         kind: 'post',
         body: {
           content:
-            '🔔 · 5 alerts on Notify · [Acknowledge](https://oncall.macro-internal.com/services/notify/alerts)',
+            '🔔 · 5 alerts on Notify · [Acknowledge](https://oncall.quewd.invalid/services/notify/alerts)',
           mentions: [],
         },
       },

@@ -10,7 +10,7 @@ import {
 } from './compose-agent-session-options';
 
 describe('sessionRepositoryUrl', () => {
-  const repoUrl = 'https://github.com/macro-inc/macro';
+  const repoUrl = 'https://github.com/Quewd/macro';
 
   it('shows the repository of a coding session', () => {
     expect(sessionRepositoryUrl({ harness: 'cursor', repoUrl })).toBe(repoUrl);

@@ -970,8 +970,8 @@ describe('onboarding flow', () => {
     setup({
       world: {
         viewer: {
-          id: 'macro|wolf@macro.com',
-          email: 'wolf@macro.com',
+          id: 'macro|wolf@quewd.com',
+          email: 'wolf@quewd.com',
           tutorialComplete: false,
           licensed: false,
         },

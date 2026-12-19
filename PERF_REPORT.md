@@ -11,8 +11,8 @@ not wait for all 100,000 records to download. The Soup and engine page limits re
 500; boards, tables containing formula columns, and arbitrary SQL retain the
 existing engine reader and its 20,000-row cap.
 
-- Profiling PR: <https://github.com/macro-inc/macro/pull/7496>
-- Optimization PR: <https://github.com/macro-inc/macro/pull/7539>
+- Profiling PR: <https://github.com/Quewd/macro/pull/7496>
+- Optimization PR: <https://github.com/Quewd/macro/pull/7539>
 - Current measured code: `c517578d32` (optimized frontend bundle, development Rust backend).
 - Original optimized measurements: `8bec61c252`, retained below for attribution.
 - Local app: a database on an isolated local stack (`just run_local --instance <name>`), opened at `/app/database/<id>`.

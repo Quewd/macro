@@ -7,7 +7,7 @@ interface CalendarCallContent {
 }
 
 /**
- * Accept only Quewd meeting links: quewd.com, legacy macro.com links, the host
+ * Accept only Quewd meeting links: quewd.com, legacy quewd.com links, the host
  * the app runs on, and local development links.
  */
 export function quewdCallUrl(value: string): string | undefined {

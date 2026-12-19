@@ -1,7 +1,7 @@
 //! Admin-only HTTP API for querying AI cost and re-pricing models.
 //!
 //! Every route is restricted to Quewd admins — callers whose user id resolves
-//! to an `@macro.com` email.
+//! to an `@quewd.com` email.
 
 use super::models::UsageSummary;
 use crate::domain::{AiFeature, ModelPricing, UsageApiParams, UsageError, UsageService};

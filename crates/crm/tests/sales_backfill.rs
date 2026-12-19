@@ -25,9 +25,9 @@ use std::sync::Arc;
 use system_properties::{StageOption, SystemPropertyKey};
 use uuid::Uuid;
 
-const OWNER: &str = "macro|backfill-owner@macro.com";
-const MEMBER: &str = "macro|backfill-member@macro.com";
-const OUTSIDER: &str = "macro|backfill-outsider@macro.com";
+const OWNER: &str = "macro|backfill-owner@quewd.com";
+const MEMBER: &str = "macro|backfill-member@quewd.com";
+const OUTSIDER: &str = "macro|backfill-outsider@quewd.com";
 
 async fn migrate(pool: &PgPool) -> Result<(), sqlx::migrate::MigrateError> {
     MACRO_DB_MIGRATIONS.run(pool).await

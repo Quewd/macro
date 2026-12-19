@@ -3,7 +3,7 @@ use agent_session::domain::model::AgentSessionId;
 
 fn candidates() -> Vec<String> {
     vec![
-        "https://github.com/macro-inc/macro".into(),
+        "https://github.com/Quewd/macro".into(),
         "https://github.com/macro-inc/infra".into(),
     ]
 }
@@ -20,7 +20,7 @@ fn fallback_uses_the_most_recent_accessible_repository() {
         session(None),
         session(Some("https://github.com/other/private")),
         session(Some("https://github.com/MACRO-INC/infra.git")),
-        session(Some("https://github.com/macro-inc/macro")),
+        session(Some("https://github.com/Quewd/macro")),
     ];
     assert_eq!(
         fallback_repository(&candidates(), &recent).unwrap(),
@@ -32,7 +32,7 @@ fn fallback_uses_the_most_recent_accessible_repository() {
 fn first_time_users_get_the_first_candidate() {
     assert_eq!(
         fallback_repository(&candidates(), &[]).unwrap(),
-        "https://github.com/macro-inc/macro"
+        "https://github.com/Quewd/macro"
     );
 }
 
@@ -41,7 +41,7 @@ fn stale_history_cannot_grant_repository_access() {
     let recent = vec![session(Some("https://github.com/other/private"))];
     assert_eq!(
         fallback_repository(&candidates(), &recent).unwrap(),
-        "https://github.com/macro-inc/macro"
+        "https://github.com/Quewd/macro"
     );
     assert!(fallback_repository(&[], &recent).is_err());
 }

@@ -68,7 +68,7 @@ async fn execute_code_takes_only_a_role_as_acting_as() {
             reviews: Arc::new(OnceLock::new()),
             gate: Arc::new(agent_inmem::domain::tool_gate::UngatedNativeTools),
             past_chats: Arc::new(NoPastChats),
-            app_url: "https://macro.com".into(),
+            app_url: "https://quewd.com".into(),
             lessons: None,
         },
     );

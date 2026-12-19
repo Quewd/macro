@@ -82,8 +82,8 @@ jobs:
       - name: Build
         run: env -u LD_LIBRARY_PATH -u BASH_ENV bun run build
         env:
-          VITE_APP_BASE_URL: ${{ matrix.environment == 'prod' && 'https://quewd.com' || 'https://dev.macro.com' }}
-          VITE_GOOGLE_SSO_URL: ${{ matrix.environment == 'prod' && 'https://gateway.macro.com/auth/login/sso?idp_name=google' || 'https://dev-gateway.macro.com/auth/login/sso?idp_name=google' }}
+          VITE_APP_BASE_URL: ${{ matrix.environment == 'prod' && 'https://quewd.com' || 'https://dev.quewd.com' }}
+          VITE_GOOGLE_SSO_URL: ${{ matrix.environment == 'prod' && 'https://gateway.quewd.com/auth/login/sso?idp_name=google' || 'https://dev-gateway.quewd.com/auth/login/sso?idp_name=google' }}
         working-directory: apps/marketing
       - name: Install infra dependencies
         run: bun install

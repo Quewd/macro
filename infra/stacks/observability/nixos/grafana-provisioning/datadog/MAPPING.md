@@ -762,14 +762,14 @@ Comparison: Live from 2026-11-30 08:03 UTC, the rule's first hour: observability
 - Rules: `dd-0032d8593878-crit` (critical, < 250000000), `dd-0032d8593878-warn` (warning, < 500000000)
 - `freeable`: mean over 1h, 15m late. CloudWatch us-east-1: `AWS/RDS FreeableMemory {DBInstanceIdentifier=fusionauthdb-prod|macro-connect-prod-db|macro-db-prod|macro-db-prod-read-replica} Average` per minute
 - Value: `$freeable`; no data keeps the last state, and a missing series keeps its state for a day.
-- Translation: Per instance, a rule per region, with the thresholds in `monitors/rds.ts` (250 MB, warning 500 MB). Datadog still runs the ones before https://github.com/macro-inc/macro/pull/9608 (2 GB, warning 3 GB), which the small instances are always under.
+- Translation: Per instance, a rule per region, with the thresholds in `monitors/rds.ts` (250 MB, warning 500 MB). Datadog still runs the ones before https://github.com/Quewd/macro/pull/9608 (2 GB, warning 3 GB), which the small instances are always under.
 
 #### us-east-2
 
 - Rules: `dd-c81519497ae6-crit` (critical, < 250000000), `dd-c81519497ae6-warn` (warning, < 500000000)
 - `freeable`: mean over 1h, 15m late. CloudWatch us-east-2: `AWS/RDS FreeableMemory {DBInstanceIdentifier=observability-grafana} Average` per minute
 - Value: `$freeable`; no data keeps the last state, and a missing series keeps its state for a day.
-- Translation: Per instance, a rule per region, with the thresholds in `monitors/rds.ts` (250 MB, warning 500 MB). Datadog still runs the ones before https://github.com/macro-inc/macro/pull/9608 (2 GB, warning 3 GB), which the small instances are always under.
+- Translation: Per instance, a rule per region, with the thresholds in `monitors/rds.ts` (250 MB, warning 500 MB). Datadog still runs the ones before https://github.com/Quewd/macro/pull/9608 (2 GB, warning 3 GB), which the small instances are always under.
 
 ### `rds-high-iops`
 
@@ -905,7 +905,7 @@ Rule group `Datadog cache` (every 1m).
 
 ### `macro-cache-available-memory-low`
 
-[PROD] Macro Cache Available Memory Low · Datadog [1062487](https://us5.datadoghq.com/monitors/1062487) · pages in Datadog
+[PROD] Quewd Cache Available Memory Low · Datadog [1062487](https://us5.datadoghq.com/monitors/1062487) · pages in Datadog
 
 Comparison: Replay, 2026-11-13 05:00 to 11-28 00:00 UTC: fired in neither. Live, 2026-11-27 23:43 to 11-28 00:48 UTC: Grafana's rules errored on every evaluation until their metric math query got a statistic (Grafana refuses a CloudWatch query without one). Since that reached Grafana at 2026-11-28 00:04, state history records no Error or NoData state for them, and neither system has fired.
 
@@ -1049,7 +1049,7 @@ Comparison: None yet: no series per endpoint. Datadog has no event for it in its
 - Rules: `dd-03df13bfbac3-crit` (critical, > 1), `dd-03df13bfbac3-warn` (warning, > 0.5)
 - `seconds`: instant query. Mimir: `histogram_quantile(0.5, sum(increase(traces_spanmetrics_latency{deployment_environment="prod", service="cloud-storage-service", span_kind="SPAN_KIND_SERVER", endpoint="POST /dss/items/soup/graphql"}[30m])))`
 - Value: `$seconds`.
-- Translation: The median duration of POST /dss/items/soup/graphql over 30 minutes, from the span metrics' latency histogram, which is exponential (within a few percent; Datadog's percentiles are within 1%). The span metrics break a service's spans down by `endpoint` (https://github.com/macro-inc/macro/pull/12451). Prod spans don't reach the cluster yet (the services' Rust entrypoint sends their traces to Grafana in dev only), so no data until they do.
+- Translation: The median duration of POST /dss/items/soup/graphql over 30 minutes, from the span metrics' latency histogram, which is exponential (within a few percent; Datadog's percentiles are within 1%). The span metrics break a service's spans down by `endpoint` (https://github.com/Quewd/macro/pull/12451). Prod spans don't reach the cluster yet (the services' Rust entrypoint sends their traces to Grafana in dev only), so no data until they do.
 
 ### `graphql-soup-latency-p95`
 
@@ -1060,7 +1060,7 @@ Comparison: None yet: no series per endpoint. Datadog has no event for it in its
 - Rules: `dd-fe3372925e28-crit` (critical, > 10), `dd-fe3372925e28-warn` (warning, > 8)
 - `seconds`: instant query. Mimir: `histogram_quantile(0.95, sum(increase(traces_spanmetrics_latency{deployment_environment="prod", service="cloud-storage-service", span_kind="SPAN_KIND_SERVER", endpoint="POST /dss/items/soup/graphql"}[30m])))`
 - Value: `$seconds`.
-- Translation: The same at p95. The span metrics break a service's spans down by `endpoint` (https://github.com/macro-inc/macro/pull/12451). Prod spans don't reach the cluster yet (the services' Rust entrypoint sends their traces to Grafana in dev only), so no data until they do.
+- Translation: The same at p95. The span metrics break a service's spans down by `endpoint` (https://github.com/Quewd/macro/pull/12451). Prod spans don't reach the cluster yet (the services' Rust entrypoint sends their traces to Grafana in dev only), so no data until they do.
 
 ### `graphql-soup-error-spans`
 
@@ -1071,7 +1071,7 @@ Comparison: Not per endpoint yet. Over all of cloud-storage-service's served req
 - Rules: `dd-d21d564dba65-crit` (critical, > 40), `dd-d21d564dba65-warn` (warning, > 20)
 - `errors`: instant query. Mimir: `sum(increase(traces_spanmetrics_calls_total{deployment_environment="prod", service="cloud-storage-service", span_kind="SPAN_KIND_SERVER", endpoint="POST /dss/items/soup/graphql", status_code="STATUS_CODE_ERROR"}[15m]))`
 - Value: `$errors`.
-- Translation: Failed POST /dss/items/soup/graphql server spans in 15 minutes (Datadog's `trace.http.server.request.errors`). The span metrics break a service's spans down by `endpoint` (https://github.com/macro-inc/macro/pull/12451). Prod spans don't reach the cluster yet (the services' Rust entrypoint sends their traces to Grafana in dev only), so no data until they do.
+- Translation: Failed POST /dss/items/soup/graphql server spans in 15 minutes (Datadog's `trace.http.server.request.errors`). The span metrics break a service's spans down by `endpoint` (https://github.com/Quewd/macro/pull/12451). Prod spans don't reach the cluster yet (the services' Rust entrypoint sends their traces to Grafana in dev only), so no data until they do.
 
 ### `graphql-soup-operation-errors`
 
@@ -1106,7 +1106,7 @@ Comparison: None yet: no series per endpoint. Datadog triggered 3 times and warn
 - Rules: `dd-d31928940af2-crit` (critical, > 100000), `dd-d31928940af2-warn` (warning, > 75000)
 - `requests`: instant query. Mimir: `sum(increase(traces_spanmetrics_calls_total{deployment_environment="prod", service="cloud-storage-service", span_kind="SPAN_KIND_SERVER", endpoint="POST /dss/items/soup/graphql"}[15m]))`
 - Value: `$requests`; once firing, a rule resolves only when the value is no longer > 80000, or for warning > 60000, Datadog's recovery threshold.
-- Translation: POST /dss/items/soup/graphql requests in 15 minutes (Datadog's `trace.http.server.request.hits`), resolving only once back past Datadog's recovery thresholds. While the critical rule holds between its threshold and its recovery threshold, the warning rule fires too, where Datadog shows critical alone. The span metrics break a service's spans down by `endpoint` (https://github.com/macro-inc/macro/pull/12451). Prod spans don't reach the cluster yet (the services' Rust entrypoint sends their traces to Grafana in dev only), so no data until they do.
+- Translation: POST /dss/items/soup/graphql requests in 15 minutes (Datadog's `trace.http.server.request.hits`), resolving only once back past Datadog's recovery thresholds. While the critical rule holds between its threshold and its recovery threshold, the warning rule fires too, where Datadog shows critical alone. The span metrics break a service's spans down by `endpoint` (https://github.com/Quewd/macro/pull/12451). Prod spans don't reach the cluster yet (the services' Rust entrypoint sends their traces to Grafana in dev only), so no data until they do.
 
 ### `graphql-soup-websocket-surge`
 
@@ -1117,7 +1117,7 @@ Comparison: None yet: no series per endpoint. Datadog triggered 123 times and wa
 - Rules: `dd-ad641053c4f1-crit` (critical, > 1800), `dd-ad641053c4f1-warn` (warning, > 1200)
 - `upgrades`: instant query. Mimir: `sum(increase(traces_spanmetrics_calls_total{deployment_environment="prod", service="cloud-storage-service", span_kind="SPAN_KIND_SERVER", endpoint="GET /dss/items/soup/graphql/ws"}[15m]))`
 - Value: `$upgrades`; once firing, a rule resolves only when the value is no longer > 1400, or for warning > 950, Datadog's recovery threshold.
-- Translation: Websocket upgrades (GET /dss/items/soup/graphql/ws) in 15 minutes, resolving only once back past Datadog's recovery thresholds. While the critical rule holds between its threshold and its recovery threshold, the warning rule fires too, where Datadog shows critical alone. The span metrics break a service's spans down by `endpoint` (https://github.com/macro-inc/macro/pull/12451). Prod spans don't reach the cluster yet (the services' Rust entrypoint sends their traces to Grafana in dev only), so no data until they do.
+- Translation: Websocket upgrades (GET /dss/items/soup/graphql/ws) in 15 minutes, resolving only once back past Datadog's recovery thresholds. While the critical rule holds between its threshold and its recovery threshold, the warning rule fires too, where Datadog shows critical alone. The span metrics break a service's spans down by `endpoint` (https://github.com/Quewd/macro/pull/12451). Prod spans don't reach the cluster yet (the services' Rust entrypoint sends their traces to Grafana in dev only), so no data until they do.
 
 ## `monitors/load-balancer.ts`
 
@@ -1249,7 +1249,7 @@ Not ported. It counts distinct RUM views with source errors against all views, a
 
 [STAGING] Web-App Increased Error Count · Datadog [1177082](https://us5.datadoghq.com/monitors/1177082) · sends nothing in Datadog
 
-Not ported. It counts every browser error Datadog RUM collects on pages under staging.macro.com, which runs the production build. The web app's own telemetry in Loki has only the errors the app reports, with no page host to tell staging from production, and reaches the cluster from development builds only. Porting needs the browser's error records with their page host.
+Not ported. It counts every browser error Datadog RUM collects on pages under staging.quewd.com, which runs the production build. The web app's own telemetry in Loki has only the errors the app reports, with no page host to tell staging from production, and reaches the cluster from development builds only. Porting needs the browser's error records with their page host.
 
 ## `monitors/ai-providers.ts`
 
@@ -1617,7 +1617,7 @@ Rule group `Datadog search-freshness` (every 1m).
 Comparison: Nothing to compare with: the monitor is in `infra/stacks/monitoring` but not deployed to Datadog.
 
 - Rules: `dd-13ad9e97e5bb-crit` (critical, > 60), `dd-13ad9e97e5bb-warn` (warning, > 30)
-- `seconds`: min over 5m. CloudWatch us-east-1: `Macro/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=live} Maximum` per minute
+- `seconds`: min over 5m. CloudWatch us-east-1: `Quewd/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=live} Maximum` per minute
 - Value: `$seconds`; no data keeps the last state, and a missing series keeps its state for a day.
 - Translation: The live lane's oldest pending record, its per-minute maximum over tasks, at its lowest over 5 minutes. CloudWatch's reading has the lane only, not Datadog's `entity_type`, so one rule covers every live topic, as one alert. Its lowest of the per-minute worst is at least each entity type's lowest, so it fires whenever Datadog's rule would for an entity type; it also fires when no one entity type stays behind for the 5 minutes but some entity type is behind each minute, which Datadog's doesn't.
 
@@ -1628,7 +1628,7 @@ Comparison: Nothing to compare with: the monitor is in `infra/stacks/monitoring`
 Comparison: Nothing to compare with: the monitor is in `infra/stacks/monitoring` but not deployed to Datadog.
 
 - Rules: `dd-9d0ce31f9ae5-crit` (critical, > 24), `dd-9d0ce31f9ae5-warn` (warning, > 6)
-- `seconds`: min over 15m. CloudWatch us-east-1: `Macro/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=email} Maximum` per minute
+- `seconds`: min over 15m. CloudWatch us-east-1: `Quewd/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=email} Maximum` per minute
 - Value: `$seconds / 3600`; no data keeps the last state, and a missing series keeps its state for a day.
 - Translation: The email lane's oldest pending record in hours, its per-minute maximum over tasks, at its lowest over 15 minutes: Datadog's query on macro.email, whose only topic is the email lane.
 
@@ -1639,7 +1639,7 @@ Comparison: Nothing to compare with: the monitor is in `infra/stacks/monitoring`
 Comparison: Nothing to compare with: the monitor is in `infra/stacks/monitoring` but not deployed to Datadog.
 
 - Rules: `dd-f5b0f9dcd586-crit` (critical, > 6), `dd-f5b0f9dcd586-warn` (warning, > 5)
-- `seconds`: max over 5m. CloudWatch us-east-1: `Macro/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=email} Maximum` per minute
+- `seconds`: max over 5m. CloudWatch us-east-1: `Quewd/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=email} Maximum` per minute
 - Value: `$seconds / 86400`; no data keeps the last state, and a missing series keeps its state for a day.
 - Translation: The email lane's oldest pending record in days, at its highest over 5 minutes, as Datadog's query on macro.email.
 
@@ -1650,7 +1650,7 @@ Comparison: Nothing to compare with: the monitor is in `infra/stacks/monitoring`
 Comparison: Nothing to compare with: the monitor is in `infra/stacks/monitoring` but not deployed to Datadog.
 
 - Rules: `dd-5ebe0c957177-crit` (critical, > 6), `dd-5ebe0c957177-warn` (warning, > 5)
-- `seconds`: max over 5m. CloudWatch us-east-1: `Macro/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=live} Maximum` per minute
+- `seconds`: max over 5m. CloudWatch us-east-1: `Quewd/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=live} Maximum` per minute
 - Value: `$seconds / 86400`; no data keeps the last state, and a missing series keeps its state for a day.
 - Translation: The live lane's oldest pending record in days, at its highest over 5 minutes. CloudWatch's reading has the lane only, not Datadog's `topic`, so it fires as one alert when Datadog's worst topic would.
 
@@ -1661,7 +1661,7 @@ Comparison: Nothing to compare with: the monitor is in `infra/stacks/monitoring`
 Comparison: Nothing to compare with: the monitor is in `infra/stacks/monitoring` but not deployed to Datadog.
 
 - Rules: `dd-6a214dfee318-crit` (critical, < 1)
-- `readings`: count over 10m. CloudWatch us-east-1: `Macro/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=live} Maximum` per minute
+- `readings`: count over 10m. CloudWatch us-east-1: `Quewd/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=live} Maximum` per minute
 - Value: `$readings`; no data fires the critical rule.
 - Translation: Datadog alerts on no data for 10 minutes (its threshold, below 0, never holds); this counts the lane's CloudWatch readings in 10 minutes and fires on none, or when CloudWatch returns no series. Every task publishes a reading for each lane it owns partitions in, so a stopped lane has none.
 
@@ -1672,7 +1672,7 @@ Comparison: Nothing to compare with: the monitor is in `infra/stacks/monitoring`
 Comparison: Nothing to compare with: the monitor is in `infra/stacks/monitoring` but not deployed to Datadog.
 
 - Rules: `dd-432a2b727f69-crit` (critical, < 1)
-- `readings`: count over 10m. CloudWatch us-east-1: `Macro/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=email} Maximum` per minute
+- `readings`: count over 10m. CloudWatch us-east-1: `Quewd/SearchProcessing OldestPendingSeconds {Environment=prod, Lane=email} Maximum` per minute
 - Value: `$readings`; no data fires the critical rule.
 - Translation: Datadog alerts on no data for 10 minutes (its threshold, below 0, never holds); this counts the lane's CloudWatch readings in 10 minutes and fires on none, or when CloudWatch returns no series. Every task publishes a reading for each lane it owns partitions in, so a stopped lane has none.
 

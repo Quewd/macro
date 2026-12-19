@@ -1263,7 +1263,7 @@ input_file: crates/cursor_cloud_agents/fixtures/real/todo_plan.sse
     "sessionUpdate": "agent_thought_chunk",
     "content": {
       "type": "text",
-      "text": "`macro-inc/macro`. The"
+      "text": "`Quewd/macro`. The"
     }
   },
   {

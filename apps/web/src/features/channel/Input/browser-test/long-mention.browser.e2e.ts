@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 const documentId = '0195ceb6-ec2e-7023-80e4-6e084fa6cccd';
-const documentUrl = `https://dev.macro.com/app/md/${documentId}`;
+const documentUrl = `https://dev.quewd.com/app/md/${documentId}`;
 const documentName =
   'Quarterly planning notes for the customer onboarding and retention review';
 

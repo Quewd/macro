@@ -128,7 +128,7 @@ for (const layout of LAYOUTS) {
         'All 27 CI checks completed without failures.'
       );
       await expect(ci).toContainText('CI checks');
-      await expect(ci).toContainText('macro-inc/macro');
+      await expect(ci).toContainText('Quewd/macro');
       await expect(ci.getByRole('button', { name: 'Show more' })).toHaveCount(
         0
       );

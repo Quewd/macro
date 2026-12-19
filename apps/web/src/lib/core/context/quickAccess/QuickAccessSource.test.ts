@@ -1175,7 +1175,7 @@ describe('Quick Access source integration', () => {
     const names = [
       'Seamus snip',
       'seamus todo',
-      'seamus@macro.com taskium',
+      'seamus@quewd.com taskium',
       'Some early afternoon music',
     ];
     mocks.history = names.map((name, index) => ({

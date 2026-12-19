@@ -132,8 +132,8 @@ fn manual_execution_documents_quota_app_and_retryable_validation_failures() {
     }
 }
 
-const OTHER: &str = "macro|other@macro.com";
-const VIEWER: &str = "macro|viewer@macro.com";
+const OTHER: &str = "macro|other@quewd.com";
+const VIEWER: &str = "macro|viewer@quewd.com";
 const BOT_TOKEN: &str = "team-bot-token";
 const TEAM_ID: quewd_uuid::Uuid = quewd_uuid::Uuid::from_u128(0x7EA4);
 
@@ -156,7 +156,7 @@ impl MacroAuthorizationService for FakeAuth {
                 ..Default::default()
             }),
             "stranger" => Ok(UserContext {
-                user_id: "macro|stranger@macro.com".into(),
+                user_id: "macro|stranger@quewd.com".into(),
                 ..Default::default()
             }),
             _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
@@ -1227,7 +1227,7 @@ async fn reading_a_routine_answers_like_its_history() {
         assert_eq!(status, StatusCode::UNAUTHORIZED);
         assert!(body.get("task").is_none());
         assert_eq!(
-            internal_get(&app, path, Some("macro|stranger@macro.com")).await,
+            internal_get(&app, path, Some("macro|stranger@quewd.com")).await,
             StatusCode::UNAUTHORIZED
         );
         assert_eq!(

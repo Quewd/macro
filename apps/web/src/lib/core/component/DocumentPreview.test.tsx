@@ -89,7 +89,7 @@ function calendarItem(event: Partial<CalendarMentionEvent>): PreviewItem {
       occurrenceKey: '2026-09-23T23:00:00+00:00',
       isRecurring: false,
       attendeeCount: 1,
-      organizerEmail: 'gab@macro.com',
+      organizerEmail: 'gab@quewd.com',
       updatedAt: '2026-09-23T17:04:00Z',
       viewerEventId: 'viewer-copy',
       ...event,
@@ -235,7 +235,7 @@ describe('calendar mention preview card', () => {
 });
 
 describe('calendar mention card for a Quewd call', () => {
-  const callUrl = 'https://macro.com/app/meet/join/abcdefghijklmnop';
+  const callUrl = 'https://quewd.com/app/meet/join/abcdefghijklmnop';
   const call = {
     location: callUrl,
     description: `<p>Agenda</p><p>Join Quewd call: <a href="${callUrl}">${callUrl}</a></p>`,

@@ -18,8 +18,8 @@ const AI_EDITING_WORKER_HOST =
   overrideUrl?.replace(/\/$/, '') ??
   developmentProxyUrl(
     import.meta.env.MODE === 'development'
-      ? 'https://ai-editing-worker-dev.macroverse.workers.dev'
-      : 'https://ai-editing-worker.macroverse.workers.dev'
+      ? 'https://ai-editing-worker-dev.quewd.invalid'
+      : 'https://ai-editing-worker.quewd.invalid'
   );
 
 /**

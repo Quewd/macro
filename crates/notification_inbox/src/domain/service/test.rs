@@ -748,12 +748,12 @@ async fn a_clear_of_mentions_takes_pull_requests_and_agent_sessions_that_mention
     let pull_request = |id: u128, pr: u128, tag: &str, extra: serde_json::Value, minute: u32| {
         let mut content = json!({
             "foreignEntityId": uuid(pr),
-            "githubKey": "macro-inc/macro#1",
+            "githubKey": "Quewd/macro#1",
             "owner": "macro-inc",
             "repo": "macro",
             "number": 1,
-            "url": "https://github.com/macro-inc/macro/pull/1",
-            "displayName": "macro-inc/macro#1",
+            "url": "https://github.com/Quewd/macro/pull/1",
+            "displayName": "Quewd/macro#1",
             "title": "Fix the inbox",
         });
         for (key, value) in extra.as_object().unwrap() {

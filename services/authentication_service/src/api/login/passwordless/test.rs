@@ -23,7 +23,7 @@ fn any_other_return_address_is_refused() {
         "https://evil.com/app",
         "https://quewd.com.evil.com/app",
         "http://quewd.com/app",
-        "https://macro.com/app",
+        "https://quewd.com/app",
         "javascript:alert(1)",
         "/app",
         "",

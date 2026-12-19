@@ -192,10 +192,10 @@ fn first_party_cloud_kinds_own_a_fixed_harness_slug() {
 #[test]
 fn a_session_repository_keeps_the_url_it_was_read_from() {
     let repository =
-        SessionRepository::parse("https://github.com/macro-inc/macro.git").expect("a repo");
+        SessionRepository::parse("https://github.com/Quewd/macro.git").expect("a repo");
     assert_eq!(
         repository.as_str(),
-        "https://github.com/macro-inc/macro.git"
+        "https://github.com/Quewd/macro.git"
     );
 
     for url in ["", "https://github.com/macro-inc", "not a url"] {

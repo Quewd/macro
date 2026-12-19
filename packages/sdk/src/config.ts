@@ -19,10 +19,10 @@ export type ServiceName =
   | 'unfurl';
 
 export const WEB_APP_URLS: Record<Env, string> = {
-  dev: 'https://dev.macro.com',
+  dev: 'https://dev.quewd.com',
   // Prod web app is live on quewd.com (matches apps/web `QUEWD_WEB_ORIGIN`).
   // Entity links (`CallRecord.webUrl()` → `/app/call/<id>`, tasks, projects…)
-  // are built from this, so a stale `macro.com` here sent every link an MCP
+  // are built from this, so a stale `quewd.com` here sent every link an MCP
   // client (ChatGPT) returned to the old domain instead of Quewd.
   prod: 'https://quewd.com',
   local: 'http://localhost:3000',
@@ -30,36 +30,36 @@ export const WEB_APP_URLS: Record<Env, string> = {
 
 export const HOSTS: Record<Env, Record<ServiceName, string>> = {
   dev: {
-    'agent-harness': 'https://dev-gateway.macro.com/agent-harness',
-    storage: 'https://dev-gateway.macro.com/dss',
-    auth: 'https://dev-gateway.macro.com/auth',
-    email: 'https://dev-gateway.macro.com/email',
-    calendar: 'https://dev-gateway.macro.com/calendar',
-    cognition: 'https://dev-gateway.macro.com/cognition',
-    notification: 'https://dev-gateway.macro.com/notification',
-    properties: 'https://dev-gateway.macro.com/dss',
-    search: 'https://dev-gateway.macro.com/dss',
-    'scheduled-action': 'https://dev-gateway.macro.com/scheduled-action',
-    'static-files': 'https://static-file-service-dev.macro.com',
-    connection: 'https://dev-gateway.macro.com/connection-gateway',
-    contacts: 'https://dev-gateway.macro.com/contacts',
-    unfurl: 'https://dev-gateway.macro.com/unfurl',
+    'agent-harness': 'https://dev-gateway.quewd.com/agent-harness',
+    storage: 'https://dev-gateway.quewd.com/dss',
+    auth: 'https://dev-gateway.quewd.com/auth',
+    email: 'https://dev-gateway.quewd.com/email',
+    calendar: 'https://dev-gateway.quewd.com/calendar',
+    cognition: 'https://dev-gateway.quewd.com/cognition',
+    notification: 'https://dev-gateway.quewd.com/notification',
+    properties: 'https://dev-gateway.quewd.com/dss',
+    search: 'https://dev-gateway.quewd.com/dss',
+    'scheduled-action': 'https://dev-gateway.quewd.com/scheduled-action',
+    'static-files': 'https://static-file-service-dev.quewd.com',
+    connection: 'https://dev-gateway.quewd.com/connection-gateway',
+    contacts: 'https://dev-gateway.quewd.com/contacts',
+    unfurl: 'https://dev-gateway.quewd.com/unfurl',
   },
   prod: {
-    'agent-harness': 'https://gateway.macro.com/agent-harness',
-    storage: 'https://gateway.macro.com/dss',
-    auth: 'https://gateway.macro.com/auth',
-    email: 'https://gateway.macro.com/email',
-    calendar: 'https://gateway.macro.com/calendar',
-    cognition: 'https://gateway.macro.com/cognition',
-    notification: 'https://gateway.macro.com/notification',
-    properties: 'https://gateway.macro.com/dss',
-    search: 'https://gateway.macro.com/dss',
-    'scheduled-action': 'https://gateway.macro.com/scheduled-action',
-    'static-files': 'https://static-file-service.macro.com',
-    connection: 'https://gateway.macro.com/connection-gateway',
-    contacts: 'https://gateway.macro.com/contacts',
-    unfurl: 'https://gateway.macro.com/unfurl',
+    'agent-harness': 'https://gateway.quewd.com/agent-harness',
+    storage: 'https://gateway.quewd.com/dss',
+    auth: 'https://gateway.quewd.com/auth',
+    email: 'https://gateway.quewd.com/email',
+    calendar: 'https://gateway.quewd.com/calendar',
+    cognition: 'https://gateway.quewd.com/cognition',
+    notification: 'https://gateway.quewd.com/notification',
+    properties: 'https://gateway.quewd.com/dss',
+    search: 'https://gateway.quewd.com/dss',
+    'scheduled-action': 'https://gateway.quewd.com/scheduled-action',
+    'static-files': 'https://static-file-service.quewd.com',
+    connection: 'https://gateway.quewd.com/connection-gateway',
+    contacts: 'https://gateway.quewd.com/contacts',
+    unfurl: 'https://gateway.quewd.com/unfurl',
   },
   local: {
     'agent-harness': 'http://localhost:8101',

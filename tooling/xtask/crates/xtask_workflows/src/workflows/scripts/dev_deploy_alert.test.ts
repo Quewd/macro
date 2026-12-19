@@ -34,7 +34,7 @@ import {
   WHAT_TO_DO,
 } from './dev_deploy_alert.ts';
 
-const REPO = 'https://github.com/macro-inc/macro';
+const REPO = 'https://github.com/Quewd/macro';
 const MINUTE = 60 * 1000;
 
 const NAMES: Names = {
@@ -786,7 +786,7 @@ async function runMain(api: Api) {
     writeFileSync(file, '');
   }
   const vars: Record<string, string> = {
-    GITHUB_REPOSITORY: 'macro-inc/macro',
+    GITHUB_REPOSITORY: 'Quewd/macro',
     GITHUB_SERVER_URL: 'https://github.com',
     GITHUB_API_URL: 'https://api.github.test',
     GITHUB_RUN_ID: '1',
@@ -847,7 +847,7 @@ function api({
   /** This run of the alert. */
   own?: Run;
 }): Api {
-  const repo = '/repos/macro-inc/macro';
+  const repo = '/repos/Quewd/macro';
   return (path, query) => {
     if (path === `${repo}/actions/runs/1`) {
       return { ...own, workflow_id: 9 };
@@ -974,7 +974,7 @@ describe('main', () => {
     const { outputs, message } = await runMain(api({ deploys: [newer, again], succeeded: [newer, again], head: newer }));
     assert.deepEqual(outputs, ['shows=failing', 'post=true']);
     assert.deepEqual(message.split('\n').slice(0, 2), [
-      '🚨 · **Dev has not deployed for 5 h** · since the push of `bbbbbbb` feat: newer ([#2](https://github.com/macro-inc/macro/pull/2))',
+      '🚨 · **Dev has not deployed for 5 h** · since the push of `bbbbbbb` feat: newer ([#2](https://github.com/Quewd/macro/pull/2))',
       'Dev last deployed `aaaaaaa` 10 min ago',
     ]);
   });
@@ -993,7 +993,7 @@ describe('main', () => {
       }),
     );
     assert.deepEqual(outputs, ['shows=deploying', 'post=true']);
-    assert.deepEqual(message.split('\n')[0], '✅ Resolved · **Dev deploys again** · push of `ddddddd` feat: deployed ([#2](https://github.com/macro-inc/macro/pull/2))');
+    assert.deepEqual(message.split('\n')[0], '✅ Resolved · **Dev deploys again** · push of `ddddddd` feat: deployed ([#2](https://github.com/Quewd/macro/pull/2))');
     assert.match(message, /Dev had last deployed `bbbbbbb`/);
   });
 });

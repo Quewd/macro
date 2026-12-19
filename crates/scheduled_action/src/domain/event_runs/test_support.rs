@@ -13,7 +13,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
 pub fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|routine-owner@macro.com").unwrap()
+    MacroUserIdStr::parse_from_str("macro|routine-owner@quewd.com").unwrap()
 }
 
 pub fn incoming() -> IncomingEvent {
@@ -24,8 +24,8 @@ pub fn incoming() -> IncomingEvent {
         payload: EventPayload::Document(
             serde_json::from_value(json!({
                 "event_type":"document.updated", "metadata": {
-                    "document_id": generate_uuid_v7(), "owner":"macro|event-actor@macro.com",
-                    "actor_user_id":"macro|event-actor@macro.com", "share_permission_updated":false
+                    "document_id": generate_uuid_v7(), "owner":"macro|event-actor@quewd.com",
+                    "actor_user_id":"macro|event-actor@quewd.com", "share_permission_updated":false
                 }
             }))
             .unwrap(),

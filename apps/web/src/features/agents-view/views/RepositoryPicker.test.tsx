@@ -15,7 +15,7 @@ vi.mock('@core/mobile/isTouchDevice', () => ({
 }));
 
 const macro: ReachableRepository = {
-  url: 'https://github.com/macro-inc/macro',
+  url: 'https://github.com/Quewd/macro',
   defaultBranch: 'main',
 };
 const infra: ReachableRepository = {
@@ -149,13 +149,13 @@ describe('RepositoryPicker', () => {
       expect(optionNames()).toEqual([
         'Auto-detect',
         'macro-inc/infra',
-        'macro-inc/macro',
+        'Quewd/macro',
       ]);
       const selected = screen.getByRole('option', { name: 'macro-inc/infra' });
       expect(selected.getAttribute('aria-checked')).toBe('true');
       expect(
         screen
-          .getByRole('option', { name: 'macro-inc/macro' })
+          .getByRole('option', { name: 'Quewd/macro' })
           .getAttribute('aria-checked')
       ).toBe('false');
     }
@@ -210,7 +210,7 @@ describe('RepositoryPicker', () => {
     openRepositories();
     expect(optionNames()).toEqual([
       'Auto-detect',
-      'macro-inc/macro',
+      'Quewd/macro',
       'macro-inc/infra',
     ]);
     expect(screen.queryByRole('option', { name: /gone/ })).toBeNull();
@@ -219,8 +219,8 @@ describe('RepositoryPicker', () => {
   it('does not duplicate a listed repository typed in full', () => {
     picker();
     openRepositories();
-    fireEvent.input(search(), { target: { value: 'macro-inc/macro' } });
-    expect(optionNames()).toEqual(['macro-inc/macro']);
+    fireEvent.input(search(), { target: { value: 'Quewd/macro' } });
+    expect(optionNames()).toEqual(['Quewd/macro']);
   });
 
   it('explains when nothing matches and refuses to submit text that names no repository', () => {

@@ -333,7 +333,7 @@ describe('runFiles', () => {
 describe('addresses', () => {
   const enrolled = {
     MACRO_API_KEY: 'mak_secret',
-    MACRO_GATEWAY: 'https://dev-gateway.macro.com',
+    MACRO_GATEWAY: 'https://dev-gateway.quewd.com',
     OVERRIDE_DOCUMENT_STORAGE_SERVICE_URL: 'https://storage.internal/dss',
     OVERRIDE_AUTH_SERVICE_URL: 'https://auth.internal',
     OVERRIDE_DOCUMENT_COGNITION_SERVICE_URL: 'https://cognition.internal',
@@ -361,11 +361,11 @@ describe('addresses', () => {
           'agent-harness': 'https://harness.internal',
           'scheduled-action': 'https://scheduled.internal',
           connection: 'https://connection.internal/cg',
-          email: 'https://dev-gateway.macro.com/email',
-          calendar: 'https://dev-gateway.macro.com/calendar',
-          notification: 'https://dev-gateway.macro.com/notification',
-          contacts: 'https://dev-gateway.macro.com/contacts',
-          unfurl: 'https://dev-gateway.macro.com/unfurl',
+          email: 'https://dev-gateway.quewd.com/email',
+          calendar: 'https://dev-gateway.quewd.com/calendar',
+          notification: 'https://dev-gateway.quewd.com/notification',
+          contacts: 'https://dev-gateway.quewd.com/contacts',
+          unfurl: 'https://dev-gateway.quewd.com/unfurl',
           'static-files': 'https://static-files.internal',
         },
       },
@@ -374,7 +374,7 @@ describe('addresses', () => {
 
   test('with only the gateway, every service is on its route there, and static files, not behind it, nowhere', () => {
     const configured = addresses({
-      MACRO_GATEWAY: 'https://gateway.macro.com/',
+      MACRO_GATEWAY: 'https://gateway.quewd.com/',
     });
     expect(
       configured.kind === 'configured' &&
@@ -383,13 +383,13 @@ describe('addresses', () => {
     expect(configured).toMatchObject({
       kind: 'configured',
       value: {
-        presence: 'wss://gateway.macro.com/connection-gateway',
+        presence: 'wss://gateway.quewd.com/connection-gateway',
         speech:
-          'https://gateway.macro.com/agent-harness-egress/brain/inference',
+          'https://gateway.quewd.com/agent-harness-egress/brain/inference',
         hosts: {
-          storage: 'https://gateway.macro.com/dss',
-          connection: 'https://gateway.macro.com/connection-gateway',
-          'agent-harness': 'https://gateway.macro.com/agent-harness',
+          storage: 'https://gateway.quewd.com/dss',
+          connection: 'https://gateway.quewd.com/connection-gateway',
+          'agent-harness': 'https://gateway.quewd.com/agent-harness',
         },
       },
     });

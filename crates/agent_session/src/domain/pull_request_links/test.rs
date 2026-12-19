@@ -169,21 +169,21 @@ async fn links_a_pull_request_by_its_canonical_key_on_behalf_of_the_caller() {
     service
         .link_pull_request(
             &edit_access(session),
-            "https://github.com/macro-inc/macro/pull/12/files?diff=split",
+            "https://github.com/Quewd/macro/pull/12/files?diff=split",
         )
         .await
         .unwrap_err();
     service
         .link_pull_request(
             &edit_access(session),
-            "https://github.com/macro-inc/macro/pull/12#discussion",
+            "https://github.com/Quewd/macro/pull/12#discussion",
         )
         .await
         .unwrap();
     service
         .link_pull_request(
             &edit_access(session),
-            "https://github.com/macro-inc/macro/pull/12",
+            "https://github.com/Quewd/macro/pull/12",
         )
         .await
         .unwrap();
@@ -193,7 +193,7 @@ async fn links_a_pull_request_by_its_canonical_key_on_behalf_of_the_caller() {
         .await
         .unwrap();
     assert_eq!(linked.len(), 1);
-    assert_eq!(linked[0].github_key, "macro-inc/macro/pull/12");
+    assert_eq!(linked[0].github_key, "Quewd/macro/pull/12");
     assert_eq!(linked[0].source, PullRequestLinkSource::User);
     assert_eq!(linked[0].linked_by.as_deref(), Some(user().as_ref()));
 }
@@ -207,7 +207,7 @@ async fn rejects_links_that_are_not_github_pull_requests() {
     let result = service
         .link_pull_request(
             &edit_access(session),
-            "https://github.com/macro-inc/macro/issues/12",
+            "https://github.com/Quewd/macro/issues/12",
         )
         .await;
 
@@ -222,20 +222,20 @@ async fn unlinking_keeps_the_pull_request_the_agent_opened() {
     let session = AgentSessionId::new();
     let links = Arc::new(StubLinks::with_agent_link(
         session,
-        "macro-inc/macro/pull/1",
+        "Quewd/macro/pull/1",
     ));
     let service = service(&links, &[]);
     service
         .link_pull_request(
             &edit_access(session),
-            "https://github.com/macro-inc/macro/pull/2",
+            "https://github.com/Quewd/macro/pull/2",
         )
         .await
         .unwrap();
 
     for url in [
-        "https://github.com/macro-inc/macro/pull/1",
-        "https://github.com/macro-inc/macro/pull/2",
+        "https://github.com/Quewd/macro/pull/1",
+        "https://github.com/Quewd/macro/pull/2",
     ] {
         service
             .unlink_pull_request(&edit_access(session), url)
@@ -248,7 +248,7 @@ async fn unlinking_keeps_the_pull_request_the_agent_opened() {
         .await
         .unwrap();
     assert_eq!(linked.len(), 1);
-    assert_eq!(linked[0].github_key, "macro-inc/macro/pull/1");
+    assert_eq!(linked[0].github_key, "Quewd/macro/pull/1");
     assert_eq!(linked[0].source, PullRequestLinkSource::Agent);
 }
 
@@ -264,13 +264,13 @@ async fn sessions_for_a_pull_request_are_the_linked_ones_the_viewer_can_view() {
     links.links.lock().unwrap().extend([
         (
             hidden,
-            "macro-inc/macro/pull/7".to_owned(),
+            "Quewd/macro/pull/7".to_owned(),
             PullRequestLinkSource::User,
             None,
         ),
         (
             unrelated,
-            "macro-inc/macro/pull/8".to_owned(),
+            "Quewd/macro/pull/8".to_owned(),
             PullRequestLinkSource::User,
             None,
         ),
@@ -278,7 +278,7 @@ async fn sessions_for_a_pull_request_are_the_linked_ones_the_viewer_can_view() {
     let service = service(&links, &[visible, unrelated]);
 
     let sessions = service
-        .sessions_for_pull_request(&user(), "https://github.com/macro-inc/macro/pull/7")
+        .sessions_for_pull_request(&user(), "https://github.com/Quewd/macro/pull/7")
         .await
         .unwrap();
 
@@ -296,13 +296,13 @@ async fn sessions_for_pull_requests_answers_each_requested_pull_request_in_order
     links.links.lock().unwrap().extend([
         (
             visible,
-            "macro-inc/macro/pull/9".to_owned(),
+            "Quewd/macro/pull/9".to_owned(),
             PullRequestLinkSource::User,
             None,
         ),
         (
             hidden,
-            "macro-inc/macro/pull/9".to_owned(),
+            "Quewd/macro/pull/9".to_owned(),
             PullRequestLinkSource::User,
             None,
         ),
@@ -313,9 +313,9 @@ async fn sessions_for_pull_requests_answers_each_requested_pull_request_in_order
         .sessions_for_pull_requests(
             &user(),
             &[
-                "https://github.com/macro-inc/macro/pull/9".to_owned(),
-                "https://github.com/macro-inc/macro/pull/8".to_owned(),
-                "https://github.com/macro-inc/macro/pull/7#discussion".to_owned(),
+                "https://github.com/Quewd/macro/pull/9".to_owned(),
+                "https://github.com/Quewd/macro/pull/8".to_owned(),
+                "https://github.com/Quewd/macro/pull/7#discussion".to_owned(),
             ],
         )
         .await
@@ -338,12 +338,12 @@ async fn sessions_for_pull_requests_answers_each_requested_pull_request_in_order
         summary,
         vec![
             (
-                "macro-inc/macro/pull/9",
+                "Quewd/macro/pull/9",
                 vec![(visible.as_uuid(), PullRequestLinkSource::User)]
             ),
-            ("macro-inc/macro/pull/8", vec![]),
+            ("Quewd/macro/pull/8", vec![]),
             (
-                "macro-inc/macro/pull/7",
+                "Quewd/macro/pull/7",
                 vec![(visible.as_uuid(), PullRequestLinkSource::Agent)]
             ),
         ]
@@ -364,7 +364,7 @@ async fn sessions_for_pull_requests_rejects_oversized_and_invalid_requests() {
     let service = service(&links, &[]);
 
     let too_many: Vec<_> = (1..=MAX_PULL_REQUESTS_PER_LOOKUP + 1)
-        .map(|number| format!("https://github.com/macro-inc/macro/pull/{number}"))
+        .map(|number| format!("https://github.com/Quewd/macro/pull/{number}"))
         .collect();
     assert!(matches!(
         service.sessions_for_pull_requests(&user(), &too_many).await,
@@ -374,7 +374,7 @@ async fn sessions_for_pull_requests_rejects_oversized_and_invalid_requests() {
         service
             .sessions_for_pull_requests(
                 &user(),
-                &["https://github.com/macro-inc/macro/issues/1".to_owned()]
+                &["https://github.com/Quewd/macro/issues/1".to_owned()]
             )
             .await,
         Err(AgentSessionError::InvalidPullRequestUrl)

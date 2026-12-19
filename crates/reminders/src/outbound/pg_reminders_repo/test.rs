@@ -4,8 +4,8 @@ use chrono::{Duration, TimeZone};
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 mod email_collection;
-const USER_A: &str = "macro|reminders-a@macro.com";
-const USER_B: &str = "macro|reminders-b@macro.com";
+const USER_A: &str = "macro|reminders-a@quewd.com";
+const USER_B: &str = "macro|reminders-b@quewd.com";
 fn user(id: &str) -> MacroUserIdStr<'_> {
     MacroUserIdStr::parse_from_str(id).unwrap()
 }

@@ -17,28 +17,28 @@ fn request_with_host(host: &str, proto: Option<&str>) -> Request<Body> {
 
 #[test]
 fn resource_metadata_uses_path_style_well_known_on_the_gateway_host() {
-    let request = request_with_host("gateway.macro.com", Some("https"));
+    let request = request_with_host("gateway.quewd.com", Some("https"));
     assert_eq!(
         absolute_resource_metadata_url(&request),
-        "https://gateway.macro.com/mcp/.well-known/oauth-protected-resource"
+        "https://gateway.quewd.com/mcp/.well-known/oauth-protected-resource"
     );
 }
 
 #[test]
 fn resource_metadata_uses_path_style_well_known_on_the_legacy_host() {
-    let request = request_with_host("mcp-server.macro.com", Some("https"));
+    let request = request_with_host("mcp-server.quewd.com", Some("https"));
     assert_eq!(
         absolute_resource_metadata_url(&request),
-        "https://mcp-server.macro.com/mcp/.well-known/oauth-protected-resource"
+        "https://mcp-server.quewd.com/mcp/.well-known/oauth-protected-resource"
     );
 }
 
 #[test]
 fn resource_metadata_defaults_to_http_without_forwarded_proto() {
-    let request = request_with_host("dev-gateway.macro.com", None);
+    let request = request_with_host("dev-gateway.quewd.com", None);
     assert_eq!(
         absolute_resource_metadata_url(&request),
-        "http://dev-gateway.macro.com/mcp/.well-known/oauth-protected-resource"
+        "http://dev-gateway.quewd.com/mcp/.well-known/oauth-protected-resource"
     );
 }
 

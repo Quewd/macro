@@ -1137,7 +1137,7 @@ it.each(['Repository', 'Branch'])(
     });
     const [controlsOpen, setControlsOpen] = createSignal(false);
     const [repoUrl, setRepoUrl] = createSignal<string | undefined>(
-      'https://github.com/macro-inc/macro'
+      'https://github.com/Quewd/macro'
     );
     const { container } = render(() => (
       <ChatComposer

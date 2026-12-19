@@ -28,8 +28,8 @@
 						"$": {
 							"id": "FMA7dklV"
 						},
-						"userId": "macro|seamus@macro.com",
-						"email": "seamus@macro.com"
+						"userId": "macro|seamus@quewd.com",
+						"email": "seamus@quewd.com"
 					}
 				],
 				"direction": "ltr",
@@ -39,7 +39,7 @@
 				"version": 1,
 				"$": {
 					"id": "hzEghima",
-					"searchText": "user mention:\nseamus@macro.com"
+					"searchText": "user mention:\nseamus@quewd.com"
 				},
 				"textFormat": 0,
 				"textStyle": ""

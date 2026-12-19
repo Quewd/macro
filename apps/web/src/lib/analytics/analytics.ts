@@ -191,7 +191,7 @@ const initializePosthog = (instance: PostHog) => {
   if (!key) return;
 
   instance.init(key, {
-    api_host: 'https://macro-prox.macroverse.workers.dev/i/ph',
+    api_host: 'https://telemetry.quewd.invalid/i/ph',
     ui_host: 'https://us.posthog.com',
     defaults: '2026-01-30',
     // Scroll depth listens to every scroll in the app (capture phase) and

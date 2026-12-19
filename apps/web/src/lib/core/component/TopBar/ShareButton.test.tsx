@@ -275,7 +275,7 @@ vi.mock('@core/util/currentBlockDocumentName', () => ({
 }));
 vi.mock('@core/util/url', () => ({
   buildSimpleEntityUrl: ({ type, id }: { type: string; id: string }) =>
-    `https://macro.com/app/${type}/${id}`,
+    `https://quewd.com/app/${type}/${id}`,
 }));
 vi.mock('@service-cognition/client', () => ({
   cognitionApiServiceClient: {
@@ -827,7 +827,7 @@ describe('agent session sharing', () => {
     ));
     fireEvent.click(screen.getByRole('button', { name: 'Copy Share Link' }));
     expect(mocks.copyLink).toHaveBeenCalledWith(
-      'https://macro.com/app/task/task-1'
+      'https://quewd.com/app/task/task-1'
     );
   });
 
@@ -905,7 +905,7 @@ describe('agent session sharing', () => {
     setId('current-session');
     fireEvent.click(screen.getByRole('button', { name: 'Copy Share Link' }));
     expect(mocks.copyLink).toHaveBeenCalledWith(
-      'https://macro.com/app/agent/current-session'
+      'https://quewd.com/app/agent/current-session'
     );
   });
   it('shares the persisted session instead of its enclosing launcher identity', async () => {
@@ -951,7 +951,7 @@ describe('agent session sharing', () => {
       expect(screen.queryByRole('tab', { name: 'Link' })).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'Copy Link' }));
       expect(onCopyLink).toHaveBeenCalledWith(
-        'https://macro.com/app/agent/persisted-session'
+        'https://quewd.com/app/agent/persisted-session'
       );
       expect(mocks.sendToChannel).not.toHaveBeenCalled();
       expect(mocks.updateAgentPermissions).not.toHaveBeenCalled();
@@ -1630,7 +1630,7 @@ describe('native project sharing', () => {
     ));
     fireEvent.click(screen.getByRole('button', { name: 'Copy Share Link' }));
     expect(mocks.copyLink).toHaveBeenCalledWith(
-      'https://macro.com/app/initiative/initiative-1'
+      'https://quewd.com/app/initiative/initiative-1'
     );
   });
 
@@ -1986,7 +1986,7 @@ describe('form share roles', () => {
     ));
     fireEvent.click(screen.getByRole('button', { name: 'Copy Share Link' }));
     expect(mocks.copyLink).toHaveBeenCalledWith(
-      'https://macro.com/app/form/form-id'
+      'https://quewd.com/app/form/form-id'
     );
   });
 

@@ -504,7 +504,7 @@ async fn answering_a_request_to_join_removes_its_notification() -> Result<(), Re
 }
 
 /// The join link of the Quewd call an event's organizer attached.
-const CALL_URL: &str = "https://macro.com/app/meet/join/0123456789abcdef0123456789abcdef";
+const CALL_URL: &str = "https://quewd.com/app/meet/join/0123456789abcdef0123456789abcdef";
 
 /// A Google event with a Quewd call attached, as Quewd writes it.
 fn event_with_call(title: &str) -> email_e2e::gmail_emulator::NewEvent {

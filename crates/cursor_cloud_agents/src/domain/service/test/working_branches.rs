@@ -2,7 +2,7 @@ use super::*;
 use crate::outbound::memory_journal::MemoryJournal;
 
 fn native_result(run: &str, branch: &str) -> NativeRecord {
-    native_result_in_repository(run, branch, "github.com/macro-inc/macro")
+    native_result_in_repository(run, branch, "github.com/Quewd/macro")
 }
 
 fn native_result_in_repository(run: &str, branch: &str, repository: &str) -> NativeRecord {
@@ -24,7 +24,7 @@ fn native_result_in_repository(run: &str, branch: &str, repository: &str) -> Nat
 
 fn branches(branch: &str) -> Vec<(String, String)> {
     vec![
-        ("https://github.com/macro-inc/macro".into(), branch.into()),
+        ("https://github.com/Quewd/macro".into(), branch.into()),
         (
             "https://github.com/other/repository".into(),
             "other/work".into(),
@@ -77,7 +77,7 @@ async fn native_no_pr_branch_facts_survive_live_capture_and_durable_replay() {
         .unwrap();
     let mut changed = branches("cursor/actual-work");
     changed.push((
-        "https://github.com/macro-inc/macro".into(),
+        "https://github.com/Quewd/macro".into(),
         "cursor/renamed-work".into(),
     ));
     assert_eq!(live.working_branches(), changed);
@@ -156,10 +156,10 @@ async fn replay_retains_only_latest_branch_across_repository_url_aliases() {
     for (run, repository, branch) in [
         (
             "run-fake-1",
-            "https://github.com/macro-inc/macro",
+            "https://github.com/Quewd/macro",
             "cursor/old",
         ),
-        ("run-fake-2", "github.com/macro-inc/macro", "cursor/new"),
+        ("run-fake-2", "github.com/Quewd/macro", "cursor/new"),
         (
             "run-fake-3",
             "HTTPS://GITHUB.com/Macro-Inc/Macro.git/",

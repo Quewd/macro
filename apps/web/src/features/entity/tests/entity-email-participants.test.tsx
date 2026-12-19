@@ -4,10 +4,10 @@ import { EntityEmailParticipants } from '../extractors/entity-email-participants
 import type { EmailEntity } from '../types/entity';
 
 // The viewer's address book knows notifications@cal.com as "Nathan Flurry"
-// (the first person who booked through it) and wolf@macro.com as a Quewd user.
+// (the first person who booked through it) and wolf@quewd.com as a Quewd user.
 const addressBook: Record<string, string> = {
   'macro|notifications@cal.com': 'Nathan Flurry',
-  'macro|wolf@macro.com': 'Wolf Ryan',
+  'macro|wolf@quewd.com': 'Wolf Ryan',
 };
 
 vi.mock('@core/user', () => ({
@@ -15,7 +15,7 @@ vi.mock('@core/user', () => ({
   getDisplayName: (id: string) => addressBook[id] ?? id.replace('macro|', ''),
 }));
 vi.mock('@core/context/user', () => ({
-  useEmail: () => () => 'teo@macro.com',
+  useEmail: () => () => 'teo@quewd.com',
 }));
 vi.mock('@queries/email/link', () => ({
   useEmailLinksQuery: () => ({
@@ -87,7 +87,7 @@ describe('EntityEmailParticipants', () => {
   it('falls back to the Quewd display name when the message carries no From name', () => {
     const { container } = render(() => (
       <EntityEmailParticipants
-        entity={emailEntity([{ email: 'wolf@macro.com' }])}
+        entity={emailEntity([{ email: 'wolf@quewd.com' }])}
       />
     ));
 
@@ -135,7 +135,7 @@ describe('EntityEmailParticipants', () => {
         entity={emailEntity(
           [
             { email: 'Owner@Tenant.example.com', name: 'Riley Park' },
-            { email: 'wolf@macro.com' },
+            { email: 'wolf@quewd.com' },
           ],
           'outlook'
         )}

@@ -144,7 +144,7 @@ export const createDeferredPosthog = (
       .then(load)
       .then((loaded) => {
         loaded.init(key, {
-          api_host: 'https://macro-prox.macroverse.workers.dev/i/ph',
+          api_host: 'https://telemetry.quewd.invalid/i/ph',
           ui_host: 'https://us.posthog.com',
           defaults: '2026-01-30',
           // Replay the original landing page and any early navigation exactly

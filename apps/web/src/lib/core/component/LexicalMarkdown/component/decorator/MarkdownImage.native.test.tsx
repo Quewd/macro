@@ -34,7 +34,7 @@ import { displayImageUrl } from '@core/util/imageProxy';
 import { MarkdownImage } from './MarkdownImage';
 
 const SCREENSHOT =
-  'https://github.com/macro-inc/macro/raw/e619def1da7ee815b83d68dd676273e23b3eb5a2/11420/before.png';
+  'https://github.com/Quewd/macro/raw/e619def1da7ee815b83d68dd676273e23b3eb5a2/11420/before.png';
 
 const unsetMedia = {
   srcType: 'url',

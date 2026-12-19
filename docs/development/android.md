@@ -418,7 +418,7 @@ attribute.repository_id=assertion.repository_id
 
 Use issuer `https://token.actions.githubusercontent.com`. Restrict the provider's
 attribute condition to the numeric repository and owner IDs (available from
-`gh api repos/macro-inc/macro --jq '{repository: .id, owner: .owner.id}'`)
+`gh api repos/Quewd/macro --jq '{repository: .id, owner: .owner.id}'`)
 and to the three workflows that run `main`'s copy, each for the events it
 runs on: the manual publisher, the watcher, and `Android Play Publish`
 (`workflow_run` workflows always run from the default branch, so their token
@@ -428,18 +428,18 @@ carries `main`'s ref and subject). Save it as `play-condition.cel`:
 assertion.repository_id == '1092407718' &&
 assertion.repository_owner_id == '65687018' &&
 assertion.ref == 'refs/heads/main' &&
-assertion.sub == 'repo:macro-inc/macro:ref:refs/heads/main' &&
+assertion.sub == 'repo:Quewd/macro:ref:refs/heads/main' &&
 (
   (
-    assertion.workflow_ref == 'macro-inc/macro/.github/workflows/publish-android-play.yml@refs/heads/main' &&
+    assertion.workflow_ref == 'Quewd/macro/.github/workflows/publish-android-play.yml@refs/heads/main' &&
     assertion.event_name == 'workflow_dispatch'
   ) ||
   (
-    assertion.workflow_ref == 'macro-inc/macro/.github/workflows/android-release-watch.yml@refs/heads/main' &&
+    assertion.workflow_ref == 'Quewd/macro/.github/workflows/android-release-watch.yml@refs/heads/main' &&
     assertion.event_name in ['schedule', 'workflow_dispatch']
   ) ||
   (
-    assertion.workflow_ref == 'macro-inc/macro/.github/workflows/android-play-publish.yml@refs/heads/main' &&
+    assertion.workflow_ref == 'Quewd/macro/.github/workflows/android-play-publish.yml@refs/heads/main' &&
     assertion.event_name == 'workflow_run'
   )
 )
@@ -495,9 +495,9 @@ gcloud iam service-accounts add-iam-policy-binding \
 After those succeed, configure the repository variables:
 
 ```sh
-gh variable set GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER --repo macro-inc/macro \
+gh variable set GOOGLE_PLAY_WORKLOAD_IDENTITY_PROVIDER --repo Quewd/macro \
   --body projects/1024168288732/locations/global/workloadIdentityPools/github-play/providers/macro
-gh variable set GOOGLE_PLAY_SERVICE_ACCOUNT --repo macro-inc/macro \
+gh variable set GOOGLE_PLAY_SERVICE_ACCOUNT --repo Quewd/macro \
   --body google-play-publisher@macro-435922.iam.gserviceaccount.com
 ```
 
@@ -838,7 +838,7 @@ bun scripts/android-assetlinks.ts 'AA:BB:...32-byte-SHA256-fingerprint...'
 ```
 
 Publish the resulting JSON at `https://<host>/.well-known/assetlinks.json` for each
-intended host: `macro.com`, `dev.macro.com`, `staging.macro.com`. This repository
+intended host: `quewd.com`, `dev.quewd.com`, `staging.quewd.com`. This repository
 does not automatically publish the source file to those domain roots. Production needs
 the **Play App Signing** fingerprint, not merely the upload key; keep debug
 certificates on the development host. Builds do not publish domain associations.
@@ -853,7 +853,7 @@ After installing an APK signed with an associated certificate:
 ```sh
 adb shell pm verify-app-links --re-verify com.quewd.mobile
 adb shell pm get-app-links com.quewd.mobile
-adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.DEFAULT -c android.intent.category.BROWSABLE -d 'https://dev.macro.com/app/task/TASK_ID'
+adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.DEFAULT -c android.intent.category.BROWSABLE -d 'https://dev.quewd.com/app/task/TASK_ID'
 ```
 
 Adding `-p com.quewd.mobile` tests routing but does not prove domain verification.

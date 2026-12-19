@@ -391,7 +391,7 @@ describe('AgentSession', () => {
 
     await expect(
       macro.agentSessions.repositoryBranches(
-        'https://github.com/macro-inc/macro',
+        'https://github.com/Quewd/macro',
       ),
     ).resolves.toEqual(['main', 'develop']);
 
@@ -510,7 +510,7 @@ describe('AgentSession', () => {
     await expect(
       macro.agentSessions.createManaged({
         agent: macro.agents.byId(session.botId),
-        repoUrl: 'https://github.com/macro-inc/macro',
+        repoUrl: 'https://github.com/Quewd/macro',
       }),
     ).rejects.toMatchObject({
       name: 'MacroApiError',

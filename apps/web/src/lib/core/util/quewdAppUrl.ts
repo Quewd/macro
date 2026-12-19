@@ -4,10 +4,10 @@ import { QUEWD_WEB_ORIGIN } from './webOrigin';
 const Hosts = {
   Prod: 'quewd.com',
   App: 'app.quewd.com',
-  Dev: 'dev.macro.com',
+  Dev: 'dev.quewd.com',
   // Links made before the move to quewd.com still open inside the app.
-  LegacyProd: 'macro.com',
-  LegacyStaging: 'staging.macro.com',
+  LegacyProd: 'quewd.com',
+  LegacyStaging: 'staging.quewd.com',
   Localhost: 'localhost',
   // The webview's own origin under the http asset scheme (e.g. Windows/Android),
   // where `window.location.hostname` is `tauri.localhost` rather than `localhost`.
@@ -35,7 +35,7 @@ function webOriginHostname(): string {
 function cleanHostname(hostname: string): string {
   // Strip only a leading `www.` (parity with the Rust `strip_prefix("www.")`);
   // a bare `replace('www.', '')` would also collapse a mid-string occurrence,
-  // e.g. `macro.www.com` -> `macro.com`, letting a foreign host masquerade as
+  // e.g. `macro.www.com` -> `quewd.com`, letting a foreign host masquerade as
   // a Quewd one.
   return hostname.toLowerCase().replace(/^www\./, '');
 }
@@ -67,7 +67,7 @@ export function isValidMacroAppHostname(hostname: string): boolean {
   // On Tauri, window.location.hostname is 'localhost' (custom tauri:// scheme)
   // or 'tauri.localhost' (http asset scheme, e.g. Windows/Android), but Quewd
   // links are built with the real web origin (quewd.com, or a legacy
-  // macro.com host for links made before the move). The desktop app can also
+  // quewd.com host for links made before the move). The desktop app can also
   // show the live site itself, on quewd.com. Accept any recognized Quewd host
   // when running inside the native Tauri app.
   if (

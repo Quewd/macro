@@ -10,8 +10,8 @@ function webHostedOrigin(): string {
   const configured = import.meta.env.VITE_QUEWD_ASSET_ORIGIN;
   if (configured) return configured;
   return import.meta.env.MODE === 'development'
-    ? 'https://dev.macro.com'
-    : 'https://macro.com';
+    ? 'https://dev.quewd.com'
+    : 'https://quewd.com';
 }
 
 /**

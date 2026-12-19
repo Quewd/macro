@@ -15,7 +15,7 @@ fn author_only_channel_match_without_highlight_keeps_deep_link() {
             serde_json::json!({
                 "entity_id": channel_id, "message_id": message_id,
                 "thread_id": thread.unwrap_or(message_id), "channel_type": "private",
-                "sender_id": "macro|system@macro.com", "mentions": [],
+                "sender_id": "macro|system@quewd.com", "mentions": [],
                 "imported_author": "quartzarchivebot"
             }),
         )
@@ -35,7 +35,7 @@ fn author_only_channel_match_without_highlight_keeps_deep_link() {
         };
         assert_eq!(goto.channel_message_id, message_id);
         assert_eq!(goto.thread_id, thread);
-        assert_eq!(goto.sender_id, "macro|system@macro.com");
+        assert_eq!(goto.sender_id, "macro|system@quewd.com");
     }
 }
 
@@ -145,11 +145,11 @@ fn test_deserialization() -> anyhow::Result<()> {
             "_score": 27.399992,
             "_source": {
               "cc": [
-                "hutch@macro.com",
+                "hutch@quewd.com",
                 "review_requested@noreply.github.com"
               ],
               "bcc": [],
-              "subject": "[macro-inc/macro-api] chore: improve ws api gateway authorizer lambda (PR #2520)",
+              "subject": "[Quewd/macro-api] chore: improve ws api gateway authorizer lambda (PR #2520)",
               "message_id": "019a5a07-b09d-7af9-b6ce-98bced9353d2",
               "entity_id": "019a5a07-a1ed-7342-93a7-861582b59a55",
               "link_id": "01976c0a-7554-719c-a2fc-d4dcf7e8a8bf",
@@ -163,7 +163,7 @@ fn test_deserialization() -> anyhow::Result<()> {
               "thread_id": "019a5a07-a1ed-7342-93a7-861582b59a55",
               "sent_at_millis": 1762447040000_i64,
               "sender": "notifications@github.com",
-              "user_id": "macro|hutch@macro.com",
+              "user_id": "macro|hutch@quewd.com",
               "updated_at_millis": 1762447044000_i64,
               "recipients": [
                 "macro-api@noreply.github.com"
@@ -174,9 +174,9 @@ fn test_deserialization() -> anyhow::Result<()> {
                 ":\n* N/A\n* 🤖 Automated\n#### You can view, comment on, or merge this pull request online at:\nhttps://<macro_em>github.com</macro_em>",
                 "* f39426a make it TS\n#### File Changes\n(6 files)\n* **A** websocket/handlers/authorization-handler/.<macro_em>gitignore</macro_em>",
                 "authorization-handler/tsconfig.json (18)\n* **M** websocket/infra/index.ts (65)\n#### Patch Links:\n* https://<macro_em>github.com</macro_em>",
-                "/macro-inc/macro-api/pull/2520.patch\n* https://<macro_em>github.com</macro_em>/macro-inc/macro-api/pull/2520.diff\n—\nReply",
+                "/Quewd/macro-api/pull/2520.patch\n* https://<macro_em>github.com</macro_em>/Quewd/macro-api/pull/2520.diff\n—\nReply",
                 "to this email directly, view it on <macro_em>GitHub</macro_em>, or unsubscribe.",
-                "You are receiving this because your review was requested.Message ID: <macro-inc/macro-api/pull/2520@<macro_em>github.com</macro_em>"
+                "You are receiving this because your review was requested.Message ID: <Quewd/macro-api/pull/2520@<macro_em>github.com</macro_em>"
               ]
             }
           },
@@ -201,10 +201,10 @@ fn test_deserialization() -> anyhow::Result<()> {
               "updated_at": 1759266586,
               "sent_at_millis": 1759241406000_i64,
               "sender": "events@pulumi.com",
-              "user_id": "macro|hutch@macro.com",
+              "user_id": "macro|hutch@quewd.com",
               "updated_at_millis": 1759266586000_i64,
               "recipients": [
-                "hutch@macro.com"
+                "hutch@quewd.com"
               ]
             },
             "highlight": {
@@ -224,7 +224,7 @@ fn test_deserialization() -> anyhow::Result<()> {
               "updated_at": 1752523635,
               "updated_at_millis": 1752523635000_i64,
               "file_type": "pdf",
-              "owner_id": "macro|teo@macro.com",
+              "owner_id": "macro|teo@quewd.com",
               "document_id": "013021c7-5e14-4aab-855e-01413fff85dc",
               "document_version_id": 10091,
               "entity_id": "013021c7-5e14-4aab-855e-01413fff85dc",
@@ -261,7 +261,7 @@ fn test_deserialization() -> anyhow::Result<()> {
               "updated_at": 1761742084,
               "sent_at_millis": 1761742081000_i64,
               "sender": "noreply@github.com",
-              "user_id": "macro|hutch@macro.com",
+              "user_id": "macro|hutch@quewd.com",
               "updated_at_millis": 1761742084000_i64,
               "recipients": [
                 "will@thehutchery.com"
@@ -285,7 +285,7 @@ fn test_deserialization() -> anyhow::Result<()> {
               "updated_at": 1752522588,
               "updated_at_millis": 1752522588000_i64,
               "file_type": "pdf",
-              "owner_id": "macro|teo@macro.com",
+              "owner_id": "macro|teo@quewd.com",
               "document_id": "71ff8822-b421-4cab-b23e-f65355bf90d4",
               "document_version_id": 511386,
               "entity_id": "71ff8822-b421-4cab-b23e-f65355bf90d4",
@@ -306,11 +306,11 @@ fn test_deserialization() -> anyhow::Result<()> {
             "_score": 17.500538,
             "_source": {
               "cc": [
-                "hutch@macro.com",
+                "hutch@quewd.com",
                 "review_requested@noreply.github.com"
               ],
               "bcc": [],
-              "subject": "[macro-inc/macro-api] fix table name in policy (PR #2425)",
+              "subject": "[Quewd/macro-api] fix table name in policy (PR #2425)",
               "message_id": "019a1675-8467-7cb3-b57d-8c5c45d5b50c",
               "entity_id": "019a1675-844c-7dcc-bd45-109c25b94fa0",
               "link_id": "01976c0a-7554-719c-a2fc-d4dcf7e8a8bf",
@@ -326,7 +326,7 @@ fn test_deserialization() -> anyhow::Result<()> {
               "updated_at": 1761313391,
               "sent_at_millis": 1761313387000_i64,
               "sender": "notifications@github.com",
-              "user_id": "macro|hutch@macro.com",
+              "user_id": "macro|hutch@quewd.com",
               "updated_at_millis": 1761313391000_i64,
               "recipients": [
                 "macro-api@noreply.github.com"
@@ -334,11 +334,11 @@ fn test_deserialization() -> anyhow::Result<()> {
             },
             "highlight": {
               "content": [
-                "#### You can view, comment on, or merge this pull request online at:\nhttps://<macro_em>github.com</macro_em>/macro-inc/macro-api",
+                "#### You can view, comment on, or merge this pull request online at:\nhttps://<macro_em>github.com</macro_em>/Quewd/macro-api",
                 "** cloud-storage/infra/packages/resources/src/resources/frecency.ts (4)\n#### Patch Links:\n* https://<macro_em>github.com</macro_em>",
-                "/macro-inc/macro-api/pull/2425.patch\n* https://<macro_em>github.com</macro_em>/macro-inc/macro-api/pull/2425.diff\n—\nReply",
+                "/Quewd/macro-api/pull/2425.patch\n* https://<macro_em>github.com</macro_em>/Quewd/macro-api/pull/2425.diff\n—\nReply",
                 "to this email directly, view it on <macro_em>GitHub</macro_em>, or unsubscribe.",
-                "You are receiving this because your review was requested.Message ID: <macro-inc/macro-api/pull/2425@<macro_em>github.com</macro_em>"
+                "You are receiving this because your review was requested.Message ID: <Quewd/macro-api/pull/2425@<macro_em>github.com</macro_em>"
               ]
             }
           },
@@ -348,11 +348,11 @@ fn test_deserialization() -> anyhow::Result<()> {
             "_score": 17.168581,
             "_source": {
               "cc": [
-                "hutch@macro.com",
+                "hutch@quewd.com",
                 "review_requested@noreply.github.com"
               ],
               "bcc": [],
-              "subject": "[macro-inc/macro-api] Fix conn gateway var name (PR #2471)",
+              "subject": "[Quewd/macro-api] Fix conn gateway var name (PR #2471)",
               "message_id": "019a3653-cd3b-7b24-9dd7-9090e7d30f65",
               "entity_id": "019a3653-c914-769b-9454-3b70dc2ad966",
               "link_id": "01976c0a-7554-719c-a2fc-d4dcf7e8a8bf",
@@ -368,7 +368,7 @@ fn test_deserialization() -> anyhow::Result<()> {
               "updated_at": 1761848053,
               "sent_at_millis": 1761848050000_i64,
               "sender": "notifications@github.com",
-              "user_id": "macro|hutch@macro.com",
+              "user_id": "macro|hutch@quewd.com",
               "updated_at_millis": 1761848053000_i64,
               "recipients": [
                 "macro-api@noreply.github.com"
@@ -378,9 +378,9 @@ fn test_deserialization() -> anyhow::Result<()> {
               "content": [
                 "just rename the thing\n#### You can view, comment on, or merge this pull request online at:\nhttps://<macro_em>github.com</macro_em>",
                 "file)\n* **M** cloud-storage/infra/stacks/connection-gateway/index.ts (2)\n#### Patch Links:\n* https://<macro_em>github.com</macro_em>",
-                "/macro-inc/macro-api/pull/2471.patch\n* https://<macro_em>github.com</macro_em>/macro-inc/macro-api/pull/2471.diff\n—\nReply",
+                "/Quewd/macro-api/pull/2471.patch\n* https://<macro_em>github.com</macro_em>/Quewd/macro-api/pull/2471.diff\n—\nReply",
                 "to this email directly, view it on <macro_em>GitHub</macro_em>, or unsubscribe.",
-                "You are receiving this because your review was requested.Message ID: <macro-inc/macro-api/pull/2471@<macro_em>github.com</macro_em>"
+                "You are receiving this because your review was requested.Message ID: <Quewd/macro-api/pull/2471@<macro_em>github.com</macro_em>"
               ]
             }
           },
@@ -390,11 +390,11 @@ fn test_deserialization() -> anyhow::Result<()> {
             "_score": 17.127216,
             "_source": {
               "cc": [
-                "hutch@macro.com",
+                "hutch@quewd.com",
                 "comment@noreply.github.com"
               ],
               "bcc": [],
-              "subject": "Re: [macro-inc/macro-api] Update macrodb to use sqlx (PR #2423)",
+              "subject": "Re: [Quewd/macro-api] Update macrodb to use sqlx (PR #2423)",
               "message_id": "019a12d7-9a39-7ce4-a407-a737db30bdfd",
               "entity_id": "019a12cf-ed6d-7cbc-b705-a78bbbe1bba0",
               "link_id": "01976c0a-7554-719c-a2fc-d4dcf7e8a8bf",
@@ -410,7 +410,7 @@ fn test_deserialization() -> anyhow::Result<()> {
               "updated_at": 1761252711,
               "sent_at_millis": 1761252648000_i64,
               "sender": "notifications@github.com",
-              "user_id": "macro|hutch@macro.com",
+              "user_id": "macro|hutch@quewd.com",
               "updated_at_millis": 1761252711000_i64,
               "recipients": [
                 "macro-api@noreply.github.com"
@@ -420,7 +420,7 @@ fn test_deserialization() -> anyhow::Result<()> {
               "content": [
                 "In .<macro_em>github</macro_em>/workflows/db-client-check.yml:\n> @@ -1,12 +1,12 @@\nname: db client check\non:\npull_request:",
                 "' \nimage.png (view on web)\nsometimes it be your own self\n—\nReply to this email directly, view it on <macro_em>GitHub</macro_em>",
-                "are receiving this because you commented.Message ID: <macro-inc/macro-api/pull/2423/review/3372627995@<macro_em>github.com</macro_em>"
+                "are receiving this because you commented.Message ID: <Quewd/macro-api/pull/2423/review/3372627995@<macro_em>github.com</macro_em>"
               ]
             }
           },
@@ -430,11 +430,11 @@ fn test_deserialization() -> anyhow::Result<()> {
             "_score": 17.092716,
             "_source": {
               "cc": [
-                "hutch@macro.com",
+                "hutch@quewd.com",
                 "review_requested@noreply.github.com"
               ],
               "bcc": [],
-              "subject": "[macro-inc/macro-api] Upgrade db version (PR #2466)",
+              "subject": "[Quewd/macro-api] Upgrade db version (PR #2466)",
               "message_id": "019a3575-3541-7c31-9857-5dfea488c4c6",
               "entity_id": "019a3575-3540-7231-8b83-51279a1bf623",
               "link_id": "01976c0a-7554-719c-a2fc-d4dcf7e8a8bf",
@@ -449,7 +449,7 @@ fn test_deserialization() -> anyhow::Result<()> {
               "updated_at": 1761833465,
               "sent_at_millis": 1761833460000_i64,
               "sender": "notifications@github.com",
-              "user_id": "macro|hutch@macro.com",
+              "user_id": "macro|hutch@quewd.com",
               "updated_at_millis": 1761833465000_i64,
               "recipients": [
                 "macro-api@noreply.github.com"
@@ -459,9 +459,9 @@ fn test_deserialization() -> anyhow::Result<()> {
               "content": [
                 ":\n* N/A\n* 🤖 Automated\n#### You can view, comment on, or merge this pull request online at:\nhttps://<macro_em>github.com</macro_em>",
                 "* **M** cloud-storage/infra/packages/resources/src/resources/rds.ts (2)\n#### Patch Links:\n* https://<macro_em>github.com</macro_em>",
-                "/macro-inc/macro-api/pull/2466.patch\n* https://<macro_em>github.com</macro_em>/macro-inc/macro-api/pull/2466.diff\n—\nReply",
+                "/Quewd/macro-api/pull/2466.patch\n* https://<macro_em>github.com</macro_em>/Quewd/macro-api/pull/2466.diff\n—\nReply",
                 "to this email directly, view it on <macro_em>GitHub</macro_em>, or unsubscribe.",
-                "You are receiving this because your review was requested.Message ID: <macro-inc/macro-api/pull/2466@<macro_em>github.com</macro_em>"
+                "You are receiving this because your review was requested.Message ID: <Quewd/macro-api/pull/2466@<macro_em>github.com</macro_em>"
               ]
             }
           },
@@ -471,11 +471,11 @@ fn test_deserialization() -> anyhow::Result<()> {
             "_score": 17.033447,
             "_source": {
               "cc": [
-                "hutch@macro.com",
+                "hutch@quewd.com",
                 "review_requested@noreply.github.com"
               ],
               "bcc": [],
-              "subject": "[macro-inc/macro-api] seanaye/add/conn gateway pg frecency (PR #2457)",
+              "subject": "[Quewd/macro-api] seanaye/add/conn gateway pg frecency (PR #2457)",
               "message_id": "019a30b1-c647-7949-8be2-1ef3f2195790",
               "entity_id": "019a30ae-2a24-78b3-9eef-e3aa7594a1e4",
               "link_id": "01976c0a-7554-719c-a2fc-d4dcf7e8a8bf",
@@ -491,7 +491,7 @@ fn test_deserialization() -> anyhow::Result<()> {
               "updated_at": 1761753548,
               "sent_at_millis": 1761753544000_i64,
               "sender": "notifications@github.com",
-              "user_id": "macro|hutch@macro.com",
+              "user_id": "macro|hutch@quewd.com",
               "updated_at_millis": 1761753548000_i64,
               "recipients": [
                 "macro-api@noreply.github.com"
@@ -502,9 +502,9 @@ fn test_deserialization() -> anyhow::Result<()> {
                 ":\n* N/A\n* 🤖 Automated\n#### You can view, comment on, or merge this pull request online at:\nhttps://<macro_em>github.com</macro_em>",
                 "to pg frecency\n* 3c44249 use secret macro_db connection string\n#### File Changes\n(14 files)\n* **M** .<macro_em>github</macro_em>",
                 "connection-gateway/index.ts (12)\n* **M** cloud-storage/remote_env_var/src/lib.rs (16)\n#### Patch Links:\n* https://<macro_em>github.com</macro_em>",
-                "/macro-inc/macro-api/pull/2457.patch\n* https://<macro_em>github.com</macro_em>/macro-inc/macro-api/pull/2457.diff\n—\nReply",
+                "/Quewd/macro-api/pull/2457.patch\n* https://<macro_em>github.com</macro_em>/Quewd/macro-api/pull/2457.diff\n—\nReply",
                 "to this email directly, view it on <macro_em>GitHub</macro_em>, or unsubscribe.",
-                "You are receiving this because your review was requested.Message ID: <macro-inc/macro-api/pull/2457@<macro_em>github.com</macro_em>"
+                "You are receiving this because your review was requested.Message ID: <Quewd/macro-api/pull/2457@<macro_em>github.com</macro_em>"
               ]
             }
           }

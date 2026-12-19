@@ -20,8 +20,8 @@ mod appearance;
 pub(crate) mod runs;
 mod topics;
 
-pub(crate) const OWNER: &str = "macro|suggestions-owner@macro.com";
-const OTHER: &str = "macro|suggestions-other@macro.com";
+pub(crate) const OWNER: &str = "macro|suggestions-owner@quewd.com";
+const OTHER: &str = "macro|suggestions-other@quewd.com";
 
 pub(crate) fn user(id: &'static str) -> MacroUserIdStr<'static> {
     MacroUserIdStr::parse_from_str(id).unwrap()

@@ -7,7 +7,7 @@ vi.mock('@core/user', () => ({
   emailToMacroId: (email: string) =>
     email.includes('@') ? `macro|${email}` : undefined,
   getDisplayName: (id: string) =>
-    id === 'macro|jacob@macro.com'
+    id === 'macro|jacob@quewd.com'
       ? 'Jacob Beckerman'
       : id.replace(/^macro\|/, ''),
 }));
@@ -20,7 +20,7 @@ function event(
   return {
     id: 'event',
     name: 'Out of office',
-    ownerId: 'macro|gab@macro.com',
+    ownerId: 'macro|gab@quewd.com',
     type: 'calendar_event',
     status: 'confirmed',
     isReadOnly: false,
@@ -51,7 +51,7 @@ describe('CalendarEventWhen organizer', () => {
   it('prefers the Quewd profile name when the organizer has one', () => {
     render(() => (
       <CalendarEventWhen
-        entity={event({ name: 'jacob', email: 'jacob@macro.com' })}
+        entity={event({ name: 'jacob', email: 'jacob@quewd.com' })}
       />
     ));
 

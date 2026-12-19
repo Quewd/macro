@@ -24,7 +24,7 @@ Only include things the user did — skip other people's edits, messages, and co
 
 Order everything chronologically and group by part of day (morning / afternoon / evening). One line per event:
 
-- `9:14 — Merged PR #512 "fix flaky retry test" (macro-inc/macro)`
+- `9:14 — Merged PR #512 "fix flaky retry test" (Quewd/macro)`
 - `11:30 — Call with design team (32 min)`
 - `2:05 — Completed task "Migrate mentions table"`
 

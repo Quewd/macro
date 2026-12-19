@@ -1,6 +1,6 @@
 # Comment schema drop release
 
-[Schema-drop PR #7360](https://github.com/macro-inc/macro/pull/7360) includes both
+[Schema-drop PR #7360](https://github.com/Quewd/macro/pull/7360) includes both
 the final PDF highlight query fix and the legacy schema drop in one release.
 The user explicitly accepted temporary PDF highlight discussion failures on
 October 2, overriding the usual separate-release rule in
@@ -30,10 +30,10 @@ The database table rewrite also has its own locking impact, described below.
 
 ## Completed rollout evidence
 
-- Contract PR [#6732](https://github.com/macro-inc/macro/pull/6732), squash
+- Contract PR [#6732](https://github.com/Quewd/macro/pull/6732), squash
   `f7b3753db2b5b6b1660d83f68086ec751f986dab`, is an ancestor of release
   `v2026.10.1.0`, commit `4dcc0d2529c66c3f707f7e30bf8ab804d15566c1`.
-- [Deployment run 36934197899](https://github.com/macro-inc/macro/actions/runs/36934197899)
+- [Deployment run 36934197899](https://github.com/Quewd/macro/actions/runs/36934197899)
   completed all Cloud Storage deployments and migrations, the web app, sync,
   and AI editing on October 1. Only the separate website deployment failed.
 - Production CRM import completed September 29: 77 messages inserted, 76

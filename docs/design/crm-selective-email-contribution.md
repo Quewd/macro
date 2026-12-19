@@ -608,7 +608,7 @@ flag-off-as-all-mail turns a rollout control into a disclosure.
    activation API or eligibility edits. This phase does not require eligibility
    changes; the following phase depends on the merged thread-exclusion contract.
 2. **Eligibility and live resolution.** After PR 1 **and merged
-   [thread exclusions](https://github.com/macro-inc/macro/pull/10836)**,
+   [thread exclusions](https://github.com/Quewd/macro/pull/10836)**,
    update `crm_email_thread_allowed`, set-based ingestion and the inlined Team
    reader together, plus compatible consent readers. Reuse its veto, add indexed
    live-target joins/reverse references and parity/performance evidence. Still

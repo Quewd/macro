@@ -93,9 +93,9 @@ test('ordinary prose about Quewd is not internal wording', async () => {
   for (const text of [
     'Welcome to Quewd. Let me know what you need.',
     'I use Quewd.app on my laptop.',
-    'Here it is: https://macro.com/app/md/0190a1b2',
-    'Ask <m-user-mention>{"userId":"macro|ada@macro.com","email":"ada@macro.com"}</m-user-mention> about it.',
-    'Write to ada@macro.com.',
+    'Here it is: https://quewd.com/app/md/0190a1b2',
+    'Ask <m-user-mention>{"userId":"macro|ada@quewd.com","email":"ada@quewd.com"}</m-user-mention> about it.',
+    'Write to ada@quewd.com.',
     'We watched the Muppets last night.',
     'I posted your message in the channel.',
     'The meeting is at 4:05.',

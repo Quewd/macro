@@ -21,11 +21,11 @@ fn callback_original_url_allows_trusted_destinations() {
 fn callback_original_url_rejects_untrusted_destinations() {
     for original_url in [
         "https://evil.example.com/phish",
-        "https://macro.com.example.com/phish",
-        "https://www.macro.com.example.com/phish",
-        "http://macro.com/phish",
-        "http://www.macro.com/phish",
-        "https://macro.com/app/login",
+        "https://quewd.com.example.com/phish",
+        "https://www.quewd.com.example.com/phish",
+        "http://quewd.com/phish",
+        "http://www.quewd.com/phish",
+        "https://quewd.com/app/login",
         "https://quewd.com.example.com/phish",
         "http://quewd.com/phish",
         "javascript:alert('redirected')",
@@ -118,7 +118,7 @@ fn outlook_authorization_state_round_trips_through_callback_with_pkce_and_nonce(
         "client-id".into(),
         "client-secret".into(),
         "https://auth.example.com".into(),
-        "https://macro.com/app".into(),
+        "https://quewd.com/app".into(),
         "google-client-id".into(),
         "google-client-secret".into(),
     )
@@ -236,7 +236,7 @@ fn callback_accepts_unsigned_state_only_for_sign_in() {
 
     // The pre-signing wire format: an attacker-chosen link_id in plain JSON.
     let forged = format!(
-        r#"{{"identity_provider_id":"google-gmail","link_id":"{}","original_url":"https://macro.com/app"}}"#,
+        r#"{{"identity_provider_id":"google-gmail","link_id":"{}","original_url":"https://quewd.com/app"}}"#,
         Uuid::now_v7()
     );
     assert_eq!(
@@ -317,7 +317,7 @@ fn callback_accepts_signed_admin_consent_state_for_its_provider() {
     let consent = AdminConsentState {
         kind: AdminConsentKind::AdminConsent,
         provider: LinkProvider::Microsoft,
-        original_url: "https://macro.com/app/inbox-link-callback".into(),
+        original_url: "https://quewd.com/app/inbox-link-callback".into(),
     };
     let token = sign_admin_consent_state(&consent, &key()).unwrap();
 
@@ -355,7 +355,7 @@ fn admin_consent_return_redirects_to_the_app_with_the_outcome() {
     let consent = AdminConsentState {
         kind: AdminConsentKind::AdminConsent,
         provider: LinkProvider::Microsoft,
-        original_url: "https://macro.com/app/inbox-link-callback?view=all".into(),
+        original_url: "https://quewd.com/app/inbox-link-callback?view=all".into(),
     };
 
     let granted = admin_consent_outcome(

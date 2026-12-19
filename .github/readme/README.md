@@ -15,7 +15,7 @@ GitHub's theme) is the wordmark and tagline above the top of Home from the same 
 
 - **Stage:** the videos' dark studio background on a 2400×1350 canvas with 40 px corners. Light stays on the
   stage: nothing is drawn over the app, so its colors are its own.
-- **Headline:** each surface's line from macro.com, in Roboto Slab at weight 320 (the site's heading font).
+- **Headline:** each surface's line from quewd.com, in Roboto Slab at weight 320 (the site's heading font).
   The header carries the Quewd mark, wordmark and tagline instead, so the README has no separate logo.
 - **Window:** the desktop app as filmed, with its own tab strip and the traffic lights in its corner. It is
   shown large (about 1.6× CSS) so the UI reads at README width, and runs off the bottom edge.
@@ -34,7 +34,7 @@ Refresh the source timestamps with:
 
 ```sh
 gh api --paginate -H 'Accept: application/vnd.github.star+json' \
-  'repos/macro-inc/macro/stargazers?per_page=100' --jq '.[].starred_at'
+  'repos/Quewd/macro/stargazers?per_page=100' --jq '.[].starred_at'
 ```
 
 Update `SERIES`, its snapshot comment, the axis bounds and month labels as

@@ -88,7 +88,7 @@
           ]
         },
         {
-          "host": "macro.com",
+          "host": "quewd.com",
           "path": [
             "/app"
           ],
@@ -97,7 +97,7 @@
           ]
         },
         {
-          "host": "dev.macro.com",
+          "host": "dev.quewd.com",
           "path": [
             "/app"
           ],
@@ -106,7 +106,7 @@
           ]
         },
         {
-          "host": "staging.macro.com",
+          "host": "staging.quewd.com",
           "path": [
             "/app"
           ],

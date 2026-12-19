@@ -61,9 +61,9 @@ mod views;
 
 use fakes::*;
 
-const OWNER: &str = "macro|owner@macro.com";
-const VIEWER: &str = "macro|viewer@macro.com";
-const STRANGER: &str = "macro|stranger@macro.com";
+const OWNER: &str = "macro|owner@quewd.com";
+const VIEWER: &str = "macro|viewer@quewd.com";
+const STRANGER: &str = "macro|stranger@quewd.com";
 
 fn user(id: &'static str) -> MacroUserIdStr<'static> {
     MacroUserIdStr::parse_from_str(id).expect("valid user id")

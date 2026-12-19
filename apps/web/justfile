@@ -115,7 +115,7 @@ local:
     PORT='{{port}}' VITE_LOCAL_SERVERS='{{servers}}' bun run --bun dev
 
 local-sync-playground:
-    VITE_LOCAL_SERVERS='ALL' VITE_SYNC_SERVICE_HOST='sync-service-playground.macroverse.workers.dev' bun run --bun dev
+    VITE_LOCAL_SERVERS='ALL' VITE_SYNC_SERVICE_HOST='sync-service-playground.quewd.invalid' bun run --bun dev
 
 local-dcs:
     VITE_LOCAL_SERVERS='cognition-service,cognition-websocket-service' bun run --bun dev
@@ -204,7 +204,7 @@ build-tauri: build-wasm
     find dist -type f -name '*.map' -delete
     rm -rf dist/web-hosted
 
-# As build-tauri, but MODE=development so the bundle talks to dev.macro.com.
+# As build-tauri, but MODE=development so the bundle talks to dev.quewd.com.
 # Used by `ios-build-sim`: a PR preview must never be wired to production.
 [private]
 build-tauri-dev: build-cache-wasm build-agent-fold-wasm

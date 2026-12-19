@@ -22,23 +22,23 @@ fn parse_user_ids(
 #[sqlx::test(fixtures(path = "../../../fixtures", scripts("user_names_with_email")))]
 async fn test_get_user_names_with_email_basic(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let user_profile_ids = parse_user_ids(vec![
-        "macro|user_profile_1@macro.com",
-        "macro|user_profile_2@macro.com",
+        "macro|user_profile_1@quewd.com",
+        "macro|user_profile_2@quewd.com",
     ])?;
 
     let mut names =
-        get_user_names_with_email(&pool, "macro|user_profile_1@macro.com", user_profile_ids)
+        get_user_names_with_email(&pool, "macro|user_profile_1@quewd.com", user_profile_ids)
             .await?;
     names.sort_by(|a, b| a.id.cmp(&b.id));
 
     assert_eq!(names.len(), 2);
 
-    // Sorted: macro|user_profile_1@macro.com, macro|user_profile_2@macro.com
-    assert_eq!(names[0].id, "macro|user_profile_1@macro.com");
+    // Sorted: macro|user_profile_1@quewd.com, macro|user_profile_2@quewd.com
+    assert_eq!(names[0].id, "macro|user_profile_1@quewd.com");
     assert_eq!(names[0].first_name, Some("JohnMacroContact".to_string()));
     assert_eq!(names[0].last_name, Some("DoeMacroContact".to_string()));
 
-    assert_eq!(names[1].id, "macro|user_profile_2@macro.com");
+    assert_eq!(names[1].id, "macro|user_profile_2@quewd.com");
     assert_eq!(names[1].first_name, Some("JaneMacroContact".to_string()));
     assert_eq!(names[1].last_name, Some("SmithMacroContact".to_string()));
 
@@ -50,14 +50,14 @@ async fn test_get_user_names_with_email_fallback_to_contact(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     // User with N/A name should fall back to email contact name
-    let user_profile_ids = parse_user_ids(vec!["macro|user_profile_3@macro.com"])?;
+    let user_profile_ids = parse_user_ids(vec!["macro|user_profile_3@quewd.com"])?;
 
     let names =
-        get_user_names_with_email(&pool, "macro|user_profile_1@macro.com", user_profile_ids)
+        get_user_names_with_email(&pool, "macro|user_profile_1@quewd.com", user_profile_ids)
             .await?;
 
     assert_eq!(names.len(), 1);
-    assert_eq!(names[0].id, "macro|user_profile_3@macro.com");
+    assert_eq!(names[0].id, "macro|user_profile_3@quewd.com");
     assert_eq!(names[0].first_name, Some("BobEmailContact".to_string()));
     assert_eq!(names[0].last_name, Some("JohnsonEmailContact".to_string()));
 
@@ -70,7 +70,7 @@ async fn test_get_user_names_with_email_contact_only(pool: Pool<Postgres>) -> an
     let user_profile_ids = parse_user_ids(vec!["macro|contact@example.com"])?;
 
     let names =
-        get_user_names_with_email(&pool, "macro|user_profile_1@macro.com", user_profile_ids)
+        get_user_names_with_email(&pool, "macro|user_profile_1@quewd.com", user_profile_ids)
             .await?;
 
     assert_eq!(names.len(), 1);
@@ -85,28 +85,28 @@ async fn test_get_user_names_with_email_contact_only(pool: Pool<Postgres>) -> an
 async fn test_get_user_names_with_email_mixed(pool: Pool<Postgres>) -> anyhow::Result<()> {
     // Mix of users with names, N/A fallback, and contact-only
     let user_profile_ids = parse_user_ids(vec![
-        "macro|user_profile_1@macro.com",
-        "macro|user_profile_3@macro.com",
+        "macro|user_profile_1@quewd.com",
+        "macro|user_profile_3@quewd.com",
         "macro|contact@example.com",
     ])?;
 
     let mut names =
-        get_user_names_with_email(&pool, "macro|user_profile_1@macro.com", user_profile_ids)
+        get_user_names_with_email(&pool, "macro|user_profile_1@quewd.com", user_profile_ids)
             .await?;
     names.sort_by(|a, b| a.id.cmp(&b.id));
 
     assert_eq!(names.len(), 3);
 
-    // Sorted: macro|contact@example.com, macro|user_profile_1@macro.com, macro|user_profile_3@macro.com
+    // Sorted: macro|contact@example.com, macro|user_profile_1@quewd.com, macro|user_profile_3@quewd.com
     assert_eq!(names[0].id, "macro|contact@example.com");
     assert_eq!(names[0].first_name, Some("AliceEmailContact".to_string()));
     assert_eq!(names[0].last_name, Some("WilliamsEmailContact".to_string()));
 
-    assert_eq!(names[1].id, "macro|user_profile_1@macro.com");
+    assert_eq!(names[1].id, "macro|user_profile_1@quewd.com");
     assert_eq!(names[1].first_name, Some("JohnMacroContact".to_string()));
     assert_eq!(names[1].last_name, Some("DoeMacroContact".to_string()));
 
-    assert_eq!(names[2].id, "macro|user_profile_3@macro.com");
+    assert_eq!(names[2].id, "macro|user_profile_3@quewd.com");
     assert_eq!(names[2].first_name, Some("BobEmailContact".to_string()));
     assert_eq!(names[2].last_name, Some("JohnsonEmailContact".to_string()));
 
@@ -118,7 +118,7 @@ async fn test_get_user_names_with_email_not_found(pool: Pool<Postgres>) -> anyho
     let user_profile_ids = parse_user_ids(vec!["macro|nonexistent@example.com"])?;
 
     let names =
-        get_user_names_with_email(&pool, "macro|user_profile_1@macro.com", user_profile_ids)
+        get_user_names_with_email(&pool, "macro|user_profile_1@quewd.com", user_profile_ids)
             .await?;
 
     // Should return empty list for users that don't exist
@@ -130,16 +130,16 @@ async fn test_get_user_names_with_email_not_found(pool: Pool<Postgres>) -> anyho
 #[sqlx::test(fixtures(path = "../../../fixtures", scripts("user_names_with_email")))]
 async fn deduplicates_requested_user_ids(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let user_profile_ids = parse_user_ids(vec![
-        "macro|user_profile_1@macro.com",
-        "macro|user_profile_1@macro.com",
+        "macro|user_profile_1@quewd.com",
+        "macro|user_profile_1@quewd.com",
     ])?;
 
     let names =
-        get_user_names_with_email(&pool, "macro|user_profile_1@macro.com", user_profile_ids)
+        get_user_names_with_email(&pool, "macro|user_profile_1@quewd.com", user_profile_ids)
             .await?;
 
     assert_eq!(names.len(), 1);
-    assert_eq!(names[0].id, "macro|user_profile_1@macro.com");
+    assert_eq!(names[0].id, "macro|user_profile_1@quewd.com");
 
     Ok(())
 }
@@ -151,25 +151,25 @@ async fn uses_macro_names_if_either_first_or_last_present(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let user_profile_ids = parse_user_ids(vec![
-        "macro|user_profile_4@macro.com",
-        "macro|user_profile_5@macro.com",
+        "macro|user_profile_4@quewd.com",
+        "macro|user_profile_5@quewd.com",
     ])?;
 
     let mut names =
-        get_user_names_with_email(&pool, "macro|user_profile_1@macro.com", user_profile_ids)
+        get_user_names_with_email(&pool, "macro|user_profile_1@quewd.com", user_profile_ids)
             .await?;
     names.sort_by(|a, b| a.id.cmp(&b.id));
 
     let u4 = names
         .iter()
-        .find(|n| n.id == "macro|user_profile_4@macro.com")
+        .find(|n| n.id == "macro|user_profile_4@quewd.com")
         .expect("user_profile_4 should be returned");
     assert_eq!(u4.first_name.as_deref(), Some("OnlyFirstMacro"));
     assert_eq!(u4.last_name.as_deref(), None);
 
     let u5 = names
         .iter()
-        .find(|n| n.id == "macro|user_profile_5@macro.com")
+        .find(|n| n.id == "macro|user_profile_5@quewd.com")
         .expect("user_profile_5 should be returned");
     assert_eq!(u5.first_name.as_deref(), None);
     assert_eq!(u5.last_name.as_deref(), Some("OnlyLastMacro"));
@@ -205,8 +205,8 @@ async fn address_book_names_are_read_through_the_viewers_mailboxes(
         r#"
         INSERT INTO email_links (id, macro_id, fusionauth_user_id, email_address, provider)
         VALUES
-            ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'macro|user_profile_1@macro.com', 'fa_user_1', 'second@example.com', 'GMAIL'),
-            ('dddddddd-dddd-dddd-dddd-dddddddddddd', 'macro|user_profile_1@macro.com', 'fa_user_1', 'third@example.com', 'GMAIL');
+            ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'macro|user_profile_1@quewd.com', 'fa_user_1', 'second@example.com', 'GMAIL'),
+            ('dddddddd-dddd-dddd-dddd-dddddddddddd', 'macro|user_profile_1@quewd.com', 'fa_user_1', 'third@example.com', 'GMAIL');
         ANALYZE email_links;
         ALTER TABLE email_links SET (autovacuum_enabled = false);
         BEGIN;
@@ -235,7 +235,7 @@ async fn address_book_names_are_read_through_the_viewers_mailboxes(
     .await?;
 
     for (plan_cache_mode, viewer_in_plan) in [
-        ("force_custom_plan", "'macro|user_profile_1@macro.com'"),
+        ("force_custom_plan", "'macro|user_profile_1@quewd.com'"),
         ("force_generic_plan", "$1"),
     ] {
         sqlx::raw_sql(&format!("SET plan_cache_mode = {plan_cache_mode}"))
@@ -243,7 +243,7 @@ async fn address_book_names_are_read_through_the_viewers_mailboxes(
             .await?;
         let plan: Vec<String> = sqlx::query_scalar(
             "EXPLAIN (COSTS OFF) EXECUTE names_with_email \
-             ('macro|user_profile_1@macro.com', ARRAY['macro|no_profile_name@example.com'])",
+             ('macro|user_profile_1@quewd.com', ARRAY['macro|no_profile_name@example.com'])",
         )
         .persistent(false)
         .fetch_all(&mut *connection)
@@ -273,7 +273,7 @@ async fn test_get_user_names_includes_accounts_without_a_name(
     let mut names = get_user_names(
         &pool,
         &vec![
-            "macro|user_profile_1@macro.com".to_string(),
+            "macro|user_profile_1@quewd.com".to_string(),
             "macro|contact@example.com".to_string(),
             "macro|nobody@example.com".to_string(),
         ],
@@ -285,7 +285,7 @@ async fn test_get_user_names_includes_accounts_without_a_name(
     assert_eq!(names[0].id, "macro|contact@example.com");
     assert_eq!(names[0].first_name, None);
     assert_eq!(names[0].last_name, None);
-    assert_eq!(names[1].id, "macro|user_profile_1@macro.com");
+    assert_eq!(names[1].id, "macro|user_profile_1@quewd.com");
     assert_eq!(names[1].first_name, Some("JohnMacroContact".to_string()));
 
     Ok(())
@@ -298,18 +298,18 @@ async fn a_deactivated_account_reads_as_deactivated_and_others_as_active(
     use model::user::AccountStatus;
 
     sqlx::query!(
-        r#"UPDATE "User" SET "deactivatedAt" = now() WHERE id = 'macro|user_profile_2@macro.com'"#
+        r#"UPDATE "User" SET "deactivatedAt" = now() WHERE id = 'macro|user_profile_2@quewd.com'"#
     )
     .execute(&pool)
     .await?;
     let ids = vec![
-        "macro|user_profile_1@macro.com".to_owned(),
-        "macro|user_profile_2@macro.com".to_owned(),
+        "macro|user_profile_1@quewd.com".to_owned(),
+        "macro|user_profile_2@quewd.com".to_owned(),
     ];
 
     let mut with_email = get_user_names_with_email(
         &pool,
-        "macro|user_profile_1@macro.com",
+        "macro|user_profile_1@quewd.com",
         parse_user_ids(ids.iter().map(String::as_str).collect())?,
     )
     .await?;

@@ -98,7 +98,7 @@ impl AgentSessionRepo for StubSessions {
             repo_branch: self.repo_branch.clone(),
             id,
             owner_id: model_owner::Owner::User(
-                MacroUserIdStr::try_from("macro|owner@macro.com".to_owned())
+                MacroUserIdStr::try_from("macro|owner@quewd.com".to_owned())
                     .expect("valid user id"),
             ),
             thread_id: None,
@@ -110,7 +110,7 @@ impl AgentSessionRepo for StubSessions {
             repo_url: self
                 .repo_branch
                 .as_ref()
-                .map(|_| "https://github.com/macro-inc/macro".into()),
+                .map(|_| "https://github.com/Quewd/macro".into()),
             pull_request_url: None,
             task_id: None,
             workspace: "/workspace".to_owned(),
@@ -553,7 +553,7 @@ impl ReachableRepositories for OneRepository {
         _user: &MacroUserIdStr<'_>,
     ) -> Result<Vec<crate::domain::model::ReachableRepository>> {
         Ok(vec![crate::domain::model::ReachableRepository {
-            url: "https://github.com/macro-inc/macro".into(),
+            url: "https://github.com/Quewd/macro".into(),
             default_branch: Some("main".into()),
         }])
     }

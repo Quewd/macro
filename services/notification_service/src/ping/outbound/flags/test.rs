@@ -7,7 +7,7 @@ use super::NotificationFlags;
 use crate::ping::AGENT_NOTIFICATIONS_FLAG;
 
 async fn enabled(flags: &NotificationFlags) -> bool {
-    let user = MacroUserIdStr::parse_from_str("macro|sender@macro.com")
+    let user = MacroUserIdStr::parse_from_str("macro|sender@quewd.com")
         .unwrap()
         .into_owned();
     flags

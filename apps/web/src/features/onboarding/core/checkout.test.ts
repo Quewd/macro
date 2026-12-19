@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { onboardingCheckoutRequest, parseCheckoutReturn } from './checkout';
 
-const WEB_ORIGIN = 'https://macro.com';
+const WEB_ORIGIN = 'https://quewd.com';
 const ONBOARDING = `${WEB_ORIGIN}/app/onboarding`;
 
 describe('onboardingCheckoutRequest', () => {

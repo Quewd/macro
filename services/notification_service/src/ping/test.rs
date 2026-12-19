@@ -119,7 +119,7 @@ impl ChannelMessages for OneMessage {
         message_id: &str,
     ) -> Result<Option<LocatedMessage>, Report> {
         let member =
-            ["macro|sender@macro.com", "macro|teammate@macro.com"].contains(&user.as_ref());
+            ["macro|sender@quewd.com", "macro|teammate@quewd.com"].contains(&user.as_ref());
         Ok(
             (member && message_id == MESSAGE.to_string()).then_some(LocatedMessage {
                 channel_id: CHANNEL,
@@ -247,7 +247,7 @@ fn at(minutes: i64) -> DateTime<Utc> {
 
 fn sender() -> PingSender {
     PingSender {
-        user: user("macro|sender@macro.com"),
+        user: user("macro|sender@quewd.com"),
         opaque_id: "sender-opaque-id".to_string(),
         agent_id: None,
     }
@@ -290,19 +290,19 @@ fn recipients_of(request: &serde_json::Value) -> Vec<String> {
 #[tokio::test]
 async fn notifies_a_recipient_who_can_see_the_link_from_the_sender() {
     let notifications = service(&[
-        ("macro|sender@macro.com", "doc-1"),
-        ("macro|teammate@macro.com", "doc-1"),
+        ("macro|sender@quewd.com", "doc-1"),
+        ("macro|teammate@quewd.com", "doc-1"),
     ]);
 
     let outcome = notifications
         .send(
             PingSender {
-                user: user("macro|sender@macro.com"),
+                user: user("macro|sender@quewd.com"),
                 opaque_id: "sender-opaque-id".to_string(),
                 agent_id: Some(BotId::new_from_uuid(Uuid::from_u128(0xB07))),
             },
             PingDraft {
-                recipients: vec![user("macro|teammate@macro.com")],
+                recipients: vec![user("macro|teammate@quewd.com")],
                 body: "  All 3 services are live. ".to_string(),
                 link: document(),
             },
@@ -311,7 +311,7 @@ async fn notifies_a_recipient_who_can_see_the_link_from_the_sender() {
         .await
         .unwrap();
 
-    assert_eq!(outcome, notified(&["macro|teammate@macro.com"]));
+    assert_eq!(outcome, notified(&["macro|teammate@quewd.com"]));
     let sent = notifications.ingress.sent.lock().unwrap();
     assert_eq!(sent.len(), 1);
     let request = &sent[0];
@@ -333,8 +333,8 @@ async fn notifies_a_recipient_who_can_see_the_link_from_the_sender() {
             },
         })
     );
-    assert_eq!(request["req"]["sender_id"], "macro|sender@macro.com");
-    assert_eq!(recipients_of(request), ["macro|teammate@macro.com"]);
+    assert_eq!(request["req"]["sender_id"], "macro|sender@quewd.com");
+    assert_eq!(recipients_of(request), ["macro|teammate@quewd.com"]);
     assert_eq!(
         request["build_apns"]["notif"]["aps"]["alert"],
         serde_json::json!({
@@ -348,7 +348,7 @@ async fn notifies_a_recipient_who_can_see_the_link_from_the_sender() {
 
 #[tokio::test]
 async fn a_note_to_oneself_has_no_sender_so_the_ingress_keeps_it() {
-    let notifications = service(&[("macro|sender@macro.com", "session-1")]);
+    let notifications = service(&[("macro|sender@quewd.com", "session-1")]);
 
     let outcome = notifications
         .send(
@@ -363,10 +363,10 @@ async fn a_note_to_oneself_has_no_sender_so_the_ingress_keeps_it() {
         .await
         .unwrap();
 
-    assert_eq!(outcome, notified(&["macro|sender@macro.com"]));
+    assert_eq!(outcome, notified(&["macro|sender@quewd.com"]));
     let sent = notifications.ingress.sent.lock().unwrap();
     assert_eq!(sent[0]["req"]["sender_id"], serde_json::Value::Null);
-    assert_eq!(recipients_of(&sent[0]), ["macro|sender@macro.com"]);
+    assert_eq!(recipients_of(&sent[0]), ["macro|sender@quewd.com"]);
     assert_eq!(
         sent[0]["req"]["notification"],
         serde_json::json!({ "tag": "ping", "content": { "body": "3 new leads" } })
@@ -376,9 +376,9 @@ async fn a_note_to_oneself_has_no_sender_so_the_ingress_keeps_it() {
 #[tokio::test]
 async fn skips_and_reports_recipients_who_cannot_see_the_link() {
     let notifications = service(&[
-        ("macro|sender@macro.com", "doc-1"),
-        ("macro|teammate@macro.com", "doc-1"),
-        ("macro|reviewer@macro.com", "doc-1"),
+        ("macro|sender@quewd.com", "doc-1"),
+        ("macro|teammate@quewd.com", "doc-1"),
+        ("macro|reviewer@quewd.com", "doc-1"),
     ]);
 
     let outcome = notifications
@@ -386,11 +386,11 @@ async fn skips_and_reports_recipients_who_cannot_see_the_link() {
             sender(),
             draft(
                 &[
-                    "macro|teammate@macro.com",
-                    "macro|outsider@macro.com",
-                    "macro|reviewer@macro.com",
+                    "macro|teammate@quewd.com",
+                    "macro|outsider@quewd.com",
+                    "macro|reviewer@quewd.com",
                     // Named twice, told once.
-                    "macro|teammate@macro.com",
+                    "macro|teammate@quewd.com",
                 ],
                 document(),
             ),
@@ -403,28 +403,28 @@ async fn skips_and_reports_recipients_who_cannot_see_the_link() {
         outcome,
         PingOutcome {
             notified: vec![
-                user("macro|teammate@macro.com"),
-                user("macro|reviewer@macro.com"),
+                user("macro|teammate@quewd.com"),
+                user("macro|reviewer@quewd.com"),
             ],
-            skipped: vec![no_access("macro|outsider@macro.com")],
+            skipped: vec![no_access("macro|outsider@quewd.com")],
         }
     );
     let sent = notifications.ingress.sent.lock().unwrap();
     assert_eq!(sent.len(), 1);
     assert_eq!(
         recipients_of(&sent[0]),
-        ["macro|reviewer@macro.com", "macro|teammate@macro.com"]
+        ["macro|reviewer@quewd.com", "macro|teammate@quewd.com"]
     );
 }
 
 #[tokio::test]
 async fn sends_nothing_when_no_recipient_can_see_the_link() {
-    let notifications = service(&[("macro|sender@macro.com", "doc-1")]);
+    let notifications = service(&[("macro|sender@quewd.com", "doc-1")]);
 
     let outcome = notifications
         .send(
             sender(),
-            draft(&["macro|outsider@macro.com"], document()),
+            draft(&["macro|outsider@quewd.com"], document()),
             at(0),
         )
         .await
@@ -434,7 +434,7 @@ async fn sends_nothing_when_no_recipient_can_see_the_link() {
         outcome,
         PingOutcome {
             notified: Vec::new(),
-            skipped: vec![no_access("macro|outsider@macro.com")],
+            skipped: vec![no_access("macro|outsider@quewd.com")],
         }
     );
     assert!(notifications.ingress.sent.lock().unwrap().is_empty());
@@ -443,15 +443,15 @@ async fn sends_nothing_when_no_recipient_can_see_the_link() {
 #[tokio::test]
 async fn a_sender_among_the_recipients_gets_a_copy_with_no_sender() {
     let notifications = service(&[
-        ("macro|sender@macro.com", "doc-1"),
-        ("macro|teammate@macro.com", "doc-1"),
+        ("macro|sender@quewd.com", "doc-1"),
+        ("macro|teammate@quewd.com", "doc-1"),
     ]);
 
     let outcome = notifications
         .send(
             sender(),
             draft(
-                &["macro|sender@macro.com", "macro|teammate@macro.com"],
+                &["macro|sender@quewd.com", "macro|teammate@quewd.com"],
                 document(),
             ),
             at(0),
@@ -461,14 +461,14 @@ async fn a_sender_among_the_recipients_gets_a_copy_with_no_sender() {
 
     assert_eq!(
         outcome,
-        notified(&["macro|sender@macro.com", "macro|teammate@macro.com"])
+        notified(&["macro|sender@quewd.com", "macro|teammate@quewd.com"])
     );
     let sent = notifications.ingress.sent.lock().unwrap();
     assert_eq!(sent.len(), 2);
-    assert_eq!(sent[0]["req"]["sender_id"], "macro|sender@macro.com");
-    assert_eq!(recipients_of(&sent[0]), ["macro|teammate@macro.com"]);
+    assert_eq!(sent[0]["req"]["sender_id"], "macro|sender@quewd.com");
+    assert_eq!(recipients_of(&sent[0]), ["macro|teammate@quewd.com"]);
     assert_eq!(sent[1]["req"]["sender_id"], serde_json::Value::Null);
-    assert_eq!(recipients_of(&sent[1]), ["macro|sender@macro.com"]);
+    assert_eq!(recipients_of(&sent[1]), ["macro|sender@quewd.com"]);
 }
 
 #[tokio::test]
@@ -476,13 +476,13 @@ async fn a_channel_message_is_filed_under_its_channel_and_names_the_message() {
     let channel = CHANNEL.to_string();
     // Leaked so the grants can borrow it for the test's whole life.
     let channel: &'static str = channel.leak();
-    let notifications = service(&[("macro|teammate@macro.com", channel)]);
+    let notifications = service(&[("macro|teammate@quewd.com", channel)]);
 
     let outcome = notifications
         .send(
             sender(),
             draft(
-                &["macro|teammate@macro.com", "macro|outsider@macro.com"],
+                &["macro|teammate@quewd.com", "macro|outsider@quewd.com"],
                 EntityType::ChannelMessage.with_entity_string(MESSAGE.to_string()),
             ),
             at(0),
@@ -493,8 +493,8 @@ async fn a_channel_message_is_filed_under_its_channel_and_names_the_message() {
     assert_eq!(
         outcome,
         PingOutcome {
-            notified: vec![user("macro|teammate@macro.com")],
-            skipped: vec![no_access("macro|outsider@macro.com")],
+            notified: vec![user("macro|teammate@quewd.com")],
+            skipped: vec![no_access("macro|outsider@quewd.com")],
         }
     );
     let sent = notifications.ingress.sent.lock().unwrap();
@@ -540,7 +540,7 @@ async fn refuses_a_message_the_sender_cannot_read() {
     let not_a_member = notifications
         .send(
             PingSender {
-                user: user("macro|outsider@macro.com"),
+                user: user("macro|outsider@quewd.com"),
                 opaque_id: "outsider-opaque-id".to_string(),
                 agent_id: None,
             },
@@ -558,12 +558,12 @@ async fn refuses_a_message_the_sender_cannot_read() {
 
 #[tokio::test]
 async fn refuses_a_link_the_sender_cannot_see() {
-    let notifications = service(&[("macro|teammate@macro.com", "doc-1")]);
+    let notifications = service(&[("macro|teammate@quewd.com", "doc-1")]);
 
     let error = notifications
         .send(
             sender(),
-            draft(&["macro|teammate@macro.com"], document()),
+            draft(&["macro|teammate@quewd.com"], document()),
             at(0),
         )
         .await
@@ -575,7 +575,7 @@ async fn refuses_a_link_the_sender_cannot_see() {
 
 #[tokio::test]
 async fn links_to_every_kind_of_entity_the_inbox_lists() {
-    let notifications = service(&[("macro|sender@macro.com", "entity-1")]);
+    let notifications = service(&[("macro|sender@quewd.com", "entity-1")]);
 
     for entity_type in [
         EntityType::Document,
@@ -599,7 +599,7 @@ async fn links_to_every_kind_of_entity_the_inbox_lists() {
             .unwrap();
         assert_eq!(
             outcome,
-            notified(&["macro|sender@macro.com"]),
+            notified(&["macro|sender@quewd.com"]),
             "{entity_type}"
         );
     }
@@ -608,8 +608,8 @@ async fn links_to_every_kind_of_entity_the_inbox_lists() {
 #[tokio::test]
 async fn refuses_blank_or_oversized_text_and_unlinkable_entities() {
     let notifications = service(&[
-        ("macro|sender@macro.com", "doc-1"),
-        ("macro|sender@macro.com", "user-1"),
+        ("macro|sender@quewd.com", "doc-1"),
+        ("macro|sender@quewd.com", "user-1"),
     ]);
     let text = |body: String| PingDraft {
         recipients: Vec::new(),
@@ -625,7 +625,7 @@ async fn refuses_blank_or_oversized_text_and_unlinkable_entities() {
 
     // Counted in characters once trimmed, not in bytes.
     let longest = format!("  {}  ", "é".repeat(MAX_BODY_CHARS));
-    service(&[("macro|sender@macro.com", "doc-1")])
+    service(&[("macro|sender@quewd.com", "doc-1")])
         .send(sender(), text(longest), at(0))
         .await
         .unwrap();
@@ -657,10 +657,10 @@ async fn refuses_blank_or_oversized_text_and_unlinkable_entities() {
 
 #[tokio::test]
 async fn refuses_more_recipients_than_one_notification_can_name() {
-    let notifications = service(&[("macro|sender@macro.com", "doc-1")]);
+    let notifications = service(&[("macro|sender@quewd.com", "doc-1")]);
     let crowd = |count: usize| PingDraft {
         recipients: (0..count)
-            .map(|n| user(&format!("macro|user{n}@macro.com")))
+            .map(|n| user(&format!("macro|user{n}@quewd.com")))
             .collect(),
         body: "Look at this".to_string(),
         link: document(),
@@ -685,9 +685,9 @@ async fn refuses_more_recipients_than_one_notification_can_name() {
 #[tokio::test]
 async fn counts_each_notified_recipient_against_the_senders_allowance() {
     let mut notifications = service(&[
-        ("macro|sender@macro.com", "doc-1"),
-        ("macro|teammate@macro.com", "doc-1"),
-        ("macro|reviewer@macro.com", "doc-1"),
+        ("macro|sender@quewd.com", "doc-1"),
+        ("macro|teammate@quewd.com", "doc-1"),
+        ("macro|reviewer@quewd.com", "doc-1"),
     ]);
     notifications.allowance = FixedAllowance::of(3);
 
@@ -697,9 +697,9 @@ async fn counts_each_notified_recipient_against_the_senders_allowance() {
             sender(),
             draft(
                 &[
-                    "macro|teammate@macro.com",
-                    "macro|reviewer@macro.com",
-                    "macro|outsider@macro.com",
+                    "macro|teammate@quewd.com",
+                    "macro|reviewer@quewd.com",
+                    "macro|outsider@quewd.com",
                 ],
                 document(),
             ),
@@ -709,7 +709,7 @@ async fn counts_each_notified_recipient_against_the_senders_allowance() {
         .unwrap();
     assert_eq!(
         *notifications.allowance.taken.lock().unwrap(),
-        [("macro|sender@macro.com".to_string(), 2)]
+        [("macro|sender@quewd.com".to_string(), 2)]
     );
 
     // Two more do not fit in what is left, so nobody is notified.
@@ -719,7 +719,7 @@ async fn counts_each_notified_recipient_against_the_senders_allowance() {
             PingDraft {
                 body: "Something else".to_string(),
                 ..draft(
-                    &["macro|teammate@macro.com", "macro|reviewer@macro.com"],
+                    &["macro|teammate@quewd.com", "macro|reviewer@quewd.com"],
                     document(),
                 )
             },
@@ -741,9 +741,9 @@ async fn counts_each_notified_recipient_against_the_senders_allowance() {
 #[tokio::test]
 async fn a_repeat_within_the_window_has_the_same_id_so_it_is_delivered_once() {
     let notifications = service(&[
-        ("macro|sender@macro.com", "doc-1"),
-        ("macro|teammate@macro.com", "doc-1"),
-        ("macro|reviewer@macro.com", "doc-1"),
+        ("macro|sender@quewd.com", "doc-1"),
+        ("macro|teammate@quewd.com", "doc-1"),
+        ("macro|reviewer@quewd.com", "doc-1"),
     ]);
     let send = async |recipients: &[&str], body: &str, minute: i64| {
         notifications
@@ -760,8 +760,8 @@ async fn a_repeat_within_the_window_has_the_same_id_so_it_is_delivered_once() {
         let sent = notifications.ingress.sent.lock().unwrap();
         sent[sent.len() - 1]["uuid_to_write"].clone()
     };
-    let both = ["macro|teammate@macro.com", "macro|reviewer@macro.com"];
-    let reversed = ["macro|reviewer@macro.com", "macro|teammate@macro.com"];
+    let both = ["macro|teammate@quewd.com", "macro|reviewer@quewd.com"];
+    let reversed = ["macro|reviewer@quewd.com", "macro|teammate@quewd.com"];
 
     let first = send(&both, "Deploy finished", 0).await;
     // The same words to the same people, in any order, a few minutes later.
@@ -772,7 +772,7 @@ async fn a_repeat_within_the_window_has_the_same_id_so_it_is_delivered_once() {
     // So are other words, and other people.
     assert_ne!(send(&both, "Deploy failed", 0).await, first);
     assert_ne!(
-        send(&["macro|teammate@macro.com"], "Deploy finished", 0).await,
+        send(&["macro|teammate@quewd.com"], "Deploy finished", 0).await,
         first
     );
 }
@@ -780,8 +780,8 @@ async fn a_repeat_within_the_window_has_the_same_id_so_it_is_delivered_once() {
 #[tokio::test]
 async fn refuses_a_sender_whose_flag_is_off_before_anything_else() {
     let mut notifications = service(&[
-        ("macro|sender@macro.com", "doc-1"),
-        ("macro|teammate@macro.com", "doc-1"),
+        ("macro|sender@quewd.com", "doc-1"),
+        ("macro|teammate@quewd.com", "doc-1"),
     ]);
     notifications.flags = SenderFlag::Off;
 
@@ -791,7 +791,7 @@ async fn refuses_a_sender_whose_flag_is_off_before_anything_else() {
             sender(),
             PingDraft {
                 body: " ".to_string(),
-                ..draft(&["macro|teammate@macro.com"], document())
+                ..draft(&["macro|teammate@quewd.com"], document())
             },
             at(0),
         )
@@ -810,15 +810,15 @@ async fn refuses_a_sender_whose_flag_is_off_before_anything_else() {
 #[tokio::test]
 async fn sends_nothing_when_the_senders_flag_cannot_be_read() {
     let mut notifications = service(&[
-        ("macro|sender@macro.com", "doc-1"),
-        ("macro|teammate@macro.com", "doc-1"),
+        ("macro|sender@quewd.com", "doc-1"),
+        ("macro|teammate@quewd.com", "doc-1"),
     ]);
     notifications.flags = SenderFlag::Unreadable;
 
     let error = notifications
         .send(
             sender(),
-            draft(&["macro|teammate@macro.com"], document()),
+            draft(&["macro|teammate@quewd.com"], document()),
             at(0),
         )
         .await
@@ -831,9 +831,9 @@ async fn sends_nothing_when_the_senders_flag_cannot_be_read() {
 #[tokio::test]
 async fn refuses_links_the_inbox_never_lists() {
     let notifications = service(&[
-        ("macro|sender@macro.com", "routine-1"),
-        ("macro|sender@macro.com", "database-1"),
-        ("macro|sender@macro.com", "form-1"),
+        ("macro|sender@quewd.com", "routine-1"),
+        ("macro|sender@quewd.com", "database-1"),
+        ("macro|sender@quewd.com", "form-1"),
     ]);
 
     for (entity_type, id) in [
@@ -868,18 +868,18 @@ fn skipped(recipient: &str, reason: SkipReason) -> SkippedRecipient {
 #[tokio::test]
 async fn skips_recipients_whose_inbox_would_not_list_the_link() {
     let mut notifications = service(&[
-        ("macro|sender@macro.com", "doc-1"),
-        ("macro|teammate@macro.com", "doc-1"),
-        ("macro|link-holder@macro.com", "doc-1"),
+        ("macro|sender@quewd.com", "doc-1"),
+        ("macro|teammate@quewd.com", "doc-1"),
+        ("macro|link-holder@quewd.com", "doc-1"),
     ]);
     // Can open it, through a link share the inbox does not read.
-    notifications.feeds = InboxLeavesOut([("macro|link-holder@macro.com", "doc-1")].into());
+    notifications.feeds = InboxLeavesOut([("macro|link-holder@quewd.com", "doc-1")].into());
 
     let outcome = notifications
         .send(
             sender(),
             draft(
-                &["macro|teammate@macro.com", "macro|link-holder@macro.com"],
+                &["macro|teammate@quewd.com", "macro|link-holder@quewd.com"],
                 document(),
             ),
             at(0),
@@ -890,27 +890,27 @@ async fn skips_recipients_whose_inbox_would_not_list_the_link() {
     assert_eq!(
         outcome,
         PingOutcome {
-            notified: vec![user("macro|teammate@macro.com")],
+            notified: vec![user("macro|teammate@quewd.com")],
             skipped: vec![skipped(
-                "macro|link-holder@macro.com",
+                "macro|link-holder@quewd.com",
                 SkipReason::NotListed
             )],
         }
     );
     let sent = notifications.ingress.sent.lock().unwrap();
     assert_eq!(sent.len(), 1);
-    assert_eq!(recipients_of(&sent[0]), ["macro|teammate@macro.com"]);
+    assert_eq!(recipients_of(&sent[0]), ["macro|teammate@quewd.com"]);
     assert_eq!(
         notifications
             .allowance
-            .received_by("macro|link-holder@macro.com"),
+            .received_by("macro|link-holder@quewd.com"),
         0
     );
 }
 
 #[tokio::test]
 async fn skips_the_sender_too_when_their_own_inbox_would_not_list_it() {
-    let notifications = service(&[("macro|sender@macro.com", "session-unlisted")]);
+    let notifications = service(&[("macro|sender@quewd.com", "session-unlisted")]);
 
     let outcome = notifications
         .send(
@@ -926,7 +926,7 @@ async fn skips_the_sender_too_when_their_own_inbox_would_not_list_it() {
 
     assert_eq!(
         outcome.skipped,
-        [skipped("macro|sender@macro.com", SkipReason::NotListed)]
+        [skipped("macro|sender@quewd.com", SkipReason::NotListed)]
     );
     assert!(outcome.notified.is_empty());
     assert!(notifications.allowance.taken.lock().unwrap().is_empty());
@@ -936,9 +936,9 @@ async fn skips_the_sender_too_when_their_own_inbox_would_not_list_it() {
 #[tokio::test]
 async fn skips_a_recipient_at_their_hourly_cap_and_still_notifies_the_rest() {
     let mut notifications = service(&[
-        ("macro|sender@macro.com", "doc-1"),
-        ("macro|teammate@macro.com", "doc-1"),
-        ("macro|busy@macro.com", "doc-1"),
+        ("macro|sender@quewd.com", "doc-1"),
+        ("macro|teammate@quewd.com", "doc-1"),
+        ("macro|busy@quewd.com", "doc-1"),
     ]);
     notifications.allowance.received_limit = 1;
     notifications
@@ -946,16 +946,16 @@ async fn skips_a_recipient_at_their_hourly_cap_and_still_notifies_the_rest() {
         .received
         .lock()
         .unwrap()
-        .insert("macro|busy@macro.com".to_string(), 1);
+        .insert("macro|busy@quewd.com".to_string(), 1);
 
     let outcome = notifications
         .send(
             sender(),
             draft(
                 &[
-                    "macro|teammate@macro.com",
-                    "macro|busy@macro.com",
-                    "macro|sender@macro.com",
+                    "macro|teammate@quewd.com",
+                    "macro|busy@quewd.com",
+                    "macro|sender@quewd.com",
                 ],
                 document(),
             ),
@@ -968,23 +968,23 @@ async fn skips_a_recipient_at_their_hourly_cap_and_still_notifies_the_rest() {
         outcome,
         PingOutcome {
             notified: vec![
-                user("macro|teammate@macro.com"),
-                user("macro|sender@macro.com")
+                user("macro|teammate@quewd.com"),
+                user("macro|sender@quewd.com")
             ],
-            skipped: vec![skipped("macro|busy@macro.com", SkipReason::RecipientLimit)],
+            skipped: vec![skipped("macro|busy@quewd.com", SkipReason::RecipientLimit)],
         }
     );
     assert_eq!(
         notifications
             .allowance
-            .received_by("macro|teammate@macro.com"),
+            .received_by("macro|teammate@quewd.com"),
         1
     );
     // A ping to oneself never counts against one's own cap.
     assert_eq!(
         notifications
             .allowance
-            .received_by("macro|sender@macro.com"),
+            .received_by("macro|sender@quewd.com"),
         0
     );
 }
@@ -992,15 +992,15 @@ async fn skips_a_recipient_at_their_hourly_cap_and_still_notifies_the_rest() {
 #[tokio::test]
 async fn gives_back_recipients_counts_when_the_sender_is_over_their_allowance() {
     let mut notifications = service(&[
-        ("macro|sender@macro.com", "doc-1"),
-        ("macro|teammate@macro.com", "doc-1"),
+        ("macro|sender@quewd.com", "doc-1"),
+        ("macro|teammate@quewd.com", "doc-1"),
     ]);
     notifications.allowance.limit = 0;
 
     let error = notifications
         .send(
             sender(),
-            draft(&["macro|teammate@macro.com"], document()),
+            draft(&["macro|teammate@quewd.com"], document()),
             at(0),
         )
         .await
@@ -1010,7 +1010,7 @@ async fn gives_back_recipients_counts_when_the_sender_is_over_their_allowance() 
     assert_eq!(
         notifications
             .allowance
-            .received_by("macro|teammate@macro.com"),
+            .received_by("macro|teammate@quewd.com"),
         0
     );
     assert!(notifications.ingress.sent.lock().unwrap().is_empty());

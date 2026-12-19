@@ -86,7 +86,7 @@ impl McpCredentials for &SpyInner {
 }
 
 fn macro_url() -> Url {
-    Url::parse("https://mcp.macro.com/mcp").expect("url")
+    Url::parse("https://mcp.quewd.com/mcp").expect("url")
 }
 
 #[tokio::test]
@@ -111,7 +111,7 @@ async fn answers_macros_own_destination_with_a_minted_token() {
         panic!("Quewd's own server is always connected");
     };
 
-    assert_eq!(call.url().as_str(), "https://mcp.macro.com/mcp");
+    assert_eq!(call.url().as_str(), "https://mcp.quewd.com/mcp");
     assert!(
         inner.asked.lock().expect("lock").is_empty(),
         "Quewd's own destination must never consult the owner's rows"

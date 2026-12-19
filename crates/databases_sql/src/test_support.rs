@@ -48,9 +48,9 @@ use uuid::Uuid;
 
 use crate::service::DatabasesSql;
 
-pub(crate) const OWNER: &str = "macro|owner@macro.com";
-pub(crate) const VIEWER: &str = "macro|viewer@macro.com";
-pub(crate) const STRANGER: &str = "macro|stranger@macro.com";
+pub(crate) const OWNER: &str = "macro|owner@quewd.com";
+pub(crate) const VIEWER: &str = "macro|viewer@quewd.com";
+pub(crate) const STRANGER: &str = "macro|stranger@quewd.com";
 
 pub(crate) fn user(id: &'static str) -> MacroUserIdStr<'static> {
     MacroUserIdStr::parse_from_str(id).expect("valid user id")

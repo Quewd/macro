@@ -29,7 +29,7 @@
     },
     "macro": {
       "type": "http",
-      "url": "https://mcp-server.macro.com/mcp"
+      "url": "https://mcp-server.quewd.com/mcp"
     },
     "posthog": {
       "type": "http",

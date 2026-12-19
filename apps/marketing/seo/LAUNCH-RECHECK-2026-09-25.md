@@ -72,7 +72,7 @@ routes, then run `verify-seo-live.ts` against that candidate. The existing app
 preview deployment does not automatically publish the website artifact.
 
 Both platform dependency hashes were refreshed from the computed outputs in
-[CI run 36175744456](https://github.com/macro-inc/macro/actions/runs/36175744456).
+[CI run 36175744456](https://github.com/Quewd/macro/actions/runs/36175744456).
 Its tested merge commit has identical dependency inputs to `c47e2d1465`.
 This machine has no Nix installation; the updated hashes need the final CI run.
 Production analytics delivery, CDN caching/redirects, and physical mobile

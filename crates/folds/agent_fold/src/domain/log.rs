@@ -20,12 +20,12 @@ mod test;
 
 /// The `_meta` key on `session/new`, `session/load` and `session/resume`
 /// whose string value is the [`AgentSessionId`] the ACP session serves.
-pub const MACRO_AGENT_SESSION_META_KEY: &str = "macro.com/agentSessionId";
+pub const MACRO_AGENT_SESSION_META_KEY: &str = "quewd.com/agentSessionId";
 
 /// The `_meta` key on `session/new`, `session/load` and `session/resume`
 /// whose string value is how the session answers permission requests
 /// (`autoAccept` or `prompt`), so a runtime can tell its agent.
-pub const MACRO_PERMISSION_POLICY_META_KEY: &str = "macro.com/permissionPolicy";
+pub const MACRO_PERMISSION_POLICY_META_KEY: &str = "quewd.com/permissionPolicy";
 
 /// Requests that hand the runtime its MCP servers and their credentials.
 const SESSION_OPENING_METHODS: [&str; 3] = ["session/new", "session/load", "session/resume"];

@@ -32,7 +32,7 @@ use crate::workflows::{runners, vars};
 /// like the account's other workers; if it ever moves to a vanity host,
 /// update this constant, the OAuth app callback URL, CONTRIBUTING.md, and
 /// the worker README together.
-const WORKER_ORIGIN: &str = "https://macro-cla.macroverse.workers.dev";
+const WORKER_ORIGIN: &str = "https://cla.quewd.invalid";
 
 /// The commit status this workflow posts, which `main`'s ruleset requires.
 pub const STATUS_CONTEXT: &str = "cla";

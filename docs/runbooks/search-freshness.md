@@ -68,7 +68,7 @@ partition with its live mail, so new mail on that partition waits behind them.
 
 The service scales on its backlog as well as CPU: each task publishes its
 oldest pending age per lane (`live`, `email`) to CloudWatch as
-`Macro/SearchProcessing` `OldestPendingSeconds`, and target tracking adds tasks
+`Quewd/SearchProcessing` `OldestPendingSeconds`, and target tracking adds tasks
 while either lane is over its target (30 s live, 60 s email). A backlog in
 either lane also blocks scale-in. The floor and ceiling are `MIN_TASKS` and
 `maxCapacity` in

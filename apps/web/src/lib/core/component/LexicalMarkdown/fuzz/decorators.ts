@@ -72,7 +72,7 @@ const FACTORIES: Record<string, () => LexicalNode> = {
     $createBookingLinkMentionNode({
       profileId: 'profile',
       label: 'Book a time',
-      url: 'https://macro.com/app/book/profile',
+      url: 'https://quewd.com/app/book/profile',
     }),
   'connect-app': () => $createConnectAppNode('github', 'GitHub'),
   'contact-mention': () =>

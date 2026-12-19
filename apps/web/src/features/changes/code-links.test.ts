@@ -61,7 +61,7 @@ describe('createCodeLinkOpener', () => {
       const { context, changes, open } = setup();
       expect(open('docs/guide.md#L3-L5')).toBe(true);
       expect(context.opened).toEqual([
-        'https://github.com/macro-inc/macro/blob/abc123/docs/guide.md#L3-L5',
+        'https://github.com/Quewd/macro/blob/abc123/docs/guide.md#L3-L5',
       ]);
       expect(changes.layout.changesVisible()).toBe(false);
       dispose();
@@ -113,15 +113,15 @@ describe('createCodeLinkOpener', () => {
       // The one trade-off: a bare docs.rs reads as a Rust file.
       expect(open('docs.rs')).toBe(true);
       expect(context.opened).toEqual([
-        'https://github.com/macro-inc/macro/blob/abc123/package.json#L5',
-        'https://github.com/macro-inc/macro/blob/abc123/package.json#L5',
-        'https://github.com/macro-inc/macro/blob/abc123/main.tf#L3',
-        'https://github.com/macro-inc/macro/blob/abc123/.github/ci.yml',
-        'https://github.com/macro-inc/macro/blob/abc123/src/b.ts#L2',
-        'https://github.com/macro-inc/macro/blob/abc123/README.md',
-        'https://github.com/macro-inc/macro/blob/abc123/v1.2/notes.md',
-        'https://github.com/macro-inc/macro/blob/abc123/my.md',
-        'https://github.com/macro-inc/macro/blob/abc123/docs.rs',
+        'https://github.com/Quewd/macro/blob/abc123/package.json#L5',
+        'https://github.com/Quewd/macro/blob/abc123/package.json#L5',
+        'https://github.com/Quewd/macro/blob/abc123/main.tf#L3',
+        'https://github.com/Quewd/macro/blob/abc123/.github/ci.yml',
+        'https://github.com/Quewd/macro/blob/abc123/src/b.ts#L2',
+        'https://github.com/Quewd/macro/blob/abc123/README.md',
+        'https://github.com/Quewd/macro/blob/abc123/v1.2/notes.md',
+        'https://github.com/Quewd/macro/blob/abc123/my.md',
+        'https://github.com/Quewd/macro/blob/abc123/docs.rs',
       ]);
       dispose();
     });

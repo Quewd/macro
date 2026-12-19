@@ -5,8 +5,8 @@ use uuid::Uuid;
 
 use super::retarget_favorites_in;
 
-const USER_A: &str = "macro|user-a@macro.com";
-const USER_B: &str = "macro|user-b@macro.com";
+const USER_A: &str = "macro|user-a@quewd.com";
+const USER_B: &str = "macro|user-b@quewd.com";
 
 async fn insert_user(pool: &PgPool, id: &str) {
     let macro_user_id = Uuid::now_v7();

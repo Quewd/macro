@@ -594,7 +594,7 @@ data: {"runId":"run-07889397-7e96-457b-9400-cecfd02ae48e","status":"FINISHED"}
 
 id: 1787331131578-0
 event: result
-data: {"runId":"run-07889397-7e96-457b-9400-cecfd02ae48e","status":"CANCELLED","durationMs":10306,"git":{"branches":[{"repoUrl":"github.com/macro-inc/macro","branch":"cursor/repository-file-enumeration-4815"}]}}
+data: {"runId":"run-07889397-7e96-457b-9400-cecfd02ae48e","status":"CANCELLED","durationMs":10306,"git":{"branches":[{"repoUrl":"github.com/Quewd/macro","branch":"cursor/repository-file-enumeration-4815"}]}}
 
 id: 1787331131578-0
 event: done

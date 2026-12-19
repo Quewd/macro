@@ -26,8 +26,8 @@ import { PullRequestMention } from '../PullRequestMention';
 setDecorator(PullRequestMentionNode, PullRequestMention);
 
 const title = 'feat(text-paste): smart paste for GitHub pull request URLs';
-const url = 'https://github.com/macro-inc/macro/pull/7956';
-const githubKey = 'macro-inc/macro/pull/7956';
+const url = 'https://github.com/Quewd/macro/pull/7956';
+const githubKey = 'Quewd/macro/pull/7956';
 const pullRequest: ForeignEntity = {
   id: 'pr-mention-fixture',
   foreignEntityId: githubKey,
@@ -51,7 +51,7 @@ const mention = (data: Record<string, string>) =>
 // Sent from a Quewd composer, which writes the resolved label to the node.
 const composed = mention({
   id: pullRequest.id,
-  label: `macro-inc/macro#7956 ${title}`,
+  label: `Quewd/macro#7956 ${title}`,
 });
 // Written by an agent, which knows only the GitHub URL.
 const agentWritten = mention({ url, label: '' });

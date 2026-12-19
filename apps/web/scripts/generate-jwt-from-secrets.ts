@@ -12,7 +12,7 @@ Usage:
   bun scripts/generate-jwt-from-secrets.ts [options]
 
 Options:
-  --email EMAIL           Email address (default: gab@macro.com)
+  --email EMAIL           Email address (default: gab@quewd.com)
   --env ENV               Environment: dev or prod (default: dev)
   --expiry MINUTES        Token expiry in minutes (default: 480)
   --output FORMAT         Output format: cookies, json, or env (default: cookies)
@@ -165,7 +165,7 @@ async function main() {
     options: {
       email: {
         type: "string",
-        default: "gab@macro.com",
+        default: "gab@quewd.com",
       },
       env: {
         type: "string",
@@ -270,12 +270,12 @@ async function main() {
 
     console.log(`\nBrowser console:`);
     console.log(
-      `document.cookie = '${config.accessTokenCookie}=${accessToken}; domain=.macro.com; path=/; expires=${cookieExpiry}; SameSite=None; Secure';`
+      `document.cookie = '${config.accessTokenCookie}=${accessToken}; domain=.quewd.com; path=/; expires=${cookieExpiry}; SameSite=None; Secure';`
     );
 
     console.log(`\nCurl:`);
     console.log(
-      `curl -H 'Authorization: Bearer ${accessToken}' https://auth-service${serviceSuffix}.macro.com/user/me`
+      `curl -H 'Authorization: Bearer ${accessToken}' https://auth-service${serviceSuffix}.quewd.com/user/me`
     );
   }
 }

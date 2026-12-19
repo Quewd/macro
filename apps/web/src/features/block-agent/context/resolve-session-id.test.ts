@@ -279,14 +279,14 @@ describe('an id whose create is in flight', () => {
       botId: 'persona-1',
       modelOverride: 'model-2',
       prompt: 'Fix the tests',
-      repoUrl: 'https://github.com/macro-inc/macro',
+      repoUrl: 'https://github.com/Quewd/macro',
       repoBranch: 'feature/home',
     });
     expect(agentHarnessServiceClient.create).toHaveBeenLastCalledWith({
       id: placeholder,
       botId: 'persona-1',
       model: 'model-2',
-      repoUrl: 'https://github.com/macro-inc/macro',
+      repoUrl: 'https://github.com/Quewd/macro',
       repoBranch: 'feature/home',
     });
     await createRoot(async (dispose) => {
@@ -490,7 +490,7 @@ it.each(['Describe this', ''])(
     create.adopted.mockClear();
     const attachments = [
       {
-        uri: 'https://static.macro.com/file/image-id',
+        uri: 'https://static.quewd.com/file/image-id',
         name: 'pasted.png',
         mimeType: 'image/png',
       },

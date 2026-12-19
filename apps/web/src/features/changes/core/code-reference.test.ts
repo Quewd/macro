@@ -140,19 +140,19 @@ describe('headBlobUrl', () => {
     expect(
       headBlobUrl(
         {
-          repository: 'https://github.com/macro-inc/macro',
+          repository: 'https://github.com/Quewd/macro',
           head: { name: 'feature', sha: 'abc123' },
         },
         { path: 'docs/a b.md', lines: { start: 3, end: 9 } }
       )
     ).toBe(
-      'https://github.com/macro-inc/macro/blob/abc123/docs/a%20b.md#L3-L9'
+      'https://github.com/Quewd/macro/blob/abc123/docs/a%20b.md#L3-L9'
     );
   });
 
   it('gives up without a repository, a head commit, or for an absolute path', () => {
     const changeset = {
-      repository: 'https://github.com/macro-inc/macro',
+      repository: 'https://github.com/Quewd/macro',
       head: { sha: 'abc123' },
     };
     expect(headBlobUrl(undefined, { path: 'docs/a.md' })).toBe(undefined);

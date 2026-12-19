@@ -14,17 +14,17 @@ import { repositoryLabel as sessionRepositoryLabel } from './session-code-detail
 
 describe('parseRepositoryInput', () => {
   it('canonicalizes every way of naming a GitHub repository', () => {
-    const expected = 'https://github.com/macro-inc/macro';
-    expect(parseRepositoryInput('macro-inc/macro')).toBe(expected);
-    expect(parseRepositoryInput(' github.com/macro-inc/macro ')).toBe(expected);
-    expect(parseRepositoryInput('https://github.com/macro-inc/macro.git')).toBe(
+    const expected = 'https://github.com/Quewd/macro';
+    expect(parseRepositoryInput('Quewd/macro')).toBe(expected);
+    expect(parseRepositoryInput(' github.com/Quewd/macro ')).toBe(expected);
+    expect(parseRepositoryInput('https://github.com/Quewd/macro.git')).toBe(
       expected
     );
-    expect(parseRepositoryInput('https://github.com/macro-inc/macro/')).toBe(
+    expect(parseRepositoryInput('https://github.com/Quewd/macro/')).toBe(
       expected
     );
     expect(
-      parseRepositoryInput('https://github.com/macro-inc/macro/pull/12')
+      parseRepositoryInput('https://github.com/Quewd/macro/pull/12')
     ).toBe(expected);
     expect(parseRepositoryInput('git@github.com:macro-inc/macro.git')).toBe(
       expected
@@ -47,10 +47,10 @@ describe('parseRepositoryInput', () => {
 
 describe('repository names', () => {
   it('shows owner/repo and the bare name', () => {
-    expect(repositoryLabel('https://github.com/macro-inc/macro')).toBe(
-      'macro-inc/macro'
+    expect(repositoryLabel('https://github.com/Quewd/macro')).toBe(
+      'Quewd/macro'
     );
-    expect(repositoryShortName('https://github.com/macro-inc/macro')).toBe(
+    expect(repositoryShortName('https://github.com/Quewd/macro')).toBe(
       'macro'
     );
     expect(repositoryLabel('https://gitlab.com/group/project.git')).toBe(
@@ -60,7 +60,7 @@ describe('repository names', () => {
 });
 
 const macro: ReachableRepository = {
-  url: 'https://github.com/macro-inc/macro',
+  url: 'https://github.com/Quewd/macro',
   defaultBranch: 'main',
 };
 const infra: ReachableRepository = {
@@ -99,7 +99,7 @@ describe('filterRepositories', () => {
     expect(filterRepositories(all, '')).toEqual(all);
     expect(filterRepositories(all, 'INFRA')).toEqual([infra]);
     expect(filterRepositories(all, 'macro-inc/s')).toEqual([scratch]);
-    expect(filterRepositories(all, 'github.com/macro-inc/macro')).toEqual([
+    expect(filterRepositories(all, 'github.com/Quewd/macro')).toEqual([
       macro,
     ]);
     expect(filterRepositories(all, 'nothing')).toEqual([]);
@@ -154,13 +154,13 @@ describe('filterBranches', () => {
 
 describe('repositoryLabel', () => {
   it.each([
-    ['https://example.com/macro-inc/macro', 'macro-inc/macro'],
-    ['https://example.com/macro-inc/macro.git/', 'macro-inc/macro'],
-    ['git@example.com:macro-inc/macro.git', 'macro-inc/macro'],
-    ['ssh://git@example.com/macro-inc/macro.git', 'macro-inc/macro'],
+    ['https://example.com/Quewd/macro', 'Quewd/macro'],
+    ['https://example.com/Quewd/macro.git/', 'Quewd/macro'],
+    ['git@example.com:Quewd/macro.git', 'Quewd/macro'],
+    ['ssh://git@example.com/Quewd/macro.git', 'Quewd/macro'],
     [
-      'https://token@example.com/macro-inc/macro.git?key=private',
-      'macro-inc/macro',
+      'https://token@example.com/Quewd/macro.git?key=private',
+      'Quewd/macro',
     ],
     ['', undefined],
     ['not a repository URL', undefined],

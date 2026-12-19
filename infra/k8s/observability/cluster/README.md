@@ -105,7 +105,7 @@ DNS record and certificate from `../aws/` settings `hosts.argocd`) → the edge
 → `argocd-server`, plain HTTP inside the cluster (`server.insecure`).
 
 - **Sign-in** is Google only, through Argo CD's Dex
-  (`modules/platform/argocd.nix`), for accounts in `macro.com`: Dex rejects
+  (`modules/platform/argocd.nix`), for accounts in `quewd.com`: Dex rejects
   any account without that hosted domain. It uses Grafana's Google OAuth
   client (`google_client_id`, `google_client_secret` in `observability/prod`,
   through the ExternalSecret `argocd-google`), whose authorized redirect URIs
@@ -217,15 +217,15 @@ Grafana, ingest and the edge each come as one module under
 
 - brings its own NetworkPolicies for its traffic: the namespace denies
   everything else. DNS is already allowed; label a pod
-  `observability.macro.com/aws-apis: "true"` to let it reach AWS APIs, S3 and
+  `observability.quewd.com/aws-apis: "true"` to let it reach AWS APIs, S3 and
   the Pod Identity agent;
 - reads secrets with an `ExternalSecret` against the `secrets-manager`
   ClusterSecretStore (`config.macro.cluster.secretStore`);
 - uses a service account named in the table above, so Pod Identity applies.
 
 Their pods reach the backends at the URLs in `modules/backends/endpoints.nix`;
-label writers `observability.macro.com/telemetry-write: "true"` and readers
-`observability.macro.com/telemetry-read: "true"` (`clientLabels` there).
+label writers `observability.quewd.com/telemetry-write: "true"` and readers
+`observability.quewd.com/telemetry-read: "true"` (`clientLabels` there).
 
 ## Derived metrics
 
@@ -384,7 +384,7 @@ its trace ID, over the headless Service's DNS. Each replica:
   before anything is dropped. Series carry the replica's name in `sampler`, so
   sum across it. Span metrics break each service down by `endpoint` (a route
   with its method, a call's URL template, a topic, else the span's name),
-  `peer` (who a call or message goes to: a host outside macro.com is a known
+  `peer` (who a call or message goes to: a host outside quewd.com is a known
   provider's domain or `external`) and `http_response_status_code`;
   `modules/sampler/dimensions.nix` says how, and local and CI stacks get none
   of the three. Internal spans count there by service only; their names go to

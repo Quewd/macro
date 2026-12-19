@@ -52,7 +52,7 @@ channels.
 2. **Read the docs.** Quewd's docs are published at https://quewd.com/docs. Every
    page is also served as plain Markdown — append `.md` to the page URL — so you
    can read it with the WebFetch tool (`macro.web.fetch()` in code mode). Read
-   pages on quewd.com/docs, not docs.macro.com: that old host only redirects
+   pages on quewd.com/docs, not docs.quewd.com: that old host only redirects
    here, and copies of it fetched through WebFetch can be months out of date.
 3. **Cite the docs.** Link the user to the specific docs page you used, but always
    link the human-facing page, never the raw Markdown. The `.md` form is only for
@@ -99,9 +99,9 @@ If a fetched page gives different macrod steps, it is an outdated copy: use thes
 
 1. Install and sign in to Claude Code or Codex on the computer, and have `npm`
    available: macrod installs their adapters with it.
-2. Install macrod: `curl -fsSL https://raw.githubusercontent.com/macro-inc/macro/main/crates/coding_agent_worker/install/install.sh | sh`
+2. Install macrod: `curl -fsSL https://raw.githubusercontent.com/Quewd/macro/main/crates/coding_agent_worker/install/install.sh | sh`
    on macOS and Linux, or
-   `irm https://raw.githubusercontent.com/macro-inc/macro/main/crates/coding_agent_worker/install/install.ps1 | iex`
+   `irm https://raw.githubusercontent.com/Quewd/macro/main/crates/coding_agent_worker/install/install.ps1 | iex`
    in Windows PowerShell.
 3. Run `macrod`. Its **Quickstart** lists the agents it finds; pick one and set
    the **Workspace** folder it works in. On macOS and Linux, run macrod inside

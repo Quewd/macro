@@ -17,8 +17,8 @@ use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-const OWNER: &str = "macro|user@macro.com";
-const MAILBOX: &str = "user@macro.com";
+const OWNER: &str = "macro|user@quewd.com";
+const MAILBOX: &str = "user@quewd.com";
 
 type Service = CrmServiceImpl<CompaniesRepositoryImpl, NoOpCompanyMetadataResolver>;
 
@@ -428,7 +428,7 @@ async fn a_members_mailbox_domain_cannot_join_a_company_whose_sync_is_off(
     let company = insert_company(&pool, team, false, &["example.com"]).await?;
 
     let err = service
-        .add_company_domain(&receipt(company, team, TeamRole::Owner), "macro.com")
+        .add_company_domain(&receipt(company, team, TeamRole::Owner), "quewd.com")
         .await
         .expect_err("would keep a member's own mailbox out of sync");
     assert!(matches!(err, CrmError::BlocksConnectedMailbox(_)));

@@ -5,9 +5,9 @@ import { renderTraceMarkdown, type TraceSession } from "../src/trace-log";
 
 const WORKER_URL_BY_ENV: Record<string, string> = {
 	local: "http://localhost:8933",
-	dev: "https://ai-editing-worker-dev.macroverse.workers.dev",
-	playground: "https://ai-editing-worker-playground.macroverse.workers.dev",
-	prod: "https://ai-editing-worker.macroverse.workers.dev",
+	dev: "https://ai-editing-worker-dev.quewd.invalid",
+	playground: "https://ai-editing-worker-playground.quewd.invalid",
+	prod: "https://ai-editing-worker.quewd.invalid",
 };
 
 const { env, id, latest, json, "worker-url": workerUrlOpt, _ } =

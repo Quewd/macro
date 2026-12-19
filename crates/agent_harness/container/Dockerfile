@@ -46,7 +46,7 @@ RUN nix develop --profile /env/.base-root path:/env --command true && \
 # and a cache miss then fails the whole image. Revert once nixpkgs skips that
 # test or ships a cached build.
 RUN bash -c 'source /env/dev-env.sh && \
-      git clone --depth 1 https://github.com/macro-inc/macro.git /tmp/bake && \
+      git clone --depth 1 https://github.com/Quewd/macro.git /tmp/bake && \
       sed -i "/stripe-cli/d" /tmp/bake/nix/cloud-storage.nix && \
       nix develop --accept-flake-config --profile /env/.repo-root path:/tmp/bake --command true && \
       nix print-dev-env --accept-flake-config path:/tmp/bake > /env/repo-dev-env.sh && \

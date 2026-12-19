@@ -140,8 +140,8 @@ describe('subscription checkout conflicts', () => {
     const result = await authServiceClient.createCheckoutSessionV2({
       plan: 'premium',
       onboardingTrial: true,
-      successUrl: 'https://macro.com/app',
-      cancelUrl: 'https://macro.com/app',
+      successUrl: 'https://quewd.com/app',
+      cancelUrl: 'https://quewd.com/app',
     });
     expect(result._unsafeUnwrapErr()[0]).toEqual({ code: 'CONFLICT', message });
   });

@@ -297,7 +297,7 @@ impl SessionOpener for RecordingOpener {
             bot_id,
             model: "claude".to_owned(),
             harness: "opencode".to_owned(),
-            repo_url: Some("https://github.com/macro-inc/macro".to_owned()),
+            repo_url: Some("https://github.com/Quewd/macro".to_owned()),
             workspace: crate::MANAGED_CONTAINER_WORKSPACE.to_owned(),
             sandbox_size: crate::domain::model::SandboxSize::Default,
             instructions: request.instructions.clone(),
@@ -1851,7 +1851,7 @@ async fn managed_repository_and_branch_reach_the_domain() {
             OWNER,
             serde_json::json!({
                 "botId": BotId::TEST_A.as_uuid(),
-                "repoUrl": "https://github.com/macro-inc/macro",
+                "repoUrl": "https://github.com/Quewd/macro",
                 "repoBranch": "feature/home"
             })
             .to_string(),
@@ -1862,7 +1862,7 @@ async fn managed_repository_and_branch_reach_the_domain() {
     let managed = opener.managed.lock().unwrap();
     assert_eq!(
         managed[0].repo_url.as_deref(),
-        Some("https://github.com/macro-inc/macro")
+        Some("https://github.com/Quewd/macro")
     );
     assert_eq!(
         managed[0]
@@ -1881,7 +1881,7 @@ async fn invalid_repository_branch_is_rejected_before_opening() {
             OWNER,
             serde_json::json!({
                 "botId": BotId::TEST_A.as_uuid(),
-                "repoUrl": "https://github.com/macro-inc/macro",
+                "repoUrl": "https://github.com/Quewd/macro",
                 "repoBranch": "../invalid"
             })
             .to_string(),

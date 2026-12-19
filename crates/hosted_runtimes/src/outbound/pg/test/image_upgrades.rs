@@ -28,7 +28,7 @@ fn request(computers: Vec<ComputerId>, bytes: u64) -> NewImageUpgrade {
         batch_size: 2,
         idle_wait: chrono::Duration::minutes(30),
         reconnect_timeout: chrono::Duration::minutes(10),
-        created_by: "https://github.com/macro-inc/macro/actions/runs/1".to_owned(),
+        created_by: "https://github.com/Quewd/macro/actions/runs/1".to_owned(),
     }
 }
 

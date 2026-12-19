@@ -26,21 +26,21 @@ use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 /// version kept the first three, so any channel created from one holds an
 /// address here.
 const SUPPORT_ROSTER: [&str; 15] = [
-    "jacob@macro.com",
-    "julia@macro.com",
-    "teo@macro.com",
-    "valentina@macro.com",
-    "chaitanya@macro.com",
-    "austin@macro.com",
-    "eric.hayes@macro.com",
-    "gab@macro.com",
-    "hutch@macro.com",
-    "jackson@macro.com",
-    "peter@macro.com",
-    "rahul@macro.com",
-    "sean@macro.com",
-    "wolf@macro.com",
-    "zhamilya@macro.com",
+    "jacob@quewd.com",
+    "julia@quewd.com",
+    "teo@quewd.com",
+    "valentina@quewd.com",
+    "chaitanya@quewd.com",
+    "austin@quewd.com",
+    "eric.hayes@quewd.com",
+    "gab@quewd.com",
+    "hutch@quewd.com",
+    "jackson@quewd.com",
+    "peter@quewd.com",
+    "rahul@quewd.com",
+    "sean@quewd.com",
+    "wolf@quewd.com",
+    "zhamilya@quewd.com",
 ];
 
 /// No single statement the backfill sends should run longer than this.

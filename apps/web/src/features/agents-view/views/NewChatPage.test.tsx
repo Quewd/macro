@@ -486,7 +486,7 @@ describe('agent-led new conversation', () => {
     mocks.recentUrls = [];
     mocks.preferredInmemModel = undefined;
     mocks.repositories = [
-      { url: 'https://github.com/macro-inc/macro', defaultBranch: 'develop' },
+      { url: 'https://github.com/Quewd/macro', defaultBranch: 'develop' },
     ];
     vi.clearAllMocks();
     mocks.rememberInmemModel.mockImplementation((id: string) => {
@@ -940,7 +940,7 @@ describe('agent-led new conversation', () => {
     fireEvent.keyDown(screen.getByRole('button', { name: 'Repository' }), {
       key: 'Enter',
     });
-    fireEvent.keyDown(screen.getByRole('option', { name: 'macro-inc/macro' }), {
+    fireEvent.keyDown(screen.getByRole('option', { name: 'Quewd/macro' }), {
       key: 'Enter',
     });
     // The listed repository's own default branch, until one is chosen.
@@ -973,7 +973,7 @@ describe('agent-led new conversation', () => {
       botId: CURSOR_BOT_ID,
       onFailure: expect.any(Function),
       prompt: 'Shared draft',
-      repoUrl: 'https://github.com/macro-inc/macro',
+      repoUrl: 'https://github.com/Quewd/macro',
       repoBranch: 'feature/home',
     });
   });
@@ -1466,14 +1466,14 @@ describe('agent-led new conversation', () => {
   });
   it('starts a new conversation on Auto-detect, not the last used one', async () => {
     mocks.recentIds = [CURSOR_BOT_ID];
-    mocks.recentUrls = ['https://github.com/macro-inc/macro'];
+    mocks.recentUrls = ['https://github.com/Quewd/macro'];
     const send = page(true, [], false, [], 'code');
     expect(
       screen.getByRole('button', { name: 'Repository' }).textContent
     ).toContain('Auto-detect');
     expect(
       screen.getByRole('button', { name: 'Repository' }).textContent
-    ).not.toContain('macro-inc/macro');
+    ).not.toContain('Quewd/macro');
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(send).toHaveBeenLastCalledWith({
       botId: CURSOR_BOT_ID,
@@ -1485,7 +1485,7 @@ describe('agent-led new conversation', () => {
   it('preselects the saved default and sends its default branch', () => {
     createRoot((dispose) => {
       createPreferredRepository('user').select(
-        'https://github.com/macro-inc/macro'
+        'https://github.com/Quewd/macro'
       );
       dispose();
     });
@@ -1493,13 +1493,13 @@ describe('agent-led new conversation', () => {
     const send = page(true, [], false, [], 'code');
     expect(
       screen.getByRole('button', { name: 'Repository' }).textContent
-    ).toContain('macro-inc/macro');
+    ).toContain('Quewd/macro');
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(send).toHaveBeenLastCalledWith({
       botId: CURSOR_BOT_ID,
       onFailure: expect.any(Function),
       prompt: 'Prompt',
-      repoUrl: 'https://github.com/macro-inc/macro',
+      repoUrl: 'https://github.com/Quewd/macro',
       repoBranch: 'develop',
     });
   });
@@ -1507,7 +1507,7 @@ describe('agent-led new conversation', () => {
   it('lets a conversation override the default with Auto-detect without changing settings', () => {
     createRoot((dispose) => {
       createPreferredRepository('user').select(
-        'https://github.com/macro-inc/macro'
+        'https://github.com/Quewd/macro'
       );
       dispose();
     });
@@ -1528,7 +1528,7 @@ describe('agent-led new conversation', () => {
     });
     createRoot((dispose) => {
       expect(createPreferredRepository('user').repository()).toBe(
-        'https://github.com/macro-inc/macro'
+        'https://github.com/Quewd/macro'
       );
       dispose();
     });
@@ -1562,10 +1562,10 @@ describe('agent-led new conversation', () => {
       ...createPreferredRepository('user'),
       dispose,
     }));
-    settings.select('https://github.com/macro-inc/macro');
+    settings.select('https://github.com/Quewd/macro');
     expect(
       screen.getByRole('button', { name: 'Repository' }).textContent
-    ).toContain('macro-inc/macro');
+    ).toContain('Quewd/macro');
     fireEvent.keyDown(screen.getByRole('button', { name: 'Repository' }), {
       key: 'Enter',
     });
@@ -1573,7 +1573,7 @@ describe('agent-led new conversation', () => {
       key: 'Enter',
     });
     settings.select(undefined);
-    settings.select('https://github.com/macro-inc/macro');
+    settings.select('https://github.com/Quewd/macro');
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(send).toHaveBeenLastCalledWith({
       botId: CURSOR_BOT_ID,
@@ -1604,7 +1604,7 @@ describe('agent-led new conversation', () => {
       screen.getByRole('combobox', { name: 'Search repositories' }),
       { target: { value: '' } }
     );
-    fireEvent.keyDown(screen.getByRole('option', { name: 'macro-inc/macro' }), {
+    fireEvent.keyDown(screen.getByRole('option', { name: 'Quewd/macro' }), {
       key: 'Enter',
     });
     expect(
@@ -1625,7 +1625,7 @@ describe('agent-led new conversation', () => {
       botId: CURSOR_BOT_ID,
       onFailure: expect.any(Function),
       prompt: 'Prompt',
-      repoUrl: 'https://github.com/macro-inc/macro',
+      repoUrl: 'https://github.com/Quewd/macro',
       repoBranch: 'feature/other',
     });
   });
@@ -1673,7 +1673,7 @@ describe('agent-led new conversation', () => {
         key: 'Enter',
       });
       fireEvent.keyDown(
-        screen.getByRole('option', { name: 'macro-inc/macro' }),
+        screen.getByRole('option', { name: 'Quewd/macro' }),
         { key: 'Enter' }
       );
       await selectAgent(/Cloud reviewer/);
@@ -1709,7 +1709,7 @@ describe('agent-led new conversation', () => {
     fireEvent.keyDown(screen.getByRole('button', { name: 'Repository' }), {
       key: 'Enter',
     });
-    fireEvent.keyDown(screen.getByRole('option', { name: 'macro-inc/macro' }), {
+    fireEvent.keyDown(screen.getByRole('option', { name: 'Quewd/macro' }), {
       key: 'Enter',
     });
     expect(
@@ -1724,7 +1724,7 @@ describe('agent-led new conversation', () => {
       onFailure: expect.any(Function),
       prompt: 'Prompt',
       botId: 'local-agent',
-      repoUrl: 'https://github.com/macro-inc/macro',
+      repoUrl: 'https://github.com/Quewd/macro',
       repoBranch: 'main',
     });
   });

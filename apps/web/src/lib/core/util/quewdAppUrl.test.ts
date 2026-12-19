@@ -15,22 +15,22 @@ afterEach(() => {
 });
 
 // jsdom's window.location.hostname is 'localhost', which
-// isValidMacroAppHostname pairs with dev.macro.com outside of Tauri.
+// isValidMacroAppHostname pairs with dev.quewd.com outside of Tauri.
 describe('parseInternalAppLink', () => {
   it('parses a macro app link into path and query', () => {
     expect(
-      parseInternalAppLink('https://dev.macro.com/app/component/abc?foo=bar')
+      parseInternalAppLink('https://dev.quewd.com/app/component/abc?foo=bar')
     ).toEqual({ path: '/component/abc', query: 'foo=bar' });
   });
 
   it('keeps the fragment of a booking receipt link', () => {
     expect(
-      parseInternalAppLink('https://dev.macro.com/app/booking/abc#token')
+      parseInternalAppLink('https://dev.quewd.com/app/booking/abc#token')
     ).toEqual({ path: '/booking/abc', query: '', fragment: 'token' });
   });
 
   it('maps a bare /app path to the router root', () => {
-    expect(parseInternalAppLink('https://dev.macro.com/app')).toEqual({
+    expect(parseInternalAppLink('https://dev.quewd.com/app')).toEqual({
       path: '/',
       query: '',
     });
@@ -43,7 +43,7 @@ describe('parseInternalAppLink', () => {
   });
 
   it('strips a www prefix from the hostname', () => {
-    expect(parseInternalAppLink('https://www.dev.macro.com/app/x')).toEqual({
+    expect(parseInternalAppLink('https://www.dev.quewd.com/app/x')).toEqual({
       path: '/x',
       query: '',
     });
@@ -51,7 +51,7 @@ describe('parseInternalAppLink', () => {
 
   it('does not treat a mid-string www. as a macro host', () => {
     // Only a leading `www.` is stripped, so `macro.www.com` (a subdomain of
-    // the foreign `www.com`) must not collapse to `macro.com`. Checked under
+    // the foreign `www.com`) must not collapse to `quewd.com`. Checked under
     // Tauri, where localhost is paired with the prod/dev/staging hosts.
     vi.mocked(isTauri).mockReturnValue(true);
     expect(
@@ -60,8 +60,8 @@ describe('parseInternalAppLink', () => {
   });
 
   it('rejects non-/app paths on a macro host', () => {
-    expect(parseInternalAppLink('https://dev.macro.com/pricing')).toBeNull();
-    expect(parseInternalAppLink('https://dev.macro.com/apple')).toBeNull();
+    expect(parseInternalAppLink('https://dev.quewd.com/pricing')).toBeNull();
+    expect(parseInternalAppLink('https://dev.quewd.com/apple')).toBeNull();
   });
 
   it('rejects /app paths on foreign hosts', () => {
@@ -70,15 +70,15 @@ describe('parseInternalAppLink', () => {
     ).toBeNull();
   });
 
-  it('rejects prod macro links outside of Tauri when not on macro.com', () => {
+  it('rejects prod macro links outside of Tauri when not on quewd.com', () => {
     expect(
-      parseInternalAppLink('https://macro.com/app/component/abc')
+      parseInternalAppLink('https://quewd.com/app/component/abc')
     ).toBeNull();
   });
 
   it('accepts prod macro links under Tauri', () => {
     vi.mocked(isTauri).mockReturnValue(true);
-    expect(parseInternalAppLink('https://macro.com/app/component/abc')).toEqual(
+    expect(parseInternalAppLink('https://quewd.com/app/component/abc')).toEqual(
       {
         path: '/component/abc',
         query: '',
@@ -89,7 +89,7 @@ describe('parseInternalAppLink', () => {
   it('accepts staging macro links under Tauri', () => {
     vi.mocked(isTauri).mockReturnValue(true);
     expect(
-      parseInternalAppLink('https://staging.macro.com/app/component/abc')
+      parseInternalAppLink('https://staging.quewd.com/app/component/abc')
     ).toEqual({
       path: '/component/abc',
       query: '',
@@ -107,7 +107,7 @@ describe('parseInternalAppLink', () => {
     });
     try {
       expect(
-        parseInternalAppLink('https://macro.com/app/component/abc')
+        parseInternalAppLink('https://quewd.com/app/component/abc')
       ).toEqual({ path: '/component/abc', query: '' });
     } finally {
       Object.defineProperty(window, 'location', {
@@ -124,12 +124,12 @@ describe('parseInternalAppLink', () => {
 });
 
 describe('Quewd hosts', () => {
-  it('accepts quewd.com and the legacy macro.com hosts under Tauri', () => {
+  it('accepts quewd.com and the legacy quewd.com hosts under Tauri', () => {
     vi.mocked(isTauri).mockReturnValue(true);
     expect(isValidMacroAppHostname('quewd.com')).toBe(true);
     expect(isValidMacroAppHostname('www.quewd.com')).toBe(true);
     expect(isValidMacroAppHostname('app.quewd.com')).toBe(true);
-    expect(isValidMacroAppHostname('macro.com')).toBe(true);
+    expect(isValidMacroAppHostname('quewd.com')).toBe(true);
     expect(isValidMacroAppHostname('evil.com')).toBe(false);
     expect(parseInternalAppLink('https://quewd.com/app/channel/123')).toEqual({
       path: '/channel/123',
@@ -146,10 +146,10 @@ describe('Quewd hosts', () => {
     });
     try {
       expect(isValidMacroAppHostname('app.quewd.com')).toBe(true);
-      expect(isValidMacroAppHostname('macro.com')).toBe(true);
+      expect(isValidMacroAppHostname('quewd.com')).toBe(true);
       expect(isValidMacroAppHostname('evil.com')).toBe(false);
       vi.mocked(isTauri).mockReturnValue(false);
-      expect(isValidMacroAppHostname('macro.com')).toBe(false);
+      expect(isValidMacroAppHostname('quewd.com')).toBe(false);
     } finally {
       Object.defineProperty(window, 'location', {
         configurable: true,
@@ -160,7 +160,7 @@ describe('Quewd hosts', () => {
 
   it('names Quewd hosts, legacy hosts and the running host', () => {
     expect(isQuewdHost('quewd.com')).toBe(true);
-    expect(isQuewdHost('macro.com')).toBe(true);
+    expect(isQuewdHost('quewd.com')).toBe(true);
     expect(isQuewdHost('localhost')).toBe(true);
     expect(isQuewdHost('quewd.com.evil.com')).toBe(false);
   });

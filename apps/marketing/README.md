@@ -115,7 +115,7 @@ boundary to new marketing demos rather than adding custom wheel handlers.
 ## Ownership and dependency boundary
 
 The site shows no customer quotes, investors, funding, user counts or GitHub
-stars. Those were Macro's; add figures only when they are Quewd's own.
+stars. Those were Quewd's; add figures only when they are Quewd's own.
 
 - `src/features/marketing/`: homepage, feature demonstrations, navigation, and
   website interactions.
@@ -279,7 +279,7 @@ public feature and blog routes, `/download`, and `/start`;
 `/onboarding-preview.html` remains a development review entry. It does not host
 the authenticated `/app/*` routes. In standalone dev and preview servers,
 GET/HEAD navigation to `/app` or `/app/*` redirects to the same path and query
-on `VITE_APP_BASE_URL` (default `https://macro.com`), where signup and the real
+on `VITE_APP_BASE_URL` (default `https://quewd.com`), where signup and the real
 app run. Set it to the separate `apps/web` origin for local signup testing. This prevents Vite's
 website fallback from rendering an empty shell for app links. Keep `target="_self"` on the hero and header signup links so the website router cannot intercept the app handoff; phones open `/app/signup` too. The retired `/mobile-signup` and `/mobile-signup-sent` paths only forward to `/app/signup` with their query. In Instagram, Facebook and Threads in-app browsers, signup links go through `leaveInAppBrowser` (`utilCta`): iOS hands the page to Safari (`x-safari-https://`, iOS 17+), Android to the default browser (`intent://`), each with the ad parameters appended and loading in place if the page is still showing after 1.5 seconds; an unknown platform opens a new tab. Route new signup links through `handleCtaClick` or `handleSignupLinkClick`, never a bare `href`. Verify a real document navigation, not only a changed URL. Production routing
 is unchanged; run `apps/web` separately when testing local signup changes.
@@ -354,7 +354,7 @@ silence a regression.
 `bun run check:seo` verifies the built metadata, schema, sitemap, internal links,
 signup noindex, and initial JavaScript budget. The deployment probe is
 `bun scripts/verify-seo-live.ts https://candidate-host`.
-`VITE_APP_BASE_URL` sets the expected canonical origin (default `macro.com`).
+`VITE_APP_BASE_URL` sets the expected canonical origin (default `quewd.com`).
 
 Publish `apps/marketing/dist/` at the public origin, resolving extensionless
 public paths to `<path>/index.html`. Preserve the existing authenticated
@@ -582,7 +582,7 @@ video itself stays as filmed. Titles and lengths in
 together.
 
 The videos and posters live once, in `public/video/tutorials/` (mp4s through
-Git LFS), and deploy to `quewd.com/video/tutorials/`. docs.macro.com embeds
+Git LFS), and deploy to `quewd.com/video/tutorials/`. docs.quewd.com embeds
 them from there, including Blocks without a page here (Home, Drive, Calendar,
 Scheduling, Spreadsheets, Databases, Canvas). Replacing a video keeps its
 name; the deploy's `--size-only` sync skips a same-size file, and CloudFront
@@ -1319,9 +1319,9 @@ On `/replace-apps`, combine the replacement logos and savings calculator into on
 
 ### Forms feature page
 
-`/forms` appears under More features and uses `ProductFormsPage` with the shared hero, presenter video player, linked product names, real app screens, and footer. Its 49-second tutorial comes from `macro-inc/meta-ads` PR #62, through the web-optimized assets in `macro-inc/macro` PR #10113. Keep form responses mapped to database rows, booking after accepted submission, and sharing limited to invited people, channels, or anyone with the link. The canonical setup guide is `apps/docs/product/forms.mdx`, embedded on the feature page.
+`/forms` appears under More features and uses `ProductFormsPage` with the shared hero, presenter video player, linked product names, real app screens, and footer. Its 49-second tutorial comes from `macro-inc/meta-ads` PR #62, through the web-optimized assets in `Quewd/macro` PR #10113. Keep form responses mapped to database rows, booking after accepted submission, and sharing limited to invited people, channels, or anyone with the link. The canonical setup guide is `apps/docs/product/forms.mdx`, embedded on the feature page.
 
-Feature, benefits, and documentation pages share `PageOutline`: the reading column is balanced between site navigation and a quiet section outline on wide screens. Aim for one line per outline link and allow at most two. Use short topic labels from `page-outline-labels.ts` for feature and benefit sections, keyed to their heading IDs, and label question sections “FAQ”. Keep full headings in the page content. At narrower widths the outline is hidden so the content keeps its space. Sidebar groups use continuous subtle vertical guide lines, with a bright straight active marker and no rounded selection background, matching docs.macro.com. In the right outline, use inactive links at 60% ink, its heading at 70%, and active or hovered links at full ink. Style “On this page” with 12px type, 1.6 line-height, weight 370, and an 8px gap below. The right outline uses 14px labels, 16px link indentation, and 32px horizontal padding inside a 241px column matching the left sidebar. On wide feature, benefit, and documentation pages, stack Sign Up above Book a demo in a 177px column aligned with the outline; show compact horizontal actions on tablets and only Sign Up in the mobile top bar below 768px.
+Feature, benefits, and documentation pages share `PageOutline`: the reading column is balanced between site navigation and a quiet section outline on wide screens. Aim for one line per outline link and allow at most two. Use short topic labels from `page-outline-labels.ts` for feature and benefit sections, keyed to their heading IDs, and label question sections “FAQ”. Keep full headings in the page content. At narrower widths the outline is hidden so the content keeps its space. Sidebar groups use continuous subtle vertical guide lines, with a bright straight active marker and no rounded selection background, matching docs.quewd.com. In the right outline, use inactive links at 60% ink, its heading at 70%, and active or hovered links at full ink. Style “On this page” with 12px type, 1.6 line-height, weight 370, and an 8px gap below. The right outline uses 14px labels, 16px link indentation, and 32px horizontal padding inside a 241px column matching the left sidebar. On wide feature, benefit, and documentation pages, stack Sign Up above Book a demo in a 177px column aligned with the outline; show compact horizontal actions on tablets and only Sign Up in the mobile top bar below 768px.
 
 The homepage uses the same wide-screen right rail and stacked signup/demo actions as feature pages. `HomepageResources` has two matching groups: Downloads (“Download for Desktop” to `/download`, then iOS and Android), followed by Links for GitHub, X / Twitter, LinkedIn, YouTube, and Instagram. Separate the groups by 24px. Display Links as a horizontal row of social icons with accessible names and hover titles, without a star count. Keep Blog and Documentation out of this resource rail. Keep mobile downloads aligned with the native app's store URLs in `desktopDownloads.ts`. Below 1440px the rail is hidden.
 

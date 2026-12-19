@@ -124,12 +124,12 @@ fn parse_document_mention_invalid_json() {
 
 #[test]
 fn parse_single_user_mention() {
-    let input = r#"<m-user-mention>{"userId":"macro|rithy@macro.com","email":"rithy@macro.com"}</m-user-mention>"#;
+    let input = r#"<m-user-mention>{"userId":"macro|rithy@quewd.com","email":"rithy@quewd.com"}</m-user-mention>"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(out.0, [
         TextSegment::Xml(XmlTag::User(ParsedUserMention { user_id, .. }))
     ] => {
-        assert_eq!(user_id.as_ref(), "macro|rithy@macro.com");
+        assert_eq!(user_id.as_ref(), "macro|rithy@quewd.com");
     });
 }
 
@@ -250,10 +250,10 @@ fn bot_mention_null_formatter_strips_mention() {
 
 #[test]
 fn user_mention_renders_email() {
-    let input = r#"<m-user-mention>{"userId":"macro|rithy@macro.com","email":"rithy@macro.com"}</m-user-mention>"#;
+    let input = r#"<m-user-mention>{"userId":"macro|rithy@quewd.com","email":"rithy@quewd.com"}</m-user-mention>"#;
     let parsed = ParsedXmlText::parse(input).unwrap();
     let rendered = PlainTextFormatter::format_xml_text(parsed).0;
-    assert_eq!(rendered, "rithy@macro.com");
+    assert_eq!(rendered, "rithy@quewd.com");
 }
 
 // =============================================================================
@@ -262,7 +262,7 @@ fn user_mention_renders_email() {
 
 #[test]
 fn parse_contact_mention() {
-    let input = r#"asdf <m-contact-mention>{"contactId":"ness@macro.com","name":"Ness Chu","emailOrDomain":"ness@macro.com","isCompany":false}</m-contact-mention> asdf"#;
+    let input = r#"asdf <m-contact-mention>{"contactId":"ness@quewd.com","name":"Ness Chu","emailOrDomain":"ness@quewd.com","isCompany":false}</m-contact-mention> asdf"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(out.0, [
         TextSegment::Plain("asdf "),
@@ -276,7 +276,7 @@ fn parse_contact_mention() {
 #[test]
 fn parse_contact_mention_missing_name() {
     // Missing "name" field - should fail to parse
-    let input = r#"<m-contact-mention>{"contactId":"ness@macro.com","emailOrDomain":"ness@macro.com"}</m-contact-mention>"#;
+    let input = r#"<m-contact-mention>{"contactId":"ness@quewd.com","emailOrDomain":"ness@quewd.com"}</m-contact-mention>"#;
     let result = ParsedXmlText::parse(input);
     assert!(result.is_err());
 }
@@ -476,7 +476,7 @@ fn parse_link_unicode_characters() {
 
 #[test]
 fn parse_mixed_mentions() {
-    let input = r#"Hi <m-user-mention>{"userId":"macro|chase@macro.com","email":"chase@macro.com"}</m-user-mention>, let's discuss <m-document-mention>{"documentId":"6e01eaf5-f497-4b2e-96d0-ea3d527ef47d","blockName":"md","documentName":"Test Doc 34","blockParams":{},"collapsed":false}</m-document-mention> with <m-contact-mention>{"contactId":"ness@macro.com","name":"Ness Chu","emailOrDomain":"ness@macro.com","isCompany":false}</m-contact-mention> on <m-date-mention>{"date":"2025-12-01T05:00:00.000Z","displayFormat":"Mon, Dec 1, 2025"}</m-date-mention>"#;
+    let input = r#"Hi <m-user-mention>{"userId":"macro|chase@quewd.com","email":"chase@quewd.com"}</m-user-mention>, let's discuss <m-document-mention>{"documentId":"6e01eaf5-f497-4b2e-96d0-ea3d527ef47d","blockName":"md","documentName":"Test Doc 34","blockParams":{},"collapsed":false}</m-document-mention> with <m-contact-mention>{"contactId":"ness@quewd.com","name":"Ness Chu","emailOrDomain":"ness@quewd.com","isCompany":false}</m-contact-mention> on <m-date-mention>{"date":"2025-12-01T05:00:00.000Z","displayFormat":"Mon, Dec 1, 2025"}</m-date-mention>"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(out.0, [
         TextSegment::Plain("Hi "),
@@ -496,7 +496,7 @@ fn parse_mixed_mentions() {
 
 #[test]
 fn parse_mixed_mentions_with_links() {
-    let input = r#"Hi <m-user-mention>{"userId":"macro|chase@macro.com","email":"chase@macro.com"}</m-user-mention>, check out <m-link>{"text":"Our Docs","url":"https://docs.example.com"}</m-link> and <m-document-mention>{"documentId":"6e01eaf5-f497-4b2e-96d0-ea3d527ef47d","blockName":"md","documentName":"Test Doc 34","blockParams":{},"collapsed":false}</m-document-mention>"#;
+    let input = r#"Hi <m-user-mention>{"userId":"macro|chase@quewd.com","email":"chase@quewd.com"}</m-user-mention>, check out <m-link>{"text":"Our Docs","url":"https://docs.example.com"}</m-link> and <m-document-mention>{"documentId":"6e01eaf5-f497-4b2e-96d0-ea3d527ef47d","blockName":"md","documentName":"Test Doc 34","blockParams":{},"collapsed":false}</m-document-mention>"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(out.0, [
         TextSegment::Plain("Hi "),
@@ -514,7 +514,7 @@ fn parse_mixed_mentions_with_links() {
 
 #[test]
 fn parse_content_with_multiple_document_and_user_mentions() {
-    let input = r#"<m-user-mention>{"userId":"macro|rithy@macro.com","email":"rithy@macro.com"}</m-user-mention> I'm testing sending a message with a document  <m-document-mention>{"documentId":"doc-1","blockName":"md","documentName":"Document 1","blockParams":{}}</m-document-mention> mention  <m-document-mention>{"documentId":"doc-2","blockName":"md","documentName":"Document 2","blockParams":{}}</m-document-mention>"#;
+    let input = r#"<m-user-mention>{"userId":"macro|rithy@quewd.com","email":"rithy@quewd.com"}</m-user-mention> I'm testing sending a message with a document  <m-document-mention>{"documentId":"doc-1","blockName":"md","documentName":"Document 1","blockParams":{}}</m-document-mention> mention  <m-document-mention>{"documentId":"doc-2","blockName":"md","documentName":"Document 2","blockParams":{}}</m-document-mention>"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(out.0, [
         TextSegment::Xml(XmlTag::User(ParsedUserMention {  .. })),
@@ -588,7 +588,7 @@ fn parse_mention_at_end() {
 
 #[test]
 fn parse_user_mention_with_surrounding_text() {
-    let input = r#"asdf <m-user-mention>{"userId":"macro|chase@macro.com","email":"chase@macro.com"}</m-user-mention> asdf"#;
+    let input = r#"asdf <m-user-mention>{"userId":"macro|chase@quewd.com","email":"chase@quewd.com"}</m-user-mention> asdf"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(
         out.0,
@@ -628,7 +628,7 @@ fn parse_plain_message_no_mentions() {
 #[test]
 fn parse_user_mention_invalid_json_with_suffix() {
     let input =
-        r#"<m-user-mention>{"userId":"macro|chase@macro.com",INVALID}</m-user-mention> asdf"#;
+        r#"<m-user-mention>{"userId":"macro|chase@quewd.com",INVALID}</m-user-mention> asdf"#;
     let result = ParsedXmlText::parse(input);
     assert!(result.is_err());
 }
@@ -696,7 +696,7 @@ fn parse_link_invalid_json_with_suffix() {
 
 #[test]
 fn parse_mixed_mentions_with_multiple_links() {
-    let input = r#"Hi <m-user-mention>{"userId":"macro|chase@macro.com","email":"chase@macro.com"}</m-user-mention>, check out <m-link>{"text":"Our Docs","url":"https://docs.example.com"}</m-link> and <m-document-mention>{"documentId":"6e01eaf5-f497-4b2e-96d0-ea3d527ef47d","blockName":"md","documentName":"Test Doc 34","blockParams":{},"collapsed":false}</m-document-mention> on <m-date-mention>{"date":"2025-12-01T05:00:00.000Z","displayFormat":"Mon, Dec 1, 2025"}</m-date-mention> or visit <m-link>{"text":"https://example.com","url":"https://example.com"}</m-link>"#;
+    let input = r#"Hi <m-user-mention>{"userId":"macro|chase@quewd.com","email":"chase@quewd.com"}</m-user-mention>, check out <m-link>{"text":"Our Docs","url":"https://docs.example.com"}</m-link> and <m-document-mention>{"documentId":"6e01eaf5-f497-4b2e-96d0-ea3d527ef47d","blockName":"md","documentName":"Test Doc 34","blockParams":{},"collapsed":false}</m-document-mention> on <m-date-mention>{"date":"2025-12-01T05:00:00.000Z","displayFormat":"Mon, Dec 1, 2025"}</m-date-mention> or visit <m-link>{"text":"https://example.com","url":"https://example.com"}</m-link>"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(out.0, [
         TextSegment::Plain("Hi "),
@@ -720,7 +720,7 @@ fn parse_mixed_mentions_with_multiple_links() {
 
 #[test]
 fn parse_link_user_document_mixed() {
-    let input = r#"Check out <m-link>{"text":"Example","url":"https://example.com"}</m-link> and <m-user-mention>{"userId":"macro|rithy@macro.com","email":"rithy@macro.com"}</m-user-mention> this doc <m-document-mention>{"documentId":"doc-1","blockName":"md","documentName":"Document 1","blockParams":{}}</m-document-mention>"#;
+    let input = r#"Check out <m-link>{"text":"Example","url":"https://example.com"}</m-link> and <m-user-mention>{"userId":"macro|rithy@quewd.com","email":"rithy@quewd.com"}</m-user-mention> this doc <m-document-mention>{"documentId":"doc-1","blockName":"md","documentName":"Document 1","blockParams":{}}</m-document-mention>"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(out.0, [
         TextSegment::Plain("Check out "),
@@ -765,7 +765,7 @@ fn parse_link_unicode_with_prefix() {
 
 #[test]
 fn parse_contact_mention_missing_name_with_suffix() {
-    let input = r#"<m-contact-mention>{"contactId":"ness@macro.com","emailOrDomain":"ness@macro.com","isCompany":false}</m-contact-mention> asdf"#;
+    let input = r#"<m-contact-mention>{"contactId":"ness@quewd.com","emailOrDomain":"ness@quewd.com","isCompany":false}</m-contact-mention> asdf"#;
     let result = ParsedXmlText::parse(input);
     assert!(result.is_err());
 }
@@ -888,9 +888,9 @@ fn parse_pull_request_mention_without_label() {
 
 #[test]
 fn parse_pull_request_mention_by_github_url() {
-    let input = r#"See <m-pr-mention>{"url":"https://github.com/macro-inc/macro/pull/7945","label":""}</m-pr-mention>."#;
+    let input = r#"See <m-pr-mention>{"url":"https://github.com/Quewd/macro/pull/7945","label":""}</m-pr-mention>."#;
     let rendered = PlainTextFormatter::format_xml_text(ParsedXmlText::parse(input).unwrap()).0;
-    assert_eq!(rendered, "See macro-inc/macro#7945.");
+    assert_eq!(rendered, "See Quewd/macro#7945.");
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(&out.0[..], [
         TextSegment::Plain("See "),
@@ -898,23 +898,23 @@ fn parse_pull_request_mention_by_github_url() {
         TextSegment::Plain("."),
     ] => {
         assert!(id.is_empty());
-        assert_eq!(url.as_deref(), Some("https://github.com/macro-inc/macro/pull/7945"));
+        assert_eq!(url.as_deref(), Some("https://github.com/Quewd/macro/pull/7945"));
     });
 }
 
 #[test]
 fn pull_request_github_ref_reads_a_url_written_as_the_id() {
-    let input = r#"<m-pr-mention>{"id":"https://github.com/macro-inc/macro/pull/7945","url":null}</m-pr-mention>"#;
+    let input = r#"<m-pr-mention>{"id":"https://github.com/Quewd/macro/pull/7945","url":null}</m-pr-mention>"#;
     let rendered = PlainTextFormatter::format_xml_text(ParsedXmlText::parse(input).unwrap()).0;
-    assert_eq!(rendered, "macro-inc/macro#7945");
+    assert_eq!(rendered, "Quewd/macro#7945");
 }
 
 #[test]
 fn pull_request_github_ref_ignores_non_pull_urls() {
     for url in [
-        "https://github.com/macro-inc/macro/issues/7945",
-        "https://example.com/macro-inc/macro/pull/7945",
-        "https://github.com/macro-inc/macro/pull/79x",
+        "https://github.com/Quewd/macro/issues/7945",
+        "https://example.com/Quewd/macro/pull/7945",
+        "https://github.com/Quewd/macro/pull/79x",
     ] {
         let input = format!(r#"<m-pr-mention>{{"url":"{url}"}}</m-pr-mention>"#);
         let rendered = PlainTextFormatter::format_xml_text(ParsedXmlText::parse(&input).unwrap()).0;
@@ -928,7 +928,7 @@ fn pull_request_github_ref_ignores_non_pull_urls() {
 
 #[test]
 fn parse_booking_link_mention() {
-    let input = r#"Book here: <m-booking-link-mention>{"profileId":"profile-1","slug":"intro","url":"https://macro.com/app/book/profile-1/intro","label":""}</m-booking-link-mention>"#;
+    let input = r#"Book here: <m-booking-link-mention>{"profileId":"profile-1","slug":"intro","url":"https://quewd.com/app/book/profile-1/intro","label":""}</m-booking-link-mention>"#;
     let rendered = PlainTextFormatter::format_xml_text(ParsedXmlText::parse(input).unwrap()).0;
     assert_eq!(rendered, "Book here: intro");
     let out = ParsedXmlText::parse(input).unwrap();
@@ -943,7 +943,7 @@ fn parse_booking_link_mention() {
     ] => {
         assert_eq!(profile_id.as_ref(), "profile-1");
         assert_eq!(slug.as_deref(), Some("intro"));
-        assert_eq!(url.as_ref(), "https://macro.com/app/book/profile-1/intro");
+        assert_eq!(url.as_ref(), "https://quewd.com/app/book/profile-1/intro");
     });
 }
 

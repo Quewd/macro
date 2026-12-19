@@ -110,7 +110,7 @@ test('brings an edited Search for back after Escape closes its suggestions, then
     name: 'Search for',
     exact: true,
   });
-  await expect(query).toHaveText('type:channel from:julia@macro.com budget');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com budget');
   await query.fill('type:channel budget from:');
   const rows = dialog.getByRole('listbox', {
     name: 'Search operators',
@@ -145,7 +145,7 @@ test('reads a restored draft afresh once typing replaces its selected text', asy
     name: 'Search for',
     exact: true,
   });
-  await expect(query).toHaveText('type:channel from:julia@macro.com budget');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com budget');
   await query.fill('type:channel budget from:');
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
@@ -159,7 +159,7 @@ test('reads a restored draft afresh once typing replaces its selected text', asy
   await expect(input).toHaveText('search all recent messages from julia');
   await expect(
     again.getByRole('textbox', { name: 'Search for', exact: true })
-  ).toHaveText('type:channel from:julia@macro.com');
+  ).toHaveText('type:channel from:julia@quewd.com');
 });
 
 /** Leaves a draft whose Search for was edited by hand, and opens it again. */
@@ -170,7 +170,7 @@ async function reopenEditedDraft(page: Page) {
     name: 'Search for',
     exact: true,
   });
-  await expect(query).toHaveText('type:channel from:julia@macro.com budget');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com budget');
   await query.fill('type:channel budget from:');
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
@@ -202,7 +202,7 @@ test('reads a restored draft afresh when pasted text replaces its selected text,
   }, 'search messages from julia about forecast');
 
   await expect(input).toHaveText('search messages from julia about forecast');
-  await expect(query).toHaveText('type:channel from:julia@macro.com forecast');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com forecast');
 });
 
 test("keeps a restored draft's fields when its first edit leaves the rest of its text", async ({
@@ -332,7 +332,7 @@ test('closes the format bar on the first Escape and Command K on the next', asyn
   await expect(input).toBeFocused();
   await expect(
     dialog.getByRole('textbox', { name: 'Search for', exact: true })
-  ).toHaveText('type:channel from:julia@macro.com budget');
+  ).toHaveText('type:channel from:julia@quewd.com budget');
   await page.keyboard.press('ControlOrMeta+a');
   await expect(formatBar(page)).toBeVisible();
 
@@ -360,7 +360,7 @@ test('keeps the extracted Search for while formatting leaves the words as they w
     name: 'Search for',
     exact: true,
   });
-  await expect(query).toHaveText('type:channel from:julia@macro.com budget');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com budget');
   const input = dialog.getByRole('textbox', {
     name: 'Your input',
     exact: true,
@@ -372,7 +372,7 @@ test('keeps the extracted Search for while formatting leaves the words as they w
   );
 
   await page.waitForTimeout(500);
-  await expect(query).toHaveText('type:channel from:julia@macro.com budget');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com budget');
 });
 
 test('extracts Search for again when an edit changes the words', async ({
@@ -384,14 +384,14 @@ test('extracts Search for again when an edit changes the words', async ({
     name: 'Search for',
     exact: true,
   });
-  await expect(query).toHaveText('type:channel from:julia@macro.com budget');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com budget');
   await page.keyboard.press('End');
   for (let i = 0; i < 'budget'.length; i++) {
     await page.keyboard.press('Backspace');
   }
   await page.keyboard.type('forecast');
 
-  await expect(query).toHaveText('type:channel from:julia@macro.com forecast');
+  await expect(query).toHaveText('type:channel from:julia@quewd.com forecast');
 });
 
 test('opens a cleared restored composer afresh when the same text comes back', async ({
@@ -408,7 +408,7 @@ test('opens a cleared restored composer afresh when the same text comes back', a
     page
       .getByRole('dialog')
       .getByRole('textbox', { name: 'Search for', exact: true })
-  ).toHaveText('type:channel from:julia@macro.com budget');
+  ).toHaveText('type:channel from:julia@quewd.com budget');
 });
 
 test.describe('with an input method on Firefox', () => {

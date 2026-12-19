@@ -1,6 +1,6 @@
 # Grafana for Datadog users
 
-Our Grafana (`https://grafana.macro-internal.com`, Google sign-in) has the
+Our Grafana (`https://grafana.quewd.invalid`, Google sign-in) has the
 same telemetry Datadog has, from the same services: traces in Tempo, logs in
 Loki, metrics in Mimir (Prometheus), and AWS metrics through CloudWatch. This
 page maps what you do in Datadog to where it is in Grafana. The stack itself

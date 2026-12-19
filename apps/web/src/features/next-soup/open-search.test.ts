@@ -33,7 +33,7 @@ vi.mock('./soup-view/search-controllers', () => ({
 }));
 const search = {
   query: 'budget',
-  filters: { include: { channelSenderId: ['macro|julia@macro.com'] } },
+  filters: { include: { channelSenderId: ['macro|julia@quewd.com'] } },
   clientFilters: { and: ['search-supported'], or: ['channels'] },
 };
 beforeEach(() => {

@@ -2154,7 +2154,7 @@ data: {"runId":"run-e4fb4868-e6f6-4cbf-9322-8934cd0f10f8","status":"FINISHED"}
 
 id: 1787341878773-0
 event: result
-data: {"runId":"run-e4fb4868-e6f6-4cbf-9322-8934cd0f10f8","status":"FINISHED","text":"**cursor-cloud** (ready)\n- `batch-fetch-details`\n- `environment-build-logs`\n- `environment-info`\n- `get-automation`\n- `get-events`\n- `get-message-queue`\n- `list-cloud-agents`\n- `list-environment-builds`\n- `request-environment-setup-actions`\n- `run-info`\n- `trigger-environment-build`\n\n**cursor-subscriptions** (ready)\n- `list_subscriptions`\n- `subscribe_github_ci`\n- `subscribe_github_pr`\n- `subscribe_timer`\n- `unsubscribe`\n\n**deepwiki** (ready)\n- `ask_question`\n- `read_wiki_contents`\n- `read_wiki_structure`","durationMs":15734,"git":{"branches":[{"repoUrl":"github.com/macro-inc/macro","branch":"cursor/mcp-server-tool-inventory-ac7c"}]}}
+data: {"runId":"run-e4fb4868-e6f6-4cbf-9322-8934cd0f10f8","status":"FINISHED","text":"**cursor-cloud** (ready)\n- `batch-fetch-details`\n- `environment-build-logs`\n- `environment-info`\n- `get-automation`\n- `get-events`\n- `get-message-queue`\n- `list-cloud-agents`\n- `list-environment-builds`\n- `request-environment-setup-actions`\n- `run-info`\n- `trigger-environment-build`\n\n**cursor-subscriptions** (ready)\n- `list_subscriptions`\n- `subscribe_github_ci`\n- `subscribe_github_pr`\n- `subscribe_timer`\n- `unsubscribe`\n\n**deepwiki** (ready)\n- `ask_question`\n- `read_wiki_contents`\n- `read_wiki_structure`","durationMs":15734,"git":{"branches":[{"repoUrl":"github.com/Quewd/macro","branch":"cursor/mcp-server-tool-inventory-ac7c"}]}}
 
 id: 1787341878773-0
 event: done

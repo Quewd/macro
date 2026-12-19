@@ -1195,7 +1195,7 @@ a pulsing placeholder while links load. The first pill names where the PR was st
 outside Quewd: a Quewd agent session that opened the PR wins and shows the tool
 its harness ran; otherwise a session link in the description (`claude.ai/code/…`,
 `chatgpt.com/codex/tasks/…`, `cursor.com/agents…`, `app.devin.ai/sessions/…`,
-`jules.google.com/…`, `macro.com/app/agent/…`), then footers such as
+`jules.google.com/…`, `quewd.com/app/agent/…`), then footers such as
 "Generated with Claude Code" or a `Co-Authored-By: Claude` trailer, then the
 bot author (for example `Copilot` or `devin-ai-integration[bot]`), then the
 branch prefix (`claude/`, `codex/`, `cursor/`, `devin/`, `copilot/`, `jules-`).
@@ -1790,7 +1790,7 @@ When the authorized project has no task IDs, all layouts show the centered,
 borderless tasks empty state immediately, even while a filtered layout query is
 pending. It says “No tasks yet” and “Add tasks to plan and track this project's
 work.” Editors get a filled Add task menu; everyone gets Documentation with a
-book icon, opening https://docs.macro.com/product/projects in a new tab. On phones,
+book icon, opening https://docs.quewd.com/product/projects in a new tab. On phones,
 use the floating Task menu; do not add a second inline action. If linked tasks exist
 but search, filters, or hidden completed tasks remove them from the view, show the
 shared illustrated task-results state: “No tasks to show” with filter guidance,

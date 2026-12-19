@@ -165,7 +165,7 @@ mod test {
 
     #[test]
     fn a_hosted_image_is_shown() {
-        let tag = "<img alt=\"CI\" src=\"https://github.com/macro-inc/macro/actions/workflows/ci.yml/badge.svg\">";
+        let tag = "<img alt=\"CI\" src=\"https://github.com/Quewd/macro/actions/workflows/ci.yml/badge.svg\">";
         assert_eq!(stream(&["Status: ", tag]), format!("Status: {tag}"));
     }
 

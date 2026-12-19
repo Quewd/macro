@@ -8,7 +8,7 @@ Nix dev shell, so start the harness inside `nix develop`.
 | Server | What it reaches |
 | --- | --- |
 | `chrome-devtools` | The local agent browser on `127.0.0.1:9222`; see [running locally](running-locally.md#tracing-logs-and-the-debug-browser). |
-| `goalert` | Production GoAlert at `https://oncall.macro-internal.com`: alerts, services, on-call, schedules. |
+| `goalert` | Production GoAlert at `https://oncall.quewd.invalid`: alerts, services, on-call, schedules. |
 | `grafana` | The local LGTM Grafana on `localhost:3001`. |
 | `macro`, `posthog`, `datadog` | Hosted servers that sign in with OAuth. `macro` is Claude Code only, `datadog` opencode only. |
 

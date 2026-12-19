@@ -293,7 +293,7 @@ menu, chips and earlier messages follow, on desktop and at phone width.
 
 ## Private conversations with an agent
 
-Agent DM discovery is on in development builds (dev.macro.com and `bun run dev`)
+Agent DM discovery is on in development builds (dev.quewd.com and `bun run dev`)
 and off in production; there is no PostHog flag. Override it with
 `VITE_ENABLE_AGENT_DMS=true` or `false` before starting Vite or building the
 frontend. Disabling discovery does not delete existing conversations or cancel

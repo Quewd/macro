@@ -33,8 +33,8 @@ use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
 
-const OWNER: &str = "macro|workflow-owner@macro.com";
-const MEMBER: &str = "macro|workflow-member@macro.com";
+const OWNER: &str = "macro|workflow-owner@quewd.com";
+const MEMBER: &str = "macro|workflow-member@quewd.com";
 type Access = EntityAccessServiceImpl<PgAccessRepository>;
 type DatabaseService = PgDatabasesService<NoOpTableEventPublisher, NoopMacroEventBroker, Access>;
 type Pipelines = PipelineServiceImpl<

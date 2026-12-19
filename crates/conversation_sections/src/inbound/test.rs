@@ -17,7 +17,7 @@ use tower::ServiceExt;
 use super::*;
 use crate::domain::StoredSections;
 
-const USER_ID: &str = "macro|sections-router@macro.com";
+const USER_ID: &str = "macro|sections-router@quewd.com";
 
 #[derive(Clone)]
 struct FakeAuthorizationService;

@@ -2,7 +2,7 @@
 
 Created in Quewd from `docs/design/android-readiness-audit.md` on September 21, 2026 (source snapshot `1c26a7c4fe`).
 
-All six tasks verified: **Priority: High · Assignee: Peter (peter@macro.com) · Personal tag: android · Status: Not Started**. No due dates set.
+All six tasks verified: **Priority: High · Assignee: Peter (peter@quewd.com) · Personal tag: android · Status: Not Started**. No due dates set.
 
 1. [Make the Android app build, authenticate, and open app links](https://quewd.com/app/task/01a0c5bb-52fd-7c0d-b6c1-488945ec7dba)
 2. [Deliver Android push notifications end to end](https://quewd.com/app/task/01a0c5bb-b55b-701e-b160-0e9fe90374d5)

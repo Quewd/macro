@@ -66,7 +66,7 @@ describe('production Meta pixel host', () => {
       'dev.quewd.com',
       'staging.quewd.com',
       'app.quewd.com',
-      'macro.com',
+      'quewd.com',
       'localhost',
     ]) {
       expect(isProductionMetaHost(host)).toBe(false);

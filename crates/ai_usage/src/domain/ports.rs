@@ -23,7 +23,7 @@ use super::financial::{
 /// `const`. Deref yields a `&'static MacroUserIdStr`; clone it when an owned
 /// value is needed.
 pub static SYSTEM_USER_ID: LazyLock<MacroUserIdStr<'static>> = LazyLock::new(|| {
-    MacroUserIdStr::try_from("macro|ai-system@macro.com".to_string())
+    MacroUserIdStr::try_from("macro|ai-system@quewd.com".to_string())
         .expect("system user id is valid")
 });
 

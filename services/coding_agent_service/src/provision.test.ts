@@ -9,14 +9,14 @@ import {
 
 test('accepts a plain https repo url', () => {
   expect(() =>
-    assertSafeRepoUrl('https://github.com/macro-inc/macro.git')
+    assertSafeRepoUrl('https://github.com/Quewd/macro.git')
   ).not.toThrow();
 });
 
 test.each([
   ['not a url', 'nonsense'],
-  ['non-https', 'http://github.com/macro-inc/macro.git'],
-  ['shell metacharacters', 'https://github.com/macro-inc/macro.git;rm -rf /'],
+  ['non-https', 'http://github.com/Quewd/macro.git'],
+  ['shell metacharacters', 'https://github.com/Quewd/macro.git;rm -rf /'],
   ['command substitution', 'https://github.com/$(whoami)/macro.git'],
 ])('rejects %s', (_label, url) => {
   expect(() => assertSafeRepoUrl(url)).toThrow();

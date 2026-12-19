@@ -28,7 +28,7 @@ const FORWARDER_DIR: &str = "forwarder";
 /// Hosts a token may be sent to over plain HTTP: a throwaway Loki on this machine.
 const LOOPBACK_HOSTS: &[&str] = &["localhost", "127.0.0.1", "[::1]"];
 /// The shared OTLP ingest route, the one CI's `export-ci-telemetry` sends to.
-pub const DEFAULT_ENDPOINT: &str = "https://otlp.macro-internal.com";
+pub const DEFAULT_ENDPOINT: &str = "https://otlp.quewd.invalid";
 /// The environment variable that turns telemetry off (or on, under CI).
 pub const SWITCH_VAR: &str = "QUEWD_LOCAL_TELEMETRY";
 /// The previous name of [`SWITCH_VAR`], read when the new name is unset.

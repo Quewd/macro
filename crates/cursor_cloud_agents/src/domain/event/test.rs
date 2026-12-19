@@ -152,9 +152,9 @@ fn a_result_carries_its_git_branches() {
             "durationMs": 3667,
             "git": {"branches": [
                 {
-                    "repoUrl": "github.com/macro-inc/macro",
+                    "repoUrl": "github.com/Quewd/macro",
                     "branch": "cursor/single-word-output-70ef",
-                    "prUrl": "https://github.com/macro-inc/macro/pull/123",
+                    "prUrl": "https://github.com/Quewd/macro/pull/123",
                 },
                 { "repoUrl": "github.com/macro-inc/other" },
             ]},
@@ -168,9 +168,9 @@ fn a_result_carries_its_git_branches() {
         git.branches,
         vec![
             GitBranch {
-                repo_url: "github.com/macro-inc/macro".to_owned(),
+                repo_url: "github.com/Quewd/macro".to_owned(),
                 branch: Some("cursor/single-word-output-70ef".to_owned()),
-                pr_url: Some("https://github.com/macro-inc/macro/pull/123".to_owned()),
+                pr_url: Some("https://github.com/Quewd/macro/pull/123".to_owned()),
             },
             GitBranch {
                 repo_url: "github.com/macro-inc/other".to_owned(),

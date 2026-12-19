@@ -70,7 +70,7 @@ fn lease_for(context: &ProjectionContext) -> ProjectionLease {
 #[test]
 fn an_old_domain_viewer_without_the_admin_role_gets_no_staff_push() {
     let mut context = context();
-    let old_domain = MacroUserIdStr::try_from("macro|someone@macro.com".to_owned()).unwrap();
+    let old_domain = MacroUserIdStr::try_from("macro|someone@quewd.com".to_owned()).unwrap();
     context.viewers = HashSet::from([context.link.macro_id.clone(), old_domain]);
     context.staff = HashSet::new();
 
@@ -106,7 +106,7 @@ fn sent_drafts_trash_and_macro_notifications_do_not_notify() {
     assert!(!should_notify(false, true, current));
     current.in_trash = false;
     current.message.from = Some(ContactInfo {
-        email: "notifications@notification.macro.com".into(),
+        email: "notifications@notification.quewd.com".into(),
         ..Default::default()
     });
     assert!(!should_notify(false, true, current));

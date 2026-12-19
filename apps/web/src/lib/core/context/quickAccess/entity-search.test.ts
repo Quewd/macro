@@ -13,7 +13,7 @@ function items(...names: string[]): UserItem[] {
     searchText: name,
     sortTimestamp: 0,
     timestamps: {},
-    data: { id: String(index), name, email: `${index}@macro.com` },
+    data: { id: String(index), name, email: `${index}@quewd.com` },
   }));
 }
 
@@ -27,7 +27,7 @@ describe('pending Quick Access matches', () => {
     const ranked = items(
       'Seamus snip',
       'seamus todo',
-      'seamus@macro.com taskium'
+      'seamus@quewd.com taskium'
     );
     for (const query of ['seam', 'seamu', 'seamus', 'seamu']) {
       const matches = filterQuickAccessItems(ranked, query);

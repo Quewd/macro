@@ -51,7 +51,7 @@ lock them to the shared pieces.
 
 - **FE-85** User-visible text uses Quewd names: Assets (not Drive), Quew (not
   Tasks), Messages (not Chat), Qonnect (not Calls), Qapture. Never add
-  user-visible "Macro", macro.com links, or Macro branding.
+  user-visible "Quewd", quewd.com links, or Quewd branding.
 
 Check: grep the diff for `history.back`, `navigate(-1)`, `window.history`, hex
-colours, and "Macro"; view at 1440 and at 390 with touch emulation.
+colours, and "Quewd"; view at 1440 and at 390 with touch emulation.

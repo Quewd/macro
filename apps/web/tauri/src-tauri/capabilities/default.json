@@ -9,7 +9,7 @@
       "identifier": "http:default",
       "allow": [
         {
-          "url": "https://*.macro.com"
+          "url": "https://*.quewd.com"
         },
         {
           "url": "https://quewd.com"
@@ -45,7 +45,7 @@
           "url": "https://macro-email-attachments-dev.s3.us-east-1.amazonaws.com"
         },
         {
-          "url": "https://*.macroverse.workers.dev"
+          "url": "https://*.quewd.invalid"
         },
         {
           "url": "http://localhost:*"

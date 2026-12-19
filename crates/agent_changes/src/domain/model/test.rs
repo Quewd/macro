@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn captured_branch_requires_the_same_repository() {
     let branch = CapturedBranch {
-        repository_url: "https://github.com/macro-inc/macro".to_owned(),
+        repository_url: "https://github.com/Quewd/macro".to_owned(),
         branch: "cursor/work".to_owned(),
     };
     assert_eq!(
@@ -12,7 +12,7 @@ fn captured_branch_requires_the_same_repository() {
     );
     for repository in [
         "https://github.com/macro-inc/replaced",
-        "https://gitlab.com/macro-inc/macro",
+        "https://gitlab.com/Quewd/macro",
         "https://user@github.com/macro-inc/macro",
         "",
     ] {

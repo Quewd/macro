@@ -601,7 +601,7 @@ input_file: crates/folds/agent_fold/fixtures/real/resumed_and_continued.jsonl
                         ),
                         output: Some(
                             AnsiText(
-                                "Changes to push to origin:\n  Move sideways bookmark claude-recorder from e5adf6d16c51 to 42fc9eef52a7\nremote: \nremote: GitHub found 21 vulnerabilities on macro-inc/macro's default branch (8 high, 8 moderate, 5 low). To find out more, visit:        \nremote:      https://github.com/macro-inc/macro/security/dependabot        \nremote:",
+                                "Changes to push to origin:\n  Move sideways bookmark claude-recorder from e5adf6d16c51 to 42fc9eef52a7\nremote: \nremote: GitHub found 21 vulnerabilities on Quewd/macro's default branch (8 high, 8 moderate, 5 low). To find out more, visit:        \nremote:      https://github.com/Quewd/macro/security/dependabot        \nremote:",
                             ),
                         ),
                         exit_code: Some(
@@ -651,7 +651,7 @@ input_file: crates/folds/agent_fold/fixtures/real/resumed_and_continued.jsonl
                         ),
                         output: Some(
                             AnsiText(
-                                "5373 feat: claude recorder OPEN https://github.com/macro-inc/macro/pull/5373",
+                                "5373 feat: claude recorder OPEN https://github.com/Quewd/macro/pull/5373",
                             ),
                         ),
                         exit_code: Some(
@@ -688,7 +688,7 @@ input_file: crates/folds/agent_fold/fixtures/real/resumed_and_continued.jsonl
                     },
                 },
                 Text {
-                    text: "Pushed. PR [#5373 \"feat: claude recorder\"](https://github.com/macro-inc/macro/pull/5373) now includes the doc-comment update (the `cargo install --locked` command and the `$HOME/.cargo/bin` Zed config).\n\nHow it went: the doc change was sitting in your working-copy commit (\"fold\") mixed with the `agent_fold` work, so I squashed just `crates/agent_session/examples/agent_session_recorder.rs` into the `claude-recorder` commit with `--use-destination-message` to keep its existing description, then pushed the bookmark. Everything else — the new `agent_fold` crate, `Cargo.toml`/`Cargo.lock`, and the repo's `.zed/settings.json` — stayed untouched in your working copy, and my edit to your user-level `~/.config/zed/settings.json` is outside the repo entirely, so the PR only carries the example change.",
+                    text: "Pushed. PR [#5373 \"feat: claude recorder\"](https://github.com/Quewd/macro/pull/5373) now includes the doc-comment update (the `cargo install --locked` command and the `$HOME/.cargo/bin` Zed config).\n\nHow it went: the doc change was sitting in your working-copy commit (\"fold\") mixed with the `agent_fold` work, so I squashed just `crates/agent_session/examples/agent_session_recorder.rs` into the `claude-recorder` commit with `--use-destination-message` to keep its existing description, then pushed the bookmark. Everything else — the new `agent_fold` crate, `Cargo.toml`/`Cargo.lock`, and the repo's `.zed/settings.json` — stayed untouched in your working copy, and my edit to your user-level `~/.config/zed/settings.json` is outside the repo entirely, so the PR only carries the example change.",
                 },
             ],
         },

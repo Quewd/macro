@@ -241,7 +241,7 @@ async fn macros_own_notification_mail_is_not_signal(provider: Provider) -> Resul
     take_new_mail(&stack).await?;
 
     // The domain every notification mail of Quewd is sent from.
-    let sender = format!("Quewd <no-reply@{}>", "notification.macro.com");
+    let sender = format!("Quewd <no-reply@{}>", "notification.quewd.com");
     inbox.deliver(&Mail::new(
         &sender,
         "Grace mentioned you",

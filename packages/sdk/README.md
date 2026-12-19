@@ -655,7 +655,7 @@ await routine.update({
     filters: [
       {
         events: ['github'],
-        github: { events: ['workflow_run'], actions: ['completed'], repositories: ['macro-inc/macro'] },
+        github: { events: ['workflow_run'], actions: ['completed'], repositories: ['Quewd/macro'] },
         match: [
           { path: ['workflow_run', 'name'], equals: 'CI' },
           { path: ['workflow_run', 'conclusion'], in: ['failure', 'timed_out'] },

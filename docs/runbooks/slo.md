@@ -3,7 +3,7 @@
 Runbook for the Grafana rules in the `SLOs` folder, built from
 [`slo/objectives.nix`](../../infra/stacks/observability/nixos/grafana-provisioning/slo/objectives.nix)
 ([table](../../infra/stacks/observability/nixos/grafana-provisioning/slo/SLO.md)).
-They are in shadow: they post to GoAlert's Notify service (the Macro Alerts
+They are in shadow: they post to GoAlert's Notify service (the Quewd Alerts
 channel) and never page.
 
 Each user-facing service has two objectives over a rolling 28 days:

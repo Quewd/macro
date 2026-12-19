@@ -378,7 +378,7 @@ data: {"runId":"run-901caea1-82e0-4cf9-9618-cfb09c1565e4","status":"FINISHED"}
 
 id: 1787331029189-0
 event: result
-data: {"runId":"run-901caea1-82e0-4cf9-9618-cfb09c1565e4","status":"FINISHED","text":"5 + 5 is **10**.","durationMs":9971,"git":{"branches":[{"repoUrl":"github.com/macro-inc/macro","branch":"cursor/basic-shell-calculation-bf43"}]}}
+data: {"runId":"run-901caea1-82e0-4cf9-9618-cfb09c1565e4","status":"FINISHED","text":"5 + 5 is **10**.","durationMs":9971,"git":{"branches":[{"repoUrl":"github.com/Quewd/macro","branch":"cursor/basic-shell-calculation-bf43"}]}}
 
 id: 1787331029189-0
 event: done

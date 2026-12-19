@@ -1,6 +1,6 @@
 # observability
 
-The us-east-2 GoAlert host (GoAlert, Postgres, nginx, the Macro Alerts relay,
+The us-east-2 GoAlert host (GoAlert, Postgres, nginx, the Quewd Alerts relay,
 Alloy, CloudWatch agent) on one NixOS EC2 instance apart from production, plus
 the ALB, certificate, DNS and buckets the observability cluster
 (`infra/k8s/observability`) runs behind, and every Grafana dashboard and alert

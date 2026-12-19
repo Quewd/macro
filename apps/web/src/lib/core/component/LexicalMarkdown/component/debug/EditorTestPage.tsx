@@ -14,7 +14,7 @@ import { MarkdownTextarea } from '../core/MarkdownTextarea';
 import { StaticMarkdown, StaticMarkdownContext } from '../core/StaticMarkdown';
 
 const testMdText = `user mention:
-<m-user-mention>{"userId":"macro|seamus@macro.com","email":"seamus@macro.com"}</m-user-mention>
+<m-user-mention>{"userId":"macro|seamus@quewd.com","email":"seamus@quewd.com"}</m-user-mention>
 
 
 
@@ -219,8 +219,8 @@ export default function EditorTestPage() {
             initialValue={[
               buildMentionMarkdownString({
                 type: 'user',
-                userId: 'macro|seamus@macro.com',
-                email: 'seamus@macro.com',
+                userId: 'macro|seamus@quewd.com',
+                email: 'seamus@quewd.com',
               }),
               buildMentionMarkdownString({
                 type: 'document',

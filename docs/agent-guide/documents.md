@@ -1517,7 +1517,7 @@ Layout and test hooks:
   whole link around the caret; at a bare caret it inserts the "Text to
   display" (`pptx-link-text`) as linked text. With shapes selected (not their
   text) it links the shapes themselves. Link to: Web Page or File
-  (`pptx-link-kind-web`, address `pptx-link-address`; `macro.com` becomes
+  (`pptx-link-kind-web`, address `pptx-link-address`; `quewd.com` becomes
   `https://quewd.com`), Place in This Document (`pptx-link-kind-place`:
   `pptx-link-place-nextslide` and the other jumps, or
   `pptx-link-place-slide-<n>`, with a preview `pptx-link-preview`), or E-mail

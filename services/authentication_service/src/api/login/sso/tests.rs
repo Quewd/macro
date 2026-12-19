@@ -37,12 +37,12 @@ fn allowed_original_urls_are_accepted() {
 fn untrusted_original_urls_are_rejected() {
     for original_url in [
         "https://example.com/app/login",
-        "https://macro.com.example.com/app/login",
-        "https://www.macro.com.example.com/app/login",
-        "https://staging.macro.com/app/login",
-        "http://macro.com/app/login",
-        "http://www.macro.com/app/login",
-        "http://dev.macro.com/app/login",
+        "https://quewd.com.example.com/app/login",
+        "https://www.quewd.com.example.com/app/login",
+        "https://staging.quewd.com/app/login",
+        "http://quewd.com/app/login",
+        "http://www.quewd.com/app/login",
+        "http://dev.quewd.com/app/login",
         "tauri://example.com/app/login",
         "http://127.0.0.1:3000/app/login",
         "javascript:alert('redirected')",
@@ -54,9 +54,9 @@ fn untrusted_original_urls_are_rejected() {
         "http://quewd.com/app/login",
         "http://v2.quewd.com/app/login",
         // Macro's hosts are not Quewd's: an open redirect.
-        "https://macro.com/app/login",
-        "https://www.macro.com/app/login",
-        "https://dev.macro.com/app/login",
+        "https://quewd.com/app/login",
+        "https://www.quewd.com/app/login",
+        "https://dev.quewd.com/app/login",
     ] {
         let original_url = Url::parse(original_url).expect("test URL should parse");
         assert!(

@@ -820,7 +820,7 @@ differs from the shared config:
 - `dragDropEnabled: false`, as in the WKWebView macOS build: wry's native
   drop handler would swallow the page's HTML5 drag and drop. The CEF build
   enables it (see [Desktop uploads from disk](#desktop-uploads-from-disk)).
-- An NSIS installer only, installed per user (`%LOCALAPPDATA%\Macro`), so
+- An NSIS installer only, installed per user (`%LOCALAPPDATA%\Quewd`), so
   neither installing nor updating asks for an administrator. It writes the
   `macro://` handler that sign-in callbacks return through to HKCU, and installs
   WebView2 through its bootstrapper on the rare PC without it.
@@ -863,13 +863,13 @@ as for every platform below. The update feed does wait for the Windows jobs to e
 timers.
 
 Signing uses Azure Artifact Signing (formerly Trusted Signing). The bundler
-signs `Macro.exe`, `quewd-desktop.exe`, the uninstaller and the installer through
+signs `Quewd.exe`, `quewd-desktop.exe`, the uninstaller and the installer through
 `scripts/sign_windows_file.ps1`, which runs SignTool with Microsoft's dlib. CI
 holds no signing secret: the job's GitHub OIDC token, for the
 `desktop-windows-signing` environment, signs in as an Entra app. Setting it up
 takes an Artifact Signing account with a validated organization identity, a
 Public Trust certificate profile, and an Entra app with a federated credential
-for `repo:macro-inc/macro:environment:desktop-windows-signing` and the
+for `repo:Quewd/macro:environment:desktop-windows-signing` and the
 Artifact Signing Certificate Profile Signer role on the profile. Then set the
 repository variables `WINDOWS_SIGNING_AZURE_TENANT_ID`,
 `WINDOWS_SIGNING_AZURE_CLIENT_ID`, `WINDOWS_SIGNING_ENDPOINT`,
@@ -880,7 +880,7 @@ after a person has tested a signed build on Windows 10 and 11 (sign-in through
 the browser and the `macro://` callback, cold and warm; notifications; calls
 with camera, microphone and screen share; macrod; an update between two signed
 builds). Only then does the installer reach the release as
-`Macro-<version>-x86_64-windows-setup.exe` and the update feed as
+`Quewd-<version>-x86_64-windows-setup.exe` and the update feed as
 `windows-x86_64`. Until then a Windows build installed from the workflow
 artifact finds no `windows-x86_64` in the feed and reports itself up to date
 (`platform_missing`).
@@ -936,7 +936,7 @@ asks only while no check runs and no downloaded bundle waits, not while
 Restart to update prepares, and not at all in a build that never checks by
 itself (debug, recording) until someone checks by hand. A production app asks
 the production auth service, which offers only the production web deploy
-(`macro.com/app/bundle-manifest.json`). A downloaded bundle applies by
+(`quewd.com/app/bundle-manifest.json`). A downloaded bundle applies by
 itself (`src/lib/tauri/bundle-auto-apply.tsx`) when the person won't notice
 and a reload loses nothing. The window must be in the background (hidden or
 not focused) or have had no input (pointer, keys, wheel) for 60 seconds. A
@@ -1073,7 +1073,7 @@ or rebuild an already published tag; publish a higher version for fixes/reverts.
 The combined desktop workflow is the only publisher. It exports the final
 relocated/signed macOS app, notarizes and staples it, and archives it as
 `.app.tar.gz`, once per Mac architecture. The Intel build
-(`Macro-<version>-x86_64-darwin.{dmg,app.tar.gz}`, feed key `darwin-x86_64`)
+(`Quewd-<version>-x86_64-darwin.{dmg,app.tar.gz}`, feed key `darwin-x86_64`)
 runs on release tags only once `../desktop-cef/cef-codecs.json` pins its codec
 CEF.
 
@@ -1140,7 +1140,7 @@ installers onto `desktop-stable` as `Quewd-macos-arm64.dmg`,
 copy is uploaded under a staging name and then renamed over the old one, so the
 link is never missing for the length of an upload; an installer whose bytes are
 already there is skipped, and reruns of an older tag change nothing. Customers
-use `https://macro.com/download/mac`, `/download/mac-intel` and
+use `https://quewd.com/download/mac`, `/download/mac-intel` and
 `/download/linux`, which the website's
 edge redirects to those assets (`apps/marketing/seo/download-redirects.json`), so
 the hosting can move without changing the links. A new platform (Windows) adds a
@@ -1272,11 +1272,11 @@ Browser sessions instead have `app.runtime=browser`.
 Quit an existing Quewd instance first, then launch the built **app bundle**:
 
 ```sh
-open -a /absolute/path/to/Macro.app --args --record-memory \
-  --otel-traces-url https://macro-prox-prod.macroverse.workers.dev/i/otlp/v1/traces
+open -a /absolute/path/to/Quewd.app --args --record-memory \
+  --otel-traces-url https://telemetry-prod.quewd.invalid/i/otlp/v1/traces
 ```
 
-For dev telemetry use `https://macro-prox-dev.macroverse.workers.dev/i/otlp/v1/traces`;
+For dev telemetry use `https://telemetry-dev.quewd.invalid/i/otlp/v1/traces`;
 for a local collector use its full HTTP `/v1/traces` URL. The endpoint is required
 and applies to this launch only; the corresponding `/v1/logs` endpoint is derived
 from it. No collector credentials are embedded in the app. Selecting a telemetry

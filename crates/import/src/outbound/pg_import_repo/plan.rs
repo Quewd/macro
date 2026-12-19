@@ -623,7 +623,7 @@ impl NotionPlanRepo for PgImportRepo {
                     FROM import_entity
                     WHERE source = 'jira'
                       -- PG14 leading-key bound: 2,505 -> 11 buffers for two rows.
-                      -- Proof log: https://github.com/macro-inc/macro/pull/11172#issuecomment-6967226786
+                      -- Proof log: https://github.com/Quewd/macro/pull/11172#issuecomment-6967226786
                       AND source = ANY(ARRAY(SELECT 'jira'::text))
                       AND foreign_id = ANY($2::text[])
                       AND status IN ('importing', 'imported')

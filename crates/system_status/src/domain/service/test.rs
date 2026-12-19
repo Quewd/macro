@@ -173,7 +173,7 @@ fn wire_shape_is_flat_and_omits_message_when_operational() {
 #[tokio::test]
 async fn an_old_domain_account_without_the_admin_role_is_refused() {
     let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default(), staff_list());
-    let old_domain = MacroUserIdStr::parse_from_str("macro|someone@macro.com").unwrap();
+    let old_domain = MacroUserIdStr::parse_from_str("macro|someone@quewd.com").unwrap();
 
     let set = service
         .set_status(&old_domain, degraded("Search is slow"))

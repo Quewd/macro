@@ -36,7 +36,7 @@ vi.mock('@core/constant/featureFlags', async (importOriginal) => ({
 }));
 vi.mock('@core/util/url', () => ({
   buildSimpleEntityUrl: ({ type, id }: { type: string; id: string }) =>
-    `https://macro.com/app/${type}/${id}`,
+    `https://quewd.com/app/${type}/${id}`,
   openExternalUrl: vi.fn(),
 }));
 vi.mock('@queries/notification/user-notifications', () => ({

@@ -373,7 +373,7 @@ describe('deriveMagicChipPresentation', () => {
         stop: {
           kind: 'failed',
           message:
-            "Cursor can't access macro-inc/macro. Connect the repository to Cursor's GitHub app, then prompt again.",
+            "Cursor can't access Quewd/macro. Connect the repository to Cursor's GitHub app, then prompt again.",
         },
       }),
     });
@@ -384,7 +384,7 @@ describe('deriveMagicChipPresentation', () => {
         label: "Agent couldn't answer",
         tone: 'failure',
         detail:
-          "Cursor can't access macro-inc/macro. Connect the repository to Cursor's GitHub app, then prompt again.",
+          "Cursor can't access Quewd/macro. Connect the repository to Cursor's GitHub app, then prompt again.",
         busy: false,
       },
     });

@@ -545,7 +545,7 @@ with a `navigate_page` init script that wraps `fetch` and sets
 `content.state = 'pending'` on `/documents/<id>/location_v3` responses whose
 `metadata.fileType` is `docx`; for the failed panel set `content.state =
 'failed'` and `content.failure` too, or upload a password-protected `.docx`
-for a real failed document. @macro.com accounts open `.docx` in the
+for a real failed document. @quewd.com accounts open `.docx` in the
 Word editor; open the PDF preview directly at `/app/mail/<thread>/~/pdf/<docId>`
 (desktop) or `/app/pdf/<docId>` (390px with touch).
 

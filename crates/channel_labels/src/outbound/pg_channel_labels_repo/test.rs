@@ -9,8 +9,8 @@ use crate::domain::ports::ChannelLabelsRepo;
 
 mod team_channels;
 
-const USER_A: &str = "macro|labels-a@macro.com";
-const USER_B: &str = "macro|labels-b@macro.com";
+const USER_A: &str = "macro|labels-a@quewd.com";
+const USER_B: &str = "macro|labels-b@quewd.com";
 
 fn user(id: &str) -> MacroUserIdStr<'_> {
     MacroUserIdStr::parse_from_str(id).expect("valid user id")

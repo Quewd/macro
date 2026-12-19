@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CategoryFilter } from './types';
 import { type CommandContactSource, useCommandItems } from './useCommandItems';
 
-const VIEWER = 'macro|viewer@macro.com';
+const VIEWER = 'macro|viewer@quewd.com';
 
 const mocks = vi.hoisted(() => ({
   lists: {} as Record<string, () => QuickAccessItem[]>,
@@ -34,7 +34,7 @@ vi.mock('@app/lib/analytics/posthog', () => ({
   useFeatureFlag: () => () => ({ enabled: false, loading: false }),
 }));
 vi.mock('@core/context/user', () => ({
-  useUserId: () => () => 'macro|viewer@macro.com',
+  useUserId: () => () => 'macro|viewer@quewd.com',
 }));
 vi.mock('@app/constants/hotkeys', () => ({
   GO_TO_COMMAND_SCOPE: 'go-to',
@@ -237,17 +237,17 @@ describe('command menu contact discovery', () => {
     'finds a teammate without a DM or CRM contact in %s, including with CRM disabled',
     (category) => {
       const t = setup(category, false);
-      const gabriel = user('gabriel@macro.com', 'Gabriel Birman');
-      t.setUsers([gabriel, user('valentina@macro.com', 'Valentina')]);
+      const gabriel = user('gabriel@quewd.com', 'Gabriel Birman');
+      t.setUsers([gabriel, user('valentina@quewd.com', 'Valentina')]);
       // Before anything is typed, All lists the palette's quick actions.
       const untyped = category === 'all' ? EMPTY_PALETTE : [];
       expect(t.ids()).toEqual(untyped);
 
       t.setQuery('Gabriel');
       expect(t.ids()).toEqual([`search:${category}:Gabriel`, gabriel.id]);
-      t.setQuery('gabriel@macro.com');
+      t.setQuery('gabriel@quewd.com');
       expect(t.ids()).toEqual([
-        `search:${category}:gabriel@macro.com`,
+        `search:${category}:gabriel@quewd.com`,
         gabriel.id,
       ]);
 
@@ -261,11 +261,11 @@ describe('command menu contact discovery', () => {
 
   it('keeps a teammate separate from group DMs and excludes the viewer', () => {
     const t = setup('dms', false);
-    const gabriel = user('gabriel@macro.com', 'Gabriel Birman');
-    const viewer = user('viewer@macro.com', 'Gabriel Viewer');
+    const gabriel = user('gabriel@quewd.com', 'Gabriel Birman');
+    const viewer = user('viewer@quewd.com', 'Gabriel Viewer');
     const group = directMessage('group-gabriel', 'Gabriel group', gabriel.id);
     if (group.data.type !== 'channel') throw new Error('Expected channel');
-    group.data.participantIds = [VIEWER, gabriel.id, 'macro|third@macro.com'];
+    group.data.participantIds = [VIEWER, gabriel.id, 'macro|third@quewd.com'];
     t.setUsers([gabriel, viewer]);
     t.setDms([group]);
     t.setQuery('Gabriel');
@@ -278,7 +278,7 @@ describe('command menu contact discovery', () => {
     'replaces a matching person with their DM when it arrives in %s',
     (category) => {
       const t = setup(category);
-      const gabriel = user('gabriel@macro.com', 'Gabriel Birman');
+      const gabriel = user('gabriel@quewd.com', 'Gabriel Birman');
       t.setUsers([gabriel]);
       t.setQuery('Gabriel');
       t.setContacts([
@@ -298,9 +298,9 @@ describe('command menu contact discovery', () => {
         'crm-gabriel',
       ]);
 
-      t.setQuery('gabriel@macro.com');
+      t.setQuery('gabriel@quewd.com');
       t.setContacts([]);
-      expect(t.ids()).toEqual([`search:${category}:gabriel@macro.com`, dm.id]);
+      expect(t.ids()).toEqual([`search:${category}:gabriel@quewd.com`, dm.id]);
     }
   );
 
@@ -334,7 +334,7 @@ describe('command menu contact discovery', () => {
       const dm = directMessage(
         'dm-jack',
         'Jackson Kustec',
-        'macro|jack@macro.com'
+        'macro|jack@quewd.com'
       );
       t.setDms([dm]);
       t.setQuery('jack');
@@ -355,7 +355,7 @@ describe('command menu contact discovery', () => {
 
   it('lists people outside the team after the team once its roster loads, typed or not', () => {
     const t = setup('all', false);
-    const adams = user('adams@macro.com', 'Jacob Adams');
+    const adams = user('adams@quewd.com', 'Jacob Adams');
     const rivera = user('rivera@example.com', 'Jacob Rivera');
     const riveraDm = directMessage('dm-rivera', 'Jacob Rivera', rivera.id);
     const adamsDm = {
@@ -413,11 +413,11 @@ describe('command menu contact discovery', () => {
 
   it('prefers the Quewd user sharing the email even when only the CRM name matched', () => {
     const t = setup('dms');
-    const asher = user('asher@macro.com', 'Asher Smith');
+    const asher = user('asher@quewd.com', 'Asher Smith');
     t.setUsers([asher]);
     t.setContacts([
       contact('crm-asher', 'Asher at HackerNoon', ' Asher@Macro.com'),
-      contact('crm-plus', 'Asher Press', 'asher+press@macro.com'),
+      contact('crm-plus', 'Asher Press', 'asher+press@quewd.com'),
     ]);
     t.setQuery('hackernoon');
     const items = t.result.items();
@@ -433,7 +433,7 @@ describe('command menu contact discovery', () => {
 
   it("opens the person's existing conversation instead of a second row", () => {
     const t = setup('dms');
-    const asher = user('asher@macro.com', 'Asher Smith');
+    const asher = user('asher@quewd.com', 'Asher Smith');
     const dm = directMessage('dm-asher', 'Asher Smith', asher.id);
     // People already lists the conversation; only the CRM name matches.
     t.setUsers([asher]);

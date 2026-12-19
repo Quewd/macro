@@ -8,7 +8,7 @@ let serverUrl: string;
 // The sync Worker allows localhost origins (ports 3000-3999).
 const BASE = 'http://localhost:3018';
 const ALICE = 'macro|alice@example.com';
-const AGENT = 'macro|ai@macro.com';
+const AGENT = 'macro|ai@quewd.com';
 
 test.beforeAll(async () => {
   ({ server, url: serverUrl } = await startSyncServer());

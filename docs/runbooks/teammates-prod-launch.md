@@ -37,7 +37,7 @@ full checks live in the detailed runbooks; this page only orders them:
 
 | # | Step | Owner | Command or where | Check | Rollback | Approval |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | GitHub environments `teammates-dev` and `teammates-prod` (prod: a required reviewer, `main` only), each with `TEAMMATES_OPERATOR_KEY` | Repo admin | the teammates environments script | `gh api repos/macro-inc/macro/environments -q '.environments[].name'` lists both | `gh api -X DELETE repos/macro-inc/macro/environments/<name>` | Yes |
+| A1 | GitHub environments `teammates-dev` and `teammates-prod` (prod: a required reviewer, `main` only), each with `TEAMMATES_OPERATOR_KEY` | Repo admin | the teammates environments script | `gh api repos/Quewd/macro/environments -q '.environments[].name'` lists both | `gh api -X DELETE repos/Quewd/macro/environments/<name>` | Yes |
 | A2 | Merge #13418: the image upgrade pass in every environment, and an upgrade with no computers (stage only) | Driver | `can-merge` | CI gate green on its head; merged | revert the PR | No |
 | A3 | Host configuration PR: `controlPlaneSources` in `Pulumi.prod.yaml`, `nix/hosts/_nixos/firecracker-prod-1.nix`, its `nixosConfigurations` entry, the production client certificate (public half) | Driver | ATP §1.1–1.3 | `nix eval .#nixosConfigurations.firecracker-prod-1.config.networking.hostName` prints `"firecracker-prod-1"`; CI green | revert the PR | No (making the certificate is local; its key goes to Doppler in C1) |
 | A4 | Production release containing #13270, #13273 (in `v2026.12.3.2`) and #13418 | Approver | the normal release; `git merge-base --is-ancestor <commit> <tag>` | ATP §0.1 prints `contained` for each | redeploy the previous tag | Yes |

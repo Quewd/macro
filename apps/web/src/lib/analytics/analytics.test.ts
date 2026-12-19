@@ -176,7 +176,7 @@ describe('Meta pixel platform support', () => {
     'dev.quewd.com',
     'staging.quewd.com',
     'app.quewd.com',
-    'macro.com',
+    'quewd.com',
     'localhost',
   ])('does not load or call the production pixel on %s', async (hostname) => {
     mocks.metaHost = hostname;

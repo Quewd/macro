@@ -157,14 +157,14 @@ describe('upcoming calendar calls', () => {
 it('preserves a different environment host when joining a calendar invitation', () => {
   expect(
     calendarCallNavigation(
-      'https://macro.com/app/meet/secret',
-      'https://dev.macro.com'
+      'https://quewd.com/app/meet/secret',
+      'https://dev.quewd.com'
     )
-  ).toEqual({ kind: 'external', url: 'https://macro.com/app/meet/secret' });
+  ).toEqual({ kind: 'external', url: 'https://quewd.com/app/meet/secret' });
   expect(
     calendarCallNavigation(
-      'https://dev.macro.com/app/meet/secret?join=true',
-      'https://dev.macro.com'
+      'https://dev.quewd.com/app/meet/secret?join=true',
+      'https://dev.quewd.com'
     )
   ).toEqual({ kind: 'internal', path: '/meet/secret?join=true' });
   expect(

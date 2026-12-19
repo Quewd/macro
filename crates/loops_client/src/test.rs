@@ -7,7 +7,7 @@ fn normalize_email_lowercases() {
 
 #[test]
 fn normalize_email_strips_plus_tag() {
-    assert_eq!(normalize_email("evan+mobile@macro.com"), "evan@macro.com");
+    assert_eq!(normalize_email("evan+mobile@quewd.com"), "evan@quewd.com");
 }
 
 #[test]
@@ -17,7 +17,7 @@ fn normalize_email_agrees_across_signup_paths() {
     // sequence never saw their registration.
     assert_eq!(
         normalize_email("Evan+Test@Macro.com"),
-        normalize_email("evan@macro.com")
+        normalize_email("evan@quewd.com")
     );
 }
 
@@ -35,7 +35,7 @@ fn normalize_email_only_strips_the_local_part() {
 fn idempotency_digest_fits_the_loops_header_limit() {
     // A `MacroUserId` embeds an email, so an untruncated key can run well past
     // the 100 characters Loops accepts.
-    let long_key = format!("user-registered-{}@macro.com", "a".repeat(300));
+    let long_key = format!("user-registered-{}@quewd.com", "a".repeat(300));
     assert_eq!(idempotency_digest(&long_key).len(), 64);
 }
 

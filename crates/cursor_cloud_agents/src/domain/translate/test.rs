@@ -69,7 +69,7 @@ fn result(pr_url: Option<&str>) -> CursorEvent {
         duration_ms: Some(1),
         git: Some(GitState {
             branches: vec![GitBranch {
-                repo_url: "github.com/macro-inc/macro".to_owned(),
+                repo_url: "github.com/Quewd/macro".to_owned(),
                 branch: Some("cursor/fix-1234".to_owned()),
                 pr_url: pr_url.map(str::to_owned),
             }],
@@ -80,7 +80,7 @@ fn result(pr_url: Option<&str>) -> CursorEvent {
 #[test]
 fn a_result_with_a_pull_request_announces_it_once() {
     let mut machine = TranslateMachine::new();
-    let url = "https://github.com/macro-inc/macro/pull/6303";
+    let url = "https://github.com/Quewd/macro/pull/6303";
 
     let updates = machine.push(result(Some(url)));
     assert!(
@@ -100,7 +100,7 @@ fn a_result_without_a_pull_request_announces_nothing() {
     assert_eq!(
         machine
             .working_branches()
-            .get("https://github.com/macro-inc/macro")
+            .get("https://github.com/Quewd/macro")
             .map(String::as_str),
         Some("cursor/fix-1234"),
     );
@@ -112,7 +112,7 @@ fn a_result_without_a_pull_request_announces_nothing() {
     assert_eq!(
         machine
             .working_branches()
-            .get("https://github.com/macro-inc/macro")
+            .get("https://github.com/Quewd/macro")
             .map(String::as_str),
         Some("cursor/fix-1234"),
         "missing provider facts must not erase the latest known branch",

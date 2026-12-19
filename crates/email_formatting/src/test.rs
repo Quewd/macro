@@ -12,7 +12,7 @@ fn unsubscribe_url_keeps_gateway_prefix() {
     );
     assert_eq!(
         url.as_str(),
-        "https://gateway.macro.com/notification/user_notifications/preferences/email-digest-notification/disable"
+        "https://gateway.quewd.com/notification/user_notifications/preferences/email-digest-notification/disable"
     );
 }
 
@@ -30,7 +30,7 @@ fn a_digest_names_no_other_host() {
     }
     .render()
     .unwrap();
-    for other in ["macro.com", "localhost", "Macro"] {
+    for other in ["quewd.com", "localhost", "Macro"] {
         assert!(!html.contains(other), "{other}");
     }
 }
@@ -114,7 +114,7 @@ fn signed_unsubscribe_roundtrips_against_request_url() {
     let signed = SignedUrl::new(unsigned, secret.clone());
 
     let reconstructed =
-        signing::public_request_url("https", "gateway.macro.com", signed.as_ref().path()).unwrap();
+        signing::public_request_url("https", "gateway.quewd.com", signed.as_ref().path()).unwrap();
     let mut to_verify = reconstructed;
     to_verify.set_query(signed.as_ref().query());
 

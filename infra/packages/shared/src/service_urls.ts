@@ -2,8 +2,8 @@ import { stack } from '.';
 
 /** Public OAuth identities remain stable when their processes move to the harness. */
 export const AGENT_PUBLIC_URLS = {
-  cognition: `https://document-cognition${stack === 'prod' ? '' : `-${stack}`}.macro.com`,
-  mcp: `https://mcp-server${stack === 'prod' ? '' : `-${stack}`}.macro.com`,
+  cognition: `https://document-cognition${stack === 'prod' ? '' : `-${stack}`}.quewd.com`,
+  mcp: `https://mcp-server${stack === 'prod' ? '' : `-${stack}`}.quewd.com`,
 };
 
 /**
@@ -41,34 +41,34 @@ type ServiceUrlMap = {
  * Dev Service URLs
  */
 const DEV_SERVICE_URLS: ServiceUrlMap = {
-  [ServiceUrl.APP_SERVICE_URL]: 'https://dev.macro.com',
-  [ServiceUrl.PREVIEW_GATEWAY_URL]: 'https://dev-gateway.macro.com/preview',
+  [ServiceUrl.APP_SERVICE_URL]: 'https://dev.quewd.com',
+  [ServiceUrl.PREVIEW_GATEWAY_URL]: 'https://dev-gateway.quewd.com/preview',
   [ServiceUrl.SYNC_SERVICE_URL]:
-    'https://sync-service-dev3.macroverse.workers.dev',
-  [ServiceUrl.EMAIL_SERVICE_URL]: 'https://dev-gateway.macro.com/email',
+    'https://sync-service-dev3.quewd.invalid',
+  [ServiceUrl.EMAIL_SERVICE_URL]: 'https://dev-gateway.quewd.com/email',
   [ServiceUrl.STATIC_FILE_SERVICE_URL]:
-    'https://static-file-service-dev.macro.com',
+    'https://static-file-service-dev.quewd.com',
   [ServiceUrl.NOTIFICATION_SERVICE_URL]:
-    'https://dev-gateway.macro.com/notification',
-  [ServiceUrl.AUTHENTICATION_SERVICE_URL]: 'https://dev-gateway.macro.com/auth',
+    'https://dev-gateway.quewd.com/notification',
+  [ServiceUrl.AUTHENTICATION_SERVICE_URL]: 'https://dev-gateway.quewd.com/auth',
   [ServiceUrl.DOCUMENT_STORAGE_SERVICE_URL]:
-    'https://dev-gateway.macro.com/dss',
+    'https://dev-gateway.quewd.com/dss',
   [ServiceUrl.CONNECTION_GATEWAY_URL]:
-    'https://dev-gateway.macro.com/connection-gateway',
+    'https://dev-gateway.quewd.com/connection-gateway',
   [ServiceUrl.DOCUMENT_COGNITION_SERVICE_URL]:
-    'https://dev-gateway.macro.com/cognition',
-  [ServiceUrl.LEXICAL_SERVICE_URL]: 'https://dev-gateway.macro.com/lexical',
-  [ServiceUrl.UNFURL_SERVICE_URL]: 'https://dev-gateway.macro.com/unfurl',
+    'https://dev-gateway.quewd.com/cognition',
+  [ServiceUrl.LEXICAL_SERVICE_URL]: 'https://dev-gateway.quewd.com/lexical',
+  [ServiceUrl.UNFURL_SERVICE_URL]: 'https://dev-gateway.quewd.com/unfurl',
   [ServiceUrl.AGENT_HARNESS_SERVICE_URL]:
-    'https://dev-gateway.macro.com/agent-harness',
+    'https://dev-gateway.quewd.com/agent-harness',
   [ServiceUrl.AGENT_HARNESS_EGRESS_URL]:
-    'https://dev-gateway.macro.com/agent-harness-egress',
+    'https://dev-gateway.quewd.com/agent-harness-egress',
   [ServiceUrl.TELEMETRY_INTAKE_URL]:
-    'https://macro-prox-dev.macroverse.workers.dev/i/otlp',
-  [ServiceUrl.MCP_SERVER_URL]: 'https://dev-gateway.macro.com/mcp',
+    'https://telemetry-dev.quewd.invalid/i/otlp',
+  [ServiceUrl.MCP_SERVER_URL]: 'https://dev-gateway.quewd.com/mcp',
   [ServiceUrl.MCP_CHATGPT_SERVICE_URL]:
-    'https://mcp-chatgpt-worker-dev.macroverse.workers.dev',
-  [ServiceUrl.CONNECT_API_URL]: 'https://connect-dev.macro.com',
+    'https://mcp-chatgpt-worker-dev.quewd.invalid',
+  [ServiceUrl.CONNECT_API_URL]: 'https://connect-dev.quewd.com',
 };
 
 /**
@@ -76,31 +76,31 @@ const DEV_SERVICE_URLS: ServiceUrlMap = {
  */
 const PROD_SERVICE_URLS: ServiceUrlMap = {
   [ServiceUrl.APP_SERVICE_URL]: 'https://quewd.com',
-  [ServiceUrl.PREVIEW_GATEWAY_URL]: 'https://gateway.macro.com/preview',
+  [ServiceUrl.PREVIEW_GATEWAY_URL]: 'https://gateway.quewd.com/preview',
   [ServiceUrl.SYNC_SERVICE_URL]:
-    'https://sync-service-prod2.macroverse.workers.dev',
-  [ServiceUrl.EMAIL_SERVICE_URL]: 'https://gateway.macro.com/email',
-  [ServiceUrl.STATIC_FILE_SERVICE_URL]: 'https://static-file-service.macro.com',
+    'https://sync-service-prod2.quewd.invalid',
+  [ServiceUrl.EMAIL_SERVICE_URL]: 'https://gateway.quewd.com/email',
+  [ServiceUrl.STATIC_FILE_SERVICE_URL]: 'https://static-file-service.quewd.com',
   [ServiceUrl.NOTIFICATION_SERVICE_URL]:
-    'https://gateway.macro.com/notification',
-  [ServiceUrl.AUTHENTICATION_SERVICE_URL]: 'https://gateway.macro.com/auth',
-  [ServiceUrl.DOCUMENT_STORAGE_SERVICE_URL]: 'https://gateway.macro.com/dss',
+    'https://gateway.quewd.com/notification',
+  [ServiceUrl.AUTHENTICATION_SERVICE_URL]: 'https://gateway.quewd.com/auth',
+  [ServiceUrl.DOCUMENT_STORAGE_SERVICE_URL]: 'https://gateway.quewd.com/dss',
   [ServiceUrl.CONNECTION_GATEWAY_URL]:
-    'https://gateway.macro.com/connection-gateway',
+    'https://gateway.quewd.com/connection-gateway',
   [ServiceUrl.DOCUMENT_COGNITION_SERVICE_URL]:
-    'https://gateway.macro.com/cognition',
-  [ServiceUrl.LEXICAL_SERVICE_URL]: 'https://gateway.macro.com/lexical',
-  [ServiceUrl.UNFURL_SERVICE_URL]: 'https://gateway.macro.com/unfurl',
+    'https://gateway.quewd.com/cognition',
+  [ServiceUrl.LEXICAL_SERVICE_URL]: 'https://gateway.quewd.com/lexical',
+  [ServiceUrl.UNFURL_SERVICE_URL]: 'https://gateway.quewd.com/unfurl',
   [ServiceUrl.AGENT_HARNESS_SERVICE_URL]:
-    'https://gateway.macro.com/agent-harness',
+    'https://gateway.quewd.com/agent-harness',
   [ServiceUrl.AGENT_HARNESS_EGRESS_URL]:
-    'https://gateway.macro.com/agent-harness-egress',
+    'https://gateway.quewd.com/agent-harness-egress',
   [ServiceUrl.TELEMETRY_INTAKE_URL]:
-    'https://macro-prox-prod.macroverse.workers.dev/i/otlp',
-  [ServiceUrl.MCP_SERVER_URL]: 'https://gateway.macro.com/mcp',
+    'https://telemetry-prod.quewd.invalid/i/otlp',
+  [ServiceUrl.MCP_SERVER_URL]: 'https://gateway.quewd.com/mcp',
   [ServiceUrl.MCP_CHATGPT_SERVICE_URL]:
-    'https://mcp-chatgpt-worker.macroverse.workers.dev',
-  [ServiceUrl.CONNECT_API_URL]: 'https://connect.macro.com',
+    'https://mcp-chatgpt-worker.quewd.invalid',
+  [ServiceUrl.CONNECT_API_URL]: 'https://connect.quewd.com',
 };
 
 /**

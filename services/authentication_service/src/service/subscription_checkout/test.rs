@@ -55,8 +55,8 @@ fn request(trial: bool) -> CheckoutRequest<'static> {
         interval: teams::domain::model::BillingCadence::Month,
         seats: std::num::NonZeroU64::MIN,
         onboarding_trial: trial,
-        success_url: "https://macro.com/app/onboarding?subscriptionSuccess=true".into(),
-        cancel_url: "https://macro.com/app/onboarding?subscriptionCancel=true".into(),
+        success_url: "https://quewd.com/app/onboarding?subscriptionSuccess=true".into(),
+        cancel_url: "https://quewd.com/app/onboarding?subscriptionCancel=true".into(),
         discount: None,
         metadata: HashMap::new(),
     }

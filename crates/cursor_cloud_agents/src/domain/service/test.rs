@@ -137,7 +137,7 @@ async fn active_turn_is_reported_while_cursor_is_working() {
 
 #[tokio::test]
 async fn first_prompt_creates_the_agent_with_the_session_repo() {
-    let repo = RepoUrl::parse("https://github.com/macro-inc/macro").expect("valid repo");
+    let repo = RepoUrl::parse("https://github.com/Quewd/macro").expect("valid repo");
     let (service, cursor, notifier) = service(Some(repo.clone()));
     let session = service.new_session(Path::new("/workspace"), Vec::new());
 
@@ -2752,7 +2752,7 @@ async fn actual_load_frames_restore_terminal_outcomes_and_leave_partial_tail_ope
 /// repository and what to do — not Cursor's raw error body.
 #[tokio::test]
 async fn an_unconnected_repository_reaches_the_client_as_an_instruction() {
-    let repo = RepoUrl::parse("https://github.com/macro-inc/macro").expect("an https remote");
+    let repo = RepoUrl::parse("https://github.com/Quewd/macro").expect("an https remote");
     let (service, cursor, _output) = service(Some(repo));
     let id = service.new_session(Path::new(""), vec![]);
     cursor.script_repository_rejection();
@@ -2765,7 +2765,7 @@ async fn an_unconnected_repository_reaches_the_client_as_an_instruction() {
     // What `inbound::acp` puts in the JSON-RPC error, verbatim.
     assert_eq!(
         error.to_string(),
-        "Cursor can't access macro-inc/macro. Connect the repository to Cursor's GitHub app, then prompt again."
+        "Cursor can't access Quewd/macro. Connect the repository to Cursor's GitHub app, then prompt again."
     );
     assert!(
         !error.to_string().contains("repository_access"),
@@ -2791,7 +2791,7 @@ async fn an_unconnected_repository_reaches_the_client_as_an_instruction() {
 /// whose source locations and span dump are for the logs.
 #[tokio::test]
 async fn an_exhausted_cursor_budget_reaches_the_client_as_a_notice() {
-    let repo = RepoUrl::parse("https://github.com/macro-inc/macro").expect("an https remote");
+    let repo = RepoUrl::parse("https://github.com/Quewd/macro").expect("an https remote");
     let (service, cursor, _output) = service(Some(repo));
     let id = service.new_session(Path::new(""), vec![]);
     cursor.script_usage_limit_rejection();
@@ -2859,7 +2859,7 @@ async fn a_refused_create_keeps_its_repository_and_carries_the_prompt_forward() 
         }
     }
 
-    let repo = RepoUrl::parse("https://github.com/macro-inc/macro").expect("an https remote");
+    let repo = RepoUrl::parse("https://github.com/Quewd/macro").expect("an https remote");
     let cursor = FakeCursor::new();
     let choices = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let service = Arc::new(CursorSessionService::new(
@@ -3043,7 +3043,7 @@ async fn repository_setup_failure_is_retryable_and_not_reported_as_prompt_ambigu
     let id = service.new_session(Path::new(""), vec![]);
     for _ in 0..2 {
         let error = service
-            .prompt(&id, "update macro-inc/macro README")
+            .prompt(&id, "update Quewd/macro README")
             .await
             .unwrap_err();
         assert!(

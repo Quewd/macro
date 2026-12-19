@@ -1,7 +1,7 @@
 //! Recognition of Quewd's own outbound notification sender.
 //!
 //! Quewd's notification service sends digest, invite, and other system
-//! emails from `no-reply[-<env>]@notification.macro.com` (the SES identity
+//! emails from `no-reply[-<env>]@notification.quewd.com` (the SES identity
 //! the notification service is allowed to send from). Users receive those
 //! about activity they already see in-app, so the email pipeline treats
 //! them as noise and never raises a new-email notification for them.
@@ -11,7 +11,7 @@ mod test;
 
 /// Domain every Quewd notification email is sent from, across environments
 /// (`no-reply@`, `no-reply-dev@`, ...). Lowercase; compare case-insensitively.
-pub const MACRO_NOTIFICATION_SENDER_DOMAIN: &str = "notification.macro.com";
+pub const MACRO_NOTIFICATION_SENDER_DOMAIN: &str = "notification.quewd.com";
 
 /// Whether `email` is one of Quewd's own notification senders, i.e. any
 /// address at [`MACRO_NOTIFICATION_SENDER_DOMAIN`].

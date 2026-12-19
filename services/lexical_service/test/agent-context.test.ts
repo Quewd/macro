@@ -184,7 +184,7 @@ const githubRoutineWire = {
       github: {
         events: ['workflow_run'],
         actions: ['completed'],
-        repositories: ['macro-inc/macro'],
+        repositories: ['Quewd/macro'],
         include_bots: false,
       },
       payload_match: ['workflow_run.conclusion in ["failure"]'],
@@ -197,7 +197,7 @@ const githubRoutineWire = {
       delivery: {
         event: 'workflow_run',
         action: 'completed',
-        repository: 'macro-inc/macro',
+        repository: 'Quewd/macro',
         sender: 'octocat',
         payload: { workflow_run: { name: 'CI', conclusion: 'failure' } },
       },

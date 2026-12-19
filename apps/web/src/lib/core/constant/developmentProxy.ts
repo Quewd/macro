@@ -1,11 +1,11 @@
 /** Fixed upstreams for the standalone Vite development proxy. */
 export const DEVELOPMENT_PROXY_TARGETS = {
-  gateway: 'https://dev-gateway.macro.com',
-  websocket: 'https://services-dev.macro.com',
-  static: 'https://static-file-service-dev.macro.com',
-  pdf: 'https://pdf-service-dev.macro.com',
-  sync: 'https://sync-service-dev3.macroverse.workers.dev',
-  editing: 'https://ai-editing-worker-dev.macroverse.workers.dev',
+  gateway: 'https://dev-gateway.quewd.com',
+  websocket: 'https://services-dev.quewd.com',
+  static: 'https://static-file-service-dev.quewd.com',
+  pdf: 'https://pdf-service-dev.quewd.com',
+  sync: 'https://sync-service-dev3.quewd.invalid',
+  editing: 'https://ai-editing-worker-dev.quewd.invalid',
   // The machine's local LGTM collector (`just run_local` starts it).
   otlp: 'http://localhost:4318',
 } as const;

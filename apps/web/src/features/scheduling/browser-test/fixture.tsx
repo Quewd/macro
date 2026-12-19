@@ -690,7 +690,7 @@ function Fixture() {
                           ? 'pending'
                           : 'confirmed',
                       location: e.macroCall
-                        ? 'https://macro.com/app/meet/join/0123456789abcdef0123456789abcdef'
+                        ? 'https://quewd.com/app/meet/join/0123456789abcdef0123456789abcdef'
                         : e.googleMeet
                           ? 'Google Meet'
                           : e.location,

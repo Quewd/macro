@@ -13,7 +13,7 @@ const askOwner =
   'Ask your owner to clear it on your screen (send them the screen link if there is one), or find another way: an API, an integration, or a login they grant you.';
 
 /** Your screen in Quewd, in the eval world. */
-export const screenLink = 'https://macro.com/app/screen/eval?mode=drive';
+export const screenLink = 'https://quewd.com/app/screen/eval?mode=drive';
 
 /**
  * Clears the human check (CAPTCHA) on your browser's current tab. A solver

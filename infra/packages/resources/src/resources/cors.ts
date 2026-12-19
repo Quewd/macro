@@ -29,25 +29,25 @@ const NON_PROD_LOCAL_ORIGINS = ['http://localhost:*', 'https://localhost:*'];
 
 const SHARED_ORIGINS = [
   'http://host.local:3000',
-  'https://app-dev.macro.com',
-  'https://app-staging.macro.com',
-  'https://app-prod.macro.com',
-  'https://app.macro.com',
-  'https://dev.macro.com',
-  'https://chat-dev.macro.com',
-  'https://chat.macro.com',
-  'https://staging.macro.com',
-  'https://prod.macro.com',
-  'https://www.macro.com',
+  'https://app-dev.quewd.com',
+  'https://app-staging.quewd.com',
+  'https://app-prod.quewd.com',
+  'https://app.quewd.com',
+  'https://dev.quewd.com',
+  'https://chat-dev.quewd.com',
+  'https://chat.quewd.com',
+  'https://staging.quewd.com',
+  'https://prod.quewd.com',
+  'https://www.quewd.com',
   'https://quewd.com',
-  'https://website-dev.macro.com',
-  'https://website-staging.macro.com',
-  'https://website-prod.macro.com',
-  'https://apollo-testing.macro.com',
+  'https://website-dev.quewd.com',
+  'https://website-staging.quewd.com',
+  'https://website-prod.quewd.com',
+  'https://apollo-testing.quewd.com',
   // S3 CORS supports a single wildcard in AllowedOrigin. This lets feature
-  // preview apps (for example, https://branch.preview.macro.com) load
+  // preview apps (for example, https://branch.preview.quewd.com) load
   // presigned S3 media such as call recordings.
-  'https://*.preview.macro.com',
+  'https://*.preview.quewd.com',
   'tauri://localhost',
 ];
 

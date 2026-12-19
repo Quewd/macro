@@ -17,7 +17,7 @@
 			"fallthrough": true
 		}
 	],
-	// Served on workers.dev like the account's other workers (the macro.com
+	// Served on workers.dev like the account's other workers (the quewd.com
 	// zone is on Route 53, so a Cloudflare custom domain isn't available).
 	// Moving to a vanity host later only means updating the OAuth app callback
 	// and WORKER_ORIGIN in tooling/xtask/.../workflows/cla.rs — the signature
@@ -26,7 +26,7 @@
 	"vars": {
 		// Client ID of the "Quewd CLA" GitHub OAuth App (not a GitHub App).
 		// Callback URL must be
-		// https://macro-cla.macroverse.workers.dev/cla/callback. The matching
+		// https://cla.quewd.invalid/cla/callback. The matching
 		// GITHUB_CLIENT_SECRET and CHECK_API_KEY are Worker secrets — see README.
 		"GITHUB_CLIENT_ID": "Ov23liHJwqaYS2VRXWNr",
 		// Date tag of the current CLA text. Bump ONLY together with a material

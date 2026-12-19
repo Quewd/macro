@@ -247,10 +247,10 @@ async fn lists_repository_branches_across_pages_and_stops_on_a_short_page() {
     assert_eq!(branches[100], "develop");
     let requests = server.finish();
     assert!(
-        requests[0].starts_with("GET /repos/macro-inc/macro/branches?per_page=100&page=1 HTTP/1.1")
+        requests[0].starts_with("GET /repos/Quewd/macro/branches?per_page=100&page=1 HTTP/1.1")
     );
     assert!(
-        requests[1].starts_with("GET /repos/macro-inc/macro/branches?per_page=100&page=2 HTTP/1.1")
+        requests[1].starts_with("GET /repos/Quewd/macro/branches?per_page=100&page=2 HTTP/1.1")
     );
     for request in requests {
         let lowercase_request = request.to_ascii_lowercase();

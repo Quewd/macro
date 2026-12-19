@@ -78,6 +78,6 @@ fn validate_sender_address_rejects_too_long() {
 fn validate_sender_address_trims_and_lowercases() {
     assert_eq!(
         validate_sender_address("  Teo@Macro.COM  ").unwrap(),
-        "teo@macro.com"
+        "teo@quewd.com"
     );
 }

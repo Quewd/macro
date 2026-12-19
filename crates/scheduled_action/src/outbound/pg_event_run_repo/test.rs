@@ -7,7 +7,7 @@ use super::*;
 use crate::domain::event_runs::EventExecutionResult;
 use crate::domain::models::ActionExecutionRecord;
 
-const USER: &str = "macro|event-run@macro.com";
+const USER: &str = "macro|event-run@quewd.com";
 
 fn page(size: u16) -> PageSize {
     size.try_into().unwrap()
@@ -1160,7 +1160,7 @@ fn github_event(event: &str) -> EventReference {
             "event": event,
             "action": "completed",
             "installation_id": 77,
-            "repository": { "id": 42, "full_name": "macro-inc/macro" },
+            "repository": { "id": 42, "full_name": "Quewd/macro" },
             "payload": { "workflow_run": { "conclusion": "failure" } },
         },
     }))

@@ -7,7 +7,7 @@ fn spec() -> RunSpec {
         labels: vec![("macro.agent_session_id".to_owned(), "abc".to_owned())],
         env: vec![(
             "REPO_URL".to_owned(),
-            "https://github.com/macro-inc/macro".to_owned(),
+            "https://github.com/Quewd/macro".to_owned(),
         )],
         network: "macro_services".to_owned(),
     }
@@ -34,7 +34,7 @@ fn run_passes_labels_and_environment_as_key_equals_value() {
     let label = args.iter().position(|arg| arg == "--label").unwrap();
     assert_eq!(args[label + 1], "macro.agent_session_id=abc");
     let env = args.iter().position(|arg| arg == "--env").unwrap();
-    assert_eq!(args[env + 1], "REPO_URL=https://github.com/macro-inc/macro");
+    assert_eq!(args[env + 1], "REPO_URL=https://github.com/Quewd/macro");
 }
 
 /// The harness is itself a container, so a published host port would be on the

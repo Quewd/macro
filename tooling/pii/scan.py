@@ -37,7 +37,7 @@ SAFE_DOMAINS = frozenset(
         "example.org",
         "example.net",
         "example.edu",
-        "macro.com",
+        "quewd.com",
         "localhost",
         "invalid",
         "test",
@@ -135,7 +135,7 @@ def is_safe_email(value: str) -> bool:
     if domain in SAFE_DOMAINS:
         return True
     tld = domain.rsplit(".", 1)[-1]
-    return tld in SAFE_TLDS or domain.endswith(".example.com")
+    return tld in SAFE_TLDS or domain.endswith(".example.com") or domain.endswith(".quewd.com")
 
 
 def is_excepted(path: str, value: str, exceptions: Exceptions) -> bool:

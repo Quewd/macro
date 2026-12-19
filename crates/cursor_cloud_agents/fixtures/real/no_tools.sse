@@ -86,7 +86,7 @@ data: {"runId":"run-3f18821e-16c5-4408-a9a1-222812408ac7","status":"FINISHED"}
 
 id: 1787331057248-0
 event: result
-data: {"runId":"run-3f18821e-16c5-4408-a9a1-222812408ac7","status":"FINISHED","text":"Paris","durationMs":9560,"git":{"branches":[{"repoUrl":"github.com/macro-inc/macro","branch":"cursor/capital-of-france-e2db"}]}}
+data: {"runId":"run-3f18821e-16c5-4408-a9a1-222812408ac7","status":"FINISHED","text":"Paris","durationMs":9560,"git":{"branches":[{"repoUrl":"github.com/Quewd/macro","branch":"cursor/capital-of-france-e2db"}]}}
 
 id: 1787331057248-0
 event: done

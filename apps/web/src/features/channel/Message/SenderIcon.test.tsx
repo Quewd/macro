@@ -146,7 +146,7 @@ describe('SenderIcon', () => {
   });
 
   it('leaves people to the card UserIcon already draws', () => {
-    const { queryByTestId } = renderSender(message('macro|peter@macro.com'));
+    const { queryByTestId } = renderSender(message('macro|peter@quewd.com'));
     expect(queryByTestId('user-card')).toBeNull();
   });
 
@@ -165,8 +165,8 @@ describe('SenderIcon', () => {
   });
 
   it('draws people through UserIcon', () => {
-    const { getByTestId } = renderSender(message('macro|peter@macro.com'));
-    expect(getByTestId('user-icon').textContent).toBe('macro|peter@macro.com');
+    const { getByTestId } = renderSender(message('macro|peter@quewd.com'));
+    expect(getByTestId('user-icon').textContent).toBe('macro|peter@quewd.com');
   });
 
   it('draws an opaque participant with initials and no profile card', () => {

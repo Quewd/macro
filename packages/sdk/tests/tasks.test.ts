@@ -17,7 +17,7 @@ describe('Task.forPullRequest', () => {
       return Response.json({
         pullRequests: [
           {
-            githubKey: 'macro-inc/macro/pull/12',
+            githubKey: 'Quewd/macro/pull/12',
             taskIds: [
               '0198a4cc-e138-7670-a308-a6b766602710',
               '0198a4cc-e138-7670-a308-a6b766602711',
@@ -32,7 +32,7 @@ describe('Task.forPullRequest', () => {
     });
 
     const tasks = await macro.tasks.forPullRequest(
-      'https://github.com/macro-inc/macro/pull/12#discussion',
+      'https://github.com/Quewd/macro/pull/12#discussion',
     );
 
     expect(tasks.map((task) => task.id)).toEqual([
@@ -44,7 +44,7 @@ describe('Task.forPullRequest', () => {
       '/documents/github_prs/tasks',
     );
     expect(await requests[0].json()).toEqual({
-      githubKeys: ['macro-inc/macro/pull/12'],
+      githubKeys: ['Quewd/macro/pull/12'],
     });
   });
 
@@ -52,7 +52,7 @@ describe('Task.forPullRequest', () => {
     const macro = new Quewd({ token: 'user-token' });
     await expect(
       macro.tasks.forPullRequest(
-        'https://github.com/macro-inc/macro/issues/12',
+        'https://github.com/Quewd/macro/issues/12',
       ),
     ).rejects.toThrow('Expected a GitHub pull request URL');
   });

@@ -361,7 +361,7 @@ mod tests {
             include_str!("email/_verify_email_template.html").to_owned(),
         ];
         for email in emails {
-            assert!(!email.contains("macro.com"), "{email}");
+            assert!(!email.contains("quewd.com"), "{email}");
             assert!(!email.contains("localhost"), "{email}");
             assert!(!email.contains("Macro"), "{email}");
         }
@@ -369,10 +369,10 @@ mod tests {
 
     #[test]
     fn desktop_link_points_at_signup() {
-        let prod = url::Url::parse("https://macro.com/app").unwrap();
+        let prod = url::Url::parse("https://quewd.com/app").unwrap();
         assert_eq!(
             desktop_signup_url(&prod, &MobileWelcomeAttribution::default()),
-            "https://macro.com/app/signup?signup_flow=mobile_email"
+            "https://quewd.com/app/signup?signup_flow=mobile_email"
         );
         let local = url::Url::parse("http://localhost:3000/app").unwrap();
         assert_eq!(
@@ -383,7 +383,7 @@ mod tests {
 
     #[test]
     fn desktop_link_keeps_ad_parameters_from_the_capture_page() {
-        let prod = url::Url::parse("https://macro.com/app").unwrap();
+        let prod = url::Url::parse("https://quewd.com/app").unwrap();
         let url = desktop_signup_url(
             &prod,
             &MobileWelcomeAttribution {
@@ -414,7 +414,7 @@ mod tests {
 
     #[test]
     fn desktop_link_drops_values_that_cannot_be_a_query_parameter() {
-        let prod = url::Url::parse("https://macro.com/app").unwrap();
+        let prod = url::Url::parse("https://quewd.com/app").unwrap();
         let url = desktop_signup_url(
             &prod,
             &MobileWelcomeAttribution {
@@ -447,7 +447,7 @@ mod tests {
         assert_eq!(parsed.attribution.utm_source.as_deref(), Some("facebook"));
         assert_eq!(parsed.attribution.fbclid.as_deref(), Some("x"));
         let url = desktop_signup_url(
-            &url::Url::parse("https://macro.com/app").unwrap(),
+            &url::Url::parse("https://quewd.com/app").unwrap(),
             &parsed.attribution,
         );
         let has_mobile_email_flow = query(&url)
@@ -462,8 +462,8 @@ mod tests {
 
     #[test]
     fn desktop_email_links_to_signup() {
-        let html = desktop_email_html("https://macro.com/app/signup");
-        assert!(html.contains(r#"href="https://macro.com/app/signup""#));
+        let html = desktop_email_html("https://quewd.com/app/signup");
+        assert!(html.contains(r#"href="https://quewd.com/app/signup""#));
         assert!(html.contains(DESKTOP_EMAIL_SUBJECT));
     }
 
@@ -474,7 +474,7 @@ mod tests {
         assert!(!is_personal_email("someone@googlemail.com"));
         assert!(is_personal_email("someone@icloud.com"));
         assert!(is_personal_email(" Someone@Yahoo.com "));
-        assert!(!is_personal_email("someone@macro.com"));
+        assert!(!is_personal_email("someone@quewd.com"));
         assert!(!is_personal_email("someone@acme.co"));
     }
 }

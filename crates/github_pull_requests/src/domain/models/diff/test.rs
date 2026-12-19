@@ -3,17 +3,17 @@ use super::*;
 #[test]
 fn repository_slugs_parse_every_provider_spelling() {
     for text in [
-        "https://github.com/macro-inc/macro",
-        "https://github.com/macro-inc/macro.git",
-        "http://github.com/macro-inc/macro/",
-        "github.com/macro-inc/macro",
+        "https://github.com/Quewd/macro",
+        "https://github.com/Quewd/macro.git",
+        "http://github.com/Quewd/macro/",
+        "github.com/Quewd/macro",
         "git@github.com:macro-inc/macro.git",
-        "macro-inc/macro",
+        "Quewd/macro",
     ] {
         let slug = RepositorySlug::parse(text).unwrap_or_else(|| panic!("{text} should parse"));
         assert_eq!(slug.owner, "macro-inc", "{text}");
         assert_eq!(slug.name, "macro", "{text}");
-        assert_eq!(slug.https_url(), "https://github.com/macro-inc/macro");
+        assert_eq!(slug.https_url(), "https://github.com/Quewd/macro");
     }
 }
 
@@ -23,8 +23,8 @@ fn repository_slugs_reject_anything_that_is_not_owner_and_name() {
         "",
         "macro",
         "https://github.com/macro-inc",
-        "https://github.com/macro-inc/macro/pull/1",
-        "https://gitlab.com/macro-inc/macro",
+        "https://github.com/Quewd/macro/pull/1",
+        "https://gitlab.com/Quewd/macro",
         "owner/na me",
     ] {
         assert!(

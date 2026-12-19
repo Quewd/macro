@@ -5,7 +5,7 @@ use super::*;
 #[test]
 fn it_should_parse() {
     let valid_emails = [
-        "macro|sean@macro.com",
+        "macro|sean@quewd.com",
         "macro|sean+testing.thing@example.gc.ca",
         "macro|###hello###+weird@something-strange.world.tour",
     ];
@@ -20,13 +20,13 @@ fn it_should_parse() {
 #[test]
 fn it_should_fail() {
     let invalid_emails = [
-        "macro|sean@macro.com ",
-        "macro| sean@macro.com",
-        "macro|sean@macro.com\n",
-        "macro|\nsean@macro.com",
-        "macro|sean..aye@macro.com",
-        "macro|sean@@macro.com",
-        "schmacro|sean@macro.com",
+        "macro|sean@quewd.com ",
+        "macro| sean@quewd.com",
+        "macro|sean@quewd.com\n",
+        "macro|\nsean@quewd.com",
+        "macro|sean..aye@quewd.com",
+        "macro|sean@@quewd.com",
+        "schmacro|sean@quewd.com",
     ];
     invalid_emails
         .iter()
@@ -96,11 +96,11 @@ fn casing_ignored_for_email() {
 
 #[test]
 fn debug_output_is_simple_string() {
-    let id = MacroUserId::parse_from_str("macro|hutch@macro.com").unwrap();
-    assert_eq!(format!("{:?}", id), "macro|hutch@macro.com");
+    let id = MacroUserId::parse_from_str("macro|hutch@quewd.com").unwrap();
+    assert_eq!(format!("{:?}", id), "macro|hutch@quewd.com");
 
-    let id_str = MacroUserIdStr::parse_from_str("macro|hutch@macro.com").unwrap();
-    assert_eq!(format!("{:?}", id_str), "macro|hutch@macro.com");
+    let id_str = MacroUserIdStr::parse_from_str("macro|hutch@quewd.com").unwrap();
+    assert_eq!(format!("{:?}", id_str), "macro|hutch@quewd.com");
 }
 
 #[test]

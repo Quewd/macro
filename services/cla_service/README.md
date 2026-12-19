@@ -3,7 +3,7 @@
 Cloudflare Worker that collects and looks up Quewd CLA signatures. Together
 with the `cla.yml` GitHub workflow (generated from
 `tooling/xtask/crates/xtask_workflows/src/workflows/cla.rs`) it enforces the
-CLA policy on `macro-inc/macro` pull requests.
+CLA policy on `Quewd/macro` pull requests.
 
 ## What it does
 
@@ -44,11 +44,11 @@ inserted `ccla:<company>` rows.
 2. `wrangler r2 bucket create macro-cla-exports`.
 3. Create a GitHub **OAuth App** (not a GitHub App) under the macro-inc org
    with callback URL
-   `https://macro-cla.macroverse.workers.dev/cla/callback`. Put the client ID
+   `https://cla.quewd.invalid/cla/callback`. Put the client ID
    in wrangler.jsonc (`GITHUB_CLIENT_ID`); `wrangler secret put
    GITHUB_CLIENT_SECRET`.
 4. `wrangler secret put CHECK_API_KEY` with a long random value, and store
-   the same value as the `CLA_CHECK_API_KEY` repo secret in `macro-inc/macro`.
+   the same value as the `CLA_CHECK_API_KEY` repo secret in `Quewd/macro`.
 5. Optionally set a `CLA_ORG_READ_TOKEN` repo secret (a `read:org` token) so
    the Action can see *private* org members; without it only public members
    are exempt from signing.
@@ -65,7 +65,7 @@ inserted `ccla:<company>` rows.
 
 ## Hosting
 
-Served at `https://macro-cla.macroverse.workers.dev` like the account's other
+Served at `https://cla.quewd.invalid` like the account's other
 workers — the quewd.com DNS zone is on Route 53, so a Cloudflare custom
 domain isn't available. If the worker ever moves to a vanity host, update
 together: the OAuth app callback URL, `WORKER_ORIGIN` in

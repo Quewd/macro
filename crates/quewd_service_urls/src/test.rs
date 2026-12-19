@@ -163,11 +163,11 @@ fn scheduled_action_service_url_parses() {
     );
     assert_eq!(
         ScheduledActionServiceUrl::dev().as_ref(),
-        "https://dev-gateway.macro.com/scheduled-action"
+        "https://dev-gateway.quewd.com/scheduled-action"
     );
     assert_eq!(
         ScheduledActionServiceUrl::prod().as_ref(),
-        "https://gateway.macro.com/scheduled-action"
+        "https://gateway.quewd.com/scheduled-action"
     );
 }
 
@@ -195,11 +195,11 @@ fn agent_harness_egress_url_selects_defaults_without_a_required_config_value() {
             (Environment::Local, "http://localhost:8102"),
             (
                 Environment::Develop,
-                "https://dev-gateway.macro.com/agent-harness-egress",
+                "https://dev-gateway.quewd.com/agent-harness-egress",
             ),
             (
                 Environment::Production,
-                "https://gateway.macro.com/agent-harness-egress",
+                "https://gateway.quewd.com/agent-harness-egress",
             ),
         ] {
             let url = AgentHarnessEgressUrl::new_for_environment(environment).unwrap();
@@ -221,11 +221,11 @@ fn telemetry_intake_url_is_the_analytics_proxy_outside_local() {
             (Environment::Local, "http://localhost:4318"),
             (
                 Environment::Develop,
-                "https://macro-prox-dev.macroverse.workers.dev/i/otlp",
+                "https://telemetry-dev.quewd.invalid/i/otlp",
             ),
             (
                 Environment::Production,
-                "https://macro-prox-prod.macroverse.workers.dev/i/otlp",
+                "https://telemetry-prod.quewd.invalid/i/otlp",
             ),
         ] {
             let url = TelemetryIntakeUrl::new_for_environment(environment).unwrap();
@@ -260,8 +260,8 @@ fn mcp_service_url_defaults_are_bases_without_a_trailing_slash() {
     with_mock_override_env(missing_override, || {
         for (environment, expected) in [
             (Environment::Local, "http://localhost:8101"),
-            (Environment::Develop, "https://dev-gateway.macro.com/mcp"),
-            (Environment::Production, "https://gateway.macro.com/mcp"),
+            (Environment::Develop, "https://dev-gateway.quewd.com/mcp"),
+            (Environment::Production, "https://gateway.quewd.com/mcp"),
         ] {
             let url = McpServiceUrl::new_for_environment(environment).unwrap();
             assert_eq!(url.as_str(), expected);
@@ -291,11 +291,11 @@ fn mcp_chatgpt_service_url_defaults_are_bases_without_a_trailing_slash() {
             (Environment::Local, "http://localhost:8103"),
             (
                 Environment::Develop,
-                "https://mcp-chatgpt-worker-dev.macroverse.workers.dev",
+                "https://mcp-chatgpt-worker-dev.quewd.invalid",
             ),
             (
                 Environment::Production,
-                "https://mcp-chatgpt-worker.macroverse.workers.dev",
+                "https://mcp-chatgpt-worker.quewd.invalid",
             ),
         ] {
             let url = McpChatgptServiceUrl::new_for_environment(environment).unwrap();
@@ -375,8 +375,8 @@ crate::service_url! {
     #[derive(Debug, Clone)]
     pub struct TestServiceUrl {
         local: "http://localhost:8080",
-        dev: "https://test-dev.macro.com",
-        prod: "https://test.macro.com",
+        dev: "https://test-dev.quewd.com",
+        prod: "https://test.quewd.com",
     }
 }
 
@@ -397,13 +397,13 @@ fn defaults_are_selected_by_environment() {
             TestServiceUrl::new_for_environment(quewd_env::Environment::Develop)
                 .unwrap()
                 .as_ref(),
-            "https://test-dev.macro.com",
+            "https://test-dev.quewd.com",
         );
         assert_eq!(
             TestServiceUrl::new_for_environment(quewd_env::Environment::Production)
                 .unwrap()
                 .as_ref(),
-            "https://test.macro.com",
+            "https://test.quewd.com",
         );
     });
 }
@@ -421,7 +421,7 @@ fn default_values_are_borrowed() {
 
 fn mock_test_service_override(var_name: &'static str) -> Result<String, std::env::VarError> {
     (var_name == "OVERRIDE_TEST_SERVICE_URL")
-        .then(|| "https://override.macro.com".to_string())
+        .then(|| "https://override.quewd.com".to_string())
         .ok_or(std::env::VarError::NotPresent)
 }
 
@@ -431,31 +431,31 @@ fn override_env_var_wins_over_environment_default() {
         TestServiceUrl::new_for_environment(quewd_env::Environment::Local).unwrap()
     });
 
-    assert_eq!(service_url.as_ref(), "https://override.macro.com");
+    assert_eq!(service_url.as_ref(), "https://override.quewd.com");
     assert_eq!(
         service_url.override_env_var_name(),
         "OVERRIDE_TEST_SERVICE_URL",
     );
     assert_eq!(
         service_url.inner().owned_inner().unwrap(),
-        "https://override.macro.com",
+        "https://override.quewd.com",
     );
 }
 
 #[test]
 fn helpers_construct_expected_defaults() {
     assert_eq!(TestServiceUrl::local().as_ref(), "http://localhost:8080");
-    assert_eq!(TestServiceUrl::dev().as_ref(), "https://test-dev.macro.com");
-    assert_eq!(TestServiceUrl::prod().as_ref(), "https://test.macro.com");
+    assert_eq!(TestServiceUrl::dev().as_ref(), "https://test-dev.quewd.com");
+    assert_eq!(TestServiceUrl::prod().as_ref(), "https://test.quewd.com");
 }
 
 #[test]
 fn copied_returns_a_borrowed_view() {
-    let service_url = TestServiceUrl::from_owned("https://runtime.macro.com");
+    let service_url = TestServiceUrl::from_owned("https://runtime.quewd.com");
     let copied = service_url.copied();
 
-    assert_eq!(copied.as_ref(), "https://runtime.macro.com");
-    assert_eq!(copied.borrowed_inner(), Some("https://runtime.macro.com"));
+    assert_eq!(copied.as_ref(), "https://runtime.quewd.com");
+    assert_eq!(copied.borrowed_inner(), Some("https://runtime.quewd.com"));
 }
 
 crate::service_url! {
@@ -464,21 +464,21 @@ crate::service_url! {
         #[derive(Debug, Clone)]
         pub TestDocumentStorageServiceUrl {
             local: "http://localhost:8086",
-            dev: "https://dev-gateway.macro.com/dss",
-            prod: "https://gateway.macro.com/dss",
+            dev: "https://dev-gateway.quewd.com/dss",
+            prod: "https://gateway.quewd.com/dss",
         },
         #[derive(Debug, Clone)]
         pub TestEmailServiceUrl {
             local: "http://localhost:8087",
-            dev: "https://dev-gateway.macro.com/email",
-            prod: "https://gateway.macro.com/email",
+            dev: "https://dev-gateway.quewd.com/email",
+            prod: "https://gateway.quewd.com/email",
         },
     }
 }
 
 fn mock_group_overrides(var_name: &'static str) -> Result<String, std::env::VarError> {
     match var_name {
-        "OVERRIDE_TEST_EMAIL_SERVICE_URL" => Ok("https://email-override.macro.com".to_string()),
+        "OVERRIDE_TEST_EMAIL_SERVICE_URL" => Ok("https://email-override.quewd.com".to_string()),
         _ => Err(std::env::VarError::NotPresent),
     }
 }
@@ -491,11 +491,11 @@ fn grouped_macro_resolves_all_service_urls() {
 
     assert_eq!(
         service_urls.test_document_storage_service_url.as_ref(),
-        "https://dev-gateway.macro.com/dss",
+        "https://dev-gateway.quewd.com/dss",
     );
     assert_eq!(
         service_urls.test_email_service_url.as_ref(),
-        "https://email-override.macro.com",
+        "https://email-override.quewd.com",
     );
 }
 
@@ -505,11 +505,11 @@ fn grouped_defaults_do_not_check_overrides() {
 
     assert_eq!(
         service_urls.test_document_storage_service_url.as_ref(),
-        "https://gateway.macro.com/dss",
+        "https://gateway.quewd.com/dss",
     );
     assert_eq!(
         service_urls.test_email_service_url.as_ref(),
-        "https://gateway.macro.com/email",
+        "https://gateway.quewd.com/email",
     );
 }
 
@@ -601,83 +601,83 @@ fn exported_service_urls_match_dev_values() {
 
     assert_eq!(
         service_urls.app_service_url.as_ref(),
-        "https://dev.macro.com"
+        "https://dev.quewd.com"
     );
     assert_eq!(
         service_urls.auth_service_url.as_ref(),
-        "https://dev-gateway.macro.com/auth",
+        "https://dev-gateway.quewd.com/auth",
     );
     assert_eq!(
         service_urls.document_storage_service_url.as_ref(),
-        "https://dev-gateway.macro.com/dss",
+        "https://dev-gateway.quewd.com/dss",
     );
     assert_eq!(
         service_urls.convert_service_url.as_ref(),
-        "https://dev-gateway.macro.com/convert",
+        "https://dev-gateway.quewd.com/convert",
     );
     assert_eq!(
         service_urls.search_processing_service_url.as_ref(),
-        "https://dev-gateway.macro.com/search-processing",
+        "https://dev-gateway.quewd.com/search-processing",
     );
     assert_eq!(
         service_urls.connection_gateway_url.as_ref(),
-        "https://dev-gateway.macro.com/connection-gateway",
+        "https://dev-gateway.quewd.com/connection-gateway",
     );
     assert_eq!(
         service_urls.connection_gateway_websocket_url.as_ref(),
-        "wss://dev-gateway.macro.com/connection-gateway",
+        "wss://dev-gateway.quewd.com/connection-gateway",
     );
     assert_eq!(
         service_urls.document_cognition_service_url.as_ref(),
-        "https://dev-gateway.macro.com/cognition",
+        "https://dev-gateway.quewd.com/cognition",
     );
     assert_eq!(
         service_urls.notification_service_url.as_ref(),
-        "https://dev-gateway.macro.com/notification",
+        "https://dev-gateway.quewd.com/notification",
     );
     assert_eq!(
         service_urls.static_file_service_url.as_ref(),
-        "https://static-file-service-dev.macro.com",
+        "https://static-file-service-dev.quewd.com",
     );
     assert_eq!(
         service_urls.agent_harness_service_url.as_ref(),
-        "https://dev-gateway.macro.com/agent-harness",
+        "https://dev-gateway.quewd.com/agent-harness",
     );
     assert_eq!(
         service_urls.agent_harness_egress_url.as_ref(),
-        "https://dev-gateway.macro.com/agent-harness-egress",
+        "https://dev-gateway.quewd.com/agent-harness-egress",
     );
     assert_eq!(
         service_urls.mcp_service_url.as_ref(),
-        "https://dev-gateway.macro.com/mcp",
+        "https://dev-gateway.quewd.com/mcp",
     );
     assert_eq!(
         service_urls.unfurl_service_url.as_ref(),
-        "https://dev-gateway.macro.com/unfurl",
+        "https://dev-gateway.quewd.com/unfurl",
     );
     assert_eq!(
         service_urls.contacts_service_url.as_ref(),
-        "https://dev-gateway.macro.com/contacts",
+        "https://dev-gateway.quewd.com/contacts",
     );
     assert_eq!(
         service_urls.email_service_url.as_ref(),
-        "https://dev-gateway.macro.com/email",
+        "https://dev-gateway.quewd.com/email",
     );
     assert_eq!(
         service_urls.calendar_service_url.as_ref(),
-        "https://dev-gateway.macro.com/calendar",
+        "https://dev-gateway.quewd.com/calendar",
     );
     assert_eq!(
         service_urls.image_proxy_service_url.as_ref(),
-        "https://dev-gateway.macro.com/image-proxy",
+        "https://dev-gateway.quewd.com/image-proxy",
     );
     assert_eq!(
         service_urls.lexical_service_url.as_ref(),
-        "https://dev-gateway.macro.com/lexical",
+        "https://dev-gateway.quewd.com/lexical",
     );
     assert_eq!(
         service_urls.sync_service_url.as_ref(),
-        "https://sync-service-dev3.macroverse.workers.dev",
+        "https://sync-service-dev3.quewd.invalid",
     );
 }
 
@@ -685,82 +685,82 @@ fn exported_service_urls_match_dev_values() {
 fn exported_service_urls_match_prod_values() {
     let service_urls = ServiceUrls::default_for_environment(quewd_env::Environment::Production);
 
-    assert_eq!(service_urls.app_service_url.as_ref(), "https://macro.com");
+    assert_eq!(service_urls.app_service_url.as_ref(), "https://quewd.com");
     assert_eq!(
         service_urls.auth_service_url.as_ref(),
-        "https://gateway.macro.com/auth",
+        "https://gateway.quewd.com/auth",
     );
     assert_eq!(
         service_urls.document_storage_service_url.as_ref(),
-        "https://gateway.macro.com/dss",
+        "https://gateway.quewd.com/dss",
     );
     assert_eq!(
         service_urls.convert_service_url.as_ref(),
-        "https://gateway.macro.com/convert",
+        "https://gateway.quewd.com/convert",
     );
     assert_eq!(
         service_urls.search_processing_service_url.as_ref(),
-        "https://gateway.macro.com/search-processing",
+        "https://gateway.quewd.com/search-processing",
     );
     assert_eq!(
         service_urls.connection_gateway_url.as_ref(),
-        "https://gateway.macro.com/connection-gateway",
+        "https://gateway.quewd.com/connection-gateway",
     );
     assert_eq!(
         service_urls.connection_gateway_websocket_url.as_ref(),
-        "wss://gateway.macro.com/connection-gateway",
+        "wss://gateway.quewd.com/connection-gateway",
     );
     assert_eq!(
         service_urls.document_cognition_service_url.as_ref(),
-        "https://gateway.macro.com/cognition",
+        "https://gateway.quewd.com/cognition",
     );
     assert_eq!(
         service_urls.notification_service_url.as_ref(),
-        "https://gateway.macro.com/notification",
+        "https://gateway.quewd.com/notification",
     );
     assert_eq!(
         service_urls.static_file_service_url.as_ref(),
-        "https://static-file-service.macro.com",
+        "https://static-file-service.quewd.com",
     );
     assert_eq!(
         service_urls.agent_harness_service_url.as_ref(),
-        "https://gateway.macro.com/agent-harness",
+        "https://gateway.quewd.com/agent-harness",
     );
     assert_eq!(
         service_urls.agent_harness_egress_url.as_ref(),
-        "https://gateway.macro.com/agent-harness-egress",
+        "https://gateway.quewd.com/agent-harness-egress",
     );
     assert_eq!(
         service_urls.mcp_service_url.as_ref(),
-        "https://gateway.macro.com/mcp",
+        "https://gateway.quewd.com/mcp",
     );
     assert_eq!(
         service_urls.unfurl_service_url.as_ref(),
-        "https://gateway.macro.com/unfurl",
+        "https://gateway.quewd.com/unfurl",
     );
     assert_eq!(
         service_urls.contacts_service_url.as_ref(),
-        "https://gateway.macro.com/contacts",
+        "https://gateway.quewd.com/contacts",
     );
     assert_eq!(
         service_urls.email_service_url.as_ref(),
-        "https://gateway.macro.com/email",
+        "https://gateway.quewd.com/email",
     );
     assert_eq!(
         service_urls.calendar_service_url.as_ref(),
-        "https://gateway.macro.com/calendar",
+        "https://gateway.quewd.com/calendar",
     );
     assert_eq!(
         service_urls.image_proxy_service_url.as_ref(),
-        "https://gateway.macro.com/image-proxy",
+        "https://gateway.quewd.com/image-proxy",
     );
     assert_eq!(
         service_urls.lexical_service_url.as_ref(),
-        "https://gateway.macro.com/lexical",
+        "https://gateway.quewd.com/lexical",
     );
     assert_eq!(
         service_urls.sync_service_url.as_ref(),
-        "https://sync-service-prod2.macroverse.workers.dev",
+        "https://sync-service-prod2.quewd.invalid",
     );
 }
 
@@ -846,10 +846,10 @@ fn exported_service_url_override_names_are_derived_from_env_var_names() {
 
 #[test]
 fn service_url_converts_to_string() {
-    let service_url = ServiceUrl::borrowed("https://borrowed.macro.com");
+    let service_url = ServiceUrl::borrowed("https://borrowed.quewd.com");
     let url_string: String = service_url.into();
 
-    assert_eq!(url_string, "https://borrowed.macro.com");
+    assert_eq!(url_string, "https://borrowed.quewd.com");
 }
 
 #[test]

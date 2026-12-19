@@ -102,7 +102,7 @@ fn extract_ignores_short_ids_that_are_not_uuids() {
 
 #[test]
 fn extract_ignores_macro_inc_org_in_github_urls() {
-    let text = "See https://github.com/macro-inc/macro/pull/7882 for context";
+    let text = "See https://github.com/Quewd/macro/pull/7882 for context";
     assert!(MacroTaskId::extract_from_text(text).is_empty());
 }
 
@@ -763,10 +763,10 @@ fn a_delivery_keeps_its_meaning_and_drops_api_links() {
         "installation": { "id": 77, "node_id": "x" },
         "repository": {
             "id": 42,
-            "full_name": "macro-inc/macro",
-            "url": "https://api.github.com/repos/macro-inc/macro",
-            "html_url": "https://github.com/macro-inc/macro",
-            "hooks_url": "https://api.github.com/repos/macro-inc/macro/hooks",
+            "full_name": "Quewd/macro",
+            "url": "https://api.github.com/repos/Quewd/macro",
+            "html_url": "https://github.com/Quewd/macro",
+            "hooks_url": "https://api.github.com/repos/Quewd/macro/hooks",
         },
         "sender": { "login": "dependabot[bot]", "type": "Bot", "avatar_url": "https://x" },
         "workflow_run": { "name": "CI", "conclusion": "failure", "jobs_url": "https://x" },
@@ -789,8 +789,8 @@ fn a_delivery_keeps_its_meaning_and_drops_api_links() {
             "action": "completed",
             "repository": {
                 "id": 42,
-                "full_name": "macro-inc/macro",
-                "html_url": "https://github.com/macro-inc/macro",
+                "full_name": "Quewd/macro",
+                "html_url": "https://github.com/Quewd/macro",
             },
             "sender": { "login": "dependabot[bot]", "type": "Bot" },
             "workflow_run": { "name": "CI", "conclusion": "failure" },

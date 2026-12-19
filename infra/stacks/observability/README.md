@@ -290,7 +290,7 @@ configuration, service users, resource limits and startup dependencies:
 - `nixos/host.nix`: boot dependencies, retained storage, stable service
   identities and hardening.
 - `nixos/goalert.nix` and `nixos/goalert/`: GoAlert, its Postgres, backups and
-  the Macro Alerts relay (see [On-call paging](#on-call-paging-goalert)).
+  the Quewd Alerts relay (see [On-call paging](#on-call-paging-goalert)).
 - `nixos/proxy.nix`: nginx, the ALB's only target on the host.
 - `nixos/host-telemetry.nix` and `nixos/host.alloy`: host metrics and journal
   logs, sent to the cluster.
@@ -397,7 +397,7 @@ restrict writes to its own retained directory.
 
 CloudWatch Agent runs as a separate unprivileged NixOS service, independent of
 Alloy, the data mount and GoAlert. It sends only root/data-disk utilization and
-memory utilization to the `Macro/Observability` namespace using the instance
+memory utilization to the `Quewd/Observability` namespace using the instance
 role. Alarms identify the current EC2 instance: either ext4 disk above 80% or
 memory above 90% over two five-minute periods notifies the configured SNS topic,
 as do a failed instance status check and an unhealthy on-call target
@@ -439,9 +439,9 @@ administrative trust boundary.
 The cluster's Grafana and edge apply this directory's `nixos/grafana.nix` and
 `nixos/ingest.alloy`, with the limits the host's nginx had.
 
-Grafana uses a **Google Workspace OAuth client**. Every member of the `macro.com`
+Grafana uses a **Google Workspace OAuth client**. Every member of the `quewd.com`
 Workspace may sign in and receives Grafana server administrator and organization
-administrator access. Google hosted-domain validation and the `macro.com` domain
+administrator access. Google hosted-domain validation and the `quewd.com` domain
 restriction reject accounts outside that Workspace, including personal Google
 accounts. ID-token signature validation, PKCE and refresh-token checking are enabled.
 Workspace administrators must enforce MFA. No password login, default admin or
@@ -528,13 +528,13 @@ an explicit migration and recovery plan for its protected storage.
 
 Before relying on it, validate all of these against AWS:
 
-- A `macro.com` Workspace member can sign in to GoAlert with Google; the
+- A `quewd.com` Workspace member can sign in to GoAlert with Google; the
   break-glass `admin` login works.
 - `/health`, `/api/v2/generic/incoming`, `/api/v2/heartbeat/` and
   `/api/v2/grafana/incoming` on the on-call name reach GoAlert; other GoAlert
   integrations and other names answer 404. No backend ports or SSH are
   reachable directly.
-- A test alert reaches the Macro Alerts channel and can be acknowledged and
+- A test alert reaches the Quewd Alerts channel and can be acknowledged and
   closed.
 - `sudo systemctl start goalert-backup` leaves a dump under `goalert/` in the
   logs bucket.
@@ -863,7 +863,7 @@ instead. The host's image does not read this directory (`NOT_IMAGE_INPUTS` in
 Deploy Observability run; it ships with the cluster's rendered manifests (the
 cluster's README).
 
-Nix provisions the `Macro` dashboard folder, a dev telemetry dashboard, and a
+Nix provisions the `Quewd` dashboard folder, a dev telemetry dashboard, and a
 CloudWatch database/Lambda dashboard. CloudWatch reads native metrics in Virginia;
 it does not replicate their history to Ohio, so these panels depend on Virginia
 remaining available. These are not a replacement for Datadog database query monitoring, RUM, or anomaly
@@ -908,13 +908,13 @@ windows in sync by hand. Forecasts, anomalies, Database Monitoring, APM and log
 rules are Datadog-only.
 
 `nixos/grafana-provisioning/email-focus.nix` holds the Email Focus rollout's go/stop checks over the
-worker's `Macro/EmailFocus` metrics and MSK's lag for its consumer group. Each becomes a warning and a critical rule
+worker's `Quewd/EmailFocus` metrics and MSK's lag for its consumer group. Each becomes a warning and a critical rule
 in the `Email Focus` group and a panel on the `Email Focus rollout` dashboard
 (`/d/email-focus-rollout`), linked the same way as the prod alerts. They never
 page and have no Datadog copies. See `docs/runbooks/email-focus.md`.
 
 Every prod alert goes to GoAlert through the ALB, and GoAlert alone posts to the
-Macro Alerts channel. Critical alerts of rules with `pages = true` go to the
+Quewd Alerts channel. Critical alerts of rules with `pages = true` go to the
 `GoAlert` contact point (the paging `Grafana critical` service); every other prod
 alert, warnings and non-paging criticals, goes to `GoAlert notify` (the `Notify`
 service), which is also the default receiver. Grafana repeats critical alerts
@@ -925,7 +925,7 @@ alert's labels and annotations (summary, description, runbook, panel) and its
 Grafana source link. Paging rules' Datadog copies only notify, so an incident
 pages once.
 
-The dev rules below keep their own route to `Macro team email`.
+The dev rules below keep their own route to `Quewd team email`.
 
 The three dev monitors declared in the monitoring stack: DSS errors (1013923), channel-invite spam (4876245), and document text
 extractor failure ratio (1291772). Warning and critical rules are separate and
@@ -942,7 +942,7 @@ needs reconciliation against live logs. Paused rules do not imply healthy covera
 Production telemetry monitors remain in Datadog. Complete the live dashboard and
 monitor inventory before claiming parity; repository definitions may have drifted.
 
-The `Macro team email` contact point publishes through SNS with Grafana's AWS
+The `Quewd team email` contact point publishes through SNS with Grafana's AWS
 credentials, without SMTP credentials. The configured topic has the team's email
 subscriptions; each recipient must confirm their SNS subscription.
 Test the contact point and verify receipt before relying on notifications.
@@ -953,7 +953,7 @@ GoAlert is the source of truth for open alerts and the only sender to the Quewd
 Alerts channel: Grafana sends it every prod alert, and on-call engineers acknowledge or close them in its UI at
 `https://oncall.macro-internal.com`, signing in with Google. It runs on this host
 so paging keeps working while production, its database or Quewd itself is down.
-Today it pages by posting to the Macro Alerts channel; phone paging (Twilio) and
+Today it pages by posting to the Quewd Alerts channel; phone paging (Twilio) and
 a rotation are follow-ups. Coding agents reach it through the `goalert` MCP
 server; see [MCP servers](../../../docs/development/mcp-servers.md#goalert).
 
@@ -971,7 +971,7 @@ server; see [MCP servers](../../../docs/development/mcp-servers.md#goalert).
   per weekday. The dump goes to a file first, so a failed dump never replaces a
   good backup.
 - GoAlert's escalation steps post to `services/bots_service/goalert-bot`, a Cloudflare
-  Worker that posts each alert to Macro Alerts and threads acknowledgements,
+  Worker that posts each alert to Quewd Alerts and threads acknowledgements,
   closes and reminders under it. GoAlert's webhook allow-list
   (`goalert.nix`) permits its URL; the secret path segment lives only in the
   escalation step. The loopback relay below stays allowed as a fallback target.
@@ -991,7 +991,7 @@ server; see [MCP servers](../../../docs/development/mcp-servers.md#goalert).
   `https://oncall.macro-internal.com/api/v2/identity/providers/oidc/callback`.
   GoAlert cannot restrict OIDC to a domain, so that client must keep the
   Internal audience. The basic-auth `admin` login is the break-glass account.
-- Every `@macro.com` account is a GoAlert admin from its first sign-in:
+- Every `@quewd.com` account is a GoAlert admin from its first sign-in:
   `goalert/workspace-admins.sql` installs a trigger on GoAlert's `users` table
   on every start. Other accounts stay plain users.
 - The ALB sends the on-call host to its own target group, health-checked at

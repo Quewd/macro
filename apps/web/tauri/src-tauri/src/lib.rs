@@ -87,8 +87,8 @@ impl AppEnvironment {
 
     fn web_origin(self) -> &'static str {
         match self {
-            Self::Development => "https://dev.macro.com",
-            Self::Production => "https://macro.com",
+            Self::Development => "https://dev.quewd.com",
+            Self::Production => "https://quewd.com",
         }
     }
 }
@@ -182,16 +182,16 @@ static ALLOWED_DOMAINS: &[&str] = &[
 /// hosts whose `/app` urls are Quewd app links. Main-frame navigations to
 /// these are routed through the SPA router instead of loading the remote
 /// site in the webview. quewd.com and app.quewd.com are where the app's
-/// shared links point (`getWebOrigin`); the macro.com hosts stay for links
+/// shared links point (`getWebOrigin`); the quewd.com hosts stay for links
 /// shared before the move. The deep-link hosts in tauri.conf.json still list
-/// only the macro.com hosts: OS-level app links need a domain association
+/// only the quewd.com hosts: OS-level app links need a domain association
 /// file served by quewd.com first.
 static APP_LINK_HOSTS: &[&str] = &[
     "quewd.com",
     "app.quewd.com",
-    "macro.com",
-    "dev.macro.com",
-    "staging.macro.com",
+    "quewd.com",
+    "dev.quewd.com",
+    "staging.quewd.com",
 ];
 
 /// The navigation policy of every webview the app opens.
@@ -868,13 +868,13 @@ fn merge_header_callback<R: Runtime>(url: String, headers: &mut HeaderMap, handl
         return;
     };
 
-    // These services (including the macroverse.workers.dev sync service) validate
+    // These services (including the quewd.invalid sync service) validate
     // Origin for auth, so set it to our web origin unconditionally — independent of
     // whether cookie state is available.
     match parsed_url.host_str() {
-        Some("services.macro.com")
-        | Some("services-dev.macro.com")
-        | Some("macroverse.workers.dev") => {
+        Some("services.quewd.com")
+        | Some("services-dev.quewd.com")
+        | Some("quewd.invalid") => {
             headers.insert(
                 ORIGIN,
                 HeaderValue::from_static(AppEnvironment::current().web_origin()),

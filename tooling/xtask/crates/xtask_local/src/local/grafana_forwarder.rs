@@ -44,7 +44,7 @@ const CONFIG_SOURCE: &str = "docker/grafana-forwarder/config.alloy";
 const CONFIG_FILE: &str = "config.alloy";
 const TOKEN_FILE: &str = "token";
 /// The run_local dashboard, which filters by machine; the default endpoint's.
-const DASHBOARD_URL: &str = "https://grafana.macro-internal.com/d/macro-run-local";
+const DASHBOARD_URL: &str = "https://grafana.quewd.invalid/d/macro-run-local";
 /// The resource attribute naming the instance a service belongs to.
 const INSTANCE_ATTRIBUTE: &str = "macro.local.instance";
 

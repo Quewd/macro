@@ -79,7 +79,7 @@ async fn the_person_themself_cannot_attach_a_draft(pool: PgPool) {
     assert_eq!(response.status(), StatusCode::FORBIDDEN);
 }
 
-const USER_ID: &str = "macro|suggestions-router@macro.com";
+const USER_ID: &str = "macro|suggestions-router@quewd.com";
 /// The person's own session in the app.
 const SESSION_JWT: &str = "session";
 /// A code-mode credential: a Quewd API token carrying the agent.

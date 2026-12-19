@@ -162,7 +162,7 @@ impl AgentSessionRepo for FixedBotSessions {
             task_id: None,
             id,
             owner_id: model_owner::Owner::User(
-                MacroUserIdStr::try_from("macro|owner@macro.com".to_owned())
+                MacroUserIdStr::try_from("macro|owner@quewd.com".to_owned())
                     .expect("valid user id"),
             ),
             thread_id: None,

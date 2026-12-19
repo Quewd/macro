@@ -91,7 +91,7 @@ fn an_invite_opens_the_configured_app_on_a_single_host_deployment() {
 }
 
 fn assert_names_no_other_host(text: &str) {
-    assert!(!text.contains("macro.com"), "{text}");
+    assert!(!text.contains("quewd.com"), "{text}");
     assert!(!text.contains("localhost"), "{text}");
     assert!(!text.contains("Macro"), "{text}");
 }

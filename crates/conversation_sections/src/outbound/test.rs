@@ -7,8 +7,8 @@ use uuid::Uuid;
 use super::PgSectionsRepo;
 use crate::domain::{SectionsError, SectionsRepo};
 
-const USER_A: &str = "macro|sections-a@macro.com";
-const USER_B: &str = "macro|sections-b@macro.com";
+const USER_A: &str = "macro|sections-a@quewd.com";
+const USER_B: &str = "macro|sections-b@quewd.com";
 
 fn user(id: &str) -> MacroUserIdStr<'_> {
     MacroUserIdStr::parse_from_str(id).expect("valid user id")

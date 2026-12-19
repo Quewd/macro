@@ -597,8 +597,8 @@ pub fn build_booking_link_tool_context(
             )),
         )),
         public_origin: match environment {
-            quewd_env::Environment::Production => "https://macro.com",
-            quewd_env::Environment::Develop => "https://dev.macro.com",
+            quewd_env::Environment::Production => "https://quewd.com",
+            quewd_env::Environment::Develop => "https://dev.quewd.com",
             quewd_env::Environment::Local => "",
         }
         .into(),
@@ -619,8 +619,8 @@ pub fn build_booking_management_tool_context(
     calendar_scheduling::inbound::toolset::BookingManagementToolContext {
         service: Arc::new(calendar_scheduling::outbound::administration_client::SchedulingAdministrationClient::new(calendar_url.to_string(), internal_api_key)),
         public_origin: match environment {
-            quewd_env::Environment::Production => "https://macro.com",
-            quewd_env::Environment::Develop => "https://dev.macro.com",
+            quewd_env::Environment::Production => "https://quewd.com",
+            quewd_env::Environment::Develop => "https://dev.quewd.com",
             quewd_env::Environment::Local => "",
         }.into(),
     }

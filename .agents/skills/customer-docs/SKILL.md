@@ -1,7 +1,7 @@
 ---
 name: customer-docs
 description: >-
-  Write or edit Quewd's customer documentation in apps/docs (docs.macro.com,
+  Write or edit Quewd's customer documentation in apps/docs (docs.quewd.com,
   Mintlify MDX). Use when adding or changing a docs page, product guide, or
   getting-started steps. Block is a proper noun and is always capitalized.
 ---

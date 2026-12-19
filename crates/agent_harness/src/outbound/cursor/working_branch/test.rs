@@ -60,7 +60,7 @@ async fn branch_reports_require_activation_and_forward_repository_identity_and_f
         fence: ManagerFence(7),
     };
     reporter.claim.set(claim).unwrap();
-    for repository in ["github.com/other/repo", "github.com/macro-inc/macro"] {
+    for repository in ["github.com/other/repo", "github.com/Quewd/macro"] {
         reporter
             .set_working_branch(repository, "cursor/actual-work")
             .await
@@ -70,7 +70,7 @@ async fn branch_reports_require_activation_and_forward_repository_identity_and_f
     assert_eq!(reports.len(), 2);
     for (report, repository) in reports
         .iter()
-        .zip(["github.com/other/repo", "github.com/macro-inc/macro"])
+        .zip(["github.com/other/repo", "github.com/Quewd/macro"])
     {
         assert_eq!(report.session, reporter.session);
         assert_eq!(report.owner, reporter.owner.as_ref());

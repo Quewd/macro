@@ -1,6 +1,6 @@
 //! `Deploy Website` — builds the public site (`apps/marketing`) and publishes
 //! it through the `website-infra` pulumi stack (`infra/stacks/website`), which
-//! also owns the macro.com CloudFront distribution that fronts `/app`.
+//! also owns the quewd.com CloudFront distribution that fronts `/app`.
 //! Generated into `deploy_website.yml`.
 //!
 //! Push to `main` (path-gated) auto-deploys `dev`; prod deploys come through
@@ -168,13 +168,13 @@ fn build() -> Step<Run> {
             "VITE_APP_BASE_URL",
             environment()
                 .eq("prod")
-                .then_else("https://quewd.com", "https://dev.macro.com"),
+                .then_else("https://quewd.com", "https://dev.quewd.com"),
         ))
         .add_env(Env::new(
             "VITE_GOOGLE_SSO_URL",
             environment().eq("prod").then_else(
-                "https://gateway.macro.com/auth/login/sso?idp_name=google",
-                "https://dev-gateway.macro.com/auth/login/sso?idp_name=google",
+                "https://gateway.quewd.com/auth/login/sso?idp_name=google",
+                "https://dev-gateway.quewd.com/auth/login/sso?idp_name=google",
             ),
         ))
 }

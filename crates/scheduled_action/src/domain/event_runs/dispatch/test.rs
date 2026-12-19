@@ -281,7 +281,7 @@ fn preparation_binds_receipt_to_authenticated_owner_entity_and_kind() {
         EntityAccessAuth::Internal,
         EntityAccessAuth::Unauthenticated,
         EntityAccessAuth::Authenticated(
-            MacroUserIdStr::parse_from_str("macro|other@macro.com").unwrap(),
+            MacroUserIdStr::parse_from_str("macro|other@quewd.com").unwrap(),
         ),
         EntityAccessAuth::Bot(BotReceiptAuth::new(
             entity_access::domain::models::BotIdStr::parse_from_str(

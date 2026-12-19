@@ -12,7 +12,7 @@ async fn removing_a_deleted_users_link_succeeds() {
         &auth_client,
         &Connected(false),
         "deleted-user",
-        "inbox@macro.com",
+        "inbox@quewd.com",
         fusionauth_fixture::GMAIL_IDP_NAME,
     )
     .await
@@ -26,7 +26,7 @@ async fn it_deserializes_linked_email_query_param() {
     let mut url: Url = "https://test.com".parse().unwrap();
     url.query_pairs_mut()
         .append_pair("fusionauth_user_id", "fa-user-1")
-        .append_pair("linked_email", "gabtest1@macro.com")
+        .append_pair("linked_email", "gabtest1@quewd.com")
         .append_pair("idp_name", "google_gmail");
 
     let (mut parts, ()) = Request::builder()
@@ -41,7 +41,7 @@ async fn it_deserializes_linked_email_query_param() {
             .expect("query params should deserialize");
 
     assert_eq!(params.fusionauth_user_id, "fa-user-1");
-    assert_eq!(params.linked_email, "gabtest1@macro.com");
+    assert_eq!(params.linked_email, "gabtest1@quewd.com");
     assert_eq!(params.idp_name, "google_gmail");
 }
 

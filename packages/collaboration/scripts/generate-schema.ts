@@ -1,4 +1,4 @@
-const SYNC_SERVICE_URL = 'https://sync_service.macroverse.workers.dev/schema';
+const SYNC_SERVICE_URL = 'https://sync_service.quewd.invalid/schema';
 
 import { resolve } from 'node:path';
 import { $, write } from 'bun';

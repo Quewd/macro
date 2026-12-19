@@ -51,10 +51,10 @@ fn about_page_never_teaches_the_retired_webhook_setup() {
 fn about_page_reads_docs_from_the_canonical_host() {
     let stale_links: Vec<&str> = ABOUT_MACRO
         .split_whitespace()
-        .filter(|word| word.contains("https://docs.macro.com"))
+        .filter(|word| word.contains("https://docs.quewd.com"))
         .collect();
     assert!(
         stale_links.is_empty(),
-        "docs.macro.com only redirects to quewd.com/docs, and fetched copies of it are stale: {stale_links:?}"
+        "docs.quewd.com only redirects to quewd.com/docs, and fetched copies of it are stale: {stale_links:?}"
     );
 }

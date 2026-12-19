@@ -201,7 +201,7 @@ test('writes the search filters into Search for on mobile and opens a filtered h
   await input.fill('search messages from julia in #sales about budget');
   await expect(
     page.getByRole('textbox', { name: 'Search for', exact: true })
-  ).toHaveText('type:channel in:#sales from:julia@macro.com budget');
+  ).toHaveText('type:channel in:#sales from:julia@quewd.com budget');
   const results = page.getByRole('listbox', {
     name: 'Search results',
     exact: true,
@@ -209,7 +209,7 @@ test('writes the search filters into Search for on mobile and opens a filtered h
   await expect(results.getByRole('option')).toHaveCount(1);
   await expect(results).toContainText('Julia shared the budget');
   await expect(page.getByTestId('global-search-requests')).toContainText(
-    '"query":"type:channel from:julia@macro.com budget"'
+    '"query":"type:channel from:julia@quewd.com budget"'
   );
   await expect(page.getByTestId('global-search-requests')).toContainText(
     '"channel_ids":["sales-channel"]'
@@ -384,16 +384,16 @@ test('names both ORed senders on the From starter and keeps them when it is tapp
     exact: true,
   });
   const starters = page.locator('header[aria-label="Search with"]');
-  await input.fill('budget from:me OR from:julia@macro.com');
+  await input.fill('budget from:me OR from:julia@quewd.com');
   const from = starters.getByRole('button', {
-    name: 'You or julia@macro.com',
+    name: 'You or julia@quewd.com',
     exact: true,
   });
   await expect(from).toBeVisible();
   await from.tap();
   // Both senders stay, and the next one joins them where its rows open.
   await expect(input).toHaveValue(
-    'budget from:me OR from:julia@macro.com OR from:'
+    'budget from:me OR from:julia@quewd.com OR from:'
   );
   const suggestions = page.getByRole('listbox', {
     name: 'Search operators',

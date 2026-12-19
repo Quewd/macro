@@ -72,7 +72,7 @@ It's a one-time signature that covers all your future contributions:
 
 1. Every PR runs a required check named `cla`. If you haven't signed, it
    shows red — that's expected and doesn't block review.
-2. Sign at **<https://macro-cla.macroverse.workers.dev/cla>** ("Sign with
+2. Sign at **<https://cla.quewd.invalid/cla>** ("Sign with
    GitHub"; we request no OAuth scopes, only your public identity).
 3. Comment `/macro-cla check` on your PR and the check re-runs and goes
    green.

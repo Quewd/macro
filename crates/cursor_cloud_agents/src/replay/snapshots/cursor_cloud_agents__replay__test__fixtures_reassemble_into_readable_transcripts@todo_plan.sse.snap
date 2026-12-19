@@ -22,9 +22,9 @@ I found the root README and GitHub workflows. Next I’ll identify the primary C
 --- thinking ---
 The primary CI workflow is `code_check_cloud_storage.yml` named "cloud storage code check".
 
-The repository is `macro-inc/macro`. The CI badge SVG and link URLs are ready. Item 1 will be marked complete next. Item 2 will follow.
+The repository is `Quewd/macro`. The CI badge SVG and link URLs are ready. Item 1 will be marked complete next. Item 2 will follow.
 --- assistant ---
-Primary CI is `code_check_cloud_storage.yml` on `macro-inc/macro`. I’ll mark that done and pick where the badge should sit in the README.
+Primary CI is `code_check_cloud_storage.yml` on `Quewd/macro`. I’ll mark that done and pick where the badge should sit in the README.
 --- thinking ---
 Items 2 and 3 can now be completed.
 
@@ -41,9 +41,9 @@ I located the README file. I identified where to place the CI badge. I determine
 I created a three-item todo list and worked through each one by reading the repo only. All three are marked **completed**. No files were edited, and nothing was committed, pushed, or opened as a PR.
 
 **1. CI workflow and badge URL**  
-The main backend CI workflow is `.github/workflows/code_check_cloud_storage.yml` (`cloud storage code check`) on `macro-inc/macro`. Badge URL:
+The main backend CI workflow is `.github/workflows/code_check_cloud_storage.yml` (`cloud storage code check`) on `Quewd/macro`. Badge URL:
 
-`https://github.com/macro-inc/macro/actions/workflows/code_check_cloud_storage.yml/badge.svg`
+`https://github.com/Quewd/macro/actions/workflows/code_check_cloud_storage.yml/badge.svg`
 
 **2. README placement**  
 The root `README.md` has a centered header (logo + nav links) and no CI badge today. The natural spot is inside that centered block, after the nav links (around line 23).
@@ -53,8 +53,8 @@ Insert this after the `</p>` in the header:
 
 ```markdown
   <p>
-    <a href="https://github.com/macro-inc/macro/actions/workflows/code_check_cloud_storage.yml">
-      <img alt="CI" src="https://github.com/macro-inc/macro/actions/workflows/code_check_cloud_storage.yml/badge.svg" />
+    <a href="https://github.com/Quewd/macro/actions/workflows/code_check_cloud_storage.yml">
+      <img alt="CI" src="https://github.com/Quewd/macro/actions/workflows/code_check_cloud_storage.yml/badge.svg" />
     </a>
   </p>
 ```

@@ -19,7 +19,7 @@ describe('parseMacroAppUrl', () => {
     (route) => {
       expect(
         parseMacroAppUrl(
-          `https://dev.macro.com/app/${route}/${sessionId}?message=target&referral_code=ignored`
+          `https://dev.quewd.com/app/${route}/${sessionId}?message=target&referral_code=ignored`
         )
       ).toEqual({
         isValid: true,
@@ -34,7 +34,7 @@ describe('parseMacroAppUrl', () => {
     'preserves existing %s links',
     (block) => {
       expect(
-        parseMacroAppUrl(`https://dev.macro.com/app/${block}/${sessionId}`)
+        parseMacroAppUrl(`https://dev.quewd.com/app/${block}/${sessionId}`)
       ).toEqual({ isValid: true, id: sessionId, block, params: {} });
     }
   );
@@ -42,16 +42,16 @@ describe('parseMacroAppUrl', () => {
   it('does not treat a legacy first pane as a complete legacy link', () => {
     expect(
       parseMacroAppUrl(
-        `https://dev.macro.com/app/md/${sessionId}/~/drive/pdf/${sessionId}`
+        `https://dev.quewd.com/app/md/${sessionId}/~/drive/pdf/${sessionId}`
       ).isValid
     ).toBe(false);
   });
 
   it.each([
-    'https://dev.macro.com/app/agents',
-    'https://dev.macro.com/app/agents/not-a-uuid',
+    'https://dev.quewd.com/app/agents',
+    'https://dev.quewd.com/app/agents/not-a-uuid',
     `https://example.com/app/agents/${sessionId}`,
-    `https://dev.macro.com/app/unknown-route/${sessionId}`,
+    `https://dev.quewd.com/app/unknown-route/${sessionId}`,
   ])('does not convert invalid or foreign links: %s', (url) => {
     expect(parseMacroAppUrl(url).isValid).toBe(false);
   });
@@ -65,7 +65,7 @@ describe('route-aware paste resolver', () => {
   }));
 
   it('uses the app resolver for routed links', () => {
-    const url = `https://dev.macro.com/app/drive/md/${sessionId}`;
+    const url = `https://dev.quewd.com/app/drive/md/${sessionId}`;
     expect(resolvePastedMacroAppUrl(url, resolveAppLink)).toEqual({
       id: sessionId,
       block: 'md',
@@ -78,7 +78,7 @@ describe('route-aware paste resolver', () => {
     resolveAppLink.mockClear();
     expect(
       resolvePastedMacroAppUrl(
-        `https://dev.macro.com/app/md/${sessionId}?comment_id=target`,
+        `https://dev.quewd.com/app/md/${sessionId}?comment_id=target`,
         resolveAppLink
       )
     ).toEqual({
@@ -100,7 +100,7 @@ describe('route-aware paste resolver', () => {
       resolveAppLink.mockClear();
       expect(
         resolvePastedMacroAppUrl(
-          `https://dev.macro.com/app/${route}/${sessionId}`,
+          `https://dev.quewd.com/app/${route}/${sessionId}`,
           resolveAppLink
         )
       ).toEqual({ isValid: true, id: sessionId, block, params: {} });
@@ -109,7 +109,7 @@ describe('route-aware paste resolver', () => {
   );
 
   it('delegates a copied layout with a legacy first pane to the route resolver', () => {
-    const url = `https://dev.macro.com/app/md/${sessionId}/~/drive/pdf/${sessionId}`;
+    const url = `https://dev.quewd.com/app/md/${sessionId}/~/drive/pdf/${sessionId}`;
     const resolveLayout = vi.fn(() => ({
       id: sessionId,
       block: 'pdf' as const,
@@ -126,7 +126,7 @@ describe('route-aware paste resolver', () => {
   it('leaves unknown links unconverted without an app resolver', () => {
     expect(
       resolvePastedMacroAppUrl(
-        `https://dev.macro.com/app/drive/md/${sessionId}`
+        `https://dev.quewd.com/app/drive/md/${sessionId}`
       )
     ).toBeUndefined();
   });
@@ -134,12 +134,12 @@ describe('route-aware paste resolver', () => {
 
 describe('parsePastedGithubPrUrl', () => {
   it.each([
-    'https://github.com/macro-inc/macro/pull/7870',
-    'https://www.github.com/macro-inc/macro/pull/7870',
-    '  https://github.com/macro-inc/macro/pull/7870\n',
-    'https://github.com/macro-inc/macro/pull/7870/files',
-    'https://github.com/macro-inc/macro/pull/7870/files?w=1#diff-abc',
-    'http://github.com/macro-inc/macro/pull/7870',
+    'https://github.com/Quewd/macro/pull/7870',
+    'https://www.github.com/Quewd/macro/pull/7870',
+    '  https://github.com/Quewd/macro/pull/7870\n',
+    'https://github.com/Quewd/macro/pull/7870/files',
+    'https://github.com/Quewd/macro/pull/7870/files?w=1#diff-abc',
+    'http://github.com/Quewd/macro/pull/7870',
   ])('recognizes %s', (url) => {
     expect(parsePastedGithubPrUrl(url)).toEqual({
       owner: 'macro-inc',
@@ -149,15 +149,15 @@ describe('parsePastedGithubPrUrl', () => {
   });
 
   it.each([
-    'https://github.com/macro-inc/macro/issues/7870',
-    'https://github.com/macro-inc/macro/pull/',
-    'https://github.com/macro-inc/macro/pull/0',
-    'https://github.com/macro-inc/macro/pull/7870abc',
-    'https://github.example.com/macro-inc/macro/pull/7870',
-    'https://gist.github.com/macro-inc/macro/pull/7870',
-    'see https://github.com/macro-inc/macro/pull/7870',
-    'https://github.com/macro-inc/macro/pull/7870 and more',
-    'github.com/macro-inc/macro/pull/7870',
+    'https://github.com/Quewd/macro/issues/7870',
+    'https://github.com/Quewd/macro/pull/',
+    'https://github.com/Quewd/macro/pull/0',
+    'https://github.com/Quewd/macro/pull/7870abc',
+    'https://github.example.com/Quewd/macro/pull/7870',
+    'https://gist.github.com/Quewd/macro/pull/7870',
+    'see https://github.com/Quewd/macro/pull/7870',
+    'https://github.com/Quewd/macro/pull/7870 and more',
+    'github.com/Quewd/macro/pull/7870',
   ])('ignores %s', (text) => {
     expect(parsePastedGithubPrUrl(text)).toBeNull();
   });

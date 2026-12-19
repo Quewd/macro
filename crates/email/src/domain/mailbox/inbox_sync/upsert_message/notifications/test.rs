@@ -68,12 +68,12 @@ fn staff_recipients_are_split_onto_the_apns_path() {
 #[test]
 fn an_old_domain_recipient_without_the_admin_role_stays_off_the_apns_path() {
     let (staff, customers) = partition_email_push_recipients(
-        HashSet::from([id("macro|someone@macro.com")]),
+        HashSet::from([id("macro|someone@quewd.com")]),
         &HashSet::new(),
     );
 
     assert!(staff.is_empty());
-    assert_eq!(customers, HashSet::from([id("macro|someone@macro.com")]));
+    assert_eq!(customers, HashSet::from([id("macro|someone@quewd.com")]));
 }
 
 #[test]
