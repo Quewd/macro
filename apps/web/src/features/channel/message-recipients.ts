@@ -89,8 +89,7 @@ export function postToExistingChannel(
       parentSpan: Telemetry.captureContext(),
     });
     span.setAttr(`${args.span}.outcome`, sent ? 'sent' : 'failed');
-    if (!sent)
-      throw new Error(SEND_FAILED_MESSAGE);
+    if (!sent) throw new Error(SEND_FAILED_MESSAGE);
     return sent;
   });
 }

@@ -33,10 +33,14 @@ describe('draft composer send', () => {
   it('puts the text back in the editor when the first message fails', async () => {
     await createRoot(async (dispose) => {
       const { state, type, text } = setup(async () => {
-        throw new Error('Could not send your message. Your draft has been kept.');
+        throw new Error(
+          'Could not send your message. Your draft has been kept.'
+        );
       });
       type('hello from phone');
-      await expect(state.commands.send()).rejects.toThrow('draft has been kept');
+      await expect(state.commands.send()).rejects.toThrow(
+        'draft has been kept'
+      );
       expect(text()).toBe('hello from phone');
       expect(state.view().value).toBe('hello from phone');
       dispose();
