@@ -1,0 +1,24 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		A1000001 /* SignInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000002; };
+		A1000002 /* SignInTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInTests.swift; sourceTree = "<group>"; };
+		A1000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A1000004 /* QuewdUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QuewdUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1000005 = {isa = PBXGroup; children = (A1000006, A1000007); sourceTree = "<group>"; };
+		A1000006 /* QuewdUITests */ = {isa = PBXGroup; children = (A1000002, A1000003); path = QuewdUITests; sourceTree = "<group>"; };
+		A1000007 /* Products */ = {isa = PBXGroup; children = (A1000004); name = Products; sourceTree = "<group>"; };
+		A1000008 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A1000001); runOnlyForDeploymentPostprocessing = 0; };
+		A1000009 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A100000A /* QuewdUITests */ = {isa = PBXNativeTarget; buildConfigurationList = A100000D; buildPhases = (A1000008, A1000009); buildRules = (); dependencies = (); name = QuewdUITests; productName = QuewdUITests; productReference = A1000004; productType = "com.apple.product-type.bundle.ui-testing"; };
+		A100000B /* Project object */ = {isa = PBXProject; attributes = {LastUpgradeCheck = 2600; TargetAttributes = {A100000A = {CreatedOnToolsVersion = 26.0;};};}; buildConfigurationList = A100000C; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A1000005; productRefGroup = A1000007; projectDirPath = ""; projectRoot = ""; targets = (A100000A); };
+		A100000C = {isa = XCConfigurationList; buildConfigurations = (A100000E); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		A100000D = {isa = XCConfigurationList; buildConfigurations = (A100000F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		A100000E = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; }; name = Debug; };
+		A100000F = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.quewd.mobile.uitests; INFOPLIST_FILE = QuewdUITests/Info.plist; SWIFT_VERSION = 5.0; GENERATE_INFOPLIST_FILE = NO; CODE_SIGN_STYLE = Automatic; CODE_SIGNING_ALLOWED = NO; TARGETED_DEVICE_FAMILY = 1; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks"; }; name = Debug; };
+	};
+	rootObject = A100000B;
+}
