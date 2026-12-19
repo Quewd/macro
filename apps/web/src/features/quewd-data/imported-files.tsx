@@ -4,7 +4,11 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon } from '@entity';
 import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
 import FolderIcon from '@icon/system/regular/folder-simple.svg';
-import { type QueryClient, useQueryClient } from '@tanstack/solid-query';
+import {
+  type QueryClient,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/solid-query';
 import { Button, cn, Spinner } from '@ui';
 import {
   createEffect,
@@ -304,6 +308,7 @@ export function QuewdFolderRow(props: {
   layout?: ImportedLayout;
 }) {
   const client = useQueryClient();
+  const created = useFolderCreated(() => props.id);
   return (
     <ImportedItemMenu
       target={() => folderTarget(client, props.id, props.name)}
@@ -316,7 +321,7 @@ export function QuewdFolderRow(props: {
         folder
         layout={props.layout}
         typeLabel={t('drive.importedFolderKind')}
-        created={folderCreated(client, props.id)}
+        created={created()}
         target={() => folderTarget(client, props.id, props.name)}
         source={() => folderSource(client, props.id, props.name)}
         download={() =>
@@ -360,13 +365,22 @@ export function QuewdFileRow(props: {
   );
 }
 
-/** When a folder was made, or imported, from the loaded folder list. */
-const folderCreated = (client: QueryClient, id: string) => {
-  const row = client
-    .getQueryData<QuewdItem[]>(['quewd', 'items', 'folder'])
-    ?.find((folder) => folder.quewdId === id);
-  const at = row?.metadata.createdAt ?? row?.metadata.importedAt;
-  return typeof at === 'string' ? at : undefined;
+/**
+ * When a folder was made, or imported, read from the folder list as it loads
+ * and changes: the row shows the date as soon as the list has it.
+ */
+const useFolderCreated = (id: () => string) => {
+  const query = useQuery(() => ({
+    queryKey: ['quewd', 'items', 'folder'],
+    // Reads the list another part of the page loads; never asks for it.
+    enabled: false,
+    select: (rows: QuewdItem[]) => {
+      const meta = rows.find((folder) => folder.quewdId === id())?.metadata;
+      const at = meta?.createdAt ?? meta?.importedAt;
+      return typeof at === 'string' ? at : null;
+    },
+  }));
+  return () => query.data ?? undefined;
 };
 
 /** An imported file as Ask iQ, Share and Information see it. */

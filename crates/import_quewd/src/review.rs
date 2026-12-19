@@ -44,7 +44,8 @@ pub struct Comment {
     pub author_name: Option<String>,
 }
 
-const COLUMNS: &str = "id, at_seconds, body, EXTRACT(EPOCH FROM created_at)::float8 AS created_at, author_name";
+const COLUMNS: &str =
+    "id, at_seconds, body, EXTRACT(EPOCH FROM created_at)::float8 AS created_at, author_name";
 
 /// The file must be one of the caller's own imported files.
 async fn owns<S, Auth>(
@@ -203,7 +204,12 @@ pub(crate) async fn share_create_handler<
             .fetch_one(&state.db)
             .await
             .map_err(|_| Error::Failed)?;
-            ("file", title.unwrap_or_default(), vec![file_id.clone()], false)
+            (
+                "file",
+                title.unwrap_or_default(),
+                vec![file_id.clone()],
+                false,
+            )
         }
         (None, Some(folder_id)) => {
             let Some((name, files)) =
@@ -257,7 +263,10 @@ pub(crate) async fn guest_link<S, Auth>(
     let row: Option<(String, String, Option<String>, bool)> = sqlx::query_as(
         "SELECT owner_id, file_ids[1], approved_by, approved_at IS NOT NULL FROM quewd_share_link \
          WHERE token_sha256 = $1 AND scope = 'file' AND owner_id IS NOT NULL \
-         AND (expires_at IS NULL OR expires_at > now())",
+         AND (expires_at IS NULL OR expires_at > now()) \
+         AND EXISTS (SELECT 1 FROM foreign_entity f WHERE f.foreign_entity_source = 'quewd' \
+           AND f.stored_for_id = quewd_share_link.owner_id AND f.foreign_entity_id = 'file:' || file_ids[1] \
+           AND COALESCE(f.metadata->'local'->>'hidden', '') <> 'true')",
     )
     .bind(Sha256::digest(token.as_bytes()).to_vec())
     .fetch_optional(&state.db)
@@ -273,7 +282,10 @@ pub(crate) async fn guest_link<S, Auth>(
 }
 
 #[tracing::instrument(skip_all)]
-pub(crate) async fn guest_list_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+pub(crate) async fn guest_list_handler<
+    S: McpConnectionsService,
+    Auth: MacroAuthorizationService,
+>(
     State(state): State<QuewdRouterState<S, Auth>>,
     Path(token): Path<String>,
 ) -> Result<Json<Vec<Comment>>, Error> {

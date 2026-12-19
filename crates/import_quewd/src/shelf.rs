@@ -200,13 +200,34 @@ pub struct ZipQuery {
     pub folder_id: String,
 }
 
+/// One file name as a single path part: never a separator, never `.` or `..`.
+fn clean_name(name: &str) -> String {
+    let name = name.replace(['\\', '\0', '/'], "_");
+    if name.is_empty() || name == "." || name == ".." {
+        "_".to_owned()
+    } else {
+        name
+    }
+}
+
+/// A folder path inside the zip: parts only, so it can never climb out
+/// (no empty part, no `.`, no `..`, no leading `/`).
+fn clean_dir(path: &str) -> String {
+    path.split('/')
+        .filter(|part| !part.is_empty() && *part != "." && *part != "..")
+        .map(|part| part.replace(['\\', '\0'], "_"))
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
 /// A zip entry name: the folder path and file name, one name per place.
 pub fn entry_name(inside: &str, name: &str, taken: &mut BTreeSet<String>) -> String {
-    let clean = |s: &str| s.replace(['\\', '\0'], "_");
-    let base = if inside.is_empty() {
-        clean(name)
+    let dir = clean_dir(inside);
+    let name = clean_name(name);
+    let base = if dir.is_empty() {
+        name
     } else {
-        format!("{}/{}", clean(inside), clean(name))
+        format!("{dir}/{name}")
     };
     let mut candidate = base.clone();
     let mut n = 2;
@@ -226,16 +247,53 @@ pub fn entry_name(inside: &str, name: &str, taken: &mut BTreeSet<String>) -> Str
 fn header_name(name: &str) -> String {
     let ascii: String = name
         .chars()
-        .map(|c| if c.is_ascii_alphanumeric() || " -_.()".contains(c) { c } else { '_' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || " -_.()".contains(c) {
+                c
+            } else {
+                '_'
+            }
+        })
         .collect();
     format!("{}.zip", ascii.trim())
 }
 
+/// Zips being made at once, so a few big folders cannot starve the service.
+static ZIPS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(4);
+/// Bytes buffered before one blocking write into the zip file.
+const WRITE_BATCH: usize = 1024 * 1024;
+
+type Spool = std::sync::Arc<std::sync::Mutex<Option<zip::ZipWriter<std::fs::File>>>>;
+
+/// Runs one blocking zip write off the async threads.
+async fn blocking(
+    zip: &Spool,
+    work: impl FnOnce(&mut zip::ZipWriter<std::fs::File>) -> std::io::Result<()> + Send + 'static,
+) -> Result<(), Error> {
+    let zip = zip.clone();
+    tokio::task::spawn_blocking(move || {
+        let mut guard = zip.lock().map_err(|_| std::io::Error::other("zip lock"))?;
+        let writer = guard
+            .as_mut()
+            .ok_or_else(|| std::io::Error::other("zip closed"))?;
+        work(writer)
+    })
+    .await
+    .map_err(|_| Error::Failed)?
+    .map_err(|_| Error::Failed)
+}
+
 /// The folder and everything below it as one zip. Stored, not compressed:
 /// media is already. Written to a temporary file first so the size is known,
-/// then streamed; refused above [`ZIP_MAX_FILES`] files or [`ZIP_MAX_BYTES`] (answered 413).
+/// then streamed; refused above [`ZIP_MAX_FILES`] files or [`ZIP_MAX_BYTES`]
+/// (answered 413), by the listed sizes and again by the bytes really read.
+/// A file that cannot be read is left out and named in `SKIPPED.txt` inside
+/// the zip; the zip fails only when nothing could be read.
 #[tracing::instrument(skip_all)]
-pub(crate) async fn folder_zip_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+pub(crate) async fn folder_zip_handler<
+    S: McpConnectionsService,
+    Auth: MacroAuthorizationService,
+>(
     State(state): State<QuewdRouterState<S, Auth>>,
     authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
     Query(q): Query<ZipQuery>,
@@ -247,44 +305,108 @@ pub(crate) async fn folder_zip_handler<S: McpConnectionsService, Auth: MacroAuth
     let Some(media) = state.media.clone() else {
         return Err(Error::NotStored);
     };
-    let files: Vec<FolderFile> = files
-        .into_iter()
-        .filter(|f| f.bucket.is_some() && f.key.is_some())
-        .collect();
+    let mut skipped: Vec<String> = Vec::new();
+    let mut readable: Vec<FolderFile> = Vec::new();
+    for file in files {
+        if file.bucket.is_some() && file.key.is_some() {
+            readable.push(file);
+        } else {
+            skipped.push(file.name);
+        }
+    }
+    let files = readable;
     if files.is_empty() {
         return Err(Error::Invalid("this folder has no files to download"));
     }
     if files.len() > ZIP_MAX_FILES || files.iter().map(|f| f.size).sum::<u64>() > ZIP_MAX_BYTES {
         return Err(Error::TooBig);
     }
+    let Ok(_permit) = ZIPS.try_acquire() else {
+        return Err(Error::Busy);
+    };
 
     let spool = tempfile::tempfile().map_err(|_| Error::Failed)?;
-    let mut zip = zip::ZipWriter::new(spool);
+    let zip: Spool = std::sync::Arc::new(std::sync::Mutex::new(Some(zip::ZipWriter::new(spool))));
     let options = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Stored)
         .large_file(true);
     let mut taken = BTreeSet::new();
+    let mut total: u64 = 0;
+    let mut written = 0usize;
     for file in &files {
         let (Some(bucket), Some(key)) = (&file.bucket, &file.key) else {
             continue;
         };
         let Some(mut body) = media.object(bucket, key).await else {
             tracing::warn!("folder zip: a stored file could not be read");
-            return Err(Error::Failed);
+            skipped.push(file.name.clone());
+            continue;
         };
-        zip.start_file(entry_name(&file.inside, &file.name, &mut taken), options)
-            .map_err(|_| Error::Failed)?;
-        while let Some(chunk) = body.try_next().await.map_err(|_| Error::Failed)? {
-            zip.write_all(&chunk).map_err(|_| Error::Failed)?;
+        let entry = entry_name(&file.inside, &file.name, &mut taken);
+        blocking(&zip, move |z| {
+            z.start_file(entry, options).map_err(std::io::Error::other)
+        })
+        .await?;
+        let mut batch: Vec<u8> = Vec::with_capacity(WRITE_BATCH);
+        loop {
+            let chunk = body.try_next().await.map_err(|_| Error::Failed)?;
+            let done = chunk.is_none();
+            if let Some(chunk) = chunk {
+                total += chunk.len() as u64;
+                if total > ZIP_MAX_BYTES {
+                    return Err(Error::TooBig);
+                }
+                batch.extend_from_slice(&chunk);
+            }
+            if batch.len() >= WRITE_BATCH || (done && !batch.is_empty()) {
+                let data = std::mem::take(&mut batch);
+                blocking(&zip, move |z| z.write_all(&data)).await?;
+            }
+            if done {
+                break;
+            }
         }
+        written += 1;
     }
-    let mut spool = zip.finish().map_err(|_| Error::Failed)?;
-    let length = spool.metadata().map_err(|_| Error::Failed)?.len();
-    std::io::Seek::rewind(&mut spool).map_err(|_| Error::Failed)?;
+    if written == 0 {
+        return Err(Error::Failed);
+    }
+    if !skipped.is_empty() {
+        let note = format!(
+            "These files could not be added to this zip:\n{}\n",
+            skipped.join("\n")
+        );
+        blocking(&zip, move |z| {
+            z.start_file("SKIPPED.txt", options)
+                .map_err(std::io::Error::other)?;
+            z.write_all(note.as_bytes())
+        })
+        .await?;
+    }
+    let spool = {
+        let zip = zip.clone();
+        tokio::task::spawn_blocking(move || {
+            let mut guard = zip.lock().map_err(|_| std::io::Error::other("zip lock"))?;
+            let writer = guard
+                .take()
+                .ok_or_else(|| std::io::Error::other("zip closed"))?;
+            let mut file = writer.finish().map_err(std::io::Error::other)?;
+            let length = file.metadata()?.len();
+            std::io::Seek::rewind(&mut file)?;
+            Ok::<_, std::io::Error>((file, length))
+        })
+        .await
+        .map_err(|_| Error::Failed)?
+        .map_err(|_| Error::Failed)?
+    };
+    let (spool, length) = spool;
     let stream = ReaderStream::new(tokio::fs::File::from_std(spool));
     let mut response = Response::new(Body::from_stream(stream));
     let headers = response.headers_mut();
-    headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/octet-stream"));
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("application/octet-stream"),
+    );
     headers.insert(header::CONTENT_LENGTH, HeaderValue::from(length));
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
     if let Ok(value) = HeaderValue::from_str(&format!(

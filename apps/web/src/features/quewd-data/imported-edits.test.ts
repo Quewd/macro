@@ -184,3 +184,28 @@ it('restoring reads every list again, since the row is not in any of them', asyn
     )
   ).toBe(true);
 });
+
+it('an edited row keeps its date: the answer has none', async () => {
+  const dated: QuewdItem = {
+    quewdId: 'a',
+    kind: 'file',
+    metadata: { name: 'cut.mp4', importedAt: '2026-10-05T12:00:00Z' },
+  };
+  client.setQueryData(['quewd', 'items', 'file'], [dated]);
+  edit.mockResolvedValue({
+    items: [
+      { quewdId: 'a', kind: 'file', metadata: { name: 'final.mp4' } },
+    ],
+    descendants: 0,
+  });
+
+  await applyChanges(client, [{ quewdId: 'a', name: 'final.mp4' }]);
+
+  expect(client.getQueryData(['quewd', 'items', 'file'])).toEqual([
+    {
+      quewdId: 'a',
+      kind: 'file',
+      metadata: { name: 'final.mp4', importedAt: '2026-10-05T12:00:00Z' },
+    },
+  ]);
+});
