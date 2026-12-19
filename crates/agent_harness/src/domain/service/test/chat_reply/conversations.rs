@@ -1188,3 +1188,88 @@ async fn recovery_posts_the_steps_a_lost_replica_left_running(pool: sqlx::PgPool
         "{closed:#?}"
     );
 }
+
+/// Lose the replica that runs `source`'s turn the way a restart does: it
+/// forgets the turn and the turn has been silent past the recovery window.
+async fn lose_the_replica(
+    service: &TestHarness,
+    pool: &sqlx::PgPool,
+    journal: &crate::outbound::conversation_turns::PgConversationTurnStore,
+    source: quewd_uuid::Uuid,
+    bot: bot_id::BotId,
+) {
+    use crate::domain::conversation_turns::ConversationTurnStore;
+    let turn = journal.get(source, bot).await.unwrap().unwrap();
+    service.inner.busy.take(turn.session_id);
+    service.inner.projections.clear();
+    sqlx::query("UPDATE agent_conversation_turns SET updated_at = now() - interval '3 minutes' WHERE action_id = $1")
+        .bind(turn.action_id.as_uuid())
+        .execute(pool)
+        .await
+        .unwrap();
+}
+
+/// Must not break: a restart in the middle of an iQ turn neither strands the
+/// turn nor runs it twice, and the work it already finished is not asked for
+/// again. The turn continues on its own, at most twice, then waits for the
+/// user's Retry as before.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_turn_running_when_the_replica_is_lost_resumes_once_per_loss_and_never_beyond_the_limit(
+    pool: sqlx::PgPool,
+) {
+    use crate::domain::conversation_turns::{ConversationTurnState, ConversationTurnStore};
+    let journal = pg_journal(&pool);
+    let (service, _announcer, _signals, container, command) =
+        journaled_conversation(pool.clone(), journal.clone()).await;
+    let source = mention_origin(&command).message_id;
+    let original_text = mention_origin(&command).content.clone();
+    let agent = container.agent();
+    says(&agent, "Checking the tests first.");
+    runs(&agent, "t1", "in_progress", "cargo test");
+    finishes(&agent, "t1");
+    eventually("the first prompt reached the agent", || {
+        prompts(&agent).len() == 1
+    })
+    .await;
+
+    for loss in 1..=2_usize {
+        lose_the_replica(&service, &pool, &journal, source, command.bot_id).await;
+        let resumed = tokio::time::timeout(std::time::Duration::from_secs(10), async {
+            loop {
+                service.recover_conversations().await.unwrap();
+                if prompts(&agent).len() == loss + 1 {
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            }
+        })
+        .await;
+        assert!(
+            resumed.is_ok(),
+            "loss {loss}: the interrupted turn is resumed without the user"
+        );
+        let text = prompt_text(&agent, loss);
+        assert!(text.contains(&original_text), "the same message continues: {text}");
+        assert!(
+            text.contains("restarted"),
+            "the agent is told it is continuing, so it does not redo finished steps: {text}"
+        );
+        // Sweeping again does not dispatch it a second time.
+        for _ in 0..3 {
+            service.recover_conversations().await.unwrap();
+        }
+        assert_eq!(prompts(&agent).len(), loss + 1, "one dispatch per loss");
+        let record = journal.get(source, command.bot_id).await.unwrap().unwrap();
+        assert_eq!(record.state, ConversationTurnState::Running);
+    }
+
+    // The third loss is past the limit: it stays interrupted for the user.
+    lose_the_replica(&service, &pool, &journal, source, command.bot_id).await;
+    for _ in 0..5 {
+        service.recover_conversations().await.unwrap();
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert_eq!(prompts(&agent).len(), 3, "no third resume");
+    let record = journal.get(source, command.bot_id).await.unwrap().unwrap();
+    assert_eq!(record.state, ConversationTurnState::Interrupted);
+}
