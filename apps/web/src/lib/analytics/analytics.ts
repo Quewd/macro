@@ -5,14 +5,14 @@ import {
 } from '@app/lib/analytics/googleConversions';
 import { isProductionMetaHost } from '@app/lib/analytics/metaHost';
 import {
-  GA_ID,
-  META_PIXEL_ID,
-  gtagConfigured,
-} from '@app/lib/analytics/trackingIds';
-import {
   initializeGoogleAnalytics,
   initializeMetaPixel,
 } from '@app/lib/analytics/providers';
+import {
+  GA_ID,
+  gtagConfigured,
+  META_PIXEL_ID,
+} from '@app/lib/analytics/trackingIds';
 import { frontendInstanceId } from '@app/observability/frontend-instance';
 import {
   DEV_MODE_ENV,
@@ -444,11 +444,12 @@ const createAnalytics = () => {
     };
 
     try {
-      if (GA_ID) gtag('config', GA_ID, {
-        user_id: userID,
-        ...(email && { email }),
-        ...(rest.os && { os: rest.os }),
-      });
+      if (GA_ID)
+        gtag('config', GA_ID, {
+          user_id: userID,
+          ...(email && { email }),
+          ...(rest.os && { os: rest.os }),
+        });
 
       if (metaPixelEnabled && META_PIXEL_ID) {
         fbq('init', META_PIXEL_ID, {
@@ -571,13 +572,14 @@ const createAnalytics = () => {
     const environment = getEnvironment();
 
     try {
-      if (gtagEnabled) gtag('event', 'page_view', {
-        [DEVICE_PROPERTY]: deviceType,
-        [ENVIRONMENT_PROPERTY]: environment,
-        page_title: pageTitle,
-        page_location: pageLocation,
-        page_path: pagePath,
-      });
+      if (gtagEnabled)
+        gtag('event', 'page_view', {
+          [DEVICE_PROPERTY]: deviceType,
+          [ENVIRONMENT_PROPERTY]: environment,
+          page_title: pageTitle,
+          page_location: pageLocation,
+          page_path: pagePath,
+        });
 
       if (metaPixelEnabled) {
         fbq('track', 'PageView', {

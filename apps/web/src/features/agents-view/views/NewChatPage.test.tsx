@@ -1672,10 +1672,9 @@ describe('agent-led new conversation', () => {
       fireEvent.keyDown(screen.getByRole('button', { name: 'Repository' }), {
         key: 'Enter',
       });
-      fireEvent.keyDown(
-        screen.getByRole('option', { name: 'Quewd/macro' }),
-        { key: 'Enter' }
-      );
+      fireEvent.keyDown(screen.getByRole('option', { name: 'Quewd/macro' }), {
+        key: 'Enter',
+      });
       await selectAgent(/Cloud reviewer/);
       expect(screen.getByRole('button', { name: 'Repository' })).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Repository' })).toBeTruthy();

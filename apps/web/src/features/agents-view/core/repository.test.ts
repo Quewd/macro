@@ -23,9 +23,9 @@ describe('parseRepositoryInput', () => {
     expect(parseRepositoryInput('https://github.com/Quewd/macro/')).toBe(
       expected
     );
-    expect(
-      parseRepositoryInput('https://github.com/Quewd/macro/pull/12')
-    ).toBe(expected);
+    expect(parseRepositoryInput('https://github.com/Quewd/macro/pull/12')).toBe(
+      expected
+    );
     expect(parseRepositoryInput('git@github.com:macro-inc/macro.git')).toBe(
       expected
     );
@@ -50,9 +50,7 @@ describe('repository names', () => {
     expect(repositoryLabel('https://github.com/Quewd/macro')).toBe(
       'Quewd/macro'
     );
-    expect(repositoryShortName('https://github.com/Quewd/macro')).toBe(
-      'macro'
-    );
+    expect(repositoryShortName('https://github.com/Quewd/macro')).toBe('macro');
     expect(repositoryLabel('https://gitlab.com/group/project.git')).toBe(
       'group/project'
     );
@@ -99,9 +97,7 @@ describe('filterRepositories', () => {
     expect(filterRepositories(all, '')).toEqual(all);
     expect(filterRepositories(all, 'INFRA')).toEqual([infra]);
     expect(filterRepositories(all, 'macro-inc/s')).toEqual([scratch]);
-    expect(filterRepositories(all, 'github.com/Quewd/macro')).toEqual([
-      macro,
-    ]);
+    expect(filterRepositories(all, 'github.com/Quewd/macro')).toEqual([macro]);
     expect(filterRepositories(all, 'nothing')).toEqual([]);
   });
 });
@@ -158,10 +154,7 @@ describe('repositoryLabel', () => {
     ['https://example.com/Quewd/macro.git/', 'Quewd/macro'],
     ['git@example.com:Quewd/macro.git', 'Quewd/macro'],
     ['ssh://git@example.com/Quewd/macro.git', 'Quewd/macro'],
-    [
-      'https://token@example.com/Quewd/macro.git?key=private',
-      'Quewd/macro',
-    ],
+    ['https://token@example.com/Quewd/macro.git?key=private', 'Quewd/macro'],
     ['', undefined],
     ['not a repository URL', undefined],
     [null, undefined],

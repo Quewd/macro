@@ -145,9 +145,7 @@ describe('headBlobUrl', () => {
         },
         { path: 'docs/a b.md', lines: { start: 3, end: 9 } }
       )
-    ).toBe(
-      'https://github.com/Quewd/macro/blob/abc123/docs/a%20b.md#L3-L9'
-    );
+    ).toBe('https://github.com/Quewd/macro/blob/abc123/docs/a%20b.md#L3-L9');
   });
 
   it('gives up without a repository, a head commit, or for an absolute path', () => {

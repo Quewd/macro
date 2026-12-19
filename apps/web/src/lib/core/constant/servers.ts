@@ -86,8 +86,7 @@ const rawLocalBackendOrigin: string | undefined = import.meta.env
 // used as given: a packaged app's own origin (tauri://localhost) never is.
 const releaseBackendOrigin: string | undefined =
   import.meta.env.MODE !== 'development'
-    ? import.meta.env.VITE_QUEWD_BACKEND_ORIGIN?.replace(/\/$/, '') ||
-      undefined
+    ? import.meta.env.VITE_QUEWD_BACKEND_ORIGIN?.replace(/\/$/, '') || undefined
     : undefined;
 /**
  * Quewd's hosted backend: the stack the release desktop app talks to. Used
