@@ -14,6 +14,9 @@ use serde_json::json;
 use std::time::Duration;
 
 const MODEL: &str = "gemini-3.8-flash";
+/// Usage is metered by audio minute under its own id: `gemini-3.8-flash` is
+/// priced per token for chat, and a per-minute rate on that row would reprice it.
+const METERING_MODEL: &str = "gemini-3.8-flash-transcribe";
 const DEFAULT_API_BASE: &str = "https://generativelanguage.googleapis.com/v1beta";
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
 
@@ -99,7 +102,7 @@ fn mime_type(format: AudioFormat) -> &'static str {
 
 impl TranscriptionProvider for GeminiTranscriber {
     fn model_id(&self) -> &'static str {
-        MODEL
+        METERING_MODEL
     }
 
     #[tracing::instrument(name = "transcribe gemini", skip_all, err, fields(
