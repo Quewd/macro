@@ -1060,3 +1060,75 @@ async fn a_lost_turn_is_resumed_by_one_replica_after_its_reply_settles_and_only_
         "the user's explicit retry still works"
     );
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_turn_whose_manager_is_draining_but_alive_is_not_resumed_until_it_is_gone(pool: PgPool) {
+    let (store, session, channel, command) = setup(pool.clone()).await;
+    let bot = bot_id::MACRO_NEW_BOT_ID;
+    let first = store.admit(session, channel, command).await.unwrap();
+    store.claim(first.action_id, &flight(&first)).await.unwrap();
+    store
+        .finish(
+            first.action_id,
+            ConversationTurnState::Interrupted,
+            ReplyOutcome::Failed,
+        )
+        .await
+        .unwrap();
+    store
+        .finalize_reply(first.action_id, &ReplyOutcome::Failed)
+        .await
+        .unwrap();
+    let replica = Uuid::new_v4();
+    sqlx::query!(
+        "INSERT INTO harness_replica (id, draining_at) VALUES ($1, now())",
+        replica
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query!(
+        "INSERT INTO agent_session (id, owner_id, bot_id, model, harness, workspace, manager_replica_id) VALUES ($1, 'macro|dm@example.com', $2, 'test', 'macro-inmem', '/workspace', $3)",
+        session.as_uuid(),
+        bot.as_uuid(),
+        replica
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        sqlx::query_scalar!(
+            r#"SELECT count(*) AS "n!" FROM agent_session WHERE id = $1 AND manager_replica_id = $2"#,
+            session.as_uuid(),
+            replica
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap(),
+        1,
+        "the draining replica holds the session"
+    );
+    // The draining replica still heartbeats: it may be finishing the turn.
+    assert!(store.resumable(10).await.unwrap().is_empty());
+    assert!(
+        !store
+            .resume(first.source_message_id, bot, first.action_id)
+            .await
+            .unwrap()
+    );
+    // Once it stops heartbeating, the turn is resumable.
+    sqlx::query!(
+        "UPDATE harness_replica SET last_heartbeat_at = now() - interval '5 minutes' WHERE id = $1",
+        replica
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(store.resumable(10).await.unwrap().len(), 1);
+    assert!(
+        store
+            .resume(first.source_message_id, bot, first.action_id)
+            .await
+            .unwrap()
+    );
+}

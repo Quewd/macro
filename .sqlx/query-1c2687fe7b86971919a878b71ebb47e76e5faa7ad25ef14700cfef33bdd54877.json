@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT to_jsonb(j) AS \"value!\" FROM agent_conversation_turns j WHERE state = 'interrupted' AND resume_attempts < $1 AND created_at > now() - interval '1 day' AND (reply_finalized OR in_flight->>'announcement_message_id' IS NULL) AND NOT EXISTS (SELECT 1 FROM agent_session s JOIN harness_replica r ON r.id = s.manager_replica_id WHERE s.id = j.session_id AND r.draining_at IS NOT NULL AND r.last_heartbeat_at > now() - interval '30 seconds') ORDER BY updated_at LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "value!",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "1c2687fe7b86971919a878b71ebb47e76e5faa7ad25ef14700cfef33bdd54877"
+}

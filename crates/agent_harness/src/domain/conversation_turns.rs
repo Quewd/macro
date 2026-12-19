@@ -164,7 +164,9 @@ pub trait ConversationTurnStore: Send + Sync + 'static {
     /// and count the resume. Refused once [`MAX_AUTO_RESUMES`] is reached.
     async fn resume(&self, source: Uuid, bot: BotId, expected: AgentActionId) -> Result<bool>;
     /// Interrupted attempts whose reply is settled and that recovery may
-    /// still resume by itself, oldest first.
+    /// still resume by itself, oldest first. A session whose manager is
+    /// draining but still heartbeating may be finishing the old attempt, so
+    /// it is never resumed (nor `resume`d) until that replica is gone.
     async fn resumable(&self, limit: u16) -> Result<Vec<ConversationTurn>>;
     /// At most one replica can move a queued attempt onto a runtime.
     async fn claim(&self, action: AgentActionId, turn: &InFlightTurn) -> Result<bool>;
