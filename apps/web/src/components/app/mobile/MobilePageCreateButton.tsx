@@ -7,6 +7,7 @@ import {
 import { openCreateCompanyModal } from '@app/features/crm/creation-adapter';
 import { NEW_TASK_TITLE_SELECTOR } from '@app/features/task-composer/new-task-title-focus';
 import { type TranslationKey, t } from '@app/lib/i18n';
+import { openNewChannelModal } from '@channel/CreateChannelModal';
 import { triggerFocusNewElement } from '@core/directive/focusInput';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -15,6 +16,7 @@ import MessageIcon from '@icon/system/regular/chat-circle.svg';
 import MoreIcon from '@icon/system/regular/dots-three.svg';
 import EmailIcon from '@icon/system/regular/envelope-simple.svg';
 import DocumentIcon from '@icon/system/regular/file-text.svg';
+import HashIcon from '@icon/system/regular/hash.svg';
 import TaskIcon from '@icon/system/regular/list-checks.svg';
 import PhoneIcon from '@icon/system/regular/phone.svg';
 import { crmAccessAllowed } from '@service-storage/crm-access-authority';
@@ -132,6 +134,18 @@ export function MobilePageCreateButton() {
     ];
   };
   const viewAction = () => actionForView(foregroundView());
+  // The desktop Chat menu's two entries: a new message, a new channel.
+  const channelsActions = (): MobileCreateMenuItem[] => {
+    const message = viewAction();
+    return [
+      ...(message ? [{ ...message, icon: MessageIcon }] : []),
+      {
+        label: t('channelSections.newChannel'),
+        icon: HashIcon,
+        onSelect: openNewChannelModal,
+      },
+    ];
+  };
   const control = () =>
     pageCreateControl(
       foregroundView(),
@@ -149,6 +163,9 @@ export function MobilePageCreateButton() {
       <Switch>
         <Match when={control() === 'menu' && foregroundView() === 'home'}>
           <MobileCreateMenu items={quickActions()} />
+        </Match>
+        <Match when={control() === 'menu' && foregroundView() === 'channels'}>
+          <MobileCreateMenu items={channelsActions()} />
         </Match>
         <Match when={control() === 'menu' && foregroundView() === 'calendar'}>
           <MobileCreateMenu items={calendarActions()} />
