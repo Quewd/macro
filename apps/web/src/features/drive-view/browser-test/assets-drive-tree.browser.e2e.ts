@@ -443,8 +443,12 @@ test('imported rows have no size column, show date created, and open a Drive-sty
   await main.getByRole('button', { name: 'Sort by Name' }).click();
   // Sort menu still offers date modified and date created.
   await main.getByRole('button', { name: 'Sort', exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: 'Date modified' })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: 'Date created' })).toBeVisible();
+  await expect(
+    page.getByRole('menuitem', { name: 'Date modified' })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('menuitem', { name: 'Date created' })
+  ).toBeVisible();
   await page.keyboard.press('Escape');
   await shot(page, 'list-columns');
   // Hover shows Share, Download and Rename quick icons.
@@ -490,12 +494,12 @@ test('search finds folders first, then files, and the folder path opens that fol
   const side = await panel(page);
   const main = page.locator('#fixture-main');
   // One search, under the path: none in the side panel or on Projects.
-  await expect(
-    side.getByRole('button', { name: 'Search Assets' })
-  ).toHaveCount(0);
-  await expect(side.getByRole('button', { name: 'Search folders' })).toHaveCount(
+  await expect(side.getByRole('button', { name: 'Search Assets' })).toHaveCount(
     0
   );
+  await expect(
+    side.getByRole('button', { name: 'Search folders' })
+  ).toHaveCount(0);
   const bar = page.locator('[data-assets-search-input]');
   await expect(bar).toHaveAttribute('placeholder', 'Search in Assets');
   await shot(page, 'search-bar-idle');

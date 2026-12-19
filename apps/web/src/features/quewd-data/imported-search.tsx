@@ -13,7 +13,12 @@ import {
   Show,
   Switch,
 } from 'solid-js';
-import { passesWhen, searchType, searchWhen, setSearchType } from './assets-search-state';
+import {
+  passesWhen,
+  searchType,
+  searchWhen,
+  setSearchType,
+} from './assets-search-state';
 import {
   QUEWD_SEARCH_TYPES,
   type QuewdSearchHit,
@@ -150,27 +155,27 @@ export function QuewdSearchView(props: {
     >
       <ImportedEditDialogs />
       <Show when={props.typeChips}>
-      <div
-        role="group"
-        aria-label={t('drive.filterTypeLabel')}
-        class="mb-3 flex flex-wrap gap-1.5"
-      >
-        <For each={QUEWD_SEARCH_TYPES}>
-          {(kind) => (
-            <button
-              type="button"
-              aria-pressed={type() === kind}
-              class={cn(
-                'h-7 rounded-full border border-edge-muted px-3 text-xs text-ink-muted transition-colors not-touch:hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent',
-                type() === kind && 'border-accent bg-accent/15 text-ink'
-              )}
-              onClick={() => setType(type() === kind ? undefined : kind)}
-            >
-              {t(TYPE_LABEL[kind])}
-            </button>
-          )}
-        </For>
-      </div>
+        <div
+          role="group"
+          aria-label={t('drive.filterTypeLabel')}
+          class="mb-3 flex flex-wrap gap-1.5"
+        >
+          <For each={QUEWD_SEARCH_TYPES}>
+            {(kind) => (
+              <button
+                type="button"
+                aria-pressed={type() === kind}
+                class={cn(
+                  'h-7 rounded-full border border-edge-muted px-3 text-xs text-ink-muted transition-colors not-touch:hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent',
+                  type() === kind && 'border-accent bg-accent/15 text-ink'
+                )}
+                onClick={() => setType(type() === kind ? undefined : kind)}
+              >
+                {t(TYPE_LABEL[kind])}
+              </button>
+            )}
+          </For>
+        </div>
       </Show>
       <Switch>
         <Match when={search.isError}>

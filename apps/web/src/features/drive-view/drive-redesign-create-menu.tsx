@@ -6,7 +6,10 @@ import {
   useCreatableEnabled,
 } from '@app/features/command/Launcher';
 import { useImportedUpload } from '@app/features/quewd-data/imported-upload';
-import { quewdFolderId, quewdFolderOpen } from '@app/features/quewd-data/sounds-open';
+import {
+  quewdFolderId,
+  quewdFolderOpen,
+} from '@app/features/quewd-data/sounds-open';
 import { type TranslationKey, t } from '@app/lib/i18n';
 import {
   ContextMenuContent,

@@ -84,10 +84,7 @@ import {
   splitOwnedAndSharedFolders,
 } from '../../core/drive-items';
 import { isOptimisticFolderId } from '../../core/drive-optimistic-folders';
-import {
-  buildFolderTree,
-  folderAncestors,
-} from '../../core/folder-tree';
+import { buildFolderTree, folderAncestors } from '../../core/folder-tree';
 import type { DriveFolderNode, DriveTab } from '../../core/types';
 import { DriveLocationMenu } from '../../drive-location-menu';
 import { DriveRedesignCreateMenu } from '../../drive-redesign-create-menu';

@@ -1,7 +1,7 @@
 import { useViewControlHotkeys } from '@app/components/view-shell';
 import { ListHeader } from '@app/components/view-shell/ListHeader';
-import { AssetsSearchBar } from '@app/features/quewd-data/assets-search-bar';
 import { createFolderDropTargets } from '@app/features/next-soup/actions';
+import { AssetsSearchBar } from '@app/features/quewd-data/assets-search-bar';
 import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';

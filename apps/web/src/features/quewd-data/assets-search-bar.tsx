@@ -1,20 +1,20 @@
 import { t } from '@app/lib/i18n';
 import { debouncedDependent } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
+import CaretIcon from '@icon/system/regular/caret-down.svg';
+import ClockIcon from '@icon/system/regular/clock-counter-clockwise.svg';
 import FolderIcon from '@icon/system/regular/folder-simple.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import ClockIcon from '@icon/system/regular/clock-counter-clockwise.svg';
-import CaretIcon from '@icon/system/regular/caret-down.svg';
 import CloseIcon from '@icon/system/regular/x.svg';
 import { useQuery } from '@tanstack/solid-query';
 import { cn, Dropdown } from '@ui';
 import {
+  createEffect,
   createMemo,
   createSignal,
   For,
   type JSX,
   on,
-  createEffect,
   Show,
 } from 'solid-js';
 import {
@@ -167,8 +167,7 @@ export function AssetsSearchBar(props: {
   });
 
   const settled = debouncedDependent(() => draft().trim(), SUGGEST_MS);
-  const asking = () =>
-    !props.live && open() && searchesLibrary(settled());
+  const asking = () => !props.live && open() && searchesLibrary(settled());
   const suggest = useQuery(() => ({
     queryKey: ['quewd', 'search', settled(), searchType() ?? ''],
     queryFn: () => quewdDrive().search(settled(), searchType()),
@@ -239,7 +238,9 @@ export function AssetsSearchBar(props: {
       setActive((i) => (list.length === 0 ? -1 : (i + 1) % list.length));
     } else if (event.key === 'ArrowUp' && !props.live) {
       event.preventDefault();
-      setActive((i) => (list.length === 0 ? -1 : (i <= 0 ? list.length : i) - 1));
+      setActive((i) =>
+        list.length === 0 ? -1 : (i <= 0 ? list.length : i) - 1
+      );
     } else if (event.key === 'Enter') {
       event.preventDefault();
       const row = list[active()];
@@ -329,7 +330,9 @@ export function AssetsSearchBar(props: {
                   data-suggestion={row.kind}
                   class={cn(
                     'flex min-w-0 cursor-pointer items-center gap-3 px-4 py-2 text-sm text-ink',
-                    active() === index() ? 'bg-accent/15' : 'not-touch:hover:bg-hover'
+                    active() === index()
+                      ? 'bg-accent/15'
+                      : 'not-touch:hover:bg-hover'
                   )}
                   // Before the field loses focus, so the pick is not lost.
                   onMouseDown={(event) => event.preventDefault()}

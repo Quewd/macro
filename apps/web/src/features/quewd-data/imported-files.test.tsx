@@ -85,7 +85,9 @@ vi.mock('./open-file', () => ({
   },
 }));
 // Upload has its own wiring (needs the Drive provider).
-vi.mock('./imported-upload', () => ({ useImportedUpload: () => () => undefined }));
+vi.mock('./imported-upload', () => ({
+  useImportedUpload: () => () => undefined,
+}));
 // Rename, Move and New folder have their own tests (imported-edits).
 vi.mock('./imported-edit-ui', () => ({
   ImportedEditDialogs: () => null,
