@@ -228,7 +228,16 @@ where
             title: Cow::Borrowed(title),
             body: Cow::Borrowed(markdown),
         };
-        let labeled = self.embedder.embed(&embeddable).await?;
+        // The composer's hint is optional: an embedding outage (a provider
+        // down, a key missing) suggests nothing rather than failing the
+        // request made while someone types.
+        let labeled = match self.embedder.embed(&embeddable).await {
+            Ok(labeled) => labeled,
+            Err(error) => {
+                tracing::warn!(?error, "task similarity search skipped: embedding failed");
+                return Ok(Vec::new());
+            }
+        };
         if labeled.is_empty() {
             return Ok(Vec::new());
         }

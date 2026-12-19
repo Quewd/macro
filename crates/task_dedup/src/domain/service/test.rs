@@ -1042,3 +1042,42 @@ async fn active_duplicates_returns_the_other_side() {
     assert_eq!(duplicates.len(), 1);
     assert_eq!(duplicates[0].task_id, "O");
 }
+
+/// Embedder whose provider rejects every call, as with a missing API key.
+struct FailingEmbedder;
+
+impl EmbeddingModel<DIMS> for FailingEmbedder {
+    async fn embed(
+        &self,
+        _content: &(dyn Embeddable + Sync),
+    ) -> anyhow::Result<Vec<LabeledEmbedding<'static, DIMS>>> {
+        anyhow::bail!("invalid_api_key")
+    }
+}
+
+#[tokio::test]
+async fn similarity_search_without_embeddings_suggests_nothing() {
+    // The composer's duplicate hint is optional: an embedding outage must not
+    // fail the request the composer makes while someone types a task.
+    let service = TaskDedupService::with_config(
+        TaskDedupConfig::default(),
+        FailingEmbedder,
+        MockVectorDb::default(),
+        MockReranker::new(&[]),
+        judge(&[]),
+        Arc::new(MockNotifier::default()),
+        Arc::new(MockMatchRepo::default()),
+    );
+
+    let results = service
+        .similarity_search(
+            "owner",
+            None,
+            "title",
+            &EmbeddingMarkdown::from_client_trusted("body".to_string()),
+        )
+        .await
+        .unwrap();
+
+    assert!(results.is_empty());
+}
