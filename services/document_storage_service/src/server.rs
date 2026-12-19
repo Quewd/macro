@@ -1616,9 +1616,14 @@ async fn run_server() -> anyhow::Result<()> {
         !cohere_api_key.trim().is_empty(),
         "Cohere API key is required for task dedup reranking",
     );
+    let speech = dictation::outbound::SpeechTranscriber::from_keys(
+        Some(&config.openai_api_key),
+        config.google_generative_ai_api_key.value(),
+    )?;
+    tracing::info!(provider = speech.name(), "dictation speech provider selected");
     let dictation_state = dictation::inbound::axum_router::DictationRouterState::new(
         dictation::domain::DictationServiceImpl::new(
-            dictation::outbound::WhisperTranscriber::new(&config.openai_api_key)?,
+            speech,
             dictation::outbound::SymphoniaRecordingInspector,
             ai_usage::pg_recorder_with_enforcement(db.clone(), config.enable_ai_usage_enforcement),
         ),

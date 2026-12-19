@@ -67,6 +67,8 @@ env_vars! {
 }
 
 maybe_env_vars! {
+    /// Gemini credential; speech-to-text fallback when no usable OpenAI key exists.
+    pub struct GoogleGenerativeAiApiKey;
     /// Passwords vault endpoint; provision together with issuer and signing key.
     pub struct OpenbaoAddress;
     /// Issuer accepted by the namespace-scoped OpenBao JWT role.
@@ -245,6 +247,7 @@ pub struct Config {
 
     pub document_permission_jwt: DocumentPermissionJwt,
 
+    pub google_generative_ai_api_key: GoogleGenerativeAiApiKey,
     pub livekit_transcription_agent_name: LivekitTranscriptionAgentName,
     pub internal_call_secret: InternalCallSecret,
     pub call_ring_status_base_url: CallRingStatusBaseUrl,
