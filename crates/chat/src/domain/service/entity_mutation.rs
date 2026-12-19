@@ -8,9 +8,9 @@ use entity_mutation::{
     MoveEntity, RenameEntity, RestoreEntity, TrashEntity, UpdateEntitySharePolicy,
     capability::MoveEntityRequest, project_refs,
 };
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use models_permissions::share_permission::UpdateSharePermissionRequestV2;
-use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::{
     models::{ChatErr, PatchChatArgs},

@@ -6,9 +6,9 @@ use ai_toolset::{
 };
 use attachment::FormattedParts;
 use entity_access_management::domain::models::EntityAccessManagementError;
+use quewd_event_broker::{EventBrokerError, MacroEvent};
 use model::chat::Chat;
 use model_owner::Owner;
-use quewd_event_broker::{EventBrokerError, MacroEvent};
 
 use super::*;
 use crate::domain::models::{ChatResponse, PatchChatMessageArgs};

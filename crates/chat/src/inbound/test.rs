@@ -7,16 +7,16 @@ use axum::http::{Request, StatusCode, header};
 use entity_access::domain::models::TeamRole;
 use entity_registry::NonUserOwners;
 use http_body_util::BodyExt;
-use model::chat::ChatBasic;
-use model::response::StringIDResponse;
-use model::user::UserContext;
-use model_owner::Owner;
 use quewd_authorization::{
     BotActingUserClaims, BotAuthentication, BotScope, InternalIdentityClaims,
     MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
     MacroUserAuthentication,
 };
 use quewd_user_id::user_id::MacroUserIdStr;
+use model::chat::ChatBasic;
+use model::response::StringIDResponse;
+use model::user::UserContext;
+use model_owner::Owner;
 use rootcause::Report;
 use std::sync::{Arc, Mutex};
 use tower::util::ServiceExt;
