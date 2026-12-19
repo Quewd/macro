@@ -227,15 +227,15 @@ export const ENTITY_ICON_CONFIGS: Record<EntityWithValidIcon, IconConfig> = {
   fig: {
     icon: FigmaLogo,
     boldIcon: FigmaLogoBold,
-    foreground: 'text-violet',
-    background: 'bg-violet/20',
+    foreground: 'text-blue',
+    background: 'bg-blue/20',
     prettyName: 'Figma file',
   },
   ai: {
     icon: PenNib,
     boldIcon: PenNibBold,
-    foreground: 'text-amber',
-    background: 'bg-amber/20',
+    foreground: 'text-blue',
+    background: 'bg-blue/20',
     prettyName: 'Illustrator file',
   },
   database: {

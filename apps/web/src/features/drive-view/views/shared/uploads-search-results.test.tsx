@@ -84,6 +84,8 @@ it('an item only uploaded in the app is found, and one click opens it', async ()
     createFolder: async () => {
       throw new Error('not used');
     },
+    starred: async () => ({ items: [] }),
+    trash: async () => ({ items: [] }),
   });
   render(() => (
     <QueryClientProvider client={new QueryClient()}>

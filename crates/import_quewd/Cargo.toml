@@ -17,6 +17,9 @@ quewd_user_id = { path = "../quewd_user_id", optional = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 sha2 = { workspace = true, optional = true }
+tempfile = { workspace = true, optional = true }
+tokio-util = { workspace = true, features = ["io"], optional = true }
+zip = { workspace = true, optional = true }
 sqlx = { workspace = true, features = ["json"], optional = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["time"] }
@@ -28,7 +31,7 @@ media = ["dep:aws-sdk-s3", "dep:quewd_env_var"]
 pg = ["dep:sqlx"]
 mcp = ["dep:connectors", "dep:ai_toolset", "dep:quewd_user_id"]
 mcp-test = ["mcp", "connectors/test-fakes"]
-axum = ["mcp", "pg", "media", "dep:axum", "dep:quewd_authorization", "dep:tracing", "dep:sha2"]
+axum = ["mcp", "pg", "media", "dep:axum", "dep:quewd_authorization", "dep:tracing", "dep:sha2", "dep:tempfile", "dep:tokio-util", "dep:zip"]
 
 [dev-dependencies]
 reqwest = { workspace = true }

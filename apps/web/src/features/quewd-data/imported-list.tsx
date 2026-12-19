@@ -5,6 +5,7 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon, formatRelativeTimestamp, OwnerLabel } from '@entity';
 import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
+import StarFillIcon from '@icon/system/fill/star-fill.svg';
 import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import TaskIcon from '@icon/system/regular/check-square.svg';
 import DotsIcon from '@icon/system/regular/dots-three-vertical.svg';
@@ -15,8 +16,11 @@ import InfoIcon from '@icon/system/regular/info.svg';
 import LinkIcon from '@icon/system/regular/link.svg';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import SortIcon from '@icon/system/regular/sort-ascending.svg';
+import StarIcon from '@icon/system/regular/star.svg';
+import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import ShareIcon from '@icon/system/regular/user-plus.svg';
 import CloseIcon from '@icon/system/regular/x.svg';
+import { useQueryClient } from '@tanstack/solid-query';
 import { Button, cn, Dropdown } from '@ui';
 import { For, type JSX, Show } from 'solid-js';
 import {
@@ -37,6 +41,11 @@ import {
   selectAllImported,
   selectImported,
 } from './imported-selection';
+import {
+  isImportedStarred,
+  setImportedStar,
+  setImportedTrashed,
+} from './imported-shelf';
 import { type ImportedSort, importedSort, sortBy } from './imported-sort';
 
 /**
@@ -102,14 +111,14 @@ const LAYOUT = {
     kind: undefined,
     owner: 'w-36 shrink-0 items-center max-md:hidden',
     date: 'w-32 shrink-0 max-sm:hidden',
-    actions: 'w-32',
+    actions: 'w-36',
     location: 'w-44 shrink-0 max-md:w-28',
   },
   owned: {
     kind: 'hidden w-24 shrink-0 truncate @min-[640px]/drive-list:block',
     owner: 'hidden w-28 shrink-0 items-center @min-[880px]/drive-list:flex',
     date: 'hidden w-24 shrink-0 @min-[520px]/drive-list:block',
-    actions: 'w-28',
+    actions: 'w-32',
     location: 'hidden w-36 shrink-0 @min-[760px]/drive-list:block',
   },
 } as const;
@@ -158,6 +167,15 @@ export function ImportedRow(props: {
 }) {
   const columns = () => LAYOUT[props.layout ?? 'drive'];
   const selected = () => isImportedSelected(props.id);
+  const client = useQueryClient();
+  const starred = () => isImportedStarred(props.id);
+  const toggleStar = () =>
+    fireAndForget(setImportedStar(client, props.id, !starred()), 'quewd-star');
+  const trash = () =>
+    fireAndForget(
+      setImportedTrashed(client, props.id, props.name, true),
+      'quewd-trash'
+    );
   return (
     <div
       role="row"
@@ -250,7 +268,7 @@ export function ImportedRow(props: {
         onKeyDown={(event) => event.stopPropagation()}
       >
         <span class="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 touch:hidden">
-          <Show when={props.source && !props.folder}>
+          <Show when={props.source}>
             <Button
               variant="ghost"
               size="icon-xs"
@@ -282,6 +300,20 @@ export function ImportedRow(props: {
             onClick={() => startRename(props.target())}
           >
             <PencilIcon class="size-3.5" aria-hidden="true" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={starred() ? t('drive.unstar') : t('drive.star')}
+            data-quick="star"
+            onClick={toggleStar}
+          >
+            <Show
+              when={starred()}
+              fallback={<StarIcon class="size-3.5" aria-hidden="true" />}
+            >
+              <StarFillIcon class="size-3.5 text-accent" aria-hidden="true" />
+            </Show>
           </Button>
         </span>
         <Dropdown placement="bottom-end">
@@ -321,70 +353,65 @@ export function ImportedRow(props: {
                     <IQOutlineIcon class="size-3.5 shrink-0" />
                     <span>{t('drive.itemAskIq')}</span>
                   </Dropdown.Item>
-                  <Show when={!props.folder}>
-                    <Dropdown.Sub gutter={4}>
-                      <Dropdown.SubTrigger class="gap-2">
-                        <ShareIcon
+                  <Dropdown.Sub gutter={4}>
+                    <Dropdown.SubTrigger class="gap-2">
+                      <ShareIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                      <span class="flex-1">{t('drive.itemShare')}</span>
+                    </Dropdown.SubTrigger>
+                    <Dropdown.SubContent class="min-w-48">
+                      <Dropdown.Item
+                        onSelect={() =>
+                          fireAndForget(
+                            copyReviewLink(source()()),
+                            'quewd-copy-link'
+                          )
+                        }
+                      >
+                        <LinkIcon
                           class="size-3.5 shrink-0"
                           aria-hidden="true"
                         />
-                        <span class="flex-1">{t('drive.itemShare')}</span>
-                      </Dropdown.SubTrigger>
-                      <Dropdown.SubContent class="min-w-48">
-                        <Dropdown.Item
-                          onSelect={() =>
-                            fireAndForget(
-                              copyReviewLink(source()().id),
-                              'quewd-copy-link'
-                            )
-                          }
-                        >
-                          <LinkIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareCopyLink')}</span>
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                          onSelect={() => startShare(source()(), 'chat')}
-                        >
-                          <ChatIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareChatSend')}</span>
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                          onSelect={() => startShare(source()(), 'task')}
-                        >
-                          <TaskIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareTaskCreate')}</span>
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                          onSelect={() =>
-                            fireAndForget(
-                              makeReviewLink(source()().id).then((link) => {
-                                window.location.href = mailtoLink(
-                                  source()().name,
-                                  link
-                                );
-                              }),
-                              'quewd-email-link'
-                            )
-                          }
-                        >
-                          <MailIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareEmailLink')}</span>
-                        </Dropdown.Item>
-                      </Dropdown.SubContent>
-                    </Dropdown.Sub>
-                  </Show>
+                        <span>{t('drive.shareCopyLink')}</span>
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        onSelect={() => startShare(source()(), 'chat')}
+                      >
+                        <ChatIcon
+                          class="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{t('drive.shareChatSend')}</span>
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        onSelect={() => startShare(source()(), 'task')}
+                      >
+                        <TaskIcon
+                          class="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{t('drive.shareTaskCreate')}</span>
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        onSelect={() =>
+                          fireAndForget(
+                            makeReviewLink(source()()).then((link) => {
+                              window.location.href = mailtoLink(
+                                source()().name,
+                                link
+                              );
+                            }),
+                            'quewd-email-link'
+                          )
+                        }
+                      >
+                        <MailIcon
+                          class="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{t('drive.shareEmailLink')}</span>
+                      </Dropdown.Item>
+                    </Dropdown.SubContent>
+                  </Dropdown.Sub>
                 </>
               )}
             </Show>
@@ -400,6 +427,20 @@ export function ImportedRow(props: {
                 </Dropdown.Item>
               </Dropdown.SubContent>
             </Dropdown.Sub>
+            <Dropdown.Item onSelect={toggleStar}>
+              <Show
+                when={starred()}
+                fallback={
+                  <StarIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                }
+              >
+                <StarFillIcon
+                  class="size-3.5 shrink-0 text-accent"
+                  aria-hidden="true"
+                />
+              </Show>
+              <span>{starred() ? t('drive.unstar') : t('drive.star')}</span>
+            </Dropdown.Item>
             <Show when={props.source}>
               {(source) => (
                 <Dropdown.Item onSelect={() => startInfo(source()())}>
@@ -410,6 +451,10 @@ export function ImportedRow(props: {
                 </Dropdown.Item>
               )}
             </Show>
+            <Dropdown.Item onSelect={trash}>
+              <TrashIcon class="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('drive.moveToTrash')}</span>
+            </Dropdown.Item>
           </Dropdown.Content>
         </Dropdown>
       </div>

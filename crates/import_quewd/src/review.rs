@@ -159,13 +159,22 @@ const MAX_NAME: usize = 60;
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NewShare {
-    pub file_id: String,
+    /// One of the person's files: a review link with comments.
+    pub file_id: Option<String>,
+    /// One of the person's folders: a link that opens the files inside it
+    /// (and in the folders below), up to the first 50 by name.
+    pub folder_id: Option<String>,
 }
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CreatedShare {
     /// Shown once: only its hash is kept.
     pub token: String,
+    /// Files the link opens.
+    pub file_count: usize,
+    /// More files were inside than a link carries.
+    pub truncated: bool,
 }
 
 /// The owner makes a link to one of their own videos.
@@ -180,30 +189,56 @@ pub(crate) async fn share_create_handler<
 ) -> Result<Json<CreatedShare>, Error> {
     use sha2::{Digest, Sha256};
     let owner = user_key(&authorization);
-    owns(&state, &owner, &request.file_id).await?;
-    let title: Option<String> = sqlx::query_scalar(
-        "SELECT metadata->>'name' FROM foreign_entity WHERE foreign_entity_source = $1 \
-         AND stored_for_id = $2 AND foreign_entity_id = $3",
-    )
-    .bind(SOURCE)
-    .bind(&owner)
-    .bind(foreign_id("file", &request.file_id))
-    .fetch_one(&state.db)
-    .await
-    .map_err(|_| Error::Failed)?;
     let token = format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple());
+    let (scope, title, file_ids, truncated) = match (&request.file_id, &request.folder_id) {
+        (Some(file_id), None) => {
+            owns(&state, &owner, file_id).await?;
+            let title: Option<String> = sqlx::query_scalar(
+                "SELECT COALESCE(metadata->'local'->>'name', metadata->>'name') FROM foreign_entity \
+                 WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND foreign_entity_id = $3",
+            )
+            .bind(SOURCE)
+            .bind(&owner)
+            .bind(foreign_id("file", file_id))
+            .fetch_one(&state.db)
+            .await
+            .map_err(|_| Error::Failed)?;
+            ("file", title.unwrap_or_default(), vec![file_id.clone()], false)
+        }
+        (None, Some(folder_id)) => {
+            let Some((name, files)) =
+                crate::shelf::folder_files(&state.db, &owner, folder_id).await?
+            else {
+                return Err(Error::NotFound);
+            };
+            if files.is_empty() {
+                return Err(Error::Invalid("this folder has no files to share"));
+            }
+            let limit = crate::inbound::SHARE_FILE_LIMIT;
+            let truncated = files.len() > limit;
+            let ids: Vec<String> = files.into_iter().take(limit).map(|f| f.id).collect();
+            ("folder", name, ids, truncated)
+        }
+        _ => return Err(Error::Invalid("share one file or one folder")),
+    };
+    let file_count = file_ids.len();
     sqlx::query(
         "INSERT INTO quewd_share_link (token_sha256, scope, title, file_ids, owner_id) \
-         VALUES ($1, 'file', $2, ARRAY[$3], $4)",
+         VALUES ($1, $2, $3, $4, $5)",
     )
     .bind(Sha256::digest(token.as_bytes()).to_vec())
-    .bind(title.unwrap_or_default())
-    .bind(&request.file_id)
+    .bind(scope)
+    .bind(title)
+    .bind(&file_ids)
     .bind(&owner)
     .execute(&state.db)
     .await
     .map_err(|_| Error::Failed)?;
-    Ok(Json(CreatedShare { token }))
+    Ok(Json(CreatedShare {
+        token,
+        file_count,
+        truncated,
+    }))
 }
 
 /// What a guest link points at; an unknown, expired or old-style link is a 404.

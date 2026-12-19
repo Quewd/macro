@@ -429,12 +429,26 @@ test('imported rows have no size column, show date created, and open a Drive-sty
   ).toBeVisible();
   await page.keyboard.press('Escape');
   await shot(page, 'list-columns');
-  // Hover shows Share, Download and Rename quick icons.
+  // Hover shows Share, Download, Rename and Star quick icons.
   const row = rows.first();
   await row.hover();
-  for (const quick of ['share', 'download', 'rename'])
+  for (const quick of ['share', 'download', 'rename', 'star'])
     await expect(row.locator(`[data-quick="${quick}"]`)).toBeVisible();
   await shot(page, 'row-hover-icons');
+  // Star marks the row; the icon turns into Unstar.
+  await row.locator('[data-quick="star"]').click();
+  await expect(row.locator('[data-quick="star"]')).toHaveAttribute(
+    'aria-label',
+    'Unstar'
+  );
+  // A folder row has the same icons (Share, Download, Rename, Star).
+  const folderRow = main.locator('[data-quewd-folder-row]').first();
+  if ((await folderRow.count()) > 0) {
+    await folderRow.hover();
+    for (const quick of ['share', 'download', 'rename', 'star'])
+      await expect(folderRow.locator(`[data-quick="${quick}"]`)).toBeVisible();
+  }
+  await row.hover();
   // The three dots hold the full menu.
   await row.locator('[data-imported-more]').click();
   const menu = page.locator('[data-imported-menu]');
@@ -445,15 +459,33 @@ test('imported rows have no size column, show date created, and open a Drive-sty
     'Ask iQ',
     'Share',
     'Organize',
+    'Star',
     'File information',
+    'Move to Trash',
   ])
     await expect(menu.getByRole('menuitem', { name })).toBeVisible();
   await shot(page, 'row-menu-full');
-  await menu.getByRole('menuitem', { name: 'Share' }).hover();
+  // Open the submenu from the keyboard: moving the pointer to it closes it.
+  await menu.getByRole('menuitem', { name: 'Share' }).focus();
+  await page.keyboard.press('ArrowRight');
   for (const name of ['Copy link', 'Send in chat', 'Create task', 'Email link'])
     await expect(page.getByRole('menuitem', { name })).toBeVisible();
   await shot(page, 'row-menu-share');
-  await page.keyboard.press('Escape');
+  // Share opens the panel with Link, Chat and Task tabs, like quewd.com.
+  await page.getByRole('menuitem', { name: 'Send in chat' }).focus();
+  await page.keyboard.press('Enter');
+  const panel_ = page.locator('[data-share-panel]');
+  await expect(panel_).toBeVisible();
+  for (const tab of ['Link', 'Chat', 'Task'])
+    await expect(panel_.getByRole('tab', { name: tab })).toBeVisible();
+  await expect(panel_.locator('[data-share-tab="chat"]')).toBeVisible();
+  await shot(page, 'share-dialog-chat');
+  await panel_.getByRole('tab', { name: 'Task' }).click();
+  await expect(panel_.locator('[data-share-tab="task"]')).toBeVisible();
+  await shot(page, 'share-dialog-task');
+  await panel_.getByRole('tab', { name: 'Link' }).click();
+  await expect(panel_.locator('[data-share-tab="link"]')).toBeVisible();
+  await shot(page, 'share-dialog-link');
   await page.keyboard.press('Escape');
   // File information opens with created and modified lines.
   await row.locator('[data-imported-more]').click();

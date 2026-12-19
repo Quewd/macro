@@ -2,6 +2,7 @@ import {
   SIDEBAR_NEW_BUTTON_CLASS,
   SidebarNewIcon,
 } from '@app/components/view-shell/ViewCreateButton';
+import { iqOpen } from '@app/features/q-assistant/primitives/iq-open';
 import {
   openQThread,
   syncQThread,
@@ -179,6 +180,8 @@ export function MobileWebMenu() {
   const isCurrent = (item: SidebarNextMenuItem) => {
     const page = foregroundPageId();
     if (!page) return false;
+    // iQ's thread opens inside Home; iQ's row is the lit one then.
+    if (item.id === 'home' && iqOpen()) return false;
     if (page === item.id) return true;
     // A section's button stays lit on its other pages, as on the rail.
     const section = navSectionForRailId(item.id);
@@ -304,6 +307,7 @@ export function MobileWebMenu() {
                         <MenuRow
                           icon={IQOutlineIcon}
                           label={t('nav.quewAgent')}
+                          current={iqOpen()}
                           onClick={openQ}
                           attributes={{ 'data-mobile-web-menu-q': '' }}
                         />

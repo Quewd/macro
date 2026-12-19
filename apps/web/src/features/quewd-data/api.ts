@@ -99,10 +99,36 @@ export function deleteReviewComment(id: string) {
   );
 }
 
-/** A link to one of the owner's videos that a guest opens, comments on by name, and approves. */
-export function createReviewShare(fileId: string) {
-  return fetchWithToken<{ token: string }>(`${host}/quewd/review-shares`, {
+/** What a link opens: one file, or one folder (its files, up to 50). */
+export type ShareTarget = { fileId: string } | { folderId: string };
+
+/** A link a guest opens: one file (comments and approval) or a folder's files. */
+export function createReviewShare(target: ShareTarget) {
+  return fetchWithToken<{
+    token: string;
+    fileCount: number;
+    truncated: boolean;
+  }>(`${host}/quewd/review-shares`, {
     method: 'POST',
-    body: JSON.stringify({ fileId }),
+    body: JSON.stringify(target),
   });
+}
+
+export const FOLDER_TOO_BIG = 'FOLDER_TOO_BIG';
+
+/** A folder and everything in it as one zip; 413 when over the server's cap. */
+export function quewdFolderZip(folderId: string) {
+  return fetchWithToken<Uint8Array, typeof FOLDER_TOO_BIG>(
+    `${host}/quewd/folder-zip?folderId=${encodeURIComponent(folderId)}`,
+    {
+      method: 'GET',
+      errorResponseHandler: async (response) =>
+        response.status === 413
+          ? { code: FOLDER_TOO_BIG, message: 'folder too big' }
+          : {
+              code: 'HTTP_ERROR',
+              message: `HTTP error! status: ${response.status}`,
+            },
+    }
+  );
 }

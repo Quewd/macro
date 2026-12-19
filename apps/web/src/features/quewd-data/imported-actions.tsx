@@ -12,7 +12,8 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { useCombinedRecipientSource } from '@queries/contacts/recipient-source';
 import { ActionDialogShell, Button, Dialog, Input } from '@ui';
 import { createSignal, For, Show } from 'solid-js';
-import { createReviewShare } from './api';
+import { createReviewShare, type ShareTarget } from './api';
+import { useStarMarks } from './imported-shelf';
 import type { QuewdFile } from './model';
 
 /** What a row's actions work on: one library file or folder. */
@@ -63,16 +64,21 @@ export async function askIq(source: ItemSource) {
 }
 
 /** A link a guest opens for one file: they comment by name and approve. */
-export async function makeReviewLink(fileId: string): Promise<string> {
-  const result = await createReviewShare(fileId);
+export async function makeReviewLink(
+  source: Pick<ItemSource, 'kind' | 'id'>
+): Promise<string> {
+  const target: ShareTarget =
+    source.kind === 'folder' ? { folderId: source.id } : { fileId: source.id };
+  const result = await createReviewShare(target);
   if (result.isErr()) throw new Error('link');
+  if (result.value.truncated) toast.success(t('drive.shareFolderTruncated'));
   return `${window.location.origin}/app/share/${result.value.token}`;
 }
 
-/** Copies a fresh link for the file. */
-export async function copyReviewLink(fileId: string) {
+/** Copies a fresh link for the file or folder. */
+export async function copyReviewLink(source: Pick<ItemSource, 'kind' | 'id'>) {
   try {
-    const link = await makeReviewLink(fileId);
+    const link = await makeReviewLink(source);
     await navigator.clipboard.writeText(link);
     toast.success(t('drive.shareLinkCopied'));
   } catch {
@@ -90,6 +96,7 @@ export const chatBody = (note: string, name: string, link: string) =>
 
 /** The one dialog for Share and File information; mounted once per page. */
 export function ImportedActionDialogs() {
+  useStarMarks();
   const close = () => setOpen(undefined);
   return (
     <Dialog
@@ -197,7 +204,7 @@ function ShareBody(props: {
   const [tab, setTab] = createSignal<string>(props.tab ?? 'link');
   let pending: Promise<string> | undefined;
   const link = () => {
-    pending ??= makeReviewLink(props.source.id).catch((error) => {
+    pending ??= makeReviewLink(props.source).catch((error) => {
       pending = undefined;
       throw error;
     });

@@ -72,6 +72,12 @@ where
             "/quewd/search",
             get(crate::drive::search_handler::<S, Auth>),
         )
+        .route("/quewd/starred", get(crate::shelf::starred_handler::<S, Auth>))
+        .route("/quewd/trash", get(crate::shelf::trash_handler::<S, Auth>))
+        .route(
+            "/quewd/folder-zip",
+            get(crate::shelf::folder_zip_handler::<S, Auth>),
+        )
         .route(
             "/quewd/items/edit",
             post(crate::drive::edit_handler::<S, Auth>),
@@ -157,6 +163,8 @@ pub(crate) enum Error {
     NotFound,
     /// Another folder already has that place; nothing was changed.
     Taken,
+    /// A folder zip over the file or size cap.
+    TooBig,
 }
 
 impl IntoResponse for Error {
@@ -175,6 +183,10 @@ impl IntoResponse for Error {
             Error::NotStored => (StatusCode::NOT_FOUND, "this file has no stored copy"),
             Error::Invalid(why) => (StatusCode::BAD_REQUEST, why),
             Error::NotFound => (StatusCode::NOT_FOUND, "not found"),
+            Error::TooBig => (
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "this folder is over 200 files or 500 MB: download a subfolder instead",
+            ),
             Error::Taken => (
                 StatusCode::CONFLICT,
                 "a folder with that name is already there; nothing was changed",
@@ -236,7 +248,7 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
         .collect();
     // The person's own edits count: a moved file is listed in its new folder.
     let rows: Vec<(String, Value)> = sqlx::query_as(
-        r#"SELECT f.foreign_entity_id, CASE WHEN jsonb_typeof(f.metadata) = 'object' THEN f.metadata - $4::text[] ELSE f.metadata END
+        r#"SELECT f.foreign_entity_id, CASE WHEN jsonb_typeof(f.metadata) = 'object' THEN (f.metadata - $4::text[]) || jsonb_build_object('importedAt', f.created_at) ELSE f.metadata END
          FROM foreign_entity f
          WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user'
          AND f.foreign_entity_id LIKE $3
@@ -413,7 +425,7 @@ async fn order_file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizati
 }
 
 /// Most files one share answers with; a bigger folder shows its first ones.
-const SHARE_FILE_LIMIT: usize = 50;
+pub(crate) const SHARE_FILE_LIMIT: usize = 50;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
