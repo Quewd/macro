@@ -6,6 +6,7 @@ import {
 } from '@app/components/view-shell';
 import { SIDEBAR_SECTION_DRAG_TYPE } from '@app/components/view-shell/core/section-order';
 import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
+import { useNavigationPanelSearch } from '@app/components/view-shell/navigation-panel';
 import { onTreeKeyDown } from '@app/components/view-shell/tree-keys';
 import { useInNavigationPanel } from '@app/components/view-shell/view-shell-context';
 import { ConnectorImportSidebar } from '@app/features/connector-import/connector-import';
@@ -997,6 +998,13 @@ export function DriveRedesignSidebar(props: {
   onStartInlineFolder: () => void;
 }) {
   const inPanel = useInNavigationPanel();
+  // Assets has its one search in the window, under the path: the panel's
+  // search button goes while Assets is open.
+  useNavigationPanelSearch({
+    label: () => t('drive.searchInAssets'),
+    open: () => undefined,
+    hidden: true,
+  });
   const [content, setContent] = createSignal<HTMLDivElement>();
   const drag = useDragDropContext();
   if (drag) {

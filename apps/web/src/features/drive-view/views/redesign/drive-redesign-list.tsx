@@ -61,13 +61,11 @@ import {
 import { DriveSelectionToolbar } from '../../components/redesign/drive-selection-toolbar';
 import { ImportedFolderSections } from '../../components/redesign/imported-folder-sections';
 import { InlineNameInput } from '../../components/redesign/inline-name-input';
-import { driveKindLabel } from '../../components/redesign/kind-label';
 import { ShareProvenanceBadge } from '../../components/redesign/share-provenance-badge';
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import {
   type DriveTimeBucketId,
-  driveItemKind,
   groupByTimeBucket,
   orderDriveDisplayItems,
 } from '../../core/drive-items';
@@ -318,9 +316,13 @@ function DriveListRowItem(props: {
   };
   const starred = () => host.isStarred(props.row.entity);
   const canMutate = () => host.canMutateEntity(props.row.entity);
-  const kind = () => driveItemKind(props.row.entity);
-  const ts = () =>
-    entityTimestamp(props.row.entity, props.sort, props.isRecent);
+  // Date created, as the library list shows; the Sort control orders by
+  // modified or created, the column stays the same.
+  const created = () => {
+    const raw = props.row.entity.createdAt;
+    if (raw == null) return undefined;
+    return typeof raw === 'number' ? new Date(raw) : raw;
+  };
 
   const dropTarget =
     props.row.isFolder && !isPendingFolder()
@@ -520,6 +522,26 @@ function DriveListRowItem(props: {
           </Show>
         </div>
 
+        {/* Owner column */}
+        <div
+          class="hidden w-28 shrink-0 items-center overflow-hidden text-xs text-ink-muted @min-[880px]/drive-list:flex"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <OwnerLabel
+            ownerId={ownerId()}
+            viewerLabel={t('drive.ownerYou')}
+            iconClass="size-4"
+            suppressClick
+          />
+        </div>
+
+        {/* Date created */}
+        <div class="hidden w-28 shrink-0 text-xs tabular-nums text-ink-muted @min-[520px]/drive-list:block">
+          <Show when={created()} fallback="—">
+            {(date) => formatRelativeTimestamp(date())}
+          </Show>
+        </div>
+
         {/* Location column (flat views) */}
         <Show when={props.showLocationColumn}>
           <div
@@ -545,29 +567,6 @@ function DriveListRowItem(props: {
             </Show>
           </div>
         </Show>
-
-        {/* Kind column */}
-        <div class="hidden w-24 shrink-0 truncate text-xs text-ink-muted @min-[640px]/drive-list:block">
-          {driveKindLabel(kind())}
-        </div>
-
-        {/* Owner column */}
-        <div
-          class="hidden w-28 shrink-0 items-center overflow-hidden text-xs text-ink-muted @min-[880px]/drive-list:flex"
-          onClick={(event) => event.stopPropagation()}
-        >
-          <OwnerLabel
-            ownerId={ownerId()}
-            viewerLabel={t('drive.ownerYou')}
-            iconClass="size-4"
-            suppressClick
-          />
-        </div>
-
-        {/* Modified timestamp */}
-        <div class="hidden w-24 shrink-0 text-right text-xs tabular-nums text-ink-muted @min-[520px]/drive-list:block">
-          <Show when={ts()}>{(date) => formatRelativeTimestamp(date())}</Show>
-        </div>
 
         {/* Hover quick actions */}
         <div
@@ -1116,20 +1115,6 @@ export function DriveRedesignList(props: { onStartInlineFolder: () => void }) {
                 </button>
               </Tooltip>
             </div>
-            <Show when={showLocationColumn()}>
-              <div
-                role="columnheader"
-                class="hidden w-36 shrink-0 px-2 @min-[760px]/drive-list:block"
-              >
-                {t('drive.columnLocation')}
-              </div>
-            </Show>
-            <div
-              role="columnheader"
-              class="hidden w-24 shrink-0 @min-[640px]/drive-list:block"
-            >
-              {t('drive.columnKind')}
-            </div>
             <div
               role="columnheader"
               class="hidden w-28 shrink-0 @min-[880px]/drive-list:block"
@@ -1138,50 +1123,18 @@ export function DriveRedesignList(props: { onStartInlineFolder: () => void }) {
             </div>
             <div
               role="columnheader"
-              aria-sort={ariaSortFor('updated_at')}
-              class="hidden w-24 shrink-0 justify-end @min-[520px]/drive-list:flex"
+              class="hidden w-28 shrink-0 @min-[520px]/drive-list:block"
             >
-              <Tooltip
-                label={
-                  state.value().sort === 'updated_at'
-                    ? t('drive.reverseSortOrder')
-                    : t('drive.sortByColumn', {
-                        column: t('drive.columnModified'),
-                      })
-                }
-              >
-                <button
-                  type="button"
-                  data-drive-sort-header="updated_at"
-                  class={cn(
-                    'group/sort -mx-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-1 transition-colors hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-accent',
-                    state.value().sort === 'updated_at'
-                      ? 'font-semibold text-ink'
-                      : 'text-ink-muted'
-                  )}
-                  onClick={() => handleSortHeaderClick('updated_at')}
-                >
-                  <span>{t('drive.columnModified')}</span>
-                  <Show
-                    when={state.value().sort === 'updated_at'}
-                    fallback={
-                      <CaretUpDownIcon
-                        class="size-3 text-ink-subtle opacity-60 transition-opacity group-hover/sort:opacity-100"
-                        aria-hidden="true"
-                      />
-                    }
-                  >
-                    <ArrowDownIcon
-                      class={cn(
-                        'size-3 text-ink transition-transform',
-                        preferences.sortDirection() === 'asc' && 'rotate-180'
-                      )}
-                      aria-hidden="true"
-                    />
-                  </Show>
-                </button>
-              </Tooltip>
+              {t('drive.columnDateCreated')}
             </div>
+            <Show when={showLocationColumn()}>
+              <div
+                role="columnheader"
+                class="hidden w-36 shrink-0 px-2 @min-[760px]/drive-list:block"
+              >
+                {t('drive.columnLocation')}
+              </div>
+            </Show>
             <div class="w-20 shrink-0" aria-hidden="true" />
           </div>
         </Show>

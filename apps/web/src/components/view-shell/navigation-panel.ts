@@ -27,6 +27,8 @@ export type NavigationRowAction = {
 export type NavigationPanelSearch = {
   label: Accessor<string>;
   open: () => void;
+  /** The page has a search of its own in its window: the panel shows no button. */
+  hidden?: boolean;
 };
 
 /**

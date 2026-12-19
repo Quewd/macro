@@ -450,9 +450,12 @@ test('desktop filter bar surfaces Ask AI, sort header affordances, Modified, and
 
   // Sort headers expose clear clickable aria-sort semantics.
   const nameSortBtn = page.locator('[data-drive-sort-header="name"]');
-  const modifiedSortBtn = page.locator('[data-drive-sort-header="updated_at"]');
   await expect(nameSortBtn).toBeVisible({ timeout: 15_000 });
-  await expect(modifiedSortBtn).toBeVisible();
+  // Date created is a plain column: modified is ordered from the Sort menu.
+  await expect(
+    page.getByRole('columnheader', { name: 'Date created' })
+  ).toBeVisible();
+  await expect(page.locator('[data-drive-sort-header="updated_at"]')).toHaveCount(0);
   await nameSortBtn.click();
   await expect(
     page.getByRole('columnheader', { name: 'Name' })
