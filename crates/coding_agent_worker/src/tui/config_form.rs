@@ -18,9 +18,9 @@ mod environment {
 }
 
 const DEFAULT_CONFIG: &str = include_str!("../../default.quewd-desktop.toml");
-const DEV_API_URL: &str = "https://dev-gateway.macro.com/agent-harness";
-const DEV_STORAGE_URL: &str = "https://dev-gateway.macro.com/dss";
-const DEV_WEB_URL: &str = "https://dev.macro.com/app";
+const DEV_API_URL: &str = "http://localhost:8101/agent-harness";
+const DEV_STORAGE_URL: &str = "http://localhost:8086";
+const DEV_WEB_URL: &str = "http://localhost:3009/app";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Deployment {
@@ -141,9 +141,9 @@ impl ConfigForm {
         form.apply_agent(agent);
         form.set_string("workspace", "path", &workspace.to_string_lossy());
         if deployment == Deployment::Development {
-            form.set_string("macro", "api_url", DEV_API_URL);
-            form.set_string("macro", "storage_url", DEV_STORAGE_URL);
-            form.set_string("macro", "web_url", DEV_WEB_URL);
+            form.set_quewd("api_url", DEV_API_URL);
+            form.set_quewd("storage_url", DEV_STORAGE_URL);
+            form.set_quewd("web_url", DEV_WEB_URL);
         }
         form.save()
     }
@@ -304,14 +304,14 @@ impl ConfigForm {
 
     /// Point the daemon at a deployment's agent-harness, storage, and web URLs.
     pub fn set_deployment_urls(&mut self, api_url: &str, storage_url: &str, web_url: &str) {
-        self.set_string("macro", "api_url", api_url);
-        self.set_string("macro", "storage_url", storage_url);
-        self.set_string("macro", "web_url", web_url);
+        self.set_quewd("api_url", api_url);
+        self.set_quewd("storage_url", storage_url);
+        self.set_quewd("web_url", web_url);
     }
 
     /// Set the computer-reachable egress base from enrollment.
     pub fn set_egress_url(&mut self, url: &str) {
-        self.set_string("macro", "egress_url", url);
+        self.set_quewd("egress_url", url);
     }
 
     /// Persist the credential minted by pairing in this config document.
@@ -366,6 +366,17 @@ impl ConfigForm {
             .and_then(|section| section.get(key))
             .and_then(Item::as_str)
             .map(str::to_owned)
+    }
+
+    /// Writes into the deployment table: `[macro]` when an older config has
+    /// one (it still loads as an alias), otherwise `[quewd]`.
+    fn set_quewd(&mut self, key: &str, input: &str) {
+        let table = if self.doc.get("macro").is_some() && self.doc.get("quewd").is_none() {
+            "macro"
+        } else {
+            "quewd"
+        };
+        self.set_string(table, key, input);
     }
 
     fn set_string(&mut self, section: &str, key: &str, input: &str) {

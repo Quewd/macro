@@ -2,7 +2,8 @@
 # Name, ownership, and permission bypass are set on the web at
 # Settings → Machines.
 
-# Where the app runs; every key defaults to the local stack.
+# Where the app runs; every key defaults to quewd.com. Point these at a local
+# stack for development.
 # [quewd]
 # api_url = "http://localhost:8101/agent-harness"
 # storage_url = "http://localhost:8086"

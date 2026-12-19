@@ -16,13 +16,13 @@ fn macro_defaults_to_production() {
     let config: Config = toml::from_str(DEFAULT).expect("default config parses");
     assert_eq!(
         config.macro_api.api_url,
-        "https://gateway.macro.com/agent-harness"
+        "https://v2-api.quewd.com/agent-harness"
     );
     assert_eq!(
         config.macro_api.storage_url,
-        "https://gateway.macro.com/dss"
+        "https://v2-api.quewd.com/dss"
     );
-    assert_eq!(config.macro_api.web_url, "https://macro.com/app");
+    assert_eq!(config.macro_api.web_url, "https://quewd.com/app");
     assert!(config.harness.args.contains(&"acp".to_owned()));
 }
 
@@ -34,7 +34,7 @@ fn a_partial_macro_table_overrides_only_its_keys() {
     .expect("partial macro table parses");
     assert_eq!(
         config.macro_api.api_url,
-        "https://gateway.macro.com/agent-harness"
+        "https://v2-api.quewd.com/agent-harness"
     );
     assert_eq!(config.macro_api.web_url, "http://localhost:3000/app");
 }
@@ -165,21 +165,21 @@ fn the_gateway_url_is_the_api_base_with_a_websocket_scheme() {
 
     let secure = MacroApi {
         egress_url: None,
-        api_url: "https://gateway.macro.com/agent-harness/".to_owned(),
-        storage_url: "https://gateway.macro.com/dss".to_owned(),
-        web_url: "https://macro.com/app/".to_owned(),
+        api_url: "https://v2-api.quewd.com/agent-harness/".to_owned(),
+        storage_url: "https://v2-api.quewd.com/dss".to_owned(),
+        web_url: "https://quewd.com/app/".to_owned(),
     };
     assert_eq!(
         secure.gateway_url(),
-        "wss://gateway.macro.com/agent-harness/runtime/ws",
+        "wss://v2-api.quewd.com/agent-harness/runtime/ws",
     );
     assert_eq!(
         secure.pairing_approval_url("KX7M-4QHD"),
-        "https://macro.com/app/settings/runtimes?pair=KX7M-4QHD",
+        "https://quewd.com/app/settings/runtimes?pair=KX7M-4QHD",
     );
     assert_eq!(
         secure.settings_url(),
-        "https://macro.com/app/settings/runtimes"
+        "https://quewd.com/app/settings/runtimes"
     );
 }
 
@@ -248,4 +248,29 @@ fn updates_are_on_unless_the_config_turns_them_off() {
 fn native_sessions_open_in_the_background_by_default() {
     let config: Config = toml::from_str(EXAMPLE).expect("example config parses");
     assert!(!config.herdr.focus);
+}
+
+/// If a user's install, update or pairing path names Macro, Eric stops using it.
+#[test]
+fn nothing_a_user_hits_names_macro_hosts() {
+    let defaults = MacroApi::default();
+    let user_path = [
+        defaults.api_url.as_str(),
+        defaults.storage_url.as_str(),
+        defaults.web_url.as_str(),
+        crate::update::release::DEFAULT_RELEASE_BASE,
+        include_str!("../../install/install.sh"),
+        include_str!("../../install/install.ps1"),
+        include_str!("../../../../apps/web/src/features/settings/components/runtime-setup-steps.tsx"),
+    ];
+    for text in user_path {
+        for banned in ["macro.com", "macro-inc", "githubusercontent", "api.github.com"] {
+            assert!(!text.contains(banned), "{banned} found in: {}", &text[..text.len().min(80)]);
+        }
+    }
+    assert!(defaults.api_url.starts_with("https://v2-api.quewd.com/"));
+    assert_eq!(defaults.web_url, "https://quewd.com/app");
+    // Daemons paired before the rename keep a `[macro]` table in their config.
+    let old: Config = toml::from_str(&format!("{DEFAULT}\n[macro]\nweb_url = \"http://localhost:3000/app\"\n")).unwrap();
+    assert_eq!(old.macro_api.web_url, "http://localhost:3000/app");
 }

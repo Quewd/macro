@@ -79,6 +79,9 @@ export function harnessDisplayName(harness: string): string {
       return 'Cursor';
     case 'codex-cloud':
       return 'Codex';
+    case 'macrod':
+      // The wire slug of an agent on the user's own machine, run by Quewd Desktop.
+      return 'Quewd Desktop';
     default:
       return harness;
   }

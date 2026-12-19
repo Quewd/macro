@@ -177,7 +177,7 @@ Agents also have access to Quewd’s SDK and can write and run code to carry out
 
 - DM an agent, @mention one in a channel, or assign it a task.
 - Have agents research a customer, draft a reply, update a document, maintain a database, or take an engineering task through to a pull request.
-- Use the models we provide, connect Cursor with your own API key, or bring agents running on your own machine into Quewd through macrod.
+- Use the models we provide, connect Cursor with your own API key, or bring agents running on your own machine into Quewd through Quewd Desktop.
 - Create routines for work that should happen on a schedule or in response to activity in your workspace.
 - Give agents reusable instructions through skills, so you don’t have to explain the same process every time.
 
@@ -285,9 +285,9 @@ Have an idea, want to contribute, or want to work on Quewd?
 
 If Quewd is interesting/useful to you, please scroll up and give the repo a star (scroll to the top of this page -> click `Star` in top right). Stars are how most users hear about Quewd because they move us up GitHub's search and trending pages.
 
-<a href="https://github.com/macro-inc/macro">
+<a href="https://github.com/Quewd/macro">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/star-history-dark.svg" />
-    <img alt="Star history for macro-inc/macro, from launch to 6681 stars (updated December 1, 2026)" src=".github/readme/star-history-light.svg" width="100%" />
+    <img alt="Star history, from launch to 6681 stars (updated December 1, 2026)" src=".github/readme/star-history-light.svg" width="100%" />
   </picture>
 </a>

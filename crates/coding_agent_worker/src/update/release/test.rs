@@ -36,44 +36,30 @@ fn refs_that_are_not_release_tags_have_no_version() {
 }
 
 #[test]
-fn the_platform_asset_is_the_tagged_archive_with_its_checksum() {
-    let release: Release = serde_json::from_str(
-        r#"{
-            "tag_name": "v2026.10.27.2",
-            "assets": [
-                {"name": "quewd-desktop-linux-x86_64.tar.gz", "browser_download_url": "https://example.test/latest.tar.gz"},
-                {"name": "quewd-desktop-linux-x86_64.tar.gz.sha256", "browser_download_url": "https://example.test/latest.tar.gz.sha256"},
-                {"name": "quewd-desktop-v2026.10.27.2-linux-x86_64.tar.gz", "browser_download_url": "https://example.test/tagged.tar.gz"},
-                {"name": "quewd-desktop-v2026.10.27.2-linux-x86_64.tar.gz.sha256", "browser_download_url": "https://example.test/tagged.tar.gz.sha256"},
-                {"name": "quewd-desktop-v2026.10.27.2-windows-x86_64.zip", "browser_download_url": "https://example.test/tagged.zip"}
-            ]
-        }"#,
-    )
-    .unwrap();
-
+fn the_default_source_is_quewds_own_download_host() {
+    let release: Release = serde_json::from_str(r#"{"tag_name": "v2026.10.27.2"}"#).unwrap();
+    let asset = release
+        .asset_for(&ReleaseSource::new(None), "linux", "x86_64", "tar.gz")
+        .unwrap();
     assert_eq!(
-        release.asset_for(&ReleaseSource::GitHub, "linux", "x86_64", "tar.gz"),
-        Some(PlatformAsset {
-            archive_name: "quewd-desktop-v2026.10.27.2-linux-x86_64.tar.gz".to_owned(),
-            archive_url: "https://example.test/tagged.tar.gz".to_owned(),
-            checksum_url: "https://example.test/tagged.tar.gz.sha256".to_owned(),
-        })
-    );
-    // An archive without its checksum is not installable.
-    assert_eq!(
-        release.asset_for(&ReleaseSource::GitHub, "windows", "x86_64", "zip"),
-        None
+        asset.archive_name,
+        "quewd-desktop-v2026.10.27.2-linux-x86_64.tar.gz"
     );
     assert_eq!(
-        release.asset_for(&ReleaseSource::GitHub, "macos", "aarch64", "tar.gz"),
-        None
+        asset.archive_url,
+        "https://quewd.com/download/quewd-desktop/quewd-desktop-v2026.10.27.2-linux-x86_64.tar.gz"
     );
+    assert_eq!(
+        asset.checksum_url,
+        "https://quewd.com/download/quewd-desktop/quewd-desktop-v2026.10.27.2-linux-x86_64.tar.gz.sha256"
+    );
+    assert!(!asset.archive_url.contains("github"));
 }
 
 #[test]
-fn an_update_source_override_replaces_github() {
-    assert_eq!(ReleaseSource::new(None), ReleaseSource::GitHub);
-    assert_eq!(ReleaseSource::new(Some("  ")), ReleaseSource::GitHub);
+fn an_update_source_override_replaces_the_quewd_host() {
+    assert_eq!(ReleaseSource::new(None), ReleaseSource::Mirror(DEFAULT_RELEASE_BASE.to_owned()));
+    assert_eq!(ReleaseSource::new(Some("  ")), ReleaseSource::Mirror(DEFAULT_RELEASE_BASE.to_owned()));
     assert_eq!(
         ReleaseSource::new(Some("http://127.0.0.1:8000/releases/")),
         ReleaseSource::Mirror("http://127.0.0.1:8000/releases".to_owned())
@@ -82,7 +68,7 @@ fn an_update_source_override_replaces_github() {
 
 #[test]
 fn a_mirror_serves_the_tagged_archive_beside_its_manifest() {
-    // A mirror's manifest is GitHub's release object; only the tag is needed.
+    // A mirror's manifest needs only the tag.
     let release: Release = serde_json::from_str(r#"{"tag_name": "v2026.10.28.2"}"#).unwrap();
     let mirror = ReleaseSource::new(Some("/srv/quewd-desktop"));
 

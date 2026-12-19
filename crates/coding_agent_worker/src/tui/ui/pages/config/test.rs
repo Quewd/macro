@@ -62,7 +62,7 @@ fn short_config_keeps_selected_settings_and_web_owned_values_visible() {
             );
             assert!(screen.contains("without approval"));
             assert!(screen.contains("teammates can command agents"));
-            assert!(screen.contains("https://macro.com/app/settings/runtimes"));
+            assert!(screen.contains("https://quewd.com/app/settings/runtimes"));
         }
     }
     screen(&app, 20, 10);
@@ -82,6 +82,6 @@ fn unpaired_config_points_at_the_web_settings() {
 
     let screen = screen(&app, 100, 24);
     assert!(screen.contains("paired and reachable"));
-    assert!(screen.contains("https://macro.com/app/settings/runtimes"));
+    assert!(screen.contains("https://quewd.com/app/settings/runtimes"));
     assert!(!screen.contains("without approval"));
 }

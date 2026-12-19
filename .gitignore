@@ -57,10 +57,10 @@ infra/local/generated/
 # crates/cursor_acp/fixtures/real/ before committing one.
 /recordings/
 
-# Per-developer macrod config contains this machine's harness bearer token.
-/macrod.toml
-/macrod.webhook-state.json
-/logs/macrod.log*
+# Per-developer quewd-desktop config contains this machine's harness bearer token.
+/quewd-desktop.toml
+/quewd-desktop.webhook-state.json
+/logs/quewd-desktop.log*
 
 # Owner-bound subscription OAuth credentials for the internal Claude demo.
 

@@ -176,7 +176,7 @@ jobs:
         shell: bash
         env:
           TARGET: x86_64-unknown-linux-musl
-          MACROD_RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
+          QUEWD_DESKTOP_RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
       - name: Package daemon
         run: |
           set -euo pipefail
@@ -188,8 +188,8 @@ jobs:
           # here rather than assumed.
 
           case "$TARGET" in
-            *-windows-*) executable="macrod.exe" ;;
-            *) executable="macrod" ;;
+            *-windows-*) executable="quewd-desktop.exe" ;;
+            *) executable="quewd-desktop" ;;
           esac
           binary="target/$TARGET/release/$executable"
           if [ ! -x "$binary" ]; then
@@ -268,7 +268,7 @@ jobs:
           # Every archive is published twice: under the tag, and under a name without
           # it, which `releases/latest/download/<name>` serves — the URL the install
           # scripts download from.
-          for name in "macrod-${SAFE_TAG}-${SLUG}" "macrod-${SLUG}"; do
+          for name in "quewd-desktop-${SAFE_TAG}-${SLUG}" "quewd-desktop-${SLUG}"; do
             case "$TARGET" in
               *-windows-*)
                 archive="${name}.zip"
@@ -300,11 +300,11 @@ jobs:
           SAFE_TAG: ${{ steps.metadata.outputs.safe_tag }}
           RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
           SMOKE_RUN: '1'
-      - name: Upload macrod-linux-x86_64-${{ steps.metadata.outputs.safe_tag }} artifact
+      - name: Upload quewd-desktop-linux-x86_64-${{ steps.metadata.outputs.safe_tag }} artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts/*
-          name: macrod-linux-x86_64-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-desktop-linux-x86_64-${{ steps.metadata.outputs.safe_tag }}
           if-no-files-found: error
           retention-days: '30'
       - name: Teardown Nix
@@ -417,7 +417,7 @@ jobs:
         shell: bash
         env:
           TARGET: aarch64-unknown-linux-musl
-          MACROD_RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
+          QUEWD_DESKTOP_RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
       - name: Package daemon
         run: |
           set -euo pipefail
@@ -429,8 +429,8 @@ jobs:
           # here rather than assumed.
 
           case "$TARGET" in
-            *-windows-*) executable="macrod.exe" ;;
-            *) executable="macrod" ;;
+            *-windows-*) executable="quewd-desktop.exe" ;;
+            *) executable="quewd-desktop" ;;
           esac
           binary="target/$TARGET/release/$executable"
           if [ ! -x "$binary" ]; then
@@ -509,7 +509,7 @@ jobs:
           # Every archive is published twice: under the tag, and under a name without
           # it, which `releases/latest/download/<name>` serves — the URL the install
           # scripts download from.
-          for name in "macrod-${SAFE_TAG}-${SLUG}" "macrod-${SLUG}"; do
+          for name in "quewd-desktop-${SAFE_TAG}-${SLUG}" "quewd-desktop-${SLUG}"; do
             case "$TARGET" in
               *-windows-*)
                 archive="${name}.zip"
@@ -541,11 +541,11 @@ jobs:
           SAFE_TAG: ${{ steps.metadata.outputs.safe_tag }}
           RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
           SMOKE_RUN: '0'
-      - name: Upload macrod-linux-aarch64-${{ steps.metadata.outputs.safe_tag }} artifact
+      - name: Upload quewd-desktop-linux-aarch64-${{ steps.metadata.outputs.safe_tag }} artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts/*
-          name: macrod-linux-aarch64-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-desktop-linux-aarch64-${{ steps.metadata.outputs.safe_tag }}
           if-no-files-found: error
           retention-days: '30'
       - name: Teardown Nix
@@ -609,7 +609,7 @@ jobs:
         shell: bash
         env:
           TARGET: aarch64-apple-darwin
-          MACROD_RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
+          QUEWD_DESKTOP_RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
       - name: Package daemon
         run: |
           set -euo pipefail
@@ -621,8 +621,8 @@ jobs:
           # here rather than assumed.
 
           case "$TARGET" in
-            *-windows-*) executable="macrod.exe" ;;
-            *) executable="macrod" ;;
+            *-windows-*) executable="quewd-desktop.exe" ;;
+            *) executable="quewd-desktop" ;;
           esac
           binary="target/$TARGET/release/$executable"
           if [ ! -x "$binary" ]; then
@@ -701,7 +701,7 @@ jobs:
           # Every archive is published twice: under the tag, and under a name without
           # it, which `releases/latest/download/<name>` serves — the URL the install
           # scripts download from.
-          for name in "macrod-${SAFE_TAG}-${SLUG}" "macrod-${SLUG}"; do
+          for name in "quewd-desktop-${SAFE_TAG}-${SLUG}" "quewd-desktop-${SLUG}"; do
             case "$TARGET" in
               *-windows-*)
                 archive="${name}.zip"
@@ -733,11 +733,11 @@ jobs:
           SAFE_TAG: ${{ steps.metadata.outputs.safe_tag }}
           RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
           SMOKE_RUN: '1'
-      - name: Upload macrod-macos-aarch64-${{ steps.metadata.outputs.safe_tag }} artifact
+      - name: Upload quewd-desktop-macos-aarch64-${{ steps.metadata.outputs.safe_tag }} artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts/*
-          name: macrod-macos-aarch64-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-desktop-macos-aarch64-${{ steps.metadata.outputs.safe_tag }}
           if-no-files-found: error
           retention-days: '30'
   build-daemon-macos-x86-64:
@@ -798,7 +798,7 @@ jobs:
         shell: bash
         env:
           TARGET: x86_64-apple-darwin
-          MACROD_RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
+          QUEWD_DESKTOP_RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
       - name: Package daemon
         run: |
           set -euo pipefail
@@ -810,8 +810,8 @@ jobs:
           # here rather than assumed.
 
           case "$TARGET" in
-            *-windows-*) executable="macrod.exe" ;;
-            *) executable="macrod" ;;
+            *-windows-*) executable="quewd-desktop.exe" ;;
+            *) executable="quewd-desktop" ;;
           esac
           binary="target/$TARGET/release/$executable"
           if [ ! -x "$binary" ]; then
@@ -890,7 +890,7 @@ jobs:
           # Every archive is published twice: under the tag, and under a name without
           # it, which `releases/latest/download/<name>` serves — the URL the install
           # scripts download from.
-          for name in "macrod-${SAFE_TAG}-${SLUG}" "macrod-${SLUG}"; do
+          for name in "quewd-desktop-${SAFE_TAG}-${SLUG}" "quewd-desktop-${SLUG}"; do
             case "$TARGET" in
               *-windows-*)
                 archive="${name}.zip"
@@ -922,11 +922,11 @@ jobs:
           SAFE_TAG: ${{ steps.metadata.outputs.safe_tag }}
           RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
           SMOKE_RUN: '0'
-      - name: Upload macrod-macos-x86_64-${{ steps.metadata.outputs.safe_tag }} artifact
+      - name: Upload quewd-desktop-macos-x86_64-${{ steps.metadata.outputs.safe_tag }} artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts/*
-          name: macrod-macos-x86_64-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-desktop-macos-x86_64-${{ steps.metadata.outputs.safe_tag }}
           if-no-files-found: error
           retention-days: '30'
   build-daemon-windows-x86-64:
@@ -972,7 +972,7 @@ jobs:
           # See build_agent_daemon_linux.sh for why sqlx runs offline.
           export SQLX_OFFLINE=true
 
-          # Link the C runtime into the binary. Without this, macrod.exe needs the Visual
+          # Link the C runtime into the binary. Without this, quewd-desktop.exe needs the Visual
           # C++ redistributable's vcruntime DLLs, which a user's machine may not have.
           # With an explicit --target, RUSTFLAGS reach only target code, and the cc and
           # cmake builds of the C dependencies follow it to the static runtime.
@@ -993,7 +993,7 @@ jobs:
         shell: bash
         env:
           TARGET: x86_64-pc-windows-msvc
-          MACROD_RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
+          QUEWD_DESKTOP_RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
       - name: Package daemon
         run: |
           set -euo pipefail
@@ -1005,8 +1005,8 @@ jobs:
           # here rather than assumed.
 
           case "$TARGET" in
-            *-windows-*) executable="macrod.exe" ;;
-            *) executable="macrod" ;;
+            *-windows-*) executable="quewd-desktop.exe" ;;
+            *) executable="quewd-desktop" ;;
           esac
           binary="target/$TARGET/release/$executable"
           if [ ! -x "$binary" ]; then
@@ -1085,7 +1085,7 @@ jobs:
           # Every archive is published twice: under the tag, and under a name without
           # it, which `releases/latest/download/<name>` serves — the URL the install
           # scripts download from.
-          for name in "macrod-${SAFE_TAG}-${SLUG}" "macrod-${SLUG}"; do
+          for name in "quewd-desktop-${SAFE_TAG}-${SLUG}" "quewd-desktop-${SLUG}"; do
             case "$TARGET" in
               *-windows-*)
                 archive="${name}.zip"
@@ -1117,11 +1117,11 @@ jobs:
           SAFE_TAG: ${{ steps.metadata.outputs.safe_tag }}
           RELEASE_TAG: ${{ steps.metadata.outputs.tag }}
           SMOKE_RUN: '1'
-      - name: Upload macrod-windows-x86_64-${{ steps.metadata.outputs.safe_tag }} artifact
+      - name: Upload quewd-desktop-windows-x86_64-${{ steps.metadata.outputs.safe_tag }} artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts/*
-          name: macrod-windows-x86_64-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-desktop-windows-x86_64-${{ steps.metadata.outputs.safe_tag }}
           if-no-files-found: error
           retention-days: '30'
   publish-daemon:
@@ -1164,6 +1164,99 @@ jobs:
           tag_name: ${{ steps.metadata.outputs.tag }}
           files: release-artifacts/*
           fail_on_unmatched_files: 'true'
+  publish-quewd-downloads:
+    needs:
+      - resolve-ref
+      - build-daemon-linux-x86-64
+      - build-daemon-linux-aarch64
+      - build-daemon-macos-aarch64
+      - build-daemon-macos-x86-64
+      - build-daemon-windows-x86-64
+    if: '!cancelled() && needs.resolve-ref.result == ''success'' && (needs.build-daemon-linux-x86-64.result == ''success'' || needs.build-daemon-linux-aarch64.result == ''success'' || needs.build-daemon-macos-aarch64.result == ''success'' || needs.build-daemon-macos-x86-64.result == ''success'' || needs.build-daemon-windows-x86-64.result == ''success'')'
+    name: Publish to quewd.com/download/quewd-desktop
+    runs-on: ubuntu-latest
+    steps:
+      - id: metadata
+        name: Derive artifact metadata
+        run: |
+          set -euo pipefail
+          tag="${RAW_REF#refs/tags/}"
+          if [ -z "$tag" ]; then
+            tag="${GITHUB_REF_NAME:-untagged}"
+          fi
+          safe_tag=$(printf '%s' "$tag" | sed 's#[/\\:*?"<>|]#-#g' | tr -d '\r\n')
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "safe_tag=$safe_tag" >> "$GITHUB_OUTPUT"
+        shell: bash
+        env:
+          RAW_REF: ${{ needs.resolve-ref.outputs.ref }}
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          path: release-artifacts
+          merge-multiple: 'true'
+      - name: Publish to Quewd downloads
+        run: |
+          set -euo pipefail
+
+          # Copy a release's quewd-desktop archives to Quewd's own download host, which
+          # serves https://quewd.com/download/quewd-desktop/ . The install scripts and the
+          # self-updater read only that address.
+          #
+          # Needs, from the repository settings:
+          #   secret QUEWD_DOWNLOADS_SSH_KEY     private key of a deploy user that can write only the
+          #                                      download folder (forced command: rrsync -wo <folder>)
+          #   var    QUEWD_DOWNLOADS_HOST        user@host of the edge server
+          #   var    QUEWD_DOWNLOADS_KNOWN_HOSTS the pinned `known_hosts` line of that host
+          #
+          # Archives and checksums go first; `latest.json` goes last, so a client never
+          # sees a tag whose files are not there yet. Only real release tags are
+          # published (vYYYY.M.D.N), never branch builds.
+
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *)
+              echo "not a release tag ($TAG); nothing to publish"
+              exit 0
+              ;;
+          esac
+
+          if [ -z "${QUEWD_DOWNLOADS_HOST:-}" ] || [ -z "${QUEWD_DOWNLOADS_SSH_KEY:-}" ] || [ -z "${QUEWD_DOWNLOADS_KNOWN_HOSTS:-}" ]; then
+            echo "Quewd downloads are not configured (QUEWD_DOWNLOADS_HOST / _KNOWN_HOSTS / _SSH_KEY); not publishing" >&2
+            exit 1
+          fi
+
+          out=$(mktemp -d)
+          found=0
+          for archive in release-artifacts/quewd-desktop-"$TAG"-*.tar.gz release-artifacts/quewd-desktop-"$TAG"-*.zip; do
+            [ -e "$archive" ] || continue
+            [ -e "$archive.sha256" ] || { echo "missing $archive.sha256" >&2; exit 1; }
+            cp "$archive" "$archive.sha256" "$out/"
+            found=$((found + 1))
+          done
+          [ "$found" -gt 0 ] || { echo "no quewd-desktop archives for $TAG in release-artifacts" >&2; exit 1; }
+
+          cp crates/coding_agent_worker/install/install.sh crates/coding_agent_worker/install/install.ps1 "$out/"
+          printf '{"tag_name":"%s"}\n' "$TAG" > "$out/latest.json.new"
+
+          key=$(mktemp)
+          known=$(mktemp)
+          trap 'rm -f "$key" "$known"' EXIT
+          printf '%s\n' "$QUEWD_DOWNLOADS_SSH_KEY" > "$key"
+          chmod 600 "$key"
+          printf '%s\n' "$QUEWD_DOWNLOADS_KNOWN_HOSTS" > "$known"
+          ssh_cmd="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$known -o StrictHostKeyChecking=yes"
+
+          # The remote side is locked to the download folder, so the destination is "/".
+          rsync -e "$ssh_cmd" --archive --exclude latest.json.new "$out"/ "$QUEWD_DOWNLOADS_HOST":/
+          rsync -e "$ssh_cmd" --archive "$out/latest.json.new" "$QUEWD_DOWNLOADS_HOST":/latest.json
+          echo "published $found archives for $TAG"
+        shell: bash
+        env:
+          TAG: ${{ steps.metadata.outputs.tag }}
+          QUEWD_DOWNLOADS_HOST: ${{ vars.QUEWD_DOWNLOADS_HOST }}
+          QUEWD_DOWNLOADS_KNOWN_HOSTS: ${{ vars.QUEWD_DOWNLOADS_KNOWN_HOSTS }}
+          QUEWD_DOWNLOADS_SSH_KEY: ${{ secrets.QUEWD_DOWNLOADS_SSH_KEY }}
 concurrency:
   group: agent-daemon-${{ inputs.ref || github.ref_name }}
   cancel-in-progress: true

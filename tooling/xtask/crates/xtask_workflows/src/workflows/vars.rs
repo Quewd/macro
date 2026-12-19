@@ -36,12 +36,18 @@ secret!(MACRO_BUILD_ALERT_BOT_TOKEN);
 secret!(NIX_CACHE_SIGNING_KEY);
 secret!(POSTHOG_API_KEY);
 secret!(PULUMI_ACCESS_TOKEN);
+secret!(QUEWD_DOWNLOADS_SSH_KEY);
 secret!(SEGMENT_WRITE_KEY);
 secret!(SEGMENT_WRITE_KEY_PRODUCTION);
 
 /// Webhook that posts to the Macro Alerts channel, a repo *variable*; it takes
 /// [`MACRO_BUILD_ALERT_BOT_TOKEN`] in an `x-quewd-channel-bot-token` header.
 /// [`super::alert_native_build_failures`] posts there too.
+/// Where `quewd.com/download/quewd-desktop/` is stored: `user@host` of the Quewd
+/// edge server, and its pinned `known_hosts` line. See
+/// `scripts/publish_quewd_desktop_downloads.sh`.
+pub const QUEWD_DOWNLOADS_HOST: Var = Var("QUEWD_DOWNLOADS_HOST");
+pub const QUEWD_DOWNLOADS_KNOWN_HOSTS: Var = Var("QUEWD_DOWNLOADS_KNOWN_HOSTS");
 pub const MACRO_BUILD_ALERT_WEBHOOK_URL: Var = Var("MACRO_BUILD_ALERT_WEBHOOK_URL");
 
 /// Webhook of the Quewd channel the connectors end-to-end suite reports its

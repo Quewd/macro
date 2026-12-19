@@ -1,6 +1,7 @@
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
 import { cn } from '@ui';
-import type { JSX } from 'solid-js';
+import { createResource, type JSX, Show } from 'solid-js';
+import { isDownloadAvailable } from './runtime-download';
 
 /** One numbered step in a connection guide; steps share a connecting rail. */
 export function SetupStep(props: {
@@ -54,8 +55,9 @@ export function SetupField(props: { class?: string; children: JSX.Element }) {
   );
 }
 
-const INSTALL_SCRIPT_BASE =
-  'https://raw.githubusercontent.com/macro-inc/macro/main/crates/coding_agent_worker/install';
+const INSTALL_SCRIPT_BASE = 'https://quewd.com/download/quewd-desktop';
+// Same-origin on quewd.com, so no CORS; checked before the commands are shown.
+const DOWNLOAD_MANIFEST = '/download/quewd-desktop/latest.json';
 
 /** A shell command to type, behind its prompt; long commands wrap. */
 function SetupCommand(props: { prompt: string; command: string }) {
@@ -71,20 +73,32 @@ function SetupCommand(props: { prompt: string; command: string }) {
 
 /** Installation instructions surrounding the live pairing-code form. */
 export function RuntimeSetupSteps(props: { children: JSX.Element }) {
+  const [available] = createResource(() => isDownloadAvailable(DOWNLOAD_MANIFEST));
   return (
     <ol aria-label="Machine setup steps" class="list-none">
       <SetupStep number={1} title="Install Quewd Desktop">
-        <p>On macOS or Linux, run in a terminal:</p>
-        <SetupCommand
-          prompt="$"
-          command={`curl -fsSL ${INSTALL_SCRIPT_BASE}/install.sh | sh`}
-        />
-        <p>On Windows, run in PowerShell:</p>
-        <SetupCommand
-          prompt=">"
-          command={`irm ${INSTALL_SCRIPT_BASE}/install.ps1 | iex`}
-        />
-        <p>Run it again later to update Quewd Desktop.</p>
+        <Show
+          when={available()}
+          fallback={
+            <p>
+              {available.loading
+                ? 'Checking for the Quewd Desktop download…'
+                : 'The Quewd Desktop download is not available yet. Check back soon.'}
+            </p>
+          }
+        >
+          <p>On macOS or Linux, run in a terminal:</p>
+          <SetupCommand
+            prompt="$"
+            command={`curl -fsSL ${INSTALL_SCRIPT_BASE}/install.sh | sh`}
+          />
+          <p>On Windows, run in PowerShell:</p>
+          <SetupCommand
+            prompt=">"
+            command={`irm ${INSTALL_SCRIPT_BASE}/install.ps1 | iex`}
+          />
+          <p>Run it again later to update Quewd Desktop.</p>
+        </Show>
       </SetupStep>
       <SetupStep number={2} title="Run Quewd Desktop">
         <p>

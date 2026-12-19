@@ -524,7 +524,7 @@ pub fn render(configs: &[ListedConfig]) -> String {
         .collect();
     let header = [
         "PROFILE".to_owned(),
-        "MACROD".to_owned(),
+        "RUNNING".to_owned(),
         "HARNESS".to_owned(),
         "CONFIG".to_owned(),
     ];

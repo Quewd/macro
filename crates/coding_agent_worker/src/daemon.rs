@@ -82,6 +82,11 @@ impl Daemon {
         inherited: Option<InheritedAgent>,
     ) -> rootcause::Result<Self> {
         let cancel = CancellationToken::new();
+        tracing::info!(
+            api_host = %url_host(&config.macro_api.api_url),
+            web = %config.macro_api.web_url,
+            "Quewd Desktop is connecting to the Quewd API host"
+        );
         let client = EventStreamClient::new(&config.macro_api, &credentials);
         let api = HarnessApi::new(&config.macro_api, &credentials);
 
@@ -593,5 +598,26 @@ async fn bound_agents_changed(
             tracing::warn!(error = ?error, "could not re-read the bound agents; keeping the event stream");
             Ok(false)
         }
+    }
+}
+
+/// The host of a service URL, for the startup log line; the whole string when it does not parse.
+fn url_host(url: &str) -> String {
+    url.split_once("://")
+        .map_or(url, |(_, rest)| rest)
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or(url)
+        .to_owned()
+}
+
+#[cfg(test)]
+mod url_host_test {
+    use super::url_host;
+
+    #[test]
+    fn names_only_the_host() {
+        assert_eq!(url_host("https://v2-api.quewd.com/agent-harness"), "v2-api.quewd.com");
+        assert_eq!(url_host("http://localhost:8101/agent-harness"), "localhost:8101");
     }
 }

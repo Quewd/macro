@@ -15,3 +15,4 @@ pub mod stream;
 
 /// Git repository discovery and remote refresh.
 pub mod git;
+pub mod http;

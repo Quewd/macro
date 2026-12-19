@@ -1,37 +1,36 @@
-//! The latest quewd-desktop release on GitHub and this platform's asset in it.
+//! The latest quewd-desktop release on Quewd's download host and this platform's asset in it.
 
 use std::time::Duration;
 
 #[cfg(test)]
 mod test;
 
-/// The release the install scripts and the updater both follow.
-const LATEST_RELEASE_URL: &str = "https://api.github.com/repos/macro-inc/macro/releases/latest";
+/// Where the install scripts and the updater look by default: Quewd's own
+/// download host. It holds `latest.json` and each release's archives.
+pub const DEFAULT_RELEASE_BASE: &str = "https://quewd.com/download/quewd-desktop";
 
-/// What a mirror serves in place of GitHub's release API: the same object,
-/// of which only `tag_name` is read.
+/// The manifest beside the archives: a JSON object of which only `tag_name`
+/// is read.
 const MIRROR_MANIFEST: &str = "latest.json";
 
 /// Where releases come from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReleaseSource {
-    /// The repository's GitHub releases.
-    GitHub,
-    /// `QUEWD_DESKTOP_UPDATE_SOURCE`: a base URL or a local directory holding
-    /// `latest.json` (GitHub's release object; `tag_name` is enough) and the
-    /// release's archives and `.sha256` files beside it, named as on GitHub.
-    /// For testing an update without publishing one.
+    /// A base URL or a local directory holding `latest.json` (`tag_name` is
+    /// enough) and the release's archives and `.sha256` files beside it.
+    /// Quewd's download host by default; `QUEWD_DESKTOP_UPDATE_SOURCE`
+    /// points it at another place, for testing an update without publishing.
     Mirror(String),
 }
 
 impl ReleaseSource {
-    /// The mirror named by `override_source`, or GitHub.
+    /// The mirror named by `override_source`, or Quewd's download host.
     pub fn new(override_source: Option<&str>) -> Self {
         match override_source.map(str::trim) {
             Some(source) if !source.is_empty() => {
                 Self::Mirror(source.trim_end_matches('/').to_owned())
             }
-            _ => Self::GitHub,
+            _ => Self::Mirror(DEFAULT_RELEASE_BASE.to_owned()),
         }
     }
 
@@ -119,19 +118,11 @@ impl std::fmt::Display for ReleaseVersion {
     }
 }
 
-/// The parts of GitHub's release object the updater reads.
+/// The part of `latest.json` the updater reads.
 #[derive(Debug, serde::Deserialize)]
 pub struct Release {
     #[serde(rename = "tag_name")]
     pub tag: String,
-    #[serde(default)]
-    assets: Vec<ReleaseAsset>,
-}
-
-#[derive(Debug, serde::Deserialize)]
-struct ReleaseAsset {
-    name: String,
-    browser_download_url: String,
 }
 
 /// This platform's archive in a release, with its checksum file.
@@ -165,14 +156,9 @@ impl Release {
     ) -> Option<PlatformAsset> {
         let archive_name = format!("quewd-desktop-{}-{os}-{arch}.{extension}", self.tag);
         let checksum_name = format!("{archive_name}.sha256");
+        // Files are found by name beside the manifest; a missing one fails
+        // the download instead.
         let url_of = |name: &str| match source {
-            ReleaseSource::GitHub => self
-                .assets
-                .iter()
-                .find(|asset| asset.name == name)
-                .map(|asset| asset.browser_download_url.clone()),
-            // A mirror's files are found by name; a missing one fails the
-            // download instead.
             ReleaseSource::Mirror(base) => Some(ReleaseSource::mirror_file(base, name)),
         };
         Some(PlatformAsset {
@@ -189,7 +175,7 @@ pub struct Downloaded {
     pub checksum: String,
 }
 
-/// Reads releases from GitHub or a mirror.
+/// Reads releases from Quewd's download host or a mirror.
 pub struct ReleaseClient {
     http: reqwest::Client,
     source: ReleaseSource,
@@ -198,7 +184,6 @@ pub struct ReleaseClient {
 impl ReleaseClient {
     pub fn new(source: ReleaseSource) -> reqwest::Result<Self> {
         let http = reqwest::Client::builder()
-            // GitHub's API rejects requests without a user agent.
             .user_agent(format!("quewd-desktop/{}", super::VERSION))
             .timeout(REQUEST_TIMEOUT)
             .build()?;
@@ -211,20 +196,8 @@ impl ReleaseClient {
 
     /// The newest published, non-prerelease release.
     pub async fn latest(&self) -> Result<Release, FetchError> {
-        let manifest = match &self.source {
-            ReleaseSource::GitHub => {
-                return Ok(self
-                    .http
-                    .get(LATEST_RELEASE_URL)
-                    .header(reqwest::header::ACCEPT, "application/vnd.github+json")
-                    .send()
-                    .await?
-                    .error_for_status()?
-                    .json()
-                    .await?);
-            }
-            ReleaseSource::Mirror(base) => ReleaseSource::mirror_file(base, MIRROR_MANIFEST),
-        };
+        let ReleaseSource::Mirror(base) = &self.source;
+        let manifest = ReleaseSource::mirror_file(base, MIRROR_MANIFEST);
         Ok(serde_json::from_slice(&self.fetch(&manifest).await?)?)
     }
 

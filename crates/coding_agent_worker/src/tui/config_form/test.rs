@@ -49,15 +49,15 @@ fn creates_a_valid_production_config() {
     assert_eq!(config.workspace.path, directory.path());
     assert_eq!(
         config.macro_api.api_url,
-        "https://gateway.macro.com/agent-harness"
+        "https://v2-api.quewd.com/agent-harness"
     );
     assert_eq!(
         config.macro_api.gateway_url(),
-        "wss://gateway.macro.com/agent-harness/runtime/ws"
+        "wss://v2-api.quewd.com/agent-harness/runtime/ws"
     );
     assert_eq!(
         config.macro_api.storage_url,
-        "https://gateway.macro.com/dss"
+        "https://v2-api.quewd.com/dss"
     );
     assert_eq!(config.credentials, None);
     assert_private_mode(&path);
@@ -75,11 +75,11 @@ fn creates_a_dev_config_when_dev_mode_is_set() {
 
     assert_eq!(
         config.macro_api.api_url,
-        "https://dev-gateway.macro.com/agent-harness"
+        "http://localhost:8101/agent-harness"
     );
     assert_eq!(
         config.macro_api.gateway_url(),
-        "wss://dev-gateway.macro.com/agent-harness/runtime/ws"
+        "ws://localhost:8101/agent-harness/runtime/ws"
     );
     assert_eq!(config.macro_api.storage_url, DEV_STORAGE_URL);
     assert_eq!(config.macro_api.web_url, DEV_WEB_URL);
@@ -93,7 +93,7 @@ fn editing_a_setting_preserves_comments() {
     ConfigForm::create_for_deployment(&path, &agent, directory.path(), Deployment::Production)
         .expect("create config");
     let original = fs::read_to_string(&path).expect("read config");
-    assert!(original.contains("# quewd-desktop configuration"));
+    assert!(original.contains("# Quewd Desktop configuration"));
 
     let workspace = directory.path().join("other");
     fs::create_dir(&workspace).expect("create workspace");
@@ -103,7 +103,7 @@ fn editing_a_setting_preserves_comments() {
     form.save().expect("save form");
 
     let edited = fs::read_to_string(&path).expect("read edited config");
-    assert!(edited.contains("# quewd-desktop configuration"));
+    assert!(edited.contains("# Quewd Desktop configuration"));
     assert!(edited.contains(&format!("path = {:?}", workspace.to_string_lossy())));
     assert_private_mode(&path);
 }
@@ -129,7 +129,7 @@ fn persists_and_clears_embedded_credentials_without_losing_comments() {
     assert!(
         fs::read_to_string(&path)
             .expect("read config")
-            .contains("# quewd-desktop configuration")
+            .contains("# Quewd Desktop configuration")
     );
     assert_private_mode(&path);
 
@@ -307,4 +307,44 @@ fn native_settings_round_trip_and_agent_switch_resets_provider_defaults() {
     form.apply_text(Setting::HerdrStorage, "").unwrap();
     form.save().unwrap();
     assert!(Config::load(&path).unwrap().herdr.storage_path.is_none());
+}
+
+#[test]
+fn deployment_urls_land_in_one_table_whichever_one_the_config_has() {
+    let directory = tempfile::tempdir().expect("temp dir");
+    let urls = ("http://a.test/agent-harness", "http://a.test/dss", "http://a.test/app");
+
+    // A fresh dev config writes [quewd]; changing the URLs later keeps that one table.
+    let fresh = directory.path().join("fresh.toml");
+    let agent = discover(&HermesOnly).remove(0);
+    ConfigForm::create_for_deployment(&fresh, &agent, directory.path(), Deployment::Development)
+        .expect("create config");
+    let mut form = ConfigForm::load(&fresh).expect("load form");
+    form.set_deployment_urls(urls.0, urls.1, urls.2);
+    form.set_egress_url("http://egress.test");
+    form.save().expect("save");
+    let text = fs::read_to_string(&fresh).expect("read");
+    assert!(!text.contains("[macro]"), "{text}");
+    let config = Config::load(&fresh).expect("reload");
+    assert_eq!(config.macro_api.api_url, urls.0);
+    assert_eq!(config.macro_api.web_url, urls.2);
+    assert_eq!(config.macro_api.egress_url.as_deref(), Some("http://egress.test"));
+
+    // A config written before the rename has [macro]; edits stay in it, never a second table.
+    let old = directory.path().join("old.toml");
+    fs::write(
+        &old,
+        "[macro]\nweb_url = \"http://old.test/app\"\n\n[harness]\ncommand = \"hermes\"\nargs = [\"acp\"]\n\n[workspace]\npath = \".\"\n",
+    )
+    .expect("write old");
+    let mut form = ConfigForm::load(&old).expect("load old");
+    form.set_deployment_urls(urls.0, urls.1, urls.2);
+    form.set_egress_url("http://egress.test");
+    form.save().expect("save old");
+    let text = fs::read_to_string(&old).expect("read old");
+    assert!(!text.contains("[quewd]"), "{text}");
+    let config = Config::load(&old).expect("reload old");
+    assert_eq!(config.macro_api.api_url, urls.0);
+    assert_eq!(config.macro_api.storage_url, urls.1);
+    assert_eq!(config.macro_api.egress_url.as_deref(), Some("http://egress.test"));
 }
