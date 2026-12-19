@@ -2417,3 +2417,5 @@ html:not([data-theme-light='true']):not([data-modality='mouse']):not([data-modal
     animation: none;
   }
 }
+
+.release-timing-probe{display:none}
