@@ -160,6 +160,13 @@ export const DeleteAccountRoutePage = () => (
 );
 export const SupportRoutePage = () => <LegalRoutePage slug="support" />;
 
+const PageNotFound = lazy(async () => ({
+  default: (await import('@app/features/public-site/views/page-not-found'))
+    .PageNotFound,
+}));
+/** An address nothing handles: the 404 page, with a way home. */
+export const PageNotFoundRoutePage = () => <PageNotFound />;
+
 const PortfolioPage = lazy(async () => ({
   default: (await import('@app/features/public-site/views/portfolio-page'))
     .PortfolioRoutePage,

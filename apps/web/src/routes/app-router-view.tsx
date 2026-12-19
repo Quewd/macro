@@ -112,6 +112,7 @@ import {
   ShareNamedRoutePage,
   ShareRoutePage,
   SignupPage,
+  PageNotFoundRoutePage,
   SupportRoutePage,
   TaskSlugPage,
   TermsRoutePage,
@@ -197,6 +198,7 @@ import {
   meetRoute,
   mobileEmailSignupRoute,
   notFoundRoute,
+  pageNotFoundRoute,
   notificationsCalendarRoute,
   notificationsRoute,
   onboardingRoute,
@@ -611,6 +613,7 @@ export function appRouteElements(): JSX.Element {
         <Route definition={legacyContentRoute} />
         <Route definition={notFoundRoute} component={NotFound} />
       </Route>
+      <Route definition={pageNotFoundRoute} component={PageNotFoundRoutePage} />
     </>
   );
 }
