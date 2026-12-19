@@ -864,6 +864,19 @@ pub enum ConnectorsError {
     /// The display name is empty.
     #[error("the name is empty")]
     EmptyName,
+    /// The API key is empty.
+    #[error("the API key is empty")]
+    EmptyApiKey,
+    /// A key was sent for a server the user is already signed in to; adding
+    /// it would replace the working sign-in.
+    #[error("{0} is already connected")]
+    AlreadyConnected(ServerUrl),
+    /// The header name for an API key is not a valid HTTP header name.
+    #[error("`{0}` is not a valid header name")]
+    InvalidHeaderName(String),
+    /// The server refused the API key (401 or 403).
+    #[error("{0} did not accept the API key")]
+    ApiKeyRejected(ServerUrl),
     /// A source's store or vendor failed.
     #[error("connectors internal error: {0:?}")]
     Internal(rootcause::Report),

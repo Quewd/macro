@@ -58,6 +58,8 @@ export function useAddPlugin() {
     url: string;
     /** A key the server takes instead of a sign-in. */
     apiKey?: string;
+    /** The header the key goes in, when the server does not take a bearer. */
+    apiKeyHeader?: string;
   }) => {
     if (adding() !== undefined) return false;
     // Safari opens a sign-in tab only inside the click, and adding the server
@@ -70,7 +72,11 @@ export function useAddPlugin() {
       key = (await mutation.mutateAsync(plugin)).key;
     } catch {
       popup?.close();
-      toast.failure(`Couldn’t add ${plugin.name}`);
+      toast.failure(
+        plugin.apiKey
+          ? `Couldn’t add ${plugin.name}. Check the API key and header name; the server may have refused the key.`
+          : `Couldn’t add ${plugin.name}`
+      );
       return false;
     } finally {
       setAdding(undefined);

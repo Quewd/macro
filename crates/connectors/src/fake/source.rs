@@ -11,8 +11,8 @@ use crate::domain::ports::{
     SourceKind, SourceRefusal,
 };
 use crate::domain::resolve;
-use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_toolset::McpServer;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rmcp::ServiceExt as _;
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ErrorData,
@@ -398,6 +398,7 @@ impl ServerDirectory for FakeSource {
         user: &MacroUserIdStr<'static>,
         url: &ServerUrl,
         _api_key: &str,
+        _header: Option<&str>,
     ) -> Result<(), rootcause::Report> {
         let key = ConnectorKey::Server(url.clone());
         let mut store = lock(&self.store);

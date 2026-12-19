@@ -12,6 +12,9 @@ export interface AddServerRequest {
   /** An API key for a server that takes one instead of a sign-in, sent to
 it as a bearer credential. Stored encrypted; never returned. */
   apiKey?: string | null;
+  /** The header to send the key in instead of `Authorization: Bearer`,
+for a server that names its own (say `X-Api-Key`). */
+  apiKeyHeader?: string | null;
   /** Its display name; its tools are listed under it. */
   name: string;
   /** The server's streamable HTTP URL. */

@@ -553,10 +553,9 @@ describe('unified Integrations page', () => {
     await openTab('MCPs');
     fireEvent.click(screen.getByRole('button', { name: 'Connect My issues' }));
     await waitFor(() =>
-      expect(mocks.connect).toHaveBeenCalledWith({
-        key: linear.key,
-        container: undefined,
-      })
+      expect(mocks.connect).toHaveBeenCalledWith(
+        expect.objectContaining({ key: linear.key })
+      )
     );
   });
 
@@ -569,10 +568,13 @@ describe('unified Integrations page', () => {
       ),
     ];
     let finish: (outcome: 'closed') => void = () => {};
-    mocks.connect.mockReturnValueOnce(
-      new Promise((resolve) => {
-        finish = resolve;
-      })
+    mocks.connect.mockImplementationOnce(
+      (args: { onSignInOpened?: () => void }) => {
+        args.onSignInOpened?.();
+        return new Promise((resolve) => {
+          finish = resolve;
+        });
+      }
     );
     render(() => (
       <IntegrationsView
@@ -617,10 +619,9 @@ describe('unified Integrations page', () => {
     const signIn = await screen.findByRole('menuitem', { name: 'Sign in' });
     fireEvent.keyDown(signIn, { key: 'Enter' });
     await waitFor(() =>
-      expect(mocks.connect).toHaveBeenCalledWith({
-        key: tools.key,
-        container: undefined,
-      })
+      expect(mocks.connect).toHaveBeenCalledWith(
+        expect.objectContaining({ key: tools.key })
+      )
     );
   });
 
@@ -648,11 +649,9 @@ describe('unified Integrations page', () => {
       await screen.findByRole('button', { name: 'Uninstall' })
     ).toBeTruthy();
     expect(
-      screen.getByRole('region', { name: 'Connected accounts' })
+      screen.getByRole('region', { name: 'Connected account' })
     ).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: 'Connect another account' })
-    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reconnect' })).toBeTruthy();
   });
 
   it('offers Sign in on a server whose grant is dead', async () => {
@@ -892,6 +891,70 @@ describe('plugins (MCP servers) by URL', () => {
     expect(mocks.connect).not.toHaveBeenCalled();
   });
 
+  it('opens the skills import from the Add menu while browsing the directory', async () => {
+    viewList();
+    openBrowse();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Add' }), {
+      key: 'Enter',
+    });
+    fireEvent.keyDown(
+      await screen.findByRole('menuitem', { name: 'Import skills' }),
+      { key: 'Enter' }
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Choose files or zip' })
+    ).toBeTruthy();
+  });
+
+  function fillKeyedServer(header?: string) {
+    viewList();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Add' }), {
+      key: 'Enter',
+    });
+    fireEvent.keyDown(
+      screen.getByRole('menuitem', { name: 'Add MCP server' }),
+      { key: 'Enter' }
+    );
+    fireEvent.input(
+      screen.getByPlaceholderText('https://mcp.example.com/mcp'),
+      { target: { value: 'https://mcp.keyed.com/mcp' } }
+    );
+    fireEvent.input(
+      screen.getByPlaceholderText(
+        'For servers that take a key instead of a sign-in'
+      ),
+      { target: { value: 'sk-test' } }
+    );
+    if (header)
+      fireEvent.input(screen.getByPlaceholderText('X-Api-Key'), {
+        target: { value: header },
+      });
+    fireEvent.click(screen.getByRole('button', { name: 'Save', hidden: true }));
+  }
+
+  it('sends the key under the header name the user gave', async () => {
+    mocks.addServer.mockResolvedValue({ key: 'server/keyed' });
+    fillKeyedServer('X-Api-Key');
+    await vi.waitFor(() =>
+      expect(mocks.addServer).toHaveBeenCalledWith({
+        name: 'Keyed',
+        url: 'https://mcp.keyed.com/mcp',
+        apiKey: 'sk-test',
+        apiKeyHeader: 'X-Api-Key',
+      })
+    );
+  });
+
+  it('says the key may have been refused when adding with a key fails', async () => {
+    mocks.addServer.mockRejectedValue(new Error('refused'));
+    fillKeyedServer();
+    await vi.waitFor(() =>
+      expect(mocks.failure).toHaveBeenCalledWith(
+        expect.stringContaining('API key')
+      )
+    );
+  });
+
   it('offers Linear, Notion and Granola as plugins, not Coming soon, without Quewd apps', () => {
     vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
     view();
@@ -1087,10 +1150,9 @@ describe('must not break: every connector stays reachable', () => {
     await openTab('MCPs');
     fireEvent.click(screen.getByRole('button', { name: 'Connect Team tools' }));
     await waitFor(() =>
-      expect(mocks.connect).toHaveBeenCalledWith({
-        key: custom.key,
-        container: undefined,
-      })
+      expect(mocks.connect).toHaveBeenCalledWith(
+        expect.objectContaining({ key: custom.key })
+      )
     );
     // Everything else connects from the directory.
     openBrowse();

@@ -7,8 +7,8 @@
 //! stay inside the crate, so no other crate can name a source or tell which
 //! one holds a connection.
 
-pub(crate) mod catalog;
 pub mod app_webhooks;
+pub(crate) mod catalog;
 pub mod discovery;
 pub mod models;
 pub(crate) mod policy;

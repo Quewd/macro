@@ -28,21 +28,24 @@ export function createConnectAction(options: {
     const name = options.name();
     setBusy(true);
     const key = options.key();
-    progress?.begin({
-      key,
-      name,
-      // Opens the provider's sign-in again; the first attempt keeps polling.
-      reopen: () =>
-        fireAndForget(
-          connectConnector({ key, account: options.account?.() }),
-          'connect-reopen'
-        ),
-    });
     try {
       const outcome = await connectConnector({
         key: options.key(),
         account: options.account?.(),
         container: options.container?.(),
+        // The banner is for a sign-in the user has to finish elsewhere; a
+        // server that needs none connects without one.
+        onSignInOpened: () =>
+          progress?.begin({
+            key,
+            name,
+            // Opens the provider's sign-in again; the first attempt keeps polling.
+            reopen: () =>
+              fireAndForget(
+                connectConnector({ key, account: options.account?.() }),
+                'connect-reopen'
+              ),
+          }),
       });
       if (outcome === 'connected') options.onConnected?.();
     } catch {

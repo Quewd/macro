@@ -9,7 +9,9 @@ pub(crate) use mcp_toolset::McpServer;
 pub use oauth_client_metadata::OAuthClientMetadata;
 pub(crate) use quewd_user_id::user_id::MacroUserIdStr;
 pub(crate) use rmcp::transport::auth::StoredCredentials;
-pub(crate) use server::{McpServerRecord, dial_with_bearer};
+pub(crate) use server::{
+    McpServerRecord, api_key_credentials, api_key_header_value, dial_with_bearer,
+};
 
 /// GitHub's hosted MCP server. A user's Quewd GitHub account link authorizes
 /// it; see [`crate::outbound::github_link`].

@@ -75,6 +75,16 @@ export function PluginDetailPage(props: {
   };
 
   const connected = () => props.leftover.status === 'connected';
+  // The connection holds no account name, so a server shows its host and an
+  // app its own name rather than an invented account.
+  const accountLabel = () => {
+    if (props.leftover.kind !== 'server') return props.leftover.title;
+    try {
+      return new URL(props.leftover.subtitle).host;
+    } catch {
+      return props.leftover.title;
+    }
+  };
 
   return (
     <SettingsPage
@@ -138,9 +148,9 @@ export function PluginDetailPage(props: {
           </dl>
         </Show>
 
-        <section aria-label="Connected accounts" class="flex flex-col">
+        <section aria-label="Connected account" class="flex flex-col">
           <h3 class="pb-2 text-[13px] font-medium text-ink-muted">
-            Connected accounts
+            Connected account
           </h3>
           <div class="flex min-h-[60px] items-center gap-3 border-b border-ink/6 py-3">
             <span
@@ -150,9 +160,11 @@ export function PluginDetailPage(props: {
               {initialsOf(props.leftover.title)}
             </span>
             <span class="min-w-0 flex-1 truncate text-[15px] font-semibold text-ink">
-              {props.leftover.title} account
+              {accountLabel()}
             </span>
-            <span class="text-[13px] text-ink-extra-muted">Primary</span>
+            <span class="text-[13px] text-ink-extra-muted">
+              {connected() ? 'Connected' : 'Off'}
+            </span>
             <ConnectionMore
               items={[
                 {
@@ -178,7 +190,7 @@ export function PluginDetailPage(props: {
             onClick={startConnect}
           >
             <PlusIcon class="size-4 text-ink-muted" />
-            Connect another account
+            Reconnect
           </button>
         </section>
       </div>

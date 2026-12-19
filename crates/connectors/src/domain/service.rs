@@ -15,8 +15,8 @@ use crate::domain::ports::{
     SourceKind, SourceRefusal,
 };
 use crate::domain::resolve::{self, MacroConnectEnabledFlag, Resolution};
-use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_toolset::{ConnectedServer, RemoteMcpToolSet};
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
@@ -135,6 +135,7 @@ pub trait ConnectionManagementService: Send + Sync + 'static {
         user: &MacroUserIdStr<'static>,
         url: ServerUrl,
         api_key: &str,
+        header: Option<&str>,
     ) -> impl Future<Output = Result<()>> + Send;
 
     /// Turn a connection on or off.
@@ -600,6 +601,7 @@ fn refusal_error(report: rootcause::Report) -> ConnectorsError {
         SourceRefusal::Unsupported(ConnectorKey::App(app)) => ConnectorsError::UnknownApp(app),
         SourceRefusal::NonPublic(url) => ConnectorsError::NonPublicServer(url),
         SourceRefusal::EmptyName => ConnectorsError::EmptyName,
+        SourceRefusal::ApiKeyRejected(url) => ConnectorsError::ApiKeyRejected(url),
     }
 }
 
@@ -879,9 +881,16 @@ impl ConnectionManagementService for Connectors {
         user: &MacroUserIdStr<'static>,
         url: ServerUrl,
         api_key: &str,
+        header: Option<&str>,
     ) -> Result<()> {
         if api_key.trim().is_empty() {
-            return Err(ConnectorsError::EmptyName);
+            return Err(ConnectorsError::EmptyApiKey);
+        }
+        let header = header.map(str::trim).filter(|name| !name.is_empty());
+        if let Some(name) = header
+            && http::HeaderName::from_bytes(name.as_bytes()).is_err()
+        {
+            return Err(ConnectorsError::InvalidHeaderName(name.to_owned()));
         }
         let servers = self
             .inner
@@ -889,7 +898,7 @@ impl ConnectionManagementService for Connectors {
             .as_ref()
             .ok_or_else(|| ConnectorsError::NotFound(ConnectorKey::Server(url.clone())))?;
         servers
-            .set_api_key(user, &url, api_key.trim())
+            .set_api_key(user, &url, api_key.trim(), header)
             .await
             .map_err(refusal_error)
     }

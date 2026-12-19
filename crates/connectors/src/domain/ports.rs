@@ -11,8 +11,8 @@ use crate::domain::models::{
     AddedBy, ApiBytesResponse, ApiRequest, ApiResponse, ConnectStep, ConnectorId, ConnectorKey,
     ServerUrl, Surfaces, Upstream,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_toolset::McpServer;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 /// Which source holds a connection. Only the resolver reads it.
@@ -116,6 +116,9 @@ pub(crate) enum SourceRefusal {
     /// A server's display name is empty.
     #[error("the name is empty")]
     EmptyName,
+    /// The server answered the API key with 401 or 403.
+    #[error("{0} did not accept the API key")]
+    ApiKeyRejected(ServerUrl),
 }
 
 /// One place a user's connections live.
@@ -295,6 +298,7 @@ pub(crate) trait ServerDirectory: Send + Sync {
         user: &MacroUserIdStr<'static>,
         url: &ServerUrl,
         api_key: &str,
+        header: Option<&str>,
     ) -> Result<(), rootcause::Report>;
 }
 

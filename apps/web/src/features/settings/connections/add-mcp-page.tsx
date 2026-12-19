@@ -1,5 +1,5 @@
 import { Button } from '@ui';
-import { createSignal } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { SettingsPage } from '../primitives';
 import { pluginNameFromUrl, useAddPlugin } from './add-plugin';
 
@@ -12,6 +12,7 @@ export function AddMcpPage(props: { onBack: () => void; onAdded: () => void }) {
   const [name, setName] = createSignal('');
   const [url, setUrl] = createSignal('');
   const [apiKey, setApiKey] = createSignal('');
+  const [header, setHeader] = createSignal('');
   const plugin = useAddPlugin();
 
   const submit = () => {
@@ -20,7 +21,12 @@ export function AddMcpPage(props: { onBack: () => void; onAdded: () => void }) {
     const label = name().trim() || pluginNameFromUrl(address);
     if (!label || !address) return;
     void plugin
-      .add({ name: label, url: address, apiKey: apiKey().trim() || undefined })
+      .add({
+        name: label,
+        url: address,
+        apiKey: apiKey().trim() || undefined,
+        apiKeyHeader: header().trim() || undefined,
+      })
       .then((added) => {
         if (added) props.onAdded();
       });
@@ -88,9 +94,25 @@ export function AddMcpPage(props: { onBack: () => void; onAdded: () => void }) {
             onInput={(event) => setApiKey(event.currentTarget.value)}
           />
           <span class="text-xs text-ink-extra-muted">
-            Sent to the server as a bearer token. Stored encrypted.
+            Sent to the server as a bearer token unless you name a header below.
+            Stored encrypted.
           </span>
         </label>
+        <Show when={apiKey().trim()}>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-sm font-medium text-ink">
+              Header name (optional)
+            </span>
+            <input
+              type="text"
+              autocomplete="off"
+              class="settings-input w-full"
+              placeholder="X-Api-Key"
+              value={header()}
+              onInput={(event) => setHeader(event.currentTarget.value)}
+            />
+          </label>
+        </Show>
         <div class="flex justify-end gap-2 pt-1">
           <Button variant="ghost" size="md" onClick={props.onBack}>
             Cancel

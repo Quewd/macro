@@ -107,11 +107,19 @@ export function skillsFromFiles(files: SkillSourceFile[]): SkillDraft[] {
 
 /** The markdown files inside a zip archive, as text. */
 export function readZip(bytes: Uint8Array): SkillSourceFile[] {
+  let kept = 0;
   const entries = unzipSync(bytes, {
-    filter: (entry) =>
-      MARKDOWN_FILE.test(entry.name) &&
-      !entry.name.startsWith('__MACOSX/') &&
-      entry.originalSize <= MAX_FILE_BYTES,
+    filter: (entry) => {
+      if (
+        !MARKDOWN_FILE.test(entry.name) ||
+        entry.name.startsWith('__MACOSX/') ||
+        entry.originalSize > MAX_FILE_BYTES ||
+        kept >= MAX_FILES
+      )
+        return false;
+      kept += 1;
+      return true;
+    },
   });
   const decoder = new TextDecoder();
   return Object.entries(entries)

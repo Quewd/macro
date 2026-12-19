@@ -20,15 +20,34 @@ fn only_a_fresh_delivery_signed_with_the_endpoint_secret_is_trusted() {
     let good = format!("t={now},v1={}", sign(SECRET, now, BODY));
     assert!(stripe_signature_valid(&good, BODY, SECRET, now));
     // One of several v1 signatures may match, as while a secret rolls.
-    let rolling = format!("t={now},v1={},v1={}", sign("whsec_old", now, BODY), sign(SECRET, now, BODY));
+    let rolling = format!(
+        "t={now},v1={},v1={}",
+        sign("whsec_old", now, BODY),
+        sign(SECRET, now, BODY)
+    );
     assert!(stripe_signature_valid(&rolling, BODY, SECRET, now));
 
     // Another secret, a changed body, an old delivery, or no signature.
     let other = format!("t={now},v1={}", sign("whsec_other", now, BODY));
     assert!(!stripe_signature_valid(&other, BODY, SECRET, now));
-    assert!(!stripe_signature_valid(&good, b"{\"id\":\"evt_2\"}", SECRET, now));
-    assert!(!stripe_signature_valid(&good, BODY, SECRET, now + STRIPE_TOLERANCE_SECONDS + 1));
-    assert!(!stripe_signature_valid(&format!("t={now}"), BODY, SECRET, now));
+    assert!(!stripe_signature_valid(
+        &good,
+        b"{\"id\":\"evt_2\"}",
+        SECRET,
+        now
+    ));
+    assert!(!stripe_signature_valid(
+        &good,
+        BODY,
+        SECRET,
+        now + STRIPE_TOLERANCE_SECONDS + 1
+    ));
+    assert!(!stripe_signature_valid(
+        &format!("t={now}"),
+        BODY,
+        SECRET,
+        now
+    ));
     assert!(!stripe_signature_valid("", BODY, SECRET, now));
 }
 
@@ -51,11 +70,15 @@ fn registration_follows_the_write_tools_schema_and_reads_back_the_secret() {
     let arguments = stripe_register_arguments(&operation_style, "https://api.example.com/hook");
     assert_eq!(arguments["stripe_api_operation_id"], "PostWebhookEndpoints");
     assert_eq!(arguments["confirm"], true);
-    assert_eq!(arguments["parameters"]["url"], "https://api.example.com/hook");
+    assert_eq!(
+        arguments["parameters"]["url"],
+        "https://api.example.com/hook"
+    );
     let plain = stripe_register_arguments(&json!({ "properties": { "parameters": {} } }), "u");
     assert!(!plain.contains_key("stripe_api_operation_id"));
 
-    let output = json!({ "result": { "object": "webhook_endpoint", "id": "we_1", "secret": "whsec_abc" } });
+    let output =
+        json!({ "result": { "object": "webhook_endpoint", "id": "we_1", "secret": "whsec_abc" } });
     assert_eq!(
         registered_endpoint(&output),
         Some(("we_1".to_owned(), "whsec_abc".to_owned()))
@@ -98,8 +121,14 @@ fn a_tools_output_is_its_structured_content_or_json_text() {
     assert_eq!(output_value(structured), Some(json!({ "issues": [] })));
     let text = CallToolResult::success(vec![Content::text(r#"[{"id":"a"}]"#)]);
     assert_eq!(output_value(text), Some(json!([{ "id": "a" }])));
-    assert_eq!(output_value(CallToolResult::success(vec![Content::text("hello")])), None);
-    assert_eq!(output_value(CallToolResult::error(vec![Content::text("[]")])), None);
+    assert_eq!(
+        output_value(CallToolResult::success(vec![Content::text("hello")])),
+        None
+    );
+    assert_eq!(
+        output_value(CallToolResult::error(vec![Content::text("[]")])),
+        None
+    );
 }
 
 #[test]
@@ -146,7 +175,11 @@ mod service {
     }
 
     impl AppWebhookStore for Store {
-        async fn registered(&self, owner: &MacroUserIdStr<'static>, app: &str) -> Result<bool, Report> {
+        async fn registered(
+            &self,
+            owner: &MacroUserIdStr<'static>,
+            app: &str,
+        ) -> Result<bool, Report> {
             Ok(self
                 .endpoints
                 .lock()
@@ -165,7 +198,11 @@ mod service {
             endpoints.insert(endpoint.id, (endpoint.clone(), None));
             Ok(true)
         }
-        async fn complete(&self, endpoint: &WebhookEndpoint, vendor: Option<&str>) -> Result<(), Report> {
+        async fn complete(
+            &self,
+            endpoint: &WebhookEndpoint,
+            vendor: Option<&str>,
+        ) -> Result<(), Report> {
             if self.fail_complete {
                 return Err(rootcause::report!("database down"));
             }
@@ -182,7 +219,12 @@ mod service {
             Ok(())
         }
         async fn find(&self, id: Uuid) -> Result<Option<WebhookEndpoint>, Report> {
-            Ok(self.endpoints.lock().unwrap().get(&id).map(|(endpoint, _)| endpoint.clone()))
+            Ok(self
+                .endpoints
+                .lock()
+                .unwrap()
+                .get(&id)
+                .map(|(endpoint, _)| endpoint.clone()))
         }
         async fn receive(&self, endpoint_id: Uuid, event: &PushedEvent) -> Result<bool, Report> {
             let mut deliveries = self.deliveries.lock().unwrap();
@@ -218,11 +260,20 @@ mod service {
 
     impl AppToolSet for Tools {
         fn tools(&self) -> Vec<(&str, &str, Value)> {
-            vec![("Stripe", "stripe_api_write", json!({ "properties": {
+            vec![(
+                "Stripe",
+                "stripe_api_write",
+                json!({ "properties": {
                 "stripe_api_operation_id": {}, "parameters": {}, "confirm": {},
-            } }))]
+            } }),
+            )]
         }
-        async fn call(&self, _: &str, _: &str, arguments: Map<String, Value>) -> Result<CallToolResult, Report> {
+        async fn call(
+            &self,
+            _: &str,
+            _: &str,
+            arguments: Map<String, Value>,
+        ) -> Result<CallToolResult, Report> {
             self.calls.lock().unwrap().push(arguments);
             Ok(self.answer.clone())
         }
@@ -261,7 +312,11 @@ mod service {
 
     impl AppToolAccess for Apps {
         type Tools = Tools;
-        async fn open(&self, _: &MacroUserIdStr<'static>, _: &str) -> Result<AppReach<Tools>, Report> {
+        async fn open(
+            &self,
+            _: &MacroUserIdStr<'static>,
+            _: &str,
+        ) -> Result<AppReach<Tools>, Report> {
             Ok(match *self.reach.lock().unwrap() {
                 Reach::Gone => AppReach::NotConnected,
                 Reach::Unreachable => AppReach::Unreachable,
@@ -284,7 +339,10 @@ mod service {
         // An answer that is not JSON, then a store that fails to keep it:
         // either way the endpoint Stripe made is the only one.
         for (answer, fail_complete) in [
-            (CallToolResult::success(vec![Content::text("Created webhook endpoint")]), false),
+            (
+                CallToolResult::success(vec![Content::text("Created webhook endpoint")]),
+                false,
+            ),
             (created(), true),
         ] {
             let apps = Arc::new(Apps::answering(answer));
@@ -302,7 +360,9 @@ mod service {
 
     #[tokio::test]
     async fn a_refused_registration_is_tried_again_later() {
-        let apps = Arc::new(Apps::answering(CallToolResult::error(vec![Content::text("no")])));
+        let apps = Arc::new(Apps::answering(CallToolResult::error(vec![Content::text(
+            "no",
+        )])));
         let webhooks = AppWebhooks::new(Store::default(), Arc::clone(&apps), "https://api");
         assert!(webhooks.ensure(&owner(), STRIPE).await.is_err());
         assert!(webhooks.ensure(&owner(), STRIPE).await.is_err());
@@ -319,28 +379,51 @@ mod service {
         let signed = |secret: &str| format!("t={now},v1={}", sign(secret, now, BODY));
         let deliver = |id, signature: Option<String>| {
             let webhooks = &webhooks;
-            async move { webhooks.deliver(id, signature.as_deref(), BODY, now).await.unwrap() }
+            async move {
+                webhooks
+                    .deliver(id, signature.as_deref(), BODY, now)
+                    .await
+                    .unwrap()
+            }
         };
 
-        assert_eq!(deliver(endpoint.id, Some(signed("whsec_abc"))).await, Delivery::Accepted);
-        assert_eq!(deliver(endpoint.id, Some(signed("whsec_abc"))).await, Delivery::Duplicate);
-        assert_eq!(deliver(endpoint.id, Some(signed("whsec_other"))).await, Delivery::Refused);
+        assert_eq!(
+            deliver(endpoint.id, Some(signed("whsec_abc"))).await,
+            Delivery::Accepted
+        );
+        assert_eq!(
+            deliver(endpoint.id, Some(signed("whsec_abc"))).await,
+            Delivery::Duplicate
+        );
+        assert_eq!(
+            deliver(endpoint.id, Some(signed("whsec_other"))).await,
+            Delivery::Refused
+        );
         assert_eq!(deliver(endpoint.id, None).await, Delivery::Refused);
-        assert_eq!(deliver(Uuid::from_u128(9), Some(signed("whsec_abc"))).await, Delivery::Refused);
+        assert_eq!(
+            deliver(Uuid::from_u128(9), Some(signed("whsec_abc"))).await,
+            Delivery::Refused
+        );
 
         // An endpoint Stripe gave no secret for, and one for another app.
         for (secret, app) in [(None, STRIPE), (Some("whsec_abc"), "linear")] {
             let other = WebhookEndpoint {
                 id: quewd_uuid::generate_uuid_v7(),
-                owner: MacroUserIdStr::parse_from_str(&format!("macro|{app}-{}@example.com", secret.is_some()))
-                    .unwrap()
-                    .into_owned(),
+                owner: MacroUserIdStr::parse_from_str(&format!(
+                    "macro|{app}-{}@example.com",
+                    secret.is_some()
+                ))
+                .unwrap()
+                .into_owned(),
                 app: app.to_owned(),
                 secret: secret.map(str::to_owned),
             };
             webhooks.store.reserve(&other).await.unwrap();
             webhooks.store.complete(&other, Some("we_2")).await.unwrap();
-            assert_eq!(deliver(other.id, Some(signed("whsec_abc"))).await, Delivery::Refused);
+            assert_eq!(
+                deliver(other.id, Some(signed("whsec_abc"))).await,
+                Delivery::Refused
+            );
         }
         assert_eq!(webhooks.store.deliveries.lock().unwrap().len(), 1);
     }
@@ -362,9 +445,15 @@ mod service {
         assert_eq!(webhooks.retire(&[]).await.unwrap(), 1);
         assert_eq!(
             apps.operations(),
-            vec!["PostWebhookEndpoints", "DeleteWebhookEndpointsWebhookEndpoint"]
+            vec![
+                "PostWebhookEndpoints",
+                "DeleteWebhookEndpointsWebhookEndpoint"
+            ]
         );
-        assert_eq!(apps.calls.lock().unwrap()[1]["parameters"]["webhook_endpoint"], "we_1");
+        assert_eq!(
+            apps.calls.lock().unwrap()[1]["parameters"]["webhook_endpoint"],
+            "we_1"
+        );
         assert!(!webhooks.store.registered(&owner(), STRIPE).await.unwrap());
 
         // The connection removed: forgotten here though still watched.

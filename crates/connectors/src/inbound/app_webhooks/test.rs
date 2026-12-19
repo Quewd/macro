@@ -53,15 +53,27 @@ async fn deliveries_pass_their_signature_and_body_and_answer_by_outcome() {
     let router = || app_webhooks_router::<_, ()>(Arc::clone(&receiver));
     let id = quewd_uuid::generate_uuid_v7();
 
-    assert_eq!(post(router(), &id.to_string(), Some("good")).await, StatusCode::OK);
-    assert_eq!(post(router(), &id.to_string(), Some("again")).await, StatusCode::OK);
-    assert_eq!(post(router(), &id.to_string(), None).await, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        post(router(), &id.to_string(), Some("good")).await,
+        StatusCode::OK
+    );
+    assert_eq!(
+        post(router(), &id.to_string(), Some("again")).await,
+        StatusCode::OK
+    );
+    assert_eq!(
+        post(router(), &id.to_string(), None).await,
+        StatusCode::BAD_REQUEST
+    );
     assert_eq!(
         post(router(), &id.to_string(), Some("boom")).await,
         StatusCode::INTERNAL_SERVER_ERROR
     );
     // Not an endpoint id: never reaches the receiver.
-    assert_eq!(post(router(), "not-a-uuid", Some("good")).await, StatusCode::BAD_REQUEST);
+    assert_eq!(
+        post(router(), "not-a-uuid", Some("good")).await,
+        StatusCode::BAD_REQUEST
+    );
 
     let seen = receiver.seen.lock().unwrap();
     assert_eq!(seen.len(), 4);

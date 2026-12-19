@@ -46,6 +46,51 @@ async fn handshake(
     result
 }
 
+/// Marks an API-key credential sent under a header of its own instead of as
+/// a bearer. The header name rides in the credential's (encrypted) client id,
+/// which an API key has no other use for.
+const KEY_HEADER_MARK: &str = "api-key-header:";
+
+/// The credential for an API key: sent as `Authorization: Bearer` when
+/// `header` is `None`, otherwise as that header's value.
+pub(crate) fn api_key_credentials(
+    api_key: &str,
+    header: Option<&http::HeaderName>,
+    received_at: u64,
+) -> Result<StoredCredentials, serde_json::Error> {
+    let token: rmcp::transport::auth::OAuthTokenResponse =
+        serde_json::from_value(serde_json::json!({
+            "access_token": api_key,
+            "token_type": "bearer",
+        }))?;
+    Ok(StoredCredentials::new(
+        header
+            .map(|name| format!("{KEY_HEADER_MARK}{name}"))
+            .unwrap_or_default(),
+        Some(token),
+        Vec::new(),
+        Some(received_at),
+    ))
+}
+
+/// The header an API-key credential is sent under, when it is not a bearer.
+pub(crate) fn api_key_header(credentials: &StoredCredentials) -> Option<http::HeaderName> {
+    credentials
+        .client_id
+        .strip_prefix(KEY_HEADER_MARK)
+        .and_then(|name| http::HeaderName::from_bytes(name.as_bytes()).ok())
+}
+
+/// The header and key of an API-key credential sent under its own header.
+pub(crate) fn api_key_header_value(
+    credentials: &StoredCredentials,
+) -> Option<(http::HeaderName, String)> {
+    use oauth2::TokenResponse as _;
+    let name = api_key_header(credentials)?;
+    let token = credentials.token_response.as_ref()?;
+    Some((name, token.access_token().secret().clone()))
+}
+
 /// A persisted MCP server entry with connection info and credentials.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -86,6 +131,12 @@ impl McpConnector for McpServerRecord {
     ) -> anyhow::Result<McpServer> {
         http.check_url(&url::Url::parse(&self.url)?)?;
         let config = StreamableHttpClientTransportConfig::with_uri(&*self.url);
+        if let Some((header, token)) = self.credentials.as_ref().and_then(api_key_header_value) {
+            let value = http::HeaderValue::from_str(&token)?;
+            let config = config.custom_headers(std::collections::HashMap::from([(header, value)]));
+            let transport = StreamableHttpClientTransport::with_client(http.transport(), config);
+            return handshake(client_info().serve(transport)).await;
+        }
         match &self.credentials {
             Some(credentials) => {
                 let mut auth_manager = http.authorization_manager(&self.url).await?;

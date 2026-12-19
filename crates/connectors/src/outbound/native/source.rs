@@ -11,11 +11,15 @@ use crate::domain::ports::{
     GrantState, McpConnection, Source, SourceConnection, SourceKind, SourceRefusal,
 };
 use crate::outbound::guarded_http::McpHttp;
-use crate::outbound::native::models::StoredCredentials;
 use crate::outbound::native::models::{
     GITHUB_MCP_SERVER_URL, MacroUserIdStr, McpServer, McpServerRecord,
 };
-use crate::outbound::native::ports::{McpConnector, McpServerStore, OAuthClient};
+use crate::outbound::native::models::{
+    StoredCredentials, api_key_credentials, api_key_header_value,
+};
+use crate::outbound::native::ports::{
+    McpConnector, McpServerHttp as _, McpServerStore, OAuthClient,
+};
 use crate::outbound::native::server_access::{
     ServerAccess, now_epoch_secs, server_access, unexpired_access_token,
 };
@@ -102,20 +106,67 @@ where
         user: &MacroUserIdStr<'static>,
         url: &ServerUrl,
         api_key: &str,
+        header: Option<&str>,
     ) -> Result<(), Report> {
+        let header = header
+            .map(|name| http::HeaderName::from_bytes(name.as_bytes()))
+            .transpose()?;
         let mut record = self.row(user, &ConnectorKey::Server(url.clone())).await?;
-        let token: rmcp::transport::auth::OAuthTokenResponse =
-            serde_json::from_value(serde_json::json!({
-                "access_token": api_key,
-                "token_type": "bearer",
-            }))?;
-        record.credentials = Some(StoredCredentials::new(
-            String::new(),
-            Some(token),
-            Vec::new(),
-            Some(now_epoch_secs()),
-        ));
+        if self.key_refused(url, api_key, header.as_ref()).await {
+            return Err(SourceRefusal::ApiKeyRejected(url.clone()).into());
+        }
+        record.credentials = Some(api_key_credentials(
+            api_key,
+            header.as_ref(),
+            now_epoch_secs(),
+        )?);
         self.save(&record).await
+    }
+
+    /// Whether the server answers an MCP `initialize` carrying `api_key` as a
+    /// bearer with 401 or 403. Anything else (success, another status, or no
+    /// answer) is not a refusal: the key is kept and later calls report the
+    /// server's own error.
+    async fn key_refused(
+        &self,
+        url: &ServerUrl,
+        api_key: &str,
+        header: Option<&http::HeaderName>,
+    ) -> bool {
+        let Ok(parsed) = Url::parse(url.as_str()) else {
+            return false;
+        };
+        if self.http.check_url(&parsed).is_err() {
+            return false;
+        }
+        let initialize = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 0,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-06-18",
+                "capabilities": {},
+                "clientInfo": {"name": mcp_toolset::MCP_CLIENT_NAME, "version": "1"},
+            },
+        });
+        let request = self
+            .http
+            .transport()
+            .post(parsed)
+            .header("accept", "application/json, text/event-stream");
+        let request = match header {
+            Some(name) => request.header(name, api_key),
+            None => request.bearer_auth(api_key),
+        };
+        match request
+            .json(&initialize)
+            .timeout(std::time::Duration::from_secs(10))
+            .send()
+            .await
+        {
+            Ok(response) => matches!(response.status().as_u16(), 401 | 403),
+            Err(_) => false,
+        }
     }
 
     /// The user's rows with their normalized address, leaving out rows whose
@@ -212,8 +263,9 @@ where
         user: &MacroUserIdStr<'static>,
         url: &ServerUrl,
         api_key: &str,
+        header: Option<&str>,
     ) -> Result<(), Report> {
-        NativeSource::set_api_key(self, user, url, api_key).await
+        NativeSource::set_api_key(self, user, url, api_key, header).await
     }
 }
 
@@ -437,6 +489,18 @@ impl<S: McpServerStore> McpConnection for NativeMcp<S> {
     /// expire; no bearer for a server added without signing in.
     async fn upstream(&self) -> Result<Upstream, Report> {
         let url = Url::parse(&self.record.url)?;
+        if let Some((name, token)) = self
+            .record
+            .credentials
+            .as_ref()
+            .and_then(api_key_header_value)
+        {
+            let mut headers = http::HeaderMap::new();
+            let mut value = http::HeaderValue::from_str(&token)?;
+            value.set_sensitive(true);
+            headers.insert(name, value);
+            return Ok(Upstream::new(url, None, headers));
+        }
         let access = server_access(&self.record, &self.http, self.store.clone()).await?;
         let bearer = match access {
             ServerAccess::Anonymous => None,

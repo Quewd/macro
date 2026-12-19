@@ -470,198 +470,205 @@ function IntegrationsOverview(
   );
 
   return (
-    <Switch>
-      <Match when={page() === 'add-mcp'}>
-        <AddMcpPage
-          onBack={() => goTo('list')}
-          onAdded={() => {
-            goTo('list');
-            setTab('mcps');
-          }}
-        />
-      </Match>
-      <Match when={page() === 'detail' && detailLeftover()}>
-        {(leftover) => (
-          <PluginDetailPage
-            leftover={leftover()}
-            icon={lookOf(leftover())?.icon}
-            description={
-              lookOf(leftover())?.description ??
-              (leftover().kind === 'server'
-                ? (leftover() as { subtitle: string }).subtitle
-                : 'Agents can use this app when you ask them to.')
-            }
+    <>
+      <Switch>
+        <Match when={page() === 'add-mcp'}>
+          <AddMcpPage
             onBack={() => goTo('list')}
+            onAdded={() => {
+              goTo('list');
+              setTab('mcps');
+            }}
           />
-        )}
-      </Match>
-      <Match when={page() === 'browse'}>
-        <SettingsPage
-          title="Browse directory"
-          showTitleInSheet
-          onBack={() => goTo('list')}
-          backLabel="Integrations"
-          contentClass="max-w-[960px]"
-          actions={addMenu()}
-        >
-          <div class="flex flex-col gap-4">
-            <ConnectBanner />
-            <SearchBar
-              size="sm"
-              label="Search integrations"
-              placeholder="Search integrations"
-              value={query()}
-              onValueChange={search}
-              onEscape={() => search('')}
-              class="min-w-0"
+        </Match>
+        <Match when={page() === 'detail' && detailLeftover()}>
+          {(leftover) => (
+            <PluginDetailPage
+              leftover={leftover()}
+              icon={lookOf(leftover())?.icon}
+              description={
+                lookOf(leftover())?.description ??
+                (leftover().kind === 'server'
+                  ? (leftover() as { subtitle: string }).subtitle
+                  : 'Agents can use this app when you ask them to.')
+              }
+              onBack={() => goTo('list')}
             />
-            <PluginsTabs
-              label="Directory"
-              value={browseTab()}
-              onChange={setBrowseTab}
-              tabs={[
-                { value: 'plugins', label: 'Plugins' },
-                { value: 'skills', label: 'Skills' },
-              ]}
-            >
-              <PluginsTabs.Panel value="plugins">
-                <AddButtonStyleContext.Provider value={true}>
+          )}
+        </Match>
+        <Match when={page() === 'browse'}>
+          <SettingsPage
+            title="Browse directory"
+            showTitleInSheet
+            onBack={() => goTo('list')}
+            backLabel="Integrations"
+            contentClass="max-w-[960px]"
+            actions={addMenu()}
+          >
+            <div class="flex flex-col gap-4">
+              <ConnectBanner />
+              <SearchBar
+                size="sm"
+                label="Search integrations"
+                placeholder="Search integrations"
+                value={query()}
+                onValueChange={search}
+                onEscape={() => search('')}
+                class="min-w-0"
+              />
+              <PluginsTabs
+                label="Directory"
+                value={browseTab()}
+                onChange={setBrowseTab}
+                tabs={[
+                  { value: 'plugins', label: 'Plugins' },
+                  { value: 'skills', label: 'Skills' },
+                ]}
+              >
+                <PluginsTabs.Panel value="plugins">
+                  <AddButtonStyleContext.Provider value={true}>
+                    <IntegrationsTable
+                      grid
+                      after={
+                        <Show when={nothingMatches()}>
+                          <p class="px-3 py-6 text-sm text-ink-muted">
+                            No integrations match “{query().trim()}”.
+                          </p>
+                        </Show>
+                      }
+                    >
+                      <Show when={inUse().length > 0}>
+                        <DirectoryHeading>Added</DirectoryHeading>
+                      </Show>
+                      <For each={inUse()}>
+                        {(item) => <IntegrationItemRow item={item} />}
+                      </For>
+                      <Show when={popular().length > 0}>
+                        <DirectoryHeading>Popular</DirectoryHeading>
+                      </Show>
+                      <For each={popular()}>
+                        {(item) => <IntegrationItemRow item={item} />}
+                      </For>
+                      <Show when={fresh().length > 0}>
+                        <DirectoryHeading>New</DirectoryHeading>
+                      </Show>
+                      <For each={fresh()}>
+                        {(item) => <IntegrationItemRow item={item} />}
+                      </For>
+                      <Show when={props.agentToolsAvailable && catalogReady()}>
+                        <DirectoryHeading>All apps</DirectoryHeading>
+                        <CatalogRows
+                          catalog={catalog}
+                          entries={catalogEntries}
+                        />
+                      </Show>
+                    </IntegrationsTable>
+                  </AddButtonStyleContext.Provider>
+                </PluginsTabs.Panel>
+                <PluginsTabs.Panel value="skills">
+                  <SkillsPanel rows={skillsMatching} />
+                </PluginsTabs.Panel>
+              </PluginsTabs>
+            </div>
+          </SettingsPage>
+        </Match>
+        <Match when={true}>
+          <SettingsPage
+            title="Integrations"
+            description="Manage plugins, skills, and MCPs"
+            contentClass="max-w-[820px]"
+            bodyClass="mt-5"
+            actions={
+              <div class="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => openBrowse()}
+                >
+                  Browse directory
+                </Button>
+                <Show when={props.agentToolsAvailable}>{addMenu()}</Show>
+              </div>
+            }
+          >
+            <ConnectBanner />
+            {retryBanner}
+            <div class="flex flex-col gap-3">
+              <PluginsTabs
+                label="Integrations"
+                value={tab()}
+                onChange={setTab}
+                tabs={tabDefs()}
+              >
+                <PluginsTabs.Panel value="plugins">
                   <IntegrationsTable
-                    grid
                     after={
-                      <Show when={nothingMatches()}>
-                        <p class="px-3 py-6 text-sm text-ink-muted">
-                          No integrations match “{query().trim()}”.
-                        </p>
+                      <Show when={inUse().length === 0}>
+                        {emptyHint(
+                          'Nothing added yet. Browse the directory to connect an app.'
+                        )}
                       </Show>
                     }
                   >
-                    <Show when={inUse().length > 0}>
-                      <DirectoryHeading>Added</DirectoryHeading>
-                    </Show>
                     <For each={inUse()}>
                       {(item) => <IntegrationItemRow item={item} />}
                     </For>
-                    <Show when={popular().length > 0}>
-                      <DirectoryHeading>Popular</DirectoryHeading>
-                    </Show>
-                    <For each={popular()}>
-                      {(item) => <IntegrationItemRow item={item} />}
-                    </For>
-                    <Show when={fresh().length > 0}>
-                      <DirectoryHeading>New</DirectoryHeading>
-                    </Show>
-                    <For each={fresh()}>
-                      {(item) => <IntegrationItemRow item={item} />}
-                    </For>
-                    <Show when={props.agentToolsAvailable && catalogReady()}>
-                      <DirectoryHeading>All apps</DirectoryHeading>
-                      <CatalogRows catalog={catalog} entries={catalogEntries} />
-                    </Show>
                   </IntegrationsTable>
-                </AddButtonStyleContext.Provider>
-              </PluginsTabs.Panel>
-              <PluginsTabs.Panel value="skills">
-                <SkillsPanel rows={skillsMatching} />
-              </PluginsTabs.Panel>
-            </PluginsTabs>
-          </div>
-        </SettingsPage>
-      </Match>
-      <Match when={true}>
-        <SettingsPage
-          title="Integrations"
-          description="Manage plugins, skills, and MCPs"
-          contentClass="max-w-[820px]"
-          bodyClass="mt-5"
-          actions={
-            <div class="flex items-center gap-2">
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={() => openBrowse()}
-              >
-                Browse directory
-              </Button>
-              <Show when={props.agentToolsAvailable}>{addMenu()}</Show>
-            </div>
-          }
-        >
-          <ConnectBanner />
-          {retryBanner}
-          <div class="flex flex-col gap-3">
-            <PluginsTabs
-              label="Integrations"
-              value={tab()}
-              onChange={setTab}
-              tabs={tabDefs()}
-            >
-              <PluginsTabs.Panel value="plugins">
-                <IntegrationsTable
-                  after={
-                    <Show when={inUse().length === 0}>
-                      {emptyHint(
-                        'Nothing added yet. Browse the directory to connect an app.'
+                </PluginsTabs.Panel>
+                <PluginsTabs.Panel value="apps">
+                  <IntegrationsTable
+                    after={
+                      <Show when={otherLeftovers().length === 0}>
+                        {emptyHint('No connected apps yet.')}
+                      </Show>
+                    }
+                  >
+                    <For each={otherLeftovers()}>
+                      {(leftover) => (
+                        <LeftoverRow
+                          leftover={leftover}
+                          onOpen={() => view.openDetail(leftover.key)}
+                        />
                       )}
-                    </Show>
-                  }
-                >
-                  <For each={inUse()}>
-                    {(item) => <IntegrationItemRow item={item} />}
-                  </For>
-                </IntegrationsTable>
-              </PluginsTabs.Panel>
-              <PluginsTabs.Panel value="apps">
-                <IntegrationsTable
-                  after={
-                    <Show when={otherLeftovers().length === 0}>
-                      {emptyHint('No connected apps yet.')}
-                    </Show>
-                  }
-                >
-                  <For each={otherLeftovers()}>
-                    {(leftover) => (
-                      <LeftoverRow
-                        leftover={leftover}
-                        onOpen={() => view.openDetail(leftover.key)}
-                      />
-                    )}
-                  </For>
-                </IntegrationsTable>
-              </PluginsTabs.Panel>
-              <PluginsTabs.Panel value="mcps">
-                <IntegrationsTable
-                  after={
-                    <Show when={customLeftovers().length === 0}>
-                      {emptyHint('No MCP servers yet. Use Add to connect one.')}
-                    </Show>
-                  }
-                >
-                  <For each={customLeftovers()}>
-                    {(leftover) => (
-                      <LeftoverRow
-                        leftover={leftover}
-                        look={lookOf(leftover)}
-                        onOpen={() => view.openDetail(leftover.key)}
-                      />
-                    )}
-                  </For>
-                </IntegrationsTable>
-              </PluginsTabs.Panel>
-              <PluginsTabs.Panel value="skills">
-                <SkillsPanel rows={skills} />
-              </PluginsTabs.Panel>
-              <PluginsTabs.Panel value="prompts">
-                <PromptsPanel />
-              </PluginsTabs.Panel>
-            </PluginsTabs>
-            <ImportSkillsDialog
-              open={importingSkills()}
-              onClose={() => setImportingSkills(false)}
-            />
-          </div>
-        </SettingsPage>
-      </Match>
-    </Switch>
+                    </For>
+                  </IntegrationsTable>
+                </PluginsTabs.Panel>
+                <PluginsTabs.Panel value="mcps">
+                  <IntegrationsTable
+                    after={
+                      <Show when={customLeftovers().length === 0}>
+                        {emptyHint(
+                          'No MCP servers yet. Use Add to connect one.'
+                        )}
+                      </Show>
+                    }
+                  >
+                    <For each={customLeftovers()}>
+                      {(leftover) => (
+                        <LeftoverRow
+                          leftover={leftover}
+                          look={lookOf(leftover)}
+                          onOpen={() => view.openDetail(leftover.key)}
+                        />
+                      )}
+                    </For>
+                  </IntegrationsTable>
+                </PluginsTabs.Panel>
+                <PluginsTabs.Panel value="skills">
+                  <SkillsPanel rows={skills} />
+                </PluginsTabs.Panel>
+                <PluginsTabs.Panel value="prompts">
+                  <PromptsPanel />
+                </PluginsTabs.Panel>
+              </PluginsTabs>
+            </div>
+          </SettingsPage>
+        </Match>
+      </Switch>
+      <ImportSkillsDialog
+        open={importingSkills()}
+        onClose={() => setImportingSkills(false)}
+      />
+    </>
   );
 }

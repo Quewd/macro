@@ -65,16 +65,21 @@ export function ImportSkillsDialog(props: {
   const importAll = async () => {
     setBusy(true);
     let created = 0;
-    for (const draft of drafts()) {
-      const id = await createSkill({
-        title: draft.name,
-        description: draft.description,
-        content: draft.markdown,
-        source: 'integrations-import',
-      });
-      if (id) created += 1;
+    try {
+      for (const draft of drafts()) {
+        const id = await createSkill({
+          title: draft.name,
+          description: draft.description,
+          content: draft.markdown,
+          source: 'integrations-import',
+        });
+        if (id) created += 1;
+      }
+    } catch {
+      // Reported below with how many made it.
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
     if (created === drafts().length) {
       toast.success(
         `Imported ${created} ${created === 1 ? 'skill' : 'skills'}`
@@ -193,6 +198,9 @@ export function ImportSkillsDialog(props: {
                       </span>
                       <span class="truncate text-[13px] text-ink-extra-muted">
                         {draft.description}
+                      </span>
+                      <span class="line-clamp-3 whitespace-pre-wrap text-[12px] text-ink-extra-muted">
+                        {draft.markdown.slice(0, 280)}
                       </span>
                     </li>
                   )}

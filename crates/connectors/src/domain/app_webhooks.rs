@@ -104,7 +104,10 @@ pub fn stripe_register_arguments(schema: &Value, url: &str) -> serde_json::Map<S
     let has = |field: &str| properties.and_then(|p| p.get(field)).is_some();
     let mut arguments = serde_json::Map::new();
     if has("stripe_api_operation_id") {
-        arguments.insert("stripe_api_operation_id".into(), "PostWebhookEndpoints".into());
+        arguments.insert(
+            "stripe_api_operation_id".into(),
+            "PostWebhookEndpoints".into(),
+        );
     }
     if has("confirm") {
         arguments.insert("confirm".into(), Value::Bool(true));
@@ -162,9 +165,19 @@ const STRIPE_WRITE_TOOL: &str = "stripe_api_write";
 const LISTING_TOOLS: &[(&str, &[&str])] = &[
     ("linear", &["list_issues", "list_my_issues"]),
     ("notion", &["notion-search", "search"]),
-    ("calendly", &["meetings-list_events", "list_events", "list_scheduled_events"]),
+    (
+        "calendly",
+        &[
+            "meetings-list_events",
+            "list_events",
+            "list_scheduled_events",
+        ],
+    ),
     ("trello", &["list_cards", "get_cards", "search"]),
-    ("asana", &["asana_search_tasks", "asana_list_tasks", "list_tasks"]),
+    (
+        "asana",
+        &["asana_search_tasks", "asana_list_tasks", "list_tasks"],
+    ),
     ("jira", &["searchJiraIssuesUsingJql", "search_issues"]),
     ("clickup", &["clickup_search", "list_tasks"]),
 ];
@@ -401,7 +414,10 @@ pub trait AppWebhookStore: Send + Sync + 'static {
     fn remove(&self, id: Uuid) -> impl Future<Output = Result<(), Report>> + Send;
 
     /// The endpoint with our id `id`.
-    fn find(&self, id: Uuid) -> impl Future<Output = Result<Option<WebhookEndpoint>, Report>> + Send;
+    fn find(
+        &self,
+        id: Uuid,
+    ) -> impl Future<Output = Result<Option<WebhookEndpoint>, Report>> + Send;
 
     /// Keep a verified delivery; `false` when it was kept before.
     fn receive(
@@ -411,7 +427,10 @@ pub trait AppWebhookStore: Send + Sync + 'static {
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 
     /// Deliveries admission has not taken and that are due, oldest first.
-    fn pending(&self, limit: i64) -> impl Future<Output = Result<Vec<PendingDelivery>, Report>> + Send;
+    fn pending(
+        &self,
+        limit: i64,
+    ) -> impl Future<Output = Result<Vec<PendingDelivery>, Report>> + Send;
 
     /// Admission took this delivery.
     fn admitted(
@@ -508,7 +527,9 @@ impl<St: AppWebhookStore, C: AppToolAccess> AppWebhooks<St, C> {
                 // Stripe made nothing: give the place back for a later try.
                 self.store.remove(endpoint.id).await?;
                 return Err(match failed {
-                    Err(error) => rootcause::report!("registering the Stripe webhook failed: {error:?}"),
+                    Err(error) => {
+                        rootcause::report!("registering the Stripe webhook failed: {error:?}")
+                    }
                     Ok(_) => rootcause::report!("Stripe refused the webhook endpoint"),
                 });
             }
@@ -652,15 +673,26 @@ pub fn stripe_delete_arguments(vendor_id: &str) -> Map<String, Value> {
 
 async fn delete_stripe_endpoint<T: AppToolSet>(tools: &T, vendor_id: &str) -> Result<(), Report> {
     let catalog = tools.tools();
-    let Some((server, _, _)) = catalog.iter().find(|(_, tool, _)| *tool == STRIPE_WRITE_TOOL) else {
-        return Err(rootcause::report!("Stripe's MCP server has no {STRIPE_WRITE_TOOL} tool"));
+    let Some((server, _, _)) = catalog
+        .iter()
+        .find(|(_, tool, _)| *tool == STRIPE_WRITE_TOOL)
+    else {
+        return Err(rootcause::report!(
+            "Stripe's MCP server has no {STRIPE_WRITE_TOOL} tool"
+        ));
     };
     let server = (*server).to_owned();
     let result = tools
-        .call(&server, STRIPE_WRITE_TOOL, stripe_delete_arguments(vendor_id))
+        .call(
+            &server,
+            STRIPE_WRITE_TOOL,
+            stripe_delete_arguments(vendor_id),
+        )
         .await?;
     if result.is_error == Some(true) {
-        return Err(rootcause::report!("Stripe refused to delete the webhook endpoint"));
+        return Err(rootcause::report!(
+            "Stripe refused to delete the webhook endpoint"
+        ));
     }
     Ok(())
 }

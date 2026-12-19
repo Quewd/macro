@@ -36,6 +36,14 @@ export type IntegrationItem = {
   statusLabel?: string;
   /** Cannot connect here yet: no buttons, softened, "Coming soon". */
   comingSoon?: boolean;
+  /** An on/off switch for a connected item that can pause without losing its link. */
+  toggle?: {
+    checked: boolean;
+    onChange: (checked: boolean) => void;
+    disabled?: boolean;
+  };
+  /** Opens the item's own settings; shows a chevron on the row. */
+  onOpen?: () => void;
   /** Rendered in the row's trailing cell; reads its own reactive state. */
   Actions: Component;
 };
@@ -218,6 +226,8 @@ export function IntegrationItemRow(props: { item: IntegrationItem }) {
         status={props.item.status}
         statusLabel={props.item.statusLabel}
         muted={props.item.status === 'disconnected' || props.item.comingSoon}
+        toggle={props.item.toggle}
+        onOpen={props.item.onOpen}
       >
         <Show
           when={!props.item.comingSoon}

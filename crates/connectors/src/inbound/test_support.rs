@@ -5,13 +5,13 @@ use crate::domain::discovery::{AppDirectory, AppTool, Catalog, CatalogApp, Catal
 use crate::domain::models::ConnectorId;
 use crate::domain::service::Connectors;
 use crate::fake::FakeConnectors;
+use model_user::UserContext;
 use quewd_authorization::{
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
     MacroAuthorizationState, ValidatedCredential,
 };
 use quewd_user_id::cowlike::CowLike as _;
 use quewd_user_id::user_id::MacroUserIdStr;
-use model_user::UserContext;
 use rootcause::Report;
 use std::sync::Arc;
 
