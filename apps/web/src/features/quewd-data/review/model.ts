@@ -16,6 +16,17 @@ export const desktopReviewLink = (id: string, version?: number) =>
 export const signInPath = (id: string, version?: number) =>
   `/login?redirect=${encodeURIComponent(reviewPath(id, version))}`;
 
+/**
+ * Where a review link goes before asking the server anything: sign-in for a
+ * browser that never signed in (asking first only earns a 401 and a failed
+ * token refresh), nowhere for a signed-in one.
+ */
+export const signedOutRedirect = (
+  signedIn: boolean,
+  id: string,
+  version?: number
+): string | undefined => (signedIn ? undefined : signInPath(id, version));
+
 /** `?v=N` from a review link: one draft instead of the newest. */
 export const wantedVersion = (search: string): number | undefined => {
   const value = Number(new URLSearchParams(search).get('v'));
