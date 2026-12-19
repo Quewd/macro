@@ -307,7 +307,7 @@ export default {
     'Create a document or subfolder, or drop files here to add them.',
   emptySharedTitle: 'Nothing shared with you yet',
   emptySharedDescription:
-    'Files and folders teammates share with you will appear here.',
+    'Files and folders people share with you will appear here.',
   emptyRecentTitle: 'No recent files yet',
   emptyRecentDescription:
     'Documents and files you view or edit will appear here for quick access.',

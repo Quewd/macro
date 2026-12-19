@@ -12,7 +12,7 @@ export function Agent() {
   return (
     <SettingsPage
       title="Quewd MCP server"
-      description="Connect other agents and tools to your Quewd workspace."
+      description="Connect other agents and tools to Quewd."
     >
       <SettingsSection title="Connect a client">
         <McpSetupCards class="max-w-none" />

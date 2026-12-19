@@ -178,7 +178,7 @@ export default {
   messageHint: 'Quick send message',
   channelLabel: 'Channel',
   channelDescription: 'Create channel',
-  channelHint: 'Team-wide or group chat',
+  channelHint: 'Ongoing group chat',
   canvasLabel: 'Canvas',
   canvasDescription: 'Create canvas',
   slidesLabel: 'Deck',
@@ -267,7 +267,7 @@ export default {
     'Write notes, specs and ideas together in one place.\nAdd tables, embeds, comments and AI edits.',
   documentExample1: 'Meeting notes',
   documentExample2: 'Product spec',
-  documentExample3: 'Team wiki',
+  documentExample3: 'Project wiki',
   documentShortTagline: 'Collaborative writing',
   snippetTagline: 'Reusable template for your writing',
   snippetDetails:
@@ -288,7 +288,7 @@ export default {
     'Keep related documents and files in one place.\nOrganize folders and share them together.',
   folderExample1: 'Client files',
   folderExample2: 'Archive',
-  folderExample3: 'Team drive',
+  folderExample3: 'Shared folder',
   folderShortTagline: 'Keep files together',
   canvasTagline: 'Whiteboard for diagrams and sketches',
   canvasDetails:
@@ -302,7 +302,7 @@ export default {
     'Build a deck slide by slide, from layouts.\nEdit together, add speaker notes and present full screen.',
   slidesExample1: 'Pitch deck',
   slidesExample2: 'Quarterly review',
-  slidesExample3: 'Team update',
+  slidesExample3: 'Weekly update',
   slidesShortTagline: 'Slides & presenting',
   designTagline: 'Figma-compatible design editor',
   designDetails:
@@ -352,21 +352,21 @@ export default {
   emailShortTagline: 'Compose from inbox',
   messageTagline: 'Quick DM to a person or group',
   messageDetails:
-    'Start a direct conversation with your teammates.\nSend a quick note to one person or a group.',
+    'Start a direct conversation with the people you work with.\nSend a quick note to one person or a group.',
   messageExample1: 'Quick question',
   messageExample2: 'Heads-up',
   messageExample3: 'Group DM',
   messageShortTagline: 'Quick DM',
-  channelTagline: 'Ongoing space for a team or topic',
+  channelTagline: 'Ongoing space for a group or topic',
   channelDetails:
-    'Give your team or project a shared conversation.\nKeep threads and files together in one place.',
+    'Give a group or project a shared conversation.\nKeep threads and files together in one place.',
   channelExample1: '#design',
   channelExample2: '#launch',
   channelExample3: '#support',
-  channelShortTagline: 'Team discussion',
+  channelShortTagline: 'Group discussion',
   callTagline: 'Start an audio or video Qonnect',
   callDetails:
-    'Bring people together for an audio or video Qonnect.\nInvite teammates and guests to join you live.',
+    'Bring people together for an audio or video Qonnect.\nInvite people to join you live.',
   callExample1: 'Quick sync',
   callExample2: 'Pairing',
   callExample3: 'Customer Qonnect',
@@ -478,7 +478,7 @@ export default {
   guideTag: 'Label work so you can organize and filter it across projects.',
   guideConversation: 'Start a conversation with an existing agent.',
   guideWorkAgent:
-    'Create an assistant with instructions and access to your Quewd workspace.',
+    'Create an assistant with instructions and access to what you keep in Quewd.',
   guideCodingAgent: 'Create an agent that works in a connected coding harness.',
   guideRoutine: 'Set up an agent to run on a recurring schedule.',
   guideCompany:

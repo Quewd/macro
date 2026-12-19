@@ -154,8 +154,8 @@ export function InviteWelcome() {
                       Welcome, {details().firstName}
                     </h1>
                     <p class="max-w-md text-sm leading-relaxed text-ink-muted">
-                      Your Quewd workspace is ready to set up. Bring your email,
-                      docs, and team together in one place — and your{' '}
+                      Your Quewd is ready to set up. Bring your email, docs, and
+                      the people you work with together in one place — and your{' '}
                       {details().freeMonths === 1
                         ? 'first month'
                         : `first ${details().freeMonths} months`}{' '}
