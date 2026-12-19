@@ -13,9 +13,9 @@ fn renders_every_enabled_capability() {
         section,
         format!(
             "<quewd-desktop-runtime>\n\
-             You are running through quewd-desktop {}, the Quewd agent daemon on the operator's own {} machine. \
+             You are running through Quewd Desktop {}, the Quewd agent program on the operator's own {} machine. \
              Quewd users reach you from Quewd (channels, documents, agent sessions); each prompt arrives \
-             through quewd-desktop, and your replies stream back to Quewd.\n\
+             through Quewd Desktop, and your replies stream back to Quewd. Call it Quewd Desktop.\n\
              - Workspace: you work in `/home/operator/code` on the operator's machine. Changes there are real.\n\
              - MCP servers forwarded from Quewd: macro, linear. Use them to read and act in the Quewd workspace; \
              for questions about Quewd itself, call its SelfKnowledge tool.\n\

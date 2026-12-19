@@ -54,8 +54,7 @@ export function SetupField(props: { class?: string; children: JSX.Element }) {
   );
 }
 
-const INSTALL_SCRIPT_BASE =
-  'https://raw.githubusercontent.com/macro-inc/macro/main/crates/coding_agent_worker/install';
+const INSTALL_SCRIPT_BASE = 'https://quewd.com/download/quewd-desktop';
 
 /** A shell command to type, behind its prompt; long commands wrap. */
 function SetupCommand(props: { prompt: string; command: string }) {

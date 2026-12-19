@@ -1,6 +1,6 @@
-"""Memory soak of the macrod control panel on Linux.
+"""Memory soak of the quewd-desktop control panel on Linux.
 
-Runs `macrod` (the panel) in a pseudo-terminal against a fake storage
+Runs `quewd-desktop` (the panel) in a pseudo-terminal against a fake storage
 service, samples its resident memory for MINUTES, and fails when it is still
 growing after the first third. The panel re-reads the dashboard every 3 s for
 as long as it is open, so memory a refresh leaves behind adds up within
@@ -113,7 +113,7 @@ def resident_kb(pid):
                     return int(line.split()[1])
     except FileNotFoundError:
         pass
-    raise AssertionError(f"macrod {pid} exited before the soak finished")
+    raise AssertionError(f"quewd-desktop {pid} exited before the soak finished")
 
 
 def main():
@@ -129,12 +129,12 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{server.server_address[1]}"
 
-    work = tempfile.mkdtemp(prefix="macrod-soak-")
+    work = tempfile.mkdtemp(prefix="quewd-desktop-soak-")
     home = os.path.join(work, "home")
     workspace = os.path.join(work, "workspace")
     os.makedirs(workspace)
-    os.makedirs(os.path.join(home, ".macrod"))
-    with open(os.path.join(home, ".macrod", "macrod.toml"), "w") as config:
+    os.makedirs(os.path.join(home, ".quewd-desktop"))
+    with open(os.path.join(home, ".quewd-desktop", "quewd-desktop.toml"), "w") as config:
         config.write(f"""
 [macro]
 api_url = "{base}"
@@ -198,7 +198,7 @@ auto = false
         )
         assert Storage.reads > 0, "the panel never read the dashboard"
         assert growth_mb <= args.max_growth_mb, (
-            f"macrod grew {growth_mb:.1f} MB after warming up (limit {args.max_growth_mb} MB)"
+            f"quewd-desktop grew {growth_mb:.1f} MB after warming up (limit {args.max_growth_mb} MB)"
         )
     finally:
         try:

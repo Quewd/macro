@@ -126,11 +126,10 @@ impl Default for MacroApi {
     fn default() -> Self {
         Self {
             egress_url: None,
-            // Quewd: the local stack is the default; nothing pairs with a
-            // hosted service unless the file names one.
-            api_url: "http://localhost:8101/agent-harness".to_owned(),
-            storage_url: "http://localhost:8086".to_owned(),
-            web_url: "http://localhost:3009/app".to_owned(),
+            // Production Quewd. A file points these at a local stack.
+            api_url: "https://v2-api.quewd.com/agent-harness".to_owned(),
+            storage_url: "https://v2-api.quewd.com/dss".to_owned(),
+            web_url: "https://quewd.com/app".to_owned(),
         }
     }
 }

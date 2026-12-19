@@ -9,7 +9,7 @@ fn test_client(storage_url: &str) -> EventStreamClient {
             egress_url: None,
             api_url: "http://unused".to_owned(),
             storage_url: storage_url.to_owned(),
-            web_url: "https://macro.com/app".to_owned(),
+            web_url: "https://quewd.com/app".to_owned(),
         },
         &HarnessCredentials {
             harness_id: HarnessId::TEST_A,

@@ -16,13 +16,13 @@ fn macro_defaults_to_production() {
     let config: Config = toml::from_str(DEFAULT).expect("default config parses");
     assert_eq!(
         config.macro_api.api_url,
-        "https://gateway.macro.com/agent-harness"
+        "https://v2-api.quewd.com/agent-harness"
     );
     assert_eq!(
         config.macro_api.storage_url,
-        "https://gateway.macro.com/dss"
+        "https://v2-api.quewd.com/dss"
     );
-    assert_eq!(config.macro_api.web_url, "https://macro.com/app");
+    assert_eq!(config.macro_api.web_url, "https://quewd.com/app");
     assert!(config.harness.args.contains(&"acp".to_owned()));
 }
 
@@ -34,7 +34,7 @@ fn a_partial_macro_table_overrides_only_its_keys() {
     .expect("partial macro table parses");
     assert_eq!(
         config.macro_api.api_url,
-        "https://gateway.macro.com/agent-harness"
+        "https://v2-api.quewd.com/agent-harness"
     );
     assert_eq!(config.macro_api.web_url, "http://localhost:3000/app");
 }
@@ -165,21 +165,21 @@ fn the_gateway_url_is_the_api_base_with_a_websocket_scheme() {
 
     let secure = MacroApi {
         egress_url: None,
-        api_url: "https://gateway.macro.com/agent-harness/".to_owned(),
-        storage_url: "https://gateway.macro.com/dss".to_owned(),
-        web_url: "https://macro.com/app/".to_owned(),
+        api_url: "https://v2-api.quewd.com/agent-harness/".to_owned(),
+        storage_url: "https://v2-api.quewd.com/dss".to_owned(),
+        web_url: "https://quewd.com/app/".to_owned(),
     };
     assert_eq!(
         secure.gateway_url(),
-        "wss://gateway.macro.com/agent-harness/runtime/ws",
+        "wss://v2-api.quewd.com/agent-harness/runtime/ws",
     );
     assert_eq!(
         secure.pairing_approval_url("KX7M-4QHD"),
-        "https://macro.com/app/settings/runtimes?pair=KX7M-4QHD",
+        "https://quewd.com/app/settings/runtimes?pair=KX7M-4QHD",
     );
     assert_eq!(
         secure.settings_url(),
-        "https://macro.com/app/settings/runtimes"
+        "https://quewd.com/app/settings/runtimes"
     );
 }
 

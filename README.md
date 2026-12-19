@@ -177,7 +177,7 @@ Agents also have access to Quewd’s SDK and can write and run code to carry out
 
 - DM an agent, @mention one in a channel, or assign it a task.
 - Have agents research a customer, draft a reply, update a document, maintain a database, or take an engineering task through to a pull request.
-- Use the models we provide, connect Cursor with your own API key, or bring agents running on your own machine into Quewd through macrod.
+- Use the models we provide, connect Cursor with your own API key, or bring agents running on your own machine into Quewd through Quewd Desktop.
 - Create routines for work that should happen on a schedule or in response to activity in your workspace.
 - Give agents reusable instructions through skills, so you don’t have to explain the same process every time.
 

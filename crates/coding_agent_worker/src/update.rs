@@ -1,6 +1,6 @@
 //! Self-update for a released `quewd-desktop`.
 //!
-//! A release build polls the repository's latest GitHub release (or the
+//! A release build polls Quewd's download host for the latest release (or the
 //! `QUEWD_DESKTOP_UPDATE_SOURCE` mirror). When it is newer, the platform archive is
 //! downloaded, checked against its published SHA-256, and its binary staged
 //! and smoke-tested.
@@ -51,7 +51,7 @@ mod environment {
         pub struct QuewdDesktopNoUpdate;
     }
     quewd_env_var::maybe_env_var! {
-        /// A mirror to update from instead of GitHub releases.
+        /// A mirror to update from instead of Quewd's download host.
         pub struct QuewdDesktopUpdateSource;
     }
     quewd_env_var::maybe_env_var! {
@@ -70,8 +70,7 @@ pub const VERSION: &str = match RELEASE_TAG {
     None => env!("CARGO_PKG_VERSION"),
 };
 
-/// How often the latest release is checked. GitHub allows an unauthenticated
-/// client 60 API requests an hour, so this stays well inside it.
+/// How often the latest release is checked.
 const CHECK_EVERY: Duration = Duration::from_secs(60 * 60);
 
 /// How long the staged binary gets to print its version.

@@ -18,9 +18,9 @@ mod environment {
 }
 
 const DEFAULT_CONFIG: &str = include_str!("../../default.quewd-desktop.toml");
-const DEV_API_URL: &str = "https://dev-gateway.macro.com/agent-harness";
-const DEV_STORAGE_URL: &str = "https://dev-gateway.macro.com/dss";
-const DEV_WEB_URL: &str = "https://dev.macro.com/app";
+const DEV_API_URL: &str = "http://localhost:8101/agent-harness";
+const DEV_STORAGE_URL: &str = "http://localhost:8086";
+const DEV_WEB_URL: &str = "http://localhost:3009/app";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Deployment {
@@ -141,9 +141,9 @@ impl ConfigForm {
         form.apply_agent(agent);
         form.set_string("workspace", "path", &workspace.to_string_lossy());
         if deployment == Deployment::Development {
-            form.set_string("macro", "api_url", DEV_API_URL);
-            form.set_string("macro", "storage_url", DEV_STORAGE_URL);
-            form.set_string("macro", "web_url", DEV_WEB_URL);
+            form.set_string("quewd", "api_url", DEV_API_URL);
+            form.set_string("quewd", "storage_url", DEV_STORAGE_URL);
+            form.set_string("quewd", "web_url", DEV_WEB_URL);
         }
         form.save()
     }
