@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex};
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 use crate::domain::migrations::{
@@ -56,7 +56,7 @@ impl MigrationStore for FakeStore {
 
     async fn migration_manifests(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ManifestListing>, FakeError> {
         let files = self.files.lock().unwrap();
         Ok(Some(ManifestListing {
@@ -78,7 +78,7 @@ impl MigrationStore for FakeStore {
 
     async fn read_blob(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         blob_sha: &str,
     ) -> Result<Vec<u8>, FakeError> {
         let files = self.files.lock().unwrap();
@@ -102,21 +102,21 @@ impl MigrationRecords for FakeRecords {
     type Err = FakeError;
     type Lock = ();
 
-    async fn lock_repo(&self, _: &MacroUserIdStr<'_>) -> Result<(), FakeError> {
+    async fn lock_repo(&self, _: &QuewdUserIdStr<'_>) -> Result<(), FakeError> {
         Ok(())
     }
 
-    async fn repo_exists(&self, _: &MacroUserIdStr<'_>) -> Result<bool, FakeError> {
+    async fn repo_exists(&self, _: &QuewdUserIdStr<'_>) -> Result<bool, FakeError> {
         Ok(self.exists)
     }
 
-    async fn migrations(&self, _: &MacroUserIdStr<'_>) -> Result<Vec<IndexedMigration>, FakeError> {
+    async fn migrations(&self, _: &QuewdUserIdStr<'_>) -> Result<Vec<IndexedMigration>, FakeError> {
         Ok(self.rows.lock().unwrap().values().cloned().collect())
     }
 
     async fn replace_migrations(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         rows: &[IndexedMigration],
         removed: &[MigrationNumber],
     ) -> Result<(), FakeError> {
@@ -135,13 +135,13 @@ impl MigrationRecords for FakeRecords {
         &self,
         _: MigrationNumber,
         _: u32,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, FakeError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, FakeError> {
         Ok(Vec::new())
     }
 }
 
-fn agent() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(AGENT.to_owned()).unwrap()
+fn agent() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap()
 }
 
 #[tokio::test]

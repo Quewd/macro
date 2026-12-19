@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::migrations::{
     IndexedMigration, MigrationIndexOutcome, MigrationNumber, index_row,
@@ -42,7 +42,7 @@ impl<Records: MigrationRecords, Store: MigrationStore> BrainMigrations
 {
     async fn status(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<IndexedMigration>, BrainMigrationError> {
         if !self
             .records
@@ -64,7 +64,7 @@ impl<Records: MigrationRecords, Store: MigrationStore> BrainMigrations
     #[cfg_attr(any(feature = "inbound", feature = "outbound"), tracing::instrument(name = "agent_git.migration.index", skip_all, fields(repo_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), changed, invalid, removed), err))]
     async fn index(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<MigrationIndexOutcome, BrainMigrationError> {
         // Under the repo's lock, across replicas: passes never interleave,
         // and none runs during a push, so each reads `main` as it is now and
@@ -146,7 +146,7 @@ impl<Records: MigrationRecords, Store: MigrationStore> BrainMigrations
         &self,
         number: MigrationNumber,
         limit: u32,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, BrainMigrationError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, BrainMigrationError> {
         self.records
             .unanswered(number, limit)
             .await
