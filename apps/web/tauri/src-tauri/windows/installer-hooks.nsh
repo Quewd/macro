@@ -1,6 +1,6 @@
 ; Tauri NSIS installer hooks (bundle > windows > nsis > installerHooks).
 ;
-; Quewd runs the bundled macrod.exe from the install directory, and Windows
+; Quewd runs the bundled quewd-desktop.exe from the install directory, and Windows
 ; cannot replace or delete an executable while it runs. The template stops
 ; Macro.exe itself; macrod exits soon after its parent, but not always before
 ; the installer reaches its file. Stop whatever runs that exact file first,
@@ -15,7 +15,7 @@
 !macro MacroStopBundledMacrod
   !insertmacro RestartManager_StartSession $R0
   ${If} $R0 != ""
-    !insertmacro RestartManager_RegisterFile $R0 "$INSTDIR\macrod.exe"
+    !insertmacro RestartManager_RegisterFile $R0 "$INSTDIR\quewd-desktop.exe"
     ${If} $0 = 0
       System::Call 'RSTRTMGR::RmShutdown(p R0, i ${RmForceShutdown}, p 0) i .r0'
     ${EndIf}

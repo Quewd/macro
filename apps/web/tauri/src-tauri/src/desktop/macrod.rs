@@ -1,7 +1,7 @@
 //! Management of the bundled macrod daemon: the local agent runtime that
 //! lets users run coding agents on this machine.
 //!
-//! The desktop app ships the `macrod` binary next to its own executable and
+//! The desktop app ships the `quewd-desktop` binary next to its own executable and
 //! supervises it as a child process in `macrod service` mode. That mode
 //! reports state changes as one JSON object per line on stdout; this module
 //! folds those lines into a [`MacrodStatus`] snapshot, re-emits every change
@@ -302,9 +302,9 @@ fn macrod_path_env() -> String {
 /// this executable, the resource directory, then the development `PATH`.
 fn macrod_binary(app: &AppHandle) -> Option<PathBuf> {
     let name = if cfg!(windows) {
-        "macrod.exe"
+        "quewd-desktop.exe"
     } else {
-        "macrod"
+        "quewd-desktop"
     };
     if let Ok(path) = std::env::var("MACROD_PATH") {
         let path = PathBuf::from(path);
@@ -335,7 +335,7 @@ fn macrod_binary(app: &AppHandle) -> Option<PathBuf> {
 
 fn macrod_command(app: &AppHandle) -> Result<tokio::process::Command, String> {
     let binary =
-        macrod_binary(app).ok_or_else(|| "macrod is not bundled with this build".to_owned())?;
+        macrod_binary(app).ok_or_else(|| "Quewd Desktop is not bundled with this build".to_owned())?;
     let mut command = tokio::process::Command::new(binary);
     command.envs(
         login_shell_env()
@@ -367,17 +367,17 @@ async fn macrod_query(app: &AppHandle, args: &[&str]) -> Result<serde_json::Valu
         .kill_on_drop(true)
         .output()
         .await
-        .map_err(|error| format!("could not run macrod: {error}"))?;
+        .map_err(|error| format!("could not run Quewd Desktop: {error}"))?;
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         return Err(format!(
-            "macrod {} failed: {}",
+            "Quewd Desktop {} failed: {}",
             args.join(" "),
             stderr.trim().lines().last().unwrap_or("no output")
         ));
     }
     serde_json::from_slice(&output.stdout)
-        .map_err(|error| format!("macrod {} returned invalid JSON: {error}", args.join(" ")))
+        .map_err(|error| format!("Quewd Desktop {} returned invalid JSON: {error}", args.join(" ")))
 }
 
 /// Whether this build can run a local agent runtime, and the daemon facts the

@@ -342,12 +342,12 @@
       # The standalone release tarballs keep their own musl/darwin pipeline in
       # build_agent_daemon_on_tag.yml.
       macrodBinary = workspaceBinary {
-        pname = "macrod";
+        pname = "quewd-desktop";
         package = "coding_agent_worker";
       };
       # The sidecar of the Intel Mac app.
       macrodX86_64Darwin = workspaceBinary {
-        pname = "macrod";
+        pname = "quewd-desktop";
         package = "coding_agent_worker";
         target = "x86_64-apple-darwin";
         crane = craneLibX86_64Darwin;
@@ -373,8 +373,8 @@
       # bundler strips it when placing the binary next to the app executable.
       rustHostTriple = pkgs.stdenv.hostPlatform.rust.rustcTarget;
       installMacrodSidecar = ''
-        install -Dm0755 ${macrodBinary}/bin/macrod \
-          "src-tauri/binaries/macrod-${rustHostTriple}"
+        install -Dm0755 ${macrodBinary}/bin/quewd-desktop \
+          "src-tauri/binaries/quewd-desktop-${rustHostTriple}"
       '';
 
       frontend = pkgs.stdenvNoCC.mkDerivation {
@@ -930,7 +930,7 @@
           active = true;
           targets = [ "appimage" ];
           useLocalToolsDir = true;
-          externalBin = [ "binaries/macrod" ];
+          externalBin = [ "binaries/quewd-desktop" ];
           linux.appimage.bundleMediaFramework = true;
           linux.appimage.files = {
             "/usr/bin/xdg-mime" = "${tauriXdgUtils}/bin/xdg-mime";
@@ -1126,7 +1126,7 @@
         bundle = {
           active = true;
           targets = [ "app" ];
-          externalBin = [ "binaries/macrod" ];
+          externalBin = [ "binaries/quewd-desktop" ];
           cef.embed = true;
         };
       };
@@ -1250,10 +1250,10 @@
               rm -rf apps/web/dist
               cp -r ${frontend} apps/web/dist
               printf production > apps/web/tauri/src-tauri/.macro-tauri-env
-              install -Dm0755 ${macrod}/bin/macrod \
-                "apps/web/tauri/desktop-cef/binaries/macrod-${darwinTarget.rustTarget}"
-              install -Dm0755 ${macrod}/bin/macrod \
-                "apps/web/tauri/src-tauri/binaries/macrod-${darwinTarget.rustTarget}"
+              install -Dm0755 ${macrod}/bin/quewd-desktop \
+                "apps/web/tauri/desktop-cef/binaries/quewd-desktop-${darwinTarget.rustTarget}"
+              install -Dm0755 ${macrod}/bin/quewd-desktop \
+                "apps/web/tauri/src-tauri/binaries/quewd-desktop-${darwinTarget.rustTarget}"
               cd apps/web/tauri/desktop-cef
             '';
             buildPhaseCargoCommand = ''

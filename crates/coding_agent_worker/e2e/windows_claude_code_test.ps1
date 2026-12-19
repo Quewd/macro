@@ -43,7 +43,7 @@ function Read-Json-Lines($process, $seconds, $last) {
 
 try {
     Expand-Archive (Join-Path $Releases "quewd-desktop-$Version-windows-x86_64.zip") $work
-    $quewd-desktop = Join-Path $work 'quewd-desktop.exe'
+    $quewdDesktop = Join-Path $work 'quewd-desktop.exe'
 
     # A global npm install, laid out as in %APPDATA%\npm: `claude`, `claude.cmd`
     # and `claude.ps1` side by side.
@@ -53,7 +53,7 @@ try {
     $env:USERPROFILE = $work
     $env:QUEWD_DESKTOP_NO_UPDATE = '1'
 
-    $detected = (& $quewd-desktop detect-agents | ConvertFrom-Json).agents
+    $detected = (& $quewdDesktop detect-agents | ConvertFrom-Json).agents
     Check (@($detected | Where-Object id -eq 'claude-code').Count -eq 1) 'detect-agents offers Claude Code'
 
     @"
@@ -70,7 +70,7 @@ path = "."
 "@ | Set-Content $config
     # The service reports a fatal error as an event and exits once its stdin
     # closes, like it does under the desktop app.
-    $service = [Diagnostics.ProcessStartInfo]::new($quewd-desktop)
+    $service = [Diagnostics.ProcessStartInfo]::new($quewdDesktop)
     foreach ($argument in 'service', '--config', $config, '--agent', 'claude-code', '--workspace', $workspace) {
         $service.ArgumentList.Add($argument)
     }
