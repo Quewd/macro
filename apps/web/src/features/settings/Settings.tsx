@@ -23,6 +23,7 @@ import {
 import {
   settingsSlugToTab,
   settingsTabToSlug,
+  useSettingsTabAvailable,
   useSettingsTabs,
 } from '@core/constant/settingsTabsConfig';
 import { registerHotkey, useHotkeyDOMScope } from '@core/hotkey/hotkeys';
@@ -56,6 +57,7 @@ import {
   type SettingsSearchResult,
   searchSettings,
 } from './core/settings-search';
+import { mobileDeepLinkPage } from './mobile-deep-link';
 import { SettingsTabContent } from './SettingsTabContent';
 import {
   CREATE_TEAM_NAV_TAB,
@@ -95,6 +97,7 @@ function MobileSettingsDeepLink() {
   const params = useParams<{ tab?: string }>();
   const [searchParams] = useSearchParams();
   const { openSettings, restoreMobileDeepLink } = useSettingsState();
+  const available = useSettingsTabAvailable();
 
   onMount(() => {
     // Restoring the app surface drops the URL, so a computer setup link is
@@ -103,7 +106,7 @@ function MobileSettingsDeepLink() {
       searchParams[COMPUTER_SETUP_PARAM]
     );
     if (computerId) requestComputerSetup(computerId);
-    openSettings(settingsSlugToTab(params.tab ?? '') ?? 'Account');
+    openSettings(mobileDeepLinkPage(params.tab, available));
     restoreMobileDeepLink();
   });
 
