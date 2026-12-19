@@ -20,17 +20,22 @@ describe('Yap fidelity eval (5 fixed samples)', () => {
     );
   });
 
-  it.each(YAP_SAMPLES)('$id: every mustKeep item is in the source', (sample) => {
-    for (const item of sample.mustKeep) {
-      expect(sample.source.toLowerCase()).toContain(item.toLowerCase());
+  it.each(YAP_SAMPLES)(
+    '$id: every mustKeep item is in the source',
+    (sample) => {
+      for (const item of sample.mustKeep) {
+        expect(sample.source.toLowerCase()).toContain(item.toLowerCase());
+      }
     }
-  });
+  );
 
   it('lists the misses per sample', () => {
     const report = YAP_SAMPLES.map((sample) => ({
       id: sample.id,
       goodMisses: missingFacts(sample.source, sample.good).map((f) => f.text),
-      badMisses: missingFacts(sample.source, sample.bad.text).map((f) => f.text),
+      badMisses: missingFacts(sample.source, sample.bad.text).map(
+        (f) => f.text
+      ),
     }));
     // Printed so the proof run shows the misses; asserted above.
     console.info(JSON.stringify(report, null, 2));

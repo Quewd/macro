@@ -37,7 +37,7 @@ export const YAP_SAMPLES: YapSample[] = [
   {
     id: 'decision-negation',
     source:
-      "We decided we are not shipping the mobile release this week. Cherish will redo the onboarding screens first, and Eric approves the final build on Monday.",
+      'We decided we are not shipping the mobile release this week. Cherish will redo the onboarding screens first, and Eric approves the final build on Monday.',
     good: 'Not shipping mobile this week. Cherish redoes onboarding first; Eric approves the final build Monday.',
     bad: {
       text: 'Shipping mobile this week. Cherish redoes onboarding first; Eric approves the final build Monday.',
@@ -67,7 +67,7 @@ export const YAP_SAMPLES: YapSample[] = [
     id: 'conditional-promise',
     source:
       "I might be able to deliver Monday if legal approves by Friday, but I can't promise it. If they say no, we move to Wednesday and tell Jordan.",
-    good: "Monday delivery possible if legal approves by Friday; no promise. If no, Wednesday, and tell Jordan.",
+    good: 'Monday delivery possible if legal approves by Friday; no promise. If no, Wednesday, and tell Jordan.',
     bad: {
       text: 'Delivering Monday. If legal says no, Wednesday; tell Jordan.',
       drops: "might / if legal approves by Friday / can't promise",
@@ -77,7 +77,7 @@ export const YAP_SAMPLES: YapSample[] = [
   {
     id: 'voice-ramble',
     source:
-      "Okay so um basically the thing is the Seedance shot for Eric needs the rough cut, no wait, the final cut first, then the reference, and we have to finish by Thursday at 10:30 AM, and cost cap is 40 credits.",
+      'Okay so um basically the thing is the Seedance shot for Eric needs the rough cut, no wait, the final cut first, then the reference, and we have to finish by Thursday at 10:30 AM, and cost cap is 40 credits.',
     good: 'Seedance shot for Eric: the final cut first, then the reference. Finish by Thursday, 10:30 AM. Cap 40 credits.',
     bad: {
       text: 'Seedance shot for Eric: the final cut first, then the reference. Finish by Thursday. Cap 40 credits.',
