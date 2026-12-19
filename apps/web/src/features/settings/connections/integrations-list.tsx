@@ -85,9 +85,10 @@ export function IntegrationsTable(props: {
       <div
         role="rowgroup"
         class={cn(
-          'flex flex-col [&>[role=row]:not(:first-child)]:border-t [&>[role=row]:not(:first-child)]:border-ink/6',
-          props.grid &&
-            '@[640px]/integrations:grid @[640px]/integrations:grid-cols-2 @[640px]/integrations:gap-x-8 @[640px]/integrations:[&>[role=row]]:border-t-0 @[640px]/integrations:[&>[role=row]]:border-b @[640px]/integrations:[&>[role=row]]:border-ink/6'
+          'flex flex-col',
+          props.grid
+            ? '[&>[role=row]]:border-b [&>[role=row]]:border-ink/6 @[640px]/integrations:grid @[640px]/integrations:grid-cols-2 @[640px]/integrations:gap-x-8'
+            : '[&>[role=row]:not(:first-child)]:border-t [&>[role=row]:not(:first-child)]:border-ink/6'
         )}
       >
         {props.children}

@@ -32,3 +32,28 @@ export function bundledAppIcon(slug: string): SvgIcon | undefined {
 export function bundledServerIcon(serverName: string): SvgIcon | undefined {
   return BUNDLED_APP_ICONS.get(serverName.toLowerCase());
 }
+
+/**
+ * Official brand marks (Simple Icons, CC0) for apps the directory serves
+ * without a logo, one file per catalog slug. Served as files, so they cost
+ * nothing until a row shows one.
+ */
+const APP_LOGO_URLS = import.meta.glob<string>(
+  '../../../components/icon/app-logos/*.svg',
+  { eager: true, query: '?url', import: 'default' }
+);
+
+const LOGO_URL_BY_SLUG: ReadonlyMap<string, string> = new Map(
+  Object.entries(APP_LOGO_URLS).flatMap(([path, url]) => {
+    const slug = path
+      .split('/')
+      .pop()
+      ?.replace(/\.svg$/, '');
+    return slug ? [[slug, url] as const] : [];
+  })
+);
+
+/** The bundled brand-mark file for an app, by its catalog slug. */
+export function bundledAppLogoUrl(slug: string): string | undefined {
+  return LOGO_URL_BY_SLUG.get(slug);
+}
