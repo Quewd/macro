@@ -321,6 +321,30 @@ it('reports a native request that gets no response as a network error', async ()
   ]);
 });
 
+it('drops the native connections after a request fails to send, so the next one is fresh', async () => {
+  const invoked = vi.fn(async () => undefined);
+  vi.stubGlobal('__TAURI_INTERNALS__', {
+    invoke: invoked,
+    convertFileSrc: (path: string) => `ipc://localhost/${path}`,
+  });
+  vi.setSystemTime(Date.now() + 60_000);
+  nativeFetch.mockRejectedValue(
+    'error sending request for url (https://sync.example/)'
+  );
+  vi.stubGlobal('fetch', initializePlatformFetch(vi.fn<typeof fetch>()));
+
+  await expect(platformFetch('https://sync.example/')).rejects.toThrow(
+    TypeError
+  );
+  await vi.waitFor(() =>
+    expect(invoked).toHaveBeenCalledWith(
+      'reset_http_connections',
+      {},
+      undefined
+    )
+  );
+});
+
 it('keeps a cancelled native request out of network errors', async () => {
   const controller = new AbortController();
   controller.abort();
