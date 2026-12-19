@@ -90,6 +90,27 @@ impl MediaSigner {
         Some(signed.uri().to_owned())
     }
 
+    /// The stored bytes of `key` in `bucket`, as a stream; `None` for any other
+    /// bucket or when the object cannot be read.
+    pub async fn object(
+        &self,
+        bucket: &str,
+        key: &str,
+    ) -> Option<aws_sdk_s3::primitives::ByteStream> {
+        if bucket != self.bucket || key.is_empty() {
+            return None;
+        }
+        let got = self
+            .client
+            .get_object()
+            .bucket(bucket)
+            .key(key)
+            .send()
+            .await
+            .ok()?;
+        Some(got.body)
+    }
+
     /// Signs the file a link row's metadata points at.
     pub async fn sign_row(&self, metadata: &serde_json::Value) -> Option<String> {
         self.sign(metadata["bucket"].as_str()?, metadata["key"].as_str()?)

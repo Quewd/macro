@@ -95,6 +95,8 @@ def main(path, owner, org, allow_mass_delete=False, replace_organization=False):
             "folderId": where(f), "projectId": f["projectId"], "linked": True,
             # Where the bytes are: V2 signs R2 links from these, not quewd.com.
             "bucket": f["bucket"], "key": f["key"],
+            # quewd.com's own dates when the manifest has them; never guessed.
+            **{k: f[k] for k in ("createdAt", "updatedAt") if f.get(k)},
         }))
 
     for _kind, _qid, md in rows:
