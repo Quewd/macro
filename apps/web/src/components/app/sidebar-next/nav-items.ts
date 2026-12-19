@@ -159,7 +159,7 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
   {
     id: 'channels',
     get label() {
-      return t('nav.messages');
+      return t('nav.chat');
     },
     href: LIST_VIEW_PATHS.channels,
     icon: QuewdMessagesOutlineIcon,

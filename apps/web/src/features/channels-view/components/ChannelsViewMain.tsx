@@ -25,7 +25,7 @@ export function ChannelsViewMain(props: {
       }
     >
       <Show when={props.mobileLayout && isMobileWeb()}>
-        <MobileWebTopBar title={t('nav.messages')} />
+        <MobileWebTopBar title={t('nav.chat')} />
       </Show>
       <Show when={props.sidebarToggle}>
         <ViewShell.Header class="empty:hidden">
