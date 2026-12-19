@@ -28,7 +28,6 @@ const CARDS: {
   {
     sidebar: 'Home',
     copy: HOME_SETUP_PROMOTION,
-    secondary: HOME_SETUP_PROMOTION.secondaryAction,
   },
   {
     sidebar: 'Chat',
