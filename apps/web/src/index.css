@@ -340,14 +340,14 @@ body.tauri-ios {
   --color-canvas:      var(--color-amber);
   --color-folder:      var(--color-blue);
   --color-image:       var(--color-yellow);
-  --color-video:       var(--color-violet);
+  --color-video:       var(--color-blue);
   --color-write:       var(--color-blue);
   --color-code:        var(--color-lime);
   --color-chat:        var(--color-cyan);
   /* Brand marks of partner agents. */
   --color-brand-claude: #D97757;
   --color-html:        var(--color-orange);
-  --color-note:        var(--color-violet);
+  --color-note:        var(--color-blue);
   --color-task:        var(--color-green);
   --color-snippet:     var(--color-note);
   --color-form:        var(--color-pink);
@@ -558,14 +558,14 @@ body.tauri-ios {
   --color-canvas:      var(--color-amber);
   --color-folder:      var(--color-blue);
   --color-image:       var(--color-yellow);
-  --color-video:       var(--color-violet);
+  --color-video:       var(--color-blue);
   --color-write:       var(--color-blue);
   --color-code:        var(--color-lime);
   --color-chat:        var(--color-cyan);
   /* Brand marks of partner agents. */
   --color-brand-claude: #D97757;
   --color-html:        var(--color-orange);
-  --color-note:        var(--color-violet);
+  --color-note:        var(--color-blue);
   --color-task:        var(--color-green);
   --color-snippet:     var(--color-note);
   --color-form:        var(--color-pink);

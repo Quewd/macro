@@ -467,12 +467,15 @@ test('imported rows have no size column, show date created, and open a Drive-sty
   ])
     await expect(menu.getByRole('menuitem', { name })).toBeVisible();
   await shot(page, 'row-menu-full');
-  await menu.getByRole('menuitem', { name: 'Share' }).hover();
+  // Open the submenu from the keyboard: moving the pointer to it closes it.
+  await menu.getByRole('menuitem', { name: 'Share' }).focus();
+  await page.keyboard.press('ArrowRight');
   for (const name of ['Copy link', 'Send in chat', 'Create task', 'Email link'])
     await expect(page.getByRole('menuitem', { name })).toBeVisible();
   await shot(page, 'row-menu-share');
   // Share opens the panel with Link, Chat and Task tabs, like quewd.com.
-  await page.getByRole('menuitem', { name: 'Send in chat' }).click();
+  await page.getByRole('menuitem', { name: 'Send in chat' }).focus();
+  await page.keyboard.press('Enter');
   const panel_ = page.locator('[data-share-panel]');
   await expect(panel_).toBeVisible();
   for (const tab of ['Link', 'Chat', 'Task'])
