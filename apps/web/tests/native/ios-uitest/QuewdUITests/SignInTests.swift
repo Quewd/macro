@@ -140,7 +140,6 @@ final class SignInTests: XCTestCase {
             if !byLabel("Hold to delete my account").exists { break }
         }
         shot("18-cancelled")
-        return
         // Persistence: kill and relaunch, must still be signed in.
         app.terminate()
         app.launch()
