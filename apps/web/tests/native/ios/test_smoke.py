@@ -137,13 +137,13 @@ class ConfigurationTests(unittest.TestCase):
     def test_fork_sources_use_macro_inc_and_consistent_tauri_revision(self):
         manifest = tomllib.loads((TAURI / "Cargo.toml").read_text())
         tauri = manifest["workspace"]["dependencies"]["tauri"]
-        self.assertEqual(tauri["git"], "https://github.com/macro-inc/tauri")
+        self.assertEqual(tauri["git"], "https://github.com/Quewd/tauri")
         patches = manifest["patch"]["crates-io"]
         for name in ("tauri", "tauri-runtime", "tauri-runtime-wry", "tauri-utils",
                      "tauri-macros", "tauri-codegen", "tauri-build"):
             with self.subTest(crate=name):
                 self.assertEqual(patches[name], tauri)
-        self.assertEqual(patches["tao"]["git"], "https://github.com/macro-inc/tao")
+        self.assertEqual(patches["tao"]["git"], "https://github.com/Quewd/tao")
         self.assertRegex(patches["tao"]["rev"], r"^[0-9a-f]{40}$")
 
 

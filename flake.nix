@@ -23,7 +23,7 @@
     };
     crane-tauri.url = "github:JPHutchins/crane-tauri";
     tauri-cef = {
-      url = "github:macro-inc/tauri/9284281840e2bb7ed5959403cf16ac3609b5095c";
+      url = "github:Quewd/tauri/9284281840e2bb7ed5959403cf16ac3609b5095c";
       flake = false;
     };
   };

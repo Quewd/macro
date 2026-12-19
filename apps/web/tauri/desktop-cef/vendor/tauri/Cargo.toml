@@ -212,17 +212,17 @@ default-features = false
 
 [dependencies.tauri-macros]
 version = "~2.6.3"
-git = "https://github.com/macro-inc/tauri"
+git = "https://github.com/Quewd/tauri"
 rev = "92842818"
 
 [dependencies.tauri-runtime]
 version = "~2.11.3"
-git = "https://github.com/macro-inc/tauri"
+git = "https://github.com/Quewd/tauri"
 rev = "92842818"
 
 [dependencies.tauri-utils]
 version = "~2.9.3"
-git = "https://github.com/macro-inc/tauri"
+git = "https://github.com/Quewd/tauri"
 rev = "92842818"
 features = ["resources"]
 
@@ -272,13 +272,13 @@ heck = "0.5"
 
 [build-dependencies.tauri-build]
 version = "2.6.3"
-git = "https://github.com/macro-inc/tauri"
+git = "https://github.com/Quewd/tauri"
 rev = "92842818"
 default-features = false
 
 [build-dependencies.tauri-utils]
 version = "~2.9.3"
-git = "https://github.com/macro-inc/tauri"
+git = "https://github.com/Quewd/tauri"
 rev = "92842818"
 features = ["build-2"]
 

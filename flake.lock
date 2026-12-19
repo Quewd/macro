@@ -243,13 +243,13 @@
       "locked": {
         "lastModified": 1795634342,
         "narHash": "sha256-G8uqe8QDJKD2II3bgYE/g8JGXUzRxegCBt0Slp6Ma7Q=",
-        "owner": "macro-inc",
+        "owner": "Quewd",
         "repo": "tauri",
         "rev": "9284281840e2bb7ed5959403cf16ac3609b5095c",
         "type": "github"
       },
       "original": {
-        "owner": "macro-inc",
+        "owner": "Quewd",
         "repo": "tauri",
         "rev": "9284281840e2bb7ed5959403cf16ac3609b5095c",
         "type": "github"

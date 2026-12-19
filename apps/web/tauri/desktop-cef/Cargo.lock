@@ -8537,7 +8537,7 @@ dependencies = [
 [[package]]
 name = "tauri-build"
 version = "2.6.3"
-source = "git+https://github.com/macro-inc/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
+source = "git+https://github.com/Quewd/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
 dependencies = [
  "anyhow",
  "cargo_toml",
@@ -8557,7 +8557,7 @@ dependencies = [
 [[package]]
 name = "tauri-codegen"
 version = "2.6.3"
-source = "git+https://github.com/macro-inc/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
+source = "git+https://github.com/Quewd/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
 dependencies = [
  "base64 0.22.1",
  "brotli",
@@ -8583,7 +8583,7 @@ dependencies = [
 [[package]]
 name = "tauri-macros"
 version = "2.6.3"
-source = "git+https://github.com/macro-inc/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
+source = "git+https://github.com/Quewd/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
 dependencies = [
  "heck 0.5.0",
  "proc-macro2",
@@ -9017,7 +9017,7 @@ dependencies = [
 [[package]]
 name = "tauri-runtime"
 version = "2.11.3"
-source = "git+https://github.com/macro-inc/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
+source = "git+https://github.com/Quewd/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
 dependencies = [
  "cookie",
  "dpi",
@@ -9037,7 +9037,7 @@ dependencies = [
 [[package]]
 name = "tauri-runtime-cef"
 version = "0.1.0"
-source = "git+https://github.com/macro-inc/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
+source = "git+https://github.com/Quewd/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
 dependencies = [
  "base64 0.22.1",
  "cef",
@@ -9074,7 +9074,7 @@ dependencies = [
 [[package]]
 name = "tauri-utils"
 version = "2.9.3"
-source = "git+https://github.com/macro-inc/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
+source = "git+https://github.com/Quewd/tauri?rev=92842818#9284281840e2bb7ed5959403cf16ac3609b5095c"
 dependencies = [
  "anyhow",
  "brotli",

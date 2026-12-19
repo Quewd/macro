@@ -580,7 +580,7 @@ Apps built with the iOS 27 SDK must use the scene lifecycle. Keep the
   This preserves bundle-update retries on resume without triggering them for
   ordinary focus changes. The event variant and handler are gated to mobile.
 
-The Tao patch in `../Cargo.toml` pins `macro-inc/tao` at `6cbc7628`. It backports
+The Tao patch in `../Cargo.toml` pins `Quewd/tao` at `6cbc7628`. It backports
 [tao#1257](https://github.com/tauri-apps/tao/pull/1257), including the review's
 nullable-accessor fix: cold-start URL contexts and browsing-web activities
 are forwarded through the same `Opened` event path as warm links. Nil launch
@@ -594,7 +594,7 @@ the Share to Quewd sheet, warm and cold) was exercised on an iOS 27.2
 simulator, and the extension's open of its app and its fallback card on iOS
 26.2. Signed associated-domain delivery, physical devices, and the rest of iOS
 26 still need end-to-end testing.
-See the fork's [FORK.md](https://github.com/macro-inc/tao/blob/6cbc7628f91db2c5ce588719bf8ba6f2dd6fc1c8/FORK.md)
+See the fork's [FORK.md](https://github.com/Quewd/tao/blob/6cbc7628f91db2c5ce588719bf8ba6f2dd6fc1c8/FORK.md)
 for provenance and verification. Remove the patch once a compatible Tao release
 includes both the cold-start fix and nil handling.
 

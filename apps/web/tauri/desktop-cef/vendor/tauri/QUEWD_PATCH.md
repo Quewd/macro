@@ -1,4 +1,4 @@
-# Vendored `tauri` (macro-inc/tauri rev 92842818, crate 2.11.5)
+# Vendored `tauri` (Quewd/tauri rev 92842818, crate 2.11.5)
 
 Copied from `cargo vendor` of this workspace, with one change in
 `src/webview/mod.rs` (`on_message`): the ACL exemption for
