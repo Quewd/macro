@@ -29,6 +29,14 @@ describe('withLockedModels', () => {
     expect(withLockedModels(all, false)).toEqual(all);
   });
 
+  it('adds nothing for a free-plan account the server gave paid models (listed by the operator)', () => {
+    const listed = [
+      { id: Model.sonnet55, label: 'Sonnet 5.5' },
+      { id: Model.gemini4Hydrogen, label: 'Gemini 4 Hydrogen' },
+    ];
+    expect(withLockedModels(listed, false)).toEqual(listed);
+  });
+
   it('adds nothing while the catalog is empty (still loading or unsupported)', () => {
     expect(withLockedModels([], false)).toEqual([]);
   });
