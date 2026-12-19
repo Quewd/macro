@@ -59,6 +59,21 @@ export function useOutlookAvailable(
 }
 
 /**
+ * Whether to offer a new Gmail connection. False until the server says this
+ * user may connect a Google account (it is by invitation for now), so no
+ * Gmail button shows while loading or after a failed read.
+ */
+export function useGmailAvailable(
+  enabled: Accessor<boolean> = () => true
+): Accessor<boolean> {
+  const query = useQuery(() => ({
+    ...emailConnectionProvidersQuery(),
+    enabled: enabled(),
+  }));
+  return () => queryReadyGate(query) && query.data.gmail === true;
+}
+
+/**
  * Whether to offer a new iCloud Mail connection. False until the server says
  * this deployment connects iCloud, so the form never shows while loading or
  * after a failed read.

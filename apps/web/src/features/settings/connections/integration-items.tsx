@@ -12,7 +12,10 @@ import ClaudeIcon from '@icon/claude-color.svg';
 import GmailIcon from '@icon/gmail-color.svg';
 import OutlookIcon from '@icon/outlook-color.svg';
 import DesktopIcon from '@icon/system/regular/desktop.svg';
-import { useOutlookAvailable } from '@queries/auth/outlook-link';
+import {
+  useGmailAvailable,
+  useOutlookAvailable,
+} from '@queries/auth/outlook-link';
 import {
   GITHUB_CONNECTOR_KEY,
   useConnectors,
@@ -126,6 +129,7 @@ export function useEmailItems(
   const { query } = useEmailLinks();
   const connectInbox = useConnectInbox();
   const outlookOffered = useOutlookAvailable();
+  const gmailOffered = useGmailAvailable();
   const links = () => (query.isSuccess ? query.data.links : []);
   const linksFor = (provider: EmailLink['provider']) =>
     links().filter((link) =>
@@ -135,7 +139,7 @@ export function useEmailItems(
     );
   const actionsFor = (provider: EmailLink['provider']) => () => (
     <>
-      <Show when={provider !== 'OUTLOOK' || outlookOffered()}>
+      <Show when={provider === 'OUTLOOK' ? outlookOffered() : gmailOffered()}>
         <ConnectAction
           label={linksFor(provider).length > 0 ? 'Add account' : 'Connect'}
           ariaLabel={
@@ -166,10 +170,11 @@ export function useEmailItems(
     () => linksFor('OUTLOOK'),
     actionsFor('OUTLOOK')
   );
-  return () =>
-    outlookOffered() || linksFor('OUTLOOK').length > 0
-      ? [gmail, outlook]
-      : [gmail];
+  // Each provider shows when the server offers it, or to manage its inboxes.
+  return () => [
+    ...(gmailOffered() || linksFor('GMAIL').length > 0 ? [gmail] : []),
+    ...(outlookOffered() || linksFor('OUTLOOK').length > 0 ? [outlook] : []),
+  ];
 }
 
 /**

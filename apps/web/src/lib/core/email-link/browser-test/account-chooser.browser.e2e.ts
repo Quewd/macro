@@ -18,7 +18,10 @@ const TOKEN = [
  * Opens the fixture over a fake auth service that offers Gmail and Outlook,
  * and returns the consent starts the page asked for.
  */
-async function open(page: Page, options: { icloud?: boolean } = {}) {
+async function open(
+  page: Page,
+  options: { icloud?: boolean; gmailOnly?: boolean } = {}
+) {
   const consentStarts: string[] = [];
   await page.routeWebSocket('**', (socket) => socket.close());
   await page.route('**/*', async (route) => {
@@ -39,7 +42,11 @@ async function open(page: Page, options: { icloud?: boolean } = {}) {
     if (url.pathname.endsWith('/link/email/providers')) {
       await route.fulfill({
         headers: cors,
-        json: { gmail: true, outlook: true, icloud: options.icloud === true },
+        json: {
+          gmail: true,
+          outlook: !options.gmailOnly,
+          icloud: options.icloud === true,
+        },
       });
       return;
     }
@@ -119,6 +126,8 @@ for (const [row, start] of [
     const chooser = page.getByRole('dialog');
 
     await chooser.getByRole('button', { name: row, exact: true }).click();
+    if (row === 'Gmail')
+      await page.getByRole('button', { name: 'Continue to Google' }).click();
 
     await expect
       .poll(() => consentStarts.some((path) => path.endsWith(start)))
@@ -183,4 +192,60 @@ test('connects iCloud with an app-specific password once the server offers it', 
       '/link/icloud',
       `/email/init?link_id=${ICLOUD_ATTEMPT}`,
     ]);
+});
+
+// Google requires the app to say what it takes before its own consent screen,
+// so no entry point may reach `/link/gmail` without this notice.
+for (const [entry, options, takes] of [
+  ['From onboarding', {}, 'Your mail and contacts'],
+  ['Turn on calendar', {}, 'Your calendars and events'],
+  ['Add an inbox', { gmailOnly: true }, 'Your mail and contacts'],
+  ['From Calendar', { gmailOnly: true }, 'Your calendars and events'],
+] as const) {
+  test(`says what Quewd takes before Google opens: ${entry}`, async ({
+    page,
+  }) => {
+    if (WIDTH) await page.setViewportSize({ width: WIDTH, height: 844 });
+    const starts = await open(page, options);
+    await page.getByRole('button', { name: entry }).click();
+
+    const notice = page.getByRole('dialog', {
+      name: 'Before you go to Google',
+    });
+    await expect(notice).toContainText(takes);
+    await expect(notice).toContainText('AI provider');
+    await expect(
+      notice.getByRole('link', { name: 'Privacy Policy' })
+    ).toHaveAttribute('href', 'https://quewd.com/app/privacy');
+    if (SHOTS)
+      await page.screenshot({
+        path: `${SHOTS}-${entry.replaceAll(' ', '-')}.png`,
+      });
+    expect(starts).toEqual([]);
+
+    await notice.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByTestId('ended')).toHaveText('1');
+    expect(starts).toEqual([]);
+
+    await page.getByRole('button', { name: entry }).click();
+    await notice.getByRole('button', { name: 'Continue to Google' }).click();
+    await expect
+      .poll(() => starts.some((path) => path.endsWith('/link/gmail')))
+      .toBe(true);
+  });
+}
+
+test('shows no Google notice for a connection to Microsoft', async ({
+  page,
+}) => {
+  const starts = await open(page);
+  await page.getByRole('button', { name: 'Add an inbox' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Outlook / Microsoft 365', exact: true })
+    .click();
+  await expect
+    .poll(() => starts.some((path) => path.endsWith('/link/outlook')))
+    .toBe(true);
+  await expect(page.getByRole('dialog')).toBeHidden();
 });

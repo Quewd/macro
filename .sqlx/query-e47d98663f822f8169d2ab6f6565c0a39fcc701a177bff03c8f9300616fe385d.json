@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE suggestion_topic\n        SET reason = NULL, reason_entity_type = NULL, reason_entity_id = NULL, reason_part_id = NULL\n        WHERE reason_entity_type = $1 AND reason_entity_id = ANY($2)\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e47d98663f822f8169d2ab6f6565c0a39fcc701a177bff03c8f9300616fe385d"
+}

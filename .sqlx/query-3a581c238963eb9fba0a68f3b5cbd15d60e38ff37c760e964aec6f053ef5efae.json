@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                INSERT INTO memory_activity (user_id, granularity, period_start, period_end, content, may_hold_mail)\n                VALUES ($1, $2, $3, $4, $5, FALSE)\n                ON CONFLICT (user_id, granularity, period_start) DO UPDATE\n                SET content = EXCLUDED.content, period_end = EXCLUDED.period_end,\n                    may_hold_mail = FALSE, updated_at = NOW()\n                WHERE memory_activity.granularity <> 'day'\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Date",
+        "Date",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3a581c238963eb9fba0a68f3b5cbd15d60e38ff37c760e964aec6f053ef5efae"
+}

@@ -29,6 +29,8 @@ struct FakeTasks {
     starts: Mutex<VecDeque<Scripted<anyhow::Result<EmailDeleteTaskId>>>>,
     progress: Mutex<HashMap<EmailDeleteTaskId, VecDeque<Scripted<Reply>>>>,
     started: Mutex<Vec<Uuid>>,
+    calendars_deleted: Mutex<Vec<Uuid>>,
+    calendar_delete_fails: std::sync::atomic::AtomicBool,
     refreshes: std::sync::atomic::AtomicUsize,
 }
 
@@ -59,6 +61,8 @@ impl FakeTasks {
                     .collect(),
             ),
             started: Mutex::default(),
+            calendars_deleted: Mutex::default(),
+            calendar_delete_fails: std::sync::atomic::AtomicBool::default(),
             refreshes: std::sync::atomic::AtomicUsize::default(),
         })
     }
@@ -98,6 +102,17 @@ impl DeleteTasks for FakeTasks {
             Scripted::Answer(reply) => reply,
             Scripted::Hang => std::future::pending().await,
         }
+    }
+
+    async fn delete_calendar_events(&self, link_id: Uuid) -> anyhow::Result<()> {
+        if self
+            .calendar_delete_fails
+            .swap(false, std::sync::atomic::Ordering::SeqCst)
+        {
+            anyhow::bail!("es_rejected_execution_exception");
+        }
+        self.calendars_deleted.lock().unwrap().push(link_id);
+        Ok(())
     }
 
     async fn refresh(&self) -> anyhow::Result<()> {
@@ -484,4 +499,31 @@ async fn a_replacement_start_cut_off_by_shutdown_reports_the_failed_task() {
     let report = following.await.unwrap();
     assert_eq!(report.outcome, FollowOutcome::StartInterrupted);
     assert_eq!((report.deleted, report.total), (12, 40));
+}
+
+#[tokio::test]
+async fn disconnecting_an_inbox_deletes_its_calendar_events_too() {
+    let tasks = FakeTasks::new(vec![Ok(id(1))], vec![(id(1), vec![done()])]);
+    let deletes = deletes(&tasks);
+
+    deletes.start(LINK_ID).await.unwrap();
+    drain(&deletes).await;
+
+    assert_eq!(*tasks.calendars_deleted.lock().unwrap(), [LINK_ID]);
+    assert_eq!(tasks.started(), [LINK_ID]);
+}
+
+#[tokio::test]
+async fn a_failed_calendar_delete_fails_the_event_and_the_retry_runs() {
+    let tasks = FakeTasks::new(vec![Ok(id(1))], vec![(id(1), vec![done()])]);
+    tasks
+        .calendar_delete_fails
+        .store(true, std::sync::atomic::Ordering::SeqCst);
+    let deletes = deletes(&tasks);
+
+    assert!(deletes.start(LINK_ID).await.is_err());
+    deletes.start(LINK_ID).await.unwrap();
+    drain(&deletes).await;
+
+    assert_eq!(*tasks.calendars_deleted.lock().unwrap(), [LINK_ID]);
 }

@@ -1,4 +1,5 @@
-//! Removes a disconnected inbox's email documents from the search index as a
+//! Removes a disconnected inbox's documents from the search index: its calendar
+//! events in one request, and its email as a
 //! throttled background OpenSearch task, so the delete holds no consumer
 //! worker and never stalls the Kafka poll loop.
 //!
@@ -58,6 +59,11 @@ pub(crate) trait DeleteTasks: Send + Sync + 'static {
         &self,
         task_id: &EmailDeleteTaskId,
     ) -> impl Future<Output = anyhow::Result<Option<EmailDeleteTask>>> + Send;
+    /// Deletes the calendar events that came from the inbox.
+    fn delete_calendar_events(
+        &self,
+        link_id: Uuid,
+    ) -> impl Future<Output = anyhow::Result<()>> + Send;
     /// Makes every write so far visible to the next delete-by-query.
     fn refresh(&self) -> impl Future<Output = anyhow::Result<()>> + Send;
 }
@@ -74,6 +80,12 @@ impl DeleteTasks for OpensearchClient {
         task_id: &EmailDeleteTaskId,
     ) -> anyhow::Result<Option<EmailDeleteTask>> {
         Ok(self.email_delete_task(task_id).await?)
+    }
+
+    async fn delete_calendar_events(&self, link_id: Uuid) -> anyhow::Result<()> {
+        Ok(self
+            .delete_calendar_events_by_link_id(&link_id.to_string())
+            .await?)
     }
 
     async fn refresh(&self) -> anyhow::Result<()> {
@@ -206,7 +218,8 @@ impl<T: DeleteTasks> MailboxDeletes<T> {
         self
     }
 
-    /// Starts deleting `link_id`'s documents. With a free slot it returns once
+    /// Deletes `link_id`'s calendar events, then starts deleting its email
+    /// documents. With a free slot it returns once
     /// OpenSearch has accepted the task, and a failure to start fails the event
     /// so it retries. Otherwise the delete waits for a slot in the background
     /// and the event is done.
@@ -233,6 +246,17 @@ impl<T: DeleteTasks> MailboxDeletes<T> {
             outcome = field::Empty,
             otel.status_code = field::Empty,
         );
+        // Few enough to finish here, and first: an event that fails after this
+        // deletes them again, which changes nothing.
+        if let Err(error) = self
+            .tasks
+            .delete_calendar_events(link_id)
+            .instrument(span.clone())
+            .await
+        {
+            self.stop_following(link_id);
+            return Err(error);
+        }
         let started = match Arc::clone(&self.running).try_acquire_owned() {
             Ok(permit) => match self.tasks.start(link_id).instrument(span.clone()).await {
                 Ok(task_id) => Some((permit, task_id)),

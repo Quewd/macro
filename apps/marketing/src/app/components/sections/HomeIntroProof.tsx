@@ -1,9 +1,5 @@
 import { onMount, Show } from 'solid-js';
-import IconCasa from '../../../assets/designs/design-casa.svg';
-import IconIso from '../../../assets/designs/design-iso.svg';
-import IconSoc2 from '../../../assets/designs/design-soc2.svg';
 import IconGithub from '../../../assets/icons/icon-github.svg';
-import LogoA16z from '../../../assets/logos/a16z.svg';
 import { analytics } from '../../utils/utilAnalytic';
 import {
   ensureGithubStars,
@@ -65,7 +61,6 @@ export function HomeIntroProof() {
           white-space: nowrap;
         }
         .home-proof-mark-row { height: 44px; }
-        .home-proof-a16z { height: 31px; }
         .home-proof-github-row { font-size: 20px; gap: 10px; }
         .home-proof-github-icon { height: 22px; width: 22px; }
         .home-proof-star { height: 17px; width: 17px; }
@@ -84,7 +79,6 @@ export function HomeIntroProof() {
           .home-proof-signal { gap: 7px; }
           .home-proof-caption { font-size: 9.5px; letter-spacing: 0.06em; }
           .home-proof-mark-row { height: 26px; }
-          .home-proof-a16z { height: 17px; }
           .home-proof-github-row { font-size: 13px; gap: 6px; }
           .home-proof-github-icon { height: 15px; width: 15px; }
           .home-proof-star { height: 12px; width: 12px; }
@@ -98,31 +92,6 @@ export function HomeIntroProof() {
           .home-proof-section { flex-direction: column; gap: 24px; }
         }
       `}</style>
-
-      <div class="home-proof-signal">
-        <span
-          class="home-proof-mark-row"
-          style={{
-            'align-items': 'center',
-            display: 'inline-flex',
-          }}
-        >
-          <LogoA16z
-            aria-label="Andreessen Horowitz"
-            viewBox="0 0 169 40"
-            class="home-proof-a16z"
-            style={{
-              color: 'var(--c1)',
-              display: 'block',
-              overflow: 'visible',
-              width: 'auto',
-            }}
-          />
-        </span>
-        <span class="home-proof-caption">$30M+ raised</span>
-      </div>
-
-      <span aria-hidden="true" class="home-proof-divider" />
 
       <a
         href={MACRO_REPO_URL}
@@ -176,29 +145,6 @@ export function HomeIntroProof() {
         <span class="home-proof-caption">Full open source</span>
       </a>
 
-      <span aria-hidden="true" class="home-proof-divider" />
-
-      <div class="home-proof-signal">
-        <div
-          aria-label="Security certifications"
-          class="home-proof-mark-row home-proof-badges"
-          style={{
-            'align-items': 'center',
-            color: 'color-mix(in srgb, var(--c2) 78%, var(--c4))',
-            display: 'flex',
-            opacity: 0.72,
-          }}
-        >
-          <IconIso aria-label="ISO 27001" class="home-proof-badge" />
-          <IconSoc2 aria-label="AICPA SOC 2" class="home-proof-badge" />
-          <IconCasa
-            aria-label="CASA Tier 2"
-            class="home-proof-badge"
-            style={{ transform: 'scale(1.02)' }}
-          />
-        </div>
-        <span class="home-proof-caption">Enterprise security</span>
-      </div>
     </section>
   );
 }

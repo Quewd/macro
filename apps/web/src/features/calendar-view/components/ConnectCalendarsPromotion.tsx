@@ -8,7 +8,10 @@ import {
 import { useUserId } from '@core/context/user';
 import { useAddInboxFlow } from '@core/email-link';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { useOutlookAvailable } from '@queries/auth/outlook-link';
+import {
+  useGmailAvailable,
+  useOutlookAvailable,
+} from '@queries/auth/outlook-link';
 import { Show, untrack } from 'solid-js';
 import { z } from 'zod';
 
@@ -77,6 +80,7 @@ export function ConnectCalendarsPromotion(props: { class?: string }) {
   );
   const applies = () => state() !== undefined && !state()?.satisfied;
   const outlookOffered = useOutlookAvailable(applies);
+  const gmailOffered = useGmailAvailable(applies);
   const logos = () =>
     outlookOffered() ? [...COPY.logos, COPY.outlookLogo] : COPY.logos;
   /** The account needing attention and its words, if there is one. */
@@ -130,7 +134,13 @@ export function ConnectCalendarsPromotion(props: { class?: string }) {
         <SidebarPromotion
           id={id}
           applies={allOf(
-            state() === undefined ? undefined : !state()?.satisfied
+            state() === undefined
+              ? undefined
+              : !state()?.satisfied &&
+                  // A new account needs a provider this user may connect.
+                  (accountCase() !== undefined ||
+                    gmailOffered() ||
+                    outlookOffered())
           )}
           logos={logos()}
           headline={headline()}

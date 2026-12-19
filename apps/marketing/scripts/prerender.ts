@@ -57,7 +57,6 @@ const BUILD_DATE = new Date().toISOString().slice(0, 10);
 // so an unbuilt route 404s). They only forward old links to app signup, set
 // `noindex`, and are kept out of the sitemap.
 const STATIC_ROUTES = [
-  '/wall-of-love',
   '/replace-apps',
   '/demo',
   '/jobs',
@@ -111,7 +110,6 @@ const ROUTE_MODULES: Array<[RegExp, string]> = [
   ],
   [/^\/demo$/, 'src/app/routes/RouteDemo.tsx'],
   [/^\/jobs$/, 'src/app/routes/RouteJobs.tsx'],
-  [/^\/wall-of-love$/, 'src/app/routes/RouteWallOfLove.tsx'],
   [/^\/replace-apps$/, 'src/features/marketing/views/ReplaceAppsPage.tsx'],
   [/^\/legal$/, 'src/app/routes/RouteLegal.tsx'],
   [/^\/terms$/, 'src/app/routes/RouteTerms.tsx'],
@@ -181,7 +179,6 @@ function collectChunkAssets(
 // Google promotes these into the per-page hierarchy shown under a result.
 const ROUTE_LABELS: Record<string, string> = {
   '/': 'Home',
-  '/wall-of-love': 'Wall of love',
   '/replace-apps': 'Replace 27+ apps',
   '/jobs': 'Careers',
   '/legal': 'Legal',

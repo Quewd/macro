@@ -58,6 +58,7 @@ import {
 } from './queries/connected-tools';
 import { loadableQuery } from './queries/loadable-query';
 import {
+  createAppGmailAvailability,
   createAppIcloudAvailability,
   createAppOutlookAvailability,
 } from './queries/outlook-availability';
@@ -267,6 +268,7 @@ export function createAppOnboardingContext(): OnboardingContext {
     },
     createOutlookAvailability: createAppOutlookAvailability,
     createIcloudAvailability: createAppIcloudAvailability,
+    createGmailAvailability: createAppGmailAvailability,
 
     createToolCatalog: createOnboardingToolCatalog,
     createToolAvailability: createOnboardingToolAvailability,

@@ -171,6 +171,13 @@ export default {
   faq_feedback_a:
     'You can review drafts and leave feedback in Quewd. We’ll do everything we can to make sure the edits match your vision and brand and accurately represent you online. You can change anything you don’t like in the edit. We edit for conversions and watch time, so we’ll make recommendations on what will be best for the video’s performance.',
   more: 'Explore more',
+  about_title: 'What Quewd does',
+  about_body:
+    'Quewd is one place to make and manage video. Generate it with AI tools, order it from a creator, and keep the files, messages, tasks, email and calendar for the work together.',
+  about_google_title: 'Connecting Gmail and Google Calendar',
+  about_google_body:
+    'If you connect a Google account, Quewd shows your Gmail in its inbox so you can read, search, send and organize mail, suggests people from your contacts, and, if you add Calendar, shows and updates your events. You can disconnect at any time in Settings.',
+  about_google_privacy: 'How Quewd uses Google data',
   filterVideos: 'Filter videos',
   filterKind: 'Type',
   searchVideos: 'Search Explore',

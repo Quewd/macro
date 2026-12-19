@@ -52,6 +52,41 @@ describe('legal pages', () => {
     ]);
   });
 
+  it('says what happens to Google data, in words the code keeps', () => {
+    const body = legalPage('privacy')?.body ?? '';
+    const section = body.split('## Google user data\n')[1]?.split('\n## ')[0];
+    for (const promise of [
+      'including the Limited Use requirements',
+      'asks Google only for your name, email address and profile photo',
+      'does not use your mail or calendar to write the activity summaries',
+      'when you are busy',
+      'deletes that inbox’s messages, threads, contacts and calendar events',
+    ])
+      expect(section).toContain(promise);
+  });
+
+  it('says the same about disconnecting in every section', () => {
+    const body = legalPage('privacy')?.body ?? '';
+    // Disconnecting withdraws the permission at Google only with the last inbox.
+    expect(body).not.toContain('to revoke further access');
+    for (const statement of [
+      'withdraw the permission in the provider’s own controls',
+      'removing the last inbox connected to that account also withdraws it',
+      'QUEWD also asks Google to withdraw the permission you gave it',
+      'attachments you moved to a folder',
+      'suggestions from routines',
+      'older activity summaries',
+      'an agent working for you',
+    ])
+      expect(body).toContain(statement);
+  });
+
+  it('never ships an unfilled blank such as [RELEASE DATE]', () => {
+    // A Markdown link is the only use of brackets in these pages.
+    for (const slug of LEGAL_SLUGS)
+      expect(legalPage(slug)?.body, slug).not.toMatch(/\[[^\]]*\](?!\()/);
+  });
+
   it("describes V2's own delete flow, which is what a reviewer will find", () => {
     const body = legalPage('delete-account')?.body ?? '';
     expect(body).toContain('Open Settings, then Account, then Delete account.');

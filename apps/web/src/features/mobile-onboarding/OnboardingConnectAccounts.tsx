@@ -9,6 +9,7 @@ import {
   useGithubLinkStatusQuery,
   useInitGithubLinkMutation,
 } from '@queries/auth';
+import { useGmailAvailable } from '@queries/auth/outlook-link';
 import {
   GITHUB_CONNECTOR_KEY,
   useConnectors,
@@ -34,6 +35,7 @@ export function OnboardingConnectAccounts() {
 
   const linksQuery = useEmailLinksQuery();
   const addInbox = useAddInboxFlow();
+  const gmailOffered = useGmailAvailable();
 
   // Only a user who holds GitHub has a link to read; for anyone else the
   // status answers 404 ("no link").
@@ -86,21 +88,23 @@ export function OnboardingConnectAccounts() {
         Connect your accounts
       </h1>
       <div>
-        <div class="flex flex-col gap-2">
-          <Button
-            variant="secondary"
-            size="xl"
-            class="border border-edge-muted"
-            disabled={!isAuthenticated()}
-            onClick={() => fireAndForget(addInbox(), 'add-inbox')}
-          >
-            <IconGoogle class="size-5" />
-            {hasInbox() ? 'Add another Gmail' : 'Connect Gmail'}
-          </Button>
-          <p class="text-sm/relaxed text-ink-muted">
-            Connect every account you use to see all your email in one inbox.
-          </p>
-        </div>
+        <Show when={gmailOffered()}>
+          <div class="flex flex-col gap-2">
+            <Button
+              variant="secondary"
+              size="xl"
+              class="border border-edge-muted"
+              disabled={!isAuthenticated()}
+              onClick={() => fireAndForget(addInbox(), 'add-inbox')}
+            >
+              <IconGoogle class="size-5" />
+              {hasInbox() ? 'Add another Gmail' : 'Connect Gmail'}
+            </Button>
+            <p class="text-sm/relaxed text-ink-muted">
+              Connect every account you use to see all your email in one inbox.
+            </p>
+          </div>
+        </Show>
 
         <div class="h-8" />
 

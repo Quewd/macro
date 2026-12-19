@@ -20,6 +20,7 @@ export function EmailStep(props: {
   const offerOutlook = () => props.mode === 'work' && outlookAvailable();
   const icloudAvailable = context.createIcloudAvailability();
   const offerApple = () => props.mode === 'work' && icloudAvailable();
+  const gmailAvailable = context.createGmailAvailability();
 
   // A Microsoft sign-up continues straight into Outlook consent, as Google
   // sign-up already connects Gmail. Declining or a blocked tenant lands back
@@ -43,6 +44,7 @@ export function EmailStep(props: {
   return (
     <GoogleAccountsStep
       mode={props.mode}
+      withGoogle={gmailAvailable()}
       accountEmail={inboxes.primary()?.address}
       workConnected={inboxes.primary() !== undefined}
       personalEmail={inboxes.secondary()?.address}

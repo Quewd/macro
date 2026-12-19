@@ -28,8 +28,8 @@ links, assets and prerendered pages); `bun run check:docs-redirects`.
   billing guide → `/pricing`, the web keyboard shortcut guide → Support.
 - Document only the hosted product (self-hosting only briefly in Security); no internal
   tooling, infrastructure, unreleased features or placeholder pages.
-- Keep Security brief: the three badges (`SecurityBadges`), a link to
-  `https://security.quewd.com`, and the reporting and self-hosting contacts.
+- Keep Security brief: the reporting and self-hosting contacts. Claim no
+  certification, audit or security portal until one exists.
 
 ## Style
 

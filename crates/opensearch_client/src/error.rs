@@ -59,6 +59,7 @@ pub enum OpensearchOperation {
     DeleteEmailByUserId,
     DeleteProjectById,
     DeleteCalendarEventById,
+    DeleteCalendarEventsByLinkId,
     DeleteCallRecordById,
     DeleteCallRecordsByChannelId,
     DeleteAgentSession,

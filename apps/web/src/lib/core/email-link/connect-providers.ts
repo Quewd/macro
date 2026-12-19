@@ -38,17 +38,26 @@ const ICLOUD: ConnectProviderRow = {
 };
 
 /**
- * The providers to offer, in order. Outlook is listed only when the server
- * offers it to this user. iCloud is always listed; it connects only when the
- * server offers it, and otherwise explains what connecting will need.
+ * The providers to offer, in order. Gmail and Outlook are listed only when
+ * the server offers them to this user. iCloud is always listed; it connects
+ * only when the server offers it, and otherwise explains what connecting
+ * will need.
  */
 export function connectProviderRows(options: {
+  gmailAvailable: boolean;
   outlookAvailable: boolean;
   icloudAvailable?: boolean;
 }): ConnectProviderRow[] {
-  const icloud = options.icloudAvailable ? ICLOUD : ICLOUD_UNAVAILABLE;
-  return options.outlookAvailable ? [GMAIL, OUTLOOK, icloud] : [GMAIL, icloud];
+  return [
+    ...(options.gmailAvailable ? [GMAIL] : []),
+    ...(options.outlookAvailable ? [OUTLOOK] : []),
+    options.icloudAvailable ? ICLOUD : ICLOUD_UNAVAILABLE,
+  ];
 }
+
+/** Shown when someone not invited to connect a Google account tries to. */
+export const GMAIL_BY_INVITATION_MESSAGE =
+  'Connecting a Google account is by invitation for now';
 
 /**
  * What picking a row does: start that provider's connection, or explain why

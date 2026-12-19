@@ -21,6 +21,7 @@ import { MessageDraft } from './message-draft';
 import { type DocumentTags, NoteDraft } from './note-draft';
 import { TaskDraft } from './task-draft';
 import '../universal-input.css';
+import { useGmailAvailable } from '@queries/auth/outlook-link';
 import {
   actionLabels,
   type Intent,
@@ -102,6 +103,7 @@ export function UniversalComposer(props: {
 }) {
   const s = props.state;
   const a = props.actions;
+  const gmailOffered = useGmailAvailable();
   const type = () => s.draft().intent;
   const [typeMenuOpen, setTypeMenuOpen] = createSignal(false);
   const listId = createUniqueId();
@@ -212,8 +214,9 @@ export function UniversalComposer(props: {
           </Show>
           <Show
             when={
-              (type() === 'email' && !a.inboxes().length) ||
-              (type() === 'calendar' && !a.calendars().length)
+              gmailOffered() &&
+              ((type() === 'email' && !a.inboxes().length) ||
+                (type() === 'calendar' && !a.calendars().length))
             }
           >
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-panel px-3 py-2.5">

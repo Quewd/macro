@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT revision, through_date, content FROM memory_profile WHERE user_id = $1",
+  "query": "SELECT revision, through_date, CASE WHEN may_hold_mail THEN '' ELSE content END AS \"content!\" FROM memory_profile WHERE user_id = $1",
   "describe": {
     "columns": [
       {
@@ -15,7 +15,7 @@
       },
       {
         "ordinal": 2,
-        "name": "content",
+        "name": "content!",
         "type_info": "Text"
       }
     ],
@@ -27,8 +27,8 @@
     "nullable": [
       false,
       false,
-      false
+      null
     ]
   },
-  "hash": "e9ba520dc3468e78d7a28f35bd636b89ad75938515b99c169f80198915b2c3c9"
+  "hash": "8b81e3743240a2157628285103d3b910a7d44b65ceb95d99f9f7f763ff98aa7c"
 }

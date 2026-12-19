@@ -109,3 +109,16 @@ fn authorization_url_requests_incremental_calendar_access() {
         );
     }
 }
+
+#[test]
+fn an_account_that_was_not_invited_is_refused() {
+    let user = MacroUserIdStr::try_from("macro|person@example.com".to_string()).unwrap();
+    let invited = GmailAccess::parse(Some(r#"["person@example.com"]"#)).unwrap();
+    assert!(require_invitation(&invited, &user).is_ok());
+
+    for setting in [None, Some(r#"["someone.else@example.com"]"#)] {
+        let access = GmailAccess::parse(setting).unwrap();
+        let refused = require_invitation(&access, &user).expect_err("must be refused");
+        assert_eq!(refused.into_response().status(), StatusCode::FORBIDDEN);
+    }
+}

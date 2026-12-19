@@ -85,7 +85,6 @@
 .homepage-compact-proof .home-proof-section { flex-direction: row; gap: 16px; min-height: 0; padding: 24px 0 52px; }
 .homepage-compact-proof .home-proof-signal { flex: 1; min-width: 0; gap: 8px; }
 .homepage-compact-proof .home-proof-mark-row { height: 28px; }
-.homepage-compact-proof .home-proof-a16z { height: 21px; }
 .homepage-compact-proof .home-proof-github-row { font-size: 14px; gap: 6px; }
 .homepage-compact-proof .home-proof-github-icon { height: 16px; width: 16px; }
 .homepage-compact-proof .home-proof-star { height: 12px; width: 12px; }
@@ -98,7 +97,6 @@
   .homepage-compact-proof .home-proof-section { gap: 20px; padding: 30px 0 65px; }
   .homepage-compact-proof .home-proof-signal { gap: 10px; }
   .homepage-compact-proof .home-proof-mark-row { height: 35px; }
-  .homepage-compact-proof .home-proof-a16z { height: 26.25px; }
   .homepage-compact-proof .home-proof-github-row { font-size: 17.5px; gap: 7.5px; }
   .homepage-compact-proof .home-proof-github-icon { height: 20px; width: 20px; }
   .homepage-compact-proof .home-proof-star { height: 15px; width: 15px; }
@@ -109,7 +107,6 @@
 }
 @media (max-width: 639px) {
   .homepage-compact-proof .home-proof-section { gap: 12px; }
-  .homepage-compact-proof .home-proof-a16z { height: 17px; }
   .homepage-compact-proof .home-proof-github-row { font-size: 12px; gap: 5px; }
   .homepage-compact-proof .home-proof-badges { gap: 5px; }
   .homepage-compact-proof .home-proof-badge { height: 21px; width: 21px; }

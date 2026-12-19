@@ -1,4 +1,5 @@
 use crate::domain::microsoft::{MicrosoftAuth, MicrosoftAuthError};
+use crate::service::gmail_access::GmailAccess;
 use axum::{
     Json,
     extract::{Query, State},
@@ -192,6 +193,7 @@ fn map_domain_error(error: MicrosoftAuthError) -> InitOutlookLinkError {
 /// What the provider selector offers the requesting user.
 #[derive(serde::Serialize, utoipa::ToSchema)]
 pub struct EmailConnectionProviders {
+    /// Whether this user may connect a Google account.
     pub gmail: bool,
     /// Whether this user may start a new Outlook connection: the deployment
     /// switch and their `enable-outlook` flag.
@@ -239,6 +241,7 @@ pub async fn email_connection_providers(
     }
     let mut providers = connection_providers(
         ctx.microsoft_auth.as_deref(),
+        &ctx.gmail_access,
         &authorization.authorization.user.macro_user_id,
         original_url,
         ctx.calendar_scope_enabled,
@@ -253,6 +256,7 @@ pub async fn email_connection_providers(
 
 async fn connection_providers(
     microsoft_auth: Option<&dyn MicrosoftAuth>,
+    gmail_access: &GmailAccess,
     user: &MacroUserIdStr<'_>,
     original_url: Option<Url>,
     calendar_scope_enabled: bool,
@@ -278,7 +282,7 @@ async fn connection_providers(
         None => false,
     };
     EmailConnectionProviders {
-        gmail: true,
+        gmail: gmail_access.allows(user),
         outlook,
         icloud: false,
         outlook_admin_consent_url,

@@ -114,29 +114,8 @@ boundary to new marketing demos rather than adding custom wheel handlers.
 
 ## Ownership and dependency boundary
 
-`/wall-of-love` sits directly below Home in the sidebar with a heart icon. It
-mixes support and X quotes in one responsive wall ordered by editorial priority, using first
-names for support conversations, or “Customer” when no first name is supplied.
-Prioritize social proof, product credibility, and specific customer outcomes; mix
-strong new quotes near the top. Keep one strongest quote per person and no more
-than one anonymous card. Keep ranked DOM order while packing variable-height cards with a ResizeObserver. Keep the shared signup closing directly below the wall, without a thank-you paragraph or divider and with compact spacing above the button. On three-column layouts, let the final left and right cards extend slightly below the middle card without moving quotes or inserting signup into the grid. Enlarge the user count and security badges only on this page. Cards are borderless in cream and use a faint gradient rim flush with the outer edge in dark mode, with minimal shadow depth and
-circular Contacts-inspired badges with muted translucent rose, slate, and sage
-tints and a single fine edge, without a raised bevel. Customer badges pair the first-name initial
-with a fictional second initial; never derive it from surnames or contact details.
-Left-align the light title and introductory H1 to the full testimonial grid width,
-without a top emblem. Match feature-page hero typography: 40px/320 slab title
-(responsive below 700px), and 17.5px/370 muted Inter intro with 1.65 line height.
-Keep cards translucent over a
-page-wide rose-and-violet aura with subtle grain. Fade both decorative layers
-at every edge so their bounds never form a visible seam.
-Keep quoted wording in `core/customer-love.ts`; exclude private source links, lookup metadata, employer combinations, colleague identities, and distinctive personal context. Trim
-conversational greetings and direct shout-outs, and mark noncontiguous excerpts.
-Omit identifying details from the source data; never ship them in HTML, attributes, or JavaScript.
-Do not turn mixed feedback into unqualified praise. Public social quotes link to
-their original posts and use borderless profile photos and verified like/bookmark
-counts, with the verification date retained as snapshot provenance. Label known
-partner affiliations and translated excerpts in the source note. Register this page
-in the router, preload map, site search, and prerender list.
+The site shows no customer quotes, investors, funding, user counts or GitHub
+stars. Those were Macro's; add figures only when they are Quewd's own.
 
 - `src/features/marketing/`: homepage, feature demonstrations, navigation, and
   website interactions.

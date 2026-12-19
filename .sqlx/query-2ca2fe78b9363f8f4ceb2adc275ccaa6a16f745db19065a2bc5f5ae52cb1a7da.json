@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT set_config('quewd.memory_without_mail', 'on', true) AS set",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "set",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2ca2fe78b9363f8f4ceb2adc275ccaa6a16f745db19065a2bc5f5ae52cb1a7da"
+}

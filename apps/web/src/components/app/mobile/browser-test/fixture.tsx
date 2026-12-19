@@ -56,6 +56,7 @@ function EmailSettingsPage() {
     const handle = openDialog(
       EmailProviderDialog,
       {
+        gmailAvailable: true,
         outlookAvailable: true,
         onSelect: (provider) => {
           press(`Connect ${provider}`);
