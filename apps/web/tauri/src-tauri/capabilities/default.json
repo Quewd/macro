@@ -12,6 +12,15 @@
           "url": "https://*.macro.com"
         },
         {
+          "url": "https://quewd.com"
+        },
+        {
+          "url": "https://*.quewd.com"
+        },
+        {
+          "url": "https://*.r2.cloudflarestorage.com"
+        },
+        {
           "url": "https://doc-storage-dev.s3.us-east-1.amazonaws.com"
         },
         {
