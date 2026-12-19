@@ -79,4 +79,38 @@ describe('processTranscript', () => {
     expect(r.text).toBe(structured);
     expect(r.rewritten).toBe(true);
   });
+
+  it('gives up after the time limit and keeps the raw words', async () => {
+    const hang: YapModelCalls = {
+      stream: vi.fn(async function* () {
+        await new Promise(() => {});
+        yield '';
+      }),
+      generate: vi.fn(() => new Promise<string>(() => {})),
+    };
+    const r = await processTranscript({
+      mode: 'yap',
+      text: SPOKEN,
+      calls: hang,
+      cache: createYapCache(),
+      timeoutMs: 20,
+    });
+    expect(r.text).toBe(SPOKEN.trim());
+    expect(r.fallback).toBe('timeout');
+  });
+
+  it('does not cache dictation, so private speech is not kept', async () => {
+    const cache = createYapCache();
+    await processTranscript({
+      mode: 'yap',
+      text: SPOKEN,
+      calls: calls('Send Todd Anderson 3 clips by Friday, 3 PM. No music.'),
+      cache,
+    });
+    const again = calls(
+      'Send Todd Anderson 3 clips by Friday, 3 PM. No music.'
+    );
+    await processTranscript({ mode: 'yap', text: SPOKEN, calls: again, cache });
+    expect(again.generate).toHaveBeenCalled();
+  });
 });

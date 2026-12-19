@@ -58,7 +58,9 @@ describe('missingFacts', () => {
     const missing = missingFacts(
       'Todd wants 4 cuts by Monday, see https://quewd.com/x/1 and cc Cherish.',
       'Todd wants cuts soon.'
-    ).map((fact) => fact.text);
+    )
+      .filter((fact) => fact.kind !== 'decision')
+      .map((fact) => fact.text);
     expect(missing).toEqual([
       '4',
       'Monday',

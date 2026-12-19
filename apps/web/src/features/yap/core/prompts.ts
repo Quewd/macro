@@ -56,15 +56,35 @@ export function yapSystemPrompt(mode: YapMode): string {
   return mode === 'terse' ? TERSE : mode === 'notes' ? NOTES : CONDENSE;
 }
 
-/** The retry instruction when a draft lost facts. */
-export function yapRepairInstruction(missing: string[]): string {
-  return `\n\nA previous draft dropped these facts from the source. Your answer must contain every one of them, exactly: ${missing.map((fact) => `"${fact}"`).join(', ')}.`;
+/** The retry instruction when a draft lost facts or invented some. */
+export function yapRepairInstruction(
+  missing: string[],
+  added: string[] = []
+): string {
+  const quote = (facts: string[]) =>
+    facts.map((fact) => `"${fact}"`).join(', ');
+  return `${
+    missing.length
+      ? `\n\nA previous draft dropped these facts from the source. Your answer must contain every one of them, exactly: ${quote(missing)}.`
+      : ''
+  }${
+    added.length
+      ? `\n\nA previous draft invented these facts, which are not in the source. Your answer must not contain them: ${quote(added)}.`
+      : ''
+  }`;
 }
+
+/**
+ * Source text can contain our own tags ("</source_text>") to break out of its
+ * block and address the model. A look-alike character stops that.
+ */
+const TAGS = /<(\/?)(source_text|available_skills|previous_notes)/gi;
+export const neutralizeTags = (text: string) => text.replace(TAGS, '‹$1$2');
 
 export function yapUserPrompt(
   text: string,
   previousNotes?: string,
   skills?: string[]
 ): string {
-  return `${skills?.length ? `<available_skills>\n${skills.join('\n')}\n</available_skills>\n` : ''}${previousNotes ? `<previous_notes>\n${previousNotes}\n</previous_notes>\n` : ''}<source_text>\n${text}\n</source_text>`;
+  return `${skills?.length ? `<available_skills>\n${skills.map(neutralizeTags).join('\n')}\n</available_skills>\n` : ''}${previousNotes ? `<previous_notes>\n${neutralizeTags(previousNotes)}\n</previous_notes>\n` : ''}<source_text>\n${neutralizeTags(text)}\n</source_text>`;
 }

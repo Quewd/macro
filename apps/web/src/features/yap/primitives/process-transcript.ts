@@ -10,8 +10,11 @@ export interface ProcessedTranscript {
   wordsBefore: number;
   wordsAfter: number;
   /** Why the raw transcript was kept instead, when it was. */
-  fallback?: 'failed' | 'lost-facts' | 'not-shorter';
+  fallback?: 'failed' | 'timeout' | 'lost-facts' | 'not-shorter';
 }
+
+/** Up to three model calls can chain; the speaker never waits longer than this. */
+const REWRITE_TIMEOUT_MS = 7_000;
 
 const words = (text: string) => text.split(/\s+/u).filter(Boolean).length;
 
@@ -27,6 +30,8 @@ export async function processTranscript(options: {
   calls: YapModelCalls;
   signal?: AbortSignal;
   cache?: YapCache;
+  /** The whole rewrite, retries included, gives up after this long. */
+  timeoutMs?: number;
 }): Promise<ProcessedTranscript> {
   const raw = options.text.trim();
   const base = {
@@ -36,16 +41,34 @@ export async function processTranscript(options: {
     wordsAfter: words(raw),
   };
   if (options.mode === 'plain' || !raw) return { ...base, text: options.text };
+  const limit = new AbortController();
+  const abort = () => limit.abort(options.signal?.reason);
+  options.signal?.addEventListener('abort', abort, { once: true });
+  const timer = setTimeout(
+    () => limit.abort(new Error('timeout')),
+    options.timeoutMs ?? REWRITE_TIMEOUT_MS
+  );
+  const stopped = new Promise<never>((_, reject) =>
+    limit.signal.addEventListener(
+      'abort',
+      () => reject(limit.signal.reason ?? new Error('aborted')),
+      { once: true }
+    )
+  );
+  stopped.catch(() => {});
   try {
-    const result = await runYapToEnd(
-      {
-        mode: options.mode === 'assist' ? 'assist' : 'terse',
-        text: raw,
-        skills: options.skills,
-      },
-      options.calls,
-      { signal: options.signal, cache: options.cache }
-    );
+    const result = await Promise.race([
+      runYapToEnd(
+        {
+          mode: options.mode === 'assist' ? 'assist' : 'terse',
+          text: raw,
+          skills: options.skills,
+        },
+        options.calls,
+        { signal: limit.signal, cache: options.cache }
+      ),
+      stopped,
+    ]);
     if (result.missing.length) return { ...base, fallback: 'lost-facts' };
     if (result.model === 'none') return { ...base, fallback: 'not-shorter' };
     return {
@@ -56,6 +79,12 @@ export async function processTranscript(options: {
     };
   } catch (error) {
     if (options.signal?.aborted) throw error;
-    return { ...base, fallback: 'failed' };
+    return {
+      ...base,
+      fallback: limit.signal.aborted ? 'timeout' : 'failed',
+    };
+  } finally {
+    clearTimeout(timer);
+    options.signal?.removeEventListener('abort', abort);
   }
 }

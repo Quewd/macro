@@ -7,18 +7,21 @@ import { YAP_SAMPLES } from './samples';
  * and the guard lets it through, Eric stops trusting Yap. The guard is what
  * decides what Yap may return, so it is tested against fixed samples.
  */
-describe('Yap fidelity eval (5 fixed samples)', () => {
+describe('Yap fidelity eval (fixed samples)', () => {
   it.each(YAP_SAMPLES)('$id: a faithful rewrite has no misses', (sample) => {
     expect(missingFacts(sample.source, sample.good).map((f) => f.text)).toEqual(
       []
     );
   });
 
-  it.each(YAP_SAMPLES)('$id: the lossy rewrite is caught', (sample) => {
-    expect(missingFacts(sample.source, sample.bad.text).length).toBeGreaterThan(
-      0
-    );
-  });
+  it.each(YAP_SAMPLES)(
+    '$id: the lossy rewrite is caught, for exactly what it dropped',
+    (sample) => {
+      expect(
+        missingFacts(sample.source, sample.bad.text).map((f) => f.text)
+      ).toEqual(sample.bad.misses);
+    }
+  );
 
   it.each(YAP_SAMPLES)(
     '$id: every mustKeep item is in the source',

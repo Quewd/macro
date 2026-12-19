@@ -1,4 +1,4 @@
-import { missingFacts } from './guard';
+import { missingFacts, unsupportedFacts } from './guard';
 import {
   yapRepairInstruction,
   yapSystemPrompt,
@@ -29,8 +29,13 @@ export interface YapModelCalls {
 export interface YapResult {
   text: string;
   original: string;
-  /** Source facts the result still lacks after the repair retry (shown to the reader). */
+  /**
+   * Problems the result still has after the repair retry (shown to the reader):
+   * source facts it lacks, and `added: …` for facts the source never had.
+   */
   missing: string[];
+  /** False for notes, which are summaries and are not fidelity-checked. */
+  guarded: boolean;
   cached: boolean;
   model: 'primary' | 'fallback' | 'none';
 }
@@ -59,6 +64,9 @@ export function createYapCache(maxEntries = 1000, ttlMs = 6 * 60 * 60 * 1000) {
       entries.set(key, entry);
       return entry.value;
     },
+    clear() {
+      entries.clear();
+    },
     set(key: string, value: Omit<YapResult, 'cached'>) {
       entries.delete(key);
       entries.set(key, { value, expires: Date.now() + ttlMs });
@@ -73,8 +81,21 @@ export function createYapCache(maxEntries = 1000, ttlMs = 6 * 60 * 60 * 1000) {
 export type YapCache = ReturnType<typeof createYapCache>;
 export const yapCache = createYapCache();
 
-export function yapCacheKey(mode: YapMode, text: string, context = ''): string {
-  return `${mode}\u0000${context}\u0000${text}`;
+export function yapCacheKey(
+  mode: YapMode,
+  text: string,
+  context = '',
+  skills: string[] = []
+): string {
+  return `${mode}\u0000${context}\u0000${skills.join(',')}\u0000${text}`;
+}
+
+/** Only a tap on selected text repeats; a dictation never does, so it is not kept. */
+const cacheable = (mode: YapMode) => mode === 'condense';
+
+/** Forget every kept result, e.g. on sign-out: the text may be private. */
+export function clearYapCache() {
+  yapCache.clear();
 }
 
 const compresses = (mode: YapMode) => mode === 'condense' || mode === 'terse';
@@ -99,8 +120,13 @@ export async function* runYap(
   } = {}
 ): AsyncGenerator<YapEvent> {
   const cache = options.cache ?? yapCache;
-  const key = yapCacheKey(input.mode, input.text, input.previousNotes);
-  const hit = cache.get(key);
+  const key = yapCacheKey(
+    input.mode,
+    input.text,
+    input.previousNotes,
+    input.skills
+  );
+  const hit = cacheable(input.mode) ? cache.get(key) : undefined;
   if (hit) {
     yield { type: 'done', ...hit, cached: true };
     return;
@@ -130,7 +156,20 @@ export async function* runYap(
   text = text.trim();
 
   const guarded = input.mode !== 'notes';
-  let missing = guarded ? missingFacts(input.text, text) : [];
+  const problems = (draft: string) =>
+    guarded
+      ? [
+          ...missingFacts(input.text, draft).map((fact) => ({
+            text: fact.text,
+            added: false,
+          })),
+          ...unsupportedFacts(input.text, draft).map((fact) => ({
+            text: fact.text,
+            added: true,
+          })),
+        ]
+      : [];
+  let missing = problems(text);
   if (missing.length && model === 'primary') {
     try {
       const repaired = (
@@ -139,10 +178,13 @@ export async function* runYap(
           model: 'fallback',
           system:
             base.system +
-            yapRepairInstruction(missing.map((fact) => fact.text)),
+            yapRepairInstruction(
+              missing.filter((p) => !p.added).map((p) => p.text),
+              missing.filter((p) => p.added).map((p) => p.text)
+            ),
         })
       ).trim();
-      const stillMissing = missingFacts(input.text, repaired);
+      const stillMissing = problems(repaired);
       if (repaired && stillMissing.length < missing.length) {
         text = repaired;
         missing = stillMissing;
@@ -156,7 +198,8 @@ export async function* runYap(
   let result: Omit<YapResult, 'cached'> = {
     text,
     original: input.text,
-    missing: missing.map((fact) => fact.text),
+    missing: missing.map((p) => (p.added ? `added: ${p.text}` : p.text)),
+    guarded,
     model,
   };
   // Rewording without shortening is not compression: keep the source verbatim.
@@ -165,9 +208,10 @@ export async function* runYap(
       text: input.text,
       original: input.text,
       missing: [],
+      guarded,
       model: 'none',
     };
-  if (!result.missing.length) cache.set(key, result);
+  if (cacheable(input.mode) && !result.missing.length) cache.set(key, result);
   yield { type: 'done', ...result, cached: false };
 }
 
