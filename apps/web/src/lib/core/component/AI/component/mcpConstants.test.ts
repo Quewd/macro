@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { createRoot } from 'solid-js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { localStackMcpUrl, mcpServerUrl, mcpSetup } from './mcpConstants';
 
 describe('MCP server setup', () => {
@@ -41,5 +42,31 @@ describe('MCP server setup', () => {
 
   it("points outside a local stack at Quewd's hosted backend", () => {
     expect(mcpServerUrl()).toBe('https://v2-api.quewd.com/mcp/mcp');
+  });
+
+  describe('a release build on a hosted backend', () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    });
+
+    it('shows the hosted address without the local-certificate note and never asks for local metadata', async () => {
+      vi.stubEnv('MODE', 'production');
+      vi.stubEnv('VITE_QUEWD_BACKEND_ORIGIN', 'https://quewd.com');
+      vi.stubEnv('VITE_LOCAL_STACK', '');
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+      vi.resetModules();
+      const mod = await import('./mcpConstants');
+      const setup = createRoot((dispose) => {
+        const value = mod.createMcpSetup()();
+        dispose();
+        return value;
+      });
+      expect(setup.url).toBe('https://quewd.com/mcp/mcp');
+      expect(setup.cliCommands[0].note).toBeUndefined();
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
   });
 });
