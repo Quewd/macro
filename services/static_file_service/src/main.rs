@@ -1,4 +1,6 @@
 #![recursion_limit = "256"]
+#[used]
+static RELEASE_TIMING_MARK: &str = "release-timing-probe";
 use anyhow::Context;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_entrypoint::MacroEntrypoint;
