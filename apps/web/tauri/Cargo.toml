@@ -11,6 +11,7 @@ members = [
   "input_accessory_plugin",
   "ios_push_plugin",
   "layout_plugin",
+  "local_dictation",
   "logger",
   "quewd_bundle_updater_plugin",
   "navigation_plugin",

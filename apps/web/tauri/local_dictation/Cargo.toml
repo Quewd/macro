@@ -1,0 +1,22 @@
+[package]
+name = "local_dictation"
+version = "0.1.0"
+edition = "2024"
+description = "On-device speech to text for the desktop app: a pinned Parakeet model run by transcribe.cpp, the engine Handy (MIT) is built on."
+
+[dependencies]
+reqwest = { workspace = true, features = ["stream", "rustls"] }
+sha2 = "0.10"
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["fs", "io-util"] }
+futures-util = "0.3"
+tracing = { workspace = true }
+transcribe-cpp = { version = "0.6.0", default-features = false }
+
+# Apple Silicon runs the model on the GPU (Metal), as Handy does.
+[target.'cfg(all(target_os = "macos", target_arch = "aarch64"))'.dependencies]
+transcribe-cpp = { version = "0.6.0", default-features = false, features = ["metal"] }
+
+[dev-dependencies]
+hound = "3"
+tokio = { workspace = true, features = ["macros", "rt"] }
