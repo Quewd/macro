@@ -21,6 +21,9 @@ from `../Cargo.toml` on wry.
   bundle an arm64 Nix dylib.
 - The `cef` feature of `../src-tauri` compiles only here, and callbacks such
   as `on_web_content_process_terminate` differ from wry: change both.
+- Alloy Chromium grants `getUserMedia()` to any page and never asks macOS:
+  microphone and camera go through `src/media_permission.rs` (app origins
+  only, after `AVCaptureDevice` access; browser tabs never).
 - Alloy Chromium refuses `getDisplayMedia()`; screen sharing goes through
   `on_desktop_capture_request` and `../src-tauri/src/screen_capture.rs`.
 - `vendor/tauri` is the fork's `tauri` crate with one IPC fix (remote pages

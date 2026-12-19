@@ -1,3 +1,4 @@
+import { voiceMode } from '@app/features/yap/mode';
 import { t } from '@app/lib/i18n';
 import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { EntityIcon } from '@core/component/EntityIcon';
@@ -413,7 +414,9 @@ export function ChannelInput(props: ChannelInputProps) {
   });
   const markdownHandle = markdownEditor.buildHandle();
   const lexicalEditor = () => markdownHandle.lexical;
-  const composerDictation = createComposerDictation(lexicalEditor);
+  const composerDictation = createComposerDictation(lexicalEditor, {
+    mode: voiceMode,
+  });
   const dictation: DictationController = {
     ...composerDictation,
     start: () => {

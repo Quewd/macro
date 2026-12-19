@@ -60,6 +60,8 @@ export function MessageCard(props: MessageCardProps) {
           )}
           style={{ '--user-icon-width': '1rem' }}
           data-message-body-id={props.messageId}
+          data-yap-row
+          data-yap-email
           data-selected={props.isSelected ? '' : undefined}
           tabIndex={0}
           onPointerEnter={props.onHover}

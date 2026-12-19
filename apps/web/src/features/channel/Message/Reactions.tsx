@@ -31,6 +31,7 @@ export function Reactions(props: ReactionsProps) {
           props.class
         )}
         data-message-reactions-row
+        data-yap-skip
       >
         <For each={message().reactions}>
           {(reaction) => {

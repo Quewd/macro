@@ -1,3 +1,9 @@
+import {
+  nextVoiceMode,
+  setVoiceMode,
+  type VoiceMode,
+  voiceMode,
+} from '@app/features/yap/mode';
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CheckIcon from '@icon/system/regular/check.svg?component-solid';
@@ -19,12 +25,48 @@ import {
 } from './recording-panel';
 import { VolumeTimeline } from './volume-timeline';
 
+const MODE_LABEL: Record<VoiceMode, () => string> = {
+  plain: () => t('dictation.modePlain'),
+  yap: () => t('dictation.modeYap'),
+  assist: () => t('dictation.modeAssist'),
+};
+
+/** One control for what speech becomes: Plain, Yap or (iQ only) Assist. */
+export function VoiceModeButton(props: {
+  assist?: boolean;
+  disabled?: boolean;
+}) {
+  const mode = () =>
+    !props.assist && voiceMode() === 'assist' ? 'yap' : voiceMode();
+  return (
+    <Button
+      aria-label={t('dictation.modeLabel', { mode: MODE_LABEL[mode()]() })}
+      data-voice-mode={mode()}
+      variant="ghost"
+      size="sm"
+      class="text-composer-ink text-xs px-1.5 min-w-0"
+      tooltip={t('dictation.modeLabel', { mode: MODE_LABEL[mode()]() })}
+      disabled={props.disabled}
+      onClick={() => setVoiceMode(nextVoiceMode(mode(), !!props.assist))}
+    >
+      {MODE_LABEL[mode()]()}
+    </Button>
+  );
+}
+
 export function DictationButton(props: {
   dictation: DictationController;
   disabled?: boolean;
+  /** Show the Plain / Yap / Assist control beside the mic. */
+  modes?: boolean;
+  /** Allow Assist (iQ's own composer). */
+  assist?: boolean;
 }) {
   return (
-    <Show when={isDictationAvailable()}>
+    <Show when={isDictationAvailable({ allowTouch: props.assist })}>
+      <Show when={props.modes}>
+        <VoiceModeButton assist={props.assist} disabled={props.disabled} />
+      </Show>
       <Button
         aria-label={props.dictation.label()}
         variant="ghost"

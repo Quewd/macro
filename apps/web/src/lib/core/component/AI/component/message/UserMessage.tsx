@@ -94,6 +94,8 @@ export function UserMessage(props: {
 
   return (
     <div
+      data-yap-row
+      data-yap-author="You"
       class="flex flex-col group"
       ref={(el) => messageSendMotion(el, () => `chat:${props.message.id}`)}
     >

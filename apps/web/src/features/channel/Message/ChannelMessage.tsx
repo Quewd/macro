@@ -132,7 +132,7 @@ function RegularMessageLayout(props: {
 }) {
   return (
     <Message.Layout class="pt-(--regular-message-padding-t)">
-      <Message.Slot placement="icon">
+      <Message.Slot placement="icon" data-yap-skip>
         <Message.SenderIcon />
       </Message.Slot>
       <Message.Slot placement="header" class="flex flex-col gap-0.5 min-w-0">
@@ -141,7 +141,9 @@ function RegularMessageLayout(props: {
         <div class="flex flex-wrap items-baseline gap-x-1 gap-y-0.5 min-w-0">
           <div class="flex items-baseline gap-1 min-w-0">
             <Message.SenderName />
-            <Message.AgentBadge />
+            <span data-yap-skip>
+              <Message.AgentBadge />
+            </span>
             <Message.Timestamp class="shrink-0" />
             <Message.EditedIndicator class="shrink-0" />
           </div>

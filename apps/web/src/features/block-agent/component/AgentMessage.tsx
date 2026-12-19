@@ -281,17 +281,20 @@ function ToolGroupPart(props: {
     </Index>
   );
 
+  // Tool work is not conversation: Yap skips it.
   return (
-    <Show when={props.live || count() > 0} fallback={renderParts()}>
-      <ToolGroup
-        count={count()}
-        live={props.live}
-        steps={props.live ? steps() : undefined}
-        summary={props.live ? activity() : undefined}
-      >
-        {renderParts()}
-      </ToolGroup>
-    </Show>
+    <div class="contents" data-yap-skip>
+      <Show when={props.live || count() > 0} fallback={renderParts()}>
+        <ToolGroup
+          count={count()}
+          live={props.live}
+          steps={props.live ? steps() : undefined}
+          summary={props.live ? activity() : undefined}
+        >
+          {renderParts()}
+        </ToolGroup>
+      </Show>
+    </div>
   );
 }
 
@@ -449,6 +452,8 @@ function UserMessage(props: { message: FoldedMessage }) {
 
   return (
     <div
+      data-yap-row
+      data-yap-author={authorName() ?? 'You'}
       class="group/prompt flex w-full flex-col items-end gap-1"
       // Still on the wire: the fold shows the prompt before the log confirms
       // it. It reads as sent at once - dimming it made the wait feel longer.
@@ -604,7 +609,11 @@ export function Message(props: {
           openOther={changes ? createCodeLinkOpener(changes) : undefined}
           describeOther={changes ? createCodeLinkDescriber(changes) : undefined}
         >
-          <div class="group/reply flex flex-col gap-1 min-w-0">
+          <div
+            data-yap-row
+            data-yap-author="iQ"
+            class="group/reply flex flex-col gap-1 min-w-0"
+          >
             {/* Segments are positional, and a run at the tail grows as calls
               stream in — so rows are keyed by index, not by segment value,
               and a group keeps its open state while it fills. */}

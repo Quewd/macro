@@ -16,7 +16,10 @@ export function EditedIndicator(props: EditedIndicatorProps) {
     <Show
       when={message().edited_at != null && !isBotSenderId(message().sender_id)}
     >
-      <span class={cn('text-xs text-ink-extra-muted', props.class)}>
+      <span
+        class={cn('text-xs text-ink-extra-muted', props.class)}
+        data-yap-skip
+      >
         (edited)
       </span>
     </Show>

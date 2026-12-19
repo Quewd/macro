@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO user_voice_vocabulary (user_id, dictionary, snippets)\n            SELECT id, $2, $3 FROM \"User\" WHERE id = $1\n            ON CONFLICT (user_id) DO UPDATE\n            SET dictionary = EXCLUDED.dictionary,\n                snippets = EXCLUDED.snippets,\n                modified_at = now()\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "48c6a2d75de8764dd02d46369bfbf2ebc80edce80a2bad21d94283c0b5078da7"
+}

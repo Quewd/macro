@@ -12,6 +12,11 @@ import {
   setCreateMenuOpen,
   useCreateCommands,
 } from '@app/features/command/Launcher';
+import {
+  setHoldToTalkNoTarget,
+  useHoldToTalk,
+} from '@app/features/dictation/hold-to-talk';
+import { useVocabularySync } from '@app/features/dictation/vocabulary-sync';
 import { openMacroMcpSetupModal } from '@app/features/integrations/mcp-setup/QuewdMcpSetupModal';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { inEnglish, t } from '@app/lib/i18n';
@@ -451,6 +456,13 @@ export default function GlobalShortcuts() {
     }
     openSettings(tab);
   };
+
+  // Control+Option+Space anywhere: dictate into the last composer.
+  useHoldToTalk();
+  // Dictionary and snippets follow the account to every device.
+  useVocabularySync();
+  setHoldToTalkNoTarget(() => toast.failure(t('dictation.noTarget')));
+  onCleanup(() => setHoldToTalkNoTarget(undefined));
 
   // The Quewd items of the macOS menu bar.
   useDesktopMenuActions({

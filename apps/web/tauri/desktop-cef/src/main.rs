@@ -6,6 +6,7 @@ mod browser;
 mod browser_agent;
 #[cfg(target_os = "macos")]
 mod teleprompter;
+mod media_permission;
 
 // CEF re-launches this binary for its renderer, GPU, and utility processes;
 // the entry point runs those and returns before the app starts.
@@ -113,12 +114,22 @@ fn configure_window<'a>(
 ) -> tauri::WebviewWindowBuilder<'a, app_lib::AppRuntime, tauri::AppHandle<app_lib::AppRuntime>> {
     use tauri_runtime_cef::{FrameEventKind, WebviewWindowBuilderCefExt};
     let label = label.to_owned();
+    // Microphone and camera: the app's own origins only, after macOS agrees
+    // (src/media_permission.rs).
+    let main_frame = media_permission::MainFrameUrl::default();
+    let tracked = main_frame.clone();
     window
         .background_color(WINDOW_BACKGROUND)
+        .on_permission_request(move |_, kind| main_frame.decide(kind))
         .on_desktop_capture_request(app_lib::screen_capture::take_screen_capture_grant)
         // A page whose server or network was down: bring it back once the
         // address answers again.
         .on_frame_event(move |event| {
+            if let (true, FrameEventKind::DocumentCommitted { url })
+            | (true, FrameEventKind::AddressChanged { url }) = (event.is_main, &event.kind)
+            {
+                tracked.set(url);
+            }
             if let (true, FrameEventKind::NavigationFailed { url }) = (event.is_main, &event.kind) {
                 app_lib::renderer_recovery::main_frame_failed(&label, url);
             }

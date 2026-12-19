@@ -19,7 +19,10 @@ export function MessageSenderName(props: SenderNameProps) {
 
   return (
     <Show when={!props.hidden}>
-      <span class={cn('text-sm font-medium truncate', props.class)}>
+      <span
+        class={cn('text-sm font-medium truncate', props.class)}
+        data-yap-sender
+      >
         <SenderName message={message()} />
       </span>
     </Show>

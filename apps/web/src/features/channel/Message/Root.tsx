@@ -82,6 +82,7 @@ export function Root(props: RootProps) {
     <div
       class={cn('group/message relative touch:no-select-children', local.class)}
       data-message
+      data-yap-row
       data-message-id={local.message.id}
       data-selected={local.selected ? '' : undefined}
       data-targeted={local.targeted ? '' : undefined}

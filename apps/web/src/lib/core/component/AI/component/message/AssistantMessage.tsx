@@ -131,6 +131,8 @@ export function AssistantMessage(props: {
 
   return (
     <div
+      data-yap-row
+      data-yap-author="iQ"
       class="max-w-full flex flex-col justify-start items-start min-w-0 w-full"
       id="assistant-message"
     >

@@ -12,6 +12,8 @@ import {
   createVoiceMode,
   isVoiceModeSupported,
 } from '@app/features/dictation/voice-mode';
+import { assistAutoSend, voiceMode } from '@app/features/yap/mode';
+import { loadSkillNames } from '@app/features/yap/skills';
 import { t } from '@app/lib/i18n';
 import { InputProvider } from '@channel/Input/context';
 import { Input } from '@channel/Input/Input';
@@ -218,17 +220,29 @@ export function ChatComposer(props: {
   // account has agreed once (privacy policy, "AI providers").
   const userId = useUserId();
   const aiConsent = createAiConsentGate(() => userId() ?? '');
-  const baseDictation = createComposerDictation(() => editor.lexical);
-  const dictation: typeof baseDictation = {
-    ...baseDictation,
-    start: () =>
-      new Promise<void>((resolve) =>
-        aiConsent.guard(
-          () => resolve(baseDictation.start()),
-          () => resolve()
-        )
-      ),
-  };
+  const dictation = createComposerDictation(() => editor.lexical, {
+    allowTouch: true,
+    allowAssist: true,
+    gate: aiConsent.guard,
+    mode: voiceMode,
+    skills: loadSkillNames,
+    onProcessed: (result, mode) => {
+      if (!result.rewritten) {
+        if (result.fallback) toast.success(t('dictation.yapKeptRaw'));
+        return;
+      }
+      toast.success(
+        mode === 'assist'
+          ? t('dictation.assisted')
+          : t('dictation.yapped', {
+              before: result.wordsBefore,
+              after: result.wordsAfter,
+            })
+      );
+      // Assist fills the box for one tap; auto-send is a setting, off by default.
+      if (mode === 'assist' && assistAutoSend()) send();
+    },
+  });
   // Voice mode: spoken words fill the box live and a pause sends them.
   const voice = createVoiceMode({
     onTranscript: (text) => editor.controls.setMarkdown(text),
@@ -706,6 +720,8 @@ export function ChatComposer(props: {
                             <DictationButton
                               dictation={dictation}
                               disabled={disabled()}
+                              modes
+                              assist
                             />
                           </div>
                           {sendControl()}
@@ -750,7 +766,12 @@ export function ChatComposer(props: {
               <Show when={props.onAttachFiles}>{attachControl()}</Show>
               <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1">
                 <div class="min-w-0">{props.selector}</div>
-                <DictationButton dictation={dictation} disabled={disabled()} />
+                <DictationButton
+                  dictation={dictation}
+                  disabled={disabled()}
+                  modes
+                  assist
+                />
                 {sendControl()}
               </div>
             </MobileComposerControls>

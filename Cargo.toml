@@ -224,6 +224,7 @@ members = [
   "crates/user_api_key",
   "crates/user_events",
   "crates/user_language",
+  "crates/voice_vocabulary",
   "crates/webhook_signature",
   "crates/whatsapp_e2e",
   "crates/whatsapp_fake_server",

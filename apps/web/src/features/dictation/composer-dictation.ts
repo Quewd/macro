@@ -1,24 +1,65 @@
+import type { VoiceMode } from '@app/features/yap/mode';
+import type { ProcessedTranscript } from '@app/features/yap/primitives/process-transcript';
 import { Telemetry } from '@macro-inc/observability';
-import { transcribeAudio } from '@queries/dictation/transcribe';
 import type { LexicalEditor } from 'lexical';
-import { $getRoot } from 'lexical';
+import { $getRoot, COMMAND_PRIORITY_LOW, FOCUS_COMMAND } from 'lexical';
+import { onCleanup, onMount } from 'solid-js';
 import { isDictationAvailable } from './availability';
 import { AudioRecorder, audioRecorder } from './browser/audio-recorder';
+import { recordDictation } from './history';
+import { clearHoldToTalkTarget, setHoldToTalkTarget } from './hold-to-talk';
 import { clearNotesOnDraftChange } from './primitives/clear-on-draft-change';
 import { createRecordedDictation } from './primitives/create-recorded-dictation';
+import { transcribeVoice } from './voice-transcribe';
 
 /** Append plain speech without reparsing or replacing the existing rich draft. */
-export function createComposerDictation(editor: () => LexicalEditor) {
-  const language = navigator.language || 'en-US';
+export function createComposerDictation(
+  editor: () => LexicalEditor,
+  options: {
+    /** Offer the mic on touch devices too (iQ's composers). */
+    allowTouch?: boolean;
+    /** What to do with the transcript; plain when omitted. */
+    mode?: () => VoiceMode;
+    /**
+     * Assist writes a prompt for iQ, so only iQ's composers allow it. Elsewhere
+     * (a DM, a channel) it falls back to Yap and never posts a prompt to people.
+     */
+    allowAssist?: boolean;
+    /** Runs before recording starts, e.g. the AI-provider consent gate. */
+    gate?: (run: () => void, cancel: () => void) => void;
+    /** Skills iQ can use, named in the Assist prompt. */
+    skills?: () => Promise<string[]> | string[];
+    /** After the text is in the box (Assist can send it on). */
+    onProcessed?: (result: ProcessedTranscript, mode: VoiceMode) => void;
+  } = {}
+) {
+  let lastProcessed:
+    | { result: ProcessedTranscript; mode: VoiceMode }
+    | undefined;
   const dictation = createRecordedDictation({
     // Off means the recorder is never created: no microphone prompt, no audio
     // in memory, and no transcription request.
-    supported: isDictationAvailable() && AudioRecorder.isSupported(),
+    supported:
+      isDictationAvailable({ allowTouch: options.allowTouch }) &&
+      AudioRecorder.isSupported(),
     startTrace: () => Telemetry.span('dictation.session'),
     createRecorder: (callbacks) => audioRecorder.createSession(callbacks),
-    transcribe: (audio, signal, trace) =>
-      transcribeAudio(audio, language, signal, trace),
+    transcribe: async (audio, signal, trace) => {
+      lastProcessed = undefined;
+      const done = await transcribeVoice(audio, signal, trace, {
+        mode: options.mode,
+        allowAssist: options.allowAssist,
+        skills: options.skills,
+      });
+      lastProcessed = done.processed;
+      return done.text;
+    },
     onConfirm: (text: string) => {
+      const chosen = options.mode?.() ?? 'plain';
+      recordDictation(
+        text,
+        chosen === 'assist' && !options.allowAssist ? 'yap' : chosen
+      );
       editor().update(
         () => {
           const root = $getRoot();
@@ -32,8 +73,49 @@ export function createComposerDictation(editor: () => LexicalEditor) {
         { discrete: true }
       );
       editor().focus();
+      const processed = lastProcessed;
+      lastProcessed = undefined;
+      if (processed) options.onProcessed?.(processed.result, processed.mode);
     },
-    onCancel: () => editor().focus(),
+    onCancel: () => {
+      lastProcessed = undefined;
+      editor().focus();
+    },
   });
-  return clearNotesOnDraftChange(dictation, editor);
+  // The consent gate (and any other) wraps the controller itself, so the mic
+  // button and the hold-to-talk key take the same path.
+  const gated: typeof dictation = options.gate
+    ? {
+        ...dictation,
+        start: () =>
+          new Promise<void>((resolve) =>
+            options.gate?.(
+              () => resolve(dictation.start()),
+              () => resolve()
+            )
+          ),
+      }
+    : dictation;
+  // The hold-to-talk key records into the composer last focused. The editor
+  // exists only once mounted, so the focus hook waits for it.
+  onMount(() => {
+    let unregister: (() => void) | undefined;
+    try {
+      unregister = editor().registerCommand(
+        FOCUS_COMMAND,
+        () => {
+          setHoldToTalkTarget(gated);
+          return false;
+        },
+        COMMAND_PRIORITY_LOW
+      );
+    } catch {
+      // No editor to hook; the mic button still works.
+    }
+    onCleanup(() => {
+      unregister?.();
+      clearHoldToTalkTarget(gated);
+    });
+  });
+  return clearNotesOnDraftChange(gated, editor);
 }

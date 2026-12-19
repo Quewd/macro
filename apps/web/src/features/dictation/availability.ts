@@ -5,6 +5,9 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
  * target to miss next to Send. Off here means no button and no recorder: the
  * controller reports `unavailable`, so nothing can start a session either.
  */
-export function isDictationAvailable(): boolean {
-  return !isTouchDevice();
+export function isDictationAvailable(options?: {
+  /** iQ's composer talks on phones too: the keyboard mic cannot Yap or Assist. */
+  allowTouch?: boolean;
+}): boolean {
+  return options?.allowTouch === true || !isTouchDevice();
 }

@@ -106,6 +106,7 @@ import type { UserName } from './generated/schemas/userName';
 import type { UserNames } from './generated/schemas/userNames';
 import type { UserOrganizationResponse } from './generated/schemas/userOrganizationResponse';
 import type { UserTokensResponse } from './generated/schemas/userTokensResponse';
+import type { VoiceVocabulary } from './generated/schemas/voiceVocabulary';
 import { readTooManyPendingLinks } from './pending-links-refusal';
 
 const authHost = SERVER_HOSTS['auth-service'];
@@ -677,6 +678,24 @@ export const authServiceClient = {
   async putUserLanguage(args: UserLanguage) {
     return (
       await fetchWithAuth<EmptyResponse>(`${authHost}/user/language`, {
+        method: 'PUT',
+        body: JSON.stringify(args),
+      })
+    ).map((result) => result);
+  },
+  async getVoiceVocabulary() {
+    return (
+      await fetchWithAuth<VoiceVocabulary>(
+        `${authHost}/user/voice-vocabulary`,
+        {
+          method: 'GET',
+        }
+      )
+    ).map((result) => result);
+  },
+  async putVoiceVocabulary(args: VoiceVocabulary) {
+    return (
+      await fetchWithAuth<EmptyResponse>(`${authHost}/user/voice-vocabulary`, {
         method: 'PUT',
         body: JSON.stringify(args),
       })
