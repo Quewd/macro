@@ -87,7 +87,7 @@ use email::{
     domain::{ports::ReadonlyEmailPreviewAdapter, service::EmailServiceImpl},
     outbound::EmailPgRepo,
 };
-use embedding::embedding_provider::openai::TextEmbedding3Small;
+use embedding::embedding_provider::select::TaskEmbedder;
 use entity_registry::OwnerGrantPolicy;
 use entity_registry_db_utils::OwnedEntityRegistrar;
 use favorites::{
@@ -1629,8 +1629,17 @@ async fn run_server() -> anyhow::Result<()> {
         },
         authorization_state.clone(),
     );
-    let task_dedup_service = Arc::new(TaskDedupService::new(
-        TextEmbedding3Small::new(openai_api_key),
+    // Gemini embeds tasks when the OpenAI key is a placeholder; both write
+    // the same 1536-dimension vectors.
+    let task_embedder = TaskEmbedder::from_keys(
+        &openai_api_key,
+        config.google_generative_ai_api_key.as_ref(),
+        quewd_service_urls::GoogleGenerativeAiApiUrl::new()?.as_str(),
+    );
+    tracing::info!(provider = ?task_embedder.provider(), "task dedup embeddings");
+    let task_dedup_service = Arc::new(TaskDedupService::with_config(
+        task_dedup::TaskDedupConfig::for_provider(task_embedder.provider()),
+        task_embedder,
         PgTaskVectorDb::new(db.clone()),
         CohereReranker::new(cohere_api_key),
         Arc::new(AgentDuplicateJudge::new(

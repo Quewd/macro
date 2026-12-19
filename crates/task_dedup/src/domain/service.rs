@@ -7,6 +7,7 @@ use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
+use embedding::embedding_provider::select::Provider;
 use embedding::entity::Task;
 use embedding::{Content, EmbeddingModel, KeyedEmbedding, RerankModel, SearchResults, VectorStore};
 use futures::StreamExt;
@@ -44,6 +45,27 @@ pub struct TaskDedupConfig {
     /// are independent, so they run concurrently up to this limit; match
     /// persistence stays sequential regardless.
     pub judge_concurrency: usize,
+}
+
+impl TaskDedupConfig {
+    /// The defaults, with the vector floor and model name for `provider`.
+    ///
+    /// Gemini's similarities sit in a high, narrow band: on live, unrelated
+    /// task titles scored 0.69 to 0.74 and duplicates 0.92 to 0.93
+    /// (`gemini-embedding-001`, 1536 dimensions, normalized). OpenAI's 0.35
+    /// floor would let every task through, so Gemini's floor sits between
+    /// the two bands. Measured on three pairs; re-run the eval once Gemini
+    /// vectors are stored.
+    pub fn for_provider(provider: Provider) -> Self {
+        match provider {
+            Provider::OpenAi => Self::default(),
+            Provider::Gemini => Self {
+                embedding_model: "gemini-embedding-001".to_string(),
+                min_vector_similarity: 0.80,
+                ..Self::default()
+            },
+        }
+    }
 }
 
 impl Default for TaskDedupConfig {
@@ -213,7 +235,8 @@ where
     ///
     /// Runs vector retrieval + rerank only (no judge) and persists nothing: the
     /// embedding is computed in memory and discarded. Results are ordered by the
-    /// reranker's relevance score. `markdown` is embedded as-is; the
+    /// reranker's relevance score, or by vector score when reranking fails.
+    /// `markdown` is embedded as-is; the
     /// [`EmbeddingMarkdown`](crate::EmbeddingMarkdown) type guarantees it matches
     /// how stored tasks are embedded.
     pub async fn similarity_search(
@@ -270,7 +293,11 @@ where
             .rerank(&query_content, results)
             .await?
             .into_iter()
-            .filter(|(_, rerank_score)| f64::from(*rerank_score) >= self.config.min_rerank_score)
+            // Without a rerank score (the reranker failed), the vector floor
+            // already applied is the only gate.
+            .filter(|(_, rerank_score)| {
+                rerank_score.is_none_or(|score| f64::from(score) >= self.config.min_rerank_score)
+            })
             .map(|(candidate, _)| candidate)
             .take(self.config.duplicate_limit.max(0) as usize)
             .collect::<Vec<_>>();
@@ -437,7 +464,8 @@ where
 
     /// Drops results below the similarity floor, reranks the survivors against
     /// `query`, and returns them as [`Candidate`]s (paired with their rerank
-    /// score) ordered by descending relevance. The reranker only carries each
+    /// score) ordered by descending relevance. When the reranker fails, they
+    /// come back in vector order with no rerank score. The reranker only carries each
     /// result's `document_id` through, so the collapsed content and vector score
     /// are looked back up afterwards. An empty survivor set skips the reranker
     /// entirely.
@@ -445,7 +473,7 @@ where
         &self,
         query: &str,
         results: Vec<SearchResults<String, DIMS>>,
-    ) -> Result<Vec<(Candidate, f32)>, TaskDedupError> {
+    ) -> Result<Vec<(Candidate, Option<f32>)>, TaskDedupError> {
         let mut lookup: HashMap<String, Candidate> = HashMap::new();
         let mut survivors: Vec<SearchResults<String, DIMS>> = Vec::new();
         for result in results {
@@ -460,18 +488,31 @@ where
             return Ok(Vec::new());
         }
 
-        let reranked = self
+        let reranked = match self
             .reranker
             .rerank(Content::Borrowed(query), survivors)
             .await
-            .map_err(TaskDedupError::Dependency)?;
+        {
+            Ok(reranked) => reranked,
+            Err(error) => {
+                // Reranking only refines the order: without it, the candidates
+                // keep their vector order rather than failing the request.
+                tracing::warn!(?error, "task duplicate rerank failed; keeping vector order");
+                let mut candidates: Vec<Candidate> = lookup.into_values().collect();
+                candidates.sort_by(|a, b| b.vector_score.total_cmp(&a.vector_score));
+                return Ok(candidates
+                    .into_iter()
+                    .map(|candidate| (candidate, None))
+                    .collect());
+            }
+        };
 
         Ok(reranked
             .into_iter()
             .filter_map(|scored| {
                 lookup
                     .remove(&scored.item)
-                    .map(|candidate| (candidate, scored.score))
+                    .map(|candidate| (candidate, Some(scored.score)))
             })
             .collect())
     }

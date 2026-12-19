@@ -48,6 +48,9 @@ env_vars! {
     /// Cohere API key used by the task-dedup reranker. Required — injected
     /// as `COHERE_API_KEY`, following the same pattern as `OPENAI_API_KEY`.
     pub struct CohereApiKey;
+    /// Gemini API key; embeds tasks for duplicate detection when
+    /// `OPENAI_API_KEY` is not a usable key.
+    pub struct GoogleGenerativeAiApiKey;
     pub struct DocumentLimit;
     /// Signed URL lifetime for document content.
     pub struct DocumentStorageServicePresignedUrlExpirySeconds;
@@ -159,6 +162,7 @@ pub struct Config {
     /// Shared server credential for task embeddings and Whisper, supplied by Doppler.
     pub openai_api_key: OpenaiApiKey,
     pub cohere_api_key: CohereApiKey,
+    pub google_generative_ai_api_key: GoogleGenerativeAiApiKey,
     pub github_webhook_secret_key: LocalOrRemoteSecret<GithubWebhookSecretKey>,
     pub github_sync_app_pem_secret_key: LocalOrRemoteSecret<GithubSyncAppPemSecretKey>,
     pub cal_webhook_secret_key: CalWebhookSecretKey,

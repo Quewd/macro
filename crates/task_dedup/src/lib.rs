@@ -10,7 +10,7 @@ pub mod domain;
 pub mod eval;
 pub mod outbound;
 
-use embedding::embedding_provider::openai::{DIMS, TextEmbedding3Small};
+use embedding::embedding_provider::{openai::DIMS, select::TaskEmbedder};
 
 pub use domain::models::{
     JudgeResult, NewTask, TaskDedupError, TaskDuplicate, TaskSearchParameters, TaskSimilarityResult,
@@ -24,9 +24,8 @@ pub use lexical_client::parse_markdown::EmbeddingMarkdown;
 use outbound::cohere::CohereReranker;
 use outbound::postgres::PgTaskVectorDb;
 
-/// The production task-dedup service: OpenAI `text-embedding-3-small` embeddings,
+/// The production task-dedup service: OpenAI or Gemini embeddings ([`TaskEmbedder`]),
 /// a Postgres/pgvector store, and the Cohere reranker. Consumers depend on this
 /// concrete type so the generic [`TaskDedupService`] parameters do not leak into
 /// axum state and handler signatures.
-pub type PgTaskDedupService =
-    TaskDedupService<DIMS, TextEmbedding3Small, PgTaskVectorDb, CohereReranker>;
+pub type PgTaskDedupService = TaskDedupService<DIMS, TaskEmbedder, PgTaskVectorDb, CohereReranker>;

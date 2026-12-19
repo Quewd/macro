@@ -9,6 +9,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
+use embedding::embedding_provider::select::Provider;
 use embedding::{
     Content, Embeddable, EmbeddingModel, KeyedEmbedding, LabeledEmbedding, Match, RerankModel,
     Reranked, SearchResults, VectorStore,
@@ -1080,4 +1081,86 @@ async fn similarity_search_without_embeddings_suggests_nothing() {
         .unwrap();
 
     assert!(results.is_empty());
+}
+
+/// Reranker whose provider rejects every call, as with an invalid key.
+struct FailingReranker;
+
+impl<const DIMS: usize> RerankModel<DIMS> for FailingReranker {
+    async fn rerank<'a, T: Send>(
+        &self,
+        _query: Content<'a>,
+        _candidates: Vec<SearchResults<T, DIMS>>,
+    ) -> anyhow::Result<Vec<Reranked<T>>> {
+        anyhow::bail!("invalid_api_key")
+    }
+}
+
+fn service_without_reranker(
+    vector_db: MockVectorDb,
+    judge: Arc<MockJudge>,
+) -> TaskDedupService<DIMS, MockEmbedder, MockVectorDb, FailingReranker> {
+    TaskDedupService::with_config(
+        TaskDedupConfig::default(),
+        MockEmbedder,
+        vector_db,
+        FailingReranker,
+        judge,
+        Arc::new(MockNotifier::default()),
+        Arc::new(MockMatchRepo::default()),
+    )
+}
+
+#[tokio::test]
+async fn similarity_search_keeps_vector_order_when_rerank_fails() {
+    let service = service_without_reranker(
+        MockVectorDb::with_results(vec![
+            ("LOW", "c-low", above_floor()),
+            ("HIGH", "c-high", above_floor() + 0.04),
+            ("NOISE", "c-noise", below_floor()),
+        ]),
+        judge(&[]),
+    );
+
+    let results = service
+        .similarity_search(
+            "owner",
+            None,
+            "title",
+            &EmbeddingMarkdown::from_client_trusted("body".to_string()),
+        )
+        .await
+        .unwrap();
+
+    let ids: Vec<&str> = results.iter().map(|r| r.task_id.as_str()).collect();
+    assert_eq!(ids, vec!["HIGH", "LOW"]);
+}
+
+#[tokio::test]
+async fn detect_new_task_judges_in_vector_order_when_rerank_fails() {
+    let judge = judge(&[]);
+    let service = service_without_reranker(
+        MockVectorDb::with_results(vec![
+            ("LOW", "c-low", above_floor()),
+            ("HIGH", "c-high", above_floor() + 0.04),
+        ]),
+        judge.clone(),
+    );
+
+    service.detect_new_task(new_task("NEW")).await.unwrap();
+
+    assert_eq!(judged_right_sides(&judge), vec!["c-high", "c-low"]);
+}
+
+#[test]
+fn gemini_raises_the_vector_floor_above_its_unrelated_band() {
+    let gemini = TaskDedupConfig::for_provider(Provider::Gemini);
+    assert_eq!(gemini.min_vector_similarity, 0.80);
+    assert_eq!(gemini.embedding_model, "gemini-embedding-001");
+
+    let openai = TaskDedupConfig::for_provider(Provider::OpenAi);
+    assert_eq!(
+        openai.min_vector_similarity,
+        TaskDedupConfig::default().min_vector_similarity
+    );
 }
