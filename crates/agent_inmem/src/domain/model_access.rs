@@ -4,7 +4,9 @@ use agent_api_keys::domain::ModelProvider;
 use async_trait::async_trait;
 use chat::domain::models::{FREE_MODEL, current_model};
 use model_owner::Owner;
-use roles_and_permissions::domain::{model::PermissionId, port::UserRolesAndPermissionsService};
+use roles_and_permissions::domain::{
+    full_access, model::PermissionId, port::UserRolesAndPermissionsService,
+};
 
 /// The model entitlement resolved from the trusted session owner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -130,12 +132,23 @@ pub trait InMemModelAccess: Send + Sync + 'static {
 /// In-memory model policy backed by the owning permissions domain service.
 pub struct PermissionModelAccess<P> {
     permissions: P,
+    /// The operator's `QUEWD_FULL_ACCESS_EMAILS` list, read once at startup.
+    full_access: Option<String>,
 }
 
 impl<P> PermissionModelAccess<P> {
-    /// Construct the policy with the permissions domain service.
+    /// Construct the policy with the permissions domain service and the
+    /// operator's full-access list from the environment.
     pub fn new(permissions: P) -> Self {
-        Self { permissions }
+        Self::with_full_access_list(permissions, full_access::configured_list())
+    }
+
+    /// Construct the policy with an explicit full-access list.
+    pub fn with_full_access_list(permissions: P, full_access: Option<String>) -> Self {
+        Self {
+            permissions,
+            full_access,
+        }
     }
 }
 
@@ -143,6 +156,9 @@ impl<P> PermissionModelAccess<P> {
 impl<P: UserRolesAndPermissionsService> InMemModelAccess for PermissionModelAccess<P> {
     async fn access(&self, owner: &Owner) -> Result<ModelAccess, ModelAccessError> {
         let user = owner.as_user().ok_or(ModelAccessError::Unavailable)?;
+        if full_access::is_listed(self.full_access.as_deref(), user.email_str()) {
+            return Ok(ModelAccess::Paid);
+        }
         let permissions = self
             .permissions
             .get_user_permissions(user)

@@ -1,5 +1,8 @@
+import { useHasPaidAccess } from '@core/auth/license';
 import { modelLabel } from '@core/component/AI/constant/model-label';
+import { usePaywallState } from '@core/constant/PaywallState';
 import { createMemo } from 'solid-js';
+import { withLockedModels } from '../core/locked-models';
 import { MACRO_PERSONA_ID, type RosterAgent } from '../core/roster';
 import { UnifiedModelSelector } from '../model-selector';
 import { createComposerModels } from '../queries/composer-models';
@@ -14,6 +17,8 @@ export function AgentModelPicker(props: {
   onConnect: (agent: RosterAgent) => void;
   onCreate: () => void;
 }) {
+  const paid = useHasPaidAccess();
+  const { showPaywall } = usePaywallState();
   const selectedCatalog = createComposerModels(() => props.selected);
   const macro = () =>
     props.agents.find((agent) => agent.id === MACRO_PERSONA_ID);
@@ -25,15 +30,18 @@ export function AgentModelPicker(props: {
       group: option.group ?? undefined,
     }))
   );
-  const suggestedModels = createMemo(() =>
-    (macro() ? macroCatalog.models() : selectedCatalog.models()).map(
-      (option) => ({
-        id: option.id,
-        label: modelLabel(option.id, option.name, option.description),
-        group: option.group ?? undefined,
-      })
-    )
-  );
+  const suggestedModels = createMemo(() => {
+    const options = (
+      macro() ? macroCatalog.models() : selectedCatalog.models()
+    ).map((option) => ({
+      id: option.id,
+      label: modelLabel(option.id, option.name, option.description),
+      group: option.group ?? undefined,
+    }));
+    // Locked rows belong to the iQ (macro) catalog only; another agent's
+    // models are not ours to upsell.
+    return macro() ? withLockedModels(options, paid()) : options;
+  });
 
   return (
     <UnifiedModelSelector
@@ -63,6 +71,7 @@ export function AgentModelPicker(props: {
           props.onSelect(agent, model);
           return true;
         },
+        onLocked: () => showPaywall(),
         onAgent: (agent) => props.onSelect(agent),
         onConnect: props.onConnect,
         onCreate: props.onCreate,

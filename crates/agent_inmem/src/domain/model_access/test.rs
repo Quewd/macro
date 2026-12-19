@@ -106,6 +106,22 @@ async fn permissions_determine_access_and_lookup_errors_fail_closed() {
 }
 
 #[tokio::test]
+async fn a_listed_free_account_gets_every_model_and_an_unlisted_one_does_not() {
+    let list = r#"["owner@macro.com"]"#.to_owned();
+    let listed = Owner::User(MacroUserIdStr::try_from_email("Owner@Macro.com").unwrap());
+    let other = Owner::User(MacroUserIdStr::try_from_email("someone@macro.com").unwrap());
+    let policy = PermissionModelAccess::with_full_access_list(Permissions(Some(false)), Some(list));
+    assert_eq!(policy.access(&listed).await.unwrap(), ModelAccess::Paid);
+    // The mistake that must not happen: a free account running paid models.
+    assert_eq!(policy.access(&other).await.unwrap(), ModelAccess::Free);
+    let broken = PermissionModelAccess::with_full_access_list(
+        Permissions(Some(false)),
+        Some("not json".to_owned()),
+    );
+    assert_eq!(broken.access(&listed).await.unwrap(), ModelAccess::Free);
+}
+
+#[tokio::test]
 async fn non_user_owners_cannot_bypass_model_access() {
     let policy = PermissionModelAccess::new(Permissions(Some(true)));
     assert!(matches!(

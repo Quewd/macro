@@ -115,7 +115,10 @@ impl RigTurnEngine {
             tool_context,
             gate: Arc::new(UngatedNativeTools),
             gemini_4_client: None,
-            supported_models: crate::domain::models::advertised_models(&[]),
+            supported_models: crate::domain::models::served_models(
+                &[],
+                &agent::ProviderAvailability::from_env(),
+            ),
         }
     }
 
@@ -129,7 +132,10 @@ impl RigTurnEngine {
     /// Offer Gemini 4 in the paid Quewd model catalog using its dedicated client.
     #[must_use]
     pub fn with_gemini_4_client(mut self, client: Gemini4Client) -> Self {
-        self.supported_models = crate::domain::models::advertised_models(client.models());
+        self.supported_models = crate::domain::models::served_models(
+            client.models(),
+            &agent::ProviderAvailability::from_env(),
+        );
         self.gemini_4_client = Some(client);
         self
     }

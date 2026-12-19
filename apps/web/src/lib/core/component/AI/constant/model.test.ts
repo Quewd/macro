@@ -166,7 +166,16 @@ describe('alternateProviderModel', () => {
     expect(PROVIDER_OF(second!)).toBe('google');
     current = second!;
 
-    // Google fails too → no un-failed provider is left, so we must NOT bounce
+    // Google fails too → only xAI is left.
+    failedProviders.add(PROVIDER_OF(current));
+    const xai = alternateProviderModel(current, {
+      candidates,
+      failedProviders,
+    });
+    expect(PROVIDER_OF(xai!)).toBe('xai');
+    current = xai!;
+
+    // xAI fails too → no un-failed provider is left, so we must NOT bounce
     // the user back to Anthropic (which already failed this session).
     failedProviders.add(PROVIDER_OF(current));
     const third = alternateProviderModel(current, {

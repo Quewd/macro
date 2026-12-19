@@ -42,6 +42,7 @@ use super::gemini_replay::GeminiReplaySession;
 use super::metering::{MeteringContext, WireProtocol};
 use super::metering_http::MeteredHttpClient;
 use super::openai::{CompatibleCompletionModel, OpenAiChatCompletionsModel, OpenAiResponsesModel};
+use super::provider_availability::usable_key;
 use super::types::Model;
 use super::usage_amount::usage_amount;
 use super::{ModelSpeed, PredefinedModel, ReasoningEffort};
@@ -51,6 +52,15 @@ use crate::hook::{BridgeInputs, StreamBridge};
 use crate::stream::{ChatCompletionStream, StreamPart};
 use crate::system_prompt::SystemPrompt;
 use crate::telemetry::{ChatSpanHook, GenAiContext, TracedModel};
+
+/// Provider segment xAI (Grok) is registered under (OpenAI-compatible Chat
+/// Completions). Registered only when `XAI_API_KEY` is set; without it Grok
+/// turns go through OpenRouter when that is registered.
+pub const XAI_PROVIDER: &str = "xai";
+/// xAI inference endpoint (OpenAI-compatible Chat Completions API).
+const XAI_BASE_URL: &str = "https://api.x.ai/v1";
+/// Optional key for xAI's own API.
+pub(crate) const XAI_API_KEY: &str = "XAI_API_KEY";
 
 env_var! {
     struct ApiKeys {
@@ -85,7 +95,7 @@ pub(crate) const OPENROUTER_PROVIDER: &str = "openrouter";
 /// OpenRouter inference endpoint (OpenAI-compatible Chat Completions API).
 const OPENROUTER_BASE_URL: &str = "https://openrouter.ai/api/v1";
 /// Optional key that sends Claude and GPT turns through OpenRouter.
-const OPENROUTER_API_KEY: &str = "OPENROUTER_API_KEY";
+pub(crate) const OPENROUTER_API_KEY: &str = "OPENROUTER_API_KEY";
 /// Provider segment Google Gemini is registered under (native GenerateContent).
 const GOOGLE_PROVIDER: &str = "google";
 /// Output cap for OpenAI-compatible Chat Completions hosts, whose limits
@@ -493,6 +503,24 @@ impl<H: HttpClientExt + Clone + 'static> ModelRouter<H> {
     }
 }
 
+/// The optional provider keys that are worth registering: a value that does
+/// not look like a key (see [`usable_key`]) is dropped, so a placeholder never
+/// shadows the gateway route.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct OptionalProviderKeys<'a> {
+    pub(crate) xai: Option<&'a str>,
+    pub(crate) gateway: Option<&'a str>,
+}
+
+impl<'a> OptionalProviderKeys<'a> {
+    pub(crate) fn new(xai: Option<&'a str>, gateway: Option<&'a str>) -> Self {
+        Self {
+            xai: usable_key(xai),
+            gateway: usable_key(gateway),
+        }
+    }
+}
+
 impl ModelRouter {
     /// Build a router with the built-in providers from the environment.
     ///
@@ -557,14 +585,17 @@ impl ModelRouter {
                 FIREWORKS_BASE_URL,
                 &env.firework_api_key,
             )?;
-        // Optional: with an OpenRouter key, Claude and GPT turns go through
-        // OpenRouter; Gemini and the other providers keep their own clients.
-        match quewd_env_var::optional_read_env_var(OPENROUTER_API_KEY) {
-            Ok(Some(key)) if !key.trim().is_empty() => Ok(router
-                .with_openai_provider(OPENROUTER_PROVIDER, OPENROUTER_BASE_URL, key.trim())?
-                .with_native_models_via(OPENROUTER_PROVIDER)),
-            _ => Ok(router),
-        }
+        // Optional: Grok on xAI's own API, and the OpenRouter gateway.
+        let xai = quewd_env_var::optional_read_env_var(XAI_API_KEY)
+            .ok()
+            .flatten();
+        let gateway = quewd_env_var::optional_read_env_var(OPENROUTER_API_KEY)
+            .ok()
+            .flatten();
+        router.with_optional_providers(OptionalProviderKeys::new(
+            xai.as_deref(),
+            gateway.as_deref(),
+        ))
     }
 
     /// The process-wide full router, built from the environment on first use.
@@ -653,6 +684,12 @@ pub(crate) fn openrouter_model_name(provider: &str, name: &str) -> String {
     } else {
         name.to_owned()
     };
+    // OpenRouter files xAI's models under `x-ai`.
+    let provider = if provider == XAI_PROVIDER {
+        "x-ai"
+    } else {
+        provider
+    };
     format!("{provider}/{slug}")
 }
 
@@ -716,6 +753,27 @@ impl ModelRouter<MeteredHttpClient> {
         Ok(router)
     }
 
+    /// Register the optional xAI and gateway providers from their keys, using
+    /// [`OptionalProviderKeys`] so a placeholder counts as unset.
+    ///
+    /// With a gateway key, Claude and GPT turns go through it, and so does Grok
+    /// without an xAI key; Gemini and the other providers keep their own clients.
+    pub(crate) fn with_optional_providers(
+        self,
+        keys: OptionalProviderKeys<'_>,
+    ) -> Result<Self, AgentError> {
+        let router = match keys.xai {
+            Some(key) => self.with_openai_provider(XAI_PROVIDER, XAI_BASE_URL, key)?,
+            None => self,
+        };
+        match keys.gateway {
+            Some(key) => Ok(router
+                .with_openai_provider(OPENROUTER_PROVIDER, OPENROUTER_BASE_URL, key)?
+                .with_native_models_via(OPENROUTER_PROVIDER)),
+            None => Ok(router),
+        }
+    }
+
     /// Register an OpenAI-compatible Chat Completions provider from a base URL
     /// and key.
     ///
@@ -757,7 +815,11 @@ impl<H: HttpClientExt + Clone + Default + std::fmt::Debug + 'static> ModelRouter
     pub(crate) fn route<'a>(&self, model: &'a str) -> Result<RoutedModel<'a, H>, AgentError> {
         let parsed = Model::try_from(model)?;
 
-        if matches!(parsed.provider(), ANTHROPIC_PROVIDER | OPENAI_PROVIDER)
+        // Grok has no native client of its own here: it uses xAI's registered
+        // client, or else the gateway that serves the native providers.
+        let grok_without_key =
+            parsed.provider() == XAI_PROVIDER && !self.openai_compatible.contains_key(XAI_PROVIDER);
+        if (matches!(parsed.provider(), ANTHROPIC_PROVIDER | OPENAI_PROVIDER) || grok_without_key)
             && let Some(via) = self.native_via.as_deref()
             && let Some(client) = self.openai_compatible.get(via)
         {

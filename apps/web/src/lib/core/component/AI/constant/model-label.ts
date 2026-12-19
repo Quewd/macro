@@ -30,6 +30,7 @@ const HARNESS_PRETTYNAME: Record<string, string> = {
   'gpt-oss-120b': 'GPT OSS 120B',
   'nemotron-lightning-3p5-30b-a3b': 'Nemotron Lightning 3.5 30B A3B',
   'gemini-4-hydrogen': 'Gemini 4 Hydrogen',
+  'grok-4.7': 'Grok 4.7',
 };
 
 /** Vendor acronyms that read as shouting only when they are not shouted. */

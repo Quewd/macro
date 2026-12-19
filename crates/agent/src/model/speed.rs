@@ -51,6 +51,7 @@ impl ModelSpeed {
                 | "openai/gpt-6-luna"
                 | "anthropic/claude-opus-5-5"
                 | "anthropic/claude-haiku-5-5"
+                | "xai/grok-4.7"
         )
     }
 
@@ -60,10 +61,13 @@ impl ModelSpeed {
     /// OpenAI prices every GPT-6 model by prompt length above 272,000 tokens
     /// (https://developers.openai.com/api/docs/pricing); Claude Haiku 5.5 above
     /// 100,000 (https://platform.claude.com/docs/en/about-claude/pricing#long-context-pricing).
+    /// Grok 4.7 above 200,000 (https://docs.grok.com/developers/models/grok-4.7).
     /// Other Claude models charge one price across their context window.
     pub(crate) fn long_context_threshold(model: &str) -> Option<u64> {
         if model.starts_with("openai/") {
             Some(272_000)
+        } else if model.starts_with("xai/") {
+            Some(200_000)
         } else if model == "anthropic/claude-haiku-5-5" {
             Some(100_000)
         } else {

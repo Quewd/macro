@@ -37,6 +37,7 @@ const MODEL_DESCRIPTION: Record<TModel, string> = {
   [Model.gpt62Sol]: 'Balanced reasoning, coding, and speed',
   [Model.gpt6Luna]: 'Fast help with everyday tasks',
   [Model.gemini4Hydrogen]: 'Fast answers over data and documents',
+  [Model.grok47]: 'Frontier coding and agentic work from xAI',
 };
 
 const isModel = (id: string): id is TModel =>

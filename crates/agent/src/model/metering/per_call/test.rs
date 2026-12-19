@@ -135,6 +135,24 @@ fn haiku_5_5_prices_prompts_over_100k_at_its_long_rate() {
 }
 
 #[test]
+fn grok_4_7_prices_prompts_over_200k_at_its_long_rate() {
+    let (pricing, recorder) = setup("xai/grok-4.7", ModelSpeed::Standard);
+    for (input, cached) in [(150_000, 50_000), (150_000, 50_001), (100, 0)] {
+        pricing
+            .record(
+                UsageEvidence::Reported(TrustedTokenUsage::from_disjoint(input, 10, cached, 0, 0)),
+                None,
+            )
+            .unwrap();
+    }
+    let events = recorder.0.lock().unwrap();
+    assert_eq!(
+        events.iter().map(|e| e.model.as_str()).collect::<Vec<_>>(),
+        ["grok-4.7", "grok-4.7:long", "grok-4.7"]
+    );
+}
+
+#[test]
 fn luna_and_sol_price_prompts_over_272k_at_their_long_rate() {
     for (model, key) in [
         ("openai/gpt-6-luna", "gpt-6-luna"),

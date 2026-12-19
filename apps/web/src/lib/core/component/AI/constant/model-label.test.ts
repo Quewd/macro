@@ -24,6 +24,7 @@ describe('modelLabel', () => {
     );
     expect(modelLabel('google/gemini-4-hydrogen')).toBe('Gemini 4 Hydrogen');
     expect(modelLabel('gemini-4-hydrogen')).toBe('Gemini 4 Hydrogen');
+    expect(modelLabel('xai/grok-4.7')).toBe('Grok 4.7');
   });
 
   it('reads an unknown slug as a name rather than showing it raw', () => {

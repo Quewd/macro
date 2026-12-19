@@ -39,6 +39,7 @@ pub const ROUTED_MODELS: &[(&str, &str)] = &[
         "Nemotron Lightning 3.5 30B A3B",
     ),
     ("google/gemini-4-hydrogen", "Gemini 4 Hydrogen"),
+    ("xai/grok-4.7", "Grok 4.7"),
 ];
 
 const GEMINI_4_MODELS: &[(&str, &str)] = &[
@@ -71,6 +72,20 @@ pub fn advertised_models(gemini_4_models: &[&'static str]) -> Vec<&'static str> 
     models
 }
 
+/// The advertised models the deployment can actually run: Claude, GPT and
+/// Grok are left out when no usable key (or gateway) serves them, so the
+/// picker never offers a model that fails.
+#[must_use]
+pub fn served_models(
+    gemini_4_models: &[&'static str],
+    providers: &agent::ProviderAvailability,
+) -> Vec<&'static str> {
+    advertised_models(gemini_4_models)
+        .into_iter()
+        .filter(|model| providers.serves(model))
+        .collect()
+}
+
 /// Image input support for the models in Quewd's catalog.
 ///
 /// This is model-specific, not provider-specific. Sources (2026-10-08):
@@ -93,6 +108,7 @@ pub fn supports_images(id: &str) -> Option<bool> {
         | "fireworks/muse-glimmer-30b"
         | "fireworks/glm-5p3-flash"
         | "fireworks/qwen3p8-max"
+        | "xai/grok-4.7"
         | "fireworks/minimax-m3" => Some(true),
         "fireworks/glm-5p3"
         | "fireworks/nemotron-lightning-3p5-30b-a3b"
@@ -125,7 +141,7 @@ pub fn context_window(id: &str) -> Option<u64> {
         | "fireworks/deepseek-v4p1-flash-1017"
         | "fireworks/glm-5p3"
         | "fireworks/glm-5p3-flash" => 1_040_000,
-        "fireworks/minimax-m3" => 512_000,
+        "fireworks/minimax-m3" | "xai/grok-4.7" => 512_000,
         "fireworks/qwen3p8-max" => 262_144,
         "fireworks/nemotron-lightning-3p5-30b-a3b" => 262_000,
         "fireworks/muse-glimmer-30b" => 131_000,

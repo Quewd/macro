@@ -1,4 +1,5 @@
 import OpenAiIcon from '@core/component/AI/assets/openai.svg';
+import XaiIcon from '@core/component/AI/assets/xai.svg';
 import ClaudeIcon from '@icon/wide-claude.svg';
 import GoogleIcon from '@phosphor-fill/google-logo-fill.svg';
 import { FreeTierModel } from '@service-cognition/generated/schemas/freeTierModel';
@@ -24,6 +25,7 @@ export const Model = {
   gpt62Sol: 'openai/gpt-6.2-sol',
   gpt6Luna: 'openai/gpt-6-luna',
   gemini4Hydrogen: 'google/gemini-4-hydrogen',
+  grok47: 'xai/grok-4.7',
 } as const;
 
 // `Model` is both a value (the const above) and a type (the union of api ids).
@@ -59,6 +61,7 @@ export const MODEL_PRETTYNAME: ExhaustiveMap = {
   'openai/gpt-6.2-sol': 'GPT-6.2 Sol',
   'openai/gpt-6-luna': 'GPT-6 Luna',
   'google/gemini-4-hydrogen': 'Gemini 4 Hydrogen',
+  'xai/grok-4.7': 'Grok 4.7',
 } as const;
 
 export const MODEL_PROVIDER_ICON: ExhaustiveMap = {
@@ -69,6 +72,7 @@ export const MODEL_PROVIDER_ICON: ExhaustiveMap = {
   'openai/gpt-6.2-sol': OpenAiIcon,
   'openai/gpt-6-luna': OpenAiIcon,
   'google/gemini-4-hydrogen': GoogleIcon,
+  'xai/grok-4.7': XaiIcon,
 };
 
 /** Default model for paid users. */
@@ -123,6 +127,7 @@ export const MODEL_PROVIDER: ExhaustiveMap = {
   'openai/gpt-6.2-sol': 'openai',
   'openai/gpt-6-luna': 'openai',
   'google/gemini-4-hydrogen': 'google',
+  'xai/grok-4.7': 'xai',
 } as const;
 
 /** Options for {@link alternateProviderModel}. */

@@ -14,6 +14,7 @@ use quewd_authorization::{
     ActingUser, MacroAuthorizationExtractor, MacroAuthorizationRejection,
     MacroAuthorizationService, MacroAuthorizationState,
 };
+use roles_and_permissions::domain::full_access;
 use roles_and_permissions::domain::model::PermissionId;
 use roles_and_permissions::domain::port::UserRolesAndPermissionsService;
 
@@ -118,7 +119,8 @@ where
             })?;
 
         Ok(ChatModelAccess {
-            professional: is_professional(&permissions),
+            professional: is_professional(&permissions)
+                || full_access::has_full_access(user.macro_user_id.email_str()),
             _marker: PhantomData,
         })
     }

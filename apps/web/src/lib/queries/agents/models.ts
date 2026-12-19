@@ -1,3 +1,4 @@
+import { noteServerCatalog } from '@core/auth/server-entitlement';
 import { useUserId } from '@core/context/user';
 import { throwOnErr } from '@core/util/result';
 import { agentHarnessServiceClient } from '@service-agent-harness/client';
@@ -60,10 +61,13 @@ export function agentModelsQueryOptions(
       signal,
     }: {
       signal: AbortSignal;
-    }): Promise<LoadAgentModelsResponse> =>
-      await throwOnErr(() =>
+    }): Promise<LoadAgentModelsResponse> => {
+      const loaded = await throwOnErr(() =>
         agentHarnessServiceClient.loadAgentModels(target, signal)
-      ),
+      );
+      if (target.harness === 'in-memory') noteServerCatalog(loaded.models);
+      return loaded;
+    },
     gcTime: MODELS_GC_TIME,
     staleTime,
     retry: false,

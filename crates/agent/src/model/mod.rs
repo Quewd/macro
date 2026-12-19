@@ -15,5 +15,6 @@ pub(crate) mod gemini_replay;
 pub mod metering;
 pub mod metering_http;
 mod openai;
+pub mod provider_availability;
 pub mod router;
 pub(crate) mod usage_amount;

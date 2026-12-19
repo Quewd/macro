@@ -92,6 +92,7 @@ vi.mock('@channel/Input', async () => ({
 vi.mock('@core/context/user', () => ({
   useUserId: () => () => mocks.userId(),
   useHasPermission: () => () => false,
+  useLicenseStatus: () => () => 'free',
 }));
 vi.mock('@queries/connectors', () => ({
   // The real composer's add menu can add a connector server.
