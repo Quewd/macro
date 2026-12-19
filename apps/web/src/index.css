@@ -2185,10 +2185,15 @@ input[type="number"] {
   right: 3px;
   top: 1px;
   height: 46%;
-  /* Neutralize the touch hit-slop ::before (translate/min-size), which else
-     shoves this reflection up-and-left into a visible box (as key-brand does). */
+  /* Neutralize the touch hit-slop ::before (translate/min-size/44px size),
+     which else shoves this reflection up-and-left into a visible pill. The
+     build's CSS pass drops a bare `translate: none`, so zero Tailwind's
+     translate variables instead, and let left/right set the width. */
+  width: auto;
   min-width: 0;
   min-height: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
   translate: none;
   transform: none;
   opacity: 0.5;
@@ -2258,9 +2263,12 @@ input[type="number"] {
    reflection brightens under the mouse and dims as the key goes down. */
 .quewd-glass-blue.quewd-send-blue.quewd-key-brand::before {
   inset: 2px 4px auto;
+  width: auto;
   height: 46%;
   min-width: 0;
   min-height: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
   translate: none;
   opacity: 0.92;
   border-radius: inherit;
