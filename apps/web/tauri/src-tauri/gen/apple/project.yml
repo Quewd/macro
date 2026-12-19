@@ -18,6 +18,7 @@ settingGroups:
       DEVELOPMENT_TEAM: L4MYVK7N64
       CODE_SIGN_STYLE: Automatic
       CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: YES
+      TARGETED_DEVICE_FAMILY: "1"
 targetTemplates:
   app:
     type: application
