@@ -1,4 +1,10 @@
 import { createSignal } from 'solid-js';
+import { getNativeMobilePlatform } from '../util/platform';
+
+// The iOS and Android apps are phones with a finger, whatever the pointer query
+// says: Android emulators and some devices report `pointer: fine` (a mouse),
+// which put the app on the desktop sidebar layout.
+const nativeMobileApp = () => !!getNativeMobilePlatform();
 
 // This is a media query that checks if use is using a
 // pointing device, such as a finger on a touch screen.
@@ -8,7 +14,7 @@ const coarsePointerQuery =
     : null;
 
 const [touchFirst, setTouchFirst] = createSignal(
-  coarsePointerQuery?.matches ?? false
+  nativeMobileApp() || (coarsePointerQuery?.matches ?? false)
 );
 
 // The `touch:` styles read `data-touch-device`, which boot writes once. A
@@ -32,7 +38,7 @@ coarsePointerQuery?.addEventListener('change', (event) => {
 // The picker never resizes the viewport, so it can never land here.
 if (coarsePointerQuery) {
   addEventListener('resize', () => {
-    setTouch(coarsePointerQuery.matches);
+    setTouch(nativeMobileApp() || coarsePointerQuery.matches);
   });
 }
 

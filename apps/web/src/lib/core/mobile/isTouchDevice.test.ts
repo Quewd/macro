@@ -49,3 +49,12 @@ it('leaves the attribute alone on a resize that changes nothing', async () => {
   expect(isTouchDevice()).toBe(false);
   expect(document.documentElement.dataset.touchDevice).toBe('true');
 });
+
+it('treats the native phone apps as touch even when the pointer reads fine', async () => {
+  vi.doMock('../util/platform', () => ({ getNativeMobilePlatform: () => 'android' }));
+  const isTouchDevice = await loadIsTouchDevice();
+  expect(isTouchDevice()).toBe(true);
+  window.dispatchEvent(new Event('resize'));
+  expect(isTouchDevice()).toBe(true);
+  vi.doUnmock('../util/platform');
+});
