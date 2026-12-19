@@ -1,6 +1,10 @@
 import type { ChannelAccessRequest } from '@service-storage/generated/schemas/channelAccessRequest';
 import { expect, it } from 'vitest';
-import { accessDeniedMessages, requestToJoinView } from './access-request';
+import {
+  accessDeniedMessages,
+  mustJoinFirst,
+  requestToJoinView,
+} from './access-request';
 
 const request = (
   status: ChannelAccessRequest['status']
@@ -63,4 +67,30 @@ it('greets a teammate who may join without saying they have no access', () => {
   );
   expect(accessDeniedMessages({ kind: 'ask' })).toBeUndefined();
   expect(accessDeniedMessages(undefined)).toBeUndefined();
+});
+
+it('sends a teammate who has not joined a team channel to Join', () => {
+  const me = 'macro|teammate@example.com';
+  const others = ['macro|owner@example.com'];
+  expect(
+    mustJoinFirst({ participantIds: others, userId: me, canJoin: true })
+  ).toBe(true);
+  // Already in it, or not allowed to join outright: the channel itself.
+  expect(
+    mustJoinFirst({
+      participantIds: [...others, me],
+      userId: me,
+      canJoin: true,
+    })
+  ).toBe(false);
+  expect(
+    mustJoinFirst({ participantIds: others, userId: me, canJoin: false })
+  ).toBe(false);
+  // Nothing decided until the members and the join state have loaded.
+  expect(
+    mustJoinFirst({ participantIds: undefined, userId: me, canJoin: true })
+  ).toBe(false);
+  expect(
+    mustJoinFirst({ participantIds: others, userId: me, canJoin: undefined })
+  ).toBe(false);
 });

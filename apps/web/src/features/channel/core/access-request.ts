@@ -37,3 +37,18 @@ export function accessDeniedMessages(
     signedIn: (email) => `You’re signed in as ${email}.`,
   };
 }
+
+/**
+ * A teammate may read a team channel they have not joined, so its messages
+ * load; until they join, show Join instead of the channel. Undecided (false)
+ * until both the members and the join state have loaded.
+ */
+export function mustJoinFirst(input: {
+  participantIds: readonly string[] | undefined;
+  userId: string | undefined;
+  canJoin: boolean | undefined;
+}): boolean {
+  if (!input.participantIds || !input.userId || input.canJoin !== true)
+    return false;
+  return !input.participantIds.includes(input.userId);
+}
