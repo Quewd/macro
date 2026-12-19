@@ -17,8 +17,8 @@ use agent_session::domain::ports::{AgentSessionLogRepo as _, NoOpRealtime};
 use agent_session::domain::service::{AgentSessionService, AgentSessionServiceImpl};
 use agent_session::testing::InMemoryAgentSessionRepo;
 use bot_id::BotId;
-use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::*;
 use crate::domain::engine::AgentIdentity;
@@ -1929,4 +1929,221 @@ async fn a_view_presented_mid_turn_rebuilds_identically() {
             .expect("the log reads"),
         "a presented view is not part of the model's conversation"
     );
+}
+
+/// Finishes one tool call, says part of an answer, then never ends: the turn
+/// is still in flight when its process is lost.
+struct KilledMidTurnEngine;
+
+impl TurnEngine for KilledMidTurnEngine {
+    fn supported_models(&self) -> &[&str] {
+        &["anthropic/claude-sonnet-5-5"]
+    }
+
+    fn run_turn(
+        &self,
+        request: crate::domain::engine::TurnRequest,
+    ) -> tokio::sync::mpsc::Receiver<Result<StreamPart, agent::AgentError>> {
+        let (parts, receiver) = tokio::sync::mpsc::channel(8);
+        tokio::spawn(async move {
+            let mcp = || {
+                Some(agent::McpInfo {
+                    service: "macro_internal".to_owned(),
+                    tool_name: "ExecuteCode".to_owned(),
+                    display_name: None,
+                })
+            };
+            let name = "mcp__macro_internal__ExecuteCode".to_owned();
+            let _ = parts
+                .send(Ok(StreamPart::ToolCall(agent::ToolCall {
+                    id: "call-sent-email".to_owned(),
+                    name: name.clone(),
+                    json: serde_json::json!({"code": "sendTheEmail()"}),
+                    mcp: mcp(),
+                })))
+                .await;
+            let _ = parts
+                .send(Ok(StreamPart::ToolResponse(agent::ToolResponse::Json {
+                    id: "call-sent-email".to_owned(),
+                    json: serde_json::json!({"sent": "EMAIL-SENT-ONCE"}),
+                    name,
+                })))
+                .await;
+            let _ = parts
+                .send(Ok(StreamPart::Content("Sent it, now writing".to_owned())))
+                .await;
+            request.cancel.cancelled().await;
+        });
+        receiver
+    }
+}
+
+/// The real iQ runtime path across a process loss. A turn dies after a tool
+/// call finished; the replacement process starts with nothing but the log.
+/// The resumed turn's model context carries the finished call and its result
+/// exactly once, the original message once, and the continuation after them,
+/// so the finished call is not asked for again.
+#[tokio::test]
+async fn a_resumed_turn_after_a_lost_process_sees_its_finished_call_and_result_once() {
+    let repo = InMemoryAgentSessionRepo::new();
+    let sessions = AgentSessionServiceImpl::new(
+        repo.clone(),
+        FoldedMessageService::new(repo.clone()),
+        NoOpRealtime,
+        NoOpAgentSessionNameGenerator,
+        Arc::new(NoOpTurnObserver),
+        Arc::new(NoopLifecyclePublisher),
+        ReplicaId::mint(),
+    );
+    let id = AgentSessionId::new();
+    sessions
+        .create_session(CreateAgentSessionParams {
+            fork_from: None,
+            billing: Default::default(),
+            origin: trigger_context::TriggerOrigin::Unknown,
+            purpose: agent_session::domain::model::SessionPurpose::Standalone,
+            repo_branch: None,
+            id,
+            owner_id: Owner::User(owner()),
+            bot_id: BotId::TEST_A,
+            thread_id: None,
+            originating_message_id: None,
+            model: "anthropic/claude-sonnet-5-5".to_owned(),
+            harness: "macro-inmem".to_owned(),
+            repo_url: None,
+            workspace: "/workspace".to_owned(),
+            sandbox_size: agent_session::domain::model::SandboxSize::Default,
+            instructions: None,
+            mcp_servers: Default::default(),
+            egress_token_hash: None,
+        })
+        .await
+        .expect("the session row should create");
+
+    let before = InMemAgentManager::new(
+        Arc::new(KilledMidTurnEngine),
+        Arc::new(LogFrameSource::new(repo.clone())),
+        Arc::new(crate::domain::mcp::NoMcpServers),
+        Arc::new(crate::testing::TestModelAccess::paid()),
+    )
+    .with_session_funding(crate::testing::admitting_funding());
+    let transport = before.attach(facts(id), None).await.expect("starts");
+    sessions
+        .attach_session(id, RuntimeAttachment::solo(transport))
+        .await
+        .expect("attaches");
+    sessions
+        .send_action(
+            id,
+            Some(owner()),
+            AgentAction::prompt("email the report, then summarise"),
+            AgentActionId::mint(),
+        )
+        .await
+        .expect("the prompt sends");
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+    loop {
+        let frames = logged_frames(&repo, id).await;
+        if frames.iter().any(|frame| frame.contains("EMAIL-SENT-ONCE")) {
+            break;
+        }
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "the tool result never reached the log: {frames:#?}"
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+
+    // The process is lost: no stop was ever logged for the turn.
+    drop(before);
+    assert!(
+        !logged_frames(&repo, id)
+            .await
+            .iter()
+            .any(|frame| frame.contains("stopReason")),
+        "the turn was still in flight"
+    );
+
+    let engine = Arc::new(ScriptedEngine::new(vec![StreamPart::Content(
+        "Finished the summary.".to_owned(),
+    )]));
+    let after = manager(&repo, Arc::clone(&engine));
+    let row = sessions.get_session(id).await.expect("the row reads");
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+    loop {
+        let transport = after
+            .attach(
+                SessionFacts {
+                    delivery: crate::domain::engine::ReplyDelivery::Streamed,
+                    acp_session_id: row.acp_session_id.clone(),
+                    ..facts(id)
+                },
+                None,
+            )
+            .await
+            .expect("history should restore");
+        match sessions
+            .attach_session(id, RuntimeAttachment::solo(transport))
+            .await
+        {
+            Ok(()) => break,
+            Err(agent_session::domain::error::AgentSessionError::AlreadyConnected(_)) => {
+                assert!(
+                    tokio::time::Instant::now() < deadline,
+                    "the dropped agent never disconnected"
+                );
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+            Err(error) => panic!("the transport should reattach: {error:?}"),
+        }
+    }
+    sessions
+        .send_action(
+            id,
+            Some(owner()),
+            AgentAction::prompt("The service restarted while you were answering."),
+            AgentActionId::mint(),
+        )
+        .await
+        .expect("the continuation sends");
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+    while engine.requests().is_empty() {
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "the continuation never reached the model"
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let turn = &engine.requests()[0];
+    let context = turn.messages.join("\n---\n");
+    assert_eq!(
+        context.matches("email the report, then summarise").count(),
+        1,
+        "the original message is in the context once: {context}"
+    );
+    assert_eq!(
+        context
+            .matches("[mcp_tool_call:macro_internal/ExecuteCode(call-sent-email)]")
+            .count(),
+        1,
+        "the finished call is in the context once, as already made: {context}"
+    );
+    assert_eq!(
+        context
+            .matches("[tool_response:mcp__macro_internal__ExecuteCode(call-sent-email)]")
+            .count(),
+        1,
+        "its result sits right after it, so the model does not call it again: {context}"
+    );
+    assert!(
+        context.contains("Sent it, now writing"),
+        "what the lost turn had already said is kept: {context}"
+    );
+    assert!(
+        turn.messages
+            .last()
+            .is_some_and(|last| last.contains("restarted")),
+        "the continuation comes last: {context}"
+    );
+    assert_eq!(engine.requests().len(), 1, "one model call, no replays");
 }

@@ -11,6 +11,16 @@ use super::{
     queue::InFlightTurn,
 };
 
+/// How many times recovery resumes a turn by itself after its replica was
+/// lost; past it the turn waits for the user's explicit retry.
+pub const MAX_AUTO_RESUMES: i16 = 2;
+
+/// What a resumed turn is sent in place of its original message, which the
+/// conversation already holds. Used only where the prompt is sent to the
+/// agent, and only for a dispatch that is a resume: never stored, announced
+/// or shown as the user's message.
+pub const RESUME_CONTINUATION: &str = "[The service restarted while you were answering the message above. Steps you already finished, and their results, are in the conversation above: do not run them again. Carry on from where you stopped and finish the answer.]";
+
 /// The state of one source message, retained after completion for deduplication.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
@@ -54,6 +64,9 @@ pub struct ConversationTurn {
     pub outcome: Option<ReplyOutcome>,
     /// Whether the channel reply has been reconciled with the saved outcome.
     pub reply_finalized: bool,
+    /// Automatic resumes after a lost replica; see [`MAX_AUTO_RESUMES`].
+    #[serde(default)]
+    pub resume_attempts: i16,
     /// What the reply shows, saved by the replica that watched the turn
     /// before it showed any of it, and once more, finished, before its
     /// outcome.
@@ -148,6 +161,20 @@ pub trait ConversationTurnStore: Send + Sync + 'static {
     async fn by_action(&self, action: AgentActionId) -> Result<Option<ConversationTurn>>;
     /// Compare-and-swap an explicitly retried failed attempt to a fresh action id.
     async fn retry(&self, source: Uuid, bot: BotId, expected: AgentActionId) -> Result<bool>;
+    /// Compare-and-swap a running attempt whose replica was lost straight
+    /// back to queued under a fresh action id, and count the resume. The
+    /// posted reply is left as it is (still working), never failed. Refused
+    /// once [`MAX_AUTO_RESUMES`] is reached, or while a draining replica that
+    /// still heartbeats manages the session: it may be finishing the attempt.
+    async fn resume_running(
+        &self,
+        source: Uuid,
+        bot: BotId,
+        expected: AgentActionId,
+    ) -> Result<bool>;
+    /// Running attempts nothing has touched for 30 seconds (a replica's
+    /// stale heartbeat), oldest first: candidates for an automatic resume.
+    async fn stalled(&self, limit: u16) -> Result<Vec<ConversationTurn>>;
     /// At most one replica can move a queued attempt onto a runtime.
     async fn claim(&self, action: AgentActionId, turn: &InFlightTurn) -> Result<bool>;
     /// Save the posted reply before the model can begin producing output.

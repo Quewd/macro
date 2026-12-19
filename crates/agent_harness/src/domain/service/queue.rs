@@ -1671,6 +1671,28 @@ where
                 }
             };
 
+            // A resumed turn is sent a short continuation, not its message
+            // again: the conversation already holds the message and every
+            // finished step. A flag of this dispatch only: the stored command,
+            // the announcement and the user's retry all keep the original.
+            if let Some(store) = conversation_store
+                && let Some(record) = store.by_action(entry.action_id).await?
+                && record.resume_attempts > 0
+            {
+                if let AgentAction::Prompt(prompt) = &mut composed {
+                    prompt.prompt =
+                        crate::domain::conversation_turns::RESUME_CONTINUATION.to_owned();
+                    prompt.attachments.clear();
+                }
+                // The reply already posted by the lost attempt carries on.
+                if entry.announced.is_none() {
+                    entry.announced = record
+                        .in_flight
+                        .as_ref()
+                        .and_then(|turn| turn.announcement_message_id);
+                }
+            }
+
             if let Err(error) = self.admit_session_id(session_id).await {
                 self.requeue_claimed(session_id, entry).await?;
                 self.reject_waiting_on_denial(session_id, &error).await?;
