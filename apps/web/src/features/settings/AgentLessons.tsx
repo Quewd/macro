@@ -1,5 +1,11 @@
 import { lessonsClient } from '@service-cognition/lessons';
-import { createResource, createSignal, For, type JSX, Show } from 'solid-js';
+import {
+  createResource,
+  createSignal,
+  For,
+  type JSX,
+  Show,
+} from 'solid-js';
 import { SettingsButton, SettingsRow, SettingsSection } from './primitives';
 
 const SOURCE_LABEL = {
