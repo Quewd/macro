@@ -1,11 +1,23 @@
+import { t } from '@app/lib/i18n';
+import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isDesktopPlatform, isTauri } from '@core/util/platform';
 import { invoke } from '@tauri-apps/api/core';
 import type { UnlistenFn } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
-import { onCleanup } from 'solid-js';
+import { createEffect, onCleanup } from 'solid-js';
 import type { DictationController } from './core/types';
-import { holdToTalkKey, setHoldToTalkKey } from './settings';
+import {
+  createGlobalDictation,
+  type PasteFailure,
+  setPasteMode,
+} from './global-dictation';
+import {
+  holdToTalkKey,
+  pasteIntoOtherApps,
+  setHoldToTalkKey,
+  setPasteIntoOtherApps,
+} from './settings';
 
 /** Sent by the desktop app's global hold-to-talk key (`hold_to_talk.rs`). */
 export const HOLD_TO_TALK_EVENT = 'hold-to-talk';
@@ -17,6 +29,20 @@ let target: DictationController | undefined;
 export function setHoldToTalkTarget(controller: DictationController) {
   target = controller;
 }
+
+/**
+ * Records for the key when Quewd is not in front and the user opted in to
+ * dictating into other apps; its words are pasted into the app in front.
+ */
+let globalDictation: DictationController | undefined;
+export function setGlobalDictation(
+  controller: DictationController | undefined
+) {
+  globalDictation = controller;
+}
+
+const isActive = (controller: DictationController) =>
+  controller.phase() === 'listening' || controller.phase() === 'starting';
 
 /** Told when the key is pressed with nowhere to type. */
 let onNoTarget: (() => void) | undefined;
@@ -33,8 +59,20 @@ export function clearHoldToTalkTarget(controller: DictationController) {
  * land in the composer. Returns whether anything was started or finished.
  */
 export function handleHold(payload: unknown): boolean {
-  const pressed = (payload as { pressed?: unknown } | null)?.pressed;
+  const body = payload as { pressed?: unknown; background?: unknown } | null;
+  const pressed = body?.pressed;
   if (typeof pressed !== 'boolean') return false;
+  // A recording for another app ends on key-up wherever the window is.
+  if (!pressed && globalDictation && isActive(globalDictation)) {
+    fireAndForget(globalDictation.confirm(), SURFACE);
+    return true;
+  }
+  if (body?.background === true) {
+    if (!pressed || !globalDictation || globalDictation.phase() !== 'idle')
+      return false;
+    fireAndForget(globalDictation.start(), SURFACE);
+    return true;
+  }
   if (!target) {
     if (pressed) onNoTarget?.();
     return false;
@@ -71,6 +109,31 @@ export function useHoldToTalk(): void {
       ),
       SURFACE
     );
+  // Dictating into other apps: opt-in, and macOS has the final say.
+  const global = createGlobalDictation((kind: PasteFailure) =>
+    toast.failure(
+      kind === 'permission'
+        ? t('dictation.pastePermission')
+        : kind === 'clipboard-not-text'
+          ? t('dictation.pasteClipboard')
+          : t('dictation.pasteFailed')
+    )
+  );
+  createEffect(() => {
+    const on = pasteIntoOtherApps();
+    fireAndForget(
+      setPasteMode(on).then((granted) => {
+        if (on && !granted) {
+          setPasteIntoOtherApps(false);
+          toast.failure(t('dictation.pastePermission'));
+          return;
+        }
+        setGlobalDictation(on ? global : undefined);
+      }),
+      SURFACE
+    );
+  });
+  onCleanup(() => setGlobalDictation(undefined));
   // A lost key-up (focus moved away, the window hid) must not leave the mic on.
   const onLost = () => {
     if (document.visibilityState === 'hidden' || !document.hasFocus())

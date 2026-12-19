@@ -1,35 +1,16 @@
-import type { YapStyle, YapTone } from '@app/features/yap/core/prompts';
 import type { VoiceMode } from '@app/features/yap/mode';
-import {
-  type ProcessedTranscript,
-  processTranscript,
-} from '@app/features/yap/primitives/process-transcript';
+import type { ProcessedTranscript } from '@app/features/yap/primitives/process-transcript';
 import { Telemetry } from '@macro-inc/observability';
-import { transcribeAudio } from '@queries/dictation/transcribe';
 import type { LexicalEditor } from 'lexical';
 import { $getRoot, COMMAND_PRIORITY_LOW, FOCUS_COMMAND } from 'lexical';
 import { onCleanup, onMount } from 'solid-js';
 import { isDictationAvailable } from './availability';
 import { AudioRecorder, audioRecorder } from './browser/audio-recorder';
-import { transcribeLocally } from './browser/local-transcribe';
 import { recordDictation } from './history';
 import { clearHoldToTalkTarget, setHoldToTalkTarget } from './hold-to-talk';
 import { clearNotesOnDraftChange } from './primitives/clear-on-draft-change';
 import { createRecordedDictation } from './primitives/create-recorded-dictation';
-import {
-  dictionaryText,
-  snippetsText,
-  spokenLanguage,
-  TONES,
-  translateTo,
-  voiceTone,
-} from './settings';
-import {
-  applyVocabulary,
-  parseDictionary,
-  parseSnippets,
-  speechLanguage,
-} from './vocabulary';
+import { transcribeVoice } from './voice-transcribe';
 
 /** Append plain speech without reparsing or replacing the existing rich draft. */
 export function createComposerDictation(
@@ -65,41 +46,13 @@ export function createComposerDictation(
     createRecorder: (callbacks) => audioRecorder.createSession(callbacks),
     transcribe: async (audio, signal, trace) => {
       lastProcessed = undefined;
-      const language = speechLanguage(spokenLanguage(), navigator.language);
-      const heard =
-        (await transcribeLocally(audio, language, signal)) ??
-        (await transcribeAudio(audio, language, signal, trace));
-      // The user's own words, before any model sees the text.
-      const dictionary = parseDictionary(dictionaryText());
-      const raw = applyVocabulary(heard, {
-        dictionary,
-        snippets: parseSnippets(snippetsText()),
+      const done = await transcribeVoice(audio, signal, trace, {
+        mode: options.mode,
+        allowAssist: options.allowAssist,
+        skills: options.skills,
       });
-      const chosen = options.mode?.() ?? 'plain';
-      const mode: VoiceMode =
-        chosen === 'assist' && !options.allowAssist ? 'yap' : chosen;
-      const tone = voiceTone();
-      const style: YapStyle = {
-        tone: TONES.some(([id]) => id === tone) ? (tone as YapTone) : undefined,
-        translateTo: translateTo() || undefined,
-      };
-      if (mode === 'plain' && !style.translateTo) return raw;
-      // Loaded on first use: the model client stays out of the composer's load path.
-      const { yapModelCalls } = await import('@app/features/yap/core/models');
-      const result = await processTranscript({
-        mode,
-        text: raw,
-        dictionary,
-        style,
-        skills:
-          mode === 'assist'
-            ? await Promise.resolve(options.skills?.()).catch(() => [])
-            : undefined,
-        calls: yapModelCalls,
-        signal,
-      });
-      lastProcessed = { result, mode };
-      return result.text;
+      lastProcessed = done.processed;
+      return done.text;
     },
     onConfirm: (text: string) => {
       const chosen = options.mode?.() ?? 'plain';

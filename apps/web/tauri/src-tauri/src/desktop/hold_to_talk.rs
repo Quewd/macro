@@ -4,7 +4,7 @@
 //! and the page records into the composer you were last in; let go and the
 //! words land there (as plain text, a Yap or an Assist, per the composer's
 //! mode). The page does the recording; this only reports key down and up as
-//! `hold-to-talk` events (`{ "pressed": bool }`).
+//! `hold-to-talk` events (`{ "pressed": bool, "background": bool }`).
 
 use crate::AppRuntime;
 use tauri::plugin::TauriPlugin;
@@ -17,13 +17,24 @@ pub(crate) fn plugin() -> TauriPlugin<AppRuntime> {
     Builder::new()
         .with_handler(|app, _shortcut, event| {
             let pressed = event.state() == ShortcutState::Pressed;
-            if pressed {
+            let label = super::main_window::main_label(app);
+            let window = label.as_deref().and_then(|label| app.get_webview_window(label));
+            // With dictating into other apps on, a press while Quewd is not the
+            // app in front keeps it there: the words go to that app's field.
+            let background = app
+                .try_state::<super::paste_text::PasteMode>()
+                .is_some_and(|mode| mode.0.load(std::sync::atomic::Ordering::SeqCst))
+                && window
+                    .as_ref()
+                    .is_some_and(|window| !window.is_focused().unwrap_or(true));
+            if pressed && !background {
                 super::main_window::reveal(app);
             }
-            if let Some(label) = super::main_window::main_label(app) {
-                if let Some(window) = app.get_webview_window(&label) {
-                    let _ = window.emit(EVENT, serde_json::json!({ "pressed": pressed }));
-                }
+            if let Some(window) = window {
+                let _ = window.emit(
+                    EVENT,
+                    serde_json::json!({ "pressed": pressed, "background": background }),
+                );
             }
         })
         .build()

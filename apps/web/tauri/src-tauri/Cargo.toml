@@ -133,6 +133,8 @@ gtk = "0.18"
 zbus = "5"
 
 [target.'cfg(target_os = "macos")'.dependencies]
+# Dictating into other apps (src/desktop/paste_text.rs): text clipboard, restored after the paste.
+arboard = { version = "3.6.1", default-features = false }
 # On-device dictation (src/desktop/local_dictation.rs): transcribe.cpp, Handy's engine.
 local_dictation = { path = "../local_dictation" }
 block2 = "0.6"
@@ -148,6 +150,10 @@ objc2-core-graphics = { version = "0.3", default-features = false, features = [
   "CGDirectDisplay",
   "CGDisplayConfiguration",
   "CGError",
+  "CGEvent",
+  "CGEventSource",
+  "CGEventTypes",
+  "CGRemoteOperation",
   "CGWindow",
 ] }
 objc2-foundation = { version = "0.3", default-features = false, features = [

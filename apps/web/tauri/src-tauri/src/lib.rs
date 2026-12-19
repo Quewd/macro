@@ -382,6 +382,7 @@ pub fn run_with_extensions(
             .manage(desktop::upload_files::DesktopUploadFiles::default())
             .manage(desktop::local_dictation::LocalDictationState::default())
             .manage(desktop::hold_to_talk::HoldToTalkKey::default())
+            .manage(desktop::paste_text::PasteMode::default())
             .on_window_event(|window, event| {
                 if let tauri::WindowEvent::DragDrop(event) = event {
                     desktop::upload_files::record_drag_drop(window.app_handle(), event);
@@ -628,6 +629,8 @@ pub fn run_with_extensions(
                     staged_upload::cancel_staged_upload,
                     #[cfg(desktop)]
                     desktop::hold_to_talk::hold_to_talk_set,
+                    desktop::paste_text::paste_mode_set,
+                    desktop::paste_text::paste_text_into_focused_app,
                     #[cfg(desktop)]
                     desktop::local_dictation::local_dictation_status,
                     #[cfg(desktop)]

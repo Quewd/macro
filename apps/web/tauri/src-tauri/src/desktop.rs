@@ -13,5 +13,6 @@ pub(crate) mod hold_to_talk;
 pub(crate) mod local_dictation;
 pub(crate) mod macrod;
 pub(crate) mod main_window;
+pub(crate) mod paste_text;
 pub(crate) mod pasteboard;
 pub(crate) mod upload_files;

@@ -14,10 +14,12 @@ import {
   HOLD_TO_TALK_KEYS,
   holdToTalkKey,
   onDeviceDictation,
+  pasteIntoOtherApps,
   SPOKEN_LANGUAGES,
   setDictionaryText,
   setHoldToTalkKey,
   setOnDeviceDictation,
+  setPasteIntoOtherApps,
   setSnippetsText,
   setSpokenLanguage,
   setTranslateTo,
@@ -287,6 +289,19 @@ export function VoiceSetting() {
                 )}
               </For>
             </select>
+          </SettingsRow>
+          <SettingsRow
+            label="Dictate into other apps"
+            description="With the hold-to-talk key, your words are typed into the field you are in, in any app. Needs the macOS Accessibility permission; your clipboard text is put back afterwards."
+          >
+            <ToggleSwitch
+              size="md"
+              label="Dictate into other apps"
+              labelClass="sr-only"
+              checked={pasteIntoOtherApps()}
+              disabled={!holdToTalkKey()}
+              onChange={setPasteIntoOtherApps}
+            />
           </SettingsRow>
         </Show>
       </SettingsCard>

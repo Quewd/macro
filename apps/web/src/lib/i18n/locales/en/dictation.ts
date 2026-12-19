@@ -9,6 +9,11 @@ export default {
   yapped: 'Yapped {{before}} → {{after}} words',
   assisted: 'Structured for iQ',
   yapKeptRaw: 'Kept your exact words',
+  pastePermission:
+    'Allow Quewd under System Settings > Privacy & Security > Accessibility to dictate into other apps.',
+  pasteClipboard:
+    'Your clipboard holds something other than text, so it was left alone. Copy text or clear it, then try again.',
+  pasteFailed: 'Could not paste into the other app.',
   noTarget: 'Click a message box first, then hold the key to dictate.',
   start: 'Start dictation',
   unavailable: 'Dictation is unavailable in this browser',

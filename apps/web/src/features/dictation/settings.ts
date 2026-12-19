@@ -74,3 +74,13 @@ export const TONES = [
   ['very_casual', 'Very casual'],
   ['excited', 'Excited'],
 ] as const;
+
+/**
+ * Dictate into other apps (desktop, macOS): with the hold-to-talk key, the
+ * words are pasted into the focused field of whatever app is in front. Off
+ * until chosen; turning it on raises macOS's Accessibility prompt.
+ */
+export const [pasteIntoOtherApps, setPasteIntoOtherApps] = makePersisted(
+  createSignal(false),
+  { name: 'dictationPasteIntoOtherApps' }
+);

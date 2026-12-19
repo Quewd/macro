@@ -3,6 +3,7 @@ import type { DictationController, DictationPhase } from './core/types';
 import {
   clearHoldToTalkTarget,
   handleHold,
+  setGlobalDictation,
   setHoldToTalkTarget,
 } from './hold-to-talk';
 
@@ -53,5 +54,36 @@ describe('hold to talk', () => {
     setHoldToTalkTarget(c);
     clearHoldToTalkTarget(c);
     expect(handleHold({ pressed: true })).toBe(false);
+  });
+
+  it('sends a background press to the global dictation, not the composer', () => {
+    const composer = controller('idle');
+    const global = controller('idle');
+    setHoldToTalkTarget(composer.c);
+    setGlobalDictation(global.c);
+    expect(handleHold({ pressed: true, background: true })).toBe(true);
+    expect(global.start).toHaveBeenCalledOnce();
+    expect(composer.start).not.toHaveBeenCalled();
+    expect(handleHold({ pressed: false, background: true })).toBe(true);
+    expect(global.confirm).toHaveBeenCalledOnce();
+    setGlobalDictation(undefined);
+    clearHoldToTalkTarget(composer.c);
+  });
+
+  it('ignores a background press when dictating into other apps is off', () => {
+    const composer = controller('idle');
+    setHoldToTalkTarget(composer.c);
+    setGlobalDictation(undefined);
+    expect(handleHold({ pressed: true, background: true })).toBe(false);
+    expect(composer.start).not.toHaveBeenCalled();
+    clearHoldToTalkTarget(composer.c);
+  });
+
+  it('lets go of the global dictation on key-up even if the page lost focus', () => {
+    const global = controller('listening');
+    setGlobalDictation(global.c);
+    expect(handleHold({ pressed: false, background: false })).toBe(true);
+    expect(global.confirm).toHaveBeenCalledOnce();
+    setGlobalDictation(undefined);
   });
 });
