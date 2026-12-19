@@ -1210,6 +1210,23 @@ describe('call team sharing', () => {
 });
 
 describe('chat team sharing', () => {
+  it('offers the whole team as a recipient on the Share tab', async () => {
+    mocks.hasTeam = true;
+    mountChatShare();
+
+    expect(await screen.findByText('Everyone on Quewd')).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Set Access level for everyone on Quewd edit',
+      })
+    );
+    await vi.waitFor(() =>
+      expect(mocks.graphqlShare).toHaveBeenCalledWith('chat', 'chat-1', {
+        teamShareAccessLevel: 'edit',
+      })
+    );
+  });
+
   it.each([false, true])(
     'uses GraphQL for team and link changes on mobile=%s',
     async (mobile) => {
