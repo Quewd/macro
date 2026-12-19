@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO marketplace_listing (store_slug, listing_slug, title, seller_user_id, seller_name, packages)\n        VALUES ('reelroom', 'spokesperson', 'Spokesperson', $1, 'Seller',\n            '[{\"key\":\"tier-1\",\"title\":\"Basic\",\"priceCents\":15000,\"deliveryDays\":2,\"revisionCount\":1,\n               \"wordPricing\":{\"includedWords\":150,\"wordsPerIncrement\":25,\"pricePerIncrementCents\":2500},\n               \"deliverables\":[\"Raw 4K footage\"]}]')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "51d83673ac24b117c956326b32a37aa9106fae1adf9283e88ecb95d7104d5b72"
+}
