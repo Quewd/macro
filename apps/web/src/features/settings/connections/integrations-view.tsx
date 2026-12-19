@@ -315,7 +315,7 @@ function IntegrationsOverview(
   ];
   // Agent tool rows need connector records; without them their state is unknown.
   // A server added from a suggested plugin keeps its vendor's row: icon,
-  // what q. can do with it, and category.
+  // what iQ can do with it, and category.
   const vendorItems = otherItems.filter(
     (item) => suggestedPlugin(item.id) !== undefined
   );

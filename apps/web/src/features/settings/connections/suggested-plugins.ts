@@ -10,7 +10,7 @@ export type SuggestedPlugin = {
   id: 'linear' | 'notion' | 'granola';
   name: string;
   url: string;
-  /** What q. can do with it once connected. */
+  /** What iQ can do with it once connected. */
   description: string;
 };
 
@@ -19,19 +19,19 @@ export const SUGGESTED_PLUGINS: readonly SuggestedPlugin[] = [
     id: 'linear',
     name: 'Linear',
     url: 'https://mcp.linear.app/mcp',
-    description: 'q. can create, read, and update Linear issues.',
+    description: 'iQ can create, read, and update Linear issues.',
   },
   {
     id: 'notion',
     name: 'Notion',
     url: 'https://mcp.notion.com/mcp',
-    description: 'q. can search and read your Notion pages and wikis.',
+    description: 'iQ can search and read your Notion pages and wikis.',
   },
   {
     id: 'granola',
     name: 'Granola',
     url: 'https://mcp.granola.ai/mcp',
-    description: 'q. can search and read your Granola meetings.',
+    description: 'iQ can search and read your Granola meetings.',
   },
 ];
 
