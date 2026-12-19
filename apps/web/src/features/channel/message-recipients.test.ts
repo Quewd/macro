@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createMessageRecipients,
   type MessageRecipient,
+  SEND_FAILED_MESSAGE,
+  sendToNewConversation,
 } from './message-recipients';
 
 const person = {
@@ -79,5 +81,80 @@ describe('message recipients', () => {
       recipients.select([]);
       expect(recipients.isFull()).toBe(false);
     });
+  });
+});
+
+describe('sendToNewConversation', () => {
+  const post = {
+    content: 'hello',
+    mentions: [],
+    attachments: [],
+    navigate: { navigate: true, mergeHistory: true },
+  };
+  const sentResult = {
+    channelId: 'dm-1',
+    messageResponse: { id: 'm-1' },
+    navigateToChannel: async () => {},
+  };
+  type Deps = Parameters<typeof sendToNewConversation>[0];
+  const deps = (over: Record<string, unknown> = {}) =>
+    ({
+      sendToUsers: vi.fn(async () => sentResult),
+      sendToChannel: vi.fn(async () => sentResult),
+      createPrivateChannel: vi.fn(async () => ({ id: 'group-1' })),
+      ...over,
+    }) as unknown as Deps;
+
+  it('throws when the first DM message does not go out, so the draft comes back', async () => {
+    const d = deps({ sendToUsers: vi.fn(async () => undefined) });
+    await expect(
+      sendToNewConversation(d, {
+        ...post,
+        users: ['macro|b@example.com'],
+        channelName: '',
+      })
+    ).rejects.toThrow(SEND_FAILED_MESSAGE);
+  });
+
+  it('throws when the first message of a named group does not go out', async () => {
+    const d = deps({ sendToChannel: vi.fn(async () => undefined) });
+    await expect(
+      sendToNewConversation(d, {
+        ...post,
+        users: ['macro|b@example.com', 'macro|c@example.com'],
+        channelName: 'Design',
+      })
+    ).rejects.toThrow(SEND_FAILED_MESSAGE);
+    expect(d.createPrivateChannel).toHaveBeenCalledWith({
+      name: 'Design',
+      participants: ['macro|b@example.com', 'macro|c@example.com'],
+    });
+  });
+
+  it('sends a DM to one person and resolves with the sent message', async () => {
+    const d = deps();
+    await expect(
+      sendToNewConversation(d, {
+        ...post,
+        users: ['macro|b@example.com'],
+        channelName: '',
+      })
+    ).resolves.toBe(sentResult);
+    expect(d.sendToUsers).toHaveBeenCalledWith({
+      ...post,
+      users: ['macro|b@example.com'],
+    });
+    expect(d.createPrivateChannel).not.toHaveBeenCalled();
+  });
+
+  it('sends to an unnamed group as people, not a new channel', async () => {
+    const d = deps();
+    await sendToNewConversation(d, {
+      ...post,
+      users: ['macro|b@example.com', 'macro|c@example.com'],
+      channelName: '',
+    });
+    expect(d.sendToUsers).toHaveBeenCalled();
+    expect(d.createPrivateChannel).not.toHaveBeenCalled();
   });
 });

@@ -16,7 +16,7 @@ import { createSignal, Show } from 'solid-js';
 import { createInputAttachmentTracker } from './attachment-tracker';
 import { ChannelInputContainer } from './ChannelInputContainer';
 import { createConfiguredChannelMarkdownEditor } from './configured-markdown-editor';
-import { createInputState } from './create-input-state';
+import { createDraftInputState } from './draft-input-state';
 import { FormatButtons } from './FormatButtons';
 import { Input } from './Input';
 import { createMentionsTracker } from './mentions-tracker';
@@ -54,11 +54,13 @@ export function DraftComposer(props: {
   const attachmentTracker = createInputAttachmentTracker();
   let clearComposer = () => {};
 
-  const inputState = createInputState({
-    initialInput: { mode: 'channel' as const },
-    mentions: mentionsTracker.mentions,
+  const inputState = createDraftInputState({
+    mentionsTracker,
     attachmentTracker,
-    clearComposer: () => clearComposer(),
+    editor: {
+      clear: () => clearComposer(),
+      setMarkdown: (markdown) => markdownEditor.controls.setMarkdown(markdown),
+    },
     attachFiles: async (files) => {
       await uploadInputAttachments({
         files,
@@ -67,8 +69,7 @@ export function DraftComposer(props: {
           uploadFile(file, chatRuleset, { hideProgressIndicator: true }),
       });
     },
-    clearInput: () => markdownEditor.controls.clear(),
-    callbacks: { onSend: handleSend },
+    onSend: handleSend,
   });
 
   const send = async () => {
