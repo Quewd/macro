@@ -147,4 +147,25 @@ final class SignInTests: XCTestCase {
         shot("10-relaunch-still-signed-in")
         try? app.debugDescription.write(toFile: "\(scratch)/tree-relaunch.txt", atomically: true, encoding: .utf8)
     }
+
+    /// A reviewer taps the bottom dock first: each tab must open on the FIRST plain tap (no retries).
+    /// Needs the app already signed in (run testSignInAndTour first).
+    func testDockTabsOpenOnFirstTap() {
+        app = XCUIApplication(bundleIdentifier: "com.quewd.mobile")
+        app.launch()
+        sleep(8)
+        func firstTap(_ label: String, expectNav: String) {
+            let el = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).element(boundBy: 0)
+            XCTAssertTrue(el.waitForExistence(timeout: 12), "missing dock tab \(label)")
+            el.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            sleep(4)
+            shot("20-dock-\(label)")
+            try? app.debugDescription.write(toFile: "\(proof)/dock-tree-\(label).txt", atomically: true, encoding: .utf8)
+            let ok = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", expectNav)).firstMatch.exists
+            XCTAssertTrue(ok, "tapping \(label) once did not open (expected \(expectNav))")
+        }
+        firstTap("Quips", expectNav: "Quips")
+        // The dock tab labelled "quewd" is the Tasks view (its add button reads "Quew"); Assets lives in More views.
+        firstTap("quewd", expectNav: "Quew")
+    }
 }
