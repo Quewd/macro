@@ -8,7 +8,7 @@
 use crate::domain::discovery::ConnectorCatalogService;
 use crate::domain::models::{
     AddedBy, AgentAccount, Availability, ConnectingFor, ConnectorKey, ConnectorsError, ServerUrl,
-    is_agent_account,
+    Status, is_agent_account,
 };
 use crate::domain::ports::AvailabilityReader;
 use crate::domain::service::ConnectionManagementService;
@@ -256,12 +256,15 @@ impl IntoResponse for ConnectorsHttpError {
                 ConnectorsError::UnknownApp(_) | ConnectorsError::NotFound(_) => {
                     StatusCode::NOT_FOUND
                 }
-                ConnectorsError::NeedsReauth(_) | ConnectorsError::SignedInAccountOnly(_) => {
-                    StatusCode::CONFLICT
-                }
+                ConnectorsError::NeedsReauth(_)
+                | ConnectorsError::SignedInAccountOnly(_)
+                | ConnectorsError::AlreadyConnected(_) => StatusCode::CONFLICT,
                 ConnectorsError::NonPublicServer(_)
                 | ConnectorsError::NotHttps(_)
-                | ConnectorsError::EmptyName => StatusCode::BAD_REQUEST,
+                | ConnectorsError::EmptyName
+                | ConnectorsError::EmptyApiKey
+                | ConnectorsError::InvalidHeaderName(_)
+                | ConnectorsError::ApiKeyRejected(_) => StatusCode::BAD_REQUEST,
                 ConnectorsError::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
             },
         };
@@ -397,10 +400,51 @@ where
 {
     let url = ServerUrl::parse(&body.url)
         .map_err(|error| ConnectorsHttpError::InvalidRequest(error.to_string()))?;
-    let connector = state
+    let api_key = body.api_key.as_deref().filter(|key| !key.trim().is_empty());
+    let key = ConnectorKey::Server(url.clone());
+    let held = state
         .connectors
-        .add_server(user, url, &body.name, added_by)
+        .list(user)
+        .await?
+        .into_iter()
+        .find(|candidate| *candidate.key() == key);
+    // A key replaces whatever grant the row holds, so a server that holds a
+    // working one (even switched off) is never given a key this way.
+    if api_key.is_some()
+        && held
+            .as_ref()
+            .is_some_and(|c| matches!(c.status(), Status::Connected | Status::Disabled))
+    {
+        return Err(ConnectorsError::AlreadyConnected(url).into());
+    }
+    let mut connector = state
+        .connectors
+        .add_server(user, url.clone(), &body.name, added_by)
         .await?;
+    // A server that takes a key instead of a sign-in: store it now, then
+    // answer with the row as it reads once it holds the key. A key the
+    // server refuses leaves nothing behind that was not there before.
+    if let Some(api_key) = api_key {
+        if let Err(error) = state
+            .connectors
+            .set_api_key(user, url, api_key, body.api_key_header.as_deref())
+            .await
+        {
+            if held.is_none() {
+                let _ = state.connectors.remove(user, &key).await;
+            }
+            return Err(error.into());
+        }
+        if let Some(updated) = state
+            .connectors
+            .list(user)
+            .await?
+            .into_iter()
+            .find(|candidate| *candidate.key() == key)
+        {
+            connector = updated;
+        }
+    }
 
     Ok((
         StatusCode::CREATED,

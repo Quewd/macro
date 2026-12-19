@@ -646,3 +646,99 @@ async fn a_sign_in_that_never_finished_needs_reauth() {
         Some(&SourceRefusal::NeedsReauth(server(WIKI)))
     );
 }
+
+/// Answers every request with `status` and records the headers it saw.
+async fn serve_status(status: u16) -> (String, Arc<Mutex<Vec<String>>>) {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/mcp", listener.local_addr().unwrap());
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let log = seen.clone();
+    tokio::spawn(async move {
+        loop {
+            let Ok((mut stream, _)) = listener.accept().await else {
+                return;
+            };
+            let mut buffer = vec![0u8; 8192];
+            let read = stream.read(&mut buffer).await.unwrap_or(0);
+            log.lock()
+                .unwrap()
+                .push(String::from_utf8_lossy(&buffer[..read]).to_lowercase());
+            let reply =
+                format!("HTTP/1.1 {status} X\r\ncontent-length: 0\r\nconnection: close\r\n\r\n");
+            let _ = stream.write_all(reply.as_bytes()).await;
+        }
+    });
+    (url, seen)
+}
+
+/// A key is stored as the server's grant, which reads as working, and the
+/// proxy sends it as the bearer.
+#[tokio::test]
+async fn an_api_key_is_stored_as_a_working_bearer() {
+    let (url, seen) = serve_status(200).await;
+    let fixture = holding(vec![row(&url, true)]);
+    let server_url = ServerUrl::parse(&url).unwrap();
+
+    fixture
+        .source
+        .set_api_key(&user(), &server_url, "sk-live", None)
+        .await
+        .unwrap();
+
+    let connection = fixture.source.connections(&user()).await.unwrap().remove(0);
+    assert_eq!(connection.grant, GrantState::Working);
+    let upstream = connection.mcp.unwrap().upstream().await.unwrap();
+    assert_eq!(upstream.bearer(), Some("sk-live"));
+    let probe = seen.lock().unwrap().join("");
+    assert!(probe.contains("authorization: bearer sk-live"), "{probe}");
+}
+
+/// A key under a header of its own is sent as that header, with no bearer.
+#[tokio::test]
+async fn an_api_key_can_ride_in_a_named_header() {
+    let (url, seen) = serve_status(200).await;
+    let fixture = holding(vec![row(&url, true)]);
+    let server_url = ServerUrl::parse(&url).unwrap();
+
+    fixture
+        .source
+        .set_api_key(&user(), &server_url, "sk-live", Some("X-Api-Key"))
+        .await
+        .unwrap();
+
+    let connection = fixture.source.connections(&user()).await.unwrap().remove(0);
+    assert_eq!(connection.grant, GrantState::Working);
+    let upstream = connection.mcp.unwrap().upstream().await.unwrap();
+    assert_eq!(upstream.bearer(), None);
+    assert_eq!(
+        upstream.headers().get("x-api-key").unwrap().as_bytes(),
+        b"sk-live"
+    );
+    let probe = seen.lock().unwrap().join("");
+    assert!(probe.contains("x-api-key: sk-live"), "{probe}");
+    assert!(!probe.contains("authorization:"), "{probe}");
+}
+
+/// A server that answers 401 or 403 to the key is not kept as signed in.
+#[tokio::test]
+async fn a_key_the_server_refuses_is_not_stored() {
+    for status in [401, 403] {
+        let (url, _) = serve_status(status).await;
+        let fixture = holding(vec![row(&url, true)]);
+        let server_url = ServerUrl::parse(&url).unwrap();
+
+        let error = fixture
+            .source
+            .set_api_key(&user(), &server_url, "wrong", None)
+            .await
+            .unwrap_err();
+
+        assert_eq!(
+            refusal(&error),
+            Some(&SourceRefusal::ApiKeyRejected(server_url)),
+            "{status}"
+        );
+        assert!(fixture.store.rows()[0].credentials.is_none());
+    }
+}

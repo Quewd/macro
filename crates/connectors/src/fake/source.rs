@@ -11,8 +11,8 @@ use crate::domain::ports::{
     SourceKind, SourceRefusal,
 };
 use crate::domain::resolve;
-use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_toolset::McpServer;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rmcp::ServiceExt as _;
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ErrorData,
@@ -391,6 +391,26 @@ impl ServerDirectory for FakeSource {
         store.rows.push(row.clone());
 
         Ok(self.connection(&row))
+    }
+
+    async fn set_api_key(
+        &self,
+        user: &MacroUserIdStr<'static>,
+        url: &ServerUrl,
+        _api_key: &str,
+        _header: Option<&str>,
+    ) -> Result<(), rootcause::Report> {
+        let key = ConnectorKey::Server(url.clone());
+        let mut store = lock(&self.store);
+        let Some(row) = store
+            .rows
+            .iter_mut()
+            .find(|row| self.is_mine(row, user) && row.key == key)
+        else {
+            return Err(rootcause::Report::new(SourceRefusal::Unsupported(key)).into_dynamic());
+        };
+        row.grant = GrantState::Working;
+        Ok(())
     }
 }
 

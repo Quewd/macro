@@ -617,3 +617,151 @@ async fn availability_offers_nothing_until_the_host_says_so() {
         json!({ "apps": false, "github": false, "directApps": [] })
     );
 }
+
+/// A key added with a server is stored, reported as working, and never
+/// appears in what the API answers.
+#[tokio::test]
+async fn an_api_key_is_stored_and_never_returned() {
+    let harness = harness(&FakeConnectors::new());
+
+    let (status, added) = harness
+        .send(
+            "POST",
+            "/connectors",
+            "owner",
+            Some(json!({
+                "url": "https://mcp.example.com/mcp",
+                "name": "Keyed",
+                "apiKey": "sk-secret-value",
+                "apiKeyHeader": "X-Api-Key",
+            })),
+        )
+        .await;
+
+    assert_eq!(status, StatusCode::CREATED);
+    assert!(!added.to_string().contains("sk-secret-value"));
+    let listed = harness.list("owner").await;
+    assert!(!json!(listed).to_string().contains("sk-secret-value"));
+}
+
+/// A blank key is refused instead of leaving the server looking signed in;
+/// a header name that cannot be one is refused too.
+#[tokio::test]
+async fn a_blank_key_or_a_bad_header_name_is_refused() {
+    let harness = harness(&FakeConnectors::new());
+
+    for header in [
+        "not a header",
+        "accept",
+        "Host",
+        "content-length",
+        "Transfer-Encoding",
+        "connection",
+        "te",
+        "upgrade",
+        "Content-Type",
+        "last-event-id",
+        "mcp-session-id",
+    ] {
+        let body = json!({"url": "https://mcp.example.com/a", "name": "A", "apiKey": "k", "apiKeyHeader": header});
+        let (status, _) = harness
+            .send("POST", "/connectors", "owner", Some(body.clone()))
+            .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+    }
+    assert!(harness.list("owner").await.is_empty());
+}
+
+/// The request's Debug output hides the key.
+#[test]
+fn the_add_request_does_not_print_its_key() {
+    let request: crate::inbound::dto::AddServerRequest = serde_json::from_value(json!({
+        "url": "https://mcp.example.com/mcp",
+        "name": "Keyed",
+        "apiKey": "sk-secret-value",
+    }))
+    .unwrap();
+
+    let printed = format!("{request:?}");
+
+    assert!(!printed.contains("sk-secret-value"));
+    assert!(printed.contains("redacted"));
+}
+
+/// A key never replaces a sign-in that already works.
+#[tokio::test]
+async fn a_key_is_refused_for_a_server_already_signed_in_to() {
+    let harness = harness(&FakeConnectors::new());
+    let url = "https://mcp.example.com/mcp";
+    let (status, _) = harness
+        .send(
+            "POST",
+            "/connectors",
+            "owner",
+            Some(json!({"url": url, "name": "Example"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let key = server_key(url);
+    let (status, _) = harness
+        .send(
+            "POST",
+            &format!("/connectors/{key}/complete"),
+            "owner",
+            None,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, _) = harness
+        .send(
+            "POST",
+            "/connectors",
+            "owner",
+            Some(json!({"url": url, "name": "Example", "apiKey": "sk-new"})),
+        )
+        .await;
+
+    assert_eq!(status, StatusCode::CONFLICT);
+}
+
+/// A key never replaces the grant of a server the user switched off either.
+#[tokio::test]
+async fn a_key_is_refused_for_a_switched_off_server_with_a_grant() {
+    let harness = harness(&FakeConnectors::new());
+    let url = "https://mcp.example.com/off";
+    let (status, _) = harness
+        .send(
+            "POST",
+            "/connectors",
+            "owner",
+            Some(json!({"url": url, "name": "Off"})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let key = server_key(url);
+    let (status, _) = harness
+        .send("POST", &format!("/connectors/{key}/complete"), "owner", None)
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, _) = harness
+        .send(
+            "PATCH",
+            &format!("/connectors/{key}"),
+            "owner",
+            Some(json!({"enabled": false})),
+        )
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+
+    let (status, _) = harness
+        .send(
+            "POST",
+            "/connectors",
+            "owner",
+            Some(json!({"url": url, "name": "Off", "apiKey": "sk-new"})),
+        )
+        .await;
+
+    assert_eq!(status, StatusCode::CONFLICT);
+}

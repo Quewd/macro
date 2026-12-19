@@ -5,7 +5,11 @@ import { ConnectorIcon } from './ConnectorIcon';
 /**
  * Icon for a connected app, whose record knows its slug and not its logo.
  */
-export function ConnectedAppIcon(props: { appSlug: string; class?: string }) {
+export function ConnectedAppIcon(props: {
+  appSlug: string;
+  class?: string;
+  monogramOf?: string;
+}) {
   const icons = useConnectorCatalogIconsQuery();
   const iconUrl = () =>
     queryReadyGate(icons) ? icons.data.get(props.appSlug) : undefined;
@@ -14,6 +18,7 @@ export function ConnectedAppIcon(props: { appSlug: string; class?: string }) {
       appSlug={props.appSlug}
       iconUrl={iconUrl()}
       class={props.class}
+      monogramOf={props.monogramOf}
     />
   );
 }

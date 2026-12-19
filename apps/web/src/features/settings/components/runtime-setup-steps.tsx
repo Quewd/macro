@@ -108,8 +108,8 @@ export function RuntimeSetupSteps(props: { children: JSX.Element }) {
         <SetupCommand prompt="$" command="quewd-desktop" />
         <p>
           Choose your agent, workspace, and access in Quickstart, then select{' '}
-          <span class="font-medium text-ink">Create and pair</span>. Keep Quewd Desktop
-          running.
+          <span class="font-medium text-ink">Create and pair</span>. Keep Quewd
+          Desktop running.
         </p>
       </SetupStep>
       <SetupStep number={3} title="Enter your pairing code">

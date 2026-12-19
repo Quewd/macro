@@ -22,6 +22,8 @@ export type ConnectionMenuItem = {
   onSelect: () => void;
   disabled?: boolean;
   danger?: boolean;
+  /** A divider above this item. */
+  separatorBefore?: boolean;
   icon: ConnectionMenuIcon;
 };
 
@@ -54,18 +56,23 @@ export function ConnectionMore(props: {
           <Dropdown.Group>
             <For each={props.items}>
               {(item) => (
-                <Dropdown.Item
-                  class={
-                    item.danger
-                      ? 'text-failure data-highlighted:bg-failure-bg'
-                      : undefined
-                  }
-                  disabled={item.disabled}
-                  onSelect={item.onSelect}
-                >
-                  <MenuItemIcon item={item} />
-                  {item.label}
-                </Dropdown.Item>
+                <>
+                  <Show when={item.separatorBefore}>
+                    <Dropdown.Separator class="my-1 h-px border-0 bg-ink/8" />
+                  </Show>
+                  <Dropdown.Item
+                    class={
+                      item.danger
+                        ? 'text-failure data-highlighted:bg-failure-bg'
+                        : undefined
+                    }
+                    disabled={item.disabled}
+                    onSelect={item.onSelect}
+                  >
+                    <MenuItemIcon item={item} />
+                    {item.label}
+                  </Dropdown.Item>
+                </>
               )}
             </For>
           </Dropdown.Group>

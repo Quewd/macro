@@ -47,6 +47,8 @@ type ConnectArgs = {
    * usable under its focus trap.
    */
   container?: HTMLElement;
+  /** Called when the provider's own sign-in page is opened and awaited. */
+  onSignInOpened?: () => void;
 };
 
 /** How often a connect page that cannot report back is checked on. */
@@ -147,6 +149,7 @@ async function followStep(
   return await match(step)
     .with({ type: 'openUrl' }, async (page) => {
       span.setAttr('connector.step', 'openUrl');
+      args.onSignInOpened?.();
       // Without a reserved tab (native apps, or a blocked popup) the page
       // opens in the system browser or a new window.
       assignOauthUrl(popup, page.url);

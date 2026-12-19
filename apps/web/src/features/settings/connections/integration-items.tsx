@@ -11,7 +11,7 @@ import { openExternalUrl } from '@core/util/url';
 import ClaudeIcon from '@icon/claude-color.svg';
 import GmailIcon from '@icon/gmail-color.svg';
 import OutlookIcon from '@icon/outlook-color.svg';
-import DesktopIcon from '@icon/system/regular/desktop.svg';
+import QuewdLogo from '@icon/quewd-logo.svg';
 import {
   useGmailAvailable,
   useOutlookAvailable,
@@ -20,6 +20,7 @@ import {
   GITHUB_CONNECTOR_KEY,
   useConnectors,
   useRemoveConnectorMutation,
+  useUpdateConnectorMutation,
 } from '@queries/connectors';
 import { useConnectorAvailability } from '@queries/connectors/availability';
 import { useHarnessesQuery } from '@queries/harnesses/harnesses';
@@ -42,6 +43,7 @@ import { ConnectionRowActions } from './connection-more';
 import { ImportAction } from './import-action';
 import type { IntegrationItem, IntegrationStatus } from './integrations-list';
 import {
+  type Capability,
   type CapabilityStatus,
   type ConnectionsModel,
   CURATED_AI,
@@ -69,6 +71,38 @@ function integrationStatus(status: CapabilityStatus): IntegrationStatus {
     .exhaustive();
 }
 
+type UpdateMutation = ReturnType<typeof useUpdateConnectorMutation>;
+
+/** A switch for a held connection: off pauses it without losing the link. */
+function heldToggle(
+  capability: Capability | undefined,
+  update: UpdateMutation
+): IntegrationItem['toggle'] {
+  if (!capability) return undefined;
+  if (capability.status !== 'connected' && capability.status !== 'off')
+    return undefined;
+  return {
+    checked: capability.status === 'connected',
+    disabled: update.isPending,
+    onChange: (enabled) =>
+      update.mutate(
+        { key: capability.key, enabled },
+        { onError: () => toast.failure(`Couldn’t update ${capability.title}`) }
+      ),
+  };
+}
+
+/** The row's own page, once the connection exists. */
+function heldOpen(
+  capability: Capability | undefined,
+  open: () => void
+): (() => void) | undefined {
+  return capability &&
+    (capability.status === 'connected' || capability.status === 'off')
+    ? open
+    : undefined;
+}
+
 function agentToolStatus(
   model: Accessor<ConnectionsModel>,
   provider: CuratedAiProvider
@@ -81,7 +115,8 @@ function agentToolStatus(
 function emailItem(
   provider: EmailLink['provider'],
   links: Accessor<EmailLink[]>,
-  actions: IntegrationItem['Actions']
+  actions: IntegrationItem['Actions'],
+  onOpen: () => void
 ): IntegrationItem {
   const outlook = provider === 'OUTLOOK';
   return {
@@ -113,6 +148,9 @@ function emailItem(
     },
     get statusLabel() {
       return links().length > 1 ? `${links().length} accounts` : undefined;
+    },
+    get onOpen() {
+      return links().length > 0 ? onOpen : undefined;
     },
     Actions: actions,
   };
@@ -163,12 +201,14 @@ export function useEmailItems(
   const gmail = emailItem(
     'GMAIL',
     () => linksFor('GMAIL'),
-    actionsFor('GMAIL')
+    actionsFor('GMAIL'),
+    hosts.onOpenEmailSettings
   );
   const outlook = emailItem(
     'OUTLOOK',
     () => linksFor('OUTLOOK'),
-    actionsFor('OUTLOOK')
+    actionsFor('OUTLOOK'),
+    hosts.onOpenEmailSettings
   );
   // Each provider shows when the server offers it, or to manage its inboxes.
   return () => [
@@ -194,6 +234,7 @@ export function useGithubItem(
   );
   const view = useConnectionsView();
   const remove = useRemoveConnectorMutation();
+  const update = useUpdateConnectorMutation();
   const status = () => agentToolStatus(model, 'github');
   const { connect, busy } = createConnectAction({
     key: () => GITHUB_CONNECTOR_KEY,
@@ -297,6 +338,12 @@ export function useGithubItem(
         ? 'Reconnect required'
         : undefined;
     },
+    get toggle() {
+      return heldToggle(capability(), update);
+    },
+    get onOpen() {
+      return heldOpen(capability(), () => view.openProvider('github'));
+    },
     Actions,
   };
 }
@@ -367,6 +414,7 @@ export function useAgentProviderItem(
 ): IntegrationItem {
   const view = useConnectionsView();
   const name = CURATED_AI[provider].title;
+  const update = useUpdateConnectorMutation();
   const status = () => agentToolStatus(model, provider);
   const availability = useConnectorAvailability();
   const importAvailable = () =>
@@ -418,6 +466,14 @@ export function useAgentProviderItem(
         !importsReachable(availability())
         ? 'Connected · Tools only, no import'
         : undefined;
+    },
+    get toggle() {
+      return heldToggle(capabilityFor(model(), provider), update);
+    },
+    get onOpen() {
+      return heldOpen(capabilityFor(model(), provider), () =>
+        view.openProvider(provider)
+      );
     },
     Actions,
   };
@@ -471,6 +527,7 @@ export function useGranolaItem(): IntegrationItem {
       <ConnectorIcon
         appSlug={GRANOLA_APP_SLUG}
         iconUrl={GRANOLA_ICON_URL}
+        monogramOf="Granola"
         class="size-5"
       />
     ),
@@ -509,7 +566,7 @@ export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
       id: 'macro-mcp',
       name: 'Quewd MCP server',
       kind: 'mcp',
-      icon: <ClaudeIcon />,
+      icon: <QuewdLogo class="text-accent" />,
       description:
         'Optional. Lets Claude Code, Codex or ChatGPT use your Quewd work from inside those apps.',
       categories: ['AI apps'],
@@ -534,7 +591,7 @@ export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
     id: 'local-agents',
     name: 'Coding agents on your computer (Claude Code, Codex and more)',
     kind: 'native',
-    icon: <DesktopIcon />,
+    icon: <ClaudeIcon />,
     get description() {
       const paired = state().paired;
       if (paired.length > 0) return `Paired: ${paired.join(', ')}`;

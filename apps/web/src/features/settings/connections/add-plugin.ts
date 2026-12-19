@@ -8,7 +8,6 @@ import {
 import { createSignal } from 'solid-js';
 
 /** Words for the entry point, shared by every surface that offers it. */
-export const ADD_PLUGIN_LABEL = 'Add plugin (MCP)';
 export const ADD_PLUGIN_DESCRIPTION = 'Add any plugin (MCP) by URL';
 
 /**
@@ -54,7 +53,14 @@ export function useAddPlugin() {
   const mutation = useAddConnectorServerMutation();
   // The address being added, so only its own row shows it working.
   const [adding, setAdding] = createSignal<string>();
-  const add = async (plugin: { name: string; url: string }) => {
+  const add = async (plugin: {
+    name: string;
+    url: string;
+    /** A key the server takes instead of a sign-in. */
+    apiKey?: string;
+    /** The header the key goes in, when the server does not take a bearer. */
+    apiKeyHeader?: string;
+  }) => {
     if (adding() !== undefined) return false;
     // Safari opens a sign-in tab only inside the click, and adding the server
     // comes first: reserve the tab now (it must not reach this tab), and hand
@@ -66,10 +72,19 @@ export function useAddPlugin() {
       key = (await mutation.mutateAsync(plugin)).key;
     } catch {
       popup?.close();
-      toast.failure(`Couldn’t add ${plugin.name}`);
+      toast.failure(
+        plugin.apiKey
+          ? `Couldn’t add ${plugin.name}. Check the API key and header name; the server may have refused the key.`
+          : `Couldn’t add ${plugin.name}`
+      );
       return false;
     } finally {
       setAdding(undefined);
+    }
+    // A key stands in for the sign-in: nothing more to open.
+    if (plugin.apiKey) {
+      popup?.close();
+      return true;
     }
     // The sign-in runs on (it waits for the page to finish); the row shows
     // the result. A server with no sign-in at all is connected at once.

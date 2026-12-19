@@ -1,10 +1,13 @@
 import { SearchBar } from '@app/components/view-shell';
 import { toast } from '@core/component/Toast/Toast';
+import { ConnectProgressProvider } from '@core/connectors/connect-progress';
 import {
   clearPendingConnectApp,
   pendingConnectApp,
 } from '@core/connectors/pendingConnect';
 import { fireAndForget } from '@core/util/fireAndForget';
+import CaretDownIcon from '@icon/system/regular/caret-down.svg';
+import PlugsIcon from '@icon/system/regular/plugs.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import {
   appConnectorKey,
@@ -15,7 +18,7 @@ import {
   useIntegrationGate,
 } from '@queries/connectors';
 import { makeEventListener } from '@solid-primitives/event-listener';
-import { Button } from '@ui';
+import { Button, Dropdown } from '@ui';
 import { ResultAsync } from 'neverthrow';
 import {
   type Accessor,
@@ -23,20 +26,23 @@ import {
   createMemo,
   createSignal,
   For,
+  Match,
   on,
   onCleanup,
   Show,
   Suspense,
+  Switch,
 } from 'solid-js';
+import { SETTINGS_SEARCH_MISS } from '../components/settings-search-target';
+import { AddButtonStyleContext } from '../integration-ui';
 import { SettingsPage } from '../primitives';
-import { AddCustomMcpDialog } from './add-custom-mcp-dialog';
-import {
-  ADD_PLUGIN_DESCRIPTION,
-  ADD_PLUGIN_LABEL,
-  useAddPlugin,
-} from './add-plugin';
+import { AddMcpPage } from './add-mcp-page';
+import { useAddPlugin } from './add-plugin';
 import { AiProviderPage } from './ai-provider';
 import { CatalogRows } from './catalog-rows';
+import { ConnectBanner } from './connect-banner';
+import { DirectoryHeading, NEW_IN_DIRECTORY } from './directory-sections';
+import { ImportSkillsDialog } from './import-skills-dialog';
 import {
   type IntegrationItemHosts,
   useAgentProviderItem,
@@ -63,8 +69,12 @@ import {
   type Leftover,
   type ProviderId,
 } from './model';
-import { addPluginItem, pluginItem } from './plugin-rows';
+import { PluginDetailPage } from './plugin-detail';
+import { pluginItem } from './plugin-rows';
+import { PluginsTabs } from './plugins-tabs';
+import { createPrompt, PromptsPanel } from './prompts-panel';
 import { CATALOG_HIDDEN_SLUGS, OWN_ROW_APPS } from './provider-meta';
+import { SkillsPanel, useSkillRows } from './skills-panel';
 import { SlackChannelImportFlow } from './slack-channel-import/SlackChannelImportFlow';
 import {
   isPluginServer,
@@ -78,6 +88,8 @@ import {
   useConnectionsView,
 } from './view-state';
 
+const ADD_MCP_LABEL = 'Add MCP server';
+
 type IntegrationsViewProps = IntegrationItemHosts & {
   initialProvider?: ProviderId;
 };
@@ -86,7 +98,9 @@ export function IntegrationsView(props: IntegrationsViewProps) {
   const view = createConnectionsViewState({ provider: props.initialProvider });
   return (
     <ConnectionsViewProvider value={view}>
-      <ConnectionsContent {...props} />
+      <ConnectProgressProvider>
+        <ConnectionsContent {...props} />
+      </ConnectProgressProvider>
     </ConnectionsViewProvider>
   );
 }
@@ -165,37 +179,24 @@ function ConnectionsContent(props: IntegrationsViewProps) {
           when={ready() && view.provider()}
           keyed
           fallback={
-            <SettingsPage
-              title="Integrations"
-              bodyClass="mt-6 gap-4"
-              contentClass="max-w-none px-8"
-            >
-              <Show when={error()}>
-                <div
-                  role="status"
-                  class="flex items-center gap-3 text-sm text-ink-muted"
-                >
-                  Couldn't load agent tools.
-                  <Button variant="secondary" size="sm" onClick={retry}>
-                    Retry
-                  </Button>
-                </div>
-              </Show>
-              <Show
-                when={ready() || error()}
-                fallback={
+            <Show
+              when={ready() || error()}
+              fallback={
+                <SettingsPage title="Integrations" contentClass="max-w-[820px]">
                   <p class="text-sm text-ink-muted">Loading integrations…</p>
-                }
-              >
-                <Suspense>
-                  <IntegrationsOverview
-                    {...props}
-                    model={model}
-                    agentToolsAvailable={!error()}
-                  />
-                </Suspense>
-              </Show>
-            </SettingsPage>
+                </SettingsPage>
+              }
+            >
+              <Suspense>
+                <IntegrationsOverview
+                  {...props}
+                  model={model}
+                  agentToolsAvailable={!error()}
+                  failed={Boolean(error())}
+                  retry={retry}
+                />
+              </Suspense>
+            </Show>
           }
         >
           {(provider) => <AiProviderPage model={model()} provider={provider} />}
@@ -239,11 +240,30 @@ function IntegrationsOverview(
     model: Accessor<ConnectionsModel>;
     /** False when connector records failed to load. */
     agentToolsAvailable: boolean;
+    failed: boolean;
+    retry: () => void;
   }
 ) {
-  const [query, setQuery] = createSignal('');
-  const [addingCustom, setAddingCustom] = createSignal(false);
   const view = useConnectionsView();
+  const { page, tab, setTab, browseTab, setBrowseTab } = view;
+  const [query, setQuery] = createSignal('');
+  const skills = useSkillRows();
+  const detailLeftover = () =>
+    props.model().leftovers.find((row) => row.key === view.detailKey());
+  const [importingSkills, setImportingSkills] = createSignal(false);
+  // The search belongs to Browse: every other page starts without it, so the
+  // tabs never filter by a query whose search bar is not on screen.
+  const goTo = (next: 'list' | 'browse' | 'add-mcp') => {
+    search('');
+    view.setPage(next);
+  };
+  const openBrowse = (searchFor = '') => {
+    search(searchFor);
+    setBrowseTab('plugins');
+    view.setPage('browse');
+  };
+  // A settings search hit for an integration that is not on the list yet
+  // (not connected) opens the directory at it.
   // The catalog is Pipedream's app directory; without Quewd's own Pipedream
   // project every request fails, so it is neither fetched nor shown.
   const integrations = useIntegrationGate();
@@ -287,7 +307,6 @@ function IntegrationsOverview(
   const emailItems = useEmailItems(props);
   const gatedEmail = createMemo(() => emailItems().map(gate));
   const gatedAgentTools = agentTools.map(gate);
-  const addPlugin = addPluginItem(() => setAddingCustom(true));
   const otherItems = [
     gate(useGithubItem(props.model)),
     ...gatedAgentTools,
@@ -323,12 +342,26 @@ function IntegrationsOverview(
         !pluginAdded(item) &&
         matchesIntegration(item, query())
     );
+  // Directory sections: what Quewd added lately is "New", the rest of the
+  // featured rows are "Popular".
+  const fresh = () =>
+    available().filter((item) => NEW_IN_DIRECTORY.has(item.id));
+  const popular = () =>
+    available().filter((item) => !NEW_IN_DIRECTORY.has(item.id));
   const inUse = () => matching().filter((item) => item.status !== 'available');
   // Only what connects now, on every surface: nothing "Coming soon".
   const available = () =>
     matching().filter(
       (item) => item.status === 'available' && !item.comingSoon
     );
+  makeEventListener(window, SETTINGS_SEARCH_MISS, (event) => {
+    const target = (event as CustomEvent<string>).detail.toLowerCase();
+    if (page() !== 'list') return;
+    const known = [...gatedEmail(), ...otherItems].some(
+      (item) => item.name.toLowerCase() === target
+    );
+    if (known) openBrowse(target);
+  });
   const leftovers = () =>
     props.model().leftovers.filter((row) => leftoverMatches(row, query()));
   // Servers the user added themselves lead the list.
@@ -375,65 +408,266 @@ function IntegrationsOverview(
     catalogEntries().length === 0 &&
     !(catalogReady() && catalog.query.isFetching);
 
+  const skillsMatching = () =>
+    skills().filter((row) =>
+      matchesIntegration(
+        { name: row.name, description: row.scope, categories: [] },
+        query()
+      )
+    );
+  const tabDefs = createMemo(() => [
+    { value: 'plugins' as const, label: 'Plugins', count: inUse().length },
+    { value: 'apps' as const, label: 'Apps', count: otherLeftovers().length },
+    { value: 'mcps' as const, label: 'MCPs', count: customLeftovers().length },
+    { value: 'skills' as const, label: 'Skills', count: skills().length },
+    { value: 'prompts' as const, label: 'Prompts' },
+  ]);
+  const addMenu = () => (
+    <Dropdown>
+      <Dropdown.Trigger variant="secondary" size="md" aria-label="Add">
+        Add
+        <CaretDownIcon class="size-3.5" />
+      </Dropdown.Trigger>
+      <Dropdown.Content class="w-56">
+        <Dropdown.Group>
+          <Dropdown.Item onSelect={() => goTo('add-mcp')}>
+            <PlugsIcon class="size-4" />
+            {ADD_MCP_LABEL}
+          </Dropdown.Item>
+          <Dropdown.Item onSelect={() => openBrowse()}>
+            <PlusIcon class="size-4" />
+            Connect an app
+          </Dropdown.Item>
+          <Dropdown.Item
+            onSelect={() => fireAndForget(createPrompt(), 'create-prompt')}
+          >
+            <PlusIcon class="size-4" />
+            New prompt
+          </Dropdown.Item>
+          <Dropdown.Item onSelect={() => setImportingSkills(true)}>
+            <PlusIcon class="size-4" />
+            Import skills
+          </Dropdown.Item>
+        </Dropdown.Group>
+      </Dropdown.Content>
+    </Dropdown>
+  );
+  const retryBanner = (
+    <Show when={props.failed}>
+      <div
+        role="status"
+        class="flex items-center gap-3 pb-3 text-sm text-ink-muted"
+      >
+        Couldn't load agent tools.
+        <Button variant="secondary" size="sm" onClick={props.retry}>
+          Retry
+        </Button>
+      </div>
+    </Show>
+  );
+  const emptyHint = (text: string) => (
+    <p class="px-1 py-10 text-center text-sm text-ink-muted">{text}</p>
+  );
+
   return (
     <>
-      <div class="flex items-center gap-2">
-        <SearchBar
-          size="sm"
-          label="Search integrations"
-          placeholder="Search integrations"
-          value={query()}
-          onValueChange={search}
-          onEscape={() => search('')}
-          class="min-w-0 flex-1"
-        />
-        <Show when={props.agentToolsAvailable}>
-          <Button
-            variant="secondary"
-            size="md"
-            title={ADD_PLUGIN_DESCRIPTION}
-            onClick={() => setAddingCustom(true)}
-          >
-            <PlusIcon class="size-4" /> {ADD_PLUGIN_LABEL}
-          </Button>
-        </Show>
-      </div>
-      <IntegrationsTable
-        after={
-          <Show when={nothingMatches()}>
-            <p class="px-3 py-6 text-sm text-ink-muted">
-              No integrations match “{query().trim()}”.
-            </p>
-          </Show>
-        }
-      >
-        <Show
-          when={
-            props.agentToolsAvailable && matchesIntegration(addPlugin, query())
-          }
-        >
-          <IntegrationItemRow item={addPlugin} />
-        </Show>
-        <For each={customLeftovers()}>
+      <Switch>
+        <Match when={page() === 'add-mcp'}>
+          <AddMcpPage
+            onBack={() => goTo('list')}
+            onAdded={() => {
+              goTo('list');
+              setTab('mcps');
+            }}
+          />
+        </Match>
+        <Match when={page() === 'detail' && detailLeftover()}>
           {(leftover) => (
-            <LeftoverRow leftover={leftover} look={lookOf(leftover)} />
+            <PluginDetailPage
+              leftover={leftover()}
+              icon={lookOf(leftover())?.icon}
+              description={
+                lookOf(leftover())?.description ??
+                (leftover().kind === 'server'
+                  ? (leftover() as { subtitle: string }).subtitle
+                  : 'Agents can use this app when you ask them to.')
+              }
+              onBack={() => goTo('list')}
+            />
           )}
-        </For>
-        <For each={inUse()}>{(item) => <IntegrationItemRow item={item} />}</For>
-        <For each={otherLeftovers()}>
-          {(leftover) => <LeftoverRow leftover={leftover} />}
-        </For>
-        <For each={available()}>
-          {(item) => <IntegrationItemRow item={item} />}
-        </For>
-        <Show when={props.agentToolsAvailable && catalogReady()}>
-          <CatalogRows catalog={catalog} entries={catalogEntries} />
-        </Show>
-      </IntegrationsTable>
-      <AddCustomMcpDialog
-        open={addingCustom()}
-        onOpenChange={setAddingCustom}
-        onAdded={view.showOverview}
+        </Match>
+        <Match when={page() === 'browse'}>
+          <SettingsPage
+            title="Browse directory"
+            showTitleInSheet
+            onBack={() => goTo('list')}
+            backLabel="Integrations"
+            contentClass="max-w-[960px]"
+            actions={addMenu()}
+          >
+            <div class="flex flex-col gap-4">
+              <ConnectBanner />
+              <SearchBar
+                size="sm"
+                label="Search integrations"
+                placeholder="Search integrations"
+                value={query()}
+                onValueChange={search}
+                onEscape={() => search('')}
+                class="min-w-0"
+              />
+              <PluginsTabs
+                label="Directory"
+                value={browseTab()}
+                onChange={setBrowseTab}
+                tabs={[
+                  { value: 'plugins', label: 'Plugins' },
+                  { value: 'skills', label: 'Skills' },
+                ]}
+              >
+                <PluginsTabs.Panel value="plugins">
+                  <AddButtonStyleContext.Provider value={true}>
+                    <IntegrationsTable
+                      grid
+                      after={
+                        <Show when={nothingMatches()}>
+                          <p class="px-3 py-6 text-sm text-ink-muted">
+                            No integrations match “{query().trim()}”.
+                          </p>
+                        </Show>
+                      }
+                    >
+                      <Show when={inUse().length > 0}>
+                        <DirectoryHeading>Added</DirectoryHeading>
+                      </Show>
+                      <For each={inUse()}>
+                        {(item) => <IntegrationItemRow item={item} />}
+                      </For>
+                      <Show when={popular().length > 0}>
+                        <DirectoryHeading>Popular</DirectoryHeading>
+                      </Show>
+                      <For each={popular()}>
+                        {(item) => <IntegrationItemRow item={item} />}
+                      </For>
+                      <Show when={fresh().length > 0}>
+                        <DirectoryHeading>New</DirectoryHeading>
+                      </Show>
+                      <For each={fresh()}>
+                        {(item) => <IntegrationItemRow item={item} />}
+                      </For>
+                      <Show when={props.agentToolsAvailable && catalogReady()}>
+                        <DirectoryHeading>All apps</DirectoryHeading>
+                        <CatalogRows
+                          catalog={catalog}
+                          entries={catalogEntries}
+                        />
+                      </Show>
+                    </IntegrationsTable>
+                  </AddButtonStyleContext.Provider>
+                </PluginsTabs.Panel>
+                <PluginsTabs.Panel value="skills">
+                  <SkillsPanel rows={skillsMatching} />
+                </PluginsTabs.Panel>
+              </PluginsTabs>
+            </div>
+          </SettingsPage>
+        </Match>
+        <Match when={true}>
+          <SettingsPage
+            title="Integrations"
+            description="Manage plugins, skills, and MCPs"
+            contentClass="max-w-[820px]"
+            bodyClass="mt-5"
+            actions={
+              <div class="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => openBrowse()}
+                >
+                  Browse directory
+                </Button>
+                <Show when={props.agentToolsAvailable}>{addMenu()}</Show>
+              </div>
+            }
+          >
+            <ConnectBanner />
+            {retryBanner}
+            <div class="flex flex-col gap-3">
+              <PluginsTabs
+                label="Integrations"
+                value={tab()}
+                onChange={setTab}
+                tabs={tabDefs()}
+              >
+                <PluginsTabs.Panel value="plugins">
+                  <IntegrationsTable
+                    after={
+                      <Show when={inUse().length === 0}>
+                        {emptyHint(
+                          'Nothing added yet. Browse the directory to connect an app.'
+                        )}
+                      </Show>
+                    }
+                  >
+                    <For each={inUse()}>
+                      {(item) => <IntegrationItemRow item={item} />}
+                    </For>
+                  </IntegrationsTable>
+                </PluginsTabs.Panel>
+                <PluginsTabs.Panel value="apps">
+                  <IntegrationsTable
+                    after={
+                      <Show when={otherLeftovers().length === 0}>
+                        {emptyHint('No connected apps yet.')}
+                      </Show>
+                    }
+                  >
+                    <For each={otherLeftovers()}>
+                      {(leftover) => (
+                        <LeftoverRow
+                          leftover={leftover}
+                          onOpen={() => view.openDetail(leftover.key)}
+                        />
+                      )}
+                    </For>
+                  </IntegrationsTable>
+                </PluginsTabs.Panel>
+                <PluginsTabs.Panel value="mcps">
+                  <IntegrationsTable
+                    after={
+                      <Show when={customLeftovers().length === 0}>
+                        {emptyHint(
+                          'No MCP servers yet. Use Add to connect one.'
+                        )}
+                      </Show>
+                    }
+                  >
+                    <For each={customLeftovers()}>
+                      {(leftover) => (
+                        <LeftoverRow
+                          leftover={leftover}
+                          look={lookOf(leftover)}
+                          onOpen={() => view.openDetail(leftover.key)}
+                        />
+                      )}
+                    </For>
+                  </IntegrationsTable>
+                </PluginsTabs.Panel>
+                <PluginsTabs.Panel value="skills">
+                  <SkillsPanel rows={skills} />
+                </PluginsTabs.Panel>
+                <PluginsTabs.Panel value="prompts">
+                  <PromptsPanel />
+                </PluginsTabs.Panel>
+              </PluginsTabs>
+            </div>
+          </SettingsPage>
+        </Match>
+      </Switch>
+      <ImportSkillsDialog
+        open={importingSkills()}
+        onClose={() => setImportingSkills(false)}
       />
     </>
   );

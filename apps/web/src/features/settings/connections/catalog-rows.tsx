@@ -102,6 +102,7 @@ function CatalogRow(props: { entry: CatalogApp }) {
         <ConnectorIcon
           appSlug={props.entry.slug}
           iconUrl={props.entry.iconUrl}
+          monogramOf={props.entry.name}
           class="size-5"
         />
       }

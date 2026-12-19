@@ -359,13 +359,32 @@ impl From<ConnectStep> for ConnectStepResponse {
 }
 
 /// Adding a server by URL.
-#[derive(Clone, Debug, Deserialize, ToSchema)]
+#[derive(Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct AddServerRequest {
     /// The server's streamable HTTP URL.
     pub url: String,
     /// Its display name; its tools are listed under it.
     pub name: String,
+    /// An API key for a server that takes one instead of a sign-in, sent to
+    /// it as a bearer credential. Stored encrypted; never returned.
+    #[serde(default)]
+    pub api_key: Option<String>,
+    /// The header to send the key in instead of `Authorization: Bearer`,
+    /// for a server that names its own (say `X-Api-Key`).
+    #[serde(default)]
+    pub api_key_header: Option<String>,
+}
+
+impl std::fmt::Debug for AddServerRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AddServerRequest")
+            .field("url", &self.url)
+            .field("name", &self.name)
+            .field("api_key", &self.api_key.as_ref().map(|_| "<redacted>"))
+            .field("api_key_header", &self.api_key_header)
+            .finish()
+    }
 }
 
 /// Changing a connection. Each field present is applied.

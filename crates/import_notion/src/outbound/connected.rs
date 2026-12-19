@@ -124,7 +124,11 @@ fn transport_class(error: &ConnectorsError) -> TransportClass {
         | ConnectorsError::NonPublicServer(_)
         | ConnectorsError::NotHttps(_)
         | ConnectorsError::SignedInAccountOnly(_)
-        | ConnectorsError::EmptyName => TransportClass::Other,
+        | ConnectorsError::EmptyName
+        | ConnectorsError::EmptyApiKey
+        | ConnectorsError::InvalidHeaderName(_)
+        | ConnectorsError::AlreadyConnected(_)
+        | ConnectorsError::ApiKeyRejected(_) => TransportClass::Other,
     }
 }
 

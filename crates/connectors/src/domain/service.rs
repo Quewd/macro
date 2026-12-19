@@ -15,8 +15,8 @@ use crate::domain::ports::{
     SourceKind, SourceRefusal,
 };
 use crate::domain::resolve::{self, MacroConnectEnabledFlag, Resolution};
-use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_toolset::{ConnectedServer, RemoteMcpToolSet};
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
@@ -127,6 +127,16 @@ pub trait ConnectionManagementService: Send + Sync + 'static {
         name: &str,
         added_by: AddedBy,
     ) -> impl Future<Output = Result<Connector>> + Send;
+
+    /// Give a server added by URL an API key, sent as a bearer credential, in
+    /// place of a sign-in.
+    fn set_api_key(
+        &self,
+        user: &MacroUserIdStr<'static>,
+        url: ServerUrl,
+        api_key: &str,
+        header: Option<&str>,
+    ) -> impl Future<Output = Result<()>> + Send;
 
     /// Turn a connection on or off.
     fn set_enabled(
@@ -577,6 +587,29 @@ impl Connectors {
 
 /// A source's refusal as the service error it means; anything else is
 /// internal.
+/// Headers the transport or the MCP protocol owns; a key sent under one of
+/// these would break every call to the server.
+const RESERVED_KEY_HEADERS: [&str; 9] = [
+    "accept",
+    "host",
+    "content-length",
+    "transfer-encoding",
+    "connection",
+    "te",
+    "upgrade",
+    "content-type",
+    "last-event-id",
+];
+
+/// Whether `name` is a header an API key may be sent under.
+fn usable_key_header(name: &str) -> bool {
+    let Ok(parsed) = http::HeaderName::from_bytes(name.as_bytes()) else {
+        return false;
+    };
+    let lower = parsed.as_str();
+    !RESERVED_KEY_HEADERS.contains(&lower) && !lower.starts_with("mcp-")
+}
+
 fn refusal_error(report: rootcause::Report) -> ConnectorsError {
     let Some(refusal) = report.downcast_current_context::<SourceRefusal>() else {
         return ConnectorsError::Internal(report);
@@ -591,6 +624,7 @@ fn refusal_error(report: rootcause::Report) -> ConnectorsError {
         SourceRefusal::Unsupported(ConnectorKey::App(app)) => ConnectorsError::UnknownApp(app),
         SourceRefusal::NonPublic(url) => ConnectorsError::NonPublicServer(url),
         SourceRefusal::EmptyName => ConnectorsError::EmptyName,
+        SourceRefusal::ApiKeyRejected(url) => ConnectorsError::ApiKeyRejected(url),
     }
 }
 
@@ -862,6 +896,34 @@ impl ConnectionManagementService for Connectors {
             .into_iter()
             .find(|connector| keys.contains(connector.key()))
             .ok_or(ConnectorsError::NotFound(ConnectorKey::Server(url)))
+    }
+
+    #[tracing::instrument(name = "connectors.set_api_key", skip_all, err)]
+    async fn set_api_key(
+        &self,
+        user: &MacroUserIdStr<'static>,
+        url: ServerUrl,
+        api_key: &str,
+        header: Option<&str>,
+    ) -> Result<()> {
+        if api_key.trim().is_empty() {
+            return Err(ConnectorsError::EmptyApiKey);
+        }
+        let header = header.map(str::trim).filter(|name| !name.is_empty());
+        if let Some(name) = header
+            && !usable_key_header(name)
+        {
+            return Err(ConnectorsError::InvalidHeaderName(name.to_owned()));
+        }
+        let servers = self
+            .inner
+            .servers
+            .as_ref()
+            .ok_or_else(|| ConnectorsError::NotFound(ConnectorKey::Server(url.clone())))?;
+        servers
+            .set_api_key(user, &url, api_key.trim(), header)
+            .await
+            .map_err(refusal_error)
     }
 
     #[tracing::instrument(name = "connectors.set_enabled", skip(self, user), err)]

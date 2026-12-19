@@ -12,8 +12,10 @@ import {
   screen,
   waitFor,
 } from '@solidjs/testing-library';
+import userEvent from '@testing-library/user-event';
 import { createSignal, type JSX } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SETTINGS_SEARCH_MISS } from '../components/settings-search-target';
 import { IntegrationsView } from './integrations-view';
 import { useConnectionsView } from './view-state';
 
@@ -31,6 +33,16 @@ const mocks = vi.hoisted(() => ({
   addServer: vi.fn(),
 }));
 const [state, setState] = createSignal<ImportState>({ runs: [], entities: [] });
+// The tab list measures itself; jsdom has no ResizeObserver.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+);
+
 vi.mock('@core/context/user', () => ({ useUserId: () => () => 'me' }));
 vi.mock('@queries/team/teams', () => ({
   useCurrentTeamQuery: () => ({
@@ -100,7 +112,16 @@ vi.mock('@queries/connectors', async () => {
 vi.mock('@queries/harnesses/harnesses', () => ({
   useHarnessesQuery: () => ({ isSuccess: true, data: mocks.harnesses }),
 }));
-vi.mock('./add-custom-mcp-dialog', () => ({ AddCustomMcpDialog: () => null }));
+vi.mock('@queries/storage/system-skills', () => ({
+  useSystemSkillsQuery: () => ({
+    skills: () => [{ id: 'sys-1', name: 'summarize' }],
+  }),
+}));
+vi.mock('@queries/soup/quick-access-skills', () => ({
+  useQuickAccessSkillsQuery: () => ({
+    skills: () => [{ id: 'mine-1', name: 'weekly-review' }],
+  }),
+}));
 // Stand-ins for rows whose real sources read account, team and email queries.
 vi.mock('./integration-items', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./integration-items')>();
@@ -174,12 +195,14 @@ vi.mock('../primitives', () => ({
   SettingsPage: (props: {
     title: string;
     description: string;
+    actions?: JSX.Element;
     children: JSX.Element;
     onBack?: () => void;
   }) => (
     <section>
       <h1>{props.title}</h1>
       <p>{props.description}</p>
+      {props.actions}
       {props.children}
       <button onClick={props.onBack}>Back</button>
     </section>
@@ -248,6 +271,25 @@ afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
 });
+
+/** The directory lists every integration, added ones first. */
+function openBrowse() {
+  fireEvent.click(screen.getByRole('button', { name: 'Browse directory' }));
+}
+async function openTab(name: string) {
+  const tab = screen.getByRole('tab', { name: new RegExp(`^${name}`) });
+  await userEvent.click(tab);
+  await waitFor(() =>
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(
+      tab.id
+    )
+  );
+}
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .map((row) => row.querySelector('[data-integration-name]')?.textContent)
+    .filter(Boolean);
 
 function startImport() {
   requestConnectApp('slack', 'import-slack-channels');
@@ -401,6 +443,7 @@ describe('unified Integrations page', () => {
         onOpenMacroMcp={() => {}}
       />
     ));
+    openBrowse();
     expect(
       screen.queryByRole('button', { name: 'Set up local agents' })
     ).toBeNull();
@@ -419,6 +462,7 @@ describe('unified Integrations page', () => {
         onOpenLocalAgents={onOpenLocalAgents}
       />
     ));
+    openBrowse();
     fireEvent.click(
       screen.getByRole('button', { name: 'Set up Quewd in AI apps' })
     );
@@ -429,7 +473,7 @@ describe('unified Integrations page', () => {
     );
     expect(onOpenLocalAgents).toHaveBeenCalledOnce();
   });
-  it('lists custom servers first, then connected integrations, the rest and the catalog', () => {
+  it('keeps custom servers, apps and connected integrations on their tabs and the rest in the directory', async () => {
     mocks.granolaConnected = true;
     mocks.connectors = [
       connector({ type: 'app', slug: 'posthog' }, 'PostHog'),
@@ -441,21 +485,18 @@ describe('unified Integrations page', () => {
         onOpenMacroMcp={() => {}}
       />
     ));
-    const names = screen
-      .getAllByRole('row')
-      .slice(1)
-      .map((row) => row.querySelector('span.font-medium')?.textContent);
-    expect(names.slice(0, 4)).toEqual([
-      'Add any plugin (MCP) by URL',
-      'Team tools',
-      'Granola',
-      'PostHog',
-    ]);
-    expect(names).toContain('GitHub');
+    expect(names()).toEqual(['Granola']);
+    await openTab('MCPs');
+    await waitFor(() => expect(names()).toEqual(['Team tools']));
+    await openTab('Apps');
+    await waitFor(() => expect(names()).toEqual(['PostHog']));
+    openBrowse();
+    expect(names().slice(0, 1)).toEqual(['Granola']);
+    expect(names()).toContain('GitHub');
     expect(screen.getByText('Integration catalog')).toBeTruthy();
   });
 
-  it('lists native Linear and Notion connections as their vendors, with the server status', () => {
+  it('lists native Linear and Notion connections as their vendors, with the server status', async () => {
     mocks.connectors = [
       connector(
         { type: 'server', url: 'https://mcp.linear.app/mcp' },
@@ -475,7 +516,11 @@ describe('unified Integrations page', () => {
         onOpenMacroMcp={() => {}}
       />
     ));
-    const rows = screen.getAllByRole('row').slice(1);
+    await openTab('MCPs');
+    const mcpRows = screen.getAllByRole('row').slice(1);
+    await openTab('Apps');
+    const appRows = screen.getAllByRole('row').slice(1);
+    const rows = [...mcpRows, ...appRows];
     const row = (name: string) => {
       const found = rows.find((item) => item.textContent?.includes(name));
       if (!found) throw new Error(`no row for ${name}`);
@@ -485,7 +530,6 @@ describe('unified Integrations page', () => {
     expect(row('My issues').textContent).toContain(
       'q. can create, read, and update Linear issues.'
     );
-    expect(row('My issues').textContent).toContain('Agent tools');
     expect(row('My issues').textContent).toContain('Needs sign-in');
     expect(row('Notion').textContent).toContain('Notion pages');
     // A held connection that no longer counts says so.
@@ -506,12 +550,47 @@ describe('unified Integrations page', () => {
         onOpenMacroMcp={() => {}}
       />
     ));
+    await openTab('MCPs');
     fireEvent.click(screen.getByRole('button', { name: 'Connect My issues' }));
     await waitFor(() =>
-      expect(mocks.connect).toHaveBeenCalledWith({
-        key: linear.key,
-        container: undefined,
-      })
+      expect(mocks.connect).toHaveBeenCalledWith(
+        expect.objectContaining({ key: linear.key })
+      )
+    );
+  });
+
+  it('shows one banner while a sign-in is open in the browser and clears it when done', async () => {
+    mocks.connectors = [
+      connector(
+        { type: 'server', url: 'https://mcp.linear.app/mcp' },
+        'My issues',
+        'notConnected'
+      ),
+    ];
+    let finish: (outcome: 'closed') => void = () => {};
+    mocks.connect.mockImplementationOnce(
+      (args: { onSignInOpened?: () => void }) => {
+        args.onSignInOpened?.();
+        return new Promise((resolve) => {
+          finish = resolve;
+        });
+      }
+    );
+    render(() => (
+      <IntegrationsView
+        onOpenEmailSettings={() => {}}
+        onOpenMacroMcp={() => {}}
+      />
+    ));
+    await openTab('MCPs');
+    fireEvent.click(screen.getByRole('button', { name: 'Connect My issues' }));
+    expect(
+      await screen.findByText('Finish connecting My issues in your browser')
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open browser' })).toBeTruthy();
+    finish('closed');
+    await waitFor(() =>
+      expect(screen.queryByText(/Finish connecting/)).toBeNull()
     );
   });
 
@@ -531,6 +610,7 @@ describe('unified Integrations page', () => {
         onOpenMacroMcp={() => {}}
       />
     ));
+    await openTab('MCPs');
     expect(
       screen.queryByRole('button', { name: 'Connect Team tools' })
     ).toBeNull();
@@ -539,14 +619,42 @@ describe('unified Integrations page', () => {
     const signIn = await screen.findByRole('menuitem', { name: 'Sign in' });
     fireEvent.keyDown(signIn, { key: 'Enter' });
     await waitFor(() =>
-      expect(mocks.connect).toHaveBeenCalledWith({
-        key: tools.key,
-        container: undefined,
-      })
+      expect(mocks.connect).toHaveBeenCalledWith(
+        expect.objectContaining({ key: tools.key })
+      )
     );
   });
 
-  it('offers Sign in on a server whose grant is dead', () => {
+  it('turns an added server on and off with a switch and opens its page from the chevron', async () => {
+    mocks.connectors = [
+      connector(
+        { type: 'server', url: 'https://tools.example.com/mcp' },
+        'Team tools',
+        'connected'
+      ),
+    ];
+    render(() => (
+      <IntegrationsView
+        onOpenEmailSettings={() => {}}
+        onOpenMacroMcp={() => {}}
+      />
+    ));
+    await openTab('MCPs');
+    const toggle = screen.getByRole('switch', { name: 'Team tools on' });
+    expect((toggle as HTMLInputElement).checked).toBe(true);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Open Team tools' })
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Uninstall' })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('region', { name: 'Connected account' })
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reconnect' })).toBeTruthy();
+  });
+
+  it('offers Sign in on a server whose grant is dead', async () => {
     mocks.connectors = [
       connector(
         { type: 'server', url: 'https://tools.example.com/mcp' },
@@ -560,12 +668,13 @@ describe('unified Integrations page', () => {
         onOpenMacroMcp={() => {}}
       />
     ));
+    await openTab('MCPs');
     expect(
       screen.getByRole('button', { name: 'Connect Team tools' })
     ).toBeTruthy();
   });
 
-  it('shows an app with a row of its own only once', () => {
+  it('shows an app with a row of its own only once', async () => {
     mocks.granolaConnected = true;
     mocks.connectors = [
       connector({ type: 'app', slug: 'granola' }, 'Granola'),
@@ -577,12 +686,9 @@ describe('unified Integrations page', () => {
         onOpenMacroMcp={() => {}}
       />
     ));
-    const names = screen
-      .getAllByRole('row')
-      .slice(1)
-      .map((row) => row.querySelector('span.font-medium')?.textContent);
-    expect(names.filter((name) => name === 'Granola')).toHaveLength(1);
-    expect(names).toContain('HubSpot');
+    expect(names().filter((name) => name === 'Granola')).toHaveLength(1);
+    await openTab('Apps');
+    await waitFor(() => expect(names()).toEqual(['HubSpot']));
   });
 
   it('filters every row by search', () => {
@@ -592,6 +698,7 @@ describe('unified Integrations page', () => {
         onOpenMacroMcp={() => {}}
       />
     ));
+    openBrowse();
     fireEvent.input(
       screen.getByRole('searchbox', { name: 'Search integrations' }),
       { target: { value: 'granola' } }
@@ -603,19 +710,80 @@ describe('unified Integrations page', () => {
     ).toBeNull();
   });
 
-  it('returns from provider details to the list', () => {
+  it('leaves the directory search behind when going back to the list', () => {
+    mocks.granolaConnected = true;
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
         onOpenMacroMcp={() => {}}
       />
     ));
+    openBrowse();
+    fireEvent.input(
+      screen.getByRole('searchbox', { name: 'Search integrations' }),
+      { target: { value: 'zzz-nothing' } }
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(names()).toEqual(['Granola']);
+  });
+
+  it('names every control: a "+" only on rows not added yet, status dots are decoration', () => {
+    mocks.granolaConnected = true;
+    render(() => (
+      <IntegrationsView
+        onOpenEmailSettings={() => {}}
+        onOpenMacroMcp={() => {}}
+      />
+    ));
+    openBrowse();
+    for (const button of screen.getAllByRole('button')) {
+      expect(
+        (button.getAttribute('aria-label') || button.textContent || '').trim()
+          .length
+      ).toBeGreaterThan(0);
+    }
+    // The connected row keeps its words; it is not turned into a "+".
+    const granola = screen
+      .getAllByRole('row')
+      .find((row) => row.textContent?.includes('Granola'));
+    expect(granola?.querySelector('svg.size-4')).toBeNull();
+    expect(screen.queryAllByRole('img', { name: '' })).toHaveLength(0);
+  });
+
+  it('opens the directory at an integration that a settings search hit finds missing', async () => {
+    render(() => (
+      <IntegrationsView
+        onOpenEmailSettings={() => {}}
+        onOpenMacroMcp={() => {}}
+      />
+    ));
+    window.dispatchEvent(
+      new CustomEvent(SETTINGS_SEARCH_MISS, { detail: 'Granola' })
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { name: 'Browse directory' })
+      ).toBeTruthy()
+    );
+    expect(names()).toContain('Granola');
+  });
+
+  it('returns from provider details to the page and tab the user left', async () => {
+    render(() => (
+      <IntegrationsView
+        onOpenEmailSettings={() => {}}
+        onOpenMacroMcp={() => {}}
+      />
+    ));
+    openBrowse();
     fireEvent.click(screen.getByRole('button', { name: 'Manage slack' }));
     expect(screen.queryByText('Integration catalog')).toBeNull();
     fireEvent.click(
       screen.getByRole('button', { name: 'Back to integrations' })
     );
-    expect(screen.getByText('Integration catalog')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Browse directory' })
+    ).toBeTruthy();
   });
 });
 
@@ -632,6 +800,7 @@ describe('integrations without a Quewd app', () => {
         onOpenLocalAgents={() => {}}
       />
     ));
+    openBrowse();
     expect(screen.queryByText('Manage slack')).toBeNull();
     expect(screen.queryByText('Integration catalog')).toBeNull();
     expect(screen.queryAllByText('Coming soon')).toHaveLength(0);
@@ -643,7 +812,7 @@ describe('integrations without a Quewd app', () => {
 });
 
 describe('plugins (MCP servers) by URL', () => {
-  const view = () =>
+  const viewList = () =>
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
@@ -651,16 +820,139 @@ describe('plugins (MCP servers) by URL', () => {
         onOpenLocalAgents={() => {}}
       />
     ));
+  // The directory lists what can be added.
+  const view = () => {
+    viewList();
+    openBrowse();
+  };
   const row = (name: string) =>
     screen.getByText(name).closest('[role=row]') as HTMLElement;
 
-  it('leads the list with adding any plugin by URL', () => {
-    view();
-    expect(row('Add any plugin (MCP) by URL').textContent).toContain('Add');
-    // The toolbar button and the row's own.
+  it('adds any MCP server by its URL from the Add menu', async () => {
+    mocks.addServer.mockResolvedValue({ key: 'server/custom-key' });
+    mocks.connect.mockResolvedValue('connected');
+    viewList();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Add' }), {
+      key: 'Enter',
+    });
+    fireEvent.keyDown(
+      await screen.findByRole('menuitem', { name: 'Add MCP server' }),
+      { key: 'Enter' }
+    );
+    fireEvent.input(
+      screen.getByPlaceholderText('https://mcp.example.com/mcp'),
+      {
+        target: { value: 'https://mcp.deepwiki.com/mcp' },
+      }
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save', hidden: true }));
+    await vi.waitFor(() =>
+      expect(mocks.connect).toHaveBeenCalledWith(
+        expect.objectContaining({ key: 'server/custom-key' })
+      )
+    );
+    expect(mocks.addServer).toHaveBeenCalledWith({
+      name: 'Deepwiki',
+      url: 'https://mcp.deepwiki.com/mcp',
+    });
+  });
+
+  it('adds a server that takes an API key with the key and no sign-in', async () => {
+    mocks.addServer.mockResolvedValue({ key: 'server/keyed' });
+    mocks.connect.mockClear();
+    viewList();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Add' }), {
+      key: 'Enter',
+    });
+    fireEvent.keyDown(
+      await screen.findByRole('menuitem', { name: 'Add MCP server' }),
+      { key: 'Enter' }
+    );
+    fireEvent.input(
+      screen.getByPlaceholderText('https://mcp.example.com/mcp'),
+      { target: { value: 'https://mcp.keyed.com/mcp' } }
+    );
+    fireEvent.input(
+      screen.getByPlaceholderText(
+        'For servers that take a key instead of a sign-in'
+      ),
+      {
+        target: { value: 'sk-test' },
+      }
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save', hidden: true }));
+    await vi.waitFor(() =>
+      expect(mocks.addServer).toHaveBeenCalledWith({
+        name: 'Keyed',
+        url: 'https://mcp.keyed.com/mcp',
+        apiKey: 'sk-test',
+      })
+    );
+    expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
+  it('opens the skills import from the Add menu while browsing the directory', async () => {
+    viewList();
+    openBrowse();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Add' }), {
+      key: 'Enter',
+    });
+    fireEvent.keyDown(
+      await screen.findByRole('menuitem', { name: 'Import skills' }),
+      { key: 'Enter' }
+    );
     expect(
-      screen.getAllByRole('button', { name: 'Add plugin (MCP)' })
-    ).toHaveLength(2);
+      await screen.findByRole('button', { name: 'Choose files or zip' })
+    ).toBeTruthy();
+  });
+
+  function fillKeyedServer(header?: string) {
+    viewList();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Add' }), {
+      key: 'Enter',
+    });
+    fireEvent.keyDown(
+      screen.getByRole('menuitem', { name: 'Add MCP server' }),
+      { key: 'Enter' }
+    );
+    fireEvent.input(
+      screen.getByPlaceholderText('https://mcp.example.com/mcp'),
+      { target: { value: 'https://mcp.keyed.com/mcp' } }
+    );
+    fireEvent.input(
+      screen.getByPlaceholderText(
+        'For servers that take a key instead of a sign-in'
+      ),
+      { target: { value: 'sk-test' } }
+    );
+    if (header)
+      fireEvent.input(screen.getByPlaceholderText('X-Api-Key'), {
+        target: { value: header },
+      });
+    fireEvent.click(screen.getByRole('button', { name: 'Save', hidden: true }));
+  }
+
+  it('sends the key under the header name the user gave', async () => {
+    mocks.addServer.mockResolvedValue({ key: 'server/keyed' });
+    fillKeyedServer('X-Api-Key');
+    await vi.waitFor(() =>
+      expect(mocks.addServer).toHaveBeenCalledWith({
+        name: 'Keyed',
+        url: 'https://mcp.keyed.com/mcp',
+        apiKey: 'sk-test',
+        apiKeyHeader: 'X-Api-Key',
+      })
+    );
+  });
+
+  it('says the key may have been refused when adding with a key fails', async () => {
+    mocks.addServer.mockRejectedValue(new Error('refused'));
+    fillKeyedServer();
+    await vi.waitFor(() =>
+      expect(mocks.failure).toHaveBeenCalledWith(
+        expect.stringContaining('API key')
+      )
+    );
   });
 
   it('offers Linear, Notion and Granola as plugins, not Coming soon, without Quewd apps', () => {
@@ -669,7 +961,6 @@ describe('plugins (MCP servers) by URL', () => {
     // The stand-in rows are named by provider id: 'linear', 'notion'.
     const rows = { Linear: 'linear', Notion: 'notion', Granola: 'Granola' };
     for (const [name, shown] of Object.entries(rows)) {
-      expect(row(shown).textContent).toContain('Plugin (MCP)');
       expect(row(shown).textContent).not.toContain('Coming soon');
       expect(
         screen.getByRole('button', { name: `Connect ${name}` })
@@ -721,7 +1012,7 @@ describe('plugins (MCP servers) by URL', () => {
     expect(mocks.connect).not.toHaveBeenCalled();
   });
 
-  it('does not suggest a plugin the user already added', () => {
+  it('does not suggest a plugin the user already added', async () => {
     vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
     mocks.connectors = [
       connector(
@@ -734,10 +1025,12 @@ describe('plugins (MCP servers) by URL', () => {
     expect(
       screen.queryByRole('button', { name: 'Connect Granola' })
     ).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await openTab('MCPs');
     expect(screen.getByText('My meetings')).toBeTruthy();
   });
 
-  it('shows an added vendor plugin as its vendor, needing sign-in until it finishes', () => {
+  it('shows an added vendor plugin as its vendor, needing sign-in until it finishes', async () => {
     vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
     mocks.connectors = [
       connector(
@@ -746,7 +1039,8 @@ describe('plugins (MCP servers) by URL', () => {
         'needsReauth'
       ),
     ];
-    view();
+    viewList();
+    await openTab('MCPs');
     const linear = row('Linear');
     expect(linear.textContent).toContain('Needs sign-in');
     expect(linear.textContent).toContain(
@@ -791,6 +1085,7 @@ describe('the pairing row', () => {
         onOpenLocalAgents={() => {}}
       />
     ));
+    openBrowse();
     return screen
       .getByText('Coding agents on your computer (Claude Code, Codex and more)')
       .closest('[role=row]')?.textContent;
@@ -828,5 +1123,60 @@ describe('the pairing row', () => {
     const row = pairingRow();
     expect(row).toContain('Set up');
     expect(row).not.toContain('Connected');
+  });
+});
+
+describe('must not break: every connector stays reachable', () => {
+  it('reaches every existing connector from the page and Connect opens its flow', async () => {
+    vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
+    const custom = connector(
+      { type: 'server', url: 'https://tools.example.com/mcp' },
+      'Team tools',
+      'needsReauth'
+    );
+    mocks.connectors = [custom];
+    mocks.addServer.mockResolvedValue({ key: 'server/linear-key' });
+    mocks.connect.mockResolvedValue('connected');
+    const onOpenMacroMcp = vi.fn();
+    const onOpenLocalAgents = vi.fn();
+    render(() => (
+      <IntegrationsView
+        onOpenEmailSettings={() => {}}
+        onOpenMacroMcp={onOpenMacroMcp}
+        onOpenLocalAgents={onOpenLocalAgents}
+      />
+    ));
+    // A server the user added: on the MCPs tab, its sign-in opens.
+    await openTab('MCPs');
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Team tools' }));
+    await waitFor(() =>
+      expect(mocks.connect).toHaveBeenCalledWith(
+        expect.objectContaining({ key: custom.key })
+      )
+    );
+    // Everything else connects from the directory.
+    openBrowse();
+    for (const name of [
+      'Connect Linear',
+      'Connect Notion',
+      'Connect Granola',
+      'Set up Quewd in AI apps',
+      'Set up local agents',
+    ])
+      expect(screen.getByRole('button', { name })).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Set up local agents' })
+    );
+    expect(onOpenLocalAgents).toHaveBeenCalledOnce();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Set up Quewd in AI apps' })
+    );
+    expect(onOpenMacroMcp).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Linear' }));
+    await waitFor(() =>
+      expect(mocks.connect).toHaveBeenCalledWith(
+        expect.objectContaining({ key: 'server/linear-key' })
+      )
+    );
   });
 });

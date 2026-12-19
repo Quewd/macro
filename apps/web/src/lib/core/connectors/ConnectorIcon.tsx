@@ -1,7 +1,7 @@
 import { proxyImageUrl } from '@core/util/imageProxy';
 import PlugIcon from '@icon/system/regular/plug.svg?component-solid';
 import { createSignal, Show } from 'solid-js';
-import { bundledAppIcon } from './app-icons';
+import { bundledAppIcon, bundledAppLogoUrl } from './app-icons';
 
 /**
  * Prefer the directory's current app logo, then a bundled icon, then a plug.
@@ -12,6 +12,12 @@ export function ConnectorIcon(props: {
   iconUrl?: string | null;
   /** Sizing for both the bundled SVG and the directory image. */
   class?: string;
+  /**
+   * The app name. With no logo to show, its first letter (of this, else of the
+   * slug) stands in for the
+   * generic plug.
+   */
+  monogramOf?: string;
 }) {
   const [failedUrl, setFailedUrl] = createSignal<string>();
   const iconUrl = () =>
@@ -23,7 +29,39 @@ export function ConnectorIcon(props: {
       keyed
       when={iconUrl()}
       fallback={
-        <Show when={BundledIcon()} fallback={<PlugIcon class={sizeClass()} />}>
+        <Show
+          when={BundledIcon()}
+          fallback={
+            <Show
+              when={bundledAppLogoUrl(props.appSlug)}
+              fallback={
+                <Show
+                  when={props.monogramOf ?? props.appSlug}
+                  fallback={<PlugIcon class={sizeClass()} />}
+                >
+                  {(name) => (
+                    <span
+                      aria-hidden="true"
+                      class="text-base font-semibold text-accent"
+                    >
+                      {(
+                        name().match(/[\p{L}\p{N}]/u)?.[0] ?? '?'
+                      ).toUpperCase()}
+                    </span>
+                  )}
+                </Show>
+              }
+            >
+              {(url) => (
+                <img
+                  src={url()}
+                  alt=""
+                  class={`${sizeClass()} object-contain`}
+                />
+              )}
+            </Show>
+          }
+        >
           {(Icon) => {
             const C = Icon();
             return <C class={sizeClass()} />;

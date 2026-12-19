@@ -1,8 +1,8 @@
 import { toast } from '@core/component/Toast/Toast';
 import { ConnectedAppIcon } from '@core/connectors/ConnectedAppIcon';
 import { createConnectAction } from '@core/connectors/connect-action';
+import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
-import PlugIcon from '@icon/system/regular/plug.svg';
 import {
   useRemoveConnectorMutation,
   useUpdateConnectorMutation,
@@ -24,6 +24,7 @@ import {
   type IntegrationStatus,
 } from './integrations-list';
 import type { Leftover } from './model';
+import { openInComposer } from './open-in-composer';
 
 /** Apps read as agent tools; servers added by URL are custom. */
 export function leftoverCategories(leftover: Leftover): string[] {
@@ -44,7 +45,10 @@ export function LeftoverRow(props: {
   leftover: Leftover;
   /** The vendor's look, for a server added from a suggested plugin. */
   look?: LeftoverLook;
+  /** Opens the row's own page (toggle, "..." menu and chevron appear). */
+  onOpen?: () => void;
 }) {
+  const userId = useUserId();
   const [disconnect, setDisconnect] = createSignal<DisconnectConfirm | null>(
     null
   );
@@ -111,7 +115,27 @@ export function LeftoverRow(props: {
     disabled: busy(),
     danger: true,
     icon: 'disconnect',
+    separatorBefore: true,
   });
+
+  const tryNowItem = (): ConnectionMenuItem => ({
+    label: 'Try now',
+    icon: 'external',
+    onSelect: () => openInComposer(`Use ${props.leftover.title} to `, userId()),
+  });
+
+  const settingsItem = (): ConnectionMenuItem[] =>
+    props.onOpen
+      ? [{ label: 'Settings', icon: 'settings', onSelect: props.onOpen }]
+      : [];
+
+  // An added row reads like the reference: a switch, a "..." menu with
+  // Try now, Settings and a red Disconnect, and a chevron to its page.
+  const addedActions = (extra: ConnectionMenuItem[]): JSX.Element => (
+    <ConnectionRowActions
+      items={[tryNowItem(), ...settingsItem(), ...extra, disconnectItem()]}
+    />
+  );
 
   // Only a server added by URL is named by the user.
   const renameItem = (): ConnectionMenuItem => ({
@@ -235,8 +259,27 @@ export function LeftoverRow(props: {
       ))
       .exhaustive();
 
-  const actions = (): JSX.Element =>
-    props.leftover.kind === 'server' ? serverActions() : appActions();
+  const isAdded = () =>
+    props.leftover.status === 'connected' || props.leftover.status === 'off';
+
+  const actions = (): JSX.Element => {
+    if (props.onOpen && isAdded())
+      return addedActions(
+        props.leftover.kind === 'server'
+          ? [renameItem(), signInItem()]
+          : [reconnectItem()]
+      );
+    return props.leftover.kind === 'server' ? serverActions() : appActions();
+  };
+
+  const toggle = () =>
+    props.onOpen && isAdded()
+      ? {
+          checked: props.leftover.status === 'connected',
+          onChange: setEnabled,
+          disabled: busy(),
+        }
+      : undefined;
 
   const status = (): IntegrationStatus =>
     match(props.leftover.status)
@@ -259,7 +302,7 @@ export function LeftoverRow(props: {
     match(props.leftover)
       .with({ kind: 'server' }, (item) => (
         <IntegrationListRow
-          icon={props.look?.icon ?? <PlugIcon />}
+          icon={props.look?.icon}
           name={item.title}
           kind="mcp"
           description={props.look?.description ?? item.subtitle}
@@ -267,13 +310,21 @@ export function LeftoverRow(props: {
           status={status()}
           statusLabel={statusLabel()}
           muted={status() === 'disconnected'}
+          toggle={toggle()}
+          onOpen={isAdded() ? props.onOpen : undefined}
         >
           {actions()}
         </IntegrationListRow>
       ))
       .with({ kind: 'app' }, (item) => (
         <IntegrationListRow
-          icon={<ConnectedAppIcon appSlug={item.appSlug} class="size-5" />}
+          icon={
+            <ConnectedAppIcon
+              appSlug={item.appSlug}
+              monogramOf={item.title}
+              class="size-5"
+            />
+          }
           name={item.title}
           kind="mcp"
           description={AGENT_APP_DESCRIPTION}
@@ -281,6 +332,8 @@ export function LeftoverRow(props: {
           status={status()}
           statusLabel={statusLabel()}
           muted={status() === 'disconnected'}
+          toggle={toggle()}
+          onOpen={isAdded() ? props.onOpen : undefined}
         >
           {actions()}
         </IntegrationListRow>
