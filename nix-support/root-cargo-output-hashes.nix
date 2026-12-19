@@ -7,9 +7,9 @@
     "sha256-7Noz7RMN+4nhlU5BBLzxZZ53nNFGewrr8BFMO1adkCo=";
   "git+https://github.com/whutchinson98/jsonwebtoken#c8c0d19511a0e7ba9d456e21437a79d321e99f16" =
     "sha256-jllT52SAIiNpTPg7Vm3wmT79w/CIz9NnVKM81oQq8dM=";
-  "git+https://github.com/macro-inc/rig?branch=feat/responses-api-non-strict-tools#6deadfc6f9b432c849ea79733a549f46407530b7" =
+  "git+https://github.com/Quewd/rig?branch=feat/responses-api-non-strict-tools#6deadfc6f9b432c849ea79733a549f46407530b7" =
     "sha256-EcmlwqAVXGtbuvozzCOrygoSVipU99mBZK/MrQAIoYg=";
-  "git+https://github.com/macro-inc/rs-libreoffice-bindings?rev=814a7638279aa1d5112d0e3f3d54b7732f47410f#814a7638279aa1d5112d0e3f3d54b7732f47410f" =
+  "git+https://github.com/Quewd/rs-libreoffice-bindings?rev=814a7638279aa1d5112d0e3f3d54b7732f47410f#814a7638279aa1d5112d0e3f3d54b7732f47410f" =
     "sha256-CearQ6wPLXibfA1zdK1RALt7WP5PhEDCo5DfjeQjRHQ=";
   "git+https://github.com/agentclientprotocol/rust-sdk?rev=8769d16d10e0c9fa7e662ee18424a4313b06ea88#8769d16d10e0c9fa7e662ee18424a4313b06ea88" =
     "sha256-QI/EyiWoZtIDdbMcMXVcFji/LK0Za4k4aP/4Ho1cx1g=";

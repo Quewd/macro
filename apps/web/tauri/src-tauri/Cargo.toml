@@ -64,13 +64,13 @@ tokio-util = { workspace = true, features = ["io"] }
 # packages/collaboration/src/websocket/platform/tauri-websocket.ts in sync when bumping
 # gzip: the services compress only for clients that ask, and the plugin asks
 # only when built with it.
-tauri-plugin-http = { git = "https://github.com/macro-inc/plugins-workspace", rev = "e5a5706b001c7adfc500a7674be2aaae808d0fb4", features = [
+tauri-plugin-http = { git = "https://github.com/Quewd/plugins-workspace", rev = "e5a5706b001c7adfc500a7674be2aaae808d0fb4", features = [
   "gzip",
   "unsafe-headers",
 ] }
 tauri-plugin-log = { version = "2", features = ["tracing"] }
 tauri-plugin-opener = "2"
-tauri-plugin-websocket = { git = "https://github.com/macro-inc/plugins-workspace", rev = "e5a5706b001c7adfc500a7674be2aaae808d0fb4" }
+tauri-plugin-websocket = { git = "https://github.com/Quewd/plugins-workspace", rev = "e5a5706b001c7adfc500a7674be2aaae808d0fb4" }
 thiserror = "2.0.14"
 tokio = { version = "1.47.1", features = ["full"] }
 tracing = { workspace = true }
@@ -95,7 +95,7 @@ clap = { version = "4", features = ["derive"] }
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 tauri-plugin-updater = "=2.10.1"
 # Hold-to-talk dictation from any app (src/desktop/hold_to_talk.rs).
-tauri-plugin-global-shortcut = { git = "https://github.com/macro-inc/plugins-workspace", rev = "e5a5706b001c7adfc500a7674be2aaae808d0fb4" }
+tauri-plugin-global-shortcut = { git = "https://github.com/Quewd/plugins-workspace", rev = "e5a5706b001c7adfc500a7674be2aaae808d0fb4" }
 # The updater's own signature library, to verify the download it keeps on disk.
 minisign-verify = "0.2"
 # 2.5 requires tauri 2.12; the pinned fork is 2.11.
