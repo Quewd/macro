@@ -39,7 +39,7 @@
         "resizable": true,
         "fullscreen": false,
         "backgroundThrottling": "disabled",
-        "useHttpsScheme": true
+        "useHttpsScheme": false
       }
     ]
   }
