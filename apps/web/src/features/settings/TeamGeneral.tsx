@@ -423,6 +423,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
               >
                 <Tabs
                   touch="segmented"
+                  wrap
                   aria-label="Default link sharing scope"
                   size="sm"
                   value={defaultLinkShare()}
