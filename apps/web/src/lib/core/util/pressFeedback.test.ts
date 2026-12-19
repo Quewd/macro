@@ -104,6 +104,33 @@ describe('iOS switch tap', () => {
   });
 });
 
+describe('iOS switch tap focus', () => {
+  // iOS focuses the labelled switch when the label is clicked. With the
+  // keyboard up that blurred the editor, dropped the keyboard and moved the
+  // Send button before its click: the first Send tap did nothing.
+  it('leaves focus in the editor the buzz was fired from', () => {
+    document.body.innerHTML =
+      '<div id="ed" contenteditable="true" tabindex="0"></div><button id="send">send</button>';
+    const editor = document.getElementById('ed') as HTMLElement;
+    const send = document.getElementById('send') as HTMLElement;
+    editor.focus();
+    const off = installPressFeedback(document);
+    const input = () => document.querySelector('input[switch]');
+    // First buzz creates the switch; iOS then moves focus onto it on click.
+    document.addEventListener(
+      'click',
+      () => (input() as HTMLElement | null)?.focus(),
+      true
+    );
+    for (let i = 0; i < 2; i++) {
+      press(send, 'pointerdown', { pointerType: 'touch' });
+      press(send, 'pointerup', { pointerType: 'touch' });
+    }
+    off();
+    expect(document.activeElement).toBe(editor);
+  });
+});
+
 describe('pressTargetFor', () => {
   it('finds the button around a nested target and skips disabled or opted-out ones', () => {
     document.body.innerHTML =

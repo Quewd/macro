@@ -78,7 +78,7 @@ if (cmd === 'init') {
   process.exit(0);
 }
 
-if (!['create', 'seed', 'onboard', 'undo', 'delete-account'].includes(cmd ?? '') || !values.origin) {
+if (!['create', 'seed', 'seed-more', 'onboard', 'undo', 'delete-account'].includes(cmd ?? '') || !values.origin) {
   console.log(
     'Usage: bun reviewer-account.ts <init --email a@b | create|seed|onboard|undo|delete-account --origin https://host> [--dry-run]'
   );
@@ -195,6 +195,52 @@ async function seed() {
   console.log(`seeded: ${m.projects.length} folders, ${m.documents.length} files, ${m.quips.length} quip`);
 }
 
+const MORE = {
+  docs: [
+    { folder: 'Sample Projects', name: 'UGC ad script - spring offer', text: '# UGC ad script - spring offer\n\n**Hook:** "I stopped scrolling for this."\n\n1. Problem: slow editing turnarounds\n2. Demo: one prompt, finished cut\n3. Call to action: try it today\n' },
+    { folder: 'Sample Projects', name: 'Client brief - Northwind Coffee', text: '# Client brief - Northwind Coffee\n\n- Goal: 3 short vertical videos\n- Tone: warm, local, upbeat\n- Delivery: Friday\n- Assets: logo, product photos\n' },
+    { folder: 'Welcome', name: 'Weekly plan', text: '# Weekly plan\n\n- Monday: scripts\n- Tuesday: record\n- Wednesday: edit\n- Thursday: review\n- Friday: deliver\n' },
+  ],
+  quips: [
+    'Just shipped a 30 second ad from a single prompt. Review time went from two days to two minutes.',
+    'Tip: keep your first hook under three seconds. Say the benefit, then show it.',
+  ],
+};
+
+/** Adds more sample files and quips to the folders `seed` made; `undo` removes them too. */
+async function seedMore() {
+  const m = loadManifest();
+  const list = await send<any>('GET', '/dss/projects');
+  const projects: any[] = list.data ?? list.projects ?? [];
+  const byName = (n: string) => projects.find((p) => p.name === n && m.projects.includes(p.id))?.id;
+  for (const d of MORE.docs) {
+    const projectId = dry ? randomUUID() : byName(d.folder);
+    if (!projectId) throw new Error(`folder ${d.folder} not found; run seed first`);
+    const bytes = Buffer.from(d.text);
+    const r = await send<any>('POST', '/dss/documents', {
+      sha: sha256(d.text), documentName: d.name, fileType: 'md', mimeType: 'text/markdown', projectId,
+    });
+    const meta = r.data?.documentMetadata ?? r.documentMetadata;
+    const id = meta?.documentId;
+    const url: string | undefined = r.data?.presignedUrl ?? r.presignedUrl;
+    if (dry) { console.log(`[dry-run] create + PUT ${d.name}`); continue; }
+    if (!id || !url) throw new Error(`create_document gave no id/url for ${d.name}`);
+    m.documents.push(id);
+    saveManifest(m);
+    const put = await fetch(url, { method: 'PUT', body: bytes, headers: { 'Content-Type': 'text/markdown', 'x-amz-checksum-sha256': createHash('sha256').update(bytes).digest('base64') } });
+    if (!put.ok) throw new Error(`upload of ${d.name} -> ${put.status}`);
+  }
+  for (const body of MORE.quips) {
+    const q = await send<any>('POST', '/dss/quips', { body, media: [] });
+    if (!dry) {
+      if (!q.id) throw new Error('quip post returned no id');
+      m.quips.push(q.id);
+      saveManifest(m);
+    }
+  }
+  console.log(`added: ${MORE.docs.length} files, ${MORE.quips.length} quips`);
+}
+
 async function undo() {
   const m = loadManifest();
   for (const id of m.quips) await send('DELETE', `/dss/quips/${id}`);
@@ -213,6 +259,7 @@ async function undo() {
 await signIn();
 if (cmd === 'create') console.log(dry ? 'dry-run: sign-in sequence shown' : 'reviewer account signed in (account exists)');
 if (cmd === 'seed') await seed();
+if (cmd === 'seed-more') await seedMore();
 if (cmd === 'onboard') await markOnboardingDone();
 if (cmd === 'undo') await undo();
 if (cmd === 'delete-account') {
