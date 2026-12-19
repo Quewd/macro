@@ -69,8 +69,6 @@ const RouteTest = lazy(() =>
     default: module.RouteTest,
   }))
 );
-const PostsIndex = lazy(() => import('../../routes/posts/index'));
-const PostPage = lazy(() => import('../../routes/posts/PostPage'));
 const RouteStartupsRedirect = lazy(() =>
   import('../routes/RouteStartupsRedirect').then((module) => ({
     default: module.RouteStartupsRedirect,
@@ -329,8 +327,6 @@ export const App: Component<{
       <Route path="/privacy" component={RoutePrivacy} />
       <Route path="/delete-account" component={RouteDeleteAccount} />
       <Route path="/dpa" component={RouteDpa} />
-      <Route path="/posts" component={PostsIndex} />
-      <Route path="/posts/:slug" component={PostPage} />
       <Route path="/startups" component={RouteStartupsRedirect} />
       <Route path="/tasks" component={RouteTasks} />
       <Route path="/demo" component={RouteDemo} />

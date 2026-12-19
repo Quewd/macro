@@ -39,7 +39,6 @@ import databaseScreen from '../assets/screens/databases-mention-picker.webp';
 import databaseScreenLight from '../assets/screens/databases-mention-picker-light.webp';
 import type { TutorialVideoId } from '../core/tutorial-videos';
 import { FeaturePageSection } from './FeaturePage';
-import { HomepageBlog } from './HomepageBlog';
 import { HomepageClosing } from './HomepageClosing';
 import {
   HomepageFeatureDetails,
@@ -304,7 +303,6 @@ export function HomepageSections() {
           </For>
         </ul>
       </FeaturePageSection>
-      <HomepageBlog />
       <HomepageClosing />
     </>
   );

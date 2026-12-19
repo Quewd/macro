@@ -104,7 +104,6 @@ export async function verifyHomepage(
         }
         // Macro's investor quote is gone; no testimonial until Quewd has one.
         await expect(page.locator('#homepage-testimonial')).toHaveCount(0);
-        await expect(page.locator('.homepage-blog')).toBeVisible();
         await expect(page.locator('#app-scroll-root')).toHaveCSS(
           'background-color',
           'rgb(0, 0, 0)'

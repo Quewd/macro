@@ -1,5 +1,5 @@
 /** @vitest-environment node */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
@@ -65,14 +65,12 @@ const MACRO_FIGURES = [
 ];
 
 it('repeats none of Macro’s figures or customer quotes', () => {
-  const figures = [...files(SRC), ...files(DOCS)]
-    .filter((path) => !/\/routes\/posts\//.test(path))
-    .flatMap((path) => {
-      const source = readFileSync(path, 'utf8');
-      return MACRO_FIGURES.filter((figure) => figure.test(source)).map(
-        (figure) => `${path.replace(SRC, 'src/')}: ${figure}`
-      );
-    });
+  const figures = [...files(SRC), ...files(DOCS)].flatMap((path) => {
+    const source = readFileSync(path, 'utf8');
+    return MACRO_FIGURES.filter((figure) => figure.test(source)).map(
+      (figure) => `${path.replace(SRC, 'src/')}: ${figure}`
+    );
+  });
   expect(figures).toEqual([]);
 });
 
@@ -119,4 +117,15 @@ it('names no Macro repository, domain, account, logo or name', () => {
     }
   );
   expect(found).toEqual([]);
+});
+
+/** The blog was Macro's, bylined to Macro staff; its URLs redirect home. */
+it('has no blog and links to none of its posts', () => {
+  expect(existsSync(join(SRC, 'routes', 'posts'))).toBe(false);
+  const links = [...publicFiles(SRC), ...publicFiles(DOCS)].filter((path) =>
+    /["'(]\/posts(?:[/"'#?)]|$)|quewd\.com\/posts\b/m.test(
+      readFileSync(path, 'utf8')
+    )
+  );
+  expect(links).toEqual([]);
 });

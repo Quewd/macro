@@ -279,7 +279,6 @@ for (const route of [
   '/github',
   '/pricing',
   '/partners',
-  '/posts',
   '/docs/switch-to-quewd',
 ]) {
   assert(

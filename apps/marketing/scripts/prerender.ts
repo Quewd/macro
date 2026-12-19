@@ -34,7 +34,6 @@ const {
   canonicalUrl,
   themeHtmlStyle,
   criticalCss,
-  postRoutes,
   documentationRoutes,
 } = (await import(
   // @ts-expect-error -- untyped build artifact; the cast restores the types
@@ -65,7 +64,6 @@ const STATIC_ROUTES = [
   '/privacy',
   '/delete-account',
   '/dpa',
-  '/posts',
   '/tasks',
   '/email',
   '/documents',
@@ -130,8 +128,6 @@ const ROUTE_MODULES: Array<[RegExp, string]> = [
   [/^\/partners$/, 'src/app/routes/RoutePartners.tsx'],
   [/^\/partners\/terms$/, 'src/app/routes/RoutePartnerTerms.tsx'],
   [/^\/mobile-signup(-sent)?$/, 'src/app/routes/RouteMobileSignupRedirect.tsx'],
-  [/^\/posts$/, 'src/routes/posts/index.tsx'],
-  [/^\/posts\/.+$/, 'src/routes/posts/PostPage.tsx'],
 ];
 
 interface ManifestChunk {
@@ -186,7 +182,6 @@ const ROUTE_LABELS: Record<string, string> = {
   '/privacy': 'Privacy',
   '/delete-account': 'Delete your account',
   '/dpa': 'Data Processing Agreement',
-  '/posts': 'Blog',
   '/tasks': 'Tasks',
   '/email': 'Quewd Mail',
   '/documents': 'Documents',
@@ -231,8 +226,6 @@ function sitemapHints(route: string): { priority: string; changefreq: string } {
     route === '/partners/terms'
   )
     return { priority: '0.3', changefreq: 'yearly' };
-  if (route === '/posts' || /^\/posts\/.+$/.test(route))
-    return { priority: '0.6', changefreq: 'weekly' };
   if (route === '/jobs') return { priority: '0.7', changefreq: 'monthly' };
   // Product/feature pages and pricing.
   return { priority: '0.8', changefreq: 'monthly' };
@@ -291,10 +284,7 @@ function buildBreadcrumb(route: string, seo: PageSeo): object | null {
     { name: 'Home', url: `${BASE_URL}/` },
   ];
 
-  if (/^\/posts\/.+$/.test(route)) {
-    trail.push({ name: 'Blog', url: `${BASE_URL}/posts` });
-    trail.push({ name: seo.title, url: canonicalUrl(seo.path) });
-  } else if (route === '/partners/terms') {
+  if (route === '/partners/terms') {
     trail.push({
       name: ROUTE_LABELS['/partners'],
       url: `${BASE_URL}/partners`,
@@ -541,7 +531,7 @@ async function main(): Promise<void> {
   const template = fs.readFileSync(templatePath, 'utf-8');
   const manifest: Manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
 
-  const routes = [...STATIC_ROUTES, ...postRoutes, ...documentationRoutes];
+  const routes = [...STATIC_ROUTES, ...documentationRoutes];
   const rendered: Array<{ route: string; seo: PageSeo; html: string }> = [];
 
   for (const route of routes) {

@@ -1460,7 +1460,7 @@ function ComposeMentionScene(props: { t: Accessor<number> }) {
               'font-family': appFont,
             }}
           >
-            Jacob Beckerman
+            Jordan Blake
           </span>
           <ChevronGlyph size={11} />
           <span
@@ -3525,7 +3525,7 @@ const kbRows: {
     subject: 'Contract countersigned',
     time: 'Jun 9',
   },
-  { who: 'Rachel Beckerman', subject: 'Letters to the kids', time: 'Jun 8' },
+  { who: 'Rachel Blake', subject: 'Letters to the kids', time: 'Jun 8' },
 ];
 
 function BigKey(props: {

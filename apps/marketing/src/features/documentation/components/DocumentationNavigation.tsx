@@ -41,11 +41,6 @@ import {
   Show,
 } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
-import ClickUp from '../../../assets/icons/logo-clickup.svg';
-import Linear from '../../../assets/icons/logo-linear.svg';
-import Notion from '../../../assets/icons/logo-notion.svg';
-import Slack from '../../../assets/icons/logo-slack.svg';
-import Superhuman from '../../../assets/icons/logo-superhuman.svg';
 import { ThemeToggle } from '../../marketing/components/ThemeToggle';
 import {
   FEATURE_PAGES,
@@ -89,11 +84,6 @@ const blockIcons: Record<
   '/docs/permissions': Permission,
   '/docs/product/sharing': Graph,
   '/docs/switch-to-quewd': Setup,
-  '/posts/linear-alternative': Linear,
-  '/posts/notion-alternative': Notion,
-  '/posts/superhuman-alternative': Superhuman,
-  '/posts/slack-alternative': Slack,
-  '/posts/clickup-alternative': ClickUp,
   '/docs/product/email': Email,
   '/docs/product/tasks': Task,
   '/docs/product/channels': Channel,
@@ -182,7 +172,6 @@ const moreLinks: { href: string; title: string; desktopOnly?: boolean }[] = [
   { href: '/docs/security', title: 'Security' },
   { href: '/docs/support', title: 'Get support' },
   { href: '/docs/changelog/introduction', title: 'Changelog' },
-  { href: '/posts', title: 'Blog' },
   { href: '/partners', title: 'Partners' },
   { href: '/jobs', title: 'Jobs' },
   // The desktop download page is not offered on phones.
@@ -400,71 +389,6 @@ export function DocumentationNavigation(props: { currentPath: string }) {
                 <NavigationLabel
                   href="/docs/switch-to-quewd"
                   title="Switching guide"
-                />
-              </a>
-              <a
-                href="/posts/linear-alternative"
-                aria-current={
-                  props.currentPath === '/posts/linear-alternative'
-                    ? 'page'
-                    : undefined
-                }
-              >
-                <NavigationLabel
-                  href="/posts/linear-alternative"
-                  title="Versus Linear"
-                />
-              </a>
-              <a
-                href="/posts/notion-alternative"
-                aria-current={
-                  props.currentPath === '/posts/notion-alternative'
-                    ? 'page'
-                    : undefined
-                }
-              >
-                <NavigationLabel
-                  href="/posts/notion-alternative"
-                  title="Versus Notion"
-                />
-              </a>
-              <a
-                href="/posts/superhuman-alternative"
-                aria-current={
-                  props.currentPath === '/posts/superhuman-alternative'
-                    ? 'page'
-                    : undefined
-                }
-              >
-                <NavigationLabel
-                  href="/posts/superhuman-alternative"
-                  title={compact() ? 'Vs Superhuman' : 'Versus Superhuman'}
-                />
-              </a>
-              <a
-                href="/posts/slack-alternative"
-                aria-current={
-                  props.currentPath === '/posts/slack-alternative'
-                    ? 'page'
-                    : undefined
-                }
-              >
-                <NavigationLabel
-                  href="/posts/slack-alternative"
-                  title="Versus Slack"
-                />
-              </a>
-              <a
-                href="/posts/clickup-alternative"
-                aria-current={
-                  props.currentPath === '/posts/clickup-alternative'
-                    ? 'page'
-                    : undefined
-                }
-              >
-                <NavigationLabel
-                  href="/posts/clickup-alternative"
-                  title="Versus ClickUp"
                 />
               </a>
             </section>
