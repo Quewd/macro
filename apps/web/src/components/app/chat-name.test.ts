@@ -1,6 +1,6 @@
+import { t } from '@app/lib/i18n';
 import { MOBILE_DOCK_VIEWS } from '@components/app/mobile/mobile-dock-views';
 import { SIDEBAR_NEXT_NAV_ITEMS } from '@components/app/sidebar-next/nav-items';
-import { t } from '@app/lib/i18n';
 import { describe, expect, it } from 'vitest';
 
 // Site audit 12-18: the desktop rail said Chat where the phone dock, the
