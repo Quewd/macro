@@ -1,3 +1,4 @@
+import { isNativeStore } from '@core/mobile/isNativeStore';
 /**
  * The Explore hero's categories and their stage clips. A clip is one of the
  * portfolio's 4K videos (`slug`), or, for the AI presets the portfolio has no
@@ -301,6 +302,15 @@ export function cardPose(offset: number, spinning: boolean) {
     zIndex: 10 - distance,
     hidden: distance > 4,
   };
+}
+
+/**
+ * The title a clip shows. The store apps show the kind of video ("UGC", "Ad")
+ * and leave out the client's name.
+ */
+export function clipTitle(clip: { title: string }): string {
+  if (!isNativeStore()) return clip.title;
+  return clip.title.split(' · ').at(-1) ?? clip.title;
 }
 
 /** The signed offset of card `index` from the front card `front`, wrapping round the ring. */

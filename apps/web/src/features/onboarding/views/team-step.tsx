@@ -1,3 +1,4 @@
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import InfoIcon from '@icon/system/regular/info.svg';
@@ -90,7 +91,7 @@ export function TeamStep(props: {
     <TeamSetup
       title={referring() ? 'Invite friends.' : undefined}
       subtitle={
-        referring()
+        referring() && !isNativeStore()
           ? 'Get $10 of AI credit for each person who signs up.'
           : undefined
       }
@@ -278,7 +279,11 @@ function TeamForm(props: {
         name={form.name()}
         emails={form.slots()}
         disabled={form.pending() || props.finishing}
-        hint="Invite teammates now for $10 AI credit each"
+        hint={
+          isNativeStore()
+            ? undefined
+            : 'Invite teammates now for $10 AI credit each'
+        }
         onNameChange={form.setName}
         onEmailChange={form.setSlot}
         onRemoveEmail={form.removeSlot}

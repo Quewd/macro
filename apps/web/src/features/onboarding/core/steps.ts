@@ -11,6 +11,20 @@ export const ONBOARDING_STEPS = [
 ] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
+/**
+ * Google email and calendar sign-in is still in Google's testing mode, so only
+ * listed test accounts can finish it. Until Google has verified the app, the
+ * two steps that offer it ("work" and "personal") are left out of the flow
+ * when moving forward and back. A saved step or a sign-up return that names
+ * one of them still opens it.
+ */
+export const GOOGLE_CONNECT_OFFERED = false;
+
+const GOOGLE_STEPS: readonly OnboardingStep[] = ['work', 'personal'];
+
+const stepIsShown = (step: OnboardingStep) =>
+  GOOGLE_CONNECT_OFFERED || !GOOGLE_STEPS.includes(step);
+
 /** How the user left a step; analytics records it and skipping can fork. */
 export type StepOutcome = 'completed' | 'skipped';
 
@@ -32,15 +46,18 @@ export function nextOnboardingStep(
 ): OnboardingStep {
   // Without a first account, offering a second account would be misleading.
   if (step === 'work' && outcome === 'skipped') return 'tools';
-  const index = ONBOARDING_STEPS.indexOf(step);
-  return ONBOARDING_STEPS[Math.min(index + 1, ONBOARDING_STEPS.length - 1)];
+  const last = ONBOARDING_STEPS.length - 1;
+  let index = Math.min(ONBOARDING_STEPS.indexOf(step) + 1, last);
+  while (index < last && !stepIsShown(ONBOARDING_STEPS[index])) index += 1;
+  return ONBOARDING_STEPS[index];
 }
 
 export function previousOnboardingStep(
   step: OnboardingStep
 ): OnboardingStep | undefined {
-  const index = ONBOARDING_STEPS.indexOf(step);
-  return index > 0 ? ONBOARDING_STEPS[index - 1] : undefined;
+  let index = ONBOARDING_STEPS.indexOf(step) - 1;
+  while (index >= 0 && !stepIsShown(ONBOARDING_STEPS[index])) index -= 1;
+  return index >= 0 ? ONBOARDING_STEPS[index] : undefined;
 }
 
 /** A `?step` value that names a current onboarding step. */

@@ -1,3 +1,4 @@
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import {
   useComputersQuery,
   useMacroComputersRollout,
@@ -14,8 +15,12 @@ import type { ComputerStatus } from '@service-auth/computers';
 export function useTeamComputers() {
   const flag = useMacroComputersRollout();
   const team = useCurrentTeamQuery();
+  // The store apps sell nothing, so they never offer a computer.
   const enabled = () =>
-    flag().enabled && queryReadyGate(team) && team.data !== null;
+    !isNativeStore() &&
+    flag().enabled &&
+    queryReadyGate(team) &&
+    team.data !== null;
   const query = useComputersQuery(enabled);
 
   const computers = (): ComputerStatus[] =>

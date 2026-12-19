@@ -1,8 +1,10 @@
 import { globalSplitManager } from '@app/signal/splitLayout';
 import { usePaywallState } from '@core/constant/PaywallState';
 import { useHotkeyDOMScope } from '@core/hotkey/hotkeys';
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import { onMount } from 'solid-js';
 import { PaywallDialog } from './components/paywall-dialog';
+import { StoreLimitNotice } from './components/store-limit-notice';
 import PaywallComponent from './PaywallComponent';
 
 export function Paywall() {
@@ -53,6 +55,9 @@ export function Paywall() {
       });
     });
   });
+
+  if (isNativeStore())
+    return <StoreLimitNotice open={paywallOpen()} onClose={hidePaywall} />;
 
   return (
     <PaywallDialog

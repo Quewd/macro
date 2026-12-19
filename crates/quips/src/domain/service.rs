@@ -242,6 +242,11 @@ impl<R: QuipsRepo> QuipsService<R> {
             }
             body = EMPTY_BODY.to_string();
         }
+        if super::moderation::is_blocked(&body) {
+            return Err(QuipsError::Invalid(
+                "that quip breaks the community rules, so it was not posted",
+            ));
+        }
         if body.chars().count() > MAX_BODY {
             return Err(QuipsError::Invalid("a quip is at most 280 characters"));
         }

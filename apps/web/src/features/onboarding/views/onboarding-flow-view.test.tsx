@@ -202,14 +202,8 @@ describe('onboarding flow', () => {
     await heading('Quewd is built to earn your trust.');
     click('Continue');
 
-    await heading(/Connect your work/);
-    click('Connect work email');
-    await screen.findByText('ada@acme.com');
-    click('Continue');
-
-    await heading(/Add your personal/);
-    click('Skip for now');
-
+    // Google connect is left out while Google is in testing: no work or
+    // personal account step on the way.
     await heading('Bring in your tools.');
     click('Connect Linear');
     await screen.findByRole('button', { name: 'Connected to Linear' });
@@ -242,16 +236,16 @@ describe('onboarding flow', () => {
       data: {
         plan: 'free',
         plan_skipped: false,
-        emails_connected: 1,
+        emails_connected: 0,
         connectors_connected: ['linear'],
       },
     });
-    expect(
-      fake
-        .events()
-        .filter((e) => e.event === 'onboarding_v4_step')
-        .map((e) => e.data)
-    ).toContainEqual({ step: 'personal', index: 4, state: 'skipped' });
+    const steps = fake
+      .events()
+      .filter((e) => e.event === 'onboarding_v4_step')
+      .map((e) => (e.data as { step: string }).step);
+    expect(steps).not.toContain('work');
+    expect(steps).not.toContain('personal');
   });
 
   it('skips the personal account when the work account was skipped', async () => {

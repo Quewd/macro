@@ -37,6 +37,17 @@ export default {
   loadFailed: 'Quips could not load.',
   retry: 'Try again',
   postFailed: 'Your quip did not post.',
+  rulesBlocked:
+    'That quip breaks the community rules, so it was not posted. Edit it and try again.',
+  rulesTitle: 'Quips community rules',
+  rulesIntro: 'Before your first post, please agree to these rules.',
+  rulesNoHate: 'No hate, harassment or threats against anyone.',
+  rulesNoSexual: 'No sexual content, and nothing involving minors.',
+  rulesNoSpam: 'No spam, scams or impersonation.',
+  rulesReport:
+    'You can report or block anyone from a quip. We review reports and remove content that breaks these rules, and may remove accounts that keep breaking them. Contact us at {{email}}.',
+  rulesAgree: 'Agree and post',
+  rulesCancel: 'Not now',
   tooMany: 'You are going a little fast. Wait a minute and try again.',
   actionFailed: 'That did not work. Try again.',
   handleTaken: 'That handle is taken.',

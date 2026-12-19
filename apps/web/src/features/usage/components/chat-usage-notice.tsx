@@ -1,4 +1,5 @@
 import { t } from '@app/lib/i18n';
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import { createResizeObserver } from '@solid-primitives/resize-observer';
 import { Button } from '@ui';
 import { createSignal, type JSX, Show } from 'solid-js';
@@ -45,17 +46,19 @@ export function ChatUsageNotice(props: {
     if (shortWidth() + 1 <= width()) return 'short';
     return 'short-alone';
   };
-  const link = (probe?: boolean) => (
-    <Button
-      variant="link"
-      size="xs"
-      class="shrink-0"
-      tabIndex={probe ? -1 : undefined}
-      onClick={() => props.onOpen()}
-    >
-      {t('aiUsage.viewUsage')}
-    </Button>
-  );
+  // The store apps have no Usage page to open.
+  const link = (probe?: boolean) =>
+    isNativeStore() ? null : (
+      <Button
+        variant="link"
+        size="xs"
+        class="shrink-0"
+        tabIndex={probe ? -1 : undefined}
+        onClick={() => props.onOpen()}
+      >
+        {t('aiUsage.viewUsage')}
+      </Button>
+    );
   const row = (
     content: JSX.Element,
     ref?: (element: HTMLDivElement) => void
