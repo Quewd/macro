@@ -1,6 +1,8 @@
-import { missingFacts, unsupportedFacts } from './guard';
+import { missingFacts, translationProblems, unsupportedFacts } from './guard';
 import {
+  type YapStyle,
   yapRepairInstruction,
+  yapStyleInstruction,
   yapSystemPrompt,
   yapUserPrompt,
 } from './prompts';
@@ -85,9 +87,10 @@ export function yapCacheKey(
   mode: YapMode,
   text: string,
   context = '',
-  skills: string[] = []
+  skills: string[] = [],
+  style = ''
 ): string {
-  return `${mode}\u0000${context}\u0000${skills.join(',')}\u0000${text}`;
+  return `${mode}\u0000${context}\u0000${skills.join(',')}\u0000${style}\u0000${text}`;
 }
 
 /** Only a tap on selected text repeats; a dictation never does, so it is not kept. */
@@ -113,6 +116,8 @@ export async function* runYap(
     skills?: string[];
     /** Spellings to keep exactly. */
     dictionary?: string[];
+    /** Tone and translation (dictation only). */
+    style?: YapStyle;
   },
   calls: YapModelCalls,
   options: {
@@ -126,7 +131,8 @@ export async function* runYap(
     input.mode,
     input.text,
     input.previousNotes,
-    input.skills
+    input.skills,
+    input.style ? JSON.stringify(input.style) : ''
   );
   const hit = cacheable(input.mode) ? cache.get(key) : undefined;
   if (hit) {
@@ -134,7 +140,7 @@ export async function* runYap(
     return;
   }
   const base = {
-    system: yapSystemPrompt(input.mode),
+    system: yapSystemPrompt(input.mode) + yapStyleInstruction(input.style),
     prompt: yapUserPrompt(
       input.text,
       input.previousNotes,
@@ -163,19 +169,26 @@ export async function* runYap(
   text = text.trim();
 
   const guarded = input.mode !== 'notes';
+  const translating = !!input.style?.translateTo;
   const problems = (draft: string) =>
-    guarded
-      ? [
-          ...missingFacts(input.text, draft).map((fact) => ({
-            text: fact.text,
-            added: false,
-          })),
-          ...unsupportedFacts(input.text, draft).map((fact) => ({
-            text: fact.text,
-            added: true,
-          })),
-        ]
-      : [];
+    translating
+      ? translationProblems(input.text, draft).map((found) =>
+          found.startsWith('added: ')
+            ? { text: found.slice(7), added: true }
+            : { text: found, added: false }
+        )
+      : guarded
+        ? [
+            ...missingFacts(input.text, draft).map((fact) => ({
+              text: fact.text,
+              added: false,
+            })),
+            ...unsupportedFacts(input.text, draft).map((fact) => ({
+              text: fact.text,
+              added: true,
+            })),
+          ]
+        : [];
   let missing = problems(text);
   if (missing.length && model === 'primary') {
     try {
@@ -210,7 +223,11 @@ export async function* runYap(
     model,
   };
   // Rewording without shortening is not compression: keep the source verbatim.
-  if (compresses(input.mode) && words(text) >= words(input.text))
+  if (
+    !translating &&
+    compresses(input.mode) &&
+    words(text) >= words(input.text)
+  )
     result = {
       text: input.text,
       original: input.text,

@@ -631,3 +631,29 @@ export function missingFacts(source: string, output: string): YapFact[] {
     ...missingDecisions(source, output),
   ];
 }
+
+/** Facts that read the same in every language. */
+const LANGUAGE_NEUTRAL: YapFactKind[] = [
+  'url',
+  'email',
+  'mention',
+  'money',
+  'percent',
+  'number',
+  'time',
+];
+
+/**
+ * A translation changes every word, so only what survives translation is
+ * compared: figures, times, links, addresses and @mentions, lost or invented.
+ * (Names, weekdays and the sense of each sentence cannot be checked here.)
+ */
+export function translationProblems(source: string, output: string): string[] {
+  const lost = missingEntityFacts(source, output)
+    .filter((fact) => LANGUAGE_NEUTRAL.includes(fact.kind))
+    .map((fact) => fact.text);
+  const added = unsupportedFacts(source, output)
+    .filter((fact) => LANGUAGE_NEUTRAL.includes(fact.kind))
+    .map((fact) => `added: ${fact.text}`);
+  return [...lost, ...added];
+}

@@ -1,4 +1,5 @@
 import { runYapToEnd, type YapCache, type YapModelCalls } from '../core/engine';
+import type { YapStyle } from '../core/prompts';
 import type { VoiceMode } from '../mode';
 
 export interface ProcessedTranscript {
@@ -36,6 +37,8 @@ export async function processTranscript(options: {
   skills?: string[];
   /** Words and names to spell exactly as listed. */
   dictionary?: string[];
+  /** Tone and translation; a translation is a rewrite even in Plain. */
+  style?: YapStyle;
   calls: YapModelCalls;
   signal?: AbortSignal;
   cache?: YapCache;
@@ -49,7 +52,9 @@ export async function processTranscript(options: {
     wordsBefore: words(raw),
     wordsAfter: words(raw),
   };
-  if (options.mode === 'plain' || !raw) return { ...base, text: options.text };
+  const translating = !!options.style?.translateTo && options.mode !== 'assist';
+  if ((options.mode === 'plain' && !translating) || !raw)
+    return { ...base, text: options.text };
   const limit = new AbortController();
   const abort = () => limit.abort(options.signal?.reason);
   options.signal?.addEventListener('abort', abort, { once: true });
@@ -74,6 +79,7 @@ export async function processTranscript(options: {
           text: raw,
           skills: options.skills,
           dictionary: options.dictionary,
+          style: options.mode === 'assist' ? undefined : options.style,
         },
         options.calls,
         { signal: limit.signal, cache: options.cache }
@@ -81,7 +87,8 @@ export async function processTranscript(options: {
       stopped,
     ]);
     if (result.missing.length) return { ...base, fallback: 'lost-facts' };
-    if (result.model === 'none') return { ...base, fallback: 'not-shorter' };
+    if (result.model === 'none' && !translating)
+      return { ...base, fallback: 'not-shorter' };
     return {
       text: result.text,
       rewritten: true,

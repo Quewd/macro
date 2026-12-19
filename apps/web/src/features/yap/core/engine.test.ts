@@ -279,3 +279,60 @@ describe('dictionary', () => {
     expect(yapSystemPrompt('assist')).toContain('<dictionary>');
   });
 });
+
+describe('style: tone and translation', () => {
+  it('adds the tone and the target language to the system prompt', async () => {
+    const fake = calls({ stream: ['Todd necesita 3 clips el viernes, 3 PM.'] });
+    await collect(
+      runYap(
+        {
+          mode: 'terse',
+          text: SOURCE,
+          style: { translateTo: 'Spanish', tone: 'formal' },
+        },
+        fake,
+        { cache: createYapCache() }
+      )
+    );
+    const system = fake.stream.mock.calls[0]?.[0].system as string;
+    expect(system).toContain('Tone: formal');
+    expect(system).toContain('write the result in Spanish');
+  });
+
+  it('a translation is checked on figures, not English words, and may be longer', async () => {
+    const fake = calls({
+      stream: [
+        'Todd necesita las 3 clips revisadas para el viernes a las 3 PM, por favor, gracias.',
+      ],
+    });
+    const events = await collect(
+      runYap(
+        { mode: 'terse', text: SOURCE, style: { translateTo: 'Spanish' } },
+        fake,
+        {
+          cache: createYapCache(),
+        }
+      )
+    );
+    expect(events.at(-1)).toMatchObject({ missing: [], model: 'primary' });
+  });
+
+  it('a translation that drops the time is repaired or reported', async () => {
+    const fake = calls({
+      stream: ['Todd necesita las 3 clips revisadas para el viernes.'],
+      generate: ['Todd necesita las 3 clips revisadas para el viernes.'],
+    });
+    const events = await collect(
+      runYap(
+        { mode: 'terse', text: SOURCE, style: { translateTo: 'Spanish' } },
+        fake,
+        {
+          cache: createYapCache(),
+        }
+      )
+    );
+    expect((events.at(-1) as { missing: string[] }).missing.join()).toContain(
+      '3 PM'
+    );
+  });
+});

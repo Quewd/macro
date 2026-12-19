@@ -57,3 +57,20 @@ export const SPOKEN_LANGUAGES = [
   ['hi-IN', 'Hindi'],
   ['ar-SA', 'Arabic'],
 ] as const;
+
+/** Tone for Yap dictation; empty keeps the default fewest-words style. */
+export const [voiceTone, setVoiceTone] = makePersisted(createSignal(''), {
+  name: 'dictationTone',
+});
+
+/** A language name to write dictation in ("Spanish"); empty: no translation. */
+export const [translateTo, setTranslateTo] = makePersisted(createSignal(''), {
+  name: 'dictationTranslateTo',
+});
+
+export const TONES = [
+  ['formal', 'Formal'],
+  ['casual', 'Casual'],
+  ['very_casual', 'Very casual'],
+  ['excited', 'Excited'],
+] as const;

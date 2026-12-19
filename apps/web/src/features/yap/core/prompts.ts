@@ -98,3 +98,34 @@ export function yapUserPrompt(
 ): string {
   return `${dictionary?.length ? `<dictionary>\n${dictionary.map(neutralizeTags).join('\n')}\n</dictionary>\n` : ''}${skills?.length ? `<available_skills>\n${skills.map(neutralizeTags).join('\n')}\n</available_skills>\n` : ''}${previousNotes ? `<previous_notes>\n${neutralizeTags(previousNotes)}\n</previous_notes>\n` : ''}<source_text>\n${neutralizeTags(text)}\n</source_text>`;
 }
+
+export type YapTone = 'formal' | 'casual' | 'very_casual' | 'excited';
+export interface YapStyle {
+  tone?: YapTone;
+  /** A language name, e.g. "Spanish": write the result in it. */
+  translateTo?: string;
+}
+
+const TONES: Record<YapTone, string> = {
+  formal:
+    'Tone: formal. Full, polite sentences; no slang or contractions. This overrides the "fragments are fine" style.',
+  casual: 'Tone: casual. Friendly and relaxed, contractions fine, still short.',
+  very_casual:
+    'Tone: very casual, like a text message to a friend: lowercase is fine, short words, no formal phrasing.',
+  excited:
+    'Tone: excited and upbeat. Exclamation marks are allowed here (this overrides the no-exclamation rule), still short.',
+};
+
+/** Extra system text for a tone and/or a target language. */
+export function yapStyleInstruction(style?: YapStyle): string {
+  if (!style) return '';
+  const lines: string[] = [];
+  if (style.tone) lines.push(TONES[style.tone]);
+  if (style.translateTo) {
+    const target = style.translateTo.replace(/[^\p{L} ()-]/gu, '').slice(0, 40);
+    lines.push(
+      `Translate: write the result in ${target}. Names of people and products, numbers, amounts, times, links and email addresses stay exactly as in the source, only the words around them change.`
+    );
+  }
+  return lines.length ? `\n${lines.join('\n')}` : '';
+}

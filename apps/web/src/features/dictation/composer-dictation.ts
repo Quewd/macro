@@ -1,3 +1,4 @@
+import type { YapStyle, YapTone } from '@app/features/yap/core/prompts';
 import type { VoiceMode } from '@app/features/yap/mode';
 import {
   type ProcessedTranscript,
@@ -11,10 +12,18 @@ import { onCleanup, onMount } from 'solid-js';
 import { isDictationAvailable } from './availability';
 import { AudioRecorder, audioRecorder } from './browser/audio-recorder';
 import { transcribeLocally } from './browser/local-transcribe';
+import { recordDictation } from './history';
 import { clearHoldToTalkTarget, setHoldToTalkTarget } from './hold-to-talk';
 import { clearNotesOnDraftChange } from './primitives/clear-on-draft-change';
 import { createRecordedDictation } from './primitives/create-recorded-dictation';
-import { dictionaryText, snippetsText, spokenLanguage } from './settings';
+import {
+  dictionaryText,
+  snippetsText,
+  spokenLanguage,
+  TONES,
+  translateTo,
+  voiceTone,
+} from './settings';
 import {
   applyVocabulary,
   parseDictionary,
@@ -69,13 +78,19 @@ export function createComposerDictation(
       const chosen = options.mode?.() ?? 'plain';
       const mode: VoiceMode =
         chosen === 'assist' && !options.allowAssist ? 'yap' : chosen;
-      if (mode === 'plain') return raw;
+      const tone = voiceTone();
+      const style: YapStyle = {
+        tone: TONES.some(([id]) => id === tone) ? (tone as YapTone) : undefined,
+        translateTo: translateTo() || undefined,
+      };
+      if (mode === 'plain' && !style.translateTo) return raw;
       // Loaded on first use: the model client stays out of the composer's load path.
       const { yapModelCalls } = await import('@app/features/yap/core/models');
       const result = await processTranscript({
         mode,
         text: raw,
         dictionary,
+        style,
         skills:
           mode === 'assist'
             ? await Promise.resolve(options.skills?.()).catch(() => [])
@@ -87,6 +102,11 @@ export function createComposerDictation(
       return result.text;
     },
     onConfirm: (text: string) => {
+      const chosen = options.mode?.() ?? 'plain';
+      recordDictation(
+        text,
+        chosen === 'assist' && !options.allowAssist ? 'yap' : chosen
+      );
       editor().update(
         () => {
           const root = $getRoot();

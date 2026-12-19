@@ -3,6 +3,13 @@ import {
   prepareLocalModel,
 } from '@app/features/dictation/browser/local-transcribe';
 import {
+  clearDictationHistory,
+  dictationHistory,
+  dictationHistoryOn,
+  removeDictation,
+  setDictationHistoryOn,
+} from '@app/features/dictation/history';
+import {
   dictionaryText,
   HOLD_TO_TALK_KEYS,
   holdToTalkKey,
@@ -13,8 +20,13 @@ import {
   setOnDeviceDictation,
   setSnippetsText,
   setSpokenLanguage,
+  setTranslateTo,
+  setVoiceTone,
   snippetsText,
   spokenLanguage,
+  TONES,
+  translateTo,
+  voiceTone,
 } from '@app/features/dictation/settings';
 import { assistAutoSend, setAssistAutoSend } from '@app/features/yap/mode';
 import { toast } from '@core/component/Toast/Toast';
@@ -123,6 +135,38 @@ export function VoiceSetting() {
           </select>
         </SettingsRow>
         <SettingsRow
+          label="Tone for Yap"
+          description="How Yap words your dictation. Default is the fewest words."
+        >
+          <select
+            class="rounded-md border border-edge bg-menu px-2 py-1 text-sm text-ink"
+            aria-label="Tone for Yap"
+            value={voiceTone()}
+            onChange={(event) => setVoiceTone(event.currentTarget.value)}
+          >
+            <option value="">Default</option>
+            <For each={TONES}>
+              {([id, name]) => <option value={id}>{name}</option>}
+            </For>
+          </select>
+        </SettingsRow>
+        <SettingsRow
+          label="Translate dictation to"
+          description="Speak in your language, get text in another. Names, figures, times and links are checked; the meaning of each sentence is not, so read it before sending. Needs a rewrite model, so it also applies in Plain mode."
+        >
+          <select
+            class="rounded-md border border-edge bg-menu px-2 py-1 text-sm text-ink"
+            aria-label="Translate dictation to"
+            value={translateTo()}
+            onChange={(event) => setTranslateTo(event.currentTarget.value)}
+          >
+            <option value="">Off</option>
+            <For each={SPOKEN_LANGUAGES}>
+              {([, name]) => <option value={name}>{name}</option>}
+            </For>
+          </select>
+        </SettingsRow>
+        <SettingsRow
           label="Dictionary"
           description="Names and terms to spell your way, one per line. Kept on this device. Fixes what speech gets wrong, and Yap and Assist keep these spellings."
           align="start"
@@ -148,6 +192,60 @@ export function VoiceSetting() {
             onInput={(event) => setSnippetsText(event.currentTarget.value)}
           />
         </SettingsRow>
+        <SettingsRow
+          label="Dictation history"
+          description="Keep the text of your last 50 dictations on this device, never audio, so a lost draft can be copied back. Off erases it."
+        >
+          <ToggleSwitch
+            size="md"
+            label="Dictation history"
+            labelClass="sr-only"
+            checked={dictationHistoryOn()}
+            onChange={setDictationHistoryOn}
+          />
+        </SettingsRow>
+        <Show when={dictationHistoryOn() && dictationHistory().length > 0}>
+          <div class="px-4 py-3" data-dictation-history>
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs text-ink-muted">Recent dictations</span>
+              <button
+                type="button"
+                class="text-xs text-ink-muted underline"
+                onClick={clearDictationHistory}
+              >
+                Clear all
+              </button>
+            </div>
+            <ul class="flex flex-col gap-2">
+              <For each={dictationHistory()}>
+                {(entry) => (
+                  <li class="flex items-start gap-2 text-sm">
+                    <span class="min-w-0 flex-1 break-words">{entry.text}</span>
+                    <button
+                      type="button"
+                      class="shrink-0 text-xs underline"
+                      onClick={() =>
+                        fireAndForget(
+                          navigator.clipboard.writeText(entry.text),
+                          'dictation-history-copy'
+                        )
+                      }
+                    >
+                      Copy
+                    </button>
+                    <button
+                      type="button"
+                      class="shrink-0 text-xs text-ink-muted underline"
+                      onClick={() => removeDictation(entry.id)}
+                    >
+                      Delete
+                    </button>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </div>
+        </Show>
         <Show when={desktop && readiness() !== 'unsupported'}>
           <SettingsRow
             label="Transcribe on this Mac"
