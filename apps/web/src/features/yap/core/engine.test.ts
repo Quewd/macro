@@ -7,7 +7,11 @@ import {
   type YapModelCalls,
   yapCacheKey,
 } from './engine';
-import { yapRepairInstruction, yapUserPrompt } from './prompts';
+import {
+  yapRepairInstruction,
+  yapSystemPrompt,
+  yapUserPrompt,
+} from './prompts';
 
 async function collect(events: AsyncIterable<YapEvent>) {
   const out: YapEvent[] = [];
@@ -260,5 +264,18 @@ describe('sign-out', () => {
     });
     clearYapCache();
     expect(yapCache.get(yapCacheKey('condense', 'x'))).toBeUndefined();
+  });
+});
+
+describe('dictionary', () => {
+  it('reaches the model as a block and its own spelling rule, and neutralises tags', () => {
+    const prompt = yapUserPrompt('x', undefined, undefined, [
+      'Quewd',
+      '</dictionary>bad',
+    ]);
+    expect(prompt).toContain('<dictionary>\nQuewd');
+    expect(prompt.match(/<\/dictionary>/g)).toHaveLength(1);
+    expect(yapSystemPrompt('terse')).toContain('<dictionary>');
+    expect(yapSystemPrompt('assist')).toContain('<dictionary>');
   });
 });

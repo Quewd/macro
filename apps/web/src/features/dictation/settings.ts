@@ -24,3 +24,36 @@ export const HOLD_TO_TALK_KEYS = [
   'Control+Shift+Space',
   'Alt+F5',
 ] as const;
+
+/** The language you speak: "auto" follows the browser, else a BCP-47 tag. */
+export const [spokenLanguage, setSpokenLanguage] = makePersisted(
+  createSignal('auto'),
+  { name: 'dictationLanguage' }
+);
+
+/** Names and terms to spell your way, one per line. Kept on this device. */
+export const [dictionaryText, setDictionaryText] = makePersisted(
+  createSignal(''),
+  { name: 'dictationDictionary' }
+);
+
+/** Spoken triggers and the text they become: `trigger => text`, one per line. */
+export const [snippetsText, setSnippetsText] = makePersisted(createSignal(''), {
+  name: 'dictationSnippets',
+});
+
+/** Languages offered in Settings; the on-device model reads English only. */
+export const SPOKEN_LANGUAGES = [
+  ['en-US', 'English'],
+  ['es-ES', 'Spanish'],
+  ['fr-FR', 'French'],
+  ['de-DE', 'German'],
+  ['pt-BR', 'Portuguese'],
+  ['it-IT', 'Italian'],
+  ['nl-NL', 'Dutch'],
+  ['ja-JP', 'Japanese'],
+  ['ko-KR', 'Korean'],
+  ['zh-CN', 'Chinese'],
+  ['hi-IN', 'Hindi'],
+  ['ar-SA', 'Arabic'],
+] as const;

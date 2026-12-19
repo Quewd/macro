@@ -14,6 +14,13 @@ import { transcribeLocally } from './browser/local-transcribe';
 import { clearHoldToTalkTarget, setHoldToTalkTarget } from './hold-to-talk';
 import { clearNotesOnDraftChange } from './primitives/clear-on-draft-change';
 import { createRecordedDictation } from './primitives/create-recorded-dictation';
+import { dictionaryText, snippetsText, spokenLanguage } from './settings';
+import {
+  applyVocabulary,
+  parseDictionary,
+  parseSnippets,
+  speechLanguage,
+} from './vocabulary';
 
 /** Append plain speech without reparsing or replacing the existing rich draft. */
 export function createComposerDictation(
@@ -36,7 +43,6 @@ export function createComposerDictation(
     onProcessed?: (result: ProcessedTranscript, mode: VoiceMode) => void;
   } = {}
 ) {
-  const language = navigator.language || 'en-US';
   let lastProcessed:
     | { result: ProcessedTranscript; mode: VoiceMode }
     | undefined;
@@ -50,9 +56,16 @@ export function createComposerDictation(
     createRecorder: (callbacks) => audioRecorder.createSession(callbacks),
     transcribe: async (audio, signal, trace) => {
       lastProcessed = undefined;
-      const raw =
+      const language = speechLanguage(spokenLanguage(), navigator.language);
+      const heard =
         (await transcribeLocally(audio, language, signal)) ??
         (await transcribeAudio(audio, language, signal, trace));
+      // The user's own words, before any model sees the text.
+      const dictionary = parseDictionary(dictionaryText());
+      const raw = applyVocabulary(heard, {
+        dictionary,
+        snippets: parseSnippets(snippetsText()),
+      });
       const chosen = options.mode?.() ?? 'plain';
       const mode: VoiceMode =
         chosen === 'assist' && !options.allowAssist ? 'yap' : chosen;
@@ -62,6 +75,7 @@ export function createComposerDictation(
       const result = await processTranscript({
         mode,
         text: raw,
+        dictionary,
         skills:
           mode === 'assist'
             ? await Promise.resolve(options.skills?.()).catch(() => [])

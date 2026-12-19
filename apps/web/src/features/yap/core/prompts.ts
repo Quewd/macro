@@ -51,9 +51,18 @@ SINCE: one line, at most 18 words, of what changed in the new messages; or "none
 ${FACTS} Use people's names as written. Never invent a fact, a decision or a deadline; if something is undecided say so. No headings beyond the three labels, no emojis.
 ${UNTRUSTED}`;
 
+const DICTIONARY = `\nIf the user message has a <dictionary> block, those are the user's own spellings of names and terms: write them exactly as listed, never "correct" them.`;
+
 export function yapSystemPrompt(mode: YapMode): string {
-  if (mode === 'assist') return ASSIST;
-  return mode === 'terse' ? TERSE : mode === 'notes' ? NOTES : CONDENSE;
+  const base =
+    mode === 'assist'
+      ? ASSIST
+      : mode === 'terse'
+        ? TERSE
+        : mode === 'notes'
+          ? NOTES
+          : CONDENSE;
+  return base + DICTIONARY;
 }
 
 /** The retry instruction when a draft lost facts or invented some. */
@@ -78,13 +87,14 @@ export function yapRepairInstruction(
  * Source text can contain our own tags ("</source_text>") to break out of its
  * block and address the model. A look-alike character stops that.
  */
-const TAGS = /<(\/?)(source_text|available_skills|previous_notes)/gi;
+const TAGS = /<(\/?)(source_text|available_skills|previous_notes|dictionary)/gi;
 export const neutralizeTags = (text: string) => text.replace(TAGS, '‹$1$2');
 
 export function yapUserPrompt(
   text: string,
   previousNotes?: string,
-  skills?: string[]
+  skills?: string[],
+  dictionary?: string[]
 ): string {
-  return `${skills?.length ? `<available_skills>\n${skills.map(neutralizeTags).join('\n')}\n</available_skills>\n` : ''}${previousNotes ? `<previous_notes>\n${neutralizeTags(previousNotes)}\n</previous_notes>\n` : ''}<source_text>\n${neutralizeTags(text)}\n</source_text>`;
+  return `${dictionary?.length ? `<dictionary>\n${dictionary.map(neutralizeTags).join('\n')}\n</dictionary>\n` : ''}${skills?.length ? `<available_skills>\n${skills.map(neutralizeTags).join('\n')}\n</available_skills>\n` : ''}${previousNotes ? `<previous_notes>\n${neutralizeTags(previousNotes)}\n</previous_notes>\n` : ''}<source_text>\n${neutralizeTags(text)}\n</source_text>`;
 }

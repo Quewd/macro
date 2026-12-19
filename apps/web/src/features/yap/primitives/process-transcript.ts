@@ -34,6 +34,8 @@ export async function processTranscript(options: {
   mode: VoiceMode;
   text: string;
   skills?: string[];
+  /** Words and names to spell exactly as listed. */
+  dictionary?: string[];
   calls: YapModelCalls;
   signal?: AbortSignal;
   cache?: YapCache;
@@ -71,6 +73,7 @@ export async function processTranscript(options: {
           mode: options.mode === 'assist' ? 'assist' : 'terse',
           text: raw,
           skills: options.skills,
+          dictionary: options.dictionary,
         },
         options.calls,
         { signal: limit.signal, cache: options.cache }

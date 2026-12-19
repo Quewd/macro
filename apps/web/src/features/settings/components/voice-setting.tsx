@@ -3,11 +3,18 @@ import {
   prepareLocalModel,
 } from '@app/features/dictation/browser/local-transcribe';
 import {
+  dictionaryText,
   HOLD_TO_TALK_KEYS,
   holdToTalkKey,
   onDeviceDictation,
+  SPOKEN_LANGUAGES,
+  setDictionaryText,
   setHoldToTalkKey,
   setOnDeviceDictation,
+  setSnippetsText,
+  setSpokenLanguage,
+  snippetsText,
+  spokenLanguage,
 } from '@app/features/dictation/settings';
 import { assistAutoSend, setAssistAutoSend } from '@app/features/yap/mode';
 import { toast } from '@core/component/Toast/Toast';
@@ -97,6 +104,48 @@ export function VoiceSetting() {
             labelClass="sr-only"
             checked={assistAutoSend()}
             onChange={setAssistAutoSend}
+          />
+        </SettingsRow>
+        <SettingsRow
+          label="Spoken language"
+          description="Auto follows your browser. The on-device model reads English only; other languages use cloud transcription."
+        >
+          <select
+            class="rounded-md border border-edge bg-menu px-2 py-1 text-sm text-ink"
+            aria-label="Spoken language"
+            value={spokenLanguage()}
+            onChange={(event) => setSpokenLanguage(event.currentTarget.value)}
+          >
+            <option value="auto">Auto</option>
+            <For each={SPOKEN_LANGUAGES}>
+              {([tag, name]) => <option value={tag}>{name}</option>}
+            </For>
+          </select>
+        </SettingsRow>
+        <SettingsRow
+          label="Dictionary"
+          description="Names and terms to spell your way, one per line. Kept on this device. Fixes what speech gets wrong, and Yap and Assist keep these spellings."
+          align="start"
+        >
+          <textarea
+            class="h-24 w-64 rounded-md border border-edge bg-menu p-2 text-sm text-ink"
+            aria-label="Dictionary"
+            placeholder={'Quewd\nOpenWhispr'}
+            value={dictionaryText()}
+            onInput={(event) => setDictionaryText(event.currentTarget.value)}
+          />
+        </SettingsRow>
+        <SettingsRow
+          label="Snippets"
+          description="Say a trigger, get saved text. One per line: trigger => text. Kept on this device."
+          align="start"
+        >
+          <textarea
+            class="h-24 w-64 rounded-md border border-edge bg-menu p-2 text-sm text-ink"
+            aria-label="Snippets"
+            placeholder="cal link => https://cal.com/you/30"
+            value={snippetsText()}
+            onInput={(event) => setSnippetsText(event.currentTarget.value)}
           />
         </SettingsRow>
         <Show when={desktop && readiness() !== 'unsupported'}>

@@ -111,6 +111,8 @@ export async function* runYap(
     text: string;
     previousNotes?: string;
     skills?: string[];
+    /** Spellings to keep exactly. */
+    dictionary?: string[];
   },
   calls: YapModelCalls,
   options: {
@@ -133,7 +135,12 @@ export async function* runYap(
   }
   const base = {
     system: yapSystemPrompt(input.mode),
-    prompt: yapUserPrompt(input.text, input.previousNotes, input.skills),
+    prompt: yapUserPrompt(
+      input.text,
+      input.previousNotes,
+      input.skills,
+      input.dictionary
+    ),
     maxOutputTokens:
       options.maxOutputTokens ?? (input.mode === 'notes' ? 800 : 4000),
     abortSignal: options.signal,
