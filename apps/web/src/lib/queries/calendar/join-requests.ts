@@ -1,7 +1,7 @@
 import { thrownResultErrorHasCode, throwOnErr } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import { type MutationCallbacks, withCallbacks } from '@queries/utils';
+import { Telemetry } from '@quewd/observability';
 import type { CalendarJoinRequestDecision } from '@service-calendar/generated/schemas/calendarJoinRequestDecision';
 import { emailClient } from '@service-email/client';
 import { storageServiceClient } from '@service-storage/client';

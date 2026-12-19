@@ -12,9 +12,9 @@
  * worse than no telemetry.
  */
 
+import type { WarmClaim } from '@queries/agent-session/warm';
 import type { Span } from '@quewd/observability';
 import { Telemetry } from '@quewd/observability';
-import type { WarmClaim } from '@queries/agent-session/warm';
 import type {
   FoldedMessage,
   FoldedStreamEvent,

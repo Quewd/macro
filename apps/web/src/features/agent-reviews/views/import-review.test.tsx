@@ -1363,7 +1363,9 @@ describe('import review', () => {
     fireEvent.click(disclosure);
     expect(disclosure.getAttribute('aria-expanded')).toBe('true');
     const section = screen.getByRole('region', { name: 'Already in Quewd' });
-    expect(within(section).getAllByText('by ana@acme.example.com')).toHaveLength(2);
+    expect(
+      within(section).getAllByText('by ana@acme.example.com')
+    ).toHaveLength(2);
     expect(within(section).getByText('Old')).toBeTruthy();
     expect(within(section).queryByRole('link', { name: 'Old' })).toBeNull();
     expect(

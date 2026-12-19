@@ -1,11 +1,11 @@
 import { useOptionalGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import {
   compositeEntity,
   type UnifiedNotification,
 } from '@notifications/types';
+import { Telemetry } from '@quewd/observability';
 import type { MessageParent } from '@service-storage/messages';
 import type { JSXElement } from 'solid-js';
 import {

@@ -1,8 +1,4 @@
-import {
-  NOOP_SPAN,
-  type Span,
-  type TraceContext,
-} from '@quewd/observability';
+import { NOOP_SPAN, type Span, type TraceContext } from '@quewd/observability';
 import {
   type Accessor,
   createContext,

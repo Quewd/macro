@@ -5,8 +5,8 @@ import { useChannel } from '@core/context/channels';
 import { isMobile } from '@core/mobile/isMobile';
 import { getDisplayName, tryQuewdId } from '@core/user';
 import PhoneIcon from '@icon/system/regular/phone.svg';
-import { Telemetry } from '@quewd/observability';
 import { useActiveCallQuery, useLiveCallRecordQuery } from '@queries/call/call';
+import { Telemetry } from '@quewd/observability';
 import { Button } from '@ui';
 import {
   type Accessor,

@@ -1,5 +1,5 @@
-import { Telemetry } from '@quewd/observability';
 import { $isImageNode, $isVideoNode } from '@quewd/lexical-core';
+import { Telemetry } from '@quewd/observability';
 import {
   $getRoot,
   $isElementNode,

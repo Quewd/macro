@@ -1,8 +1,4 @@
-import {
-  type Span,
-  Telemetry,
-  type TraceContext,
-} from '@quewd/observability';
+import { type Span, Telemetry, type TraceContext } from '@quewd/observability';
 
 /**
  * The first not-done read's span, from when the channel enables it until its

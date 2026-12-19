@@ -1,8 +1,8 @@
 import { useUserId } from '@core/context/user';
 import { throwOnErr } from '@core/util/result';
 import type { CacheHost } from '@graphql-cache/index';
-import { Telemetry } from '@quewd/observability';
 import { subscribeToVisibleCacheChanges } from '@queries/subscribe-to-visible-cache-changes';
+import { Telemetry } from '@quewd/observability';
 import type { VisibleCalendar } from '@service-calendar/generated/schemas/visibleCalendar';
 import { emailClient } from '@service-email/client';
 import { CalendarsDocument } from '@service-storage/graphql/generated/graphql';

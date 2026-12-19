@@ -12,7 +12,6 @@ import {
 } from '@core/util/uploadFile';
 
 import { mergeRegister } from '@lexical/utils';
-import { Telemetry } from '@quewd/observability';
 import {
   type BinaryDocumentError,
   fetchBinaryDocumentData,
@@ -27,6 +26,7 @@ import {
   type MediaType,
   VideoNode,
 } from '@quewd/lexical-core';
+import { Telemetry } from '@quewd/observability';
 import { fileExtension } from '@service-storage/util/filename';
 import {
   $createNodeSelection,

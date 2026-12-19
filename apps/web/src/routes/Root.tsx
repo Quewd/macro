@@ -40,9 +40,9 @@ import { EntityProvider } from '@entity';
 import { MaybeTauriProvider } from '@macro/tauri';
 import { useNotificationCoverTimeout } from '@macro/tauri/notification-launch';
 import { TauriRouteListener } from '@macro/tauri/TauriProvider';
-import { Telemetry } from '@quewd/observability';
 import { invalidateUserInfo, prefetchUserInfo } from '@queries/auth/user-info';
 import { createAppChannelDirectory } from '@queries/channel/directory';
+import { Telemetry } from '@quewd/observability';
 import { MetaProvider, Title } from '@solidjs/meta';
 import {
   HashRouter,

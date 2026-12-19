@@ -1,10 +1,10 @@
-import { NOOP_SPAN } from '@quewd/observability';
 import {
   type UrlResolver,
   WebsocketBuilder,
   WebsocketConnectionState,
 } from '@quewd/collaboration/websocket';
 import { createWebsocketStateSignal } from '@quewd/collaboration/websocket/solid/state-signal';
+import { NOOP_SPAN } from '@quewd/observability';
 import { createRoot } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

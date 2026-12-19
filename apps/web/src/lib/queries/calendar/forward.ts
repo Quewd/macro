@@ -1,6 +1,6 @@
 import { thrownResultErrorHasCode, throwOnErr } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import type { MutationCallbacks } from '@queries/utils';
+import { Telemetry } from '@quewd/observability';
 import { emailClient } from '@service-email/client';
 import { ForwardCalendarEventErrorCode } from '@service-email/generated/schemas/forwardCalendarEventErrorCode';
 import type { ForwardCalendarEventResponse } from '@service-email/generated/schemas/forwardCalendarEventResponse';

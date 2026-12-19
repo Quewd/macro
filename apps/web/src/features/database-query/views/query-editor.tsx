@@ -5,13 +5,13 @@ import ArrowUpIcon from '@icon/system/regular/arrow-up.svg';
 import CodeIcon from '@icon/system/regular/code.svg';
 import PlayIcon from '@icon/system/regular/play.svg';
 import TableIcon from '@icon/system/regular/table.svg';
-import { Telemetry } from '@quewd/observability';
 import {
   DATABASE_QUERY_CHART_MODES,
   type DatabaseQueryDisplayMode,
   isDatabaseQueryChartMode,
   isDatabaseQueryDisplayMode,
 } from '@quewd/lexical-core/nodes/databaseQueryData';
+import { Telemetry } from '@quewd/observability';
 import { Button } from '@ui/components/Button';
 import { Hotkey } from '@ui/components/Hotkey';
 import {

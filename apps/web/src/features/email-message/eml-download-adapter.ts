@@ -1,8 +1,8 @@
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { downloadFile } from '@filesystem/download';
-import { Telemetry } from '@quewd/observability';
 import { getEmailMessageEml } from '@queries/email/message-source';
+import { Telemetry } from '@quewd/observability';
 import type { EmailMessage } from './core/email-message';
 
 const MAX_FILENAME_STEM_CHARS = 120;

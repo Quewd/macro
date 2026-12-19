@@ -3,12 +3,12 @@ import { enableProjectTemplates } from '@core/constant/featureFlags';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode, throwOnErr } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import { entityPropertyFromApi } from '@property/api/converters';
 import { toPropertyDefinitionDomain } from '@property/utils/transforms';
 import { queryReadyGate } from '@queries/gate';
 import { useListPropertiesQuery } from '@queries/properties/definitions';
 import { useUserTeamsQuery } from '@queries/team/teams';
+import { Telemetry } from '@quewd/observability';
 import type { ProjectTemplate } from '@service-storage/generated/schemas/projectTemplate';
 import type { ProjectTemplateConfiguration } from '@service-storage/generated/schemas/projectTemplateConfiguration';
 import {

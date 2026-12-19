@@ -1,6 +1,6 @@
 import { throwOnErr } from '@core/util/result';
-import { type Span, Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   emailClient,
   SIGNATURE_IMAGES_UNRESOLVED_CODE,

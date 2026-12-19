@@ -1,7 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { type EmailEntity, type EntityData, isEmailEntity } from '@entity';
-import { Telemetry } from '@quewd/observability';
 import { useDeleteDraftMutation } from '@queries/email/draft';
 import { publishDraftDeleted } from '@queries/email/draft-lifecycle-events';
 import {
@@ -14,6 +13,7 @@ import {
   readServerThreadDrafts,
   type ThreadDraftHandle,
 } from '@queries/email/thread-drafts';
+import { Telemetry } from '@quewd/observability';
 import { err, ok, type Result, ResultAsync } from 'neverthrow';
 import { match } from 'ts-pattern';
 import type { EntityActionListState } from './entity-action-context';

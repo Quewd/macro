@@ -1,4 +1,3 @@
-import type { Telemetry } from '@quewd/observability';
 import {
   currentQueryAccount,
   isCurrentQueryAccount,
@@ -6,6 +5,7 @@ import {
   queryAccountSession,
 } from '@queries/auth/account-scope';
 import { queryClient } from '@queries/client';
+import type { Telemetry } from '@quewd/observability';
 import type {
   MergeGithubPullRequestRequest,
   MergeGithubPullRequestResponse,

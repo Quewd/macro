@@ -1,5 +1,5 @@
-import type { Span } from '@quewd/observability';
 import { loadDocumentFile } from '@queries/storage/binary-document';
+import type { Span } from '@quewd/observability';
 import type { AccessLevel } from '@service-storage/generated/schemas/accessLevel';
 import type { DocumentMetadata } from '@service-storage/generated/schemas/documentMetadata';
 

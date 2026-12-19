@@ -45,8 +45,8 @@ import {
   ListLayoutProvider,
   type SearchLocation,
 } from '@entity';
-import { Telemetry } from '@quewd/observability';
 import { useDatabaseDiscoverySync } from '@queries/storage/databases';
+import { Telemetry } from '@quewd/observability';
 import { Button, CommandMenuListItem } from '@ui';
 import {
   type Accessor,

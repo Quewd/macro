@@ -12,7 +12,6 @@ import { IS_MAC } from '@core/constant/isMac';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { handleFileFolderDrop } from '@core/util/upload';
-import { Telemetry } from '@quewd/observability';
 import {
   AwaitNode,
   CommentNode,
@@ -20,6 +19,7 @@ import {
   type PeerIdValidator,
   peerIdPlugin,
 } from '@quewd/lexical-core';
+import { Telemetry } from '@quewd/observability';
 import type { Accessor } from 'solid-js';
 import type { MarkdownEditorErrors } from '../constants';
 import type { LexicalWrapper } from '../context/LexicalWrapperContext';

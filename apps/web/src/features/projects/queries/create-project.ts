@@ -1,10 +1,10 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { throwOnErr } from '@core/util/result';
 import type { CacheHost } from '@graphql-cache/host/types';
-import { Telemetry } from '@quewd/observability';
 import { propertyValueToApi } from '@property/api/converters';
 import { toGraphqlSetPropertyValue } from '@queries/properties/graphql/entity';
 import { refetchSoupEntity } from '@queries/soup/cache';
+import { Telemetry } from '@quewd/observability';
 import type { CreateInitiativeInput } from '@service-storage/graphql/generated/graphql';
 import type {
   initiativeClient,

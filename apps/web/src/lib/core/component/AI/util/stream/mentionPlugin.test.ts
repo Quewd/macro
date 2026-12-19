@@ -2,8 +2,8 @@ import type { ChatStream } from '@service-cognition/generated/schemas';
 import { describe, expect, it } from 'vitest';
 import {
   createMentionBufferPlugin,
-  MAX_QUEWD_XML_LENGTH,
   MAX_MENTION_LENGTH,
+  MAX_QUEWD_XML_LENGTH,
   MENTION_CLOSE,
   MENTION_OPEN,
 } from './mentionPlugin';

@@ -67,7 +67,6 @@ import {
   extractUserMentions,
   trimEdgeUserMentions,
 } from '@core/util/taskExtraction';
-import { Telemetry } from '@quewd/observability';
 import { MessageNotificationIndexContext } from '@notifications/components/MarkMessageNotifications';
 import { recordChannelViewWhenIdle } from '@queries/channel/activity';
 import { useChannelParticipantsQuery } from '@queries/channel/channel-participants';
@@ -97,6 +96,7 @@ import {
   buildMentionMarkdownString,
   markdownToPlainText,
 } from '@quewd/lexical-core';
+import { Telemetry } from '@quewd/observability';
 import { ChannelTypeEnum } from '@service-storage/client';
 import { tourTarget } from '@ui/components/Tour';
 import { cn } from '@ui/utils/classname';

@@ -29,7 +29,6 @@ import GmailIcon from '@icon/gmail-color.svg';
 import OutlookIcon from '@icon/outlook-color.svg';
 import ArrowsClockwiseIcon from '@icon/system/regular/arrows-clockwise.svg?component-solid';
 import CalendarSlashIcon from '@icon/system/regular/calendar-slash.svg?component-solid';
-import { Telemetry } from '@quewd/observability';
 import {
   fetchEmailConnectionProviders,
   useGmailAvailable,
@@ -42,6 +41,7 @@ import {
   getBackfillProgress,
 } from '@queries/email/backfill';
 import { useRemoveInboxMutation } from '@queries/email/link';
+import { Telemetry } from '@quewd/observability';
 import type { Link as EmailLink } from '@service-email/generated/schemas/link';
 import { SyncStatus } from '@service-email/generated/schemas/syncStatus';
 import { cn, Dialog, Panel, Tooltip } from '@ui';

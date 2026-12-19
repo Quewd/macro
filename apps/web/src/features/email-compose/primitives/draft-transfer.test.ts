@@ -1,5 +1,3 @@
-import { Telemetry } from '@quewd/observability';
-import { StackContextManager } from '@quewd/observability/web';
 import { context, propagation, trace } from '@opentelemetry/api';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
 import {
@@ -7,6 +5,8 @@ import {
   type ReadableSpan,
 } from '@opentelemetry/sdk-trace-base';
 import { transferEmailDraft } from '@queries/email/draft';
+import { Telemetry } from '@quewd/observability';
+import { StackContextManager } from '@quewd/observability/web';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import {
   DraftTransferAborted,

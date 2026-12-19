@@ -1,7 +1,6 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode } from '@core/util/result';
 import { schema } from '@loro-mirror/core';
-import type { Span } from '@quewd/observability';
 import { createAwareness } from '@quewd/collaboration/collab/awareness';
 import type { Chatter } from '@quewd/collaboration/collab/chatter';
 import { createSyncEngine } from '@quewd/collaboration/collab/engine';
@@ -29,6 +28,7 @@ import {
   WALSyncer,
 } from '@quewd/collaboration/collab/wal';
 import type { PeerPresence } from '@quewd/graphics/loro';
+import type { Span } from '@quewd/observability';
 import type { LoroDoc } from 'loro-crdt';
 import { err, errAsync, type ResultAsync } from 'neverthrow';
 import {

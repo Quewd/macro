@@ -1,6 +1,5 @@
 import { staticFileIdEndpoint } from '@core/constant/servers';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@quewd/observability';
 import {
   type ExternalChatApi,
   invalidateExternalChat,
@@ -12,6 +11,7 @@ import {
 } from '@queries/external-chats';
 import { useExternalChatSync } from '@queries/external-chats/sync';
 import { queryReadyGate } from '@queries/gate';
+import { Telemetry } from '@quewd/observability';
 import type { UseQueryResult } from '@tanstack/solid-query';
 import { type Accessor, createEffect, on, onCleanup } from 'solid-js';
 import { createStore, reconcile } from 'solid-js/store';

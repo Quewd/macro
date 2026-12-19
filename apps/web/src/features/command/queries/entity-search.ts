@@ -9,8 +9,8 @@ import { type EntityItem, exclude } from '@core/context/quickAccess/types';
 import { useUserId } from '@core/context/user';
 import { debouncedDependent } from '@core/util/debounce';
 import { isTransientRequestError } from '@core/util/request-error';
-import { Telemetry } from '@quewd/observability';
 import { useTeamMembers } from '@queries/team/members';
+import { Telemetry } from '@quewd/observability';
 import {
   type Accessor,
   createEffect,

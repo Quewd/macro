@@ -1,5 +1,5 @@
-import { Telemetry } from '@quewd/observability';
 import { fetchCalendarMentionPreview } from '@queries/calendar/mention-preview';
+import { Telemetry } from '@quewd/observability';
 import { type Accessor, createSignal } from 'solid-js';
 import {
   type CalendarEventTime,

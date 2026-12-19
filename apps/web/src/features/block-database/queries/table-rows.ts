@@ -6,7 +6,6 @@ import { databaseSqlSchema } from '@core/database-sql/catalog';
 import type { DatabaseOp } from '@core/database-sql/generated/types';
 import type { DatabaseSqlReadReason } from '@core/database-sql/trace';
 import { type ResultError, thrownResultErrorHasCode } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import {
   createDatabaseSqlQuery,
   type DatabaseSqlQuery,
@@ -19,6 +18,7 @@ import {
 } from '@queries/database-sql/create-database-sql-query';
 import { databaseDetailQueryOptions } from '@queries/storage/databases';
 import { databasesKeys } from '@queries/storage/keys';
+import { Telemetry } from '@quewd/observability';
 import { storageServiceClient } from '@service-storage/client';
 import type {
   DatabaseOpsError,

@@ -29,13 +29,13 @@ import {
 } from '@core/database-sql/wasm-module';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { CacheChangeListener, CacheHost } from '@graphql-cache/host/types';
-import { Telemetry } from '@quewd/observability';
 import {
   currentQueryAccount,
   type QueryAccount,
 } from '@queries/auth/account-scope';
 import { useQueryAccount } from '@queries/auth/use-query-account';
 import { subscribeToVisibleCacheChanges } from '@queries/subscribe-to-visible-cache-changes';
+import { Telemetry } from '@quewd/observability';
 import {
   getGraphqlSoupCacheHost,
   getGraphqlSoupClient,

@@ -1,13 +1,13 @@
 import { t } from '@app/lib/i18n';
 import type { SplitContent } from '@components/app/split-layout/layoutManager';
 import { toast } from '@core/component/Toast/Toast';
-import { Telemetry } from '@quewd/observability';
 import {
   currentQueryAccount,
   isCurrentQueryAccount,
   type QueryAccount,
 } from '@queries/auth/account-scope';
 import { getOrCreateDirectMessageChannel } from '@queries/channel/get-or-create-dm';
+import { Telemetry } from '@quewd/observability';
 
 /**
  * Opens the DM with an agent teammate: the real one, created if needed. An

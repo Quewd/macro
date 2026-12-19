@@ -1,6 +1,6 @@
 import { throwOnErr } from '@core/util/result';
-import { NOOP_SPAN, type Span } from '@quewd/observability';
 import { fetchSyncDocumentOpenContext } from '@queries/storage/documentLoad/sync-document-context';
+import { NOOP_SPAN, type Span } from '@quewd/observability';
 import type { AccessLevel } from '@service-storage/generated/schemas/accessLevel';
 import type { DocumentMetadata } from '@service-storage/generated/schemas/documentMetadata';
 import { createSyncServiceSource } from '@service-sync/source';

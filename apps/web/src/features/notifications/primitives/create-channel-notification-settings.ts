@@ -9,7 +9,6 @@ import { useIsAuthenticated } from '@core/context/user';
 import { catchToResult } from '@core/util/result';
 import type { ChannelEntity } from '@entity';
 import { isMentionsOnlyItem } from '@entity/utils/notification';
-import { Telemetry } from '@quewd/observability';
 import { queryAccountSession } from '@queries/auth/account-scope';
 import {
   channelIdWindow,
@@ -26,6 +25,7 @@ import {
   useSectionNotificationSettingsQuery,
 } from '@queries/notification/notification-settings';
 import { useMutedEntitiesQuery } from '@queries/notification/unsubscribes';
+import { Telemetry } from '@quewd/observability';
 import type { ChannelNotificationKind } from '@service-notification/generated/schemas/channelNotificationKind';
 import type { SectionMute } from '@service-notification/generated/schemas/sectionMute';
 import {

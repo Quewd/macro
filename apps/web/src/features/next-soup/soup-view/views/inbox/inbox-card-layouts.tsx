@@ -1,7 +1,7 @@
 import { ListPropertyValue } from '@app/features/next-soup/soup-view/views/tasks/list-property-value';
 import { formatCallDuration } from '@block-call/utils';
-import { channelListName } from '@channel/group-chat-name';
 import { ChannelIcon } from '@channel/channel-icon';
+import { channelListName } from '@channel/group-chat-name';
 import { BotIcon } from '@channel/Message/BotIcon';
 import { MACRO_AI_BOT_ID, QUEWD_AI_NAME } from '@channel/quewdAi';
 import { EntityIcon, getEntityIconType } from '@core/component/EntityIcon';

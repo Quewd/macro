@@ -5,8 +5,8 @@ import {
   optimisticMutationDispositionOf,
 } from '@graphql-cache/exchange/optimistic';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@quewd/observability';
 import { getActiveGraphqlSoupRevalidations } from '@queries/soup/graphql/active-queries';
+import { Telemetry } from '@quewd/observability';
 import {
   type UpdateEntityPropertyOptionsInput,
   UpdateSoupEntityPropertyOptionsDocument,

@@ -11,7 +11,6 @@ import { formatDate, formatTime } from '@core/util/date';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isPlatform } from '@core/util/platform';
 import { getLegacyAppOrigin } from '@core/util/webOrigin';
-import { Telemetry } from '@quewd/observability';
 import { useInitGmailLink } from '@queries/auth';
 import {
   fetchEmailConnectionProviders,
@@ -20,6 +19,7 @@ import {
 import { invalidateUserInfo } from '@queries/auth/user-info';
 import { invalidateEmailLinks, useEmailLinksQuery } from '@queries/email/link';
 import { queryReadyGate } from '@queries/gate';
+import { Telemetry } from '@quewd/observability';
 import type { ConsentScopes } from '@service-auth/client';
 import { findTooManyPendingLinks } from '@service-auth/pending-links-refusal';
 import {

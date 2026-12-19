@@ -1,11 +1,7 @@
 // A by-ID read that reads the server directly while the cache has not
 // answered: when it starts, what ends it, and the trace it sends.
 import { fireAndForget } from '@core/util/fireAndForget';
-import {
-  type Span,
-  Telemetry,
-  type TraceContext,
-} from '@quewd/observability';
+import { type Span, Telemetry, type TraceContext } from '@quewd/observability';
 import { CombinedError, type OperationResult } from '@urql/core';
 import { createEffect, createRoot } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

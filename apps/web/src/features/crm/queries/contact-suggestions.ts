@@ -1,5 +1,5 @@
-import { Telemetry } from '@quewd/observability';
 import { soupKeys } from '@queries/soup/keys';
+import { Telemetry } from '@quewd/observability';
 import { fetchCrmContacts } from '@service-storage/crm-contacts';
 import { infiniteQueryOptions, useInfiniteQuery } from '@tanstack/solid-query';
 import type { Accessor } from 'solid-js';

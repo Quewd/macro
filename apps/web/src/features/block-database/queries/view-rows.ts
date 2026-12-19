@@ -14,13 +14,13 @@ import {
 } from '@core/database-sql/profile';
 import type { DatabaseSqlReadReason } from '@core/database-sql/trace';
 import { buildDatabaseSqlCatalog } from '@core/database-sql/wasm-module';
-import { Telemetry } from '@quewd/observability';
 import type {
   DatabaseSqlQuery,
   DatabaseSqlRun,
   DatabaseSqlStatement,
 } from '@queries/database-sql/create-database-sql-query';
 import { rowCells } from '@queries/database-sql/graphql-source';
+import { Telemetry } from '@quewd/observability';
 import {
   type DatabaseViewPage,
   type DatabaseViewPageRequest,

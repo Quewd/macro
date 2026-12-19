@@ -83,7 +83,6 @@ import {
   type WithNotification,
   type WithSearch,
 } from '@entity';
-import { Telemetry } from '@quewd/observability';
 import {
   compositeEntity,
   documentCommentLocation,
@@ -123,6 +122,7 @@ import {
   bulkMarkNotificationsAsUndone,
 } from '@queries/notification/user-notifications';
 import { hideSearchEntities } from '@queries/soup/cache';
+import { Telemetry } from '@quewd/observability';
 import { isAfter } from 'date-fns';
 import { match } from 'ts-pattern';
 import { applyGraphqlDoneOptimistic } from './actions/graphql-done-optimism';

@@ -1,7 +1,7 @@
 import { throwOnErr } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import { type MutationCallbacks, withCallbacks } from '@queries/utils';
+import { Telemetry } from '@quewd/observability';
 import type { CalendarEvent } from '@service-calendar/generated/schemas/calendarEvent';
 import { emailClient } from '@service-email/client';
 import type { InvitationResolution } from '@service-email/generated/schemas/invitationResolution';

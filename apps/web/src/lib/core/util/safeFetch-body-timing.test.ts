@@ -1,5 +1,3 @@
-import { Telemetry } from '@quewd/observability';
-import { StackContextManager } from '@quewd/observability/web';
 import { context, trace } from '@opentelemetry/api';
 import { hrTimeToMilliseconds } from '@opentelemetry/core';
 import {
@@ -7,6 +5,8 @@ import {
   InMemorySpanExporter,
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
+import { Telemetry } from '@quewd/observability';
+import { StackContextManager } from '@quewd/observability/web';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { safeFetch } from './safeFetch';
 

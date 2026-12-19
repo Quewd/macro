@@ -1,12 +1,12 @@
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { throwOnErr } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import { invalidateUserInfo } from '@queries/auth/user-info';
 import { invalidateCalendarViews } from '@queries/calendar/sync';
 import { queryClient } from '@queries/client';
 import { revalidateMailFolderLists } from '@queries/soup/graphql/mail-list-revalidation';
 import { invalidateAllSoup } from '@queries/soup/normalized-cache';
+import { Telemetry } from '@quewd/observability';
 import { emailClient } from '@service-email/client';
 import type { ListLinksResponse } from '@service-email/generated/schemas';
 import { useMutation, useQuery } from '@tanstack/solid-query';

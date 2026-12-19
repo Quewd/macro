@@ -25,10 +25,10 @@ import {
   isEmailEntity,
   isTaskEntity,
 } from '@entity';
-import { Telemetry } from '@quewd/observability';
 import { SYSTEM_PROPERTY_IDS } from '@property/constants';
 import type { Property, PropertyDefinitionDomain } from '@property/types';
 import { useIsAdminOfTeammate, useIsTeamAdmin } from '@queries/team/teams';
+import { Telemetry } from '@quewd/observability';
 import { createEffect, onCleanup } from 'solid-js';
 import type { EntityActionNavigationEvent } from './entity-action-context';
 import {

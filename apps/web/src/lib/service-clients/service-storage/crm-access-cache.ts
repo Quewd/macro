@@ -13,9 +13,9 @@ import {
 } from '@graphql-cache/generation-mirror';
 import type { CacheHost } from '@graphql-cache/host/types';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@quewd/observability';
 import { fetchUserInfo } from '@queries/auth/user-info';
 import { queryClient, queryPersistence } from '@queries/client';
+import { Telemetry } from '@quewd/observability';
 import { focusManager, onlineManager } from '@tanstack/solid-query';
 import { dssFetch } from './client';
 import {

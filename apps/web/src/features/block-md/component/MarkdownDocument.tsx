@@ -1,7 +1,6 @@
 import { TraceFlow, useFlow } from '@app/observability/flow';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { DocumentEntity } from '@entity';
-import type { Span } from '@quewd/observability';
 import {
   createLoroManager,
   type LoroManager,
@@ -20,6 +19,7 @@ import {
   LORO_WAL_DB_NAME,
 } from '@quewd/collaboration/collab/wal';
 import { MARKDOWN_LORO_SCHEMA } from '@quewd/lexical-core/markdown-loro-schema';
+import type { Span } from '@quewd/observability';
 import { Scroll } from '@ui';
 import type { ResultAsync } from 'neverthrow';
 import {

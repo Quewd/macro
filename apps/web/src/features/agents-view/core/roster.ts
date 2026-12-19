@@ -6,8 +6,8 @@ import {
 } from '@core/constant/cursorAgent';
 import {
   isQuewdAgentId,
-  QUEWD_AGENT_HANDLE,
   MACRO_AGENT_NAME,
+  QUEWD_AGENT_HANDLE,
   QUEWD_HARNESS_NAME,
 } from '@core/constant/quewdAgent';
 import { isQuewdNewId } from '@core/constant/quewdNew';

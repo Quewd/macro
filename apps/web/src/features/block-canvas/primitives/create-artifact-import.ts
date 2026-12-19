@@ -1,5 +1,4 @@
 import { beginInteraction } from '@app/observability/flow';
-import type { Span } from '@quewd/observability';
 import {
   type GraphicsDocument,
   insertShapesCommand,
@@ -11,6 +10,7 @@ import type {
   ArtifactLibrary,
   ArtifactLibraryEdit,
 } from '@quewd/graphics/loro';
+import type { Span } from '@quewd/observability';
 import { err, ok, type Result, ResultAsync } from 'neverthrow';
 import { createSignal } from 'solid-js';
 import { artifactKind, staticImageReference } from '../core/artifact-document';

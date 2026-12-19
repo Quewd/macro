@@ -1,10 +1,10 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@quewd/observability';
 import {
   pendingNotificationNavigation,
   receiveNotificationTap,
 } from '@notifications/notification-navigation-intent';
 import { notificationOpenSpan } from '@notifications/notification-open-trace';
+import { Telemetry } from '@quewd/observability';
 import { createEffect, on, onCleanup, onMount } from 'solid-js';
 import {
   createPushApi,

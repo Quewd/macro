@@ -7,7 +7,6 @@ import Eye from '@icon/system/regular/eye.svg';
 import FileDashed from '@icon/system/regular/file-dashed.svg';
 import GitMerge from '@icon/system/regular/git-merge.svg';
 import XCircle from '@icon/system/regular/x-circle.svg';
-import { Telemetry } from '@quewd/observability';
 import {
   currentQueryAccount,
   isCurrentQueryAccount,
@@ -17,6 +16,7 @@ import { useSetGithubPullRequestAutoMergeMutation } from '@queries/storage/pr-au
 import { invalidateActivePrGithubQueries } from '@queries/storage/pr-detail-sync';
 import { useSetGithubPullRequestDraftMutation } from '@queries/storage/pr-draft';
 import { useSetGithubPullRequestStateMutation } from '@queries/storage/pr-state';
+import { Telemetry } from '@quewd/observability';
 import type {
   GithubMergeMethod,
   GithubPullRequestMergeability,

@@ -19,10 +19,10 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { NativeRequestTooLargeError } from '@core/util/platformFetch';
 import { holdAutomaticReload } from '@core/util/reloadForNewerBuild';
 import type { ResultError } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import { cachedUserId } from '@queries/auth/cached-user-id';
 import { waitForDocumentContentReady } from '@queries/storage/document-location';
 import { notifyFolderPlaced } from '@queries/storage/folder-placed';
+import { Telemetry } from '@quewd/observability';
 import {
   DOCUMENT_NAME_TOO_LONG_CODE,
   storageServiceClient,

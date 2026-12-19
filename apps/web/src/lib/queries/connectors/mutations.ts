@@ -1,8 +1,8 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { throwOnErr } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import { invalidateGithubLinkStatus } from '@queries/auth/github-link';
 import { invalidateAllSoup } from '@queries/soup/normalized-cache';
+import { Telemetry } from '@quewd/observability';
 import { cognitionApiServiceClient } from '@service-cognition/client';
 import type {
   AddServerRequest,

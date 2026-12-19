@@ -8,7 +8,6 @@ import {
   networkRevalidationIncomplete,
 } from '@graphql-cache/exchange/network-revalidation-exchange';
 import { optimisticMutationDispositionOf } from '@graphql-cache/exchange/optimistic';
-import { type Span, Telemetry } from '@quewd/observability';
 import { renameAgentSession } from '@queries/agent-session/entity-mutations';
 import {
   assertQueryAccount,
@@ -29,6 +28,7 @@ import { refreshActiveGraphqlSoupQueries } from '@queries/soup/graphql/active-qu
 import { soupKeys } from '@queries/soup/keys';
 import { ownTouchStamp } from '@queries/soup/normalized-cache/own-touch';
 import { type MutationCallbacks, withCallbacks } from '@queries/utils';
+import { type Span, Telemetry } from '@quewd/observability';
 import type { ItemType } from '@service-storage/client';
 import { ChannelTypeEnum } from '@service-storage/client';
 import {

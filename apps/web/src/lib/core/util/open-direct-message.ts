@@ -9,9 +9,9 @@ import {
   useOptionalChannelDirectory,
 } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
-import { Telemetry, type TraceContext } from '@quewd/observability';
 import { QueryAccountChangedError } from '@queries/auth/account-scope';
 import { existingDirectMessage } from '@queries/channel/get-or-create-dm';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 
 const SIGN_IN_CHANGED = Symbol('sign-in changed');
 

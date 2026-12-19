@@ -5,8 +5,8 @@ import { useSplitLayout } from '@components/app/split-layout/layout';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { openInNewSplitForMention } from '@core/util/openInNewSplit';
-import { Telemetry } from '@quewd/observability';
 import { getItemPreview, isAccessiblePreviewItem } from '@queries/preview';
+import { Telemetry } from '@quewd/observability';
 
 /** Capture the database's source panel before the authorized preview resolves. */
 export function createDatabaseDocumentNavigation() {

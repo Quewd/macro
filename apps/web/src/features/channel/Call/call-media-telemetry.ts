@@ -1,8 +1,4 @@
-import {
-  type Attributes,
-  type Span,
-  Telemetry,
-} from '@quewd/observability';
+import { type Attributes, type Span, Telemetry } from '@quewd/observability';
 
 /** Provider messages can contain device labels, URLs, or credentials. */
 export function callMediaErrorType(error: unknown): string {

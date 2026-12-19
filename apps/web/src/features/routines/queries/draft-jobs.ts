@@ -2,12 +2,12 @@ import { handleAiUsageLimitError } from '@app/features/paywall/ai-usage-limit-ha
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode, throwOnErr } from '@core/util/result';
 import { sleep } from '@core/util/sleep';
-import { Telemetry } from '@quewd/observability';
 import {
   queryAccountSession,
   queryAccountSessionPending,
 } from '@queries/auth/account-scope';
 import { queryClient } from '@queries/client';
+import { Telemetry } from '@quewd/observability';
 import { scheduledActionClient } from '@service-scheduled-action/client';
 import type { DraftJob } from '@service-scheduled-action/generated/schemas';
 import { queryOptions, useQuery } from '@tanstack/solid-query';

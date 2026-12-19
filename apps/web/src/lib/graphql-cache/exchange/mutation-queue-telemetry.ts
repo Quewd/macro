@@ -19,11 +19,7 @@
  */
 
 import { fireAndForget } from '@core/util/fireAndForget';
-import {
-  type Span,
-  Telemetry,
-  type TraceContext,
-} from '@quewd/observability';
+import { type Span, Telemetry, type TraceContext } from '@quewd/observability';
 import type { CombinedError } from '@urql/core';
 import type { ClaimedMutation, EngineLockTiming } from '../protocol';
 

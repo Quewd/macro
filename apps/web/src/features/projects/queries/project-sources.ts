@@ -3,7 +3,6 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode, throwOnErr } from '@core/util/result';
 import { withinBudget } from '@core/util/within-budget';
 import type { CacheHost } from '@graphql-cache/host/types';
-import { Telemetry } from '@quewd/observability';
 import { SYSTEM_PROPERTY_IDS } from '@property/identifiers';
 import { useListPropertiesQuery } from '@queries/properties/definitions';
 import {
@@ -13,6 +12,7 @@ import {
 import { propertiesKeys } from '@queries/properties/keys';
 import { removeSearchEntities } from '@queries/soup/cache';
 import { soupKeys } from '@queries/soup/keys';
+import { Telemetry } from '@quewd/observability';
 import type { initiativeClient } from '@service-storage/initiative';
 import { type QueryClient, useMutation } from '@tanstack/solid-query';
 import { type Client, CombinedError } from '@urql/core';

@@ -2,7 +2,6 @@ import { ENABLE_DOCUMENT_MENTION_NOTIFICATIONS } from '@core/constant/featureFla
 import type { Entity } from '@core/types';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { muteItemForRef } from '@entity/utils/notification';
-import { Telemetry } from '@quewd/observability';
 import {
   currentQueryAccount,
   isCurrentQueryAccount,
@@ -25,6 +24,7 @@ import {
   useMarkNotificationsAsSeenMutation,
   useUserNotificationsQuery,
 } from '@queries/notification/user-notifications';
+import { Telemetry } from '@quewd/observability';
 import type { UserUnsubscribe } from '@service-notification/generated/schemas';
 import { subscribeGraphqlSoupReconnected } from '@service-storage/graphql-soup';
 import { subscribeToGraphqlNotificationPatches } from '@service-storage/graphql-soup-websocket';

@@ -12,9 +12,9 @@ import {
   hasAutomaticReloadHolds,
   syncNativeReloadHold,
 } from '@core/util/reloadForNewerBuild';
-import { Telemetry } from '@quewd/observability';
 import { PlatformNotificationProvider } from '@notifications';
 import { queryPersistence } from '@queries/client';
+import { Telemetry } from '@quewd/observability';
 import type { RouteSectionProps } from '@solidjs/router';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';

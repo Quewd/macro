@@ -1,8 +1,5 @@
 // From the agents view's New agent dialog (#12978, by Jacob).
-import {
-  PORTRAIT_PALETTES,
-  type PortraitColour,
-} from '@quewd/agent-portrait';
+import { PORTRAIT_PALETTES, type PortraitColour } from '@quewd/agent-portrait';
 import { cn } from '@ui';
 import { For } from 'solid-js';
 

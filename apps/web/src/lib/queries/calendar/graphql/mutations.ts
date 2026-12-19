@@ -13,8 +13,8 @@ import {
   selectRecords,
 } from '@graphql-cache/index';
 import type { MutationSettlement } from '@graphql-cache/protocol';
-import type { Span } from '@quewd/observability';
 import { queryAccountSession } from '@queries/auth/account-scope';
+import type { Span } from '@quewd/observability';
 import type { CalendarEvent } from '@service-calendar/generated/schemas/calendarEvent';
 import { CalendarMutationErrorCode } from '@service-calendar/generated/schemas/calendarMutationErrorCode';
 import type { CalendarOccurrenceItem } from '@service-storage/generated/schemas/calendarOccurrenceItem';

@@ -1,7 +1,7 @@
 import type { EmailMessage } from '@app/features/email-message/core/email-message';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@quewd/observability';
 import { useMessageReadVisibility } from '@notifications/components/MessageReadVisibility';
+import { Telemetry } from '@quewd/observability';
 import {
   type Accessor,
   createEffect,

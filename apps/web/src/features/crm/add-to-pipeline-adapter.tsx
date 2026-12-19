@@ -1,6 +1,6 @@
-import { Telemetry } from '@quewd/observability';
 import { queryReadyGate } from '@queries/gate';
 import { useCurrentTeamQuery } from '@queries/team/teams';
+import { Telemetry } from '@quewd/observability';
 import type { Client } from '@urql/core';
 import { type Accessor, createMemo } from 'solid-js';
 import {

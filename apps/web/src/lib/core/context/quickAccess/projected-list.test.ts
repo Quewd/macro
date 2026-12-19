@@ -4,13 +4,13 @@ import type {
   SearchDocumentWire,
 } from '@graphql-cache/index';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@quewd/observability';
 import { SpanStatusCode, trace } from '@opentelemetry/api';
 import {
   BasicTracerProvider,
   InMemorySpanExporter,
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
+import { Telemetry } from '@quewd/observability';
 import { createRoot, createSignal } from 'solid-js';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {

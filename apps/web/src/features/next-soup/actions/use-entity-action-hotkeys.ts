@@ -13,10 +13,10 @@ import { type HotkeyToken, TOKENS } from '@core/hotkey/tokens';
 import type { ValidHotkey } from '@core/hotkey/types';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { type EntityData, isEmailEntity, isTaskEntity } from '@entity';
-import { Telemetry } from '@quewd/observability';
 import { SYSTEM_PROPERTY_IDS } from '@property/constants';
 import type { Property, PropertyDefinitionDomain } from '@property/types';
 import { useIsAdminOfTeammate, useIsTeamAdmin } from '@queries/team/teams';
+import { Telemetry } from '@quewd/observability';
 import { type Accessor, onCleanup } from 'solid-js';
 import type {
   EntityActionListState,

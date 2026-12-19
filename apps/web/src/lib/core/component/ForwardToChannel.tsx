@@ -21,8 +21,8 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { chatRuleset, uploadFile } from '@core/util/upload';
 import CheckIcon from '@icon/system/regular/check.svg?component-solid';
 import PaperPlaneTilt from '@icon/system/regular/paper-plane-tilt.svg';
-import { type Span, Telemetry } from '@quewd/observability';
 import { useCombinedRecipientSource } from '@queries/contacts/recipient-source';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   blockNameToItemType,
   itemTypeToReferenceEntityType,

@@ -14,9 +14,9 @@ import {
 import type { MutationSettlement } from '@graphql-cache/protocol';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
-import { type Span, Telemetry } from '@quewd/observability';
 import { getActiveGraphqlSoupRevalidations } from '@queries/soup/graphql/active-queries';
 import { crmExternalWriteTypes } from '@queries/soup/graphql/external-write-scope';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   type AnyVariables,
   type Client,

@@ -1,12 +1,12 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode, throwOnErr } from '@core/util/result';
-import { type Span, Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import {
   invalidateHarnesses,
   useHarnessesQuery,
 } from '@queries/harnesses/harnesses';
 import { harnessKeys } from '@queries/harnesses/keys';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   BILLING_PROVIDER_FAILED,
   COMPUTERS_UNAVAILABLE,

@@ -11,7 +11,6 @@ import { getDefaultTimezone } from '@core/util/cron';
 import { writeClipboardData } from '@core/util/dataTransfer';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { getLegacyAppOrigin, getWebOrigin } from '@core/util/webOrigin';
-import { Telemetry } from '@quewd/observability';
 import {
   useAiBillingPlansQuery,
   useCreateBillingPortalMutation,
@@ -43,6 +42,7 @@ import {
   useCreateTeamWithInvitesMutation,
   userTeamsQueryOptions,
 } from '@queries/team/teams';
+import { Telemetry } from '@quewd/observability';
 import { getOwner, runWithOwner } from 'solid-js';
 import { match } from 'ts-pattern';
 import { applyWorkspaceAccent } from './apply-workspace-accent';

@@ -1,6 +1,5 @@
 import type { IUser } from '@core/user/types';
 import { MAX_PEOPLE_BATCH } from '@graphql-cache/people/generated';
-import { Telemetry } from '@quewd/observability';
 import {
   assertQueryAccount,
   type QueryAccount,
@@ -21,6 +20,7 @@ import {
 } from '@queries/contacts/references';
 import { useContactDirectoryScope } from '@queries/contacts/use-directory';
 import { queryReadyGate } from '@queries/gate';
+import { Telemetry } from '@quewd/observability';
 import { hashKey, queryOptions, useQuery } from '@tanstack/solid-query';
 import { type Accessor, createMemo, createUniqueId, onCleanup } from 'solid-js';
 import { importContactKeys } from './keys';

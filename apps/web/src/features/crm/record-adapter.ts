@@ -10,9 +10,9 @@ import { contactUserItem } from '@core/context/quickAccess/person-items';
 import { anyAbortSignal } from '@core/util/abort-signal';
 import { debouncedDependent } from '@core/util/debounce';
 import { isCrmContactEntity } from '@entity/types/entity';
-import { Telemetry } from '@quewd/observability';
 import { createContactAliasWindow } from '@queries/contacts/alias-window';
 import { queryReadyGate } from '@queries/gate';
+import { Telemetry } from '@quewd/observability';
 import { storageServiceClient } from '@service-storage/client';
 import {
   crmAccessAllowed,

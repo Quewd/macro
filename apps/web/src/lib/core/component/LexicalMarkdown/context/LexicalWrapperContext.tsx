@@ -2,7 +2,6 @@
  * @file Wrap the Lexical Editor in some helpful utilities.
  */
 
-import { Telemetry } from '@quewd/observability';
 import {
   type EditorType,
   type NodeIdMappings,
@@ -11,6 +10,7 @@ import {
   RegisteredNodesByType,
   SupportedNodeTypes,
 } from '@quewd/lexical-core';
+import { Telemetry } from '@quewd/observability';
 import type { NodeKey } from 'lexical';
 import {
   createEditor,

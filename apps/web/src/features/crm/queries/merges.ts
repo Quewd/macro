@@ -1,9 +1,9 @@
 import { captureQueryAuthorization } from '@app/lib/urql-solid/authorization';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { type ResultError, ThrownResultError } from '@core/util/result';
-import { type Span, Telemetry } from '@quewd/observability';
 import { refreshActiveGraphqlSoupQueries } from '@queries/soup/graphql/active-queries';
 import { soupKeys } from '@queries/soup/keys';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   CRM_MERGE_ERROR_CODES,
   type CrmMergeError,

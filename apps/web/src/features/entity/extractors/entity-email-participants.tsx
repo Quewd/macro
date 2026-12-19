@@ -11,8 +11,8 @@ import {
   mergeAdjacentMacroEmTags,
 } from '@core/util/searchHighlight';
 import CopyIcon from '@icon/system/regular/copy.svg';
-import { Telemetry } from '@quewd/observability';
 import { useInboxEmail } from '@queries/email/inbox-email';
+import { Telemetry } from '@quewd/observability';
 import { CopyFeedback, Surface } from '@ui';
 import { createCopyState } from '@ui/utils/create-copy-state';
 import { createSignal, For, Show } from 'solid-js';

@@ -2,7 +2,6 @@ import { handleAiUsageLimitError } from '@app/features/paywall/ai-usage-limit-ha
 import type { TModel } from '@core/component/AI/constant';
 import { databaseSqlAnswer } from '@core/database-sql/answer';
 import { databaseSqlSchema } from '@core/database-sql/catalog';
-import { type Span, Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import {
   checkDatabaseSql,
@@ -18,6 +17,7 @@ import {
   useViewerDatabases,
 } from '@queries/storage/databases';
 import { useDatabaseTableChanges } from '@queries/storage/databases-sync';
+import { type Span, Telemetry } from '@quewd/observability';
 import { useEntitySubscription } from '@service-connection/client';
 import type { DatabaseDetail } from '@service-storage/generated/schemas/databaseDetail';
 import { ResultAsync } from 'neverthrow';

@@ -48,8 +48,8 @@ import Plus from '@icon/system/regular/plus.svg';
 import LogoutIcon from '@icon/system/regular/sign-out.svg';
 import Upload from '@icon/system/regular/upload.svg';
 import UserIcon from '@icon/system/regular/user.svg';
-import { Telemetry } from '@quewd/observability';
 import { useMutationUndoContext } from '@queries/undo';
+import { Telemetry } from '@quewd/observability';
 import { debounce } from '@solid-primitives/scheduled';
 import { ThemeChips } from '@theme/components/ThemeChips';
 import {

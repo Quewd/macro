@@ -18,7 +18,6 @@ import { interceptMailtoLinks } from '@core/util/interceptMailtoLinks';
 import { handleFileFolderDrop } from '@core/util/upload';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg?component-solid';
 import ExclamationIcon from '@icon/system/regular/exclamation-mark.svg?component-solid';
-import { Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import { useContactRecipientSource } from '@queries/contacts/recipient-source';
 import {
@@ -85,6 +84,7 @@ import {
   fetchFreshEmailThread,
   useUnscheduleMessageMutation,
 } from '@queries/email/thread';
+import { Telemetry } from '@quewd/observability';
 import { confirmDialog } from '@ui';
 import { getOwner } from 'solid-js';
 import { createMessageOperationSource } from '../email-message/queries/message-operation';

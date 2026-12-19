@@ -262,8 +262,7 @@ vi.mock('@graphql-cache/exchange/normalized-cache-exchange', () => ({
   normalizedCacheExchange: mocks.normalizedCacheExchange,
 }));
 vi.mock('@quewd/observability', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('@quewd/observability')>();
+  const actual = await importOriginal<typeof import('@quewd/observability')>();
   return {
     ...actual,
     Telemetry: Object.assign(Object.create(actual.Telemetry), {

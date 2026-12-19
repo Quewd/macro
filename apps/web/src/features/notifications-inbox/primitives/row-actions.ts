@@ -1,5 +1,5 @@
-import type { Span } from '@quewd/observability';
 import type { UnifiedNotification } from '@notifications/types';
+import type { Span } from '@quewd/observability';
 import { createSignal } from 'solid-js';
 import { match } from 'ts-pattern';
 import type {

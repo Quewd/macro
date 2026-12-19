@@ -5,10 +5,10 @@ import {
   fetchWithToken,
 } from '@core/util/fetchWithToken';
 import { isTauri } from '@core/util/platform';
-import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 import { platformFetch } from '@core/util/platformFetch';
 import type { ObjectLike, ResultError } from '@core/util/result';
 import type { SafeFetchInit } from '@core/util/safeFetch';
+import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 import { InitializeFromSnapshotRequest } from '@quewd/collaboration/sync-service/generated/schema';
 import type { SerializedEditorState } from 'lexical';
 import { err, ok, type Result } from 'neverthrow';

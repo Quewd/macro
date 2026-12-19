@@ -1,7 +1,6 @@
 import { $cursorToLexicalPoint } from '@core/component/LexicalMarkdown/collaboration/cursor';
 import type { LexicalSelectionAwareness } from '@core/component/LexicalMarkdown/collaboration/LexicalAwareness';
 import { $unwrapMarkNode, $wrapSelectionInMarkNode } from '@lexical/mark';
-import { Telemetry } from '@quewd/observability';
 import { LoroManager } from '@quewd/collaboration/collab/manager';
 import type { LiveSyncSource } from '@quewd/collaboration/collab/source';
 import {
@@ -15,6 +14,7 @@ import {
   SupportedNodeTypes,
 } from '@quewd/lexical-core';
 import { MARKDOWN_LORO_SCHEMA } from '@quewd/lexical-core/markdown-loro-schema';
+import { Telemetry } from '@quewd/observability';
 import { $createRangeSelection, $nodesOfType, createEditor } from 'lexical';
 
 type CommentMarkChange = {

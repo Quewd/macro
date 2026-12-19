@@ -1,10 +1,10 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@quewd/observability';
 import {
   fetchComputers,
   refetchComputerOffer,
   usePurchaseComputerMutation,
 } from '@queries/computers/computers';
+import { Telemetry } from '@quewd/observability';
 import { createSignal, onCleanup } from 'solid-js';
 import { match } from 'ts-pattern';
 import { purchaseRefusalOf } from '../core/purchase-refusal';

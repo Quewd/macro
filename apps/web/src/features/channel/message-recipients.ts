@@ -3,8 +3,8 @@ import type { ReferredFrom } from '@components/app/split-layout/layoutManager';
 import type { CombinedRecipientItem, WithCustomUserInput } from '@core/user';
 import type { RecipientSourceInput } from '@core/user/recipient-source';
 import type { useSendMessageToPeople } from '@core/util/channels';
-import { Telemetry } from '@quewd/observability';
 import { useCombinedRecipientSource } from '@queries/contacts/recipient-source';
+import { Telemetry } from '@quewd/observability';
 import { createMemo, createSignal } from 'solid-js';
 
 /** Who a new message can go to: people, agents, or one existing channel. */

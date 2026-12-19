@@ -15,13 +15,13 @@ import { getDisplayNameParts, tryQuewdId } from '@core/user';
 import { compareDateDesc, type DateValue } from '@core/util/date';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
 import { formatRelativeTimestamp } from '@entity';
-import { Telemetry } from '@quewd/observability';
 import {
   isAccessiblePreviewItem,
   type PreviewItem,
   useItemPreview,
 } from '@queries/preview';
 import { useAttachmentReferencesQuery } from '@queries/storage/attachment-references';
+import { Telemetry } from '@quewd/observability';
 import type { ItemType } from '@service-storage/client';
 import type { ApiAttachmentCommentReference as CommentReference } from '@service-storage/generated/schemas/apiAttachmentCommentReference';
 import type { ApiAttachmentEntityReference as EntityReference } from '@service-storage/generated/schemas/apiAttachmentEntityReference';

@@ -9,8 +9,8 @@ import {
   notificationIsRead,
   toNotificationEntity,
 } from '@entity/utils/notification';
-import { Telemetry } from '@quewd/observability';
 import { markEmailThreadSeen } from '@queries/email/read-state';
+import { Telemetry } from '@quewd/observability';
 import { markNotificationsForEntityAsRead } from './notification-helpers';
 import type { NotificationSource } from './notification-source';
 

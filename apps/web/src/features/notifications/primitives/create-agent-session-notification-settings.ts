@@ -4,13 +4,13 @@ import { toast } from '@core/component/Toast/Toast';
 import { enableAgentSessionNotificationSettings } from '@core/constant/featureFlags';
 import { useIsAuthenticated } from '@core/context/user';
 import { catchToResult } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import { queryReadyGate } from '@queries/gate';
 import {
   useAgentSessionNotificationSettingsMutation,
   useAgentSessionNotificationSettingsQuery,
   useAgentSessionNotificationSettingsWrites,
 } from '@queries/notification/agent-session-settings';
+import { Telemetry } from '@quewd/observability';
 import type { AgentSessionNotificationKind } from '@service-notification/generated/schemas/agentSessionNotificationKind';
 import { type Accessor, createMemo } from 'solid-js';
 import {

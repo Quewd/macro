@@ -1,5 +1,5 @@
-import { Telemetry } from '@quewd/observability';
 import { WebsocketEvent } from '@quewd/collaboration/websocket';
+import { Telemetry } from '@quewd/observability';
 import { CombinedError, createClient, type Operation } from '@urql/core';
 import { createRoot, createSignal } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

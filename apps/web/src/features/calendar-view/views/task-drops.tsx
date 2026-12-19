@@ -21,12 +21,12 @@ import {
   buildDueDateDefaultProperty,
   buildStartDateDefaultProperty,
 } from '@entity/extractors-property';
-import type { Span } from '@quewd/observability';
 import { SYSTEM_PROPERTY_IDS } from '@property/identifiers';
 import { hasTimeAt, startDueOf } from '@property/utils/start-due';
 import { useBulkSaveEntityPropertiesMutation } from '@queries/properties/entity';
 import { fetchGraphqlSoupEntities } from '@queries/soup/graphql/fetch-page';
 import { graphqlSoupEntity } from '@queries/soup/graphql/soup-entity';
+import type { Span } from '@quewd/observability';
 import { ResultAsync } from 'neverthrow';
 import { TaskDropQuestion } from './task-drop-question';
 

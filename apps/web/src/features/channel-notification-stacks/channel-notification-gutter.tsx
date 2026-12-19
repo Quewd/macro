@@ -7,12 +7,12 @@ import { useUserId } from '@core/context/user';
 import { getDisplayNameParts, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import type { UnifiedNotification } from '@notifications/types';
 import {
   CHANNEL_ACTIVE_NOTIFICATION_LIMIT,
   createChannelActiveNotificationsQuery,
 } from '@queries/channel/active-notifications';
+import { Telemetry } from '@quewd/observability';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { type Accessor, Show, untrack } from 'solid-js';
 import type { ChannelStack, StackListStatus } from './core/channel-stacks';

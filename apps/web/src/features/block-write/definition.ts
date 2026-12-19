@@ -1,10 +1,10 @@
 import { defineBlock, type ExtractLoadType, LoadErrors } from '@core/block';
 import { lazy } from '@core/util/lazy';
 import { failedContentReason } from '@core/util/preview-pending';
-import { NOOP_SPAN } from '@quewd/observability';
 import { fetchCurrentDocumentLocation } from '@queries/storage/document-location';
 import { seedDocumentMetadata } from '@queries/storage/document-metadata';
 import { fetchFileDocumentOpenContext } from '@queries/storage/documentLoad/sync-document-context';
+import { NOOP_SPAN } from '@quewd/observability';
 import { err, ok } from 'neverthrow';
 
 /**

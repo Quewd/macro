@@ -11,7 +11,6 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { holdAutomaticReload } from '@core/util/reloadForNewerBuild';
 import type { KrispNoiseFilter } from '@livekit/krisp-noise-filter';
 import type { BackgroundProcessorWrapper } from '@livekit/track-processors';
-import type { Span } from '@quewd/observability';
 import {
   fetchActiveCall,
   invalidateActiveCallQueries,
@@ -21,6 +20,7 @@ import {
   stopCallRecording,
   useLeaveCallMutation,
 } from '@queries/call/call';
+import type { Span } from '@quewd/observability';
 import { makePersisted } from '@solid-primitives/storage';
 import type {
   AudioCaptureOptions,

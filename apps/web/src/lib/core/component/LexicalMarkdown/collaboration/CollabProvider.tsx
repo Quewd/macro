@@ -26,7 +26,6 @@ import {
   CodeNode,
 } from '@lexical/code';
 import { mergeRegister } from '@lexical/utils';
-import { type Span, Telemetry } from '@quewd/observability';
 import { createAwareness } from '@quewd/collaboration/collab/awareness';
 import { createSyncEngine } from '@quewd/collaboration/collab/engine';
 import { logSyncService } from '@quewd/collaboration/collab/logger';
@@ -49,6 +48,7 @@ import {
   SKIP_SCROLL_INTO_VIEW_TAG,
   stripDraftCommentMarks,
 } from '@quewd/lexical-core';
+import { type Span, Telemetry } from '@quewd/observability';
 import type { NodeKey, UpdateListenerPayload } from 'lexical';
 import {
   $addUpdateTag,

@@ -1,5 +1,4 @@
 import { toast } from '@core/component/Toast/Toast';
-import { Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import { saveEmailComposeDraft } from '@queries/email/graphql/compose';
 import { unscheduleEmailMessage } from '@queries/email/integration';
@@ -11,6 +10,7 @@ import {
   EmailSendDeliveryUnconfirmed,
   readEmailSendIntents,
 } from '@queries/email/send-queue';
+import { Telemetry } from '@quewd/observability';
 import type { EmailDraft } from './core/email-draft';
 import { prepareEmailBodyFromHtml } from './primitives/prepare-email-body';
 import { endUndoSend, tryBeginUndoSend } from './primitives/undo-send-claim';

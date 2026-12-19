@@ -1,8 +1,8 @@
-import { Telemetry } from '@quewd/observability';
 import { isCurrentQueryAccount } from '@queries/auth/account-scope';
 import { useQueryAccount } from '@queries/auth/use-query-account';
 import { createContactReferenceReader } from '@queries/contacts/reference-reader';
 import { useContactDirectoryScope } from '@queries/contacts/use-directory';
+import { Telemetry } from '@quewd/observability';
 import { dcsCompletion } from '@service-cognition/client';
 import { err, ok, type Result, ResultAsync } from 'neverthrow';
 import { onCleanup } from 'solid-js';

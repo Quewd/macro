@@ -1,4 +1,4 @@
-import { type QuewdId, macroIdToEmail, tryQuewdId } from '@core/user/quewdId';
+import { macroIdToEmail, type QuewdId, tryQuewdId } from '@core/user/quewdId';
 import { validate as validEmail } from 'email-validator';
 
 const UTF8 = new TextEncoder();

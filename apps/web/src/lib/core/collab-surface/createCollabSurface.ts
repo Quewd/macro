@@ -1,5 +1,4 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@quewd/observability';
 import type { LoroManager } from '@quewd/collaboration/collab/manager';
 import { createLoroManager } from '@quewd/collaboration/collab/manager';
 import type { RawUpdate } from '@quewd/collaboration/collab/shared';
@@ -13,6 +12,7 @@ import {
   LORO_WAL_DB_NAME,
 } from '@quewd/collaboration/collab/wal';
 import { MARKDOWN_LORO_SCHEMA } from '@quewd/lexical-core/markdown-loro-schema';
+import { Telemetry } from '@quewd/observability';
 import { storageServiceClient } from '@service-storage/client';
 import type { CollabSurfaceResponse } from '@service-storage/service';
 import { createCollabSurfaceSource } from '@service-sync/source';

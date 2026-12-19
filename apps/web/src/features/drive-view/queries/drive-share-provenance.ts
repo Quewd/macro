@@ -2,13 +2,13 @@ import { NIL_UUID } from '@app/features/soup/filters';
 import { useFlowTrace } from '@app/observability/flow';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { EntityData } from '@entity';
-import { Telemetry, type TraceContext } from '@quewd/observability';
 import {
   chainTrees,
   type GraphqlTargetTrees,
   graphqlTargetFilters,
   literalTree,
 } from '@queries/soup/graphql/filter-ast';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import {
   DriveSoupShareProvenanceDocument,
   type DriveSoupShareProvenanceQuery,

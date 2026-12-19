@@ -8,9 +8,9 @@ import { agentPickerGroups } from './agent-picker-groups';
 import {
   buildAgentRoster,
   kindForBot,
-  QUEWD_PERSONA_ID,
   ownMachineAgentId,
   type PersistedAgentLike,
+  QUEWD_PERSONA_ID,
   type RosterInput,
   rosterAgentForMention,
   rosterForAgentPicker,

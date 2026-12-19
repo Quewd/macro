@@ -2,7 +2,6 @@
  * @vitest-environment jsdom
  */
 
-import { Telemetry } from '@quewd/observability';
 import type { DirectoryChannel } from '@queries/channel/directory-core';
 import { channelUuid } from '@queries/channel/tests/channel-uuid';
 import {
@@ -10,6 +9,7 @@ import {
   directoryParticipant,
 } from '@queries/channel/tests/directory-channel';
 import { fillingDirectory } from '@queries/channel/tests/filling-directory';
+import { Telemetry } from '@quewd/observability';
 import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';

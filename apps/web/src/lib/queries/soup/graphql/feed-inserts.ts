@@ -41,11 +41,7 @@
  */
 
 import { TRACE_PARENT_CONTEXT_KEY } from '@app/lib/urql-solid/trace-parent-exchange';
-import {
-  type Span,
-  Telemetry,
-  type TraceContext,
-} from '@quewd/observability';
+import { type Span, Telemetry, type TraceContext } from '@quewd/observability';
 import {
   SoupDocument,
   SoupItemFieldsFragmentDoc,

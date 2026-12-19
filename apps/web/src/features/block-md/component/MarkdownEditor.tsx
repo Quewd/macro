@@ -88,7 +88,6 @@ import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { onElementConnect } from '@core/util/onElementConnect';
 import { bufToString } from '@core/util/string';
-import { Telemetry } from '@quewd/observability';
 import { useDocTags } from '@property/tags';
 import type { LoroManager } from '@quewd/collaboration/collab/manager';
 import {
@@ -96,6 +95,7 @@ import {
   createPeerIdValidator,
   type PeerIdValidator,
 } from '@quewd/lexical-core';
+import { Telemetry } from '@quewd/observability';
 import { EntityType } from '@service-properties/generated/schemas/entityType';
 import { isIOS } from '@solid-primitives/platform';
 import { createCallback } from '@solid-primitives/rootless';

@@ -1,7 +1,6 @@
 import { useFlowTrace } from '@app/observability/flow';
 import type { DateValue } from '@core/util/date';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry, type TraceContext } from '@quewd/observability';
 import { useQueryAccount } from '@queries/auth/use-query-account';
 import {
   type ChannelDirectory,
@@ -14,6 +13,7 @@ import {
   type DirectoryChannelType,
 } from '@queries/channel/directory-core';
 import { isLaterView, readChannelViewedAt } from '@queries/channel/viewed-at';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import {
   type Accessor,
   createEffect,

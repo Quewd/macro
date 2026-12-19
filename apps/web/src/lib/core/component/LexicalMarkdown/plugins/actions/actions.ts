@@ -25,7 +25,6 @@ import { LinkNode } from '@lexical/link';
 import { ListNode } from '@lexical/list';
 import { HeadingNode, QuoteNode } from '@lexical/rich-text';
 import { INSERT_TABLE_COMMAND, TableNode } from '@lexical/table';
-import { Telemetry } from '@quewd/observability';
 import GifIcon from '@phosphor/gif.svg';
 import {
   $createAwaitNode,
@@ -42,6 +41,7 @@ import {
   ImageNode,
   VideoNode,
 } from '@quewd/lexical-core';
+import { Telemetry } from '@quewd/observability';
 import type { LexicalEditor, NodeKey } from 'lexical';
 import { $getNodeByKey, $insertNodes } from 'lexical';
 import { nanoid } from 'nanoid';

@@ -2,8 +2,8 @@ import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { useDateSearch } from '@core/util/dateSearch/useDateSearch';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@quewd/observability';
 import { useBulkNotificationPreferencesMutation } from '@queries/notification/unsubscribes';
+import { Telemetry } from '@quewd/observability';
 import type { UserUnsubscribe } from '@service-notification/generated/schemas/userUnsubscribe';
 import {
   type DialogHandle,

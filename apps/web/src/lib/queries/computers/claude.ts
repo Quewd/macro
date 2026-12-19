@@ -1,7 +1,7 @@
 import { throwOnErr } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import { invalidateHarnesses } from '@queries/harnesses/harnesses';
+import { Telemetry } from '@quewd/observability';
 import { computerClaudeClient } from '@service-agent-harness/computer-claude';
 import type { ClaudeModeResponse } from '@service-agent-harness/generated/schemas';
 import { queryOptions, useMutation, useQuery } from '@tanstack/solid-query';

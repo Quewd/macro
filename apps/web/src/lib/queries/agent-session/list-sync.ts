@@ -1,11 +1,11 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { CacheHost } from '@graphql-cache/host/types';
-import { type Span, Telemetry } from '@quewd/observability';
 import { refreshActiveGraphqlSoupQueries } from '@queries/soup/graphql/active-queries';
 import {
   graphqlExprExcludes,
   soupInputFilters,
 } from '@queries/soup/graphql/input-readers';
+import { type Span, Telemetry } from '@quewd/observability';
 import { AgentSessionRowDocument } from '@service-storage/graphql/generated/graphql';
 import {
   getGraphqlCacheHost,

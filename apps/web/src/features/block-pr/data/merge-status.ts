@@ -1,5 +1,4 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import type { Telemetry } from '@quewd/observability';
 import {
   currentQueryAccount,
   isCurrentQueryAccount,
@@ -10,6 +9,7 @@ import { fetchGithubPullRequestMergeStatus } from '@queries/storage/github-pull-
 import { invalidateActivePrGithubQueries } from '@queries/storage/pr-detail-sync';
 import { invalidateMergedPullRequestCaches } from '@queries/storage/pr-merge';
 import { updateAcceptedMerge } from '@queries/storage/pr-merge-progress';
+import type { Telemetry } from '@quewd/observability';
 import type { ReadGithubPullRequestMergeStatus } from '@service-auth/generated/schemas';
 import { queryOptions, skipToken, useQuery } from '@tanstack/solid-query';
 import type { Accessor } from 'solid-js';

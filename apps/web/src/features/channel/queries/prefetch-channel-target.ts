@@ -1,9 +1,9 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@quewd/observability';
 import { notificationTargetSpan } from '@notifications/notification-open-trace';
 import { queryClient } from '@queries/client';
 import { threadRepliesQueryOptions } from '@queries/messages/thread-replies';
 import { messageTimelineQueryOptions } from '@queries/messages/timeline';
+import { Telemetry } from '@quewd/observability';
 
 /** Warm the exact message window while the host resolves channel metadata. */
 export async function prefetchChannelTarget(

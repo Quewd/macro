@@ -3,8 +3,8 @@ import { getMeetingPath } from '@channel/Call/call-link';
 import { joinChannelCall } from '@channel/Call/join-channel-call';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@quewd/observability';
 import { useCallLinkQuery } from '@queries/call/meetings';
+import { Telemetry } from '@quewd/observability';
 import { useNavigate } from '@solidjs/router';
 import type { Accessor } from 'solid-js';
 

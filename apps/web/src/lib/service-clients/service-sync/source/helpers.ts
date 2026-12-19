@@ -1,6 +1,5 @@
 import { isFeatureEnabled, syncViaGateway } from '@core/constant/featureFlags';
 import { SYNC_SERVICE_HOSTS } from '@core/constant/servers';
-import type { Span } from '@quewd/observability';
 import type {
   InitialSync,
   LiveSyncSource,
@@ -19,6 +18,7 @@ import {
 } from '@quewd/collaboration/sync-service/source';
 import type { UrlResolver } from '@quewd/collaboration/websocket';
 import { createWebsocketStateSignal } from '@quewd/collaboration/websocket/solid/state-signal';
+import type { Span } from '@quewd/observability';
 import { storageServiceClient } from '@service-storage/client';
 import type { ResultAsync } from 'neverthrow';
 import { resolveSyncRouterWsUrl } from '../websocket-url';

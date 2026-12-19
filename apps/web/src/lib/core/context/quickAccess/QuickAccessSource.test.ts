@@ -23,7 +23,6 @@ import type {
 } from '@graphql-cache/index';
 import { INITIAL_CACHE_REVISION } from '@graphql-cache/index';
 import type { HydrationSearchChanges } from '@graphql-cache/protocol';
-import { Telemetry } from '@quewd/observability';
 import { trace } from '@opentelemetry/api';
 import {
   BasicTracerProvider,
@@ -34,6 +33,7 @@ import type { DirectoryChannel } from '@queries/channel/directory-core';
 import type { CachedGraphqlChannel } from '@queries/channel/graphql';
 import { directoryChannel } from '@queries/channel/tests/directory-channel';
 import type { HistoryItem } from '@queries/history/types';
+import { Telemetry } from '@quewd/observability';
 import type { Link } from '@service-email/generated/schemas';
 import type { ScheduledAction } from '@service-scheduled-action/generated/schemas';
 import type { ListedDatabase } from '@service-storage/generated/schemas/listedDatabase';

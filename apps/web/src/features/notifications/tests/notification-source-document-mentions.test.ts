@@ -1,5 +1,5 @@
-import { type Span, Telemetry } from '@quewd/observability';
 import { ActiveNotificationIdsTimeoutError } from '@queries/notification/graphql/active-notification-ids';
+import { type Span, Telemetry } from '@quewd/observability';
 import { createRoot, createSignal } from 'solid-js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createNotificationSource } from '../notification-source';

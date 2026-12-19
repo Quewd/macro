@@ -13,9 +13,9 @@
  * worse than no telemetry.
  */
 
+import type { CacheMiss } from '@queries/agent-session/log';
 import type { Span } from '@quewd/observability';
 import { Telemetry } from '@quewd/observability';
-import type { CacheMiss } from '@queries/agent-session/log';
 import type { FoldedMessage } from '@service-agent-fold/generated/types';
 import {
   afterLongFrames,

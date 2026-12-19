@@ -1,6 +1,6 @@
 import { analytics } from '@app/lib/analytics';
-import { Telemetry } from '@quewd/observability';
 import { notifyFolderPlaced } from '@queries/storage/folder-placed';
+import { Telemetry } from '@quewd/observability';
 import { createBulkMoveToProjectDssEntityMutation } from '../queries/dss';
 import type { EntityData } from '../types/entity';
 

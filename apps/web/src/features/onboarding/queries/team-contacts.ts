@@ -1,4 +1,3 @@
-import { Telemetry } from '@quewd/observability';
 import {
   assertQueryAccount,
   type QueryAccount,
@@ -13,6 +12,7 @@ import type { ContactWindowHost } from '@queries/contacts/directory-query';
 import { createContactQueryEpoch } from '@queries/contacts/query-epoch';
 import { useContactDirectoryScope } from '@queries/contacts/use-directory';
 import { queryReadyGate } from '@queries/gate';
+import { Telemetry } from '@quewd/observability';
 import { queryOptions, useQuery } from '@tanstack/solid-query';
 import { type Accessor, createMemo, createUniqueId } from 'solid-js';
 import type { Loadable } from '../context/onboarding-context';

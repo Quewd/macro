@@ -8,9 +8,9 @@ import {
   queuedMutationCommitOf,
 } from '@graphql-cache/exchange/optimistic';
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
-import { Telemetry } from '@quewd/observability';
 import { getActiveGraphqlSoupRevalidations } from '@queries/soup/graphql/active-queries';
 import { crmExternalWriteTypes } from '@queries/soup/graphql/external-write-scope';
+import { Telemetry } from '@quewd/observability';
 import type { CombinedError } from '@urql/core';
 import {
   CreateCrmCompanyDocument,

@@ -5,13 +5,13 @@ import { toast } from '@core/component/Toast/Toast';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import { startFileDownload } from '@core/util/createFileDownload';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { type Span, Telemetry } from '@quewd/observability';
 import { emailAttachmentDownloadSource } from '@queries/email/attachment-download';
 import { getEmailAttachmentDocument } from '@queries/email/integration';
 import {
   discardPrefetchedDocumentFile,
   prefetchDocumentFile,
 } from '@queries/storage/binary-document';
+import { type Span, Telemetry } from '@quewd/observability';
 import { FileTypeMap } from '@service-storage/fileTypeMap';
 import type { FileType } from '@service-storage/generated/schemas/fileType';
 import { type EmailAttachment, isCalendarFile } from './core/email-message';

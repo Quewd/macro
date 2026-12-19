@@ -5,13 +5,13 @@ import {
   withOptimisticMutationDisposition,
 } from '@graphql-cache/exchange/optimistic';
 import type { MutationSettlement } from '@graphql-cache/protocol';
-import { Telemetry } from '@quewd/observability';
 import { trace } from '@opentelemetry/api';
 import {
   BasicTracerProvider,
   InMemorySpanExporter,
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
+import { Telemetry } from '@quewd/observability';
 import type { EmailTrashAcknowledgement } from '@service-storage/email-mailbox-effects-exchange';
 import {
   emailTrashRereadLeftToRestore,

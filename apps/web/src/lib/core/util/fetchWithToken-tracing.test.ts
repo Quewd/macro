@@ -1,5 +1,3 @@
-import { type Span, Telemetry } from '@quewd/observability';
-import { StackContextManager } from '@quewd/observability/web';
 import { context, propagation, trace } from '@opentelemetry/api';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
 import {
@@ -8,6 +6,8 @@ import {
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace-base';
 import { withCallbacks } from '@queries/utils';
+import { type Span, Telemetry } from '@quewd/observability';
+import { StackContextManager } from '@quewd/observability/web';
 import { MutationObserver, QueryClient } from '@tanstack/query-core';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { fetchWithToken, unsetTokenPromise } from './fetchWithToken';

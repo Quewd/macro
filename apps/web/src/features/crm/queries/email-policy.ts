@@ -1,7 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { catchToResult, throwOnErr } from '@core/util/result';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry, type TraceContext } from '@quewd/observability';
 import {
   assertQueryAccount,
   captureQueryAccount,
@@ -12,6 +11,7 @@ import { createGraphqlItemPreviewQuery } from '@queries/preview/graphql';
 import { isAccessiblePreviewItem } from '@queries/preview/types';
 import { refreshActiveGraphqlSoupQueries } from '@queries/soup/graphql/active-queries';
 import { soupKeys } from '@queries/soup/keys';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import type { crmEmailPolicyClient } from '@service-storage/crm-email-policy';
 import { queryOptions, useMutation, useQuery } from '@tanstack/solid-query';
 import { type Accessor, onCleanup } from 'solid-js';

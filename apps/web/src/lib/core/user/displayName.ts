@@ -5,7 +5,7 @@ import {
 import { userNameCache } from '@queries/auth/user-name-cache-runtime';
 import { AccountStatus } from '@service-auth/generated/schemas/accountStatus';
 import { getOwner, onCleanup } from 'solid-js';
-import { type QuewdId, macroIdToEmail, tryQuewdId } from './quewdId';
+import { macroIdToEmail, type QuewdId, tryQuewdId } from './quewdId';
 import type { UserNameItem, UserNamePreviewFetcher } from './types';
 
 /** Initials from structured names, falling back to the email's first letter. */

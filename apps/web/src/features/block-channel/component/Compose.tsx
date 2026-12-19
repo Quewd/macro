@@ -3,8 +3,8 @@ import { channelListName } from '@channel/group-chat-name';
 import { buildPostMessageRequest, type InputSnapshot } from '@channel/Input';
 import { DraftComposer } from '@channel/Input/DraftComposer';
 import {
-  createMessageRecipients,
   asSendFailure,
+  createMessageRecipients,
   postToExistingChannel,
   reuseCreatedChannel,
   SEND_FAILED_MESSAGE,

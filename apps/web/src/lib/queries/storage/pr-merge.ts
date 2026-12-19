@@ -1,11 +1,11 @@
 import { throwOnErr } from '@core/util/result';
-import type { Telemetry } from '@quewd/observability';
 import {
   assertQueryAccount,
   isCurrentQueryAccount,
   type QueryAccount,
 } from '@queries/auth/account-scope';
 import { queryClient } from '@queries/client';
+import type { Telemetry } from '@quewd/observability';
 import { authServiceClient } from '@service-auth/client';
 import type {
   MergeGithubPullRequestRequest,

@@ -1,7 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { ThrownResultError, throwOnErr } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import {
   assertQueryAccount,
   captureQueryAccount,
@@ -9,6 +8,7 @@ import {
 } from '@queries/auth/account-scope';
 import { refreshActiveGraphqlSoupQueries } from '@queries/soup/graphql/active-queries';
 import { soupKeys } from '@queries/soup/keys';
+import { Telemetry } from '@quewd/observability';
 import type {
   CrmEmailConsentResponse,
   CrmEmailPrivacyResponse,

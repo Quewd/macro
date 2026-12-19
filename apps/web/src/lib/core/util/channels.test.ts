@@ -1,5 +1,5 @@
-import { Telemetry } from '@quewd/observability';
 import { contactRefreshRevision } from '@queries/contacts/refresh';
+import { Telemetry } from '@quewd/observability';
 import { beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 import { useSendMessageToPeople } from './channels';
 import { ThrownResultError } from './result';

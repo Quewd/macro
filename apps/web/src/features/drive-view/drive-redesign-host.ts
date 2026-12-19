@@ -25,7 +25,6 @@ import {
   getEntityProjectId,
 } from '@entity';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import type { Span } from '@quewd/observability';
 import { useRemoveFavoriteMutation } from '@queries/favorites/favorites';
 import { refreshActiveGraphqlSoupQueries } from '@queries/soup/graphql/active-queries';
 import { invalidateDeletedItems } from '@queries/storage/deleted';
@@ -36,6 +35,7 @@ import {
 } from '@queries/storage/entity-mutations';
 import { refreshActiveGraphqlFoldersQueries } from '@queries/storage/graphql-folders';
 import { createProject } from '@queries/storage/projects';
+import type { Span } from '@quewd/observability';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import type { EntityRefInput } from '@service-storage/graphql/generated/graphql';
 import { confirmDialog } from '@ui';

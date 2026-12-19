@@ -1,6 +1,6 @@
 import { throwOnErr } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import { refreshActiveGraphqlSoupQueries } from '@queries/soup/graphql/active-queries';
+import { Telemetry } from '@quewd/observability';
 import { prepareCrmContactEdit } from '@service-storage/crm-contact-edit';
 import type { CrmCompanyResponse } from '@service-storage/generated/schemas/crmCompanyResponse';
 import type { CrmContactResponse } from '@service-storage/generated/schemas/crmContactResponse';

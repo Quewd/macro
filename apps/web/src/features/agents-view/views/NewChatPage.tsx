@@ -53,8 +53,8 @@ import { withLockedModels } from '../core/locked-models';
 import type { AgentsMode, ComposerMode } from '../core/mode';
 import { defaultBranchFor, sameRepository } from '../core/repository';
 import {
-  QUEWD_PERSONA_ID,
   ownMachineAgentId,
+  QUEWD_PERSONA_ID,
   type RosterAgent,
   rosterAgentForMention,
 } from '../core/roster';

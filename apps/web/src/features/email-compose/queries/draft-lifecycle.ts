@@ -2,7 +2,6 @@ import { fetchToken } from '@core/auth/session-refresh';
 import { ENABLE_BEARER_TOKEN_AUTH } from '@core/constant/featureFlags';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode } from '@core/util/result';
-import { Telemetry } from '@quewd/observability';
 import {
   type DraftLifecycleChange,
   publishDraftLifecycleChange,
@@ -11,6 +10,7 @@ import {
 import { emailKeys } from '@queries/email/keys';
 import { readSentWorkingCopy } from '@queries/email/send-queue';
 import { fetchFreshEmailThread } from '@queries/email/thread';
+import { Telemetry } from '@quewd/observability';
 import type { ApiMessage } from '@service-email/generated/schemas';
 import {
   type QueryKey,

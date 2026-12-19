@@ -1,8 +1,5 @@
 // From the agents view's New agent dialog (#12978, by Jacob).
-import {
-  type AgentPortrait,
-  portraitFaceMarkup,
-} from '@quewd/agent-portrait';
+import { type AgentPortrait, portraitFaceMarkup } from '@quewd/agent-portrait';
 import { createUniqueId } from 'solid-js';
 
 /**

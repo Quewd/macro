@@ -26,8 +26,8 @@ import ArrowsOutIcon from '@icon/system/regular/arrows-out.svg';
 import SplitIcon from '@icon/system/regular/square-half.svg';
 import XIcon from '@icon/system/regular/x.svg';
 import { mergeRegister } from '@lexical/utils';
-import { Telemetry } from '@quewd/observability';
 import { skillDescriptionProblem } from '@queries/storage/skill-description';
+import { Telemetry } from '@quewd/observability';
 import { Button, Hotkey, Input, Scroll } from '@ui';
 import {
   $getRoot,

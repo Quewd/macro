@@ -1,7 +1,7 @@
 import { ThrownResultError, throwOnErr } from '@core/util/result';
-import { type Span, Telemetry } from '@quewd/observability';
 import { waitForDocumentContentReady } from '@queries/storage/document-location';
 import { fetchFileDocumentOpenContext } from '@queries/storage/documentLoad/sync-document-context';
+import { type Span, Telemetry } from '@quewd/observability';
 import type { AccessLevel } from '@service-storage/generated/schemas/accessLevel';
 import type { DocumentMetadata } from '@service-storage/generated/schemas/documentMetadata';
 import { fetchBinary } from '@service-storage/util/fetchBinary';

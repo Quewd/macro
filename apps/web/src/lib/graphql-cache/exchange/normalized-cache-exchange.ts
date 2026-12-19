@@ -45,11 +45,7 @@ import { externalWriteVersion, predatesExternalWrite } from './external-writes';
  */
 
 import { fireAndForget } from '@core/util/fireAndForget';
-import {
-  type Span,
-  Telemetry,
-  type TraceContext,
-} from '@quewd/observability';
+import { type Span, Telemetry, type TraceContext } from '@quewd/observability';
 import {
   type Client,
   CombinedError,

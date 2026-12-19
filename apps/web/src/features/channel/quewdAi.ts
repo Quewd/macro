@@ -17,8 +17,8 @@ import type { IUser } from '@core/user/types';
 export {
   isQuewdAgentId as isQuewdAiId,
   MACRO_AGENT_BOT_ID as MACRO_AI_BOT_ID,
-  QUEWD_AGENT_HANDLE as QUEWD_AI_HANDLE,
   MACRO_AGENT_NAME as QUEWD_AI_NAME,
+  QUEWD_AGENT_HANDLE as QUEWD_AI_HANDLE,
   QUEWD_AGENT_PRINCIPAL_ID as QUEWD_AI_PRINCIPAL_ID,
 } from '@core/constant/quewdAgent';
 export { isQuewdCoderId } from '@core/constant/quewdCoder';

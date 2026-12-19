@@ -1,7 +1,7 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { parseLocalDate } from '@core/util/local-date';
-import { Telemetry } from '@quewd/observability';
 import { syncCalendarOccurrences } from '@queries/calendar/occurrences';
+import { Telemetry } from '@quewd/observability';
 import type { CalendarOccurrenceItem } from '@service-storage/generated/schemas/calendarOccurrenceItem';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import type { CalendarFocusTarget } from './calendar-focus-target';

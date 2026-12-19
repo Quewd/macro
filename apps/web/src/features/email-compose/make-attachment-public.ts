@@ -1,7 +1,7 @@
 import { analytics } from '@app/lib/analytics';
 import { toast } from '@core/component/Toast/Toast';
-import { Telemetry } from '@quewd/observability';
 import { ensureEmailAttachmentPublic } from '@queries/email/integration';
+import { Telemetry } from '@quewd/observability';
 
 export const makeAttachmentPublic = async (attachmentId: string) => {
   const result = await ensureEmailAttachmentPublic(attachmentId);

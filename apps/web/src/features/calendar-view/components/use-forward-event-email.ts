@@ -11,8 +11,8 @@ import { t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { toast } from '@core/component/Toast/Toast';
 import { triggerFocusNewElement } from '@core/directive/focusInput';
-import { Telemetry } from '@quewd/observability';
 import { fetchCalendarEventIcs } from '@queries/calendar/ics';
+import { Telemetry } from '@quewd/observability';
 
 /**
  * Opens a new email that passes the event on, as Gmail forwards an

@@ -3,7 +3,6 @@ import { loadedChannel, useChannelDirectory } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
 import { evictOldest } from '@core/util/evictOldest';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@quewd/observability';
 import { usePlatformNotificationState } from '@notifications';
 import { DefaultUserNameResolver } from '@notifications/notification-resolvers';
 import {
@@ -12,6 +11,7 @@ import {
   setActiveCallStartedCache,
 } from '@queries/call/call';
 import { invalidateMessageTimeline } from '@queries/messages/timeline';
+import { Telemetry } from '@quewd/observability';
 import { useCallContext } from './CallContext';
 import { createCallEventsEffect } from './call-events';
 import {

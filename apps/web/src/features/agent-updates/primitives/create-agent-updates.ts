@@ -4,8 +4,8 @@ import { issueSessionAction } from '@app/features/block-agent/queries/issue-sess
 import { AgentSession } from '@core/agent-session/AgentSession';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@quewd/observability';
 import { answerAgentSessionToolApproval } from '@queries/agent-session/tool-approvals';
+import { Telemetry } from '@quewd/observability';
 import type {
   FoldedMessage,
   PendingInteraction,

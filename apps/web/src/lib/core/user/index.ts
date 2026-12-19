@@ -25,8 +25,8 @@ export { useAugmentUserWithDmActivity } from './dmActivity';
 export { useIsConnectedSecondaryInbox } from './inboxOnly';
 export {
   emailToMacroId,
-  type QuewdId,
   macroIdToEmail,
+  type QuewdId,
   tryQuewdId,
 } from './quewdId';
 export type * from './types';

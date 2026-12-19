@@ -5,13 +5,13 @@ import { parseCsv } from '@core/util/csv';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { linearCsvRecordToMacroTaskDraft } from '@core/util/linearImport';
 import { buildSimpleEntityUrl } from '@core/util/url';
-import { Telemetry } from '@quewd/observability';
 import {
   isCurrentQueryAccount,
   type QueryAccount,
 } from '@queries/auth/account-scope';
 import { useQueryAccount } from '@queries/auth/use-query-account';
 import { useUpsertToHistoryMutation } from '@queries/history/history';
+import { Telemetry } from '@quewd/observability';
 import { Button } from '@ui';
 import {
   batch,

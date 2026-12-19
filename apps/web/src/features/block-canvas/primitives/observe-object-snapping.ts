@@ -1,5 +1,5 @@
-import { Telemetry } from '@quewd/observability';
 import type { GraphicsEditor, ObjectSnapStats } from '@quewd/graphics';
+import { Telemetry } from '@quewd/observability';
 import { onCleanup } from 'solid-js';
 
 /** One trace per gesture, with aggregate query work rather than per-pointer spans. */

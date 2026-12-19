@@ -60,13 +60,13 @@ import LoadingIcon from '@icon/system/bold/spinner-gap-bold.svg?component-solid'
 import CheckSquareIcon from '@icon/system/regular/check-square.svg?component-solid';
 import GridIcon from '@icon/system/regular/grid-four.svg';
 import LinkIcon from '@icon/system/regular/link.svg?component-solid';
-import { Telemetry } from '@quewd/observability';
 import {
   $createDocumentMentionNode,
   buildMentionMarkdownString,
   type NodeIdMappings,
 } from '@quewd/lexical-core';
 import { $getId } from '@quewd/lexical-core/plugins/nodeIdPlugin';
+import { Telemetry } from '@quewd/observability';
 import { makeResizeObserver } from '@solid-primitives/resize-observer';
 import { Button, SendButton, Toolbar } from '@ui';
 import {

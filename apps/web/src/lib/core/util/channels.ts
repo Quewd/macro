@@ -5,7 +5,6 @@ import type { ReferredFrom } from '@components/app/split-layout/layoutManager';
 import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
-import type { TraceContext } from '@quewd/observability';
 import { refreshChannelDirectory } from '@queries/channel/directory';
 import {
   useGetOrCreateDirectMessageMutation,
@@ -16,6 +15,7 @@ import {
   newMessageId,
   useSendMessageMutation,
 } from '@queries/messages/mutations';
+import type { TraceContext } from '@quewd/observability';
 import type { NewAttachment } from '@service-storage/generated/schemas/newAttachment';
 import type { SimpleMention } from '@service-storage/generated/schemas/simpleMention';
 import { createCallback } from '@solid-primitives/rootless';

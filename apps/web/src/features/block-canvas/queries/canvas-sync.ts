@@ -3,10 +3,10 @@ import {
   thrownResultErrorHasCode,
   throwOnErr,
 } from '@core/util/result';
-import type { Span } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import { documentLoadKeys } from '@queries/storage/documentLoad/keys';
 import { fetchFileDocumentOpenContext } from '@queries/storage/documentLoad/sync-document-context';
+import type { Span } from '@quewd/observability';
 import { syncServiceClient } from '@service-sync/client';
 import { createSyncServiceSource } from '@service-sync/source';
 import type { DocumentSyncAuthorization } from '@service-sync/source/authorization';

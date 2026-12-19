@@ -5,7 +5,6 @@ import {
   $wrapSelectionInMarkNode,
 } from '@lexical/mark';
 import { mergeRegister } from '@lexical/utils';
-import { Telemetry } from '@quewd/observability';
 import {
   $addSharedPeer,
   $createCommentNode,
@@ -14,6 +13,7 @@ import {
   $removePeerId,
   CommentNode,
 } from '@quewd/lexical-core';
+import { Telemetry } from '@quewd/observability';
 import {
   $copyNode,
   $getNodeByKey,

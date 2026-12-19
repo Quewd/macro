@@ -154,7 +154,11 @@ describe('formatReactorNames', () => {
   it('uses Oxford comma for three or more users', () => {
     expect(
       formatReactorNames(
-        ['user-1', 'macro|alice@test.example.com', 'macro|bob@test.example.com'],
+        [
+          'user-1',
+          'macro|alice@test.example.com',
+          'macro|bob@test.example.com',
+        ],
         'user-1'
       )
     ).toBe('You, alice@test.example.com, and bob@test.example.com');
@@ -188,7 +192,11 @@ describe('formatReactorNames', () => {
 
     expect(
       formatReactorNames(
-        ['macro|alice@test.example.com', 'macro|bob@test.example.com', 'user-1'],
+        [
+          'macro|alice@test.example.com',
+          'macro|bob@test.example.com',
+          'user-1',
+        ],
         'user-1'
       )
     ).toBe('You, alice@test.example.com, and bob@test.example.com');
