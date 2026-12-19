@@ -21,7 +21,7 @@ pub fn usable_key(value: Option<&str>) -> Option<&str> {
 /// Speech-to-text through whichever provider the deployment can call.
 pub enum SpeechTranscriber {
     /// OpenAI Whisper.
-    Whisper(WhisperTranscriber),
+    Whisper(Box<WhisperTranscriber>),
     /// Gemini audio transcription.
     Gemini(GeminiTranscriber),
 }
@@ -47,7 +47,7 @@ impl SpeechTranscriber {
         google: Option<&str>,
     ) -> Result<Self, SpeechProviderError> {
         if let Some(key) = openai.filter(|key| usable_key(Some(key.as_ref())).is_some()) {
-            return Ok(Self::Whisper(WhisperTranscriber::new(key)?));
+            return Ok(Self::Whisper(Box::new(WhisperTranscriber::new(key)?)));
         }
         if let Some(key) = usable_key(google) {
             return Ok(Self::Gemini(GeminiTranscriber::new(key)?));
