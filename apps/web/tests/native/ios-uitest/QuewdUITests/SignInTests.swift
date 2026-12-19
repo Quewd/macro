@@ -235,6 +235,65 @@ final class SignInTests: XCTestCase {
         shot("\(prefix)-5-chat")
     }
 
+    /// Opens More views, then the Agents (iQ) view, asks PROMPT and waits for the reply.
+    func testAskAgent() {
+        let prompt = ProcessInfo.processInfo.environment["PROMPT"] ?? ""
+        XCTAssertFalse(prompt.isEmpty)
+        app = XCUIApplication(bundleIdentifier: "com.quewd.mobile")
+        app.launch()
+        sleep(10)
+        func byLabel(_ l: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", l)).element(boundBy: 0) }
+        for _ in 0..<4 {
+            press(byLabel("More views")); sleep(3)
+            if byLabel("Customize dock").exists { break }
+        }
+        shot("agent-drawer")
+        dump("tree-agent-drawer")
+        let ag = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR label == %@ OR label == %@", "Agents", "iQ", "Agent")).element(boundBy: 0)
+        XCTAssertTrue(ag.waitForExistence(timeout: 5), "no Agents entry")
+        press(ag); sleep(6)
+        shot("agent-open")
+        dump("tree-agent-open")
+        if ProcessInfo.processInfo.environment["OPEN_ONLY"] != nil {
+            if ProcessInfo.processInfo.environment["NEW_CHAT"] == nil {
+                let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Agent Session")).element(boundBy: 0)
+                press(row); sleep(8)
+            }
+            shot("agent-session-a"); dump("tree-agent-session-a")
+            let box = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@ OR label BEGINSWITH %@", "Message ", "Reply to iQ", "Ask anything")).element(boundBy: 0)
+            XCTAssertTrue(box.waitForExistence(timeout: 8), "no composer")
+            press(box); sleep(2)
+            shot("agent-box-tap1")
+            if !app.keyboards.element.exists { press(box); sleep(2); shot("agent-box-tap2") }
+            app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 120))
+            app.typeText(prompt); sleep(1)
+            shot("agent-session-typed")
+            let snd = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "send")).element(boundBy: 0)
+            XCTAssertTrue(snd.waitForExistence(timeout: 5), "no send")
+            for i in 0..<4 {
+                press(snd); sleep(4)
+                shot("agent-send-\(i)")
+                if app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Before you use AI")).firstMatch.exists { dump("tree-consent"); break }
+                if !app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", String(prompt.prefix(12)))).firstMatch.exists { break }
+            }
+            let agree = app.buttons["Agree and continue"]
+            if agree.waitForExistence(timeout: 5) { press(agree); sleep(3); shot("agent-after-agree") }
+            sleep(45)
+            shot("agent-session-after"); dump("tree-agent-session-after")
+            return
+        }
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        sleep(2)
+        app.typeText(prompt)
+        sleep(1)
+        shot("agent-typed")
+        let send = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "send")).element(boundBy: 0)
+        if send.waitForExistence(timeout: 5) { send.tap() } else { app.typeText("\n") }
+        sleep(60)
+        shot("agent-after")
+        dump("tree-agent-after")
+    }
+
     /// Explore: taps the dock chevron (More views) and dumps the drawer.
     func testDumpMoreDrawer() {
         app = XCUIApplication(bundleIdentifier: "com.quewd.mobile")

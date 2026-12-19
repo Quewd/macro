@@ -271,7 +271,18 @@ function defaultEnv(doc: Document): PressEnv {
         tap.addEventListener('click', (e) => e.stopPropagation());
         doc.body.append(tap);
       }
+      // iOS focuses the switch when its label is clicked. That would blur an
+      // editor under the finger, drop the keyboard and move the button before
+      // its click lands, so put focus back where it was.
+      const before = doc.activeElement;
       tap.click();
+      if (
+        before instanceof HTMLElement &&
+        before !== doc.body &&
+        doc.activeElement !== before
+      ) {
+        before.focus({ preventScroll: true });
+      }
     },
     prefersReducedMotion: () =>
       win.matchMedia('(prefers-reduced-motion: reduce)').matches,

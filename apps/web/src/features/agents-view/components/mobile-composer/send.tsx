@@ -20,6 +20,10 @@ export function MobileComposerSend(props: MobileComposerSendProps) {
       tooltip="Send"
       title={props.blockedReason}
       disabled={props.disabled}
+      // Pressing must not blur the editor: the keyboard would drop, the box
+      // move, and the tap would land on nothing.
+      onPointerDown={(event) => event.preventDefault()}
+      onMouseDown={(event) => event.preventDefault()}
       onClick={props.onSend}
     >
       <ArrowUp class="size-5 shrink-0 stroke-[3]" />
