@@ -24,6 +24,7 @@ import type { EntityData, WithNotification } from '@entity';
 import { unreadFilterFn } from '@entity/utils/filter';
 import type { UnifiedNotification } from '@notifications/types';
 import { type SoupEntityFilter, useSoupItemsQuery } from '@queries/soup/items';
+import { graphqlSoupSessionActive } from '@service-storage/graphql-soup';
 import { startOfDay, subWeeks } from 'date-fns';
 import {
   type Accessor,
@@ -165,7 +166,9 @@ export function useHomeEntitiesQuery(
     // tab's cached query keeps gating cache inserts by its own membership.
     const tab = viewContext().tab;
     return {
-      enabled: requested() && Boolean(userId()),
+      // The login screen mounts Home too; a request made signed out fails and
+      // its error would outlive the sign-in, so wait for the session.
+      enabled: requested() && Boolean(userId()) && graphqlSoupSessionActive(),
       showSupportedForeignEntities: foreignEntities().enabled,
       meta: {
         insertFilter: HOME_TAB_INSERT_FILTERS[tab],

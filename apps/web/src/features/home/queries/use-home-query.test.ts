@@ -84,6 +84,12 @@ const viewer = vi.hoisted(() => ({
   id: (() => 'alice') as () => string | undefined,
 }));
 vi.mock('@core/context/user', () => ({ useUserId: () => viewer.id }));
+const session = vi.hoisted(() => ({
+  active: (() => true) as () => boolean,
+}));
+vi.mock('@service-storage/graphql-soup', () => ({
+  graphqlSoupSessionActive: () => session.active(),
+}));
 vi.mock('@queries/soup/items', () => ({ useSoupItemsQuery: vi.fn() }));
 vi.mock('@service-storage/websocket', () => ({
   storageWS: { reconnectIfDisconnected: vi.fn() },
@@ -199,6 +205,7 @@ describe('Home data source', () => {
     vi.setSystemTime(new Date(2026, 8, 10, 12));
     touch.device = false;
     viewer.id = () => 'alice';
+    session.active = () => true;
   });
   afterEach(() => {
     dispose?.();
@@ -344,6 +351,22 @@ describe('Home work feed', () => {
 
     expect(workFeedSource.enabled?.()).toBe(false);
     expect(ids(source)).toEqual(['from-soup']);
+  });
+
+  it('waits for a signed-in session before querying, then loads without a retry', () => {
+    touch.device = true;
+    const [active, setActive] = createSignal(false);
+    session.active = active;
+    const notifications = makeQuery([email('from-soup', 9)], false);
+    const activity = makeQuery([], false);
+    mount(notifications, activity);
+    const [, options] = vi.mocked(useSoupItemsQuery).mock.calls[0];
+
+    // A signed-out page (the login screen) must not fetch Home: the failed
+    // request would stay as Home's error after sign-in.
+    expect(options?.().enabled).toBe(false);
+    setActive(true);
+    expect(options?.().enabled).toBe(true);
   });
 
   it('waits for the viewer before querying the notification feed', () => {
