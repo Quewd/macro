@@ -148,7 +148,36 @@ pub fn build_agent_daemon_on_tag() -> Workflow {
     // reaching the release.
     publish = publish.cond(publish_when_any_build_succeeded());
 
-    workflow.add_job("publish-daemon", publish)
+    workflow = workflow.add_job("publish-daemon", publish);
+
+    // The install scripts and the updater read quewd.com, not GitHub: copy the
+    // same archives to Quewd's own download host.
+    let mut downloads = Job::default()
+        .name("Publish to quewd.com/download/quewd-desktop")
+        .runs_on("ubuntu-latest")
+        .add_needs(RESOLVE_REF)
+        .add_step(steps::derive_artifact_metadata(resolved_ref()))
+        .add_step(steps::download_artifacts(
+            xtask_paths::runtime_path!("release-artifacts"),
+            None,
+        ))
+        .add_step(
+            Step::new("Publish to Quewd downloads")
+                .run(include_str!("scripts/publish_quewd_desktop_downloads.sh"))
+                .shell("bash")
+                .add_env(("TAG", steps::ARTIFACT_METADATA.outputs.tag.read()))
+                .add_env(("QUEWD_DOWNLOADS_HOST", vars::QUEWD_DOWNLOADS_HOST))
+                .add_env((
+                    "QUEWD_DOWNLOADS_KNOWN_HOSTS",
+                    vars::QUEWD_DOWNLOADS_KNOWN_HOSTS,
+                ))
+                .add_env(("QUEWD_DOWNLOADS_SSH_KEY", vars::QUEWD_DOWNLOADS_SSH_KEY)),
+        );
+    for target in all_targets() {
+        downloads = downloads.add_needs(job_id(target));
+    }
+    downloads = downloads.cond(publish_when_any_build_succeeded());
+    workflow.add_job("publish-quewd-downloads", downloads)
 }
 
 fn publish_when_any_build_succeeded() -> Expr<Bool> {
