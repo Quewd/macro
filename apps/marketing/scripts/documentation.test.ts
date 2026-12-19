@@ -5,7 +5,7 @@ import { docsHref, isDocsAsset } from './documentation';
 describe('documentation URLs', () => {
   it('moves legacy guide links while retaining queries and headings', () => {
     expect(
-      docsHref('https://docs.macro.com/product/tasks?from=guide#status')
+      docsHref('/product/tasks?from=guide#status')
     ).toBe('/tasks?from=guide#guide-status');
     expect(docsHref('/')).toBe('/docs/switch-to-quewd');
     expect(docsHref('/index')).toBe('/docs/switch-to-quewd');
@@ -18,7 +18,7 @@ describe('documentation URLs', () => {
       '#sharing',
       'mailto:support@quewd.com',
       'https://quewd.com/app/signup',
-      'https://github.com/macro-inc/macro',
+      'https://github.com/Quewd/macro',
     ])
       expect(docsHref(url)).toBe(url);
   });

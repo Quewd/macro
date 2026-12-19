@@ -215,7 +215,7 @@ function readJson(relative) {
 }
 
 const bundleId =
-  args["bundle-id"] ?? readJson("tauri/src-tauri/tauri.conf.json").identifier;
+  args["bundle-id"] ?? readJson("tauri/src-tauri/tauri.ios.conf.json").identifier;
 
 /// Hash of this checkout's native tree (--native-tree overrides, e.g. the
 /// watcher, whose checkout is main), or null outside a git checkout.

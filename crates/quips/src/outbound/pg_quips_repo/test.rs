@@ -709,7 +709,10 @@ async fn mute_block_and_report(pool: PgPool) {
     quips.thread(ANA, theirs.id, None).await.unwrap();
     quips.mute(ANA, &ben.handle, false).await.unwrap();
 
-    quips.report(ANA, theirs.id, " spam ").await.unwrap();
+    let notice = quips.report(ANA, theirs.id, " spam ").await.unwrap();
+    assert_eq!(notice.quip_id, theirs.id);
+    assert_eq!(notice.reason, "spam");
+    assert_eq!(notice.reporter_user_id, ANA);
     quips.report(ANA, theirs.id, "again").await.unwrap();
     let reports: i64 = sqlx::query_scalar("SELECT count(*) FROM quip_report")
         .fetch_one(&pool)

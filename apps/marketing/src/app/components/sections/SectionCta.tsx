@@ -37,7 +37,7 @@ export function SectionCta() {
         you can build your company around it.
       </div>
       <a
-        href="https://github.com/macro-inc/macro"
+        href="https://github.com/Quewd/macro"
         target="_blank"
         rel="noreferrer"
         class="hover-relaunch"

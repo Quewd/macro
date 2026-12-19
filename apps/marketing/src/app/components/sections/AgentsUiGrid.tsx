@@ -657,7 +657,7 @@ function PermissionsPanel() {
 // MCP / Platform — terminal connect card + tool tags. Simple card, no spotlight needed.
 function McpPanel() {
   const compact = () => viewportWidth() < 700;
-  const MCP_ENDPOINT = 'https://mcp-server.macro.com/mcp';
+  const MCP_ENDPOINT = 'https://v2-api.quewd.com/mcp/mcp';
   const connectors = ['Notion', 'Slack', 'Linear', 'GitHub', 'Drive'];
   const agentTools = [
     'Search',
@@ -850,7 +850,7 @@ function McpPanel() {
               </span>{' '}
               claude mcp add --transport http \<br />
               <span style={{ 'padding-left': '14px', display: 'inline-block' }}>
-                <span style={{ color: 'var(--c2)' }}>macro</span> {MCP_ENDPOINT}
+                <span style={{ color: 'var(--c2)' }}>quewd</span> {MCP_ENDPOINT}
               </span>
             </div>
           </div>

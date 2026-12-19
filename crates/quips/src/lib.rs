@@ -11,5 +11,5 @@ pub mod domain;
 #[cfg(feature = "inbound")]
 pub mod inbound;
 
-#[cfg(feature = "postgres")]
+#[cfg(any(feature = "postgres", feature = "report-mail"))]
 pub mod outbound;

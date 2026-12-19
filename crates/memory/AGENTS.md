@@ -22,7 +22,9 @@ Design: [composed memory](../../docs/architecture/composed-memory.md).
   sensitive-information rules.
 - Teammates read reports and profiles, so research never sees mail or calendars.
   `outbound/team_readable.rs` enforces it around the tools and refuses tools it does
-  not know; a new research tool needs a case there.
+  not know; a new research tool needs a case there. Text agents wrote is left out too.
+- A write of memory text must run `declare_without_mail` in its transaction, or the
+  database marks the row `may_hold_mail` and only its owner sees it.
 - Explicit edits need a current revision, use one-based lines, and are never made by
   generation; deletion works even when older content would fail review.
 - Reads enroll a user for daily generation but never launch it. Current memberships

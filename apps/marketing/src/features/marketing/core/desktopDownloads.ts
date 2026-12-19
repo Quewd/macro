@@ -1,12 +1,12 @@
 import downloadRedirects from '../../../../seo/download-redirects.json';
 
 export const DESKTOP_RELEASE_URL =
-  'https://github.com/macro-inc/macro/releases';
+  'https://github.com/Quewd/macro/releases';
 
 export const IOS_APP_STORE_URL =
-  'https://apps.apple.com/us/app/macro-app/id6743133649';
+  'https://apps.apple.com/app/id6849313898';
 export const ANDROID_PLAY_STORE_URL =
-  'https://play.google.com/store/apps/details?id=com.macro.workspace.mobile';
+  'https://play.google.com/store/apps/details?id=com.quewd.mobile';
 
 /** Desktop systems with published installers, in default display order. */
 export const DESKTOP_PLATFORMS = ['macos', 'linux'] as const;

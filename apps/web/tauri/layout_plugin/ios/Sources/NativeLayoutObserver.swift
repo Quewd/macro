@@ -33,11 +33,13 @@ final class NativeLayoutObserver: UIView, WKScriptMessageHandler {
         // rotation, folding and connecting a hardware keyboard.
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardFrameChanged),
             name: UIResponder.keyboardDidChangeFrameNotification, object: nil)
+#if compiler(>=6.4) // the vertical-bar APIs ship with the iOS 27 SDK
         if #available(iOS 27.1, *) {
             registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
                 (view: NativeLayoutObserver, _: UITraitCollection) in view.publish()
             }
         }
+#endif
         if #available(iOS 17.0, *) {
             registerForTraitChanges([UITraitHorizontalSizeClass.self, UITraitLayoutDirection.self]) {
                 (view: NativeLayoutObserver, _: UITraitCollection) in view.publish()
@@ -109,6 +111,7 @@ final class NativeLayoutObserver: UIView, WKScriptMessageHandler {
         let traits = webview.traitCollection
         var edge = "bottom"
         var barInsets: UIEdgeInsets?
+#if compiler(>=6.4)
         if #available(iOS 27.1, *) {
             let rtl = webview.effectiveUserInterfaceLayoutDirection == .rightToLeft
             switch traits.verticalBarEdge {
@@ -123,6 +126,7 @@ final class NativeLayoutObserver: UIView, WKScriptMessageHandler {
                 barInsets = webview.edgeInsets(for: .bar(onEdge: physicalEdge, extent: barExtent))
             }
         }
+#endif
         var barScript = ""
         if let barInsets, let barExtent {
             let contentInset = edge == "left"

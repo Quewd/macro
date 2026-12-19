@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, 'icloud-tester', 'icloud-owner@example.com', 'cus_icloud_test')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a3a4451028ec2350622eb8eda0c592bfc157d68c4cc219aec2f4ba5c94af779a"
+}

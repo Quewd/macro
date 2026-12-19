@@ -1,6 +1,7 @@
 use std::sync::LazyLock;
 
 use crate::account_link_state::AccountLinkStateKey;
+use crate::service::gmail_access::GmailAccess;
 use crate::service::signup_policy::SignupPolicy;
 use anyhow::Context;
 use database_env_vars::{DatabaseUrl, RedisUri};
@@ -47,6 +48,9 @@ maybe_env_vars! {
     /// Browser-reachable FusionAuth origin used for OAuth authorization redirects.
     pub struct FusionAuthPublicUrl;
     pub struct MicrosoftClientId;
+    /// Apple Sign in services ID. Set only once Apple sign-in is configured
+    /// in FusionAuth; until then the sign-in page does not offer Apple.
+    pub struct AppleSignInClientId;
     pub struct MicrosoftClientSecret;
     pub struct MicrosoftTenantId;
     pub struct MicrosoftTokenKmsKeyId;
@@ -72,6 +76,8 @@ maybe_env_vars! {
     pub struct PosthogApiKey;
     pub struct PosthogHost;
     pub struct LoopsApiKey;
+    /// Who may connect a Google account (see [`GmailAccess`]).
+    pub struct GmailConnectionsAllowed;
     /// JSON array of exact email addresses allowed to sign up in Develop.
     pub struct DevelopmentSignupAllowlistJson;
     /// Stripe promotion code GTM invite links grant at checkout. Defaults to `1MF`.
@@ -197,6 +203,8 @@ pub struct Config {
     pub google_client_secret_key: GoogleClientSecretKey,
     /// Microsoft OAuth client ID.
     pub microsoft_client_id: MicrosoftClientId,
+    /// Apple Sign in services ID (`APPLE_SIGN_IN_CLIENT_ID`).
+    pub apple_sign_in_client_id: AppleSignInClientId,
     /// Microsoft OAuth client secret.
     pub microsoft_client_secret: MicrosoftClientSecret,
     /// Microsoft Entra tenant ID.
@@ -319,6 +327,9 @@ pub struct Config {
     /// calendar feature isn't using yet.
     #[macro_config_default(false)]
     pub calendar_scope_enabled: bool,
+    /// Who may connect a Google account: `everyone`, or a JSON array of the
+    /// accounts' email addresses. Unset or blank, nobody may.
+    pub gmail_connections_allowed: GmailConnectionsAllowed,
 }
 
 /// Complete Microsoft OAuth credentials used to enable Outlook account linking.
@@ -517,6 +528,12 @@ impl Config {
             self.development_bypass_signup_allowlist,
             &self.development_signup_allowlist_json,
         )
+    }
+
+    /// Who may connect a Google account.
+    pub fn gmail_access(&self) -> anyhow::Result<GmailAccess> {
+        GmailAccess::parse(self.gmail_connections_allowed.value())
+            .context("GMAIL_CONNECTIONS_ALLOWED is invalid")
     }
 
     /// Resolves the offer GTM invite links carry.

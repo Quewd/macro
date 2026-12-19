@@ -18,6 +18,7 @@ import type { PublicPortfolioItem } from '@app/features/public-site/data/public-
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
 import { toast } from '@core/component/Toast/Toast';
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
 import PlanetIcon from '@phosphor/planet.svg';
@@ -37,6 +38,7 @@ import {
 } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { ExploreFableBand } from '../components/claude-band';
+import { ExploreAbout } from '../components/explore-about';
 import { ExploreHero, heroAsset } from '../components/explore-hero';
 import {
   ExploreCustom,
@@ -268,6 +270,7 @@ export function ExploreView() {
               </Match>
             </Switch>
           </Suspense>
+          <ExploreAbout />
         </div>
       </div>
       <Show when={video()}>
@@ -423,28 +426,30 @@ function ExploreHome(props: {
     <main ref={main} class="explore-home" data-testid="explore-home">
       <h1 class="sr-only">{t('nav.explore')}</h1>
       <ExploreFormatRow top={props.content.top} more={props.content.content} />
-      <ExploreFableBand
-        tiles={props.content.asks}
-        connectHref={liveHref('/connect')}
-        presetsHref={liveHref('/connect#presets')}
-      />
-      <ExploreStudio
-        tiles={props.content.shorts}
-        viewAllHref={groupViewAllHref('shorts')}
-      />
-      <ExploreTalentBand href={liveHref('/talent/apply')} />
-      <ExploreReviews />
-      <ExploreOffers
-        posters={props.content.offers}
-        viewAllHref={liveHref('/explore/everything')}
-      />
-      <ExploreLogos />
-      <ExploreFunnel
-        media={props.content.funnel}
-        href="/services/reelroom/funnel-package"
-      />
-      <ExploreCustom messageHref={liveHref('/messages')} />
-      <ExploreMore href={liveHref('/explore/everything')} />
+      <Show when={!isNativeStore()}>
+        <ExploreFableBand
+          tiles={props.content.asks}
+          connectHref={liveHref('/connect')}
+          presetsHref={liveHref('/connect#presets')}
+        />
+        <ExploreStudio
+          tiles={props.content.shorts}
+          viewAllHref={groupViewAllHref('shorts')}
+        />
+        <ExploreTalentBand href={liveHref('/talent/apply')} />
+        <ExploreReviews />
+        <ExploreOffers
+          posters={props.content.offers}
+          viewAllHref={liveHref('/explore/everything')}
+        />
+        <ExploreLogos />
+        <ExploreFunnel
+          media={props.content.funnel}
+          href="/services/reelroom/funnel-package"
+        />
+        <ExploreCustom messageHref={liveHref('/messages')} />
+        <ExploreMore href={liveHref('/explore/everything')} />
+      </Show>
     </main>
   );
 }

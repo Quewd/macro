@@ -139,6 +139,7 @@ async fn run_server() -> anyhow::Result<()> {
             .signup_policy()
             .context("invalid signup policy configuration")?,
     );
+    let gmail_access = Arc::new(config.gmail_access()?);
     let gtm_invite_config = config
         .gtm_invite_config()
         .context("invalid GTM invite link configuration")?;
@@ -1192,10 +1193,12 @@ async fn run_server() -> anyhow::Result<()> {
             rate_limit_service: rate_limit,
             event_broker: macro_event_broker.clone(),
             calendar_scope_enabled: config.calendar_scope_enabled,
+            gmail_access,
             sign_in_providers: crate::api::context::SignInProviders::new(
                 &sign_in_url,
                 Some(&config.google_client_id.to_string()),
                 config.microsoft_client_id.value(),
+                config.apple_sign_in_client_id.value(),
             ),
             google_authorization_url,
             account_link_state_key,
@@ -1345,9 +1348,9 @@ const IDENTITY_LINK_RELEASE_INTERVAL: Duration = Duration::from_secs(5 * 60);
 const DEFAULT_POSTHOG_HOST: &str = "https://us.i.posthog.com";
 
 // SAFETY: this is not a secret value
-const IOS_DEVELOPMENT_TEAM_ID: &str = "TY74Q77JBD";
+const IOS_DEVELOPMENT_TEAM_ID: &str = "L4MYVK7N64";
 // SAFETY: this is not a secret value
-const IOS_APP_BUNDLE_ID: &str = "com.macro.app.prod";
+const IOS_APP_BUNDLE_ID: &str = "com.quewd.mobile";
 
 /// How often the computer workers (reservation confirm, agent take-back) run.
 const COMPUTER_WORKER_TICK: std::time::Duration = std::time::Duration::from_secs(10);

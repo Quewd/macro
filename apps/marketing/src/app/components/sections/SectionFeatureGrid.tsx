@@ -4,7 +4,6 @@ import { isServer } from 'solid-js/web';
 import taskEmailSvgUrl from '../../../assets/designs/isometric_task_email.svg?url';
 import LauncherMenu from '../../../assets/designs/launcher_menu.svg';
 import IconGithub from '../../../assets/icons/icon-github.svg';
-import markDesyncPlaceholder from '../../../assets/mark-desync-placeholder.jpg';
 import placeholderChannelsUrl from '../../../assets/placeholderchannels.webp';
 import teamVideoUrl from '../../../assets/team-russell-boswell.mp4';
 import { APP_BASE_URL } from '../../utils/utilBaseUrl';
@@ -72,15 +71,6 @@ function loadTaskEmailSvg(): Promise<string> {
 const isLocalhost =
   !isServer && ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
-const localDesyncVideoUrl = '/video/desync.mp4';
-const productionDesyncVideoUrl = new URL(
-  '/video/desync.mp4',
-  APP_BASE_URL
-).toString();
-const desyncVideoUrl = isLocalhost
-  ? localDesyncVideoUrl
-  : productionDesyncVideoUrl;
-
 const localMacroDemoVideoUrl = '/video/demo-local.mp4';
 const productionMacroDemoVideoUrl = new URL(
   '/video/demo.m3u8',
@@ -94,28 +84,28 @@ const comparisonItems = [
   {
     Icon: AnimatedChannelIcon,
     title: 'Quieter than Slack',
-    href: '/posts/what-we-learned-from-slack',
+    href: '/channels',
     body: 'Designed for focused work, with AI to filter out #random pings.',
     mobileBody: 'Less pings, AI to filter out noise.',
   },
   {
     Icon: AnimatedFileMdIcon,
     title: 'Simpler than Notion',
-    href: '/posts/what-we-learned-from-notion',
+    href: '/documents',
     body: 'Live @linked docs, native markdown: better for agents.',
     mobileBody: '@linked docs, live collab, md-native.',
   },
   {
     Icon: AnimatedEmailIcon,
     title: 'Faster than Superhuman',
-    href: '/posts/what-we-learned-from-superhuman',
+    href: '/email',
     body: 'Email, messages, and tasks in one keyboard-driven inbox.',
     mobileBody: 'Email, chat, and tasks in one inbox.',
   },
   {
     Icon: AnimatedTaskIcon,
     title: 'Lighter than Linear',
-    href: '/posts/what-we-learned-from-linear',
+    href: '/tasks',
     body: 'Simple. Fast. Always up-to-date. @linked to agents.',
     mobileBody: 'Fast, shortcuts, integrates with Github.',
   },
@@ -142,286 +132,6 @@ const teamMembers = [
     tags: ['park poet', 'design engineer'],
   },
 ];
-
-export function MacroTextLogo() {
-  return (
-    <svg
-      aria-label="Quewd"
-      role="img"
-      viewBox="0 0 442 58"
-      style={{
-        color: 'var(--a0)',
-        display: 'inline-block',
-        height: '0.56em',
-        'margin-right': '0.08em',
-        overflow: 'visible',
-        'vertical-align': '-0.55px',
-        width: 'auto',
-      }}
-    >
-      <path
-        d="M375.543 0.000105085V13.1771H426.055C427.346 13.1771 428.251 14.0823 428.251 15.3732V43.9233H441.428V15.3732C441.428 6.96095 434.467 0.000105085 426.055 0.000105085H375.543ZM428.251 43.9233H377.739C376.448 43.9233 375.543 43.018 375.543 41.7271V13.1771H362.366V41.7271C362.366 50.1394 369.327 57.1002 377.739 57.1002H428.251V43.9233Z"
-        fill="currentColor"
-      />
-      <path
-        d="M287.697 0.00117743V13.1781H338.208C339.499 13.1781 340.405 14.0834 340.405 15.3743V24.1589C340.405 25.4498 339.499 26.3551 338.208 26.3551H287.697V13.1781H274.52V57.1013H287.697V39.532H328.645L337.43 57.1013H352.164L342.959 38.6913C349.074 36.6553 353.582 30.9073 353.582 24.1589V15.3743C353.582 6.96201 346.621 0.00117743 338.208 0.00117743H287.697Z"
-        fill="currentColor"
-      />
-      <path
-        d="M202.047 0.000105085C193.634 0.000105085 186.674 6.96095 186.674 15.3732V43.9233H199.823V57.096H265.735V43.919L199.85 43.9212V15.3733C199.85 14.0824 200.756 13.1771 202.047 13.1771H265.735V0.000155351L202.047 0.000105085Z"
-        fill="currentColor"
-      />
-      <path
-        d="M112.004 0.00117743V13.1781H162.516C163.807 13.1781 164.712 14.0834 164.712 15.3743V26.3551H112.004V13.1781H98.8271V57.1013H112.004V39.532H164.712V57.1013H177.889V15.3743C177.889 6.96201 170.928 0.00117743 162.516 0.00117743H112.004Z"
-        fill="currentColor"
-      />
-      <path
-        d="M13.177 0V13.177H21.4447C22.1205 13.1767 22.779 13.3903 23.326 13.7871C23.8731 14.1839 24.2806 14.7435 24.4902 15.386L38.0918 57.1001H51.9507L65.5931 15.2659C65.7908 14.6588 66.1755 14.1298 66.692 13.7546C67.2086 13.3794 67.8307 13.1772 68.4691 13.177H76.8656V57.1001H90.0425V0H58.9081C58.2697 0.000287922 57.6476 0.202507 57.1311 0.577708C56.6145 0.952909 56.2298 1.48188 56.0321 2.08894L45.0213 35.8506L34.0104 2.08894C33.8127 1.48188 33.428 0.952909 32.9115 0.577708C32.3949 0.202507 31.7729 0.000287922 31.1344 0H13.177ZM13.177 13.177H0V57.1001H13.177V13.177Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
-function _QuoteVideo() {
-  const [modalOpen, setModalOpen] = createSignal(false);
-  const compact = () => viewportWidth() < 700;
-  const stacked = () => breakpoint();
-
-  return (
-    <div
-      style={{
-        'background-color': 'var(--b2)',
-        display: 'grid',
-        gap: '1px',
-      }}
-    >
-      <div
-        style={{
-          'background-color': 'var(--b0)',
-          cursor: 'pointer',
-          height: compact() ? '320px' : stacked() ? '340px' : '360px',
-          overflow: 'hidden',
-          position: 'relative',
-        }}
-        onClick={() => setModalOpen(true)}
-      >
-        <img
-          src={markDesyncPlaceholder}
-          loading="lazy"
-          decoding="async"
-          alt="Preview frame of the Quewd demo video"
-          style={{
-            display: 'block',
-            filter: 'brightness(0.82)',
-            height: '100%',
-            inset: '0',
-            'object-fit': 'cover',
-            'object-position': 'center center',
-            'pointer-events': 'none',
-            position: 'absolute',
-            width: '100%',
-          }}
-        />
-        <div
-          style={{
-            display: 'grid',
-            gap: compact() ? '10px' : '12px',
-            left: compact() ? '20px' : '44px',
-            'max-width': compact() ? 'min(420px, calc(100% - 40px))' : '475px',
-            padding: compact() ? '16px' : '18px 22px',
-            'pointer-events': 'none',
-            position: 'absolute',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            'z-index': 2,
-          }}
-        >
-          <div
-            style={{
-              color: 'var(--a0)',
-              'font-family': 'Inter, body',
-              'font-size': compact() ? '13px' : '14px',
-              'font-weight': '700',
-              'letter-spacing': '0.08em',
-              'line-height': 1,
-              opacity: 0.8,
-              'text-decoration': 'none',
-              'text-transform': 'uppercase',
-            }}
-          >
-            Founder Story
-          </div>
-          <blockquote
-            style={{
-              color: 'var(--c1)',
-              'font-family': 'display',
-              'font-size': compact() ? '28px' : '30px',
-              'line-height': 1.12,
-              margin: '0',
-              'max-width': '100%',
-              'min-width': '0',
-              'overflow-wrap': 'break-word',
-            }}
-          >
-            “Quewd did not help us get organized. Quewd<em> is why</em> we are
-            organized.”
-          </blockquote>
-          <div
-            style={{
-              color: 'var(--c4)',
-              'font-family': 'Inter, body',
-              'font-size': compact() ? '13px' : '14px',
-              'font-weight': '700',
-              'letter-spacing': '0.08em',
-              'line-height': 1,
-              opacity: 0.8,
-              'text-transform': 'uppercase',
-            }}
-          >
-            — Mark Evgenev, Founder/CEO Desync
-          </div>
-          <div
-            style={{
-              'align-items': 'center',
-              display: 'grid',
-              gap: compact() ? '12px' : '14px',
-              'grid-template-columns': 'min-content min-content 1fr',
-              'margin-top': compact() ? '12px' : '16px',
-              width: compact() ? 'min(320px, 100%)' : 'min(360px, 100%)',
-            }}
-          >
-            <svg
-              width={compact() ? '38' : '42'}
-              height={compact() ? '38' : '42'}
-              viewBox="0 0 48 48"
-              aria-hidden="true"
-            >
-              <circle
-                cx="24"
-                cy="24"
-                r="21"
-                fill="none"
-                stroke="var(--a0)"
-                stroke-width="2"
-              />
-              <path d="M20.5 16.5 L20.5 31.5 L32.5 24 Z" fill="var(--a0)" />
-            </svg>
-            <div
-              style={{
-                color: 'var(--c1)',
-                'font-family': 'Inter, body',
-                'font-size': compact() ? '14px' : '15px',
-                'font-weight': '700',
-                'letter-spacing': '0.1em',
-                'line-height': 1,
-                'text-transform': 'uppercase',
-                'white-space': 'nowrap',
-              }}
-            >
-              Watch Desync case study
-            </div>
-            <div
-              style={{
-                'background-color': 'var(--a0)',
-                height: '1px',
-                'margin-top': '1px',
-                opacity: 0.8,
-                width: compact() ? '72px' : stacked() ? '112px' : '118px',
-              }}
-            />
-          </div>
-        </div>
-        <div
-          style={{
-            background: breakpoint()
-              ? 'linear-gradient(90deg, oklch(from var(--b0) l c h / 0.92), oklch(from var(--b0) l c h / 0.54) 44%, oklch(from var(--b0) l c h / 0.08) 76%), linear-gradient(0deg, oklch(from var(--b0) l c h / 0.56), transparent 48%)'
-              : 'linear-gradient(90deg, oklch(from var(--b0) l c h / 0.9), oklch(from var(--b0) l c h / 0.56) 38%, oklch(from var(--b0) l c h / 0.08) 70%), linear-gradient(0deg, oklch(from var(--b0) l c h / 0.44), transparent 52%)',
-            inset: '0',
-            'pointer-events': 'none',
-            position: 'absolute',
-            'z-index': 1,
-          }}
-        />
-      </div>
-      <Show when={modalOpen()}>
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Desync case study video"
-          onClick={() => setModalOpen(false)}
-          style={{
-            'align-items': 'center',
-            background: 'oklch(from var(--b0) l c h / 0.86)',
-            display: 'grid',
-            inset: '0',
-            'justify-items': 'center',
-            padding: compact() ? '18px' : '42px',
-            position: 'fixed',
-            'z-index': 100,
-          }}
-        >
-          <div
-            onClick={(event) => event.stopPropagation()}
-            style={{
-              background: 'var(--b0)',
-              border:
-                '1px solid color-mix(in srgb, var(--c4) 18%, transparent)',
-              'box-shadow': 'var(--shadow-panel-xl)',
-              'box-sizing': 'border-box',
-              display: 'grid',
-              'max-width': '1040px',
-              position: 'relative',
-              width: 'min(100%, 1040px)',
-            }}
-          >
-            <button
-              type="button"
-              aria-label="Close video"
-              onClick={() => setModalOpen(false)}
-              style={{
-                background: 'var(--b1)',
-                border:
-                  '1px solid color-mix(in srgb, var(--c4) 22%, transparent)',
-                'border-radius': '999px',
-                color: 'var(--c1)',
-                cursor: 'pointer',
-                'font-family': 'body',
-                'font-size': '15px',
-                height: '34px',
-                'line-height': 1,
-                position: 'absolute',
-                right: '12px',
-                top: '12px',
-                width: '34px',
-                'z-index': 1,
-              }}
-            >
-              X
-            </button>
-            <video
-              autoplay
-              controls
-              playsinline
-              poster={markDesyncPlaceholder}
-              preload="metadata"
-              src={desyncVideoUrl}
-              style={{
-                'aspect-ratio': '16 / 9',
-                background: 'var(--b1)',
-                display: 'block',
-                height: 'auto',
-                'max-height': 'calc(100vh - 96px)',
-                'object-fit': 'contain',
-                width: '100%',
-              }}
-            />
-          </div>
-        </div>
-      </Show>
-    </div>
-  );
-}
 
 function _PlayablePreviewVideo(props: {
   src: string;
@@ -989,7 +699,7 @@ function LauncherMenuAnimationStyles() {
 function GitHubButton(props: { mobile: boolean; showStars: boolean }) {
   return (
     <a
-      href="https://github.com/macro-inc/macro"
+      href="https://github.com/Quewd/macro"
       target="_blank"
       rel="noreferrer"
       class="hero-cta-button"
@@ -1245,7 +955,7 @@ export function OpenSourceBento() {
             'max-width': '520px',
           }}
         >
-          Read the code, file issues, and help shape where <MacroTextLogo />{' '}
+          Read the code, file issues, and help shape where Quewd{' '}
           goes. Star us on GitHub.
         </p>
         <div style={{ 'margin-top': mobile() ? '4px' : '8px' }}>
@@ -1588,7 +1298,7 @@ export function SectionFeatureGrid(
               'text-align': 'left',
             }}
           >
-            <MacroTextLogo /> is not just software, it&apos;s an operating
+            Quewd is not just software, it&apos;s an operating
             philosophy for you to fork and modify.
           </h2>
         </div>
@@ -1948,7 +1658,7 @@ export function SectionFeatureGrid(
                 'text-align': 'center',
               }}
             >
-              <MacroTextLogo /> unifies your work into one app with shared
+              Quewd unifies your work into one app with shared
               memory. Email, messages, docs, tasks, code, agents, calls, and
               CRM.
             </p>

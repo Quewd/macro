@@ -36,7 +36,7 @@ import { PreviewWindow } from '../graphics/PreviewWindow';
 import { SsgDesktop, SsgMobile } from '../utils/SsgGate';
 
 const _HERO_DEMO_VIDEO_ID = '1gDOXUxHo0U'; // "What Quewd learned from Slack/Superhuman"
-const MACRO_REPO_URL = 'https://github.com/macro-inc/macro';
+const MACRO_REPO_URL = 'https://github.com/Quewd/macro';
 
 // ---------------------------------------------------------------------------
 // Shared style fragments (matching the homepage / email / docs bento language)
@@ -137,14 +137,6 @@ function _GithubStarButton() {
   const [stars, setStars] = createSignal<string | null>(null);
   onMount(() => {
     let cancelled = false;
-    fetch('https://api.github.com/repos/macro-inc/macro')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data || typeof data.stargazers_count !== 'number')
-          return;
-        setStars(formatStarCount(data.stargazers_count));
-      })
-      .catch(() => {});
     onCleanup(() => {
       cancelled = true;
     });
@@ -2084,7 +2076,7 @@ function ChatHeroChannelWindow(props: { compact: boolean }) {
           {/* share an email thread */}
           <ChatHeroMessage
             initials="JB"
-            name="Jacob Beckerman"
+            name="Jordan Blake"
             time="9:11 AM"
             compact={c()}
             attachment={<ChatHeroEmailCard compact={c()} />}
@@ -2217,7 +2209,7 @@ function ChatHeroDmPanel(props: { compact: boolean }) {
             'white-space': 'nowrap',
           }}
         >
-          Jacob Beckerman
+          Jordan Blake
         </span>
         <span
           style={{
@@ -3961,7 +3953,7 @@ export function ChannelCohesionGraphic() {
                     }}
                   >
                     <span class="channels-gfx-name" style={nameStyle}>
-                      Jacob Beckerman
+                      Jordan Blake
                     </span>
                     <span style={timeStyle}>10:04 AM</span>
                   </div>

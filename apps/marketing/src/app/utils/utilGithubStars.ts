@@ -1,23 +1,12 @@
 import { createSignal } from 'solid-js';
-import { isServer } from 'solid-js/web';
 
-const REPO = 'macro-inc/macro';
+/**
+ * The star count stays empty: the public repository's stars belong to the original upstream project,
+ * and Quewd shows no figure that is not its own.
+ */
+const [githubStars] = createSignal<number | null>(null);
 
-const [githubStars, setGithubStars] = createSignal<number | null>(null);
-let started = false;
-
-export function ensureGithubStars() {
-  if (started || isServer) return;
-  started = true;
-  fetch(`https://api.github.com/repos/${REPO}`)
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => {
-      if (data && typeof data.stargazers_count === 'number') {
-        setGithubStars(data.stargazers_count);
-      }
-    })
-    .catch(() => {});
-}
+export function ensureGithubStars() {}
 
 export function formatStarCount(count: number): string {
   if (count >= 1000) {

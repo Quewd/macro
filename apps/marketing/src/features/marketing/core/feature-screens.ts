@@ -1,6 +1,6 @@
 // Real Quewd app screens for the product pages, captured from the app's own components with demo data.
 // Each desktop screen is keyed by its section id; `focus` outlines the part the section is about.
-// The captures come from the tutorial video sets in macro-inc/meta-ads (tutorials/macro-*/set).
+// The captures come from the product tutorial video sets.
 
 import agentsAgpCursor from '../assets/screens/agents-agp-cursor.webp';
 import agentsAgpCursorLight from '../assets/screens/agents-agp-cursor-light.webp';

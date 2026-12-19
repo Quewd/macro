@@ -2,7 +2,8 @@
 export function failureKey<K extends string>(
   error: unknown,
   fallback: K
-): K | 'quips.tooMany' {
+): K | 'quips.tooMany' | 'quips.rulesBlocked' {
   const message = error instanceof Error ? error.message : '';
+  if (/community rules/.test(message)) return 'quips.rulesBlocked';
   return /status: 429\b/.test(message) ? 'quips.tooMany' : fallback;
 }

@@ -840,20 +840,6 @@ function ChannelsFounderLetter() {
             and agents that track and take on work without you having to leave
             the thread.
           </p>
-          <p
-            style={{
-              color: 'var(--c2)',
-              'font-family': 'Inter, body',
-              'font-size': mobile() ? '14px' : '15px',
-              'font-weight': '400',
-              'line-height': 1.6,
-              margin: '0',
-              'text-align': 'left',
-              'text-wrap': 'pretty',
-            }}
-          >
-            - Jacob Beckerman, CEO and founder of Quewd
-          </p>
         </div>
       </div>
     </section>
@@ -1876,7 +1862,7 @@ const channelsFaq: FaqItem[] = [
       <>
         Yes. Quewd is open source under the AGPLv3. The code is on{' '}
         <a
-          href="https://github.com/macro-inc/macro"
+          href="https://github.com/Quewd/macro"
           target="_blank"
           rel="noreferrer"
         >

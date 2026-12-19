@@ -131,6 +131,8 @@ export type OnboardingContext = {
   createOutlookAvailability(): Accessor<boolean>;
   /** Whether the server connects iCloud Mail. False until it is known. */
   createIcloudAvailability(): Accessor<boolean>;
+  /** Whether this user may connect a Google account. False until it is known. */
+  createGmailAvailability(): Accessor<boolean>;
   createToolCatalog(): ToolCatalogSource;
   /** What this deployment can connect at all: hosted apps, and GitHub. */
   createToolAvailability(): Accessor<Loadable<ToolAvailability>>;

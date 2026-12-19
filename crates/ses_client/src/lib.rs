@@ -79,6 +79,20 @@ impl SesClient {
 }
 
 impl SesClient {
+    /// A client that sends through `relay` from `sender`, for tests and tools
+    /// that name their relay instead of reading the environment.
+    pub fn smtp(relay: SmtpRelay, sender: impl Into<String>) -> Self {
+        Self {
+            transport: Transport::Smtp(relay),
+            sender: Some(sender.into()),
+        }
+    }
+
+    /// The app origin links in mail point to (`OVERRIDE_APP_SERVICE_URL`).
+    pub fn app_origin() -> anyhow::Result<String> {
+        invite_user::app_origin()
+    }
+
     /// Route a fully-rendered HTML email through the active transport.
     async fn deliver(&self, to_email: &str, subject: &str, content: &str) -> anyhow::Result<()> {
         let from_email = self

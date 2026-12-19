@@ -1,5 +1,6 @@
 import { t } from '@app/lib/i18n';
 import settingsNavMessages from '@app/lib/i18n/locales/en/settings-nav';
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import { MOBILE_APP_PUBLISHED } from '@core/mobile/native-update-link';
 import BellIcon from '@icon/system/regular/bell-simple.svg';
 import BugIcon from '@icon/system/regular/bug.svg';
@@ -431,9 +432,11 @@ export const useSettingsTabAvailable = () => {
       case 'Appearance':
       case 'Account':
       case 'Notifications':
+        return true;
+      // The store apps sell nothing: no plan, billing or credits pages.
       case 'Usage':
       case 'Billing':
-        return true;
+        return !isNativeStore();
       case 'Email':
         return ENABLE_EMAIL;
       case 'Calendar':

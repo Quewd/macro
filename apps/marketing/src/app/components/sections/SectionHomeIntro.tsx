@@ -217,25 +217,6 @@ export function SectionHomeIntro() {
         <h2 data-intro-headline="macro" class="home-intro-letter-title">
           Built for companies scaling from seed to IPO.
         </h2>
-        <div class="home-intro-letter-copy">
-          <p class="home-intro-letter-body">
-            Our first startup came apart post Series A, right when it felt like
-            everything was going well. We had twenty people across engineering,
-            marketing, and sales, $1M+ ARR, $20M funding. The problem was the
-            company wasn't built to scale. Engineering, sales, and marketing
-            weren't operating as one. Context was scattered across Slack, email,
-            docs, meetings, and a dozen SaaS tools. We realized we were missing
-            something fundamental: an operating cadence for the company, and a
-            system to support it. Quewd is that system.
-          </p>
-          <p class="home-intro-letter-signoff">
-            - Jacob Beckerman
-            <span class="home-intro-letter-signoff-sep">, </span>
-            <span class="home-intro-letter-signoff-role">
-              Co-Founder &amp; CEO at Quewd
-            </span>
-          </p>
-        </div>
       </div>
 
       <SsgDesktop>

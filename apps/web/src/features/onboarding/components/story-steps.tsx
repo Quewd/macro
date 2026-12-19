@@ -27,7 +27,7 @@ export function SecurityStep(props: { onContinue: () => void }) {
             <LockIcon class="size-6 shrink-0" aria-hidden="true" />
           </span>
           <span class="mt-3 text-sm font-normal leading-6 text-ink-extra-muted">
-            Encrypted
+            Encrypted connection
           </span>
         </div>
         <div data-security-item class="flex min-w-0 flex-col items-center">

@@ -1,4 +1,5 @@
 import { t } from '@app/lib/i18n';
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import { openExternalUrl } from '@core/util/url';
 import ArrowRightIcon from '@phosphor/arrow-right.svg';
 import ArrowUpRightIcon from '@phosphor/arrow-up-right.svg';
@@ -173,7 +174,11 @@ export function ExploreFormatRow(props: {
             <li>
               <ExploreVideoTile
                 tile={tile}
-                label={`${topRowLabel(tile)} · ${tile.client}`}
+                label={
+                  isNativeStore()
+                    ? topRowLabel(tile)
+                    : `${topRowLabel(tile)} · ${tile.client}`
+                }
                 testId="explore-top-card"
               />
             </li>
@@ -184,7 +189,7 @@ export function ExploreFormatRow(props: {
             <li>
               <ExploreVideoTile
                 tile={tile}
-                label={tile.title}
+                label={isNativeStore() ? kindTag(tile.kind) : tile.title}
                 testId="explore-top-card"
               />
             </li>

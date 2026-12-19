@@ -10,14 +10,16 @@ use ai_toolset::{
 use serde_json::{Value, json};
 use sqlx::PgPool;
 
-/// Tells which documents are files saved from mail.
+/// Tells which documents may hold what came from mail or a calendar.
 #[async_trait::async_trait]
 pub trait MailFiles: Send + Sync {
-    /// The ids among `ids` whose document is an email attachment.
+    /// The ids among `ids` whose document was saved from mail or written by an
+    /// agent, which may have read mail or a calendar, or is a copy of one.
     async fn from_mail(&self, ids: &[String]) -> anyhow::Result<HashSet<String>>;
 }
 
-/// [`MailFiles`] from the attachment links in the app database.
+/// [`MailFiles`] from the app database: where files were saved from, and who
+/// created or changed a document.
 pub struct PgMailFiles(pub PgPool);
 
 #[async_trait::async_trait]
@@ -25,7 +27,24 @@ impl MailFiles for PgMailFiles {
     #[tracing::instrument(skip_all, err)]
     async fn from_mail(&self, ids: &[String]) -> anyhow::Result<HashSet<String>> {
         let found = sqlx::query_scalar!(
-            "SELECT DISTINCT document_id FROM document_email WHERE document_id = ANY($1)",
+            r#"
+            WITH RECURSIVE line (asked, id) AS (
+                SELECT asked, asked FROM unnest($1::text[]) AS asked
+                UNION
+                SELECT line.asked, document."branchedFromId"
+                FROM line JOIN "Document" document ON document.id = line.id
+                WHERE document."branchedFromId" IS NOT NULL
+            )
+            SELECT DISTINCT asked AS "asked!" FROM line
+            WHERE EXISTS (SELECT 1 FROM document_from_mail saved WHERE saved.document_id = line.id)
+               OR EXISTS (SELECT 1 FROM document_email linked WHERE linked.document_id = line.id)
+               OR EXISTS (
+                    SELECT 1 FROM activity_events event
+                    WHERE event.entity_type = 'document' AND event.entity_id = line.id
+                      AND event.action NOT IN ('opened', 'deleted')
+                      AND (event.agent_correlation_id IS NOT NULL OR event.actor_id LIKE 'bot|%')
+               )
+            "#,
             ids,
         )
         .fetch_all(&self.0)
@@ -51,7 +70,8 @@ const RESULT_TYPES: [&str; 5] = [
 /// Added to the tools' descriptions, so the model does not spend calls on
 /// requests that are refused.
 const SCOPE_NOTE: &str = "In this run only documents, projects and channels can be read. \
-Mail, calendars, calls, agent sessions and files saved from mail are not available.";
+Mail, calendars, calls, agent sessions, files saved from mail, and documents and messages \
+written by agents are not available.";
 
 /// Read tools limited to what may appear in a report teammates read.
 pub struct TeamReadable<T, M> {
@@ -97,6 +117,37 @@ fn limit_kinds(args: &Value, key: &str, allowed: &[&str]) -> ToolResult<Value> {
     Ok(Value::Object(args))
 }
 
+/// `value` without the messages agents sent: they may quote mail or a calendar.
+/// `None` when it is such a message itself.
+fn without_agent_messages(value: Value) -> Option<Value> {
+    match value {
+        Value::Object(fields) => {
+            let sender = fields.get("senderId").or_else(|| fields.get("sender_id"));
+            if sender
+                .and_then(Value::as_str)
+                .is_some_and(|sender| sender.starts_with("bot|"))
+            {
+                return None;
+            }
+            Some(Value::Object(
+                fields
+                    .into_iter()
+                    .map(|(name, value)| {
+                        (name, without_agent_messages(value).unwrap_or(Value::Null))
+                    })
+                    .collect(),
+            ))
+        }
+        Value::Array(items) => Some(Value::Array(
+            items
+                .into_iter()
+                .filter_map(without_agent_messages)
+                .collect(),
+        )),
+        value => Some(value),
+    }
+}
+
 /// The document a result or a request names.
 fn document_id(value: &Value) -> Option<String> {
     ["id", "documentId", "document_id"]
@@ -135,6 +186,7 @@ impl<T, M: MailFiles> TeamReadable<T, M> {
                 Some(kind) => RESULT_TYPES.contains(&kind),
                 None => false,
             })
+            .filter_map(without_agent_messages)
             .collect();
         Ok(json!({ key: kept }))
     }
@@ -163,7 +215,11 @@ where
                     };
                     match self.mail_files(std::slice::from_ref(&id)).await {
                         Ok(from_mail) if from_mail.is_empty() => {}
-                        Ok(_) => return Ok(Err(refused("This file came from mail."))),
+                        Ok(_) => {
+                            return Ok(Err(refused(
+                                "This document came from mail or was written by an agent.",
+                            )));
+                        }
                         Err(error) => return Ok(Err(error)),
                     }
                     return self
@@ -172,10 +228,13 @@ where
                         .await;
                 }
                 "ReadChannelMessages" | "ReadChannelThread" | "ReadChannelMessageContext" => {
-                    return self
+                    let answer = self
                         .tools
                         .dispatch_tool_call(context, request_context, tool_name, json)
-                        .await;
+                        .await?;
+                    return Ok(
+                        answer.map(|answer| without_agent_messages(answer).unwrap_or(Value::Null))
+                    );
                 }
                 _ => return Ok(Err(refused("This tool is not available."))),
             };

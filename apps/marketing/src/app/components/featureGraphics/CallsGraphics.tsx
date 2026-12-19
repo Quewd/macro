@@ -23,7 +23,7 @@ import { PreviewWindow } from '../graphics/PreviewWindow';
 import { PhoneFrame, PhoneScreenContent } from '../utils/UtilPhoneFrame';
 
 const _HERO_DEMO_VIDEO_ID = 'MMG00RA7kU0'; // "Calls on Quewd"
-const MACRO_REPO_URL = 'https://github.com/macro-inc/macro';
+const MACRO_REPO_URL = 'https://github.com/Quewd/macro';
 
 // ---------------------------------------------------------------------------
 // Shared style fragments (matching the homepage / email / docs / channels bento)
@@ -120,14 +120,6 @@ function _GithubStarButton() {
   const [stars, setStars] = createSignal<string | null>(null);
   onMount(() => {
     let cancelled = false;
-    fetch('https://api.github.com/repos/macro-inc/macro')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data || typeof data.stargazers_count !== 'number')
-          return;
-        setStars(formatStarCount(data.stargazers_count));
-      })
-      .catch(() => {});
     onCleanup(() => {
       cancelled = true;
     });

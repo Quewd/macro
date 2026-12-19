@@ -363,7 +363,8 @@ async fn report<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     Path(id): Path<Uuid>,
     Json(body): Json<ReportBody>,
 ) -> Result<StatusCode, QuipsError> {
-    state.service.report(me!(user), id, &body.reason).await?;
+    let notice = state.service.report(me!(user), id, &body.reason).await?;
+    state.messages.report_filed(&notice).await;
     Ok(StatusCode::NO_CONTENT)
 }
 

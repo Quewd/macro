@@ -113,7 +113,7 @@ export function SectionExtensibility() {
             </div>
             {item.label === 'Source available' ? (
               <a
-                href="https://github.com/macro-inc/macro"
+                href="https://github.com/Quewd/macro"
                 target="_blank"
                 style={{
                   'align-items': 'center',

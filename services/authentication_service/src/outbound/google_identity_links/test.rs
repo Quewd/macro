@@ -196,3 +196,30 @@ async fn a_retry_of_the_same_address_defers_the_release_until_it_ends(pool: sqlx
         "a refused retry defers nothing"
     );
 }
+
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+async fn a_google_grant_is_in_use_while_another_live_inbox_holds_it(pool: sqlx::PgPool) {
+    sqlx::query(
+        "INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,deleting_at)
+         VALUES ($1,'macro|a@example.com','fa-a','Shared@example.com','GMAIL',NOW())",
+    )
+    .bind(Uuid::from_u128(0xc1))
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert!(
+        !pool.still_connected("shared@example.com").await.unwrap(),
+        "the inbox being removed does not keep its own grant"
+    );
+
+    sqlx::query(
+        "INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider)
+         VALUES ($1,'macro|b@example.com','fa-b','shared@example.com','GMAIL')",
+    )
+    .bind(Uuid::from_u128(0xc2))
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert!(pool.still_connected("SHARED@example.com").await.unwrap());
+    assert!(!pool.still_connected("other@example.com").await.unwrap());
+}

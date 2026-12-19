@@ -7,7 +7,7 @@ import baseline from '../seo/migration-baseline.json';
 import redirects from '../seo/page-redirects.json';
 
 const directory = path.resolve(import.meta.dirname, '../dist');
-const origin = (process.env.VITE_APP_BASE_URL || 'https://macro.com').replace(
+const origin = (process.env.VITE_APP_BASE_URL || 'https://quewd.com').replace(
   /\/$/,
   ''
 );
@@ -84,7 +84,10 @@ for (const previous of indexedRoutes) {
     `${previous.path}: empty HTML shell`
   );
   if (previous.path !== '/') {
-    const expectedTitle = updatedTitles[previous.path] ?? previous.title;
+    // The captured site was Macro's; the same pages now carry Quewd's name.
+    const expectedTitle =
+      updatedTitles[previous.path] ??
+      previous.title.replace(/\bMacro\b/g, 'Quewd');
     assert.equal(doc.title, expectedTitle, `${previous.path}: title changed`);
   }
   for (const type of previous.schemaTypes)
@@ -276,7 +279,6 @@ for (const route of [
   '/github',
   '/pricing',
   '/partners',
-  '/posts',
   '/docs/switch-to-quewd',
 ]) {
   assert(

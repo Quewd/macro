@@ -593,7 +593,7 @@ export function AgentThreadGraphic() {
               />
               <div class="atg-msgbody">
                 <div class="atg-msghead">
-                  <span class="atg-who">Jacob Beckerman</span>
+                  <span class="atg-who">Jordan Blake</span>
                   <span class="atg-time">8:02 AM</span>
                 </div>
                 <p class="atg-text">
@@ -708,7 +708,7 @@ export function AgentThreadGraphic() {
                 />
                 <div class="atg-agentbody">
                   <div class="atg-msghead">
-                    <span class="atg-who">Jacob Beckerman</span>
+                    <span class="atg-who">Jordan Blake</span>
                     <span class="atg-time">8:05 AM</span>
                   </div>
                   <p class="atg-text">

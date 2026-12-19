@@ -6,7 +6,7 @@ import {
   githubStars,
 } from '../../utils/utilGithubStars';
 
-const MACRO_REPO_URL = 'https://github.com/macro-inc/macro';
+const MACRO_REPO_URL = 'https://github.com/Quewd/macro';
 
 export function ButtonGithubStars(props: {
   mobile?: boolean;

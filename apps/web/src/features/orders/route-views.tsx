@@ -1,6 +1,7 @@
 import { useRouteParams } from '@app/lib/split-router';
 import { checkoutRoute, orderDetailRoute } from '@app/routes/routes';
 import { withAuth } from '@components/app/split-layout/split-router/app-route-shell';
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import { useSearchParams } from '@solidjs/router';
 import { paypalReturn } from './core/orders-model';
 import { CheckoutPage } from './views/checkout-page';
@@ -24,6 +25,9 @@ export const OrderRouteView = withAuth(() => {
 });
 
 export const CheckoutRouteView = withAuth(() => {
+  // The store apps sell nothing, so a checkout link opens to a plain notice.
+  if (isNativeStore())
+    return <p class="p-6 text-sm text-ink-muted">Not available in this app.</p>;
   const params = useRouteParams(checkoutRoute);
   const [search] = useSearchParams();
   const words = () => {

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE memory_profile\n        SET content = '', may_hold_mail = FALSE, revision = revision + 1, updated_at = NOW()\n        WHERE user_id = $1 AND may_hold_mail\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a4c6a05d16a8dccb1400db61ea606dd3a40758c709bb7cd7e0010c01c8898573"
+}

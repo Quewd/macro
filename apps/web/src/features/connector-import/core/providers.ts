@@ -47,5 +47,5 @@ export type ImportCategoryConfig = ImportCategoryCopy & {
   providers: readonly ImportProvider[];
 };
 
-/** Shown on every card and dialog; grounded in Quewd's security page. */
-export const IMPORT_SECURITY_NOTE = 'Encrypted in transit and at rest.';
+/** Shown in the import dialog. Say only what is proven about Quewd's servers. */
+export const IMPORT_SECURITY_NOTE = 'Sent over an encrypted connection.';

@@ -1,4 +1,5 @@
 import { LOCAL_ONLY } from '@core/constant/featureFlags';
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import { fireAndForget } from '@core/util/fireAndForget';
 import {
   createEffect,
@@ -223,10 +224,26 @@ export function OnboardingFlowView(props: {
     if (!memberOnPlanStep()) return;
     untrack(() => choosePlan(() => finish.finishFree()));
   });
+  // The store apps sell nothing: no plan offer, no trial, everyone starts on
+  // Free (someone already licensed keeps their plan, nothing is shown).
+  const storeSkipsPlan = () => {
+    const viewer = context.viewer();
+    return (
+      isNativeStore() &&
+      step() === 'plan' &&
+      viewer.t === 'signed-in' &&
+      !viewer.viewer.licensed
+    );
+  };
+  createEffect(() => {
+    if (!storeSkipsPlan()) return;
+    untrack(() => choosePlan(() => finish.finishFree()));
+  });
   const showPlanOffer = () => {
     const viewer = context.viewer();
     return (
       step() === 'plan' &&
+      !isNativeStore() &&
       props.checkoutReturn?.t !== 'success' &&
       viewer.t === 'signed-in' &&
       !viewer.viewer.licensed &&

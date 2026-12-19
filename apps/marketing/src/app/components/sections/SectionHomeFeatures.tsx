@@ -19,8 +19,6 @@ import {
 } from './LoopsFeatureSection';
 import { SectionFeatureGrid } from './SectionFeatureGrid';
 import { SectionFinalCta } from './SectionFinalCta';
-import { SectionHomeBlog } from './SectionHomeBlog';
-import { SectionHomeQuote } from './SectionHomeQuote';
 import { SectionMoreFeatures } from './SectionMoreFeatures';
 import { TasksFeatureCards } from './TasksFeatureCards';
 
@@ -306,15 +304,9 @@ export function SectionHomeFeatures() {
               >
                 <AiFeatureSection flushBottom hideFig />
               </Show>
-              <Show when={block.label === 'Messages'}>
-                <HomeSectionRule />
-                <SectionHomeQuote />
-              </Show>
             </>
           )}
         </For>
-        <HomeSectionRule />
-        <SectionHomeBlog />
         <HomeSectionRule />
         <div class="home-final-cta-pad">
           <SectionFinalCta

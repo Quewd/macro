@@ -23,17 +23,25 @@ pub struct SignInProviders {
     pub google: bool,
     /// "Continue with Microsoft" works: a real Microsoft OAuth client is configured.
     pub microsoft: bool,
+    /// "Continue with Apple" works: Apple sign-in is configured.
+    pub apple: bool,
 }
 
 impl SignInProviders {
     /// `sign_in_url` is where a provider sign-in sends the browser first
     /// (FusionAuth's public URL). A provider is offered only with a real
     /// client behind a sign-in any visitor can reach.
-    pub fn new(sign_in_url: &str, google: Option<&str>, microsoft: Option<&str>) -> Self {
+    pub fn new(
+        sign_in_url: &str,
+        google: Option<&str>,
+        microsoft: Option<&str>,
+        apple: Option<&str>,
+    ) -> Self {
         let reachable = publicly_reachable(sign_in_url);
         Self {
             google: reachable && real_client(google),
             microsoft: reachable && real_client(microsoft),
+            apple: reachable && real_client(apple),
         }
     }
 }

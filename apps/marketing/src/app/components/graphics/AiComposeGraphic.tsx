@@ -272,7 +272,7 @@ export function AiComposeGraphic(props: { onExpand?: () => void } = {}) {
                 'white-space': 'nowrap',
               }}
             >
-              Jacob Beckerman
+              Jordan Blake
             </span>
             <ChevronGlyph size={10} />
             <span

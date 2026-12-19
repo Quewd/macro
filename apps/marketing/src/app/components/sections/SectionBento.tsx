@@ -10,25 +10,25 @@ const bento = [
   {
     Icon: IconChannels,
     title: 'Quieter than Slack',
-    href: '/posts/what-we-learned-from-slack',
+    href: '/channels',
     body: 'An email-style inbox with some help from AI to filter out noise.',
   },
   {
     Icon: IconDocuments,
     title: 'Simpler than Notion',
-    href: '/posts/what-we-learned-from-notion',
+    href: '/documents',
     body: '@linked docs, live collab, fully compatible with markdown.',
   },
   {
     Icon: IconEmail,
     title: 'Faster than Superhuman',
-    href: '/posts/what-we-learned-from-superhuman',
+    href: '/email',
     body: 'Email, messages, and tasks in one keyboard-driven inbox.',
   },
   {
     Icon: IconTasks,
     title: 'Lighter than Linear',
-    href: '/posts/what-we-learned-from-linear',
+    href: '/tasks',
     body: 'Create and link @tasks from email, messages, and docs.',
   },
 ];

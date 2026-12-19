@@ -22,7 +22,7 @@ function files(directory: string): string[] {
 // The host applies these before serving a page. This checks the committed
 // records, not a separate copy of the migration mapping.
 function destination(source: string): URL {
-  const url = new URL(source, 'https://docs.macro.com');
+  const url = new URL(source, 'https://quewd.com');
   const pathname = url.pathname.replace(/\/$/, '') || '/';
   const rule = config.redirects.find(
     (candidate) =>

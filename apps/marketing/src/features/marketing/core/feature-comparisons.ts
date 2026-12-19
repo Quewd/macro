@@ -53,10 +53,6 @@ export const emailComparisons: readonly FeatureComparison[] = [
         competitor: false,
       },
     ],
-    article: {
-      label: 'Quewd vs. Superhuman',
-      href: '/posts/superhuman-alternative',
-    },
     sources: [
       'https://help.superhuman.com/hc/en-us/articles/46005789591693-Speed-Up-With-Shortcuts',
       'https://help.superhuman.com/hc/en-us/articles/46242137727757-Explore-Superhuman-Go-agents-and-connectors',
@@ -146,7 +142,6 @@ export const documentComparisons: readonly FeatureComparison[] = [
       },
       { feature: 'Custom pages and databases', macro: true, competitor: true },
     ],
-    article: { label: 'Quewd vs. Notion', href: '/posts/notion-alternative' },
     sources: [
       'https://www.notion.com/help/sprints',
       'https://www.notion.com/help/guides/getting-started-with-templates-for-your-team',
@@ -196,7 +191,6 @@ export const taskComparisons: readonly FeatureComparison[] = [
         competitor: false,
       },
     ],
-    article: { label: 'Quewd vs. Linear', href: '/posts/linear-alternative' },
     sources: [
       'https://linear.app/docs/linear-asks-email',
       'https://linear.app/docs/mcp',
@@ -283,7 +277,6 @@ export const chatComparisons: readonly FeatureComparison[] = [
         competitor: false,
       },
     ],
-    article: { label: 'Quewd vs. Slack', href: '/posts/slack-alternative' },
     sources: [
       'https://slack.com/help/articles/206819278-Send-emails-to-Slack',
       'https://slack.com/help/articles/27452748828179-Use-lists-in-Slack',

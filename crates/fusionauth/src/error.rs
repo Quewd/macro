@@ -177,13 +177,14 @@ impl FusionAuthClientError {
         body: String,
     ) -> Self {
         if let Some(failure) = UpstreamFailure::from_status(status, headers) {
-            tracing::error!(status=%status, body=%body, "fusionauth is failing");
+            // The body can name the account, so only the status is logged.
+            tracing::error!(status=%status, "fusionauth is failing");
             return Self::Upstream {
                 service: SERVICE_NAME,
                 failure,
             };
         }
-        tracing::error!(status=%status, body=%body, "unexpected response from fusionauth");
+        tracing::error!(status=%status, "unexpected response from fusionauth");
         Self::Generic(GenericErrorResponse { message: body })
     }
 }

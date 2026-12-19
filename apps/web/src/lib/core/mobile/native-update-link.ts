@@ -9,8 +9,8 @@ export const MOBILE_APP_PUBLISHED: boolean = false;
 /** Store listing for the app; HTTPS works even when the Play Store app is absent. */
 export function storeListingUrl(platform: 'ios' | 'android'): string {
   return platform === 'android'
-    ? 'https://play.google.com/store/apps/details?id=com.macro.workspace.mobile'
-    : 'https://apps.apple.com/us/app/macro-app/id6743133649';
+    ? 'https://play.google.com/store/apps/details?id=com.quewd.mobile'
+    : 'https://apps.apple.com/app/id6849313898';
 }
 
 /** Keep the current app usable when the operating system cannot open the link. */

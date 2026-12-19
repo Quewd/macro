@@ -204,7 +204,7 @@ describe('onboarding flow', () => {
 
     await heading(/Connect your work/);
     click('Connect work email');
-    await screen.findByText('ada@acme.com');
+    await screen.findByText(/^ada@/);
     click('Continue');
 
     await heading(/Add your personal/);

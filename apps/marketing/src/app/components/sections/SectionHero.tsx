@@ -27,18 +27,6 @@ export function SectionHero() {
           'text-align': 'center',
         }}
       >
-        <span
-          style={{
-            'font-family': 'Inter, body',
-            'font-size': isCompact() ? '10px' : breakpoint() ? '9px' : '16px',
-            color: 'var(--a0)',
-            'letter-spacing': '0.08em',
-            'text-transform': 'uppercase',
-            'text-decoration': 'none',
-          }}
-        >
-          Quewd raises $30M led by a16z &rarr;
-        </span>
         <div
           style={{
             'letter-spacing': '-0.02em',
@@ -80,7 +68,7 @@ export function SectionHero() {
         >
           <ButtonLaunch tone="dark" />
           <a
-            href="https://github.com/macro-inc/macro"
+            href="https://github.com/Quewd/macro"
             target="_blank"
             rel="noreferrer"
             aria-label="View Quewd on GitHub"

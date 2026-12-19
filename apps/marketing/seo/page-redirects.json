@@ -726,5 +726,19 @@
 	"/keyboard-shortcuts": "/docs/support",
 	"/keyboard-shortcuts.md": "/docs/support",
 	"/docs/keyboard-shortcuts": "/docs/support",
-	"/docs/keyboard-shortcuts.md": "/docs/support"
+	"/docs/keyboard-shortcuts.md": "/docs/support",
+	"/posts": "/",
+	"/posts/ai-editing-agents": "/",
+	"/posts/desync-customer-story": "/",
+	"/posts/doppler-config": "/",
+	"/posts/gmail-rate-limits": "/",
+	"/posts/graphql-cache": "/",
+	"/posts/clickup-alternative": "/",
+	"/posts/linear-alternative": "/",
+	"/posts/notion-alternative": "/",
+	"/posts/slack-alternative": "/",
+	"/posts/superhuman-alternative": "/",
+	"/posts/mfs-sharing": "/",
+	"/posts/why-macro-is-open-source": "/",
+	"/posts/code-reviews-report": "/"
 }

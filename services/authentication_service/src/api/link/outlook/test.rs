@@ -115,14 +115,19 @@ async fn providers_offer_outlook_only_when_the_switch_and_the_users_flag_allow()
         )
         .with_connections_enabled(switch)
         .with_feature_flags(configured.then_some(flags));
-        let providers = connection_providers(Some(&service), &user, None, false).await;
+        let providers =
+            connection_providers(Some(&service), &GmailAccess::Everyone, &user, None, false).await;
         assert!(providers.gmail);
         assert_eq!(
             providers.outlook, offered,
             "switch {switch}, configured {configured}, load {load:?}"
         );
     }
-    assert!(!connection_providers(None, &user, None, false).await.outlook);
+    assert!(
+        !connection_providers(None, &GmailAccess::Everyone, &user, None, false)
+            .await
+            .outlook
+    );
 }
 
 #[tokio::test]
@@ -188,4 +193,19 @@ async fn flagged_off_user_gets_404_for_a_new_link_but_can_reconnect() {
         reconnected.authorization_url,
         "https://login.example.com/authorize"
     );
+}
+
+#[tokio::test]
+async fn gmail_is_offered_only_to_the_people_who_may_connect_it() {
+    let user = MacroUserIdStr::try_from("macro|person@example.com".to_string()).unwrap();
+    for (setting, offered) in [
+        (None, false),
+        (Some(r#"["someone.else@example.com"]"#), false),
+        (Some(r#"["person@example.com"]"#), true),
+        (Some("everyone"), true),
+    ] {
+        let access = GmailAccess::parse(setting).unwrap();
+        let providers = connection_providers(None, &access, &user, None, false).await;
+        assert_eq!(providers.gmail, offered, "{setting:?}");
+    }
 }

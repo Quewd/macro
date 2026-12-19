@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT piece, period_start, period_end, content FROM memory_refresh_piece WHERE user_id = $1 AND date = $2 AND NOT may_hold_mail",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "piece",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "period_start",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 2,
+        "name": "period_end",
+        "type_info": "Date"
+      },
+      {
+        "ordinal": 3,
+        "name": "content",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "62ac0c9a5922073a5178d7d503403df4be8597317d93e08c8ad4b4444b451843"
+}
