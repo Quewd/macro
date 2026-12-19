@@ -1,6 +1,8 @@
 import { toast } from '@core/component/Toast/Toast';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { connectConnector } from '@queries/connectors';
 import { type Accessor, createSignal } from 'solid-js';
+import { useConnectProgress } from './connect-progress';
 
 /**
  * Connecting one app or server, with the busy state and failure toast every
@@ -19,11 +21,23 @@ export function createConnectAction(options: {
   container?: Accessor<HTMLElement | undefined>;
 }) {
   const [busy, setBusy] = createSignal(false);
+  const progress = useConnectProgress();
 
   const connect = async () => {
     if (busy()) return;
     const name = options.name();
     setBusy(true);
+    const key = options.key();
+    progress?.begin({
+      key,
+      name,
+      // Opens the provider's sign-in again; the first attempt keeps polling.
+      reopen: () =>
+        fireAndForget(
+          connectConnector({ key, account: options.account?.() }),
+          'connect-reopen'
+        ),
+    });
     try {
       const outcome = await connectConnector({
         key: options.key(),
@@ -34,6 +48,7 @@ export function createConnectAction(options: {
     } catch {
       toast.failure(`Couldn’t connect ${name}`);
     } finally {
+      progress?.end(key);
       setBusy(false);
     }
   };

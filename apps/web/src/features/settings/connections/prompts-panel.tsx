@@ -1,4 +1,3 @@
-import { startPendingSession } from '@app/features/block-agent/context/pending-session';
 import { globalSplitManager } from '@app/signal/splitLayout';
 import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
@@ -12,6 +11,7 @@ import { Button } from '@ui';
 import { For, Show } from 'solid-js';
 import { ConnectAction } from '../integration-ui';
 import { IntegrationListRow, IntegrationsTable } from './integrations-list';
+import { openInComposer } from './open-in-composer';
 import { promptText } from './prompt-text';
 
 const NEW_PROMPT_TITLE = 'New prompt';
@@ -49,12 +49,7 @@ export function PromptsPanel() {
         toast.failure('This prompt is empty');
         return;
       }
-      const session = startPendingSession({
-        initialInput: text,
-        userId: userId(),
-        submitSurface: 'prompt_block',
-      });
-      openInSplit({ type: 'agent', id: session });
+      openInComposer(text, userId());
     } catch {
       toast.failure('Couldn’t open the prompt');
     }

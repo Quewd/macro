@@ -1,5 +1,6 @@
 import { SearchBar } from '@app/components/view-shell';
 import { toast } from '@core/component/Toast/Toast';
+import { ConnectProgressProvider } from '@core/connectors/connect-progress';
 import {
   clearPendingConnectApp,
   pendingConnectApp,
@@ -39,6 +40,7 @@ import { AddMcpPage } from './add-mcp-page';
 import { useAddPlugin } from './add-plugin';
 import { AiProviderPage } from './ai-provider';
 import { CatalogRows } from './catalog-rows';
+import { ConnectBanner } from './connect-banner';
 import { ImportSkillsDialog } from './import-skills-dialog';
 import {
   type IntegrationItemHosts,
@@ -66,6 +68,7 @@ import {
   type Leftover,
   type ProviderId,
 } from './model';
+import { PluginDetailPage } from './plugin-detail';
 import { pluginItem } from './plugin-rows';
 import { PluginsTabs } from './plugins-tabs';
 import { createPrompt, PromptsPanel } from './prompts-panel';
@@ -94,7 +97,9 @@ export function IntegrationsView(props: IntegrationsViewProps) {
   const view = createConnectionsViewState({ provider: props.initialProvider });
   return (
     <ConnectionsViewProvider value={view}>
-      <ConnectionsContent {...props} />
+      <ConnectProgressProvider>
+        <ConnectionsContent {...props} />
+      </ConnectProgressProvider>
     </ConnectionsViewProvider>
   );
 }
@@ -242,6 +247,8 @@ function IntegrationsOverview(
   const { page, tab, setTab, browseTab, setBrowseTab } = view;
   const [query, setQuery] = createSignal('');
   const skills = useSkillRows();
+  const detailLeftover = () =>
+    props.model().leftovers.find((row) => row.key === view.detailKey());
   const [importingSkills, setImportingSkills] = createSignal(false);
   // The search belongs to Browse: every other page starts without it, so the
   // tabs never filter by a query whose search bar is not on screen.
@@ -466,6 +473,21 @@ function IntegrationsOverview(
           }}
         />
       </Match>
+      <Match when={page() === 'detail' && detailLeftover()}>
+        {(leftover) => (
+          <PluginDetailPage
+            leftover={leftover()}
+            icon={lookOf(leftover())?.icon}
+            description={
+              lookOf(leftover())?.description ??
+              (leftover().kind === 'server'
+                ? (leftover() as { subtitle: string }).subtitle
+                : 'Agents can use this app when you ask them to.')
+            }
+            onBack={() => goTo('list')}
+          />
+        )}
+      </Match>
       <Match when={page() === 'browse'}>
         <SettingsPage
           title="Browse directory"
@@ -476,6 +498,7 @@ function IntegrationsOverview(
           actions={addMenu()}
         >
           <div class="flex flex-col gap-4">
+            <ConnectBanner />
             <SearchBar
               size="sm"
               label="Search integrations"
@@ -544,6 +567,7 @@ function IntegrationsOverview(
             </div>
           }
         >
+          <ConnectBanner />
           {retryBanner}
           <div class="flex flex-col gap-3">
             <PluginsTabs
@@ -576,7 +600,12 @@ function IntegrationsOverview(
                   }
                 >
                   <For each={otherLeftovers()}>
-                    {(leftover) => <LeftoverRow leftover={leftover} />}
+                    {(leftover) => (
+                      <LeftoverRow
+                        leftover={leftover}
+                        onOpen={() => view.openDetail(leftover.key)}
+                      />
+                    )}
                   </For>
                 </IntegrationsTable>
               </PluginsTabs.Panel>
@@ -593,6 +622,7 @@ function IntegrationsOverview(
                       <LeftoverRow
                         leftover={leftover}
                         look={lookOf(leftover)}
+                        onOpen={() => view.openDetail(leftover.key)}
                       />
                     )}
                   </For>

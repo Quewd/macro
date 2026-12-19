@@ -1,5 +1,6 @@
 import { COMING_SOON } from '@core/connectors/quewd-apps';
-import { cn } from '@ui';
+import CaretRightIcon from '@icon/system/regular/caret-right.svg';
+import { Button, cn, ToggleSwitch } from '@ui';
 import { type Component, type JSX, Show, useContext } from 'solid-js';
 import { match } from 'ts-pattern';
 import { settingsTarget } from '../core/settings-target';
@@ -114,6 +115,14 @@ export function IntegrationListRow(props: {
   statusLabel?: string;
   /** Soften the row when the integration is paused. */
   muted?: boolean;
+  /** An on/off switch (Quewd blue) before the row's other controls. */
+  toggle?: {
+    checked: boolean;
+    onChange: (checked: boolean) => void;
+    disabled?: boolean;
+  };
+  /** A chevron that opens the row's own page. */
+  onOpen?: () => void;
   children?: JSX.Element;
 }) {
   const word = () => statusWord(props.status, props.statusLabel);
@@ -158,8 +167,33 @@ export function IntegrationListRow(props: {
           </span>
         </div>
       </div>
-      <div role="cell" class="flex shrink-0 items-center justify-end gap-1">
+      <div role="cell" class="flex shrink-0 items-center justify-end gap-2">
         {props.children}
+        <Show when={props.toggle}>
+          {(toggle) => (
+            <ToggleSwitch
+              size="md"
+              label={`${props.name} on`}
+              labelClass="sr-only"
+              checked={toggle().checked}
+              disabled={toggle().disabled}
+              onChange={toggle().onChange}
+            />
+          )}
+        </Show>
+        <Show when={props.onOpen}>
+          {(open) => (
+            <Button
+              variant="ghost"
+              size="icon-md"
+              aria-label={`Open ${props.name}`}
+              class="text-ink-muted touch:min-h-11 touch:min-w-11"
+              onClick={open()}
+            >
+              <CaretRightIcon class="size-4" />
+            </Button>
+          )}
+        </Show>
       </div>
     </div>
   );

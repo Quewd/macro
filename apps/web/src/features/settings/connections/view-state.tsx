@@ -7,7 +7,7 @@ import {
 import type { ProviderId } from './model';
 
 export type ListTab = 'plugins' | 'apps' | 'mcps' | 'skills' | 'prompts';
-export type OverviewPage = 'list' | 'browse' | 'add-mcp';
+export type OverviewPage = 'list' | 'browse' | 'add-mcp' | 'detail';
 
 /** Scope provider navigation to each mounted Integrations page. */
 export function createConnectionsViewState(initial?: {
@@ -19,6 +19,7 @@ export function createConnectionsViewState(initial?: {
   // The overview's page and tabs live here, not in the overview, so Back from
   // a provider page returns to the tab the user left.
   const [page, setPage] = createSignal<OverviewPage>('list');
+  const [detailKey, setDetailKey] = createSignal<string>();
   const [tab, setTab] = createSignal<ListTab>('plugins');
   const [browseTab, setBrowseTab] = createSignal<'plugins' | 'skills'>(
     'plugins'
@@ -28,6 +29,11 @@ export function createConnectionsViewState(initial?: {
     setPage,
     tab,
     setTab,
+    detailKey,
+    openDetail: (key: string) => {
+      setDetailKey(key);
+      setPage('detail');
+    },
     browseTab,
     setBrowseTab,
     provider,

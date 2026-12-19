@@ -560,6 +560,38 @@ describe('unified Integrations page', () => {
     );
   });
 
+  it('shows one banner while a sign-in is open in the browser and clears it when done', async () => {
+    mocks.connectors = [
+      connector(
+        { type: 'server', url: 'https://mcp.linear.app/mcp' },
+        'My issues',
+        'notConnected'
+      ),
+    ];
+    let finish: (outcome: 'closed') => void = () => {};
+    mocks.connect.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      })
+    );
+    render(() => (
+      <IntegrationsView
+        onOpenEmailSettings={() => {}}
+        onOpenMacroMcp={() => {}}
+      />
+    ));
+    await openTab('MCPs');
+    fireEvent.click(screen.getByRole('button', { name: 'Connect My issues' }));
+    expect(
+      await screen.findByText('Finish connecting My issues in your browser')
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open browser' })).toBeTruthy();
+    finish('closed');
+    await waitFor(() =>
+      expect(screen.queryByText(/Finish connecting/)).toBeNull()
+    );
+  });
+
   it('keeps sign-in in the menu of a connected server', async () => {
     // A server can count as connected without a sign-in, so one that needs
     // OAuth must still be signable from its row.
@@ -590,6 +622,37 @@ describe('unified Integrations page', () => {
         container: undefined,
       })
     );
+  });
+
+  it('turns an added server on and off with a switch and opens its page from the chevron', async () => {
+    mocks.connectors = [
+      connector(
+        { type: 'server', url: 'https://tools.example.com/mcp' },
+        'Team tools',
+        'connected'
+      ),
+    ];
+    render(() => (
+      <IntegrationsView
+        onOpenEmailSettings={() => {}}
+        onOpenMacroMcp={() => {}}
+      />
+    ));
+    await openTab('MCPs');
+    const toggle = screen.getByRole('switch', { name: 'Team tools on' });
+    expect((toggle as HTMLInputElement).checked).toBe(true);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Open Team tools' })
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Uninstall' })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('region', { name: 'Connected accounts' })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Connect another account' })
+    ).toBeTruthy();
   });
 
   it('offers Sign in on a server whose grant is dead', async () => {
