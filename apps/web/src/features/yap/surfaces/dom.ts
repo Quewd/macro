@@ -24,7 +24,8 @@ export function rowText(row: Element): string {
   const clone = row.cloneNode(true) as Element;
   // An email card carries the whole quoted history; Yap reads only the new part.
   // Timestamps and toolbars are chrome, not words anyone said.
-  const chrome = '[data-yap-skip], time, [role="toolbar"], button';
+  const chrome =
+    '[data-yap-skip], [data-yap-sender], time, [role="toolbar"], button';
   const skipping = row.hasAttribute('data-yap-email')
     ? `${chrome}, blockquote, .gmail_quote, .gmail_attr`
     : chrome;
@@ -33,7 +34,10 @@ export function rowText(row: Element): string {
 }
 
 export function rowLine(row: Element): YapLine {
-  const author = (row as HTMLElement).dataset?.yapAuthor ?? '';
+  const author =
+    (row as HTMLElement).dataset?.yapAuthor ??
+    row.querySelector('[data-yap-sender]')?.textContent?.trim() ??
+    '';
   let text = rowText(row);
   // The author is usually rendered inside the row already.
   if (author && text.startsWith(author))

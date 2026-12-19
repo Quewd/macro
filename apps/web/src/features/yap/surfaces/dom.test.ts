@@ -98,3 +98,14 @@ describe('message chrome is not read as facts', () => {
     expect(thread?.text).toBe('Todd: Ship the 4 cuts Friday.');
   });
 });
+
+describe('channel sender', () => {
+  it('is the author, and its avatar letter is not part of the words', () => {
+    mount(`<div data-yap-surface>
+      <div data-yap-row><div data-yap-skip>L</div><span data-yap-sender>Todd Lee</span><time>3:12 PM</time><p>Ship by Friday.</p></div></div>`);
+    const thread = threadToYap(
+      document.querySelector('[data-yap-row]') as Element
+    );
+    expect(thread?.text).toBe('Todd Lee: Ship by Friday.');
+  });
+});

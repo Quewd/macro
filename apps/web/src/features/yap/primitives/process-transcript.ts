@@ -13,8 +13,15 @@ export interface ProcessedTranscript {
   fallback?: 'failed' | 'timeout' | 'lost-facts' | 'not-shorter';
 }
 
-/** Up to three model calls can chain; the speaker never waits longer than this. */
-const REWRITE_TIMEOUT_MS = 7_000;
+/**
+ * Up to three model calls can chain; the speaker never waits longer than this.
+ * Measured live: the free plan's model (Gemini 4 Hydrogen) answers in about
+ * 11 s, Haiku in about 1-2 s, so a shorter limit sent every free-plan dictation
+ * back to the raw words.
+ */
+const REWRITE_TIMEOUT_MS = 15_000;
+/** Assist writes a longer prompt (21 s measured on the free plan's model). */
+const ASSIST_TIMEOUT_MS = 30_000;
 
 const words = (text: string) => text.split(/\s+/u).filter(Boolean).length;
 
@@ -46,7 +53,8 @@ export async function processTranscript(options: {
   options.signal?.addEventListener('abort', abort, { once: true });
   const timer = setTimeout(
     () => limit.abort(new Error('timeout')),
-    options.timeoutMs ?? REWRITE_TIMEOUT_MS
+    options.timeoutMs ??
+      (options.mode === 'assist' ? ASSIST_TIMEOUT_MS : REWRITE_TIMEOUT_MS)
   );
   const stopped = new Promise<never>((_, reject) =>
     limit.signal.addEventListener(
