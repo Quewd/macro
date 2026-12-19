@@ -369,6 +369,13 @@ impl TeamService for FakeTeamService {
         panic!("unexpected remove_user_from_team call")
     }
 
+    async fn leave_team(
+        &self,
+        _entity_access_receipt: EntityAccessReceipt<MemberTeamRole>,
+    ) -> Result<(), RemoveUserFromTeamError> {
+        panic!("unexpected leave_team call")
+    }
+
     async fn reject_invitation(
         &self,
         _user_id: &MacroUserIdStr<'_>,

@@ -40,7 +40,7 @@ import {
   CopyTeamInviteLinkButton,
   TeamInviteLinkSection,
 } from './TeamInviteLinkSection';
-import { isTeamAdminOrOwner } from './teamMemberPermissions';
+import { canLeaveTeam, isTeamAdminOrOwner } from './teamMemberPermissions';
 
 const emailSchema = z.string().email();
 
@@ -711,6 +711,7 @@ export function useTeamViewer(team: Accessor<TeamSummary>) {
     role,
     isOwner: () => !!userId() && team().owner_id === userId(),
     isAdminOrOwner: () => isTeamAdminOrOwner(role()),
+    canLeave: () => canLeaveTeam(userId(), team().owner_id, role()),
     // Teams default to letting members invite; only the backend response
     // flips it, so missing data reads as the default.
     allowNonAdminInvites: () =>

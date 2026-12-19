@@ -8,11 +8,13 @@ import {
 import { getWebOrigin } from '@core/util/webOrigin';
 import CheckIcon from '@icon/system/regular/check.svg';
 import CopyIcon from '@icon/system/regular/copy.svg';
+import SignOutIcon from '@icon/system/regular/sign-out.svg';
 import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import TrashIcon from '@icon/system/regular/trash.svg';
 import XIcon from '@icon/system/regular/x.svg';
 import {
   useDeleteTeamMutation,
+  useLeaveTeamMutation,
   usePatchTeamMutation,
 } from '@queries/team/teams';
 import type { Team as TeamSummary } from '@service-auth/generated/schemas/team';
@@ -81,14 +83,16 @@ function SaveCancelButtons(props: {
   );
 }
 
-/** Team › General: name, slug, link sharing, and deletion. */
+/** Team › General: name, slug, link sharing, deletion, and leaving. */
 export function TeamGeneral(props: { team: TeamSummary }) {
-  const { teamQuery, isOwner, isAdminOrOwner } = useTeamViewer(
+  const { teamQuery, isOwner, isAdminOrOwner, canLeave } = useTeamViewer(
     () => props.team
   );
 
   const patchTeamMutation = usePatchTeamMutation();
   const deleteTeamMutation = useDeleteTeamMutation();
+  const leaveTeamMutation = useLeaveTeamMutation();
+  const [showLeaveTeamModal, setShowLeaveTeamModal] = createSignal(false);
 
   const [showDeleteTeamModal, setShowDeleteTeamModal] = createSignal(false);
   const [deleteConfirmation, setDeleteConfirmation] = createSignal('');
@@ -241,6 +245,14 @@ export function TeamGeneral(props: { team: TeamSummary }) {
     );
   };
 
+  const handleLeaveTeam = () => {
+    if (!props.team.id) return;
+    leaveTeamMutation.mutate(
+      { teamId: props.team.id },
+      { onSuccess: () => setShowLeaveTeamModal(false) }
+    );
+  };
+
   const handleDeleteTeamModalClose = (open: boolean) => {
     if (!open) {
       setDeleteConfirmation('');
@@ -253,16 +265,28 @@ export function TeamGeneral(props: { team: TeamSummary }) {
       <SettingsPage
         title="Team"
         actions={
-          <Show when={isOwner()}>
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => setShowDeleteTeamModal(true)}
-            >
-              <TrashIcon class="size-4" />
-              Delete Team
-            </Button>
-          </Show>
+          <>
+            <Show when={isOwner()}>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => setShowDeleteTeamModal(true)}
+              >
+                <TrashIcon class="size-4" />
+                Delete Team
+              </Button>
+            </Show>
+            <Show when={canLeave()}>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => setShowLeaveTeamModal(true)}
+              >
+                <SignOutIcon class="size-4" />
+                Leave team
+              </Button>
+            </Show>
+          </>
         }
       >
         <SettingsSection title="General">
@@ -465,6 +489,49 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                   when={deleteTeamMutation.isPending}
                   fallback="Delete Team"
                 >
+                  <SpinnerIcon class="size-4 animate-spin" />
+                </Show>
+              </Button>
+            </div>
+          </Panel.Body>
+        </Panel>
+      </Dialog>
+
+      <Dialog
+        open={showLeaveTeamModal()}
+        onOpenChange={(open) => {
+          if (!open) setShowLeaveTeamModal(false);
+        }}
+      >
+        <Panel depth={2} class="max-h-[75vh] text-ink rounded-xl">
+          <Panel.Header class="px-2 gap-1">
+            <Dialog.CloseButton as={Button} variant="ghost" size="icon-sm">
+              <XIcon class="size-3.5 touch:size-6 shrink-0 pointer-events-none" />
+            </Dialog.CloseButton>
+            <Dialog.Title as="span" class="text-sm font-medium p-0 m-0">
+              Leave team
+            </Dialog.Title>
+          </Panel.Header>
+          <Panel.Body class="p-3 flex flex-col gap-3">
+            <p>
+              Leave <span class="font-medium">{props.team.name}</span>? You will
+              lose access to its channels and anything shared only with the
+              team. A teammate can invite you back.
+            </p>
+            <div class="flex justify-end gap-1 pt-2">
+              <Button
+                variant="ghost"
+                disabled={leaveTeamMutation.isPending}
+                onClick={() => setShowLeaveTeamModal(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                disabled={leaveTeamMutation.isPending}
+                onClick={handleLeaveTeam}
+              >
+                <Show when={leaveTeamMutation.isPending} fallback="Leave team">
                   <SpinnerIcon class="size-4 animate-spin" />
                 </Show>
               </Button>

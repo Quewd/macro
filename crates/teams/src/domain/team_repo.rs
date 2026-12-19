@@ -480,6 +480,14 @@ pub trait TeamService: Clone + Send + Sync + 'static {
         user_id: &MacroUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), RemoveUserFromTeamError>> + Send;
 
+    /// The signed-in member leaves their team. Owners can't leave (they
+    /// delete the team instead), and agent teammates leave through their
+    /// own removal.
+    fn leave_team(
+        &self,
+        entity_access_receipt: EntityAccessReceipt<MemberTeamRole>,
+    ) -> impl Future<Output = Result<(), RemoveUserFromTeamError>> + Send;
+
     /// Rejects an invitation to join a team.
     fn reject_invitation(
         &self,

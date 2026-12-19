@@ -25,3 +25,12 @@ export function canRemoveTeamMember(
     targetMember.role !== TeamRole.owner
   );
 }
+
+/** Anyone on the team but its owner can leave; the owner deletes it instead. */
+export function canLeaveTeam(
+  viewerId: string | undefined,
+  ownerId: string | undefined,
+  role: TeamRole | undefined
+): boolean {
+  return viewerId !== undefined && viewerId !== ownerId && role !== undefined;
+}

@@ -23,6 +23,8 @@ pub mod invite_link;
 pub mod invite_to_team;
 /// Join a team via invite.
 pub mod join_team;
+/// The signed-in member leaves their team.
+pub mod leave_team;
 /// Update a team.
 pub mod patch_team;
 /// Enable / disable CRM for a team.
@@ -192,6 +194,7 @@ where
             "/join/{team_invite_id}",
             delete(reject_invitation::handler::<T, Eas, Auth>),
         )
+        .route("/leave", delete(leave_team::handler::<T, Eas, Auth>))
         .route(
             "/remove/{remove_user_id}",
             delete(remove_user_from_team::handler::<T, Eas, Auth>),

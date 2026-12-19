@@ -9902,3 +9902,74 @@ async fn subscription_terms_need_a_team_subscription() {
 
     assert!(matches!(result, Err(TeamSubscriptionError::NoSubscription)));
 }
+
+#[tokio::test]
+async fn leave_team_removes_the_signed_in_member() {
+    let team_id = uuid::Uuid::from_u128(1);
+    let member_id = MacroUserIdStr::parse_from_str("macro|member@example.com").unwrap();
+    let mark_sent_calls: Arc<Mutex<Vec<Vec<uuid::Uuid>>>> = Arc::new(Mutex::new(Vec::new()));
+    let mut team_repo = MockTeamRepository::new(Vec::new(), "Test Team", mark_sent_calls);
+    team_repo.removed_member = Some(TeamMember {
+        team_id,
+        user_id: member_id.clone().into_owned(),
+        role: TeamRole::Member,
+        plan: SeatPlan::Premium,
+    });
+    let channels_repo = RecordingChannelService::default();
+    let leave_calls = channels_repo.leave_calls.clone();
+    let open_seat_release = RecordingOpenSeatRelease::default();
+
+    let service = TeamServiceImpl::new(
+        team_repo,
+        MockCustomerRepository::default(),
+        channels_repo,
+        MockUserRolesAndPermissionsService::default(),
+        Arc::new(MockNotificationIngress::new(HashSet::new())),
+        NoOpCrmEnqueuer,
+        NoOpTeamCrmSettingsRepository,
+    )
+    .with_open_seat_release(open_seat_release.clone());
+
+    service
+        .leave_team(test_team_receipt::<MemberTeamRole>(team_id, &member_id))
+        .await
+        .unwrap();
+
+    assert_eq!(
+        *leave_calls.lock().unwrap(),
+        vec![(team_id, member_id.as_ref().to_string())]
+    );
+    assert_eq!(
+        open_seat_release.releases(),
+        vec![(team_id, member_id.into_owned())]
+    );
+}
+
+#[tokio::test]
+async fn leave_team_refuses_the_owner() {
+    let team_id = uuid::Uuid::from_u128(1);
+    let owner_id = MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
+    let mark_sent_calls: Arc<Mutex<Vec<Vec<uuid::Uuid>>>> = Arc::new(Mutex::new(Vec::new()));
+    let mut team_repo = MockTeamRepository::new(Vec::new(), "Test Team", mark_sent_calls);
+    team_repo.reject_owner = true;
+    let open_seat_release = RecordingOpenSeatRelease::default();
+
+    let service = TeamServiceImpl::new(
+        team_repo,
+        MockCustomerRepository::default(),
+        RecordingChannelService::default(),
+        MockUserRolesAndPermissionsService::default(),
+        Arc::new(MockNotificationIngress::new(HashSet::new())),
+        NoOpCrmEnqueuer,
+        NoOpTeamCrmSettingsRepository,
+    )
+    .with_open_seat_release(open_seat_release.clone());
+
+    let error = service
+        .leave_team(test_team_receipt::<MemberTeamRole>(team_id, &owner_id))
+        .await
+        .unwrap_err();
+
+    assert!(matches!(error, RemoveUserFromTeamError::CannotRemoveOwner));
+    assert!(open_seat_release.releases().is_empty());
+}

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { canResendInvite, inviteResendAvailableAt } from './teamInviteResend';
 import {
   canInviteToTeam,
+  canLeaveTeam,
   canRemoveTeamMember,
   isTeamAdminOrOwner,
 } from './teamMemberPermissions.ts';
@@ -122,5 +123,21 @@ describe('inviteResendAvailableAt', () => {
     expect(inviteResendAvailableAt(lastSentAt).toISOString()).toBe(
       '2026-10-20T13:00:00.000Z'
     );
+  });
+});
+
+describe('canLeaveTeam', () => {
+  it('lets members and admins leave', () => {
+    expect(canLeaveTeam('member-id', 'owner-id', TeamRole.member)).toBe(true);
+    expect(canLeaveTeam('admin-id', 'owner-id', TeamRole.admin)).toBe(true);
+  });
+
+  it('keeps the owner, who deletes the team instead', () => {
+    expect(canLeaveTeam('owner-id', 'owner-id', TeamRole.owner)).toBe(false);
+  });
+
+  it('offers nothing before the viewer is known to be on the team', () => {
+    expect(canLeaveTeam(undefined, 'owner-id', undefined)).toBe(false);
+    expect(canLeaveTeam('member-id', 'owner-id', undefined)).toBe(false);
   });
 });
