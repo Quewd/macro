@@ -101,20 +101,127 @@ export function recommendLook(text: string): string {
   return '';
 }
 
+/** What a reference image is for. */
+export const REFERENCE_ROLES = {
+  Framing: 'Follow the reference framing and subject placement.',
+  Motion: 'Follow the reference camera movement and pacing.',
+  Lighting: 'Match the reference light direction and shadow quality.',
+  Palette: 'Use the reference colors.',
+  Subject: 'Preserve the subject’s appearance and proportions.',
+  Setting: 'Keep the background and layout from the reference.',
+} as const;
+
+export type ReferenceRoleName = keyof typeof REFERENCE_ROLES;
+
+/** What was measured from a reference image. */
+export type ImageSample = {
+  palette: string[];
+  light: 'dark' | 'mid-tone' | 'bright';
+  tone: 'vivid' | 'muted';
+  aspect: 'square' | 'landscape' | 'portrait';
+};
+
+export type BuilderReference = {
+  role: ReferenceRoleName;
+  sample?: ImageSample;
+};
+
+/** The sentence a reference adds to the prompt. */
+export function describeReference(
+  reference: BuilderReference,
+  index: number
+): string {
+  const { role, sample } = reference;
+  let line: string = REFERENCE_ROLES[role];
+  if (role === 'Palette' && sample && sample.palette.length > 0)
+    line = `Use a ${sample.tone} palette based on ${sample.palette.join(', ')}.`;
+  if (role === 'Framing' && sample)
+    line += ` Use its ${sample.aspect} composition.`;
+  if (role === 'Lighting' && sample)
+    line += ` Keep the ${sample.light} tonal range.`;
+  return `Reference ${index + 1} — ${line}`;
+}
+
+/**
+ * Colours, brightness and shape from an image's RGBA pixels: the five most
+ * common colours (grouped coarsely), how bright and how vivid it is.
+ */
+export function sampleImage(
+  pixels: ArrayLike<number>,
+  width: number,
+  height: number
+): ImageSample {
+  let total = 0;
+  let brightness = 0;
+  let colour = 0;
+  const buckets = new Map<number, [number, number, number, number]>();
+  for (let i = 0; i + 3 < pixels.length; i += 4) {
+    const [r, g, b, a] = [
+      pixels[i],
+      pixels[i + 1],
+      pixels[i + 2],
+      pixels[i + 3],
+    ];
+    if (a < 96) continue;
+    total += 1;
+    brightness += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    colour += Math.max(r, g, b) - Math.min(r, g, b);
+    const key = (r >> 6) * 16 + (g >> 6) * 4 + (b >> 6);
+    const bucket = buckets.get(key) ?? [0, 0, 0, 0];
+    bucket[0] += 1;
+    bucket[1] += r;
+    bucket[2] += g;
+    bucket[3] += b;
+    buckets.set(key, bucket);
+  }
+  if (total === 0) throw new Error('Empty frame');
+  const palette = [...buckets.values()]
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 5)
+    .map(
+      ([n, ...rgb]) =>
+        `#${rgb
+          .map((c) =>
+            Math.round(c / n)
+              .toString(16)
+              .padStart(2, '0')
+          )
+          .join('')}`
+    );
+  const mean = brightness / total;
+  return {
+    palette,
+    light: mean < 85 ? 'dark' : mean > 168 ? 'bright' : 'mid-tone',
+    tone: colour / total > 65 ? 'vivid' : 'muted',
+    aspect:
+      width === height ? 'square' : width > height ? 'landscape' : 'portrait',
+  };
+}
+
 export type BuilderInput = {
   /** The user's own description. */
   text: string;
   /** Chosen settings by field id. */
   fields: Record<string, string>;
   model: ModelFamily;
+  /** Reference images, as the roles they play and what was measured. */
+  references?: BuilderReference[];
 };
+
+/** The most reference images a prompt takes. */
+export const MAX_REFERENCES = 4;
 
 /**
  * The prompt: the user's words, then the chosen settings compiled for the
  * model. Settings the compiler has no wording for are kept as plain lines, so
  * nothing the user chose is lost.
  */
-export function buildPrompt({ text, fields, model }: BuilderInput): string {
+export function buildPrompt({
+  text,
+  fields,
+  model,
+  references = [],
+}: BuilderInput): string {
   const sheet: PromptSheet & Record<string, unknown> = {
     sheetVersion: '1.0.0',
     intent: 'create',
@@ -156,5 +263,12 @@ export function buildPrompt({ text, fields, model }: BuilderInput): string {
         ? `${fields[def.id]} seconds`
         : `${def.title} — ${fields[def.id]}`
     );
-  return [text.trim(), compiled, ...extras].filter(Boolean).join('\n');
+  return [
+    text.trim(),
+    ...references.slice(0, MAX_REFERENCES).map(describeReference),
+    compiled,
+    ...extras,
+  ]
+    .filter(Boolean)
+    .join('\n');
 }

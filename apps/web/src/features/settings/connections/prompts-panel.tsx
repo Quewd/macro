@@ -8,7 +8,7 @@ import PlusIcon from '@icon/system/regular/plus.svg';
 import { useQuickAccessSnippetsQuery } from '@queries/soup/quick-access-snippets';
 import { fetchSnippetRaw } from '@queries/storage/snippets';
 import { Button } from '@ui';
-import { For, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import { ConnectAction } from '../integration-ui';
 import { IntegrationListRow, IntegrationsTable } from './integrations-list';
 import { openInComposer } from './open-in-composer';
@@ -43,6 +43,16 @@ export function PromptsPanel() {
   const userId = useUserId();
   const { snippets, query } = useQuickAccessSnippetsQuery();
 
+  const [seed, setSeed] = createSignal<{ text: string; n: number }>();
+  const openInBuilder = async (id: string) => {
+    try {
+      const text = promptText(await fetchSnippetRaw({ documentId: id }));
+      setSeed({ text, n: (seed()?.n ?? 0) + 1 });
+    } catch {
+      toast.failure('Couldn’t open the prompt');
+    }
+  };
+
   const tryNow = async (id: string) => {
     try {
       const text = promptText(await fetchSnippetRaw({ documentId: id }));
@@ -58,7 +68,7 @@ export function PromptsPanel() {
 
   return (
     <div class="flex flex-col gap-3">
-      <PromptBuilder />
+      <PromptBuilder seed={seed()} />
       <Show
         when={snippets().length > 0}
         fallback={
@@ -93,6 +103,14 @@ export function PromptsPanel() {
                   variant="neutral"
                   ariaLabel={`Edit ${snippet.name}`}
                   onClick={() => openInSplit({ type: 'md', id: snippet.id })}
+                />
+                <ConnectAction
+                  label="Reopen"
+                  variant="neutral"
+                  ariaLabel={`Reopen ${snippet.name} in the builder`}
+                  onClick={() =>
+                    fireAndForget(openInBuilder(snippet.id), 'reopen-prompt')
+                  }
                 />
                 <ConnectAction
                   label="Try now"
