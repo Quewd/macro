@@ -1,9 +1,7 @@
 type DateLike = string | number | Date | null | undefined;
 
 /** The oldest valid date of the list, as the original ISO string. */
-export function oldestDate(
-  dates: readonly DateLike[]
-): string | undefined {
+export function oldestDate(dates: readonly DateLike[]): string | undefined {
   let best: { at: number; iso: string } | undefined;
   for (const raw of dates) {
     if (raw === null || raw === undefined || raw === '') continue;
