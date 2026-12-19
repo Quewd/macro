@@ -4,7 +4,6 @@ import Check from '@icon/system/regular/check.svg';
 import Minus from '@icon/system/regular/minus.svg';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import { isServer } from 'solid-js/web';
-import markDesyncPlaceholder from '../../assets/mark-desync-placeholder.jpg';
 import { FeaturePageFaq } from '../../features/marketing/components/FeaturePage';
 import { HomepageClosing } from '../../features/marketing/components/HomepageClosing';
 import { SavingsCalculator } from '../../features/marketing/components/pricing/SavingsCalculator';
@@ -443,15 +442,6 @@ const faqItems: Array<{ q: string; a: JSX.Element }> = [
       </>
     ),
   },
-  {
-    q: 'Have you raised venture capital?',
-    a: (
-      <>
-        Yes — about $30M led by a16z, with participation from BoxGroup, 3kVC,
-        and others.
-      </>
-    ),
-  },
 ];
 
 function PlanComparison() {
@@ -509,59 +499,6 @@ function PlanComparison() {
         </For>
       </table>
     </details>
-  );
-}
-
-function CustomerStory() {
-  let video!: HTMLVideoElement;
-  const [playing, setPlaying] = createSignal(false);
-  const local =
-    !isServer && ['localhost', '127.0.0.1'].includes(window.location.hostname);
-  const videoUrl = local
-    ? '/video/desync.mp4'
-    : new URL('/video/desync.mp4', APP_BASE_URL).toString();
-  const play = () =>
-    video
-      .play()
-      .then(() => setPlaying(true))
-      .catch(() => setPlaying(false));
-  return (
-    <section class="pricing-customer" aria-label="Desync customer story">
-      <div>
-        <p class="pricing-section-label">Desync runs on Quewd</p>
-        <blockquote>
-          “Quewd did not help us get organized. Quewd <em>is why</em> we are
-          organized.”
-        </blockquote>
-        <p class="pricing-customer-name">
-          Mark Evgenev
-          <br />
-          <span>Founder/CEO, Desync</span>
-        </p>
-      </div>
-      <div class="pricing-customer-video">
-        <video
-          ref={video}
-          src={videoUrl}
-          poster={markDesyncPlaceholder}
-          preload="none"
-          playsinline
-          controls={playing()}
-          onEnded={() => setPlaying(false)}
-          onError={() => setPlaying(false)}
-        />
-        <Show when={!playing()}>
-          <button
-            type="button"
-            onClick={play}
-            aria-label="Play Desync customer story"
-          >
-            <Play aria-hidden="true" />
-            <span>Watch their story</span>
-          </button>
-        </Show>
-      </div>
-    </section>
   );
 }
 
@@ -656,7 +593,6 @@ export function RoutePricing() {
             See the apps Quewd replaces <ArrowRight aria-hidden="true" />
           </a>
         </section>
-        <CustomerStory />
         <FeaturePageFaq
           id="pricing-questions"
           title="Questions about pricing"

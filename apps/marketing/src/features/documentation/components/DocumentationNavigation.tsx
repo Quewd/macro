@@ -15,7 +15,6 @@ import Document from '@icon/system/regular/file.svg';
 import Folder from '@icon/system/regular/folder-simple.svg';
 import Review from '@icon/system/regular/git-pull-request.svg';
 import Graph from '@icon/system/regular/graph.svg';
-import Heart from '@icon/system/regular/heart.svg';
 import Home from '@icon/system/regular/house.svg';
 import Event from '@icon/system/regular/lightning.svg';
 import Task from '@icon/system/regular/list-checks.svg';
@@ -352,19 +351,6 @@ export function DocumentationNavigation(props: { currentPath: string }) {
                   <Home class="doc-nav-icon" aria-hidden="true" />
                 </span>
                 <span>Home</span>
-              </span>
-            </a>
-            <a
-              href="/wall-of-love"
-              aria-current={
-                props.currentPath === '/wall-of-love' ? 'page' : undefined
-              }
-            >
-              <span class="doc-nav-label">
-                <span class="doc-nav-icon-slot">
-                  <Heart class="doc-nav-icon" aria-hidden="true" />
-                </span>
-                <span>Wall of love</span>
               </span>
             </a>
             <For each={featureGroups}>

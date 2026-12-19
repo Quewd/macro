@@ -46,3 +46,31 @@ it('claims no certification or audit Quewd does not have', () => {
     });
   expect(claims).toEqual([]);
 });
+
+/**
+ * Macro's funding, user counts, GitHub stars, customer quotes and its
+ * model-provider agreements describe Macro, not Quewd.
+ */
+const MACRO_FIGURES = [
+  /\ba16z\b|Andreessen Horowitz/,
+  /\$30M/,
+  /\b170k\b/i,
+  /zero data retention|\bZDR\b/i,
+  /agreements with\s+OpenAI/i,
+  /attributed customer quotes/,
+  /#1 trending/,
+  /api\.github\.com\/repos\/macro-inc/,
+  /customer-love/,
+];
+
+it('repeats none of Macro’s figures or customer quotes', () => {
+  const figures = [...files(SRC), ...files(DOCS)]
+    .filter((path) => !/\/routes\/posts\//.test(path))
+    .flatMap((path) => {
+      const source = readFileSync(path, 'utf8');
+      return MACRO_FIGURES.filter((figure) => figure.test(source)).map(
+        (figure) => `${path.replace(SRC, 'src/')}: ${figure}`
+      );
+    });
+  expect(figures).toEqual([]);
+});

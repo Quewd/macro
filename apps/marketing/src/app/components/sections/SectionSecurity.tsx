@@ -59,8 +59,7 @@ export function SectionSecurity(props: { gridArea?: string } = {}) {
             'max-width': '520px',
           }}
         >
-          Enterprise-grade security. Zero data retention (ZDR, no training) with
-          model providers.
+          We don’t sell your data. Review permissions and disconnect anytime.
         </p>
       </div>
     </section>

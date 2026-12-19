@@ -1,9 +1,5 @@
 import { A } from '@solidjs/router';
 import { type Component, createSignal, Show } from 'solid-js';
-import LogoA16z from '../../assets/logos/a16z-artdeco.svg';
-import LogoBoxGroup from '../../assets/logos/boxgroup.svg';
-import LogoNyu from '../../assets/logos/nyu.svg';
-import LogoWaterloo from '../../assets/logos/waterloo.svg';
 import partnerAnnouncementVideo from '../../assets/partners/partnership-program-announcement.mp4';
 import partnerAnnouncementPoster from '../../assets/partners/partnership-program-poster.jpg';
 import { HomeSectionRule } from '../components/sections/HomeSectionRule';
@@ -219,58 +215,6 @@ export const RoutePartners: Component = () => {
         .posts-article-header .posts-lede {
           margin-top: 28px;
         }
-        .partners-logos {
-          align-items: center;
-          display: flex;
-          flex-wrap: wrap;
-          gap: 22px 36px;
-          justify-content: center;
-          list-style: none;
-          margin: 36px 0 0;
-          overflow: visible;
-          padding: 0;
-          width: 100%;
-        }
-        .partners-logos li {
-          align-items: center;
-          display: flex;
-          flex: none;
-          overflow: visible;
-        }
-        .partners-logos svg {
-          color: var(--c1);
-          display: block;
-          flex: none;
-          height: 22px;
-          max-width: none;
-          opacity: 0.88;
-          overflow: visible;
-          width: auto;
-        }
-        .partners-logos .partners-logo-boxgroup {
-          aspect-ratio: 145 / 56;
-          height: 28px;
-        }
-        .partners-logos .partners-logo-a16z {
-          aspect-ratio: 75.8 / 24;
-          height: 20px;
-        }
-        .partners-logos .partners-logo-waterloo {
-          aspect-ratio: 192.05 / 23.61;
-          height: 16px;
-        }
-        .partners-logos .partners-logo-nyu {
-          aspect-ratio: 105.71 / 36;
-          height: 22px;
-        }
-        @media (max-width: 699px) {
-          .partners-logos { gap: 18px 24px; margin-top: 28px; }
-          .partners-logos svg { height: 16px; }
-          .partners-logos .partners-logo-boxgroup { height: 22px; }
-          .partners-logos .partners-logo-waterloo { height: 13px; }
-          .partners-logos .partners-logo-a16z { height: 16px; }
-          .partners-logos .partners-logo-nyu { height: 18px; }
-        }
         .partners-video-frame {
           aspect-ratio: 16 / 9;
           background: var(--b0);
@@ -425,32 +369,6 @@ export const RoutePartners: Component = () => {
               developers, IT consultants, open source contributors, influencers,
               venture funds, accelerators, and incubators.
             </p>
-            <ul class="partners-logos" aria-label="Backed by">
-              <li>
-                <LogoBoxGroup
-                  class="partners-logo-boxgroup"
-                  aria-label="BoxGroup"
-                />
-              </li>
-              <li>
-                <LogoA16z
-                  class="partners-logo-a16z"
-                  aria-label="Andreessen Horowitz"
-                />
-              </li>
-              <li>
-                <LogoWaterloo
-                  class="partners-logo-waterloo"
-                  aria-label="University of Waterloo"
-                />
-              </li>
-              <li>
-                <LogoNyu
-                  class="partners-logo-nyu"
-                  aria-label="New York University"
-                />
-              </li>
-            </ul>
           </div>
 
           <h2>Why become a Quewd partner?</h2>

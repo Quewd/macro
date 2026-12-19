@@ -1,7 +1,6 @@
 import GoogleIcon from '@icon/quewd-google.svg';
 import CheckIcon from '@icon/system/regular/check.svg';
 import HandIcon from '@icon/system/regular/hand-palm.svg';
-import LockIcon from '@icon/system/regular/lock-key.svg';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg';
 import { onCleanup, onMount, Show } from 'solid-js';
 import { ContinueButton } from '../flow/shared';
@@ -140,19 +139,8 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
 
       <section
         aria-label="Privacy assurances"
-        class="mt-9 grid w-full grid-cols-1 gap-6 border-t border-edge-muted pt-6 min-[360px]:grid-cols-3 min-[360px]:gap-3 sm:gap-6"
+        class="mt-9 grid w-full grid-cols-1 border-t border-edge-muted pt-6"
       >
-        <div data-privacy-item class="flex min-w-0 flex-col items-center">
-          <LockIcon class="size-5 text-ink-muted" aria-hidden="true" />
-          <h2 class="mt-3 text-xs font-medium leading-5 text-ink">
-            Zero retention
-          </h2>
-          <p class="mt-1 text-[11px] leading-[1.6] text-ink-extra-muted sm:text-xs">
-            Agreements with
-            <br />
-            OpenAI &amp; Anthropic
-          </p>
-        </div>
         <div data-privacy-item class="flex min-w-0 flex-col items-center">
           <HandIcon class="size-5 text-ink-muted" aria-hidden="true" />
           <h2 class="mt-3 text-xs font-medium leading-5 text-ink">

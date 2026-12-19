@@ -129,12 +129,6 @@ const otherPages = [
     'features/marketing/views/SalesPage.tsx',
   ],
   ['/jobs', 'Jobs', 'Company', 'app/routes/RouteJobs.tsx'],
-  [
-    '/wall-of-love',
-    'Wall of love',
-    'Company',
-    'app/routes/RouteWallOfLove.tsx',
-  ],
   ['/partners', 'Partners', 'Company', 'app/routes/RoutePartners.tsx'],
   ['/posts', 'Blog', 'Website', 'routes/posts/index.tsx'],
   ['/legal', 'Legal', 'Website', 'app/routes/RouteLegal.tsx'],

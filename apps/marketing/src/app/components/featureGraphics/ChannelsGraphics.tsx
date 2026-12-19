@@ -137,14 +137,6 @@ function _GithubStarButton() {
   const [stars, setStars] = createSignal<string | null>(null);
   onMount(() => {
     let cancelled = false;
-    fetch('https://api.github.com/repos/macro-inc/macro')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data || typeof data.stargazers_count !== 'number')
-          return;
-        setStars(formatStarCount(data.stargazers_count));
-      })
-      .catch(() => {});
     onCleanup(() => {
       cancelled = true;
     });
