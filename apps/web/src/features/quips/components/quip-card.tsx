@@ -25,7 +25,7 @@ import { Button, Dropdown } from '@ui';
 import { createSignal, For, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { failureKey } from '../core/errors';
-import { quipAge } from '../core/format';
+import { quipAge, shownHandle } from '../core/format';
 import { isEmptyBody } from '../core/text';
 import { setQuipsHomeView } from '../core/view-state';
 import { profileContent, quipContent } from '../navigation';
@@ -126,9 +126,11 @@ export function QuipCard(props: {
                 {t('quips.official')}
               </span>
             </Show>
-            <span class="truncate text-ink-muted">
-              @{props.quip.author.handle}
-            </span>
+            <Show when={shownHandle(props.quip.author.handle)}>
+              {(handle) => (
+                <span class="truncate text-ink-muted">{handle()}</span>
+              )}
+            </Show>
             <span class="shrink-0 text-ink-muted">
               · {quipAge(props.quip.createdAt, Date.now(), formatLocale())}
             </span>

@@ -25,6 +25,7 @@ import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { QuipAvatar } from '../components/quip-avatar';
 import { QuipList } from '../components/quip-list';
 import { failureKey } from '../core/errors';
+import { shownHandle } from '../core/format';
 import { authorPicture, quipFileUrl } from '../core/media';
 import { profileContent } from '../navigation';
 import { QuipsPage } from './quips-page';
@@ -235,7 +236,11 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
             </span>
           </Show>
         </h2>
-        <p class="truncate text-ink-muted text-sm">@{props.profile.handle}</p>
+        <Show when={shownHandle(props.profile.handle)}>
+          {(handle) => (
+            <p class="truncate text-ink-muted text-sm">{handle()}</p>
+          )}
+        </Show>
       </div>
       <Show when={blocking()}>
         <div class="flex flex-wrap items-center gap-2 text-xs">

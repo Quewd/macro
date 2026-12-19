@@ -6,6 +6,7 @@ import { useDiscoverQuery, useFollowMutation } from '@queries/quips/quips';
 import type { PersonCard } from '@queries/quips/types';
 import { Button } from '@ui/components/Button';
 import { createSignal, For, Show } from 'solid-js';
+import { shownHandle } from '../core/format';
 import { setQuipsHomeView } from '../core/view-state';
 import { profileContent, quipsFeedContent } from '../navigation';
 import { AuthorAvatar } from './quip-avatar';
@@ -63,9 +64,13 @@ export function PersonRow(props: { person: PersonCard }) {
           <span class="block truncate font-semibold text-ink text-sm">
             {props.person.author.name}
           </span>
-          <span class="block truncate text-ink-muted text-xs">
-            @{props.person.author.handle}
-          </span>
+          <Show when={shownHandle(props.person.author.handle)}>
+            {(handle) => (
+              <span class="block truncate text-ink-muted text-xs">
+                {handle()}
+              </span>
+            )}
+          </Show>
         </span>
       </button>
       <Button

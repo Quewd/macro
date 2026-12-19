@@ -31,3 +31,14 @@ export function initials(name: string): string {
     .slice(0, 2)
     .toUpperCase();
 }
+
+/** A handle the server made up for an account with no usable name. */
+const MADE_UP_HANDLE = /^member_[0-9a-f]{6,13}$/;
+
+/**
+ * The @handle to show beside a name, or nothing for a handle the server made
+ * up ("member_5c088e"): it names no one and crowds out the real name.
+ */
+export function shownHandle(handle: string): string | undefined {
+  return MADE_UP_HANDLE.test(handle) ? undefined : `@${handle}`;
+}

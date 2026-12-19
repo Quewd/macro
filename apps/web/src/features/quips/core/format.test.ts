@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initials, quipAge, quipLength } from './format';
+import { initials, quipAge, quipLength, shownHandle } from './format';
 
 const now = Date.parse('2026-12-17T12:00:00Z');
 
@@ -19,5 +19,12 @@ describe('quips formatting', () => {
   it('makes initials', () => {
     expect(initials('Ana Lee')).toBe('AL');
     expect(initials('member_1a2b3c')).toBe('M1');
+  });
+
+  it('hides a handle the app made up, never showing it beside the name', () => {
+    expect(shownHandle('member_5c088e')).toBeUndefined();
+    expect(shownHandle('member_5c088e1a2b3c4')).toBeUndefined();
+    expect(shownHandle('ana')).toBe('@ana');
+    expect(shownHandle('member_of_band')).toBe('@member_of_band');
   });
 });
