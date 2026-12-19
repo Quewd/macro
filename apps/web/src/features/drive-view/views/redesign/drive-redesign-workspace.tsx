@@ -6,6 +6,7 @@ import {
   QuewdSearchView,
   searchesLibrary,
 } from '@app/features/quewd-data/imported-search';
+import { searchSubmitted } from '@app/features/quewd-data/assets-search-state';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
@@ -87,7 +88,10 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
   // Typed words search the whole library, wherever Assets is, except in
   // Trash and Starred, which search their own lists.
   const searchingLibrary = () =>
-    !isTrash() && !isStarred() && searchesLibrary(state.value().search);
+    !isTrash() &&
+    !isStarred() &&
+    searchSubmitted() &&
+    searchesLibrary(state.value().search);
 
   const startInlineFolder = () => {
     // An imported folder on screen takes the new folder itself.

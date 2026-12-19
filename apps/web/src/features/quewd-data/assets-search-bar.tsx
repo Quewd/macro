@@ -26,6 +26,7 @@ import {
   SEARCH_WHEN,
   type SearchWhen,
   searchOwnedByMe,
+  setSearchSubmitted,
   searchType,
   searchWhen,
   setSearchOwnedByMe,
@@ -73,8 +74,12 @@ const hitPlace = (hit: QuewdSearchHit) => {
   return where.split('/').filter(Boolean).join(' / ');
 };
 
+/** An item uploaded or made in the app that matches the typed words. */
+export type NativeHit = { id: string; name: string; isFolder: boolean };
+
 type Suggestion =
   | { kind: 'recent'; query: string }
+  | { kind: 'native'; hit: NativeHit }
   | { kind: 'hit'; hit: QuewdSearchHit }
   | { kind: 'all'; query: string };
 
@@ -146,6 +151,11 @@ export function AssetsSearchBar(props: {
   placeholder: string;
   registerFocus?: (focus: () => void) => void;
   onNavigate?: () => void;
+  /**
+   * What the app's own Drive search finds for the typed words (it follows
+   * `value`, so the bar sends words on as they are typed), and how to open one.
+   */
+  native?: { hits: () => NativeHit[]; open: (id: string) => void };
 }) {
   const [draft, setDraft] = createSignal(props.value);
   const [open, setOpen] = createSignal(false);
@@ -157,7 +167,12 @@ export function AssetsSearchBar(props: {
   createEffect(
     on(
       () => props.value,
-      (value) => setDraft(value),
+      (value) => {
+        // The typing itself comes back here, trimmed: keep the spaces typed.
+        if (value === draft().trim()) return;
+        setDraft(value);
+        if (!value) setSearchSubmitted(false);
+      },
       { defer: true }
     )
   );
@@ -183,11 +198,14 @@ export function AssetsSearchBar(props: {
       .slice(0, 4)
       .map((query): Suggestion => ({ kind: 'recent', query }));
     if (!searchesLibrary(word)) return recents;
+    const own = (props.native?.hits() ?? [])
+      .slice(0, SUGGEST_MAX)
+      .map((hit): Suggestion => ({ kind: 'native', hit }));
     const hits = (suggest.data?.results ?? [])
       .filter((hit) => passesWhen(hit, searchWhen()))
       .slice(0, SUGGEST_MAX)
       .map((hit): Suggestion => ({ kind: 'hit', hit }));
-    return [...recents, ...hits, { kind: 'all', query: word }];
+    return [...recents, ...own, ...hits, { kind: 'all', query: word }];
   });
 
   const close = () => {
@@ -198,17 +216,25 @@ export function AssetsSearchBar(props: {
     const word = query.trim();
     setDraft(word);
     close();
-    if (searchesLibrary(word)) rememberSearch(word);
+    setSearchSubmitted(searchesLibrary(word));
     props.onCommit(word);
+    if (searchesLibrary(word)) rememberSearch(word);
   };
   const clear = () => {
     setDraft('');
     close();
     clearSearchFilters();
+    setSearchSubmitted(false);
     props.onCommit('');
     input?.focus();
   };
   const pick = (row: Suggestion) => {
+    if (row.kind === 'native') {
+      rememberSearch(draft());
+      close();
+      props.native?.open(row.hit.id);
+      return;
+    }
     if (row.kind !== 'hit') return commit(row.query);
     const { hit } = row;
     rememberSearch(draft());
@@ -217,6 +243,7 @@ export function AssetsSearchBar(props: {
       openQuewdFolder(hit.quewdId);
       setAssetsFoldersOpen(true);
       setDraft('');
+      setSearchSubmitted(false);
       props.onCommit('');
       props.onNavigate?.();
       return;
@@ -298,7 +325,14 @@ export function AssetsSearchBar(props: {
               setDraft(event.currentTarget.value);
               setOpen(true);
               setActive(-1);
-              if (props.live) props.onCommit(event.currentTarget.value);
+              const typed = event.currentTarget.value;
+              if (props.live) props.onCommit(typed);
+              else {
+                // Back from the results to the folder while the words change;
+                // the app's own search follows the typing for its suggestions.
+                setSearchSubmitted(false);
+                props.onCommit(typed.trim());
+              }
             }}
             onKeyDown={onKeyDown}
           />
@@ -360,6 +394,22 @@ export function AssetsSearchBar(props: {
                       >
                         <CloseIcon class="size-3" aria-hidden="true" />
                       </button>
+                    </>
+                  )}
+                  {row.kind === 'native' && (
+                    <>
+                      <FolderIcon
+                        class={cn(
+                          'size-4 shrink-0',
+                          row.hit.isFolder
+                            ? 'text-ink'
+                            : 'text-ink-muted opacity-0'
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span class="min-w-0 flex-1 truncate">
+                        {row.hit.name}
+                      </span>
                     </>
                   )}
                   {row.kind === 'hit' && (

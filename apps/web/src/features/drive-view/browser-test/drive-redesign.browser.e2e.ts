@@ -953,3 +953,40 @@ test('Media landing lists real Audio and Text albums beside Images and Videos', 
   await expect(audio.getByText('Voiceover Take 3')).toBeVisible();
   await page.screenshot({ path: `${dir}/media-albums-phone.png` });
 });
+
+test('desktop search on an account with no imported library finds a file made in the app, by suggestion and by Enter', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // No `quewd` parameter: the library has nothing, only the app's own Assets.
+  await page.goto(FIXTURE_URL);
+  const bar = page.locator('[data-assets-search-input]');
+  await expect(bar).toBeVisible({ timeout: 30_000 });
+  await expect(bar).toHaveAttribute('placeholder', 'Search in Assets');
+
+  // Typing offers the file by name, and "All results"; the window stays put.
+  await bar.click();
+  await page.keyboard.type('handbook', { delay: 40 });
+  const suggestions = page.locator('[data-assets-search-suggestions]');
+  await expect(
+    suggestions.locator('[data-suggestion="native"]', {
+      hasText: 'Employee Handbook.pdf',
+    })
+  ).toBeVisible();
+  await expect(suggestions).toContainText('All results for “handbook”');
+  await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+
+  // Enter lists every match in the full window.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-quewd-search]')).toBeVisible();
+  await expect(
+    page.locator('[data-uploads-search] [data-uploads-hit]', {
+      hasText: 'Employee Handbook.pdf',
+    })
+  ).toBeVisible();
+
+  // Escape clears the search and the folder comes back.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+  await expect(bar).toHaveValue('');
+});

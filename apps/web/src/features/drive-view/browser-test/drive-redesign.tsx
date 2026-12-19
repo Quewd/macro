@@ -15,6 +15,7 @@ import {
 } from '@app/features/quewd-data/imported-search';
 import type { QuewdItem } from '@app/features/quewd-data/model';
 import { QuewdFileViewer } from '@app/features/quewd-data/QuewdFileViewer';
+import { searchSubmitted } from '@app/features/quewd-data/assets-search-state';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
@@ -1412,7 +1413,10 @@ function DriveRedesignFixture() {
   };
   // As the real Assets: typed words search the whole library.
   const searchingLibrary = () =>
-    !isTrash() && !isStarred() && searchesLibrary(state.value().search);
+    !isTrash() &&
+    !isStarred() &&
+    searchSubmitted() &&
+    searchesLibrary(state.value().search);
   const showRootCategories = () => {
     const current = state.value();
     const loc = current.location;

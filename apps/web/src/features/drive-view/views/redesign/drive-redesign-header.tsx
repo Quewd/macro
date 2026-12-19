@@ -31,7 +31,10 @@ import { folderAncestors } from '../../core/folder-tree';
 import { DRIVE_SORT_OPTIONS, type DriveSort } from '../../core/types';
 import { DriveRedesignCreateMenu } from '../../drive-redesign-create-menu';
 import { driveTabTitle } from '../shared/drive-tab-title';
-import { folderToProjectEntity } from '../shared/use-drive-display-items';
+import {
+  folderToProjectEntity,
+  useDriveDisplayItems,
+} from '../shared/use-drive-display-items';
 import { useImportedFolders } from '../shared/use-imported-folders';
 import { DriveActiveFilters, DriveTitleControls } from './drive-filter-bar';
 
@@ -42,6 +45,7 @@ export function DriveRedesignHeader(props: {
   onStartInlineFolder: () => void;
 }) {
   const { state, sidebar, actions } = useDriveView();
+  const display = useDriveDisplayItems();
   const { preferences, inlineEdit, host, registerFocusSearch } =
     useDriveRedesign();
   const panel = useSplitPanelOrThrow();
@@ -447,6 +451,20 @@ export function DriveRedesignHeader(props: {
         live={isTrash() || isStarred()}
         placeholder={searchPlaceholder()}
         onCommit={state.setSearch}
+        native={{
+          hits: () =>
+            display.items().map((row) => ({
+              id: row.id,
+              name: row.entity.name,
+              isFolder: row.isFolder,
+            })),
+          open: (id) => {
+            const row = display.items().find((item) => item.id === id);
+            if (!row) return;
+            actions.openEntity(row.entity);
+            if (row.isFolder) state.setSearch('');
+          },
+        }}
         registerFocus={(focus) => {
           focusSearchFn = focus;
         }}

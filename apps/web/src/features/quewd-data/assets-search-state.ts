@@ -21,6 +21,13 @@ const [searchWhen, setSearchWhen] = createSignal<SearchWhen>();
 /** Every library file is the signed-in person's own, so "me" keeps all of them. */
 const [searchOwnedByMe, setSearchOwnedByMe] = createSignal(false);
 
+/**
+ * Whether the words were sent (Enter, "All results", a pick): only then do the
+ * results take over the window. Before that, typing only offers suggestions.
+ */
+const [searchSubmitted, setSearchSubmitted] = createSignal(false);
+export { searchSubmitted, setSearchSubmitted };
+
 /** Drops every filter: a new search starts unfiltered. */
 export const clearSearchFilters = () => {
   setSearchType(undefined);
