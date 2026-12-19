@@ -7,6 +7,10 @@ import { SidebarCreateHeader } from '@app/components/view-shell/SidebarCreateBut
 import { useInlinePreviewLayout } from '@app/components/view-shell/use-inline-preview-layout';
 import { calendarSearch } from '@app/features/calendar-view/calendar-url';
 import {
+  litNavRow,
+  setIqOpen,
+} from '@app/features/q-assistant/primitives/iq-open';
+import {
   isQThread,
   openQThread,
   syncQThread,
@@ -27,10 +31,9 @@ import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component
 import { useUserId } from '@core/context/user';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import { fireAndForget } from '@core/util/fireAndForget';
 import { lazyNamed } from '@core/util/lazyNamed';
 import { ListEntityMetadataQueryProvider } from '@entity';
-import { createEffect, onMount, Show } from 'solid-js';
+import { createEffect, onCleanup, onMount, Show } from 'solid-js';
 import { HomeChatStart } from './components/HomeChatStart';
 import { HomeList } from './components/HomeList';
 import { HomeListLayout } from './components/HomeListLayout';
@@ -165,14 +168,20 @@ function HomeViewRoot() {
   });
   const qActive = () => isQThread(userId(), previewTarget()?.blockId);
   registerHomeNewChat(panel.handle.id, newChat);
-  // The side panel's first row is the assistant, not Home's idle page.
+  // The side panel's Home row opens the home page (it closes any open thread);
+  // iQ is its own row. Only one of the two is lit.
+  const inFront = () => panel.handle.isActive();
+  const lit = () =>
+    litNavRow({ homeShown: inFront(), threadOpen: qActive() });
   useNavigationRow('home', {
     open: () => {
       panel.handle.activate();
-      fireAndForget(openQ(), 'home-open-assistant');
+      closePreview();
     },
-    isActive: qActive,
+    isActive: () => lit() === 'home',
   });
+  createEffect(() => setIqOpen(lit() === 'iq'));
+  onCleanup(() => setIqOpen(false));
   const onPreviewEntityChange = (
     entity: PreviewSelection | undefined,
     options?: HomePreviewOptions

@@ -3,6 +3,7 @@ import { navigationPanel } from '@app/components/view-shell/navigation-panel';
 import { useCalendarPreferences } from '@app/features/calendar/utils/preferences';
 import { useHasActiveChannelsCall } from '@app/features/channels-view/use-has-active-call';
 import { APP_TOUR } from '@app/features/command/sidebar/tour';
+import { iqOpen } from '@app/features/q-assistant/primitives/iq-open';
 import { openQThread } from '@app/features/q-assistant/primitives/q-thread';
 import {
   assetsFoldersOpen,
@@ -153,7 +154,13 @@ function IqRow() {
       variant="ghost"
       size="md"
       fullWidth
-      class="h-(--sidebar-row-height) min-w-0 cursor-default justify-start gap-(--sidebar-label-gap) rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-sm font-normal hover:row-plate!"
+      class={cn(
+        'h-(--sidebar-row-height) min-w-0 cursor-default justify-start gap-(--sidebar-label-gap) rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-sm font-normal',
+        // As a ListNav row: the open page sits on the raised plate.
+        iqOpen() ? 'row-plate! text-ink!' : 'hover:row-plate!'
+      )}
+      aria-current={iqOpen() ? 'page' : undefined}
+      data-active={iqOpen() ? '' : undefined}
       draggable={false}
       data-sidebar-next-item="q-assistant"
       onClick={openIq}
