@@ -2043,6 +2043,9 @@ pub async fn run() -> anyhow::Result<()> {
             )),
         )))
         .with_conversation_turns(conversation_turns)
+        .with_inflight_turns(Arc::new(
+            agent_harness::outbound::inflight_turns::PgInFlightTurnStore::new(pool.clone()),
+        ))
         .with_merged_chats(past_chats)
         // Sandboxed coders admit staff only: the admin role, never a domain.
         .with_staff(Arc::new(

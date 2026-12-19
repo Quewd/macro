@@ -158,6 +158,8 @@ struct AgentHarnessInner<
     coding_agents: Box<dyn ErasedCodingAgentSource>,
     conversations: Option<Arc<dyn crate::domain::conversations::ConversationPolicy>>,
     conversation_turns: Option<Arc<dyn crate::domain::conversation_turns::ConversationTurnStore>>,
+    /// Running thread turns, so a lost replica's turn is resumed or settled.
+    inflight_turns: Option<Arc<dyn crate::domain::inflight_turns::InFlightTurnStore>>,
     /// Summaries of past chats merged into a session, for its next prompt.
     merged_chats: Option<Arc<dyn agent_session::domain::session_merge::MergedChatContext>>,
     external_replies: Option<Arc<dyn crate::domain::external_replies::ExternalReplyStore>>,
@@ -406,6 +408,7 @@ where
                 coding_agents: Box::new(coding_agents),
                 conversations,
                 conversation_turns: None,
+                inflight_turns: None,
                 merged_chats: None,
                 external_replies: None,
                 notification_store: None,
@@ -437,6 +440,17 @@ where
             warm_model: None,
             warm_reservations: Arc::default(),
         }
+    }
+
+    /// Keep running thread turns durable before sharing this service.
+    pub fn with_inflight_turns(
+        mut self,
+        store: Arc<dyn crate::domain::inflight_turns::InFlightTurnStore>,
+    ) -> Self {
+        Arc::get_mut(&mut self.inner)
+            .expect("configure in-flight turns before cloning the harness")
+            .inflight_turns = Some(store);
+        self
     }
 
     /// Enable durable conversation admission and recovery before sharing this service.
@@ -675,20 +689,23 @@ where
         .into())
     }
 
-    /// Whether a lost turn may continue by itself: a message to an iQ
-    /// (in-process) agent, whose log shows no tool call that started and
-    /// never reported a result.
+    /// Whether a lost conversation turn may continue by itself: a message
+    /// to an iQ agent whose log shows no unfinished tool call.
     async fn resumable_turn(
         &self,
         record: &crate::domain::conversation_turns::ConversationTurn,
     ) -> bool {
-        if !matches!(
+        matches!(
             record.command.origin,
             crate::domain::model::SessionOrigin::Mention(_)
-        ) {
-            return false;
-        }
-        let Ok(session) = self.inner.sessions.get_session(record.session_id).await else {
+        ) && self.resumable_session(record.session_id).await
+    }
+
+    /// Whether a lost turn of `session_id` may continue by itself: an iQ
+    /// (in-process) agent, whose log shows no tool call that started and
+    /// never reported a result (its outcome is unknown, so it is never re-run).
+    async fn resumable_session(&self, session_id: AgentSessionId) -> bool {
+        let Ok(session) = self.inner.sessions.get_session(session_id).await else {
             return false;
         };
         if !matches!(
@@ -697,12 +714,7 @@ where
         ) {
             return false;
         }
-        let Ok(log) = self
-            .inner
-            .sessions
-            .folded_session_log(record.session_id)
-            .await
-        else {
+        let Ok(log) = self.inner.sessions.folded_session_log(session_id).await else {
             return false;
         };
         let unfinished = log
@@ -726,9 +738,92 @@ where
         !unfinished
     }
 
+    /// Thread turns a lost replica was running: resumed (an iQ turn, a
+    /// bounded number of times) with the reply still showing "working", or
+    /// settled with a failure so the reply is never left spinning.
+    async fn recover_thread_turns(&self) -> Result<()> {
+        let Some(store) = &self.inner.inflight_turns else {
+            return Ok(());
+        };
+        for record in store.stalled(100).await? {
+            let Ok(management) = self.inner.sessions.management(record.session_id).await else {
+                continue;
+            };
+            if !(matches!(management, SessionManagement::Unmanaged)
+                || (matches!(management, SessionManagement::Ours)
+                    && !self.inner.busy.is_pending(record.session_id)))
+            {
+                continue;
+            }
+            let eligible = record.resume_attempts
+                < crate::domain::conversation_turns::MAX_AUTO_RESUMES
+                && self.resumable_session(record.session_id).await;
+            // One replica takes the record; the others find it gone.
+            let Some(lost) = store.take(record.action_id).await? else {
+                continue;
+            };
+            let session_id = lost.session_id;
+            if eligible {
+                let resumed = async {
+                    let action_id = AgentActionId::mint();
+                    let mut stored = lost.entry.clone();
+                    stored.action_id = action_id;
+                    let entry = crate::domain::queue::QueuedEntry::from_stored(stored.clone())
+                        .map_err(agent_session::domain::error::AgentSessionError::Unknown)?;
+                    store
+                        .put(&crate::domain::inflight_turns::InFlightRecord {
+                            action_id,
+                            session_id,
+                            entry: stored,
+                            turn: lost.turn.clone(),
+                            resume_attempts: lost.resume_attempts + 1,
+                            dispatched: false,
+                        })
+                        .await?;
+                    let result = self
+                        .execute(
+                            session_id,
+                            HarnessCommand::Deliver(DeliverAction {
+                                id: action_id,
+                                action: entry.action,
+                                actor: entry.actor,
+                                announce: entry.announce,
+                                context: entry.context,
+                                client: entry.client,
+                                prompter: entry.prompter,
+                            }),
+                        )
+                        .await;
+                    if result.is_err() {
+                        store.delete(action_id).await?;
+                    }
+                    result.map(|_| ())
+                }
+                .await;
+                match resumed {
+                    Ok(()) => {
+                        tracing::warn!(%session_id, attempt = lost.resume_attempts + 1, "resuming a thread turn its replica lost");
+                        self.inner
+                            .resolve_reply(session_id, Some(&lost.turn), ReplyOutcome::Resumed)
+                            .await;
+                        continue;
+                    }
+                    Err(error) => {
+                        tracing::warn!(?error, %session_id, "could not resume a lost thread turn");
+                    }
+                }
+            }
+            self.inner
+                .resolve_reply(session_id, Some(&lost.turn), ReplyOutcome::Failed)
+                .await;
+        }
+        Ok(())
+    }
+
     /// Reconcile journaled work after process loss.    /// Reconcile journaled work after process loss. Only undispatched prompts
     /// may run automatically; ambiguous attempts are marked interrupted.
     pub async fn recover_conversations(&self) -> Result<()> {
+        self.recover_thread_turns().await?;
         let Some(store) = &self.inner.conversation_turns else {
             return Ok(());
         };
