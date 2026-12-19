@@ -175,3 +175,50 @@ describe('BulkDeleteView partial failure', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 });
+
+describe('BulkDeleteView wording', () => {
+  const doc = { id: 'd', type: 'document', name: 'Doc' } as EntityData;
+  const folder = { id: 'p', type: 'project', name: 'Folder' } as EntityData;
+  const channel = { id: 'c', type: 'channel', name: 'Channel' } as EntityData;
+  const show = (entities: EntityData[]) =>
+    render(() => (
+      <Dialog open modal={false}>
+        <Dialog.Content>
+          <BulkDeleteView
+            entities={entities}
+            onFinish={vi.fn()}
+            onCancel={vi.fn()}
+          />
+        </Dialog.Content>
+      </Dialog>
+    ));
+
+  it('says one item moves to Trash, not that it is permanently deleted', () => {
+    show([doc]);
+    expect(
+      screen.getByText(
+        'This item will move to Trash. You can restore it from Trash.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText(/permanently/)).toBeNull();
+  });
+
+  it('says several items move to Trash', () => {
+    show([doc, folder]);
+    expect(
+      screen.getByText(
+        'These items will move to Trash. You can restore them from Trash.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText(/permanently/)).toBeNull();
+  });
+
+  it('keeps the permanent wording when an item skips Trash', () => {
+    show([doc, channel]);
+    expect(
+      screen.getByText(
+        'These items will be permanently deleted. This cannot be undone.'
+      )
+    ).toBeTruthy();
+  });
+});
