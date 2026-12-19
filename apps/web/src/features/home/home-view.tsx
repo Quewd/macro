@@ -171,8 +171,7 @@ function HomeViewRoot() {
   // The side panel's Home row opens the home page (it closes any open thread);
   // iQ is its own row. Only one of the two is lit.
   const inFront = () => panel.handle.isActive();
-  const lit = () =>
-    litNavRow({ homeShown: inFront(), threadOpen: qActive() });
+  const lit = () => litNavRow({ homeShown: inFront(), threadOpen: qActive() });
   useNavigationRow('home', {
     open: () => {
       panel.handle.activate();

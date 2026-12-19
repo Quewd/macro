@@ -96,7 +96,7 @@ export const ListNav = (props: ListNavProps) => {
     );
   };
   // A section's row stays lit on every page the nav map gives it, unless its
-  // page says when (Home's is the assistant's thread, not any open chat).
+  // page says when (Home's says so while iQ's thread is open in it).
   const isActive = () => {
     const own = navigationPanel.row(props.item.id)?.isActive;
     if (own) return own();

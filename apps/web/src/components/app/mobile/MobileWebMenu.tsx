@@ -2,6 +2,7 @@ import {
   SIDEBAR_NEW_BUTTON_CLASS,
   SidebarNewIcon,
 } from '@app/components/view-shell/ViewCreateButton';
+import { iqOpen } from '@app/features/q-assistant/primitives/iq-open';
 import {
   openQThread,
   syncQThread,
