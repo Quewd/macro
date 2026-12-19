@@ -387,7 +387,7 @@ function IntegrationsOverview(
         query()
       )
     );
-  const addMenu = (
+  const addMenu = () => (
     <Dropdown>
       <Dropdown.Trigger variant="secondary" size="md" aria-label="Add">
         Add
@@ -442,7 +442,7 @@ function IntegrationsOverview(
           onBack={() => setPage('list')}
           backLabel="Integrations"
           contentClass="max-w-[960px]"
-          actions={addMenu}
+          actions={addMenu()}
         >
           <div class="flex flex-col gap-4">
             <SearchBar
@@ -504,7 +504,7 @@ function IntegrationsOverview(
               <Button variant="secondary" size="md" onClick={openBrowse}>
                 Browse directory
               </Button>
-              <Show when={props.agentToolsAvailable}>{addMenu}</Show>
+              <Show when={props.agentToolsAvailable}>{addMenu()}</Show>
             </div>
           }
         >
