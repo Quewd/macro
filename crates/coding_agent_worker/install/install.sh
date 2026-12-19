@@ -108,6 +108,9 @@ install -m 755 "$work/quewd-desktop" "$install_dir/.quewd-desktop.new"
 mv -f "$install_dir/.quewd-desktop.new" "$install_dir/quewd-desktop"
 
 echo "Installed $("$install_dir/quewd-desktop" --version) to $install_dir/quewd-desktop"
+if [ -e "$install_dir/macrod" ]; then
+  echo "An older macrod is still at $install_dir/macrod; it no longer updates. Remove it when you are ready: rm $install_dir/macrod"
+fi
 
 # Append $2 to the startup file $1 once; say what changed.
 add_to_startup_file() {

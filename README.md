@@ -285,9 +285,9 @@ Have an idea, want to contribute, or want to work on Quewd?
 
 If Quewd is interesting/useful to you, please scroll up and give the repo a star (scroll to the top of this page -> click `Star` in top right). Stars are how most users hear about Quewd because they move us up GitHub's search and trending pages.
 
-<a href="https://github.com/macro-inc/macro">
+<a href="https://github.com/Quewd/macro">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/star-history-dark.svg" />
-    <img alt="Star history for macro-inc/macro, from launch to 6681 stars (updated December 1, 2026)" src=".github/readme/star-history-light.svg" width="100%" />
+    <img alt="Star history, from launch to 6681 stars (updated December 1, 2026)" src=".github/readme/star-history-light.svg" width="100%" />
   </picture>
 </a>

@@ -1,6 +1,6 @@
 # coding_agent_worker
 
-`macrod`, the harness daemon on an operator's machine or a Quewd computer: it
+`quewd-desktop` (internal id `macrod`), the harness daemon on an operator's machine or a Quewd computer: it
 serves a registered harness's agent sessions, bridges the local ACP process,
 drives native herdr sessions (`README.md` is their behavior contract) and
 shows them in a terminal panel. See `docs/architecture/quewd-computers.md`.
@@ -9,7 +9,7 @@ shows them in a terminal panel. See `docs/architecture/quewd-computers.md`.
 
 - `timeout 30m cargo nextest run -p coding_agent_worker`; plain `cargo test`
   can hang for hours.
-- `just run` here serves `<repo root>/macrod.toml`, not `~/.macrod/macrod.toml`.
+- `just run` here serves `<repo root>/quewd-desktop.toml`, not `~/.quewd-desktop/quewd-desktop.toml`.
 - Release: `OPENSSL_NO_VENDOR=0 just build-static` (Nix devshell); after panel,
   relay or allocator changes run `e2e/memory_soak.py --binary` on it.
 - `cargo tree -p coding_agent_worker -i rdkafka-sys --target
@@ -17,7 +17,7 @@ shows them in a terminal panel. See `docs/architecture/quewd-computers.md`.
 
 ## Gotchas
 
-- `macrod.toml` is machine-local only; name, ownership and permission bypass
+- `quewd-desktop.toml` is machine-local only; name, ownership and permission bypass
   live on the web harness row. Never put a launch command there.
 - Channel and document triggers carry the source message id as
   `ControlRequest.action_id` through retries; external chat replies need it.
@@ -30,7 +30,7 @@ shows them in a terminal panel. See `docs/architecture/quewd-computers.md`.
   when none), the only origin `nix/macro-box/files/agent-runtime-update`
   downloads bundles from.
 - Bump `FORMAT_VERSION` in `src/handoff.rs` when `HandoffState` changes.
-- Updates wait for idle; only tagged release builds update, never `macrod
+- Updates wait for idle; only tagged release builds update, never `quewd-desktop
   service`.
 - The Codex bridge never picks a sandbox mode, least of all full access.
 - `src/herdr/` is `#[cfg(unix)]`. Every herdr call goes through `HerdrCli`;

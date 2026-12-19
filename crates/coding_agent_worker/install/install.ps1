@@ -84,6 +84,14 @@
 
         $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
         $entries = if ($userPath) { $userPath -split ';' | Where-Object { $_ } } else { @() }
+        # An earlier install put the daemon, then called macrod, in Programs\macrod.
+        # Its folder is left alone; only its PATH entry goes, so `quewd-desktop` is the one that runs.
+        $oldDir = Join-Path $env:LOCALAPPDATA 'Programs\macrod'
+        if ($entries -contains $oldDir) {
+            $entries = @($entries | Where-Object { $_ -ne $oldDir })
+            [Environment]::SetEnvironmentVariable('Path', ($entries -join ';'), 'User')
+            Write-Host "Removed the old macrod folder $oldDir from your user PATH."
+        }
         if ($entries -notcontains $installDir) {
             [Environment]::SetEnvironmentVariable('Path', (@($entries) + $installDir) -join ';', 'User')
             Write-Host "Added $installDir to your user PATH; open a new terminal to use it there."

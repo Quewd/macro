@@ -12,7 +12,7 @@
 
 # Optional development overrides. Every key defaults to production.
 # Quewd computer enrollment may set egress_url to its fleet-reachable gateway.
-# [macro]
+# [quewd]
 # # Base URL of the agent-harness service. Its ws(s) twin hosts the runtime
 # # gateway the daemon connects to on startup.
 # api_url = "http://localhost:50009/agent-harness"
