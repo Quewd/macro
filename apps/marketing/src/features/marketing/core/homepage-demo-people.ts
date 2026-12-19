@@ -14,7 +14,7 @@ import wolf from '../../../assets/people/wolf.jpeg';
 /** Local participants in the homepage's launch example. */
 export const homepagePeople = {
   jacob: {
-    name: 'Jacob Beckerman',
+    name: 'Jordan Blake',
     shortName: 'Jacob',
     initials: 'JB',
     photo: jacob,

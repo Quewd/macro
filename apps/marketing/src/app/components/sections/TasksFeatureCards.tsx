@@ -451,20 +451,6 @@ export function TasksFeatureCards(props: { cardsOnly?: boolean } = {}) {
                 closed. After two years of dogfooding it's finally working for
                 us. We hope you like it too!
               </p>
-              <p
-                style={{
-                  color: 'var(--c2)',
-                  'font-family': 'Inter',
-                  'font-size': mobile() ? '14px' : '15px',
-                  'font-weight': '400',
-                  'line-height': 1.6,
-                  margin: '0',
-                  'text-align': 'left',
-                  'text-wrap': 'pretty',
-                }}
-              >
-                - Jacob Beckerman, CEO and founder of Quewd
-              </p>
             </div>
           </div>
         </Show>

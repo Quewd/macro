@@ -30,7 +30,6 @@ export const FEATURE_PAGES = [
 export const RESOURCE_PAGES = [
   { href: '/docs', label: 'Documentation' },
   { href: '/migrate', label: 'Migration guide' },
-  { href: '/posts', label: 'Blog' },
 ] as const;
 
 /** Quewd team booking link: a live demo with whichever host is free. */

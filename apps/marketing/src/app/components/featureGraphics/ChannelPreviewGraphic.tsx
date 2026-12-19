@@ -273,9 +273,9 @@ const ROWS: Row[] = [
     active: true,
   },
   {
-    name: 'Jacob Beckerman',
+    name: 'Jordan Blake',
     avatar: avatarJacob,
-    sender: 'Jacob Beckerman',
+    sender: 'Jordan Blake',
     message:
       'Hey! New graphics in onboarding flow look great. Can we add a tasteful animation to the SVGs in stage 4 and 5?',
     time: '4:29 PM',
@@ -346,7 +346,7 @@ const ROWS: Row[] = [
   },
   {
     name: 'random',
-    sender: 'Jacob Beckerman',
+    sender: 'Jordan Blake',
     message:
       'Office snack restock happening Friday - drop your requests in the thread',
     time: '9:41 AM',
@@ -557,7 +557,7 @@ export function ChannelPreviewGraphic(props: { still?: boolean } = {}) {
       reply: true,
     },
     {
-      who: 'Jacob Beckerman',
+      who: 'Jordan Blake',
       avatar: avatarJacob,
       time: '4:29 PM',
       text: (

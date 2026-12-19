@@ -19,7 +19,6 @@ import {
 } from './LoopsFeatureSection';
 import { SectionFeatureGrid } from './SectionFeatureGrid';
 import { SectionFinalCta } from './SectionFinalCta';
-import { SectionHomeBlog } from './SectionHomeBlog';
 import { SectionMoreFeatures } from './SectionMoreFeatures';
 import { TasksFeatureCards } from './TasksFeatureCards';
 
@@ -308,8 +307,6 @@ export function SectionHomeFeatures() {
             </>
           )}
         </For>
-        <HomeSectionRule />
-        <SectionHomeBlog />
         <HomeSectionRule />
         <div class="home-final-cta-pad">
           <SectionFinalCta

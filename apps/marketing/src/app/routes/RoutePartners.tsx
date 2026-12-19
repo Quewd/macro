@@ -6,7 +6,7 @@ import { HomeSectionRule } from '../components/sections/HomeSectionRule';
 import { type FaqItem, SectionFaq } from '../components/sections/SectionFaq';
 import { demoHref } from '../utils/utilCta';
 import { setPageSeo } from '../utils/utilSeo';
-import '../../routes/posts/posts-shell.css';
+import './article-shell.css';
 import './partners-hero.css';
 
 const SUPPORT_EMAIL = 'support@quewd.com';

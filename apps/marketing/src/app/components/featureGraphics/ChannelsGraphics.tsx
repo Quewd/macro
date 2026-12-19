@@ -2076,7 +2076,7 @@ function ChatHeroChannelWindow(props: { compact: boolean }) {
           {/* share an email thread */}
           <ChatHeroMessage
             initials="JB"
-            name="Jacob Beckerman"
+            name="Jordan Blake"
             time="9:11 AM"
             compact={c()}
             attachment={<ChatHeroEmailCard compact={c()} />}
@@ -2209,7 +2209,7 @@ function ChatHeroDmPanel(props: { compact: boolean }) {
             'white-space': 'nowrap',
           }}
         >
-          Jacob Beckerman
+          Jordan Blake
         </span>
         <span
           style={{
@@ -3953,7 +3953,7 @@ export function ChannelCohesionGraphic() {
                     }}
                   >
                     <span class="channels-gfx-name" style={nameStyle}>
-                      Jacob Beckerman
+                      Jordan Blake
                     </span>
                     <span style={timeStyle}>10:04 AM</span>
                   </div>
