@@ -44,7 +44,7 @@ test('phone: search the library, open a folder from it, long press for Rename an
   await shot(page, 'phone-search');
 
   // One tap on a folder opens it.
-  await hits.first().getByRole('button').first().tap();
+  await hits.first().getByRole('row').tap();
   const clip = page.locator('[data-quewd-card], [data-quewd-file-row]', {
     hasText: 'Clip 4109.mp4',
   });

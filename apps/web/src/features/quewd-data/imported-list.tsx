@@ -103,12 +103,14 @@ const LAYOUT = {
     owner: 'w-36 shrink-0 items-center max-md:hidden',
     date: 'w-32 shrink-0 max-sm:hidden',
     actions: 'w-32',
+    location: 'w-44 shrink-0 max-md:w-28',
   },
   owned: {
     kind: 'hidden w-24 shrink-0 truncate @min-[640px]/drive-list:block',
     owner: 'hidden w-28 shrink-0 items-center @min-[880px]/drive-list:flex',
     date: 'hidden w-24 shrink-0 @min-[520px]/drive-list:block',
     actions: 'w-28',
+    location: 'hidden w-36 shrink-0 @min-[760px]/drive-list:block',
   },
 } as const;
 
@@ -149,6 +151,8 @@ export function ImportedRow(props: {
   download?: () => void;
   /** What Share, Ask iQ and Information work on. */
   source?: () => ItemSource;
+  /** Search results: the folder the item sits in, a click on it opens that folder. */
+  location?: { label: string; open: () => void };
   /** Marks the row for tests and for the code that finds it. */
   mark: string;
 }) {
@@ -217,6 +221,25 @@ export function ImportedRow(props: {
           {(date) => formatRelativeTimestamp(new Date(date()))}
         </Show>
       </span>
+      <Show when={props.location}>
+        {(place) => (
+          <span class={cn('flex min-w-0', columns().location)}>
+            <button
+              type="button"
+              data-quewd-search-path=""
+              class="max-w-full truncate rounded-sm text-xs text-ink-muted not-touch:hover:text-ink not-touch:hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+              title={place().label}
+              onClick={(event) => {
+                event.stopPropagation();
+                place().open();
+              }}
+              onDblClick={(event) => event.stopPropagation()}
+            >
+              {place().label || EM_DASH}
+            </button>
+          </span>
+        )}
+      </Show>
       <div
         class={cn(
           'flex shrink-0 items-center justify-end gap-0.5',
@@ -411,6 +434,8 @@ export function ImportedColumns(props: {
   layout?: ImportedLayout;
   /** False where the rows have a fixed order (the Assets top level): titles only. */
   sortable?: boolean;
+  /** Search results: a Location column after Date created. */
+  location?: boolean;
 }) {
   const sortable = () => props.sortable !== false;
   const columns = () => LAYOUT[props.layout ?? 'drive'];
@@ -434,7 +459,6 @@ export function ImportedColumns(props: {
             data-imported-sort-header={by}
             class={cn(
               'flex items-center gap-1.5 rounded-full py-1 text-xs font-medium text-ink-muted not-touch:hover:text-ink focus-visible:outline-2 focus-visible:outline-accent',
-              sorted() && 'text-ink',
               extra
             )}
             aria-label={t('drive.sortedBy', { column: label })}
@@ -451,7 +475,7 @@ export function ImportedColumns(props: {
             <Show when={sorted()}>
               <span
                 aria-hidden="true"
-                class="flex size-5 items-center justify-center rounded-full bg-accent/25 text-[11px] leading-none text-accent"
+                class="text-[11px] leading-none text-ink-muted"
               >
                 {importedSort().dir === 'asc' ? '↑' : '↓'}
               </span>
@@ -465,7 +489,7 @@ export function ImportedColumns(props: {
     <div
       role="row"
       data-imported-columns=""
-      class="sticky top-0 z-[2] flex h-10 min-w-0 items-center gap-3 border-b border-edge-muted bg-surface px-4"
+      class="sticky top-0 z-[2] flex h-10 min-w-0 items-center gap-3 border-b border-ink/30 bg-page px-4"
     >
       <span class="size-6 shrink-0" />
       {column('name', t('drive.columnName'), 'min-w-0 flex-1')}
@@ -478,6 +502,16 @@ export function ImportedColumns(props: {
         t('drive.columnDateCreated'),
         cn('flex', columns().date)
       )}
+      <Show when={props.location}>
+        <div
+          role="columnheader"
+          class={cn('flex items-center', columns().location)}
+        >
+          <span class="py-1 text-xs font-medium text-ink-muted">
+            {t('drive.columnLocation')}
+          </span>
+        </div>
+      </Show>
       <div class={cn('flex shrink-0 justify-end', columns().actions)}>
         <Show when={sortable()}>
           <Dropdown placement="bottom-end">

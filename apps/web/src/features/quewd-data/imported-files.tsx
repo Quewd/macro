@@ -35,7 +35,6 @@ import {
   folderTarget,
   ImportedEditDialogs,
   ImportedItemMenu,
-  startNewFolder,
 } from './imported-edit-ui';
 import type { EditTarget } from './imported-edits';
 import {
@@ -54,7 +53,6 @@ import {
   setImportedOrder,
 } from './imported-selection';
 import { importedSort, sortQuewdFiles } from './imported-sort';
-import { ImportedUploadButton } from './imported-upload';
 import { compareNames, type QuewdFile, toFile } from './model';
 import { downloadQuewdFile, openQuewdFile } from './open-file';
 import { useQuewdFiles, useQuewdItems } from './queries';
@@ -301,6 +299,7 @@ export function QuewdFolderRow(props: {
   name: string;
   onOpen: (id: string) => void;
   layout?: ImportedLayout;
+  location?: { label: string; open: () => void };
 }) {
   const client = useQueryClient();
   return (
@@ -314,6 +313,7 @@ export function QuewdFolderRow(props: {
         name={props.name}
         folder
         layout={props.layout}
+        location={props.location}
         typeLabel={t('drive.importedFolderKind')}
         target={() => folderTarget(client, props.id, props.name)}
         source={() => folderSource(client, props.id, props.name)}
@@ -328,6 +328,7 @@ export function QuewdFileRow(props: {
   file: QuewdFile;
   siblings?: readonly QuewdFile[];
   layout?: ImportedLayout;
+  location?: { label: string; open: () => void };
 }) {
   return (
     <ImportedItemMenu
@@ -343,6 +344,7 @@ export function QuewdFileRow(props: {
         source={() => fileSource(props.file)}
         typeLabel={quewdTypeLabel(props.file)}
         layout={props.layout}
+        location={props.location}
         target={() => fileTarget(props.file)}
         open={previewFile(props.file, props.siblings)}
         preview={previewFile(props.file, props.siblings)}
@@ -472,24 +474,8 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
       data-quewd-folder-view={quewdFolderId()}
     >
       <ImportedEditDialogs />
-      <div class="mb-3 flex min-h-12 items-center justify-end gap-2">
-        <Show
-          when={importedSelected().size > 0}
-          fallback={
-            <>
-              <Show when={quewdFolderId()}>
-                {(id) => <ImportedUploadButton folderId={id()} />}
-              </Show>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => startNewFolder(quewdFolderId())}
-              >
-                {t('drive.newFolderInline')}
-              </Button>
-            </>
-          }
-        >
+      <Show when={importedSelected().size > 0}>
+        <div class="mb-3 flex min-h-12 items-center justify-end gap-2">
           <ImportedSelectionBar
             targetOf={targetOf}
             downloadOf={(id) => {
@@ -497,8 +483,8 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
               return file ? downloadFile(file) : undefined;
             }}
           />
-        </Show>
-      </div>
+        </div>
+      </Show>
       <Show
         when={ready()}
         fallback={

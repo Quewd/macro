@@ -54,7 +54,11 @@ vi.mock('@app/features/quewd-data/imported-edit-ui', () => ({
   ImportedItemMenu: (props: { children: unknown }) => props.children,
 }));
 vi.mock('@app/features/quewd-data/imported-files', () => ({
-  quewdTypeLabel: () => 'Document',
+  QuewdFileRow: () => null,
+  QuewdFolderRow: () => null,
+}));
+vi.mock('@app/features/quewd-data/imported-list', () => ({
+  ImportedColumns: () => null,
 }));
 vi.mock('@app/features/quewd-data/imported-media', () => ({
   quewdFileAsEntity: () => ({}),

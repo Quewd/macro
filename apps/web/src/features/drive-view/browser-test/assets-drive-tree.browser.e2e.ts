@@ -489,30 +489,56 @@ test('search finds folders first, then files, and the folder path opens that fol
   await openFixture(page);
   const side = await panel(page);
   const main = page.locator('#fixture-main');
-  await page.getByRole('button', { name: 'Search Assets' }).click();
-  await page.getByRole('searchbox').fill('sample studio');
+  // One search, under the path: none in the side panel or on Projects.
+  await expect(
+    side.getByRole('button', { name: 'Search Assets' })
+  ).toHaveCount(0);
+  await expect(side.getByRole('button', { name: 'Search folders' })).toHaveCount(
+    0
+  );
+  const bar = page.locator('[data-assets-search-input]');
+  await expect(bar).toHaveAttribute('placeholder', 'Search in Assets');
+  await shot(page, 'search-bar-idle');
+  await bar.fill('sample studio');
+  // Typing offers matching names, then "All results"; nothing is listed yet.
+  const suggestions = page.locator('[data-assets-search-suggestions]');
+  await expect(suggestions).toContainText('Sample Studio');
+  await expect(suggestions).toContainText('All results for “sample studio”');
+  await expect(main.locator('[data-quewd-search]')).toHaveCount(0);
+  await shot(page, 'search-suggestions');
+  // Enter shows every match in the full window, as the Assets list.
+  await bar.press('Enter');
   const hits = main.locator('[data-quewd-search-hit]');
   await expect(hits.first()).toBeVisible();
   // The folder named so comes before the files inside it.
   await expect(hits.first()).toHaveAttribute('data-kind', 'folder');
   await expect(hits.first()).toContainText('Sample Studio');
+  await expect(
+    main.locator('[data-imported-columns]').getByText('Location')
+  ).toBeVisible();
 
   // What was uploaded in the app is found too, in its own section.
-  await page.getByRole('searchbox').fill('handbook');
+  await bar.fill('handbook');
+  await bar.press('Enter');
   const uploads = main.locator('[data-uploads-search]');
   await expect(uploads).toContainText('Your uploads');
   await expect(uploads).toContainText('Employee Handbook.pdf');
   await shot(page, 'search-uploads');
-  await page.getByRole('searchbox').fill('clip 4109');
+  await bar.fill('clip 4109');
+  await bar.press('Enter');
   const clip = main.locator('[data-kind="file"]', { hasText: 'Clip 4109.mp4' });
   await expect(clip).toContainText('Video');
   await expect(clip).not.toContainText(/\d+ KB/);
   await shot(page, 'search-desktop');
 
   // Type filters: only folders, then only videos.
-  await main.getByRole('button', { name: 'Folders', exact: true }).click();
+  const typeChip = page.locator('[data-assets-search-chip="type"]');
+  await typeChip.click();
+  await page.getByRole('menuitemradio', { name: 'Folders' }).click();
   await expect(main.locator('[data-kind="file"]')).toHaveCount(0);
-  await main.getByRole('button', { name: 'Videos', exact: true }).click();
+  await shot(page, 'search-filter-folders');
+  await typeChip.click();
+  await page.getByRole('menuitemradio', { name: 'Videos' }).click();
   await expect(main.locator('[data-kind="folder"]')).toHaveCount(0);
   await expect(clip).toBeVisible();
 

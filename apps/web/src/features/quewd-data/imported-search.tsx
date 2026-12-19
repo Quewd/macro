@@ -1,7 +1,5 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { EntityRowIcon } from '@entity';
-import FolderIcon from '@icon/system/regular/folder.svg';
 import { useQuery, useQueryClient } from '@tanstack/solid-query';
 import { Button, cn, Spinner } from '@ui';
 import {
@@ -15,18 +13,17 @@ import {
   Show,
   Switch,
 } from 'solid-js';
-import { DriveThumbnail } from '../drive-view/thumbnails/drive-thumbnail';
+import { passesWhen, searchType, searchWhen, setSearchType } from './assets-search-state';
 import {
   QUEWD_SEARCH_TYPES,
   type QuewdSearchHit,
   type QuewdSearchType,
   quewdDrive,
 } from './drive-api';
-import { ImportedEditDialogs, ImportedItemMenu } from './imported-edit-ui';
-import type { EditTarget } from './imported-edits';
-import { quewdTypeLabel } from './imported-files';
-import { quewdFileAsEntity } from './imported-media';
-import { type QuewdFile, type QuewdItem, toFile } from './model';
+import { ImportedEditDialogs } from './imported-edit-ui';
+import { QuewdFileRow, QuewdFolderRow } from './imported-files';
+import { ImportedColumns } from './imported-list';
+import { type QuewdItem, toFile } from './model';
 import { openQuewdFile } from './open-file';
 import { openQuewdFolder, setAssetsFoldersOpen } from './sounds-open';
 
@@ -79,6 +76,8 @@ export function QuewdSearchView(props: {
   onLeave: () => void;
   /** A second section: matches among what was uploaded in the app. */
   uploads?: JSX.Element;
+  /** The type chips above the list: a phone has no search bar with filters. */
+  typeChips?: boolean;
 }) {
   const [settled, setSettled] = createSignal(props.query.trim());
   createEffect(() => {
@@ -86,7 +85,8 @@ export function QuewdSearchView(props: {
     const wait = setTimeout(() => setSettled(next), SETTLE_MS);
     onCleanup(() => clearTimeout(wait));
   });
-  const [type, setType] = createSignal<QuewdSearchType>();
+  const type = searchType;
+  const setType = setSearchType;
   const client = useQueryClient();
   const folders = () =>
     client.getQueryData<QuewdItem[]>(['quewd', 'items', 'folder']) ?? [];
@@ -104,7 +104,11 @@ export function QuewdSearchView(props: {
     setMore([]);
     setCursor(search.data?.nextCursor ?? null);
   });
-  const hits = createMemo(() => [...(search.data?.results ?? []), ...more()]);
+  const hits = createMemo(() =>
+    [...(search.data?.results ?? []), ...more()].filter((hit) =>
+      passesWhen(hit, searchWhen())
+    )
+  );
   const files = createMemo(() =>
     hits()
       .filter((hit) => hit.kind === 'file')
@@ -145,6 +149,7 @@ export function QuewdSearchView(props: {
       data-quewd-search=""
     >
       <ImportedEditDialogs />
+      <Show when={props.typeChips}>
       <div
         role="group"
         aria-label={t('drive.filterTypeLabel')}
@@ -166,6 +171,7 @@ export function QuewdSearchView(props: {
           )}
         </For>
       </div>
+      </Show>
       <Switch>
         <Match when={search.isError}>
           <p class="text-xs text-ink-muted">{t('drive.searchFailed')}</p>
@@ -190,17 +196,47 @@ export function QuewdSearchView(props: {
           <p class="text-xs text-ink-muted">{t('drive.searchNothing')}</p>
         </Match>
         <Match when={true}>
-          <ul class="flex flex-col" aria-label={t('drive.searchResults')}>
+          <div
+            role="table"
+            aria-label={t('drive.searchResults')}
+            data-imported-list=""
+          >
+            <ImportedColumns sortable={false} location />
             <For each={hits()}>
               {(hit) => (
-                <SearchRow
-                  hit={hit}
-                  onOpen={() => open(hit)}
-                  onPath={() => goTo(placeOf(hit, folders))}
-                />
+                <div
+                  role="presentation"
+                  class="contents"
+                  data-quewd-search-hit={hit.quewdId}
+                  data-kind={hit.kind}
+                >
+                  <Show
+                    when={hit.kind === 'file'}
+                    fallback={
+                      <QuewdFolderRow
+                        id={hit.quewdId}
+                        name={str(hit.metadata.name) ?? hit.quewdId}
+                        onOpen={() => open(hit)}
+                        location={{
+                          label: shownPath(hit),
+                          open: () => goTo(placeOf(hit, folders)),
+                        }}
+                      />
+                    }
+                  >
+                    <QuewdFileRow
+                      file={toFile({ ...hit, kind: 'file' })}
+                      siblings={files()}
+                      location={{
+                        label: shownPath(hit),
+                        open: () => goTo(placeOf(hit, folders)),
+                      }}
+                    />
+                  </Show>
+                </div>
               )}
             </For>
-          </ul>
+          </div>
           <Show when={cursor()}>
             <Button
               variant="secondary"
@@ -216,87 +252,5 @@ export function QuewdSearchView(props: {
       </Switch>
       <Show when={!type()}>{props.uploads}</Show>
     </div>
-  );
-}
-
-/** A search answer as Rename and Move see it. */
-function searchTarget(hit: QuewdSearchHit): EditTarget {
-  const text = (key: string) => {
-    const value = hit.metadata[key];
-    return typeof value === 'string' && value ? value : undefined;
-  };
-  return {
-    quewdId: hit.quewdId,
-    kind: hit.kind,
-    name: text('name') ?? '',
-    folderId: hit.kind === 'file' ? text('folderId') : undefined,
-    path: hit.kind === 'folder' ? text('path') : undefined,
-  };
-}
-
-function SearchRow(props: {
-  hit: QuewdSearchHit;
-  onOpen: () => void;
-  onPath: () => void;
-}) {
-  const file = (): QuewdFile | undefined =>
-    props.hit.kind === 'file'
-      ? toFile({ ...props.hit, kind: 'file' })
-      : undefined;
-  const name = () => str(props.hit.metadata.name) ?? props.hit.quewdId;
-  const path = () => shownPath(props.hit);
-  return (
-    <li
-      class="flex min-w-0 items-center gap-3 rounded-lg px-2 py-1.5 not-touch:hover:bg-hover/60"
-      data-quewd-search-hit={props.hit.quewdId}
-      data-kind={props.hit.kind}
-    >
-      <ImportedItemMenu target={() => searchTarget(props.hit)}>
-        <button
-          type="button"
-          class="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-accent"
-          title={name()}
-          onClick={() => props.onOpen()}
-        >
-          <span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-ink/[0.04]">
-            <Show
-              when={file()}
-              fallback={
-                <FolderIcon class="size-5 text-ink" aria-hidden="true" />
-              }
-            >
-              {(f) => (
-                <DriveThumbnail
-                  quewdFile={f()}
-                  fallback={
-                    <EntityRowIcon
-                      entity={quewdFileAsEntity(f())}
-                      class="size-5"
-                    />
-                  }
-                />
-              )}
-            </Show>
-          </span>
-          <span class="flex min-w-0 flex-col">
-            <span class="truncate text-sm text-ink">{name()}</span>
-            <span class="truncate text-xs text-ink-muted">
-              {file() ? quewdTypeLabel(file()!) : t('drive.importedFolderKind')}
-            </span>
-          </span>
-        </button>
-      </ImportedItemMenu>
-      <Show when={path()}>
-        <button
-          type="button"
-          data-quewd-search-path=""
-          class="max-w-[45%] shrink truncate rounded-sm text-right text-xs text-ink-muted not-touch:hover:text-ink not-touch:hover:underline focus-visible:outline-2 focus-visible:outline-accent"
-          title={path()}
-          onClick={() => props.onPath()}
-        >
-          {path()}
-        </button>
-      </Show>
-    </li>
   );
 }

@@ -1,5 +1,6 @@
 import { CollectionPanes, ViewShell } from '@app/components/view-shell';
 import { FolderDropZone } from '@app/features/next-soup/actions';
+import { startNewFolder } from '@app/features/quewd-data/imported-edit-ui';
 import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
 import {
   QuewdSearchView,
@@ -9,6 +10,7 @@ import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
   mediaOpen,
+  quewdFolderId,
   quewdFolderOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
@@ -88,6 +90,12 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
     !isTrash() && !isStarred() && searchesLibrary(state.value().search);
 
   const startInlineFolder = () => {
+    // An imported folder on screen takes the new folder itself.
+    const imported = quewdFolderOpen() ? quewdFolderId() : undefined;
+    if (imported) {
+      startNewFolder(imported);
+      return;
+    }
     if (isTrash() || isStarred()) {
       state.selectTab('owned');
     }

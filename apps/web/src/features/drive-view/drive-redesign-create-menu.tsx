@@ -5,6 +5,8 @@ import {
   type CreatableName,
   useCreatableEnabled,
 } from '@app/features/command/Launcher';
+import { useImportedUpload } from '@app/features/quewd-data/imported-upload';
+import { quewdFolderId, quewdFolderOpen } from '@app/features/quewd-data/sounds-open';
 import { type TranslationKey, t } from '@app/lib/i18n';
 import {
   ContextMenuContent,
@@ -49,6 +51,14 @@ function DriveCreateMenuItems(props: { onStartInlineFolder: () => void }) {
   const { state, sidebar, actions } = useDriveView();
   const { host } = useDriveRedesign();
   const isEnabled = useCreatableEnabled();
+  const uploadImported = useImportedUpload();
+  // Inside an imported folder the files go into that folder, as its own
+  // Upload button did.
+  const uploadHere = () => {
+    const folder = quewdFolderOpen() ? quewdFolderId() : undefined;
+    if (folder) uploadImported(folder);
+    else actions.uploadFiles();
+  };
 
   const destination = () =>
     driveCreateDestinationLabel(state.projectId(), sidebar.folders());
@@ -111,7 +121,7 @@ function DriveCreateMenuItems(props: { onStartInlineFolder: () => void }) {
           icon={UploadIcon}
           title={t('drive.uploadFiles')}
           description={t('create.guideUploadFiles')}
-          onSelect={actions.uploadFiles}
+          onSelect={uploadHere}
         />
         <CreateMenuItem
           singleLine
