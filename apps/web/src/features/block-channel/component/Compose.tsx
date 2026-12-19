@@ -4,7 +4,9 @@ import { buildPostMessageRequest, type InputSnapshot } from '@channel/Input';
 import { DraftComposer } from '@channel/Input/DraftComposer';
 import {
   createMessageRecipients,
+  asSendFailure,
   postToExistingChannel,
+  reuseCreatedChannel,
   SEND_FAILED_MESSAGE,
   sendToNewConversation,
 } from '@channel/message-recipients';
@@ -97,6 +99,13 @@ export function ChannelCompose() {
 
   const { sendToUsers, sendToChannel } = useSendMessageToPeople();
   const createChannelMutation = useCreateChannelMutation();
+  const createPrivateChannel = reuseCreatedChannel(({ name, participants }) =>
+    createChannelMutation.mutateAsync({
+      channel_type: 'private',
+      name,
+      participants,
+    })
+  );
   const createDm = useGetOrCreateDirectMessageMutation();
 
   async function handleSend(snapshot: InputSnapshot) {
@@ -106,6 +115,13 @@ export function ChannelCompose() {
       throw new Error('Please select at least one recipient');
     }
 
+    await asSendFailure(() => deliver(recipients, snapshot));
+  }
+
+  async function deliver(
+    recipients: ReturnType<typeof selectedRecipients>,
+    snapshot: InputSnapshot
+  ) {
     const destination = getDestinationFromOptions(recipients);
     const { content, mentions, attachments } = buildPostMessageRequest({
       snapshot,
@@ -137,24 +153,21 @@ export function ChannelCompose() {
         mentions,
         attachments,
         navigate: {
-          navigate: true,
+          navigate: false,
           mergeHistory: true,
           referredFrom: 'launcher',
         },
       });
       if (!sent) throw new Error(SEND_FAILED_MESSAGE);
+      // The message is in: a failed navigation must not put the draft back.
+      fireAndForget(sent.navigateToChannel(), 'channel-compose');
       return;
     }
     const sent = await sendToNewConversation(
       {
         sendToUsers,
         sendToChannel,
-        createPrivateChannel: ({ name, participants }) =>
-          createChannelMutation.mutateAsync({
-            channel_type: 'private',
-            name,
-            participants,
-          }),
+        createPrivateChannel,
       },
       {
         users: destination.users,
