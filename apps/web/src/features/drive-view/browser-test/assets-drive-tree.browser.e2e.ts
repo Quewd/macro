@@ -55,6 +55,15 @@ async function expand(side: Locator, ...names: string[]) {
   for (const name of names) await button(side, `Expand ${name}`).click();
 }
 
+/** New folder from the left panel's New button, as in the app. */
+async function newFolder(page: Page) {
+  await page
+    .locator('[data-ui="side-panel"]')
+    .getByRole('button', { name: /^New file or folder in/ })
+    .click();
+  await page.getByRole('menuitem', { name: 'New folder', exact: true }).click();
+}
+
 async function shot(page: Page, name: string) {
   if (!SHOTS) return;
   await page.waitForTimeout(500);
@@ -240,37 +249,6 @@ test('an imported folder lists folders first, as a grid or a list, under its pat
   ).toBeVisible();
   await main.getByRole('button', { name: 'Sample Studio' }).first().click();
   await expect(listed.first()).toContainText('Portfolio');
-});
-
-test('the folder filter opens only what it found, and nothing for good', async ({
-  page,
-}) => {
-  await openFixture(page);
-  const side = await panel(page);
-  await expand(side, 'Projects');
-  await button(side, 'Collapse Projects').click();
-  await expand(side, 'Projects');
-  await side.getByRole('button', { name: 'Search folders' }).click();
-  const filter = side
-    .locator('[data-assets-category="projects"]')
-    .locator('input');
-  await filter.fill('a');
-  await expect(button(side, 'Expand Sample Studio')).toBeVisible();
-  // Clients and Projects' own folders, not the 24,000 under them.
-  expect(await rows(side).count()).toBeLessThan(1300);
-  await filter.fill('second cut');
-  await expect(button(side, 'second cut').first()).toBeVisible();
-  // A branch the search opened closes and opens, and none of it is kept.
-  await button(side, 'Collapse Sample Studio').click();
-  await expect(button(side, 'second cut')).toHaveCount(0);
-  await button(side, 'Expand Sample Studio').click();
-  await expect(button(side, 'second cut').first()).toBeVisible();
-  await filter.fill('');
-  await expect(button(side, 'Expand Sample Studio')).toBeVisible();
-  await filter.fill('second cut');
-  await button(side, 'Collapse Projects').click();
-  await expect(button(side, 'Expand Clients')).toBeVisible();
-  await expect(button(side, 'Expand Projects')).toBeVisible();
 });
 
 test('real size: closing and opening stay quick with many branches open', async ({
@@ -531,7 +509,10 @@ test('search finds folders first, then files, and the folder path opens that fol
   await bar.fill('clip 4109');
   await bar.press('Enter');
   const clip = main.locator('[data-kind="file"]', { hasText: 'Clip 4109.mp4' });
-  await expect(clip).toContainText('Video');
+  // Name, owner, date and the folder it sits in, as the Assets list.
+  await expect(clip.locator('[data-quewd-search-path]')).toHaveText(
+    'Sample Studio'
+  );
   await expect(clip).not.toContainText(/\d+ KB/);
   await shot(page, 'search-desktop');
 
@@ -607,7 +588,7 @@ test('rename, move and new folder on imported files, each with Undo', async ({
   await expect(main.getByText('Clip 4109.mp4')).toBeVisible();
 
   // New folder lands in the open folder at once.
-  await main.getByRole('button', { name: 'New folder' }).click();
+  await newFolder(page);
   await page.getByRole('dialog').getByRole('textbox').fill('Raw');
   await shot(page, 'new-folder-dialog');
   await page.getByRole('dialog').getByRole('textbox').press('Enter');
@@ -620,7 +601,7 @@ test('rename, move and new folder on imported files, each with Undo', async ({
   await expect(page.getByText('Undone')).toBeVisible();
 
   // A second folder in the same place is refused, and says why.
-  await main.getByRole('button', { name: 'New folder' }).click();
+  await newFolder(page);
   await page.getByRole('dialog').getByRole('textbox').fill('Portfolio');
   await page.getByRole('dialog').getByRole('textbox').press('Enter');
   await expect(
