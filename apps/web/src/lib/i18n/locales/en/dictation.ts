@@ -9,6 +9,7 @@ export default {
   yapped: 'Yapped {{before}} → {{after}} words',
   assisted: 'Structured for iQ',
   yapKeptRaw: 'Kept your exact words',
+  noTarget: 'Click a message box first, then hold the key to dictate.',
   start: 'Start dictation',
   unavailable: 'Dictation is unavailable in this browser',
   panel: 'Dictation',

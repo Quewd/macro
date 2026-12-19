@@ -81,3 +81,20 @@ describe('threadToYap', () => {
     expect(r?.text.split('\n')).toHaveLength(3);
   });
 });
+
+describe('message chrome is not read as facts', () => {
+  it('drops timestamps, reactions, edited marks and toolbar buttons', () => {
+    mount(`<div data-yap-surface>
+      <div data-yap-row data-yap-author="Todd">
+        <span>Todd</span><time datetime="2026-12-18">3:12 PM</time>
+        <p>Ship the 4 cuts Friday.</p>
+        <span data-yap-skip>(edited)</span>
+        <div data-yap-skip>👍 12</div>
+        <div role="toolbar"><button>Reply 2</button></div>
+      </div></div>`);
+    const thread = threadToYap(
+      document.querySelector('[data-yap-row]') as Element
+    );
+    expect(thread?.text).toBe('Todd: Ship the 4 cuts Friday.');
+  });
+});

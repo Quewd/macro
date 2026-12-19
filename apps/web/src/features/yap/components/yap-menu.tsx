@@ -121,6 +121,16 @@ export function YapMenu() {
                         after: state.after,
                       })}
                 </p>
+                <Show when={state.rows > 1}>
+                  <p data-yap-loaded class="mt-1 text-xs text-ink-muted">
+                    {t('yap.loadedMessages', { count: state.rows })}
+                  </p>
+                </Show>
+                <Show when={!result.guarded}>
+                  <p data-yap-lossy class="mt-1 text-xs text-ink-muted">
+                    {t('yap.lossy')}
+                  </p>
+                </Show>
                 <Show when={result.missing.length > 0}>
                   <p class="mt-1 text-xs text-failure">
                     {t('yap.missing', { facts: result.missing.join(', ') })}

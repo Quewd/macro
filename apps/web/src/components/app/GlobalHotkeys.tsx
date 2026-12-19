@@ -12,7 +12,10 @@ import {
   setCreateMenuOpen,
   useCreateCommands,
 } from '@app/features/command/Launcher';
-import { useHoldToTalk } from '@app/features/dictation/hold-to-talk';
+import {
+  setHoldToTalkNoTarget,
+  useHoldToTalk,
+} from '@app/features/dictation/hold-to-talk';
 import { openMacroMcpSetupModal } from '@app/features/integrations/mcp-setup/QuewdMcpSetupModal';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { inEnglish, t } from '@app/lib/i18n';
@@ -455,6 +458,8 @@ export default function GlobalShortcuts() {
 
   // Control+Option+Space anywhere: dictate into the last composer.
   useHoldToTalk();
+  setHoldToTalkNoTarget(() => toast.failure(t('dictation.noTarget')));
+  onCleanup(() => setHoldToTalkNoTarget(undefined));
 
   // The Quewd items of the macOS menu bar.
   useDesktopMenuActions({

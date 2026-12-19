@@ -247,3 +247,18 @@ describe('facts the rewrite added', () => {
     expect(yapRepairInstruction([], ['$9'])).not.toContain('dropped');
   });
 });
+
+describe('sign-out', () => {
+  it('the shared cache is emptied by clearYapCache', async () => {
+    const { yapCache, clearYapCache } = await import('./engine');
+    yapCache.set(yapCacheKey('condense', 'x'), {
+      text: 'x',
+      original: 'x',
+      missing: [],
+      guarded: true,
+      model: 'primary',
+    });
+    clearYapCache();
+    expect(yapCache.get(yapCacheKey('condense', 'x'))).toBeUndefined();
+  });
+});

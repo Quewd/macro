@@ -1,3 +1,4 @@
+import { clearYapCache } from '@app/features/yap/core/engine';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { clearNativeDiagnostics } from '@app/observability/native-diagnostics';
 import { reloadApp } from '@app/observability/reload';
@@ -181,6 +182,8 @@ function clearLocalSession(
         retired === undefined
       );
     });
+    // Yap results hold text from the signed-out account's conversations.
+    clearYapCache();
     // Only after the wipes: clearing the cache needs its registered host.
     setGraphqlSoupSessionActive(false);
     resetGraphqlSoupDoneSession();

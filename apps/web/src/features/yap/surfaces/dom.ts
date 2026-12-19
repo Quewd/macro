@@ -23,9 +23,11 @@ export interface YapLine {
 export function rowText(row: Element): string {
   const clone = row.cloneNode(true) as Element;
   // An email card carries the whole quoted history; Yap reads only the new part.
+  // Timestamps and toolbars are chrome, not words anyone said.
+  const chrome = '[data-yap-skip], time, [role="toolbar"], button';
   const skipping = row.hasAttribute('data-yap-email')
-    ? '[data-yap-skip], blockquote, .gmail_quote, .gmail_attr'
-    : '[data-yap-skip]';
+    ? `${chrome}, blockquote, .gmail_quote, .gmail_attr`
+    : chrome;
   for (const skip of clone.querySelectorAll(skipping)) skip.remove();
   return (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
@@ -96,7 +98,7 @@ function scroller(from: Element): Element | null {
   return null;
 }
 
-/** Every row of the thread that contains `from`. */
+/** Every row of the thread that contains `from`; only loaded rows exist on the page. */
 export function threadToYap(
   from: Element
 ): { text: string; rows: number } | undefined {
