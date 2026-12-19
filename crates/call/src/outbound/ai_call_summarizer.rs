@@ -259,7 +259,51 @@ fn parse_summary(raw: &str) -> Option<String> {
         return None;
     }
 
-    Some(trimmed.to_string())
+    Some(check_action_items(trimmed))
+}
+
+/// Every bullet under `Action items:` must read `Owner: what`. A bullet that
+/// does not (no owner, or nothing after it) is dropped, and the heading goes
+/// with the last of them, so the section never carries an item nobody owns.
+fn check_action_items(notes: &str) -> String {
+    let mut out: Vec<&str> = Vec::new();
+    let mut in_items = false;
+    let mut heading_at: Option<usize> = None;
+    let mut kept = 0usize;
+    for line in notes.lines() {
+        let t = line.trim();
+        if t.eq_ignore_ascii_case("Action items:") {
+            in_items = true;
+            heading_at = Some(out.len());
+            kept = 0;
+            out.push(line);
+            continue;
+        }
+        if in_items {
+            if let Some(item) = t.strip_prefix("- ").or_else(|| t.strip_prefix("* ")) {
+                let owned = item
+                    .split_once(':')
+                    .is_some_and(|(owner, what)| !owner.trim().is_empty() && !what.trim().is_empty());
+                if owned {
+                    kept += 1;
+                    out.push(line);
+                }
+                continue;
+            }
+            if t.is_empty() {
+                out.push(line);
+                continue;
+            }
+            in_items = false;
+        }
+        out.push(line);
+    }
+    if kept == 0
+        && let Some(at) = heading_at
+    {
+        out.remove(at);
+    }
+    out.join("\n").trim().to_string()
 }
 
 /// Trim quotes/whitespace, normalize internal whitespace, and clamp to
@@ -416,5 +460,20 @@ mod notes_prompt_tests {
     fn action_items_pass_through_untouched() {
         let notes = "- Ship Friday 3 PM, not Monday.\n\nAction items:\n- Todd: send the three clips, by Friday";
         assert_eq!(parse_summary(notes).as_deref(), Some(notes));
+    }
+
+    #[test]
+    fn action_items_without_an_owner_or_task_are_dropped() {
+        let raw = "- Ship Friday.\n\nAction items:\n- Todd: send the clips, by Friday\n- follow up soon\n- Cherish:";
+        let out = check_action_items(raw);
+        assert!(out.contains("- Todd: send the clips, by Friday"));
+        assert!(!out.contains("follow up soon"));
+        assert!(!out.contains("Cherish"));
+    }
+
+    #[test]
+    fn the_heading_goes_when_no_item_survives() {
+        let out = check_action_items("- Ship Friday.\n\nAction items:\n- follow up");
+        assert_eq!(out, "- Ship Friday.");
     }
 }
