@@ -33,7 +33,7 @@ args = ["acp"]
 # Every session this daemon serves runs here.
 path = "/workspace"
 # Informational: having the repo cloned at `path` is the operator's job.
-repo_url = "https://github.com/macro-inc/macro"
+repo_url = "https://github.com/Quewd/macro"
 
 # Optional defaults for the one native Herdr configuration (also editable in the TUI).
 # [herdr]

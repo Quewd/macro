@@ -347,7 +347,7 @@ fn profiles_renders_an_aligned_table() {
 
     assert_eq!(
         rendered,
-        "PROFILE    MACROD   HARNESS                               CONFIG\n\
+        "PROFILE    RUNNING  HARNESS                               CONFIG\n\
          (default)  stopped  no config                             /home/someone/.quewd-desktop/quewd-desktop.toml\n\
          work       running  00000000-0000-0000-0000-0000004a125a  /home/someone/.quewd-desktop/profiles/work.toml\n"
     );
