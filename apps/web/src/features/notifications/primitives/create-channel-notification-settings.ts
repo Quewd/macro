@@ -5,6 +5,7 @@ import {
   enableChannelNotificationSettings,
   enableChatSidebarSections,
 } from '@core/constant/featureFlags';
+import { useIsAuthenticated } from '@core/context/user';
 import { catchToResult } from '@core/util/result';
 import type { ChannelEntity } from '@entity';
 import { isMentionsOnlyItem } from '@entity/utils/notification';
@@ -58,6 +59,7 @@ import {
   UNSET_CHANNEL_SETTINGS,
   UNSET_SECTION_SETTINGS,
 } from '../core/channel-notification-settings';
+import { notificationSettingsEnabled } from './notification-settings-enabled';
 
 export type ChannelNotificationLabel = {
   id: string;
@@ -122,7 +124,9 @@ export type SectionNotificationView = {
  */
 export function createChannelNotificationSettings(sources: Sources) {
   const flag = useFeatureFlag(enableChannelNotificationSettings);
-  const enabled = () => flag().enabled;
+  const isAuthenticated = useIsAuthenticated();
+  const enabled = () =>
+    notificationSettingsEnabled(flag().enabled, isAuthenticated());
   const channelQuery = useChannelNotificationSettingsQuery(enabled);
   const sectionQuery = useSectionNotificationSettingsQuery(enabled);
   const mutedQuery = useMutedEntitiesQuery(undefined, enabled);

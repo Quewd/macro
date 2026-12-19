@@ -1,5 +1,6 @@
 import { DesktopDragStrip } from '@app/components/app/DesktopDragStrip';
 import { t } from '@app/lib/i18n';
+import { hasLoginCookie } from '@core/util/cookies';
 import { isTauri } from '@core/util/platform';
 import { storageServiceClient } from '@service-storage/client';
 import { useNavigate } from '@solidjs/router';
@@ -238,6 +239,13 @@ export function ReviewPage(props: { id: string }) {
 
   onMount(() => {
     if (desktop) openDesktop();
+    // A browser that never signed in goes straight to sign-in: asking the
+    // server first only earns a 401 and a failed token refresh.
+    if (!hasLoginCookie()) {
+      setState('signed-out');
+      navigate(signInPath(props.id, wanted));
+      return;
+    }
     void load();
   });
   onCleanup(() => {

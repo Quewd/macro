@@ -2,7 +2,7 @@ import { formatLocale } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import type { QuotedQuip } from '@queries/quips/types';
 import { Show } from 'solid-js';
-import { quipAge } from '../core/format';
+import { quipAge, shownHandle } from '../core/format';
 import { isEmptyBody } from '../core/text';
 import { quipContent } from '../navigation';
 import { AuthorAvatar } from './quip-avatar';
@@ -26,9 +26,9 @@ export function QuoteEmbed(props: { quote: QuotedQuip; link?: boolean }) {
         <span class="truncate font-semibold text-ink">
           {props.quote.author.name}
         </span>
-        <span class="truncate text-ink-muted">
-          @{props.quote.author.handle}
-        </span>
+        <Show when={shownHandle(props.quote.author.handle)}>
+          {(handle) => <span class="truncate text-ink-muted">{handle()}</span>}
+        </Show>
         <span class="shrink-0 text-ink-muted">
           · {quipAge(props.quote.createdAt, Date.now(), formatLocale())}
         </span>
