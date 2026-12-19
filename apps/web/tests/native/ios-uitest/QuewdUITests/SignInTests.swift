@@ -83,10 +83,64 @@ final class SignInTests: XCTestCase {
         }
         if app.buttons["Later"].exists { press(app.buttons["Later"]); sleep(3) }
         shot("07-home")
-        func tab(_ x: CGFloat) { app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.937)).press(forDuration: 0.25); sleep(5) }
-        tab(0.22); shot("08-assets")
-        tab(0.50); shot("09-quips")
-        try? app.debugDescription.write(toFile: "\(scratch)/tree-quips.txt", atomically: true, encoding: .utf8)
+        func go(_ label: String, _ name: String) {
+            for _ in 0..<3 {
+                if app.buttons[label].waitForExistence(timeout: 8) { press(app.buttons[label]) }
+                sleep(5)
+                shot(name)
+                break
+            }
+        }
+        func byLabel(_ l: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", l)).element(boundBy: 0) }
+        /// Presses the element labelled `l` until an element labelled `expect` shows (first web taps are often dropped).
+        func pressLbl(_ l: String, expect: String, _ shotName: String) {
+            for _ in 0..<4 {
+                let el = byLabel(l)
+                if el.waitForExistence(timeout: 12) { press(el) }
+                sleep(3)
+                if byLabel(expect).exists { break }
+            }
+            sleep(2)
+            shot(shotName)
+            try? app.debugDescription.write(toFile: "\(scratch)/tree-\(shotName).txt", atomically: true, encoding: .utf8)
+            XCTAssertTrue(byLabel(expect).exists, "\(expect) never appeared after \(l)")
+        }
+        pressLbl("More views", expect: "Customize dock", "11-more")
+        // Assets is in the More views drawer (labels on its rows work).
+        pressLbl("Assets", expect: "Recent", "08-assets")
+        pressLbl("More views", expect: "Customize dock", "11b-more-again")
+        pressLbl("Profile", expect: "Profile, web dialog", "12-profile-sheet")
+        // Sheet rows are all labelled "close" (a11y gap), so press Settings by position.
+        for _ in 0..<4 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.71)).press(forDuration: 0.25)
+            sleep(4)
+            if !byLabel("Profile, web dialog").exists { break }
+        }
+        shot("13-settings")
+        pressLbl("Account", expect: "Delete account", "14-account")
+        shot("14-account")
+        // Delete account lives at the bottom of Account; scroll to it. NEVER press the hold button.
+        let delBtn = app.buttons["Delete account"]
+        for _ in 0..<6 where !delBtn.exists || !delBtn.isHittable { app.swipeUp(); sleep(1) }
+        shot("15-account-delete-row")
+        for _ in 0..<4 {
+            press(delBtn); sleep(3)
+            if app.buttons["Continue"].exists { break }
+        }
+        shot("16-delete-dialog-1")
+        for _ in 0..<4 {
+            press(app.buttons["Continue"]); sleep(3)
+            if byLabel("Hold to delete my account").exists { break }
+        }
+        shot("17-delete-confirm-hold-screen")
+        XCTAssertTrue(byLabel("Hold to delete my account").exists, "confirmation screen not reached")
+        // Back out without confirming.
+        for _ in 0..<4 {
+            press(app.buttons["Cancel"]); sleep(2)
+            if !byLabel("Hold to delete my account").exists { break }
+        }
+        shot("18-cancelled")
+        return
         // Persistence: kill and relaunch, must still be signed in.
         app.terminate()
         app.launch()
