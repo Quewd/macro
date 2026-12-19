@@ -1,4 +1,5 @@
 import { navigationPanel } from '@app/components/view-shell/navigation-panel';
+import { iqOpen } from '@app/features/q-assistant/primitives/iq-open';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
@@ -42,6 +43,8 @@ export function ViewSwitcher(props: { items: readonly SidebarNextNavItem[] }) {
   const label = () => {
     const page = currentPage();
     if (page === 'settings') return t('nav.settings');
+    // iQ opens inside Home's split; the title names what is open.
+    if (iqOpen()) return t('nav.quewAgent');
     return (
       current()?.label ??
       SIDEBAR_NEXT_NAV_ITEMS.find((item) => item.id === page)?.label ??
