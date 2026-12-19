@@ -173,6 +173,7 @@ import type {
   UserOrganizationResponse,
   UserQuota,
   UserTokensResponse,
+  VoiceVocabulary,
 } from './schemas';
 
 /**
@@ -3552,6 +3553,11 @@ export type initGmailLinkResponse402 = {
   status: 402;
 };
 
+export type initGmailLinkResponse403 = {
+  data: ErrorResponse;
+  status: 403;
+};
+
 export type initGmailLinkResponse429 = {
   data: TooManyPendingLinksResponse;
   status: 429;
@@ -3569,6 +3575,7 @@ export type initGmailLinkResponseError = (
   | initGmailLinkResponse400
   | initGmailLinkResponse401
   | initGmailLinkResponse402
+  | initGmailLinkResponse403
   | initGmailLinkResponse429
   | initGmailLinkResponse500
 ) & {
@@ -10437,4 +10444,141 @@ export const patchUserTutorial = async (
     status: res.status,
     headers: res.headers,
   } as patchUserTutorialResponse;
+};
+
+/**
+ * @summary Get the caller's dictation dictionary and snippets.
+ */
+export type getVoiceVocabularyResponse200 = {
+  data: VoiceVocabulary;
+  status: 200;
+};
+
+export type getVoiceVocabularyResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type getVoiceVocabularyResponse404 = {
+  data: ErrorResponse;
+  status: 404;
+};
+
+export type getVoiceVocabularyResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type getVoiceVocabularyResponseSuccess =
+  getVoiceVocabularyResponse200 & {
+    headers: Headers;
+  };
+export type getVoiceVocabularyResponseError = (
+  | getVoiceVocabularyResponse401
+  | getVoiceVocabularyResponse404
+  | getVoiceVocabularyResponse500
+) & {
+  headers: Headers;
+};
+
+export type getVoiceVocabularyResponse =
+  | getVoiceVocabularyResponseSuccess
+  | getVoiceVocabularyResponseError;
+
+export const getGetVoiceVocabularyUrl = () => {
+  return `/user/voice-vocabulary`;
+};
+
+export const getVoiceVocabulary = async (
+  options?: RequestInit
+): Promise<getVoiceVocabularyResponse> => {
+  const res = await fetch(getGetVoiceVocabularyUrl(), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getVoiceVocabularyResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getVoiceVocabularyResponse;
+};
+
+/**
+ * @summary Replace the caller's dictation dictionary and snippets.
+ */
+export type putVoiceVocabularyResponse204 = {
+  data: void;
+  status: 204;
+};
+
+export type putVoiceVocabularyResponse400 = {
+  data: ErrorResponse;
+  status: 400;
+};
+
+export type putVoiceVocabularyResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type putVoiceVocabularyResponse404 = {
+  data: ErrorResponse;
+  status: 404;
+};
+
+export type putVoiceVocabularyResponse413 = {
+  data: ErrorResponse;
+  status: 413;
+};
+
+export type putVoiceVocabularyResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type putVoiceVocabularyResponseSuccess =
+  putVoiceVocabularyResponse204 & {
+    headers: Headers;
+  };
+export type putVoiceVocabularyResponseError = (
+  | putVoiceVocabularyResponse400
+  | putVoiceVocabularyResponse401
+  | putVoiceVocabularyResponse404
+  | putVoiceVocabularyResponse413
+  | putVoiceVocabularyResponse500
+) & {
+  headers: Headers;
+};
+
+export type putVoiceVocabularyResponse =
+  | putVoiceVocabularyResponseSuccess
+  | putVoiceVocabularyResponseError;
+
+export const getPutVoiceVocabularyUrl = () => {
+  return `/user/voice-vocabulary`;
+};
+
+export const putVoiceVocabulary = async (
+  voiceVocabulary: VoiceVocabulary,
+  options?: RequestInit
+): Promise<putVoiceVocabularyResponse> => {
+  const res = await fetch(getPutVoiceVocabularyUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(voiceVocabulary),
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: putVoiceVocabularyResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as putVoiceVocabularyResponse;
 };

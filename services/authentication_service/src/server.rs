@@ -93,6 +93,10 @@ use system_status::{
         pg_system_status_repo::PgSystemStatusRepo,
     },
 };
+use voice_vocabulary::{
+    domain::service::VoiceVocabularyServiceImpl,
+    outbound::pg_voice_vocabulary_repo::PgVoiceVocabularyRepo,
+};
 use user_language::{
     domain::service::UserLanguageServiceImpl, outbound::pg_user_language_repo::PgUserLanguageRepo,
 };
@@ -614,6 +618,9 @@ async fn run_server() -> anyhow::Result<()> {
     let user_language_service = Arc::new(UserLanguageServiceImpl::new(PgUserLanguageRepo::new(
         db.clone(),
     )));
+    let voice_vocabulary_service = Arc::new(VoiceVocabularyServiceImpl::new(
+        PgVoiceVocabularyRepo::new(db.clone()),
+    ));
 
     // Invites that turn into teammates and referrals that sign up earn the
     // inviter AI credit (or more free allowance).
@@ -1229,6 +1236,7 @@ async fn run_server() -> anyhow::Result<()> {
             entity_access_service: entity_access_service_impl,
             referral_service: Arc::new(referral_service),
             user_language_service,
+            voice_vocabulary_service,
             gtm_invite_service,
             system_status_service,
             staff_admin_service,

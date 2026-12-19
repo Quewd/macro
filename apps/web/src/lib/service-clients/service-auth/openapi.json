@@ -3116,6 +3116,16 @@
               }
             }
           },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "",
             "content": {
@@ -9240,6 +9250,125 @@
           }
         }
       }
+    },
+    "/user/voice-vocabulary": {
+      "get": {
+        "tags": ["user"],
+        "summary": "Get the caller's dictation dictionary and snippets.",
+        "operationId": "get_voice_vocabulary",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceVocabulary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["user"],
+        "summary": "Replace the caller's dictation dictionary and snippets.",
+        "operationId": "put_voice_vocabulary",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceVocabulary"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Vocabulary saved"
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10518,7 +10647,8 @@
         "required": ["gmail", "outlook", "icloud"],
         "properties": {
           "gmail": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether this user may connect a Google account."
           },
           "icloud": {
             "type": "boolean",
@@ -12821,8 +12951,12 @@
       },
       "SignInProviders": {
         "type": "object",
-        "required": ["google", "microsoft"],
+        "required": ["google", "microsoft", "apple"],
         "properties": {
+          "apple": {
+            "type": "boolean",
+            "description": "\"Continue with Apple\" works: Apple sign-in is configured."
+          },
           "google": {
             "type": "boolean",
             "description": "\"Continue with Google\" works: a real Google OAuth client is configured."
@@ -14372,6 +14506,21 @@
           "refresh_token": {
             "type": "string",
             "description": "The users refresh token"
+          }
+        }
+      },
+      "VoiceVocabulary": {
+        "type": "object",
+        "description": "What a person has told dictation to spell their way, as the two text lists\nthey edit in Settings. Empty text means none.",
+        "required": ["dictionary", "snippets"],
+        "properties": {
+          "dictionary": {
+            "type": "string",
+            "description": "Names and terms to spell their way, one per line."
+          },
+          "snippets": {
+            "type": "string",
+            "description": "Spoken triggers and the text they become, `trigger => text`, one per line."
           }
         }
       }

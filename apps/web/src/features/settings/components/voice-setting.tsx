@@ -170,7 +170,7 @@ export function VoiceSetting() {
         </SettingsRow>
         <SettingsRow
           label="Dictionary"
-          description="Names and terms to spell your way, one per line. Kept on this device. Fixes what speech gets wrong, and Yap and Assist keep these spellings."
+          description="Names and terms to spell your way, one per line. Saved to your account, so it follows you to every device. Fixes what speech gets wrong, and Yap and Assist keep these spellings."
           align="start"
         >
           <textarea
@@ -183,7 +183,7 @@ export function VoiceSetting() {
         </SettingsRow>
         <SettingsRow
           label="Snippets"
-          description="Say a trigger, get saved text. One per line: trigger => text. Kept on this device."
+          description="Say a trigger, get saved text. One per line: trigger => text. Saved to your account."
           align="start"
         >
           <textarea

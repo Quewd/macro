@@ -31,7 +31,7 @@ export const [spokenLanguage, setSpokenLanguage] = makePersisted(
   { name: 'dictationLanguage' }
 );
 
-/** Names and terms to spell your way, one per line. Kept on this device. */
+/** Names and terms to spell your way, one per line. Saved to the account (vocabulary-sync.ts). */
 export const [dictionaryText, setDictionaryText] = makePersisted(
   createSignal(''),
   { name: 'dictationDictionary' }

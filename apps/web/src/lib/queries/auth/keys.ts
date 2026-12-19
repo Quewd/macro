@@ -15,6 +15,7 @@ export const authKeys = createQueryKeys('auth', {
   macroAccount: (userId: string) => [userId],
   userInfo: null,
   userLanguage: null,
+  voiceVocabulary: null,
   userName: (
     viewerId: string,
     session: number,

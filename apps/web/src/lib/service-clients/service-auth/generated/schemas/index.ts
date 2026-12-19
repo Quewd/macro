@@ -468,3 +468,4 @@ export * from './userProfilePictureChecksum';
 export * from './userQuota';
 export * from './userTokensResponse';
 export * from './userTokensResponseFreshProof';
+export * from './voiceVocabulary';
