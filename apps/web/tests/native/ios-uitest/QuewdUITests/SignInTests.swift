@@ -174,4 +174,63 @@ final class SignInTests: XCTestCase {
         // The dock tab labelled "quewd" is the Tasks view (its add button reads "Quew"); Assets lives in More views.
         firstTap("quewd", expectNav: "Quew")
     }
+
+    /// App Store screenshots: signs in if needed, then captures Home, Assets, Explore, Quips and Chat.
+    /// Writes <PROOF_DIR>/<SHOT_PREFIX>-<n>-<name>.png. Run after the status bar override and a Recents check.
+    func testStoreScreenshots() {
+        XCTAssertFalse(code.isEmpty, "REVIEWER_CODE not provided")
+        let prefix = ProcessInfo.processInfo.environment["SHOT_PREFIX"] ?? "shot"
+        app = XCUIApplication(bundleIdentifier: "com.quewd.mobile")
+        app.terminate()
+        app.launch()
+        sleep(8)
+        if app.buttons["Sign in"].waitForExistence(timeout: 6) {
+            pressUntil("Sign in", expect: app.buttons["Continue with email"])
+            pressUntil("Continue with email", expect: app.textFields.element(boundBy: 0))
+            let field = app.textFields.element(boundBy: 0)
+            press(field)
+            field.typeText(email)
+            let codeScreen = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "6-digit code")).element(boundBy: 0)
+            for _ in 0..<4 {
+                let el = app.buttons["Continue"]
+                if el.waitForExistence(timeout: 10) { press(el) }
+                if app.secureTextFields.element(boundBy: 0).waitForExistence(timeout: 4) || codeScreen.exists { break }
+            }
+            if app.buttons["Email me a code instead"].exists { press(app.buttons["Email me a code instead"]) }
+            sleep(6)
+            app.typeText(code)
+            sleep(15)
+        }
+        if app.buttons["Later"].exists { press(app.buttons["Later"]); sleep(3) }
+        func byLabel(_ l: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", l)).element(boundBy: 0) }
+        func open(_ l: String, expect: String) {
+            for _ in 0..<4 {
+                let el = byLabel(l)
+                if el.waitForExistence(timeout: 12) { press(el) }
+                sleep(3)
+                if byLabel(expect).exists || app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", expect)).firstMatch.exists { return }
+            }
+            dump("store-tree-\(l)")
+            XCTFail("\(l) never showed \(expect)")
+        }
+        sleep(6)
+        // The first Home load right after sign-in can fail; retry before capturing.
+        for _ in 0..<3 where byLabel("Try again").exists { press(byLabel("Try again")); sleep(8) }
+        if byLabel("Try again").exists { app.terminate(); app.launch(); sleep(15) }
+        shot("\(prefix)-1-home")
+        dump("store-tree-home")
+        if !app.buttons["Assets"].waitForExistence(timeout: 3) { open("More views", expect: "Customize dock") }
+        open("Assets", expect: "Recent")
+        sleep(12)
+        shot("\(prefix)-2-assets")
+        open("Explore", expect: "Explore")
+        sleep(8)
+        shot("\(prefix)-3-explore")
+        open("Quips", expect: "Search Quips")
+        sleep(4)
+        shot("\(prefix)-4-quips")
+        open("Chat", expect: "Chat")
+        sleep(4)
+        shot("\(prefix)-5-chat")
+    }
 }
