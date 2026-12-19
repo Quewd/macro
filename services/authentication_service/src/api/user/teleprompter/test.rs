@@ -227,7 +227,11 @@ async fn only_the_owner_reads_a_clients_script(pool: PgPool) {
     seed(&pool).await;
     for caller in [CLIENT, STRANGER] {
         let (status, body) = get_scripts(&pool, Some(OWNER), Some(caller)).await;
-        assert_eq!(status, StatusCode::OK, "{caller} gets an answer, not an error");
+        assert_eq!(
+            status,
+            StatusCode::OK,
+            "{caller} gets an answer, not an error"
+        );
         let answer: Value = serde_json::from_str(&body).unwrap();
         assert_eq!(answer["owner"], false, "{caller} is not the owner");
         assert_eq!(answer["scripts"], Value::Array(vec![]));

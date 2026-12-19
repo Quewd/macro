@@ -60,8 +60,7 @@ export function useOrderScripts(options: { live?: boolean } = {}) {
         ? answer()?.delivered
         : undefined,
     loading: () => query.isPending,
-    refused: () =>
-      isRefused(query.error) || query.data?.owner === false,
+    refused: () => isRefused(query.error) || query.data?.owner === false,
     retry: () => query.refetch(),
   };
 }
