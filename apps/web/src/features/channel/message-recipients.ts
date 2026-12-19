@@ -50,6 +50,10 @@ export function createMessageRecipients() {
   };
 }
 
+/** What a new-message send says when the message did not go out. */
+export const SEND_FAILED_MESSAGE =
+  'Could not send your message. Your draft has been kept.';
+
 type SendToChannel = ReturnType<typeof useSendMessageToPeople>['sendToChannel'];
 type ChannelPost = Pick<
   Parameters<SendToChannel>[0],
@@ -85,8 +89,54 @@ export function postToExistingChannel(
       parentSpan: Telemetry.captureContext(),
     });
     span.setAttr(`${args.span}.outcome`, sent ? 'sent' : 'failed');
-    if (!sent)
-      throw new Error('Could not send your message. Your draft has been kept.');
+    if (!sent) throw new Error(SEND_FAILED_MESSAGE);
     return sent;
   });
+}
+
+type SendToUsers = ReturnType<typeof useSendMessageToPeople>['sendToUsers'];
+type NewConversationNavigation = Parameters<SendToUsers>[0]['navigate'];
+
+/**
+ * Sends the first message to people: one person's DM, or, when two or more
+ * are picked and the group is named, a new private channel. Both sends report
+ * a failure by resolving empty rather than throwing, so this throws for them:
+ * the composer clears its draft before the send and only puts it back, with
+ * the error, when the send throws.
+ */
+export async function sendToNewConversation(
+  deps: {
+    sendToUsers: SendToUsers;
+    sendToChannel: SendToChannel;
+    createPrivateChannel: (args: {
+      name: string;
+      participants: string[];
+    }) => Promise<{ id: string }>;
+  },
+  args: Pick<ChannelPost, 'content' | 'mentions' | 'attachments'> & {
+    users: string[];
+    channelName: string;
+    navigate: NewConversationNavigation;
+  }
+) {
+  const post = {
+    content: args.content,
+    mentions: args.mentions,
+    attachments: args.attachments,
+    navigate: args.navigate,
+  };
+  const sent =
+    args.channelName && args.users.length > 1
+      ? await deps.sendToChannel({
+          ...post,
+          channelId: (
+            await deps.createPrivateChannel({
+              name: args.channelName,
+              participants: args.users,
+            })
+          ).id,
+        })
+      : await deps.sendToUsers({ ...post, users: args.users });
+  if (!sent) throw new Error(SEND_FAILED_MESSAGE);
+  return sent;
 }

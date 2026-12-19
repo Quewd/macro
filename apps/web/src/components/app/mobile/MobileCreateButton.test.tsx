@@ -16,6 +16,8 @@ it('shows a create control only where the page creates something', () => {
   // Home and Calendar keep their quick-create menus.
   expect(pageCreateControl('home', true)).toBe('menu');
   expect(pageCreateControl('calendar', true)).toBe('menu');
+  // Chat starts a message or a channel, as the desktop Chat menu does.
+  expect(pageCreateControl('channels', true)).toBe('menu');
   // Tasks, Email and the rest get their own New button.
   expect(pageCreateControl('tasks', true)).toBe('button');
   expect(pageCreateControl('mail', true)).toBe('button');

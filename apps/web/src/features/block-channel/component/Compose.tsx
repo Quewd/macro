@@ -5,6 +5,8 @@ import { DraftComposer } from '@channel/Input/DraftComposer';
 import {
   createMessageRecipients,
   postToExistingChannel,
+  SEND_FAILED_MESSAGE,
+  sendToNewConversation,
 } from '@channel/message-recipients';
 import { SplitHeaderLeft } from '@components/app/split-layout/components/SplitHeader';
 import {
@@ -140,46 +142,36 @@ export function ChannelCompose() {
           referredFrom: 'launcher',
         },
       });
-      if (!sent)
-        throw new Error(
-          'Could not send your message. Your draft has been kept.'
-        );
+      if (!sent) throw new Error(SEND_FAILED_MESSAGE);
       return;
     }
-    if (
-      destination.type === 'users' &&
-      channelName() &&
-      destination.users.length > 1
-    ) {
-      const { id } = await createChannelMutation.mutateAsync({
-        channel_type: 'private',
-        name: channelName() ?? null,
-        participants: destination.users,
-      });
-      await sendToChannel({
-        channelId: id,
-        content,
-        mentions,
-        attachments,
-        navigate: {
-          navigate: true,
-          mergeHistory: true,
-          referredFrom: 'launcher',
-        },
-      });
-    } else {
-      await sendToUsers({
+    const sent = await sendToNewConversation(
+      {
+        sendToUsers,
+        sendToChannel,
+        createPrivateChannel: ({ name, participants }) =>
+          createChannelMutation.mutateAsync({
+            channel_type: 'private',
+            name,
+            participants,
+          }),
+      },
+      {
         users: destination.users,
+        channelName: channelName(),
         content,
         mentions,
         attachments,
         navigate: {
-          navigate: true,
+          navigate: false,
           mergeHistory: true,
           referredFrom: 'launcher',
         },
-      });
-    }
+      }
+    );
+    // As above: once the message is in, a failed navigation must not put the
+    // draft back.
+    fireAndForget(sent.navigateToChannel(), 'channel-compose');
   }
 
   const placeholder = createMemo(() => {
