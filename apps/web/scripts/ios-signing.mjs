@@ -84,7 +84,7 @@ export async function prepareSigning(api, appDir) {
   const certificate = new X509Certificate(pem);
   const certificates = await records(api, "/v1/certificates?limit=200");
   const registered = certificates.find((record) =>
-    record.attributes.certificateType === "DISTRIBUTION" &&
+    ["DISTRIBUTION", "IOS_DISTRIBUTION"].includes(record.attributes.certificateType) &&
     new X509Certificate(Buffer.from(record.attributes.certificateContent, "base64"))
       .fingerprint === certificate.fingerprint,
   );

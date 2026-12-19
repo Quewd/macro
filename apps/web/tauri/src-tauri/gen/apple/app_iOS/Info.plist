@@ -19,16 +19,16 @@
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
-			<key>CFBundleURLName</key>
-			<string>Quewd</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>quewd</string>
 			</array>
+			<key>CFBundleURLName</key>
+			<string>quewd</string>
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>205</string>
+	<string>206</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationQueriesSchemes</key>
