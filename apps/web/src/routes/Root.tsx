@@ -3,6 +3,7 @@ import { usePendingInviteRedemption } from '@app/features/gtm-invite/usePendingI
 import { GlobalShareInboxConflictDialog } from '@app/features/inbox/ShareInboxConflictDialog';
 import { MeetingSessionProvider } from '@app/features/meetings/meeting-session-provider';
 import { useRecordSuggestionsActivity } from '@app/features/suggestions/queries/use-record-suggestions-activity';
+import { YapMenu } from '@app/features/yap/components/yap-menu';
 import {
   AnalyticsContextProvider,
   useAnalytics,
@@ -267,6 +268,7 @@ export function Root() {
                           <RecordingConsentHost />
                         </MeetingSessionProvider>
                         <ToastRegion />
+                        <YapMenu />
                       </QuickAccessProvider>
                     </CallProvider>
                   </ChannelDirectoryProvider>

@@ -1,3 +1,5 @@
+import { yapMessage, yapThread } from '@app/features/yap/surfaces/actions';
+import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { EmojiSelector } from '@core/component/Emoji/EmojiSelector';
 import { recordEmojiUsage } from '@core/component/Emoji/emojiUsage';
@@ -40,6 +42,8 @@ type ActionId =
   | 'reply'
   | 'copy-link'
   | 'copy-message-text'
+  | 'yap'
+  | 'yap-thread'
   | 'edit'
   | 'delete'
   | 'create-task'
@@ -79,6 +83,18 @@ function buildActionItems(
       label: 'Copy message text',
       icon: CopyIcon,
       onClick: actions?.onCopyMessageText,
+    },
+    {
+      id: 'yap',
+      label: t('yap.button'),
+      icon: SparkleIcon,
+      onClick: ({ message }) => yapMessage(message.id),
+    },
+    {
+      id: 'yap-thread',
+      label: t('yap.thread'),
+      icon: SparkleIcon,
+      onClick: ({ message }) => yapThread(message.id),
     },
     {
       id: 'copy-link',

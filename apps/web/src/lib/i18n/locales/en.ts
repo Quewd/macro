@@ -85,6 +85,7 @@ import timeTracking from './en/time-tracking';
 import tutorials from './en/tutorials';
 import video from './en/video';
 import viewMenus from './en/view-menus';
+import yap from './en/yap';
 
 /**
  * English, the source catalog. Each namespace lives in its own file under
@@ -177,5 +178,6 @@ export default {
   tutorials,
   video,
   viewMenus,
+  yap,
   qAssistant,
 };

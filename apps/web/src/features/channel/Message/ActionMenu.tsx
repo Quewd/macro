@@ -1,3 +1,5 @@
+import { yapMessage, yapThread } from '@app/features/yap/surfaces/actions';
+import { t } from '@app/lib/i18n';
 import { recordEmojiUsage } from '@core/component/Emoji/emojiUsage';
 import type {
   MessageActionEvent,
@@ -43,6 +45,8 @@ type ActionId =
   | 'reply'
   | 'copy-link'
   | 'copy-message-text'
+  | 'yap'
+  | 'yap-thread'
   | 'create-task'
   | 'chat'
   | 'edit'
@@ -157,6 +161,20 @@ function ActionMenuContent(props: ActionMenuProps) {
       label: 'Copy Text',
       icon: CopyIcon,
       onClick: actions?.onCopyMessageText,
+      iconClass: 'size-4',
+    },
+    {
+      id: 'yap',
+      label: t('yap.button'),
+      icon: StarIcon,
+      onClick: ({ message }) => yapMessage(message.id),
+      iconClass: 'size-4',
+    },
+    {
+      id: 'yap-thread',
+      label: t('yap.thread'),
+      icon: StarIcon,
+      onClick: ({ message }) => yapThread(message.id),
       iconClass: 'size-4',
     },
     {
