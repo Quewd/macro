@@ -209,7 +209,9 @@ async fn profiles_are_named_from_the_account(pool: PgPool) {
     assert!(ana.is_me);
     let ben = quips.lookup(ANA, BEN).await.unwrap();
     assert!(ben.handle.starts_with("member_"), "{}", ben.handle);
-    assert_eq!(ben.name, ben.handle);
+    // An account with no name shows as a Quewd member, never its handle or
+    // email (site audit 12-18: authors read "member_5c088e").
+    assert_eq!(ben.name, "Quewd member");
     assert!(!ben.is_me);
     assert!(matches!(
         quips.lookup(ANA, "macro|nobody@example.com").await,
@@ -862,7 +864,8 @@ async fn own_name_picture_and_the_pinned_official_post(pool: PgPool) {
     );
 }
 
-/// A name that is really an email address is never shown; the handle is.
+/// A name that is really an email address is never shown, nor made into the
+/// handle: the account is a Quewd member (site audit 12-18).
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn an_email_stored_as_a_name_is_not_shown(pool: PgPool) {
     account(
@@ -875,9 +878,11 @@ async fn an_email_stored_as_a_name_is_not_shown(pool: PgPool) {
     let quips = QuipsService::new(PgQuipsRepo::new(pool.clone()));
     quips.profile(ANA, "me").await.unwrap();
     let odd = quips.profile("macro|odd@example.com", "me").await.unwrap();
-    assert_eq!(odd.name, odd.handle);
+    assert_eq!(odd.name, "Quewd member");
+    assert!(odd.handle.starts_with("member_"), "{}", odd.handle);
     let json = serde_json::to_string(&odd).unwrap();
     assert!(!json.contains('@'), "email shown as a name: {json}");
+    assert!(!json.contains("odd"), "email shown as a handle: {json}");
 }
 
 /// Files must exist, be finished, belong to the caller and be the right sort.
